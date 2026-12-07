@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Windfall Cup</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Windfall Cup">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@700;900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -58,6 +64,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulat
 #codeInput{font:900 28px var(--display);letter-spacing:.3em;text-transform:uppercase;color:var(--ink);background:#fff;border:3px solid var(--ledge);border-radius:14px;padding:6px 14px;width:100%;max-width:230px;-webkit-user-select:text;user-select:text}
 .how{padding-left:20px;font-size:14.5px;display:grid;gap:4px;color:#6b4f35}
 .fine{font-size:13px;color:#8a6a45}
+a.fine{font-weight:900;text-decoration:underline}
 @media (orientation:landscape) and (min-width:640px){
   #start{grid-template-rows:1fr;grid-template-columns:minmax(0,1fr) minmax(300px,430px);align-items:center}
   #startArena{height:100%}
@@ -82,11 +89,13 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulat
     </div>
     <p id="startStatus" class="fine" role="status" hidden></p>
     <button class="btn" id="hostBtn" type="button">Use this phone as the big screen</button>
+    <p class="fine" id="fsTip" hidden>Putting this phone on the TV? Add the page to your Home Screen first (Share, then Add to Home Screen) and open it from there. It runs full screen, with no browser bars or tabs.</p>
     <ol class="how">
       <li>Mirror one phone to the TV, tap the big screen button on it and turn it sideways.</li>
       <li id="howJoin">Everyone else opens this page on their own phone and taps their face.</li>
       <li>Left thumb runs. Tap Shoot to pop a pip, hold it to charge a big one. Pips push the apple. A charged one bonks the other team dizzy.</li>
     </ol>
+    <a class="fine" id="swapLink" href="hockey/" hidden>Try the ice hockey version</a>
     <p class="fine" id="finePrint">Live play needs every player signed in to Claude and invited to this page.</p>
   </div>
 </main>
@@ -174,6 +183,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulat
     </div>
     <div class="row">
       <button id="localBtn" class="btn sm" type="button" aria-pressed="false">Play on this screen</button>
+      <button id="fsBtn" class="btn sm" type="button" hidden>Full screen</button>
       <button id="hostLeave" class="btn sm" type="button">Exit</button>
     </div>
     <p class="fine">Level when the clock runs out? Golden goal: next one wins.</p>
@@ -1203,6 +1213,10 @@ function showJoin(){
   try{history.replaceState(null,'','#'+roomCode)}catch(e){}
 }
 function initOpen(){
+  const alone=(()=>{try{return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches}catch(e){return false}})();
+  $('fsTip').hidden=alone;$('swapLink').hidden=false;
+  const de=document.documentElement,rf=de.requestFullscreen||de.webkitRequestFullscreen;
+  if(rf&&!alone){const fb=$('fsBtn');fb.hidden=false;fb.addEventListener('click',()=>{try{const r=rf.call(de);if(r&&r.catch)r.catch(()=>{})}catch(e){}})}
   $('codeRow').hidden=false;$('startStatus').hidden=false;
   $('finePrint').textContent='No accounts needed. Everyone just opens this link.';
   $('howJoin').textContent='Everyone else scans the code on the TV with their phone camera and taps their face.';
