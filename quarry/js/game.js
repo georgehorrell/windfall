@@ -286,46 +286,21 @@ function drawVitals() {
 const toastEl = $('toast'); let toastTimer = 0;
 function toast(msg) { if (!msg) return; toastEl.textContent = msg; toastEl.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('on'), 2400); }
 
-const panel = $('panel');
-function togglePanel(show) {
-  panel.hidden = (show === undefined) ? !panel.hidden : !show;
-  if (uiOpen) return;
-  setFocus(panel.hidden ? null : $('closeBtn'));
-}
-$('closeBtn').addEventListener('click', () => togglePanel(false));
-$('helpBtn').addEventListener('click', () => togglePanel());
-if (document.fullscreenEnabled) {
-  $('fsBtn').hidden = false;
-  $('fsBtn').addEventListener('click', () => {
-    try {
-      const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
-      if (p && p.catch) p.catch(() => { $('fsBtn').textContent = 'Full screen is blocked here'; });
-    } catch (e) { $('fsBtn').textContent = 'Full screen is blocked here'; }
-  });
-}
-$('worldsBtn').addEventListener('click', () => openUI({ worlds: true }));
-$('soundBtn').addEventListener('click', () => { setSound(!AU.sound); labelAudio(); saveSettings(); });
-$('musicBtn').addEventListener('click', () => { setMusic(!AU.music); labelAudio(); saveSettings(); });
-function labelAudio() { $('soundBtn').textContent = 'Sound: ' + (AU.sound ? 'on' : 'off'); $('musicBtn').textContent = 'Music: ' + (AU.music ? 'on' : 'off'); }
 const VIEWS = [4, 6, 8, 10];
-function setView(v) { viewDist = v; $('viewBtn').textContent = 'View distance: ' + v + ' chunks'; }
-$('viewBtn').addEventListener('click', () => { setView(VIEWS[(VIEWS.indexOf(viewDist) + 1) % VIEWS.length]); saveSettings(); });
+function setView(v) { viewDist = v; }
 let shadows = true, shadowsPinned = false;
-function setShadows(v) { shadows = v; $('gfxBtn').textContent = 'Shadows: ' + (v ? 'on' : 'off'); }
-$('gfxBtn').addEventListener('click', () => { shadowsPinned = true; setShadows(!shadows); saveSettings(); });
+function setShadows(v) { shadows = v; }
 function setFly(v) { P.fly = v && mode === 'creative'; P.vy = 0; }
 function setMode(m) {
   mode = m;
   if (m === 'survival') setFly(false); else mobs.length = 0;
   $('vitals').hidden = m !== 'survival';
-  $('modeBtn').textContent = m === 'survival' ? 'Switch to creative' : 'Switch to survival';
   $('tFly').textContent = m === 'survival' ? 'BAG' : 'FLY';
   $('tPlace').textContent = m === 'survival' ? 'USE' : 'PLACE';
   mine.p = 0; mine.key = '';
   for (const b of slotBtns) b._key = '';
   drawSlots(); select(slot); drawVitals(); queueSave();
 }
-$('modeBtn').addEventListener('click', () => { closeUI(); setMode(mode === 'survival' ? 'creative' : 'survival'); toast(mode === 'survival' ? 'Survival: mine, craft, last the night' : 'Creative: every block, Y to fly, D-pad up and down for more blocks'); });
 
 /* ---------- bag, crafting and machine screens ---------- */
 const ui = $('ui'), bagGrid = $('bagGrid'), ctxEl = $('ctx'), ctxTitle = $('ctxTitle'), hintEl = $('uiHint');
@@ -356,7 +331,7 @@ function craft(r, many) {
 }
 function openUI(ctx) {
   if (uiOpen) return;
-  togglePanel(false);
+  hideFront();
   uiOpen = true; uiCtx = ctx; carry = null; uiBars = []; uiStatus = null; uiStatusEl = null;
   ctxEl.textContent = '';
   ui.classList.toggle('solo', !!ctx.worlds);
@@ -411,6 +386,7 @@ function closeUI() {
   if (carry) { const left = invAdd(inv, carry.id, carry.n); if (left) toast('No room: ' + left + ' ' + DEF[carry.id].name + ' lost'); carry = null; }
   uiOpen = false; uiCtx = null; ui.hidden = true; $('bar').style.visibility = ''; document.body.classList.remove('uiopen');
   setFocus(null); invChanged(); SFX.close();
+  if (!started || paused) showMenu(started ? 'pause' : 'title');   // came from a menu, so go back to it
 }
 ui.addEventListener('click', e => { if (e.target === ui) closeUI(); });
 function uiRefresh() {
@@ -426,7 +402,7 @@ function setFocus(el) {
   if (el) { el.classList.add('sel'); if (!el.classList.contains('slot')) el.scrollIntoView({ block: 'nearest' }); }
 }
 function uiNav(dx, dy) {
-  const els = Array.from((uiOpen ? ui : panel).querySelectorAll('.slot,.rec,.foc')).filter(e => !e.hidden && e.offsetParent !== null);
+  const els = Array.from((uiOpen ? ui : front).querySelectorAll('.slot,.rec,.foc')).filter(e => !e.hidden && e.offsetParent !== null);
   if (!els.length) return;
   if (!focusEl || !els.includes(focusEl)) { setFocus(els[0]); return; }
   const r = focusEl.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
@@ -441,7 +417,8 @@ function uiNav(dx, dy) {
     const s = along + across * 2.5 + (lined ? 0 : 400);
     if (s < bs) { bs = s; best = e; }
   }
-  if (best) { setFocus(best); SFX.ui(); }
+  if (!best && !uiOpen && dy) best = dy > 0 ? els[0] : els[els.length - 1];   // menus wrap top to bottom
+  if (best && best !== focusEl) { setFocus(best); SFX.ui(); }
 }
 const slotOk = (b, id) => !b._te || (!isOutput(b._te, b._i) && slotAllows(b._te, b._i, id));
 function slotAct(b) {
@@ -508,7 +485,6 @@ function loadSettings() {
   if (typeof s.shadows === 'boolean') { shadowsPinned = true; setShadows(s.shadows); }
   if (s.sound === false) setSound(false);
   if (s.music === false) setMusic(false);
-  setView(viewDist); labelAudio();
 }
 function snapshot() {
   const ed = [];
@@ -593,8 +569,8 @@ function playWorld(id) {
 function newWorld() {
   if (worldId) saveNow();
   worldId = createWorld(); applySave(null); saveNow();
-  closeUI(); togglePanel(false);
-  if (mode === 'survival') toast('New world. Hold R2 on a tree for logs. Y opens the bag.');
+  freshWorld = true;
+  closeUI(); enterGame();
 }
 function deleteWorld(id) {
   lsDel(WORLD_KEY + id);
@@ -659,7 +635,7 @@ function buildWorlds() {
   nameRow.appendChild(name); ctxEl.appendChild(nameRow);
   const acts = mk('div', 'acts');
   const act = (label, fn, cls) => { const b = mk('button', 'foc act' + (cls ? ' ' + cls : ''), label); b.type = 'button'; b.addEventListener('click', fn); acts.appendChild(b); return b; };
-  if (selWorld !== worldId) act('Play this world', () => { const id = selWorld; closeUI(); playWorld(id); toast('Loaded ' + worldMeta(id).name); }, 'go');
+  if (selWorld !== worldId) act('Play this world', () => { const id = selWorld; closeUI(); playWorld(id); enterGame(); toast('Loaded ' + worldMeta(id).name); }, 'go');
   act('Save now', () => { toast(saveNow() ? 'Saved' : 'Could not save'); rebuildWorlds(); });
   act('New world', () => newWorld());
   act(delArmed === 1 ? 'Press again to delete for good' : 'Delete this world', () => {
@@ -689,7 +665,7 @@ function rebuildWorlds() {
   setFocus(keep >= 0 && els[keep] ? els[keep] : first);
 }
 function loadCode(text) {
-  importWorld(text).then(() => { closeUI(); toast('Loaded ' + worldMeta(worldId).name + ' as a new world'); },
+  importWorld(text).then(() => { closeUI(); enterGame(); toast('Loaded ' + worldMeta(worldId).name + ' as a new world'); },
     e => toast(e && e.message === 'storage full' ? 'No room to store that world: delete one first' : 'That is not a Voxel quarry save code'));
 }
 async function copyCode() {
@@ -727,6 +703,16 @@ const keys = Object.create(null);
 addEventListener('keydown', e => {
   const tag = e.target && e.target.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA') { if (e.code === 'Escape') e.target.blur(); return; }   // typing a world name or pasting a save code
+  if (!uiOpen && frontOpen()) {
+    const k = e.code;
+    if (splashUp) { if (!e.repeat) leaveSplash(); }
+    else if (k === 'ArrowUp' || k === 'KeyW') uiNav(0, -1); else if (k === 'ArrowDown' || k === 'KeyS') uiNav(0, 1);
+    else if (k === 'ArrowLeft' || k === 'KeyA') uiNav(-1, 0); else if (k === 'ArrowRight' || k === 'KeyD') uiNav(1, 0);
+    else if (k === 'Enter' || k === 'Space') { if (!e.repeat) uiAct(); }
+    else if (k === 'Escape') { if (!e.repeat) frontBack(); }
+    else return;
+    e.preventDefault(); return;
+  }
   if (uiOpen) {
     const k = e.code;
     if (k === 'ArrowUp' || k === 'KeyW') uiNav(0, -1); else if (k === 'ArrowDown' || k === 'KeyS') uiNav(0, 1);
@@ -743,7 +729,8 @@ addEventListener('keydown', e => {
   if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
   if (e.code === 'KeyF' && mode === 'creative') setFly(!P.fly);
   if (e.code === 'KeyE' && mode === 'survival') openUI({});
-  if (e.code === 'KeyH') togglePanel();
+  if (e.code === 'KeyH') showMenu('help');
+  if (e.code === 'Escape' || e.code === 'KeyP') showMenu('pause');
   if (e.code === 'KeyQ') doPick();
   if (e.code === 'BracketLeft' || e.code === 'BracketRight') turnPage(e.code === 'BracketLeft' ? -1 : 1);
   if (e.code.startsWith('Digit')) { const n = +e.code.slice(5); if (n >= 1 && n <= 9) select(n - 1); }
@@ -839,10 +826,21 @@ function update(dt) {
     const rx = dead0(gp.axes[2] || 0), ry = dead0(gp.axes[3] || 0);
     let any = ax || ay || rx || ry;
     for (let i = 0; i < gp.buttons.length && !any; i++) any = down(gp, i);
-    if (any && !usingPad) { usingPad = true; showTouch(false); if (AU.sound && !audioLive()) toast('Tap the screen once to switch sound on'); }
-    if (hit(9) && !uiOpen) togglePanel();
-    if (hit(8)) { if (uiOpen) closeUI(); else openUI({ worlds: true }); }
-    if (uiOpen) {
+    if (any && !usingPad) { usingPad = true; showTouch(false); if (started && AU.sound && !audioLive()) toast('Tap the screen once to switch sound on'); }
+    const menuUp = !uiOpen && frontOpen();
+    if (menuUp) {
+      let pressed = false; for (let i = 0; i < gp.buttons.length && !pressed; i++) pressed = hit(i);
+      if (splashUp) { if (pressed) leaveSplash(); }
+      else {
+        if (hit(12)) uiNav(0, -1); if (hit(13)) uiNav(0, 1); if (hit(14)) uiNav(-1, 0); if (hit(15)) uiNav(1, 0);
+        const nx = Math.abs(ax) > 0.6 ? Math.sign(ax) : 0, ny = Math.abs(ay) > 0.6 ? Math.sign(ay) : 0;
+        if (nx || ny) { navCd -= dt; if (navCd <= 0) { uiNav(nx, nx ? 0 : ny); navCd = 0.22; } } else navCd = 0;
+        if (hit(0)) uiAct();
+        if (hit(1) || hit(9)) frontBack();
+      }
+    } else if (hit(9) && !uiOpen) showMenu('pause');
+    else if (hit(8)) { if (uiOpen) closeUI(); else openUI({ worlds: true }); }
+    if (menuUp) { /* handled above */ } else if (uiOpen) {
       if (hit(12)) uiNav(0, -1); if (hit(13)) uiNav(0, 1); if (hit(14)) uiNav(-1, 0); if (hit(15)) uiNav(1, 0);
       const nx = Math.abs(ax) > 0.6 ? Math.sign(ax) : 0, ny = Math.abs(ay) > 0.6 ? Math.sign(ay) : 0;
       if (nx || ny) { navCd -= dt; if (navCd <= 0) { uiNav(nx, nx ? 0 : ny); navCd = 0.2; } } else navCd = 0;
@@ -853,18 +851,12 @@ function update(dt) {
     } else {
       mx += ax; mz -= ay;
       lx += (rx * Math.abs(rx) * 0.6 + rx * 0.4) * 2.9; ly += (ry * Math.abs(ry) * 0.6 + ry * 0.4) * 2.1;
-      const card = !panel.hidden;                         // while the controls card is up, the D-pad and A work its buttons
-      if (card) {
-        if (hit(12)) uiNav(0, -1); if (hit(13)) uiNav(0, 1); if (hit(14)) uiNav(-1, 0); if (hit(15)) uiNav(1, 0);
-        if (hit(0)) uiAct();
-        if (hit(1)) togglePanel(false);
-      }
-      jump = down(gp, 0) && !card; sink = down(gp, 1); brk = down(gp, 7); plc = down(gp, 6);
+      jump = down(gp, 0); sink = down(gp, 1); brk = down(gp, 7); plc = down(gp, 6);
       if (hit(2)) doPick();
       if (hit(3)) { if (mode === 'survival') openUI({}); else setFly(!P.fly); }
-      if (hit(4) || (hit(14) && !card)) select(slot - 1);
-      if (hit(5) || (hit(15) && !card)) select(slot + 1);
-      if (!card) { if (hit(12)) turnPage(-1); if (hit(13)) turnPage(1); }
+      if (hit(4) || hit(14)) select(slot - 1);
+      if (hit(5) || hit(15)) select(slot + 1);
+      if (hit(12)) turnPage(-1); if (hit(13)) turnPage(1);
       if (hit(10)) sprint = !sprint;
       if (!ax && !ay) sprint = false;
       fast = sprint;
@@ -872,7 +864,7 @@ function update(dt) {
   } else if (padState !== 'blocked') { setPad('', STANDALONE && !touchedOnce ? 'Tap the screen once, then press a controller button' : 'Press any controller button'); padPrev.length = 0; }
 
   const survival = mode === 'survival', day = dayFactor();
-  if (uiOpen) { done(); return; }
+  if (uiOpen || frontOpen()) { done(); return; }
 
   if (keys.KeyW || keys.ArrowUp) mz += 1; if (keys.KeyS || keys.ArrowDown) mz -= 1;
   if (keys.KeyD || keys.ArrowRight) mx += 1; if (keys.KeyA || keys.ArrowLeft) mx -= 1;
@@ -966,11 +958,15 @@ function frame(t) {
   update(dt);
   const day = dayFactor();
   machT += dt;
+  if (!started || paused) machT = 0;
   while (machT >= 0.1) { machT -= 0.1; tickMachines(0.1, day); }
   streamChunks(7, viewDist);
 
+  // on the title screen the camera hangs above the player and turns slowly
+  let camYaw = P.yaw, camPitch = P.pitch;
   camX = P.x; camY = P.y + EYE; camZ = P.z;
-  if (target && !aimMob) {
+  if (!started) { titleYaw += dt * 0.045; camYaw = titleYaw; camPitch = -0.2; camY += 11; }
+  if (target && !aimMob && started) {
     const e = 0.006, x = target.x, y = target.y, z = target.z, w = TID.white;
     dynBox(dynGlass, x - e, y - e, z - e, x + 1 + e, y + 1 + e, z + 1 + e, w, w, 2, 0);
     if (mine.p > 0) { const c = TID['crack' + Math.min(3, Math.floor(mine.p * 4))]; dynBox(dynGlass, x - e, y - e, z - e, x + 1 + e, y + 1 + e, z + 1 + e, c, c, 2, 0); }
@@ -983,7 +979,7 @@ function frame(t) {
 
   const under = headIn === B.lava ? 2 : headIn === B.water ? 1 : 0;
   if (under !== wasUnder) { wasUnder = under; tintEl.style.display = under ? 'block' : 'none'; tintEl.style.background = under === 2 ? 'rgba(220,80,10,.5)' : 'rgba(20,70,140,.22)'; }
-  renderWorld({ x: camX, y: camY, z: camZ, yaw: P.yaw, pitch: P.pitch }, { day, tod: mode === 'creative' ? 0.17 : tod, under, viewDist, time: clock, shadows });
+  renderWorld({ x: camX, y: camY, z: camZ, yaw: camYaw, pitch: camPitch }, { day, tod: mode === 'creative' ? 0.17 : tod, under, viewDist, time: clock, shadows });
 
   // if the device cannot keep up, drop the sun shadows once rather than stutter
   if (shadows && !shadowsPinned) { slowAvg += (dt - slowAvg) * 0.02; if (clock > 12 && slowAvg > 0.036) { setShadows(false); shadowsPinned = true; saveSettings(); toast('Shadows turned off to keep things smooth'); } }
@@ -1030,11 +1026,8 @@ function start(data) {
   const fresh = !saved;
   applySave(saved);
   saveNow();
-  setFocus($('closeBtn'));
-  if (STANDALONE) toast('Tap the screen once so the controller and sound can start');
-  else if (fresh && mode === 'survival') toast('Hold R2 on a tree for logs. Y opens the bag.');
+  freshWorld = fresh;
+  showSplash();
   if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => Object.assign({ worldId }, snapshot()));
   requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); });
 }
-if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start);
-else start((window.claude && window.claude.hot && window.claude.hot.data) || {});

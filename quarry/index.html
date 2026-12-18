@@ -62,10 +62,12 @@ button:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
 #pad.on::before{background:#6fd08c}
 #pad.blocked::before{background:#e5653c}
 #mode b{color:var(--copper)}
-#helpBtn{pointer-events:auto;cursor:pointer;font:400 11px var(--display)}
+#menuBtn{pointer-events:auto;cursor:pointer;font:400 11px var(--display);padding:7px 12px}
 #toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(48px + env(safe-area-inset-top));max-width:calc(100% - 28px);white-space:normal;text-align:center;
   font:400 11px var(--display);letter-spacing:.05em;pointer-events:none;opacity:0;transition:opacity .3s;z-index:5}
 #toast.on{opacity:1}
+#toast{z-index:9}
+.act.sel{outline:2px solid #fff;outline-offset:2px}
 .uiopen #toast{top:auto;bottom:calc(6px + env(safe-area-inset-bottom))}
 @media (max-width:560px){#pad{display:none}}
 </style>
@@ -74,57 +76,60 @@ button:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
 </div>
 <div class="hud" id="topR">
   <div class="chip" id="mode"><b>DAY</b> <span id="pos"></span></div>
-  <button class="chip" id="helpBtn" type="button">CONTROLS</button>
+  <button class="chip" id="menuBtn" type="button">MENU</button>
 </div>
 <div class="chip" id="toast" role="status"></div>
 
 <style>
-#panel{position:fixed;left:calc(14px + env(safe-area-inset-left));top:calc(46px + env(safe-area-inset-top));
-  width:min(340px,calc(100% - 28px));max-height:calc(100% - 150px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;
-  background:var(--panel);border:1px solid var(--edge);border-left:3px solid var(--copper);border-radius:4px;padding:12px 14px 14px}
-#panel[hidden]{display:none}
-#panel h1{font:400 17px/1.1 var(--display);margin:0 0 2px;letter-spacing:.04em;text-wrap:balance}
-#panel p{margin:0 0 10px;color:var(--mute);font-size:13.5px}
-#panel dl{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;margin:0 0 10px;align-items:baseline}
-#panel dt{font:400 10.5px var(--display);background:rgba(255,255,255,.1);border:1px solid var(--edge);border-radius:3px;padding:2px 6px;text-align:center;white-space:nowrap}
-#panel dd{margin:0}
-#panel .alt{font-size:12.5px;color:var(--mute);margin:0 0 4px}
-#panel .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-#panel .row button{background:rgba(255,255,255,.08);border:1px solid var(--edge);border-radius:4px;padding:6px 11px;cursor:pointer;font-size:13.5px}
-#panel .row button.go{background:var(--copper);border-color:var(--copper);color:#1b1410;font-weight:600}
-.foc.sel{outline:2px solid #fff;outline-offset:2px}
+/* title, menu and pause: one left-hand pane over the live world */
+#front{position:fixed;inset:0;z-index:6;display:flex;background:linear-gradient(90deg,rgba(8,10,14,.9) 0,rgba(8,10,14,.66) 36%,rgba(8,10,14,0) 74%)}
+#front[hidden]{display:none}
+#front.pause,#front.settings,#front.help{background:linear-gradient(90deg,rgba(8,10,14,.92) 0,rgba(8,10,14,.74) 40%,rgba(8,10,14,.38) 100%)}
+#frontPane{width:min(440px,100%);display:flex;flex-direction:column;justify-content:center;gap:14px;overflow-y:auto;
+  padding:calc(20px + env(safe-area-inset-top)) 24px calc(20px + env(safe-area-inset-bottom)) calc(30px + env(safe-area-inset-left))}
+#front.help #frontPane{width:min(860px,100%);justify-content:flex-start}
+#front.splash{cursor:pointer}
+.logo{margin:0;font:400 clamp(34px,10vh,58px)/.92 var(--display);letter-spacing:.03em;color:#fff;text-shadow:0 4px 0 #0a0b0e,5px 5px 0 rgba(0,0,0,.45)}
+.logo .q{color:var(--copper)}
+.logo.big{font-size:clamp(44px,17vh,96px)}
+.tag{margin:0;font-size:clamp(15px,3.6vh,20px);color:var(--mute)}
+.prompt{margin:10px 0 0;font:400 clamp(13px,3.4vh,17px) var(--display);letter-spacing:.14em;color:#fff;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.head{margin:0;font:400 clamp(22px,6vh,30px)/1 var(--display);letter-spacing:.05em}
+.sub,.foot{margin:-6px 0 0;font-size:14px;color:var(--mute)}
+.foot{margin:2px 0 0}
+.items{display:flex;flex-direction:column;gap:7px}
+.mbtn{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:46px;padding:6px 16px;text-align:left;cursor:pointer;
+  background:rgba(24,28,34,.82);border:1px solid var(--edge);border-left:4px solid transparent;border-radius:4px;font:600 18px/1.15 var(--body)}
+.mbtn small{font:400 13.5px var(--body);color:var(--mute);text-align:right}
+.mbtn.primary{background:var(--copper);border-color:var(--copper);color:#1b1410}
+.mbtn.primary small{color:#3b2410}
+.mbtn.back{align-self:flex-start;min-height:40px;font-weight:400}
+.mbtn.sel{border-left-color:#fff;outline:2px solid #fff;outline-offset:1px}
+.mbtn:not(.primary).sel{background:rgba(229,138,60,.3)}
+#front.menu .items .mbtn{animation:rise .28s both}
+#front.menu .items .mbtn:nth-child(2){animation-delay:.03s} #front.menu .items .mbtn:nth-child(3){animation-delay:.06s}
+#front.menu .items .mbtn:nth-child(4){animation-delay:.09s} #front.menu .items .mbtn:nth-child(5){animation-delay:.12s}
+#front.settings .items .mbtn{animation:none}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.help{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px 26px;font-size:14.5px}
+.help h3{margin:0 0 7px;font:400 11px var(--display);letter-spacing:.08em;color:var(--copper)}
+.help h3:not(:first-child){margin-top:14px}
+.help ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.help p{margin:0;color:var(--ink)}
+.help dl{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;margin:0;align-items:baseline}
+.help dt{font:400 10.5px var(--display);background:rgba(255,255,255,.1);border:1px solid var(--edge);border-radius:3px;padding:2px 6px;text-align:center;white-space:nowrap}
+.help dd{margin:0}
+@media (max-height:450px){
+  #frontPane{gap:10px;justify-content:flex-start;padding-top:calc(14px + env(safe-area-inset-top))}
+  #front.splash #frontPane{justify-content:center}
+  .logo:not(.big){font-size:28px} .logo:not(.big) br{display:none} .logo:not(.big) .q{margin-left:.35em}
+  .mbtn{min-height:42px;font-size:17px} .items{gap:6px}
+}
+/* nothing from the game's HUD shows while a menu is up */
+.infront #bar,.infront #topL,.infront #topR,.infront #cross,.infront #mine,.infront #touch{display:none!important}
 </style>
-<section id="panel" aria-label="Controls">
-  <h1>Voxel quarry</h1>
-  <p>An endless world. Mine it, craft tools, smelt ore, then wire up machines and let a quarry dig for you. Keep a torch lit: creatures spawn in the dark. It saves as you play.</p>
-  <dl>
-    <dt>L stick</dt><dd>Move</dd>
-    <dt>R stick</dt><dd>Look</dd>
-    <dt>R2</dt><dd>Hold to mine, or hit a creature</dd>
-    <dt>L2</dt><dd>Place, eat, or open a table, chest or machine</dd>
-    <dt>L1 R1</dt><dd>Change hotbar slot</dd>
-    <dt>Y</dt><dd>Bag and crafting (fly, in creative)</dd>
-    <dt>A</dt><dd>Jump. In a screen: pick up, put down, craft</dd>
-    <dt>X</dt><dd>In a screen: send a stack across, craft all</dd>
-    <dt>B</dt><dd>Close a screen (sink, in creative)</dd>
-    <dt>L3</dt><dd>Sprint</dd>
-    <dt>D-pad</dt><dd>Move around a screen. Creative: more blocks</dd>
-    <dt>Menu</dt><dd>Show or hide this card. D-pad and A work its buttons</dd>
-    <dt>View</dt><dd>Worlds and saves</dd>
-  </dl>
-  <p class="alt">Keyboard: WASD, mouse, Space, Shift to sprint, E for the bag, Q to send a stack, R for half, F to fly in creative, 1 to 9, H for this card.</p>
-  <p class="alt">Touch: drag left side to move, right side to look, hold still on the right side to mine.</p>
-  <div class="row">
-    <button class="go foc" id="closeBtn" type="button">Start digging</button>
-    <button class="foc" id="worldsBtn" type="button">Worlds and saves</button>
-    <button class="foc" id="modeBtn" type="button">Switch to creative</button>
-    <button class="foc" id="soundBtn" type="button">Sound: on</button>
-    <button class="foc" id="musicBtn" type="button">Music: on</button>
-    <button class="foc" id="viewBtn" type="button">View distance: 6 chunks</button>
-    <button class="foc" id="gfxBtn" type="button">Shadows: on</button>
-    <button class="foc" id="fsBtn" type="button" hidden>Full screen</button>
-  </div>
-</section>
+<div id="front" hidden><div id="frontPane"></div></div>
 
 <style>
 #bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none}
@@ -157,9 +162,11 @@ button:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
 </div>
 
 <style>
-#ui{position:fixed;inset:0;background:rgba(10,12,16,.6);display:flex;align-items:center;justify-content:center;padding:10px}
+#ui{position:fixed;inset:0;z-index:7;background:rgba(10,12,16,.62);display:flex;align-items:center;justify-content:center;padding:calc(10px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
 #ui[hidden]{display:none}
-#uiBox{display:flex;flex-wrap:wrap;gap:12px 18px;width:min(740px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:1px solid var(--edge);border-top:3px solid var(--copper);border-radius:4px;padding:12px 14px 14px}
+#uiBox{display:flex;flex-wrap:wrap;gap:14px 22px;width:min(780px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:1px solid var(--edge);border-top:3px solid var(--copper);border-radius:5px;padding:16px 20px 18px}
+#ui.solo #uiBox{width:min(620px,100%)}
+#ui.solo #ctx{gap:12px 14px}
 #uiBox h2{font:400 13px var(--display);letter-spacing:.06em;margin:0 0 8px}
 #uiBox .col{min-width:0}
 #uiBox .col.ctx{flex:1 1 270px}
@@ -185,14 +192,16 @@ button:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
 .rec b{font-weight:600;font-size:14px}
 .rec small{font-size:12px;color:var(--mute)}
 #ui.solo #uiBox .col:first-child{display:none}
-#worldList{flex-basis:100%;display:flex;flex-direction:column;gap:3px;max-height:132px;overflow-y:auto;padding-right:2px}
+#worldList{flex-basis:100%;display:flex;flex-direction:column;gap:5px;max-height:150px;overflow-y:auto;padding-right:2px}
+.rec.world{padding:8px 12px}
+.rec.world b{font-size:16px}
 .rec.world{grid-template-columns:1fr}
 .rec.world.cur{border-color:var(--copper)}
 .field{flex-basis:100%;font:400 10px var(--display);letter-spacing:.05em;color:var(--mute);display:flex;align-items:center;gap:8px}
 .field input,#saveCode{flex:1;min-width:0;background:rgba(0,0,0,.45);color:var(--ink);border:1px solid var(--edge);border-radius:3px;padding:5px 8px;font:400 14px var(--body);-webkit-user-select:text;user-select:text;touch-action:auto}
 #saveCode{flex-basis:100%;font:12px/1.3 ui-monospace,Menlo,Consolas,monospace;resize:none}
-.acts{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px}
-.act{background:rgba(255,255,255,.08);border:1px solid var(--edge);border-radius:4px;padding:6px 11px;cursor:pointer;font-size:13.5px}
+.acts{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px}
+.act{background:rgba(255,255,255,.08);border:1px solid var(--edge);border-radius:4px;padding:9px 14px;cursor:pointer;font-size:15px}
 .act.go{background:var(--copper);border-color:var(--copper);color:#1b1410;font-weight:600}
 </style>
 <div id="ui" hidden>
@@ -217,6 +226,7 @@ button:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
 <script src="js/machines.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/game.js"></script>
+<script src="js/menu.js"></script>
 <script>
 // Keeps the Home Screen copy playable offline. Hosts that do not allow service workers just skip this.
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
