@@ -84,10 +84,17 @@ button:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
 /* title, menu and pause: one left-hand pane over the live world */
 #front{position:fixed;inset:0;z-index:6;display:flex;background:linear-gradient(90deg,rgba(8,10,14,.9) 0,rgba(8,10,14,.66) 36%,rgba(8,10,14,0) 74%)}
 #front[hidden]{display:none}
-#front.pause,#front.settings,#front.help,#front.credits{background:linear-gradient(90deg,rgba(8,10,14,.92) 0,rgba(8,10,14,.74) 40%,rgba(8,10,14,.38) 100%)}
+#front.pause,#front.settings,#front.help,#front.credits,#front.phone{background:linear-gradient(90deg,rgba(8,10,14,.92) 0,rgba(8,10,14,.74) 40%,rgba(8,10,14,.38) 100%)}
 #frontPane{width:min(440px,100%);display:flex;flex-direction:column;justify-content:center;gap:14px;overflow-y:auto;
   padding:calc(20px + env(safe-area-inset-top)) 24px calc(20px + env(safe-area-inset-bottom)) calc(30px + env(safe-area-inset-left))}
-#front.help #frontPane,#front.credits #frontPane{width:min(860px,100%);justify-content:flex-start}
+#front.help #frontPane,#front.credits #frontPane,#front.phone #frontPane{width:min(860px,100%);justify-content:flex-start}
+#front.phone .items{flex-direction:row;flex-wrap:wrap} #front.phone .items .mbtn{flex:0 1 300px;animation:none}
+.pair{display:flex;gap:20px;align-items:flex-start}
+.pair canvas{width:min(190px,34vh);height:auto;aspect-ratio:1;border-radius:6px;flex:none;image-rendering:pixelated}
+.pairText ol{margin:0 0 10px;padding-left:20px;display:grid;gap:6px} .pairText b{font-weight:600}
+.pairText .code{font:400 20px var(--display);letter-spacing:.14em;color:var(--copper);white-space:nowrap}
+.pairStatus{margin:0 0 8px;padding:7px 11px;border:1px solid var(--edge);border-left:3px solid var(--mute);border-radius:4px;background:rgba(255,255,255,.06)}
+.pairStatus.good{border-left-color:#6fcf7a}
 .help a{color:var(--copper)}
 #front.splash{cursor:pointer}
 .logo{margin:0;font:400 clamp(34px,10vh,58px)/.92 var(--display);letter-spacing:.03em;color:#fff;text-shadow:0 4px 0 #0a0b0e,5px 5px 0 rgba(0,0,0,.45)}
@@ -233,6 +240,8 @@ button:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
 <script src="js/machines.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/game.js"></script>
+<script src="js/link.js"></script>
+<script src="js/phone.js"></script>
 <script src="js/menu.js"></script>
 <script>
 // Keeps the Home Screen copy playable offline. Hosts that do not allow service workers just skip this.

@@ -803,6 +803,8 @@ function readPad() {
   let pads;
   try { pads = navigator.getGamepads ? navigator.getGamepads() : []; }
   catch (e) { setPad('blocked', 'Controllers are blocked in this view. Open the page in Safari.'); return null; }
+  const far = typeof remotePadLive === 'function' ? remotePadLive() : null;   // a phone paired as the controller
+  if (far) return far;
   let gp = null;
   for (let i = 0; i < pads.length; i++) { const p = pads[i]; if (p && p.connected !== false && (!gp || (p.mapping === 'standard' && gp.mapping !== 'standard'))) gp = p; }
   return gp;
@@ -821,12 +823,12 @@ function update(dt) {
   const done = () => { if (gp) for (let i = 0; i < gp.buttons.length; i++) padPrev[i] = down(gp, i); };
 
   if (gp) {
-    setPad('on', 'Controller connected');
+    setPad('on', gp.remote ? 'Phone controller connected' : 'Controller connected');
     ax = dead0(gp.axes[0] || 0); ay = dead0(gp.axes[1] || 0);
     const rx = dead0(gp.axes[2] || 0), ry = dead0(gp.axes[3] || 0);
     let any = ax || ay || rx || ry;
     for (let i = 0; i < gp.buttons.length && !any; i++) any = down(gp, i);
-    if (any && !usingPad) { usingPad = true; showTouch(false); if (started && AU.sound && !audioLive()) toast('Tap the screen once to switch sound on'); }
+    if (any && !usingPad) { usingPad = true; showTouch(false); if (started && AU.sound && !audioLive()) toast(gp.remote ? 'Click the game once to switch sound on' : 'Tap the screen once to switch sound on'); }
     const menuUp = !uiOpen && frontOpen();
     if (menuUp) {
       let pressed = false; for (let i = 0; i < gp.buttons.length && !pressed; i++) pressed = hit(i);
@@ -956,6 +958,7 @@ const posEl = $('pos'), modeB = $('mode').firstChild;
 function frame(t) {
   const dt = Math.min(0.05, Math.max(0, (t - last) / 1000)); last = t; clock += dt;
   update(dt);
+  if (typeof phoneTick === 'function') phoneTick();
   const day = dayFactor();
   machT += dt;
   if (!started || paused) machT = 0;
@@ -1015,7 +1018,7 @@ function frame(t) {
   requestAnimationFrame(frame);
 }
 function start(data) {
-  loadSettings(); loadIndex();
+  loadSettings(); loadIndex(); if (typeof phoneLoad === 'function') phoneLoad();
   let saved = null;
   if (data && validSave(data)) { saved = data; if (worldMeta(data.worldId)) worldId = data.worldId; }   // carried across a page update
   if (!worldId) {

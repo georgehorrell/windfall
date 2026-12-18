@@ -17,6 +17,7 @@ function item(label, sub, fn, cls) {
 }
 const when = ts => new Date(ts).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const onOff = v => v ? 'On' : 'Off';
+const PHONE_OK = typeof setPhone === 'function' && !SANDBOXED;   // pairing needs outside connections, which the Claude app's frame does not allow
 
 function showSplash() {
   started = false; paused = false; splashUp = true; menuName = 'splash';
@@ -46,6 +47,7 @@ function showMenu(name, keepIndex) {
       item('Settings', '', () => showMenu('settings')),
       item('How to play', '', () => showMenu('help')),
       item('Credits', '', () => showMenu('credits')));
+    if (PHONE_OK && !matchMedia('(pointer: coarse)').matches) list.children[3].after(item('Phone controller', phone.on ? 'On' : '', () => showMenu('phone')));
     frontPane.append(list, el('p', 'foot', 'Saves on this device as you play.'));
   } else if (name === 'pause') {
     frontPane.append(el('h2', 'head', 'PAUSED'), el('p', 'sub', (w ? w.name : 'World') + ' · saved just now'));
@@ -70,8 +72,32 @@ function showMenu(name, keepIndex) {
       try { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p && p.then) p.then(again, () => toast('Full screen is blocked here')); }
       catch (e) { toast('Full screen is blocked here'); }
     }));
+    if (PHONE_OK) list.append(item('Phone controller', phone.on ? 'On' : 'Off', () => showMenu('phone')));
     list.append(item('Back', '', () => showMenu(back), 'back'));
     frontPane.append(list);
+  } else if (name === 'phone') {
+    // play on this screen with a phone, and the controller clipped to it, as the gamepad
+    frontPane.append(el('h2', 'head', 'PHONE CONTROLLER'));
+    const again = () => showMenu('phone', true);
+    list.append(
+      item('Phone controller', onOff(phone.on), () => { setPhone(!phone.on); again(); }),
+      item('Back', '', () => showMenu(back), 'back'));
+    frontPane.append(list);
+    if (phone.on) {
+      const pair = el('div', 'pair'), qr = el('canvas'), side = el('div', 'pairText'), status = el('p', 'pairStatus', '');
+      qr.width = qr.height = 360; qr.hidden = true; qr.setAttribute('aria-label', 'QR code for the phone page');
+      const url = phoneUrl().replace(/#.*$/, '').replace(/^https?:\/\//, '');
+      const steps = el('ol');
+      const s1 = el('li'); s1.append('On the phone, scan the code, or open ', el('b', '', url), ' and type ', el('b', 'code', phone.code), '.');
+      steps.append(s1, el('li', '', 'Press any button on the controller clipped to the phone. With no controller, the phone shows touch controls.'),
+        el('li', '', 'Click this window once so the game can play sound.'));
+      side.append(steps, status, el('p', 'foot', 'The code stays the same next time, so the phone page can live on its Home Screen.'));
+      pair.append(qr, side); frontPane.append(pair);
+      phone.ui = { status, qr, drawn: false };
+    } else {
+      frontPane.append(el('p', 'sub', 'Play on this screen and hold the phone as the gamepad. It needs both devices online; on the same Wi-Fi the link is usually direct.'));
+      phone.ui = null;
+    }
   } else if (name === 'help') {
     frontPane.append(el('h2', 'head', 'HOW TO PLAY'));
     list.append(item('Back', '', () => showMenu(back), 'back'));
