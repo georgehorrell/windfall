@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Voxel quarry</title>
+<meta name="claude:search" content="A first-person voxel survival and factory game that runs in the browser. Explore an endless generated world of biomes, caves and ore veins, mine and craft tools, smelt in furnaces, and build powered machines such as generators, solar panels, macerators and a quarry; creatures appear in the dark, and a creative mode gives free building and flying. It plays with a gamepad, keyboard and mouse, or touch, in a pixel-art look with hearts, a hotbar and a bag screen. A Minecraft-like block game with Tekkit-style industry.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Voxel quarry">
+<meta name="theme-color" content="#16181d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;600&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: full-bleed game canvas; HUD pinned to the corners; controls card on the left edge; bag and machines as a centred sheet */
+  --sky:#a8cfe6; --ink:#f4efe6; --mute:#b9c2c9; --panel:rgba(22,26,31,.88); --edge:rgba(255,255,255,.16); --copper:#e58a3c;
+  --heart:#e5484d; --airc:#7cc4f0;
+  --display:"Silkscreen","Courier New",monospace; --body:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--sky);color:var(--ink);font:400 15px/1.35 var(--body);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+button{font:inherit;color:inherit}
+button:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#tint,#hurt{position:fixed;inset:0;pointer-events:none}
+#tint{background:rgba(28,84,150,.38);display:none}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 58%,rgba(0,0,0,.34) 100%)}
+#hurt{background:radial-gradient(ellipse at center,rgba(200,30,30,0) 40%,rgba(200,30,30,.6) 100%);opacity:0;transition:opacity .35s}
+#hurt.on{opacity:1;transition:none}
+#cross{position:fixed;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;pointer-events:none;
+  background:linear-gradient(#fff,#fff) center/2px 100% no-repeat,linear-gradient(#fff,#fff) center/100% 2px no-repeat;mix-blend-mode:difference;opacity:.85}
+#mine{position:fixed;left:50%;top:50%;width:46px;height:5px;margin:16px 0 0 -23px;background:rgba(0,0,0,.55);border:1px solid var(--edge);border-radius:2px;display:none;pointer-events:none}
+#mine i{display:block;height:100%;width:0;background:var(--copper)}
+</style>
+<canvas id="gl" aria-label="Voxel world"></canvas>
+<div id="vig"></div>
+<div id="tint"></div>
+<div id="hurt"></div>
+<div id="cross"></div>
+<div id="mine"><i></i></div>
+
+<style>
+.hud{position:fixed;display:flex;gap:8px;align-items:center;pointer-events:none}
+#topL{top:calc(10px + env(safe-area-inset-top));left:calc(14px + env(safe-area-inset-left))}
+#topR{top:calc(10px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right))}
+.chip{background:var(--panel);border:1px solid var(--edge);border-radius:4px;padding:4px 9px;font-size:13px;letter-spacing:.02em;white-space:nowrap}
+.chip b{font:400 11px var(--display);letter-spacing:.06em}
+#pad::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#7d868e;margin-right:7px;vertical-align:1px}
+#pad.on::before{background:#6fd08c}
+#pad.blocked::before{background:#e5653c}
+#mode b{color:var(--copper)}
+#helpBtn{pointer-events:auto;cursor:pointer;font:400 11px var(--display)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(48px + env(safe-area-inset-top));max-width:calc(100% - 28px);white-space:normal;text-align:center;
+  font:400 11px var(--display);letter-spacing:.05em;pointer-events:none;opacity:0;transition:opacity .3s;z-index:5}
+#toast.on{opacity:1}
+.uiopen #toast{top:auto;bottom:calc(6px + env(safe-area-inset-bottom))}
+@media (max-width:560px){#pad{display:none}}
+</style>
+<div class="hud" id="topL">
+  <div class="chip" id="pad">Press any controller button</div>
+</div>
+<div class="hud" id="topR">
+  <div class="chip" id="mode"><b>DAY</b> <span id="pos"></span></div>
+  <button class="chip" id="helpBtn" type="button">CONTROLS</button>
+</div>
+<div class="chip" id="toast" role="status"></div>
+
+<style>
+#panel{position:fixed;left:calc(14px + env(safe-area-inset-left));top:calc(46px + env(safe-area-inset-top));
+  width:min(340px,calc(100% - 28px));max-height:calc(100% - 150px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;
+  background:var(--panel);border:1px solid var(--edge);border-left:3px solid var(--copper);border-radius:4px;padding:12px 14px 14px}
+#panel[hidden]{display:none}
+#panel h1{font:400 17px/1.1 var(--display);margin:0 0 2px;letter-spacing:.04em;text-wrap:balance}
+#panel p{margin:0 0 10px;color:var(--mute);font-size:13.5px}
+#panel dl{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;margin:0 0 10px;align-items:baseline}
+#panel dt{font:400 10.5px var(--display);background:rgba(255,255,255,.1);border:1px solid var(--edge);border-radius:3px;padding:2px 6px;text-align:center;white-space:nowrap}
+#panel dd{margin:0}
+#panel .alt{font-size:12.5px;color:var(--mute);margin:0 0 4px}
+#panel .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#panel .row button{background:rgba(255,255,255,.08);border:1px solid var(--edge);border-radius:4px;padding:6px 11px;cursor:pointer;font-size:13.5px}
+#panel .row button.go{background:var(--copper);border-color:var(--copper);color:#1b1410;font-weight:600}
+</style>
+<section id="panel" aria-label="Controls">
+  <h1>Voxel quarry</h1>
+  <p>An endless world. Mine it, craft tools, smelt ore, then wire up machines and let a quarry dig for you. Keep a torch lit: creatures spawn in the dark.</p>
+  <dl>
+    <dt>L stick</dt><dd>Move</dd>
+    <dt>R stick</dt><dd>Look</dd>
+    <dt>R2</dt><dd>Hold to mine, or hit a creature</dd>
+    <dt>L2</dt><dd>Place, eat, or open a table, chest or machine</dd>
+    <dt>L1 R1</dt><dd>Change hotbar slot</dd>
+    <dt>Y</dt><dd>Bag and crafting (fly, in creative)</dd>
+    <dt>A</dt><dd>Jump. In a screen: pick up, put down, craft</dd>
+    <dt>X</dt><dd>In a screen: send a stack across, craft all</dd>
+    <dt>B</dt><dd>Close a screen (sink, in creative)</dd>
+    <dt>L3</dt><dd>Sprint</dd>
+    <dt>D-pad</dt><dd>Move around a screen. Creative: more blocks</dd>
+    <dt>Menu</dt><dd>Show or hide this card</dd>
+  </dl>
+  <p class="alt">Keyboard: WASD, mouse, Space, Shift to sprint, E for the bag, Q to send a stack, R for half, F to fly in creative, 1 to 9, H for this card.</p>
+  <p class="alt">Touch: drag left side to move, right side to look, hold still on the right side to mine.</p>
+  <div class="row">
+    <button class="go" id="closeBtn" type="button">Start digging</button>
+    <button id="modeBtn" type="button">Switch to creative</button>
+    <button id="viewBtn" type="button">View distance: 6 chunks</button>
+    <button id="gfxBtn" type="button">Shadows: on</button>
+    <button id="fsBtn" type="button" hidden>Full screen</button>
+    <button id="newBtn" type="button">New world</button>
+  </div>
+</section>
+
+<style>
+#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none}
+#vitals{display:flex;justify-content:space-between;align-self:stretch;gap:8px;padding:0 4px}
+#vitals[hidden]{display:none}
+.pips{display:flex;gap:2px}
+.pips i{width:10px;height:10px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.28);border-radius:1px}
+#hp i.on{background:var(--heart)} #food i.on{background:var(--copper)} #air i.on{background:var(--airc)}
+#air{visibility:hidden} #air.show{visibility:visible}
+#barName{font:400 11px var(--display);letter-spacing:.06em;background:var(--panel);border:1px solid var(--edge);border-radius:3px;padding:2px 8px}
+#slots{display:flex;gap:4px;background:var(--panel);border:1px solid var(--edge);border-radius:5px;padding:4px;pointer-events:auto}
+.slot{position:relative;width:38px;height:38px;padding:3px;background:rgba(255,255,255,.06);border:2px solid transparent;border-radius:3px;cursor:pointer;line-height:0}
+.slot.sel{border-color:var(--copper);background:rgba(229,138,60,.22)}
+.slot canvas{width:100%;height:100%;image-rendering:pixelated}
+.slot span{position:absolute;right:1px;bottom:1px;font:400 9px/1 var(--display);text-shadow:1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000}
+@media (max-width:440px){#slots .slot{width:32px;height:32px}}
+#touch{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(86px + env(safe-area-inset-bottom));display:none;flex-direction:column;gap:8px}
+#touch.show{display:flex}
+#touch button{width:62px;height:46px;background:var(--panel);border:1px solid var(--edge);border-radius:6px;font:400 11px var(--display);touch-action:none}
+</style>
+<div id="bar">
+  <div id="vitals"><div class="pips" id="hp" aria-label="Health"></div><div class="pips" id="air" aria-label="Air"></div><div class="pips" id="food" aria-label="Food"></div></div>
+  <div id="barName">EMPTY HAND</div>
+  <div id="slots" role="toolbar" aria-label="Hotbar"></div>
+</div>
+<div id="touch">
+  <button id="tFly" type="button">BAG</button>
+  <button id="tPlace" type="button">USE</button>
+  <button id="tJump" type="button">JUMP</button>
+</div>
+
+<style>
+#ui{position:fixed;inset:0;background:rgba(10,12,16,.6);display:flex;align-items:center;justify-content:center;padding:10px}
+#ui[hidden]{display:none}
+#uiBox{display:flex;flex-wrap:wrap;gap:12px 18px;width:min(740px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:1px solid var(--edge);border-top:3px solid var(--copper);border-radius:4px;padding:12px 14px 14px}
+#uiBox h2{font:400 13px var(--display);letter-spacing:.06em;margin:0 0 8px}
+#uiBox .col{min-width:0}
+#uiBox .col.ctx{flex:1 1 270px}
+#bagGrid{display:grid;grid-template-columns:repeat(9,34px);gap:3px}
+#uiBox .slot{width:34px;height:34px}
+#bagGrid .slot:nth-child(-n+9){margin-bottom:6px;background:rgba(229,138,60,.1)}
+#bagGrid .slot.sel:nth-child(-n+9){background:rgba(229,138,60,.3)}
+#uiHint{font-size:12.5px;color:var(--mute);margin:8px 0 0;max-width:330px;min-height:2.7em}
+#ctx{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end}
+.grp label,.meter label{display:block;font:400 10px var(--display);letter-spacing:.05em;color:var(--mute);margin-bottom:3px}
+.grp .row{display:flex;flex-wrap:wrap;gap:3px}
+.grp.wide{flex-basis:100%}
+.grp.wide .row{display:grid;grid-template-columns:repeat(9,34px)}
+.meter{flex:1 1 110px}
+.track{height:9px;background:rgba(0,0,0,.5);border:1px solid var(--edge);border-radius:2px;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--copper)}
+.status{flex-basis:100%;font-size:12.5px;color:var(--mute);margin:0}
+#recipes{flex-basis:100%;display:flex;flex-direction:column;gap:3px;max-height:214px;overflow-y:auto;padding-right:2px}
+.rec{display:grid;grid-template-columns:26px 1fr;gap:1px 9px;align-items:center;text-align:left;background:rgba(255,255,255,.05);border:2px solid transparent;border-radius:3px;padding:4px 7px;cursor:pointer;opacity:.5}
+.rec.can{opacity:1}
+.rec.sel{border-color:var(--copper);background:rgba(229,138,60,.2)}
+.rec canvas{grid-row:1 / span 2;width:26px;height:26px;image-rendering:pixelated}
+.rec b{font-weight:600;font-size:14px}
+.rec small{font-size:12px;color:var(--mute)}
+</style>
+<div id="ui" hidden>
+  <section id="uiBox" aria-label="Bag">
+    <div class="col">
+      <h2>BAG</h2>
+      <div id="bagGrid"></div>
+      <p id="uiHint"></p>
+    </div>
+    <div class="col ctx">
+      <h2 id="ctxTitle">CRAFT</h2>
+      <div id="ctx"></div>
+    </div>
+  </section>
+</div>
+
+<script src="js/defs.js"></script>
+<script src="js/textures.js"></script>
+<script src="js/world.js"></script>
+<script src="js/mesh.js"></script>
+<script src="js/render.js"></script>
+<script src="js/machines.js"></script>
+<script src="js/game.js"></script>
+<script>
+// Keeps the Home Screen copy playable offline. Hosts that do not allow service workers just skip this.
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) { /* not allowed here */ }
+}
+</script>
+</body>
+</html>

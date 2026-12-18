@@ -1,0 +1,808 @@
+'use strict';
+/* The game itself: player, chunk streaming, mining and building, bag and machine screens, creatures, input, saving. */
+
+const $ = id => document.getElementById(id);
+const STORE = 'voxel-quarry-v3';
+const DAYLEN = 600;
+
+let mode = 'survival', slot = 0, page = 0, hp = 10, food = 10, air = 10, tod = 0.02, viewDist = 6;
+let spawnPt = [8.5, 80, 8.5];
+const inv = new Array(36).fill(null);                    // 0..8 is the hotbar
+const P = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, hw: 0.3, h: 1.8, yaw: 0.6, pitch: -0.2, ground: false, fly: false, landV: 0 };
+const EYE = 1.62;
+const mobs = [];
+
+/* ---------- chunk streaming ---------- */
+const SPIRAL = [];
+for (let dz = -13; dz <= 13; dz++) for (let dx = -13; dx <= 13; dx++) SPIRAL.push([dx, dz, Math.hypot(dx, dz)]);
+SPIRAL.sort((a, b) => a[2] - b[2]);
+function ensureChunk(cx, cz) { let c = chunkAt(cx, cz); if (!c) { c = generateChunk(cx, cz); chunks.set(c.key, c); } return c; }
+// build the nearest chunk that needs it, then the next, until the time budget runs out
+function streamChunks(ms, radius) {
+  const pcx = Math.floor(P.x / 16), pcz = Math.floor(P.z / 16), t0 = performance.now();
+  for (const o of SPIRAL) {
+    if (o[2] > radius + 0.5) break;
+    const cx = pcx + o[0], cz = pcz + o[1], c = chunkAt(cx, cz);
+    if (c && c.meshed && !c.dirty) continue;
+    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) if (!chunkAt(cx + dx, cz + dz)) { ensureChunk(cx + dx, cz + dz); if (performance.now() - t0 > ms) return false; }
+    lightAndMesh(chunkAt(cx, cz));
+    if (performance.now() - t0 > ms) return false;
+  }
+  return true;
+}
+function unloadFar() {
+  const pcx = Math.floor(P.x / 16), pcz = Math.floor(P.z / 16);
+  for (const c of chunks.values()) if (Math.max(Math.abs(c.cx - pcx), Math.abs(c.cz - pcz)) > viewDist + 3) { freeChunk(c); chunks.delete(c.key); }
+  lastK = -1; lastC = null;
+}
+function setBlock(x, y, z, id) {
+  if (y < 0 || y >= WY) return;
+  const cx = x >> 4, cz = z >> 4, lx = x & 15, lz = z & 15, li = (y * 16 + lz) * 16 + lx, k = ckey(cx, cz);
+  let ed = edits.get(k); if (!ed) { ed = new Map(); edits.set(k, ed); }
+  ed.set(li, id);
+  const c = chunkAt(cx, cz);
+  if (c) {
+    c.data[li] = id; c.dirty = true; if (id && y + 1 > c.top) c.top = y + 1;
+    // a block on the chunk's edge also changes the faces and shading next door
+    const ex = lx === 0 ? -1 : lx === 15 ? 1 : 0, ez = lz === 0 ? -1 : lz === 15 ? 1 : 0;
+    const mark = (dx, dz) => { const n = chunkAt(cx + dx, cz + dz); if (n) n.dirty = true; };
+    if (ex) mark(ex, 0); if (ez) mark(0, ez); if (ex && ez) mark(ex, ez);
+  }
+  queueSave();
+}
+
+/* ---------- bodies ---------- */
+function solid(x, y, z) {
+  if (y < 0) return true;
+  if (y >= WY) return false;
+  const c = chunkAt(x >> 4, z >> 4);
+  if (!c) return true;                                   // ground that is not built yet holds you up
+  return SOLID[c.data[(y * 16 + (z & 15)) * 16 + (x & 15)]] === 1;
+}
+function hits(e) {
+  const x0 = Math.floor(e.x - e.hw), x1 = Math.floor(e.x + e.hw), y0 = Math.floor(e.y), y1 = Math.floor(e.y + e.h), z0 = Math.floor(e.z - e.hw), z1 = Math.floor(e.z + e.hw);
+  for (let y = y0; y <= y1; y++) for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) if (solid(x, y, z)) return true;
+  return false;
+}
+function moveAxis(e, a, d) {
+  if (!d) return;
+  const steps = Math.max(1, Math.ceil(Math.abs(d) / 0.4)), s = d / steps;
+  for (let i = 0; i < steps; i++) {
+    e[a] += s;
+    if (!hits(e)) continue;
+    if (a === 'y') {
+      if (s < 0) { e.y = Math.floor(e.y) + 1; e.ground = true; e.landV = e.vy; } else e.y = Math.floor(e.y + e.h) - e.h - 0.001;
+      e.vy = 0;
+    } else {
+      e[a] = s > 0 ? Math.floor(e[a] + e.hw) - e.hw - 0.001 : Math.floor(e[a] - e.hw) + 1 + e.hw + 0.001;
+      e['v' + a] = 0;
+    }
+    return;
+  }
+}
+function raycast(ox, oy, oz, dx, dy, dz, maxD) {
+  let x = Math.floor(ox), y = Math.floor(oy), z = Math.floor(oz);
+  const sx = dx > 0 ? 1 : -1, sy = dy > 0 ? 1 : -1, sz = dz > 0 ? 1 : -1;
+  const tdx = Math.abs(1 / dx), tdy = Math.abs(1 / dy), tdz = Math.abs(1 / dz);
+  let tmx = (dx > 0 ? x + 1 - ox : ox - x) * tdx, tmy = (dy > 0 ? y + 1 - oy : oy - y) * tdy, tmz = (dz > 0 ? z + 1 - oz : oz - z) * tdz;
+  let px = x, py = y, pz = z, t = 0;
+  for (let i = 0; i < 48; i++) {
+    const b = getB(x, y, z);
+    if (b !== 0 && SHAPE[b] !== 1) return { x, y, z, px, py, pz, b, t };
+    px = x; py = y; pz = z;
+    if (tmx < tmy && tmx < tmz) { t = tmx; x += sx; tmx += tdx; }
+    else if (tmy < tmz) { t = tmy; y += sy; tmy += tdy; }
+    else { t = tmz; z += sz; tmz += tdz; }
+    if (t > maxD) return null;
+  }
+  return null;
+}
+function rayBox(o, d, m) {
+  const mn = [m.x - m.hw, m.y, m.z - m.hw], mx = [m.x + m.hw, m.y + m.h, m.z + m.hw];
+  let t0 = 0, t1 = 3.8;
+  for (let i = 0; i < 3; i++) {
+    if (Math.abs(d[i]) < 1e-8) { if (o[i] < mn[i] || o[i] > mx[i]) return -1; continue; }
+    let a = (mn[i] - o[i]) / d[i], b = (mx[i] - o[i]) / d[i];
+    if (a > b) { const q = a; a = b; b = q; }
+    if (a > t0) t0 = a; if (b < t1) t1 = b;
+    if (t0 > t1) return -1;
+  }
+  return t0;
+}
+let target = null, aimMob = null;
+
+/* ---------- tools, mining, building ---------- */
+const heldId = () => mode === 'creative' ? PALETTE[page * 9 + slot] : (inv[slot] ? inv[slot].id : 0);
+const heldTool = () => { const d = DEF[heldId()]; return (d && d.tool) || null; };
+function breakInfo(b) {
+  const d = DEF[b], t = heldTool(), match = !!t && t.type === d.tool, can = d.tier === 0 || (match && t.tier >= d.tier);
+  return { can, time: d.hard < 0 ? Infinity : d.hard === 0 ? 0.06 : d.hard * (can ? 1.5 : 5) / (match ? t.speed : 1) * 0.75 };
+}
+function give(id, n) {
+  const left = invAdd(inv, id, n);
+  toast(left ? 'Bag is full' : '+' + n + ' ' + DEF[id].name);
+  invChanged();
+}
+function breakBlock(x, y, z, b, can) {
+  const inside = blockRemoved(x, y, z);
+  setBlock(x, y, z, 0);
+  const up = getB(x, y + 1, z);
+  if (SHAPE[up] === 2 || up === B.torch) { setBlock(x, y + 1, z, 0); if (up === B.torch && mode === 'survival') give(up, 1); }
+  if (mode !== 'survival') return;
+  if (can) {
+    if (b === B.leaves || b === B.pineleaves) { const r = Math.random(); if (r < 0.07 && b === B.leaves) give(B.apple, 1); else if (r < 0.13) give(B.stick, 1); }
+    else { const d = dropFor(b); if (d) give(d.id, d.n); }
+  }
+  for (const s of inside) give(s.id, s.n);
+}
+function placeBlock(id) {
+  if (!target) return false;
+  let x = target.px, y = target.py, z = target.pz;
+  if (SHAPE[target.b] === 2) { x = target.x; y = target.y; z = target.z; }
+  if (y < 1 || y >= WY || !loadedAt(x, z)) return false;
+  const cur = getB(x, y, z);
+  if (cur !== 0 && SHAPE[cur] !== 1 && SHAPE[cur] !== 2) return false;
+  if (SOLID[id] && x + 1 > P.x - P.hw && x < P.x + P.hw && z + 1 > P.z - P.hw && z < P.z + P.hw && y + 1 > P.y && y < P.y + P.h) return false;
+  if (SHAPE[id] === 2) { const under = getB(x, y - 1, z); if (under !== 1 && under !== 2 && under !== 8 && under !== 5) return false; }
+  setBlock(x, y, z, id); blockPlaced(x, y, z, id);
+  return true;
+}
+let placeCd = 0, breakCd = 0, atkCd = 0;
+function useItem() {
+  if (target) {
+    if (target.b === B.table) { openUI({ craft: 1 }); placeCd = 0.6; return; }
+    const t = teAt(target.x, target.y, target.z);
+    if (t && t.k !== 'cable') { openUI({ te: t }); placeCd = 0.6; return; }
+  }
+  const id = heldId(), d = DEF[id];
+  if (!d) return;
+  if (mode === 'creative') { if (d.block) placeBlock(id); return; }
+  const s = inv[slot];
+  if (d.food) {
+    if (food >= 9.5) { toast('Not hungry'); placeCd = 0.6; return; }
+    food = Math.min(10, food + d.food); s.n--; if (!s.n) inv[slot] = null; invChanged(); toast('Ate ' + d.name.toLowerCase()); placeCd = 0.5; return;
+  }
+  if (d.block && placeBlock(id)) { s.n--; if (!s.n) inv[slot] = null; invChanged(); }
+}
+function doPick() {
+  if (!target) return;
+  if (mode === 'creative') { const i = PALETTE.indexOf(target.b === B.furnace_lit ? B.furnace : target.b); if (i >= 0) { page = Math.floor(i / 9); drawSlots(); select(i % 9); } }
+  else for (let i = 0; i < 9; i++) if (inv[i] && inv[i].id === target.b) { select(i); return; }
+}
+const mine = { key: '', p: 0 };
+const TIER_HINT = ['', 'Needs a pickaxe to drop anything', 'Needs a stone pickaxe or better', 'Needs an iron pickaxe or better'];
+function mineTick(dt) {
+  const key = target.x + ',' + target.y + ',' + target.z, info = breakInfo(target.b);
+  if (key !== mine.key) { mine.key = key; mine.p = 0; if (!info.can) toast(TIER_HINT[DEF[target.b].tier]); }
+  mine.p += dt / info.time;
+  if (mine.p < 1) return;
+  mine.p = 0; mine.key = ''; food = Math.max(0, food - 0.015);
+  breakBlock(target.x, target.y, target.z, target.b, info.can);
+}
+function hitMob(m) {
+  const dx = m.x - P.x, dz = m.z - P.z, d = Math.hypot(dx, dz) || 1, t = heldTool();
+  m.hp -= t ? t.dmg : 1; m.hurtT = 0.22; m.vx = dx / d * 6; m.vz = dz / d * 6; m.vy = 5; m.ground = false;
+  if (m.hp <= 0) toast('Creature popped');
+}
+
+/* ---------- vitals ---------- */
+let regenT = 0, starveT = 0, drownT = 0, burnT = 0;
+const hurtEl = $('hurt');
+function hurt(n) {
+  if (mode !== 'survival') return;
+  hp -= n;
+  hurtEl.classList.add('on'); setTimeout(() => hurtEl.classList.remove('on'), 90);
+  if (hp <= 0) {
+    toast('You blacked out. Back at camp, bag intact.');
+    P.x = spawnPt[0]; P.y = spawnPt[1]; P.z = spawnPt[2]; P.vx = P.vy = P.vz = 0;
+    hp = 10; food = Math.max(food, 6); air = 10; mobs.length = 0;
+  }
+  drawVitals(); queueSave();
+}
+const dayFactor = () => { if (mode === 'creative') return 1; const s = Math.sin(tod * 6.2832) + 0.3, t = Math.min(1, Math.max(0, (s + 0.25) / 0.5)); return t * t * (3 - 2 * t); };
+const brightness = (x, y, z, day) => { const l = getLight(x, y, z); return Math.max((l >> 4) * day, l & 15); };
+
+/* ---------- creatures: they spawn in the dark, above ground at night and in caves at any hour ---------- */
+let spawnT = 3;
+function trySpawn(day) {
+  const a = Math.random() * 6.283, r = 12 + Math.random() * 14, x = Math.floor(P.x + Math.cos(a) * r), z = Math.floor(P.z + Math.sin(a) * r);
+  if (!loadedAt(x, z)) return;
+  for (let y = Math.min(WY - 3, Math.floor(P.y) + 8), lo = Math.max(2, Math.floor(P.y) - 10); y >= lo; y--) {
+    if (!SOLID[getB(x, y - 1, z)] || getB(x, y, z) !== 0 || getB(x, y + 1, z) !== 0) continue;
+    if (brightness(x, y, z, day) >= 4) return;
+    mobs.push({ x: x + 0.5, y, z: z + 0.5, vx: 0, vy: 0, vz: 0, hw: 0.38, h: 0.76, hp: 6, ground: false, landV: 0, hurtT: 0, atkT: 0.6, hopT: 0.3 });
+    return;
+  }
+}
+function updateMobs(dt, day) {
+  spawnT -= dt;
+  if (mobs.length < 6 && spawnT <= 0) { spawnT = 2.5; trySpawn(day); }
+  for (let i = mobs.length - 1; i >= 0; i--) {
+    const m = mobs[i], dx = P.x - m.x, dz = P.z - m.z, dist = Math.hypot(dx, dz) || 1;
+    const sunlit = day > 0.6 && (getLight(Math.floor(m.x), Math.floor(m.y + 0.4), Math.floor(m.z)) >> 4) >= 12;
+    if (dist > 56 || sunlit || m.hp <= 0 || !loadedAt(Math.floor(m.x), Math.floor(m.z))) { mobs.splice(i, 1); continue; }
+    m.hurtT -= dt; m.atkT -= dt; m.hopT -= dt;
+    if (SHAPE[getB(Math.floor(m.x), Math.floor(m.y + 0.3), Math.floor(m.z))] === 1) {
+      m.vy += (2.5 - m.vy) * Math.min(1, dt * 4); m.vx = dx / dist * 1.4; m.vz = dz / dist * 1.4;
+    } else {
+      m.vy -= 27 * dt;
+      if (m.ground) {
+        m.vx *= 0.6; m.vz *= 0.6;
+        if (m.hopT <= 0 && dist < 30) { m.vy = 8.2; m.vx = dx / dist * 3.4; m.vz = dz / dist * 3.4; m.hopT = 0.75 + Math.random() * 0.4; }
+      }
+    }
+    m.ground = false;
+    moveAxis(m, 'x', m.vx * dt); moveAxis(m, 'z', m.vz * dt); moveAxis(m, 'y', m.vy * dt);
+    if (dist < 0.95 && P.y < m.y + m.h + 0.2 && P.y + P.h > m.y && m.atkT <= 0) {
+      m.atkT = 1.1; P.vx += dx / dist * 7; P.vz += dz / dist * 7; P.vy = Math.max(P.vy, 4.5); hurt(1);
+    }
+  }
+}
+
+/* ---------- HUD ---------- */
+function makeSlot(arr, i, te) {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'slot';
+  const c = document.createElement('canvas'); c.width = c.height = 32; b.appendChild(c);
+  b.appendChild(document.createElement('span'));
+  b._arr = arr; b._i = i; b._te = te || null; b._key = '';
+  return b;
+}
+function fillSlot(b, id, n) {
+  const key = id + ':' + n;
+  if (b._key === key) return; b._key = key;
+  drawIcon(b.firstChild, id);
+  b.lastChild.textContent = n > 1 ? n : '';
+  b.setAttribute('aria-label', id ? DEF[id].name + (n > 1 ? ' ' + n : '') : 'Empty');
+}
+const slotsEl = $('slots'), slotBtns = [];
+for (let i = 0; i < 9; i++) { const b = makeSlot(inv, i); b.id = 'slot' + (i + 1); b.addEventListener('click', () => select(i)); slotsEl.appendChild(b); slotBtns.push(b); }
+function drawSlots() {
+  for (let i = 0; i < 9; i++) {
+    if (mode === 'creative') fillSlot(slotBtns[i], PALETTE[page * 9 + i], 1);
+    else fillSlot(slotBtns[i], inv[i] ? inv[i].id : 0, inv[i] ? inv[i].n : 0);
+  }
+}
+function select(i) {
+  slot = (i + 9) % 9;
+  for (let k = 0; k < 9; k++) slotBtns[k].classList.toggle('sel', k === slot);
+  const id = heldId();
+  $('barName').textContent = id ? DEF[id].name.toUpperCase() : 'EMPTY HAND';
+}
+function invChanged() { drawSlots(); select(slot); if (uiOpen) uiRefresh(); queueSave(); }
+
+const hpEl = $('hp'), foodEl = $('food'), airEl = $('air');
+for (const el of [hpEl, foodEl, airEl]) for (let i = 0; i < 10; i++) el.appendChild(document.createElement('i'));
+let vitKey = '';
+function drawVitals() {
+  const h = Math.max(0, Math.ceil(hp)), f = Math.max(0, Math.ceil(food)), a = Math.max(0, Math.ceil(air)), key = h + '/' + f + '/' + a;
+  if (key === vitKey) return; vitKey = key;
+  for (let i = 0; i < 10; i++) { hpEl.children[i].className = i < h ? 'on' : ''; foodEl.children[i].className = i < f ? 'on' : ''; airEl.children[i].className = i < a ? 'on' : ''; }
+  airEl.classList.toggle('show', a < 10);
+}
+const toastEl = $('toast'); let toastTimer = 0;
+function toast(msg) { if (!msg) return; toastEl.textContent = msg; toastEl.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('on'), 2400); }
+
+const panel = $('panel');
+let panelUsed = false;
+function togglePanel(show) { panel.hidden = (show === undefined) ? !panel.hidden : !show; panelUsed = true; }
+$('closeBtn').addEventListener('click', () => togglePanel(false));
+$('helpBtn').addEventListener('click', () => togglePanel());
+if (document.fullscreenEnabled) {
+  $('fsBtn').hidden = false;
+  $('fsBtn').addEventListener('click', () => {
+    try {
+      const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+      if (p && p.catch) p.catch(() => { $('fsBtn').textContent = 'Full screen is blocked here'; });
+    } catch (e) { $('fsBtn').textContent = 'Full screen is blocked here'; }
+  });
+}
+let wipeArmed = 0;
+$('newBtn').addEventListener('click', () => {
+  const now = performance.now();
+  if (now - wipeArmed < 3000) { wipeArmed = 0; $('newBtn').textContent = 'New world'; newWorld(); }
+  else { wipeArmed = now; $('newBtn').textContent = 'Tap again to wipe this world and bag'; setTimeout(() => { if (wipeArmed) { wipeArmed = 0; $('newBtn').textContent = 'New world'; } }, 3000); }
+});
+const VIEWS = [4, 6, 8, 10];
+function setView(v) { viewDist = v; $('viewBtn').textContent = 'View distance: ' + v + ' chunks'; }
+$('viewBtn').addEventListener('click', () => { setView(VIEWS[(VIEWS.indexOf(viewDist) + 1) % VIEWS.length]); queueSave(); });
+let shadows = true, shadowsPinned = false;
+function setShadows(v) { shadows = v; $('gfxBtn').textContent = 'Shadows: ' + (v ? 'on' : 'off'); }
+$('gfxBtn').addEventListener('click', () => { shadowsPinned = true; setShadows(!shadows); queueSave(); });
+function setFly(v) { P.fly = v && mode === 'creative'; P.vy = 0; }
+function setMode(m) {
+  mode = m;
+  if (m === 'survival') setFly(false); else mobs.length = 0;
+  $('vitals').hidden = m !== 'survival';
+  $('modeBtn').textContent = m === 'survival' ? 'Switch to creative' : 'Switch to survival';
+  $('tFly').textContent = m === 'survival' ? 'BAG' : 'FLY';
+  $('tPlace').textContent = m === 'survival' ? 'USE' : 'PLACE';
+  mine.p = 0; mine.key = '';
+  for (const b of slotBtns) b._key = '';
+  drawSlots(); select(slot); drawVitals(); queueSave();
+}
+$('modeBtn').addEventListener('click', () => { closeUI(); setMode(mode === 'survival' ? 'creative' : 'survival'); toast(mode === 'survival' ? 'Survival: mine, craft, last the night' : 'Creative: every block, Y to fly, D-pad up and down for more blocks'); });
+
+/* ---------- bag, crafting and machine screens ---------- */
+const ui = $('ui'), bagGrid = $('bagGrid'), ctxEl = $('ctx'), ctxTitle = $('ctxTitle'), hintEl = $('uiHint');
+let uiOpen = false, uiCtx = null, carry = null, focusEl = null, uiBars = [], uiStatus = null, uiStatusEl = null, navCd = 0;
+const bagBtns = [];
+function wireSlot(b) {
+  b.addEventListener('click', () => { setFocus(b); slotAct(b); });
+  b.addEventListener('contextmenu', e => { e.preventDefault(); setFocus(b); slotQuick(b); });
+  return b;
+}
+for (let i = 0; i < 36; i++) { const b = wireSlot(makeSlot(inv, i)); b.id = 'bag' + (i + 1); bagGrid.appendChild(b); bagBtns.push(b); }
+function nearTable() {
+  const px = Math.floor(P.x), py = Math.floor(P.y + 1), pz = Math.floor(P.z);
+  for (let y = py - 3; y <= py + 3; y++) for (let z = pz - 4; z <= pz + 4; z++) for (let x = px - 4; x <= px + 4; x++) if (getB(x, y, z) === B.table) return true;
+  return false;
+}
+const canCraft = r => r.ins.every(a => invCount(inv, a[0]) >= a[1]);
+function craft(r, many) {
+  let made = 0;
+  while (made < (many ? 64 : 1) && canCraft(r)) {
+    for (const a of r.ins) invTake(inv, a[0], a[1]);
+    if (invAdd(inv, r.out, r.n)) { toast('Bag is full'); invChanged(); return; }
+    made++;
+  }
+  toast(made ? 'Crafted ' + DEF[r.out].name + (made * r.n > 1 ? ' ×' + made * r.n : '') : 'Not enough materials');
+  invChanged();
+}
+function openUI(ctx) {
+  if (uiOpen) return;
+  uiOpen = true; uiCtx = ctx; carry = null; uiBars = []; uiStatus = null; uiStatusEl = null;
+  ctxEl.textContent = '';
+  let first = null;
+  if (ctx.te) {
+    const t = ctx.te, v = teView(t);
+    ctxTitle.textContent = v.title;
+    for (const g of v.groups) {
+      const wrap = document.createElement('div'); wrap.className = 'grp' + (g[1].length > 3 ? ' wide' : '');
+      if (g[0]) { const l = document.createElement('label'); l.textContent = g[0]; wrap.appendChild(l); }
+      const row = document.createElement('div'); row.className = 'row';
+      for (const i of g[1]) { const b = wireSlot(makeSlot(t.s, i, t)); if (!first) first = b; row.appendChild(b); }
+      wrap.appendChild(row); ctxEl.appendChild(wrap);
+    }
+    for (const bar of v.bars) {
+      const w = document.createElement('div'); w.className = 'meter';
+      const l = document.createElement('label'); l.textContent = bar[0];
+      const tr = document.createElement('div'); tr.className = 'track'; const fl = document.createElement('i'); tr.appendChild(fl);
+      w.append(l, tr); ctxEl.appendChild(w); uiBars.push([fl, bar[1]]);
+    }
+    if (v.status) { uiStatusEl = document.createElement('p'); uiStatusEl.className = 'status'; ctxEl.appendChild(uiStatusEl); uiStatus = v.status; }
+    if (!first) first = bagBtns[0];
+  } else {
+    const level = ctx.craft || nearTable() ? 1 : 0;
+    ctxTitle.textContent = level ? 'CRAFTING TABLE' : 'CRAFT BY HAND';
+    const list = document.createElement('div'); list.id = 'recipes';
+    for (const r of RECIPES) {
+      if (r.at > level) continue;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'rec'; b._rec = r;
+      const c = document.createElement('canvas'); c.width = c.height = 32; drawIcon(c, r.out);
+      const name = document.createElement('b'); name.textContent = DEF[r.out].name + (r.n > 1 ? ' ×' + r.n : '');
+      const need = document.createElement('small'); need.textContent = r.ins.map(a => a[1] + ' ' + DEF[a[0]].name).join(' + ');
+      b.append(c, name, need);
+      b.addEventListener('click', () => { setFocus(b); craft(r, false); });
+      b.addEventListener('contextmenu', e => { e.preventDefault(); setFocus(b); craft(r, true); });
+      list.appendChild(b);
+      if (!first && canCraft(r)) first = b;
+    }
+    ctxEl.appendChild(list);
+    if (!level) { const p = document.createElement('p'); p.className = 'status'; p.textContent = 'Tools, furnaces, chests and machines need a crafting table: 4 planks.'; ctxEl.appendChild(p); }
+    if (!first) first = bagBtns[slot];
+  }
+  ui.hidden = false; $('bar').style.visibility = 'hidden'; document.body.classList.add('uiopen');
+  if (document.pointerLockElement === canvas && document.exitPointerLock) document.exitPointerLock();
+  for (const k in keys) keys[k] = false;
+  setFocus(first); uiRefresh();
+}
+function closeUI() {
+  if (!uiOpen) return;
+  if (carry) { const left = invAdd(inv, carry.id, carry.n); if (left) toast('No room: ' + left + ' ' + DEF[carry.id].name + ' lost'); carry = null; }
+  uiOpen = false; uiCtx = null; ui.hidden = true; $('bar').style.visibility = ''; document.body.classList.remove('uiopen');
+  setFocus(null); invChanged();
+}
+ui.addEventListener('click', e => { if (e.target === ui) closeUI(); });
+function uiRefresh() {
+  for (const b of ui.querySelectorAll('.slot')) { const s = b._arr[b._i]; fillSlot(b, s ? s.id : 0, s ? s.n : 0); }
+  for (const b of ui.querySelectorAll('.rec')) b.classList.toggle('can', canCraft(b._rec));
+  for (const m of uiBars) m[0].style.width = (m[1]() * 100).toFixed(1) + '%';
+  if (uiStatusEl) uiStatusEl.textContent = uiStatus();
+  hintEl.textContent = carry ? 'Holding ' + carry.n + ' × ' + DEF[carry.id].name + '. A puts it down, R1 puts down one.' : 'A picks up a stack or crafts. X sends a stack across or crafts all. R1 takes half.';
+}
+function setFocus(el) {
+  if (focusEl) focusEl.classList.remove('sel');
+  focusEl = el;
+  if (el) { el.classList.add('sel'); if (el.classList.contains('rec')) el.scrollIntoView({ block: 'nearest' }); }
+}
+function uiNav(dx, dy) {
+  const els = Array.from(ui.querySelectorAll('.slot,.rec'));
+  if (!focusEl || !els.includes(focusEl)) { setFocus(els[0]); return; }
+  const r = focusEl.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  let best = null, bs = 1e9;
+  for (const e of els) {
+    if (e === focusEl) continue;
+    const q = e.getBoundingClientRect(), ddx = q.left + q.width / 2 - cx, ddy = q.top + q.height / 2 - cy;
+    const along = dx ? ddx * dx : ddy * dy, across = dx ? Math.abs(ddy) : Math.abs(ddx);
+    if (along < 4) continue;
+    const s = along + across * 2.5;
+    if (s < bs) { bs = s; best = e; }
+  }
+  if (best) setFocus(best);
+}
+const slotOk = (b, id) => !b._te || (!isOutput(b._te, b._i) && slotAllows(b._te, b._i, id));
+function slotAct(b) {
+  const arr = b._arr, i = b._i, s = arr[i];
+  if (!carry) { if (s) { carry = s; arr[i] = null; } }
+  else if (!slotOk(b, carry.id)) toast(b._te && isOutput(b._te, i) ? 'That slot is for output' : 'That does not go there');
+  else if (!s) { arr[i] = carry; carry = null; }
+  else if (s.id === carry.id && s.n < DEF[s.id].stack) { const k = Math.min(carry.n, DEF[s.id].stack - s.n); s.n += k; carry.n -= k; if (!carry.n) carry = null; }
+  else { arr[i] = carry; carry = s; }
+  invChanged();
+}
+function slotHalf(b) {
+  const arr = b._arr, i = b._i, s = arr[i];
+  if (!carry) { if (s) { const k = Math.ceil(s.n / 2); carry = { id: s.id, n: k }; s.n -= k; if (!s.n) arr[i] = null; } }
+  else if (slotOk(b, carry.id) && (!s || (s.id === carry.id && s.n < DEF[s.id].stack))) { putInto(arr, i, carry.id, 1); carry.n--; if (!carry.n) carry = null; }
+  invChanged();
+}
+function slotQuick(b) {
+  const arr = b._arr, i = b._i, s = arr[i];
+  if (!s) return;
+  const t = uiCtx && uiCtx.te;
+  if (b._te) { const left = invAdd(inv, s.id, s.n); if (left) s.n = left; else arr[i] = null; }
+  else if (t && (t.k === 'chest' || t.k === 'quarry')) { const left = invAdd(t.s, s.id, s.n); if (left) s.n = left; else arr[i] = null; }
+  else if (t && t.s) {
+    const si = teAccept(t, s.id);
+    if (si < 0) { toast('That does not go in there'); return; }
+    const cur = t.s[si];
+    if (cur && cur.id !== s.id) { toast('That slot is busy'); return; }
+    const k = Math.min(s.n, DEF[s.id].stack - (cur ? cur.n : 0));
+    if (k > 0) { putInto(t.s, si, s.id, k); s.n -= k; if (!s.n) arr[i] = null; }
+  } else {
+    arr[i] = null;
+    const left = i < 9 ? invAdd(inv, s.id, s.n, 9, 36) : invAdd(inv, s.id, s.n, 0, 9);
+    if (left) arr[i] = { id: s.id, n: left };
+  }
+  invChanged();
+}
+function uiAct() { if (!focusEl) return; if (focusEl._rec) craft(focusEl._rec, false); else slotAct(focusEl); }
+function uiQuick() { if (!focusEl) return; if (focusEl._rec) craft(focusEl._rec, true); else slotQuick(focusEl); }
+
+/* ---------- saving (this browser only) ---------- */
+function snapshot() {
+  const ed = [];
+  for (const [k, m] of edits) { const flat = []; for (const [i, b] of m) flat.push(i, b); ed.push([k, flat]); }
+  return { v: 3, seed, mode, p: [+P.x.toFixed(2), +P.y.toFixed(2), +P.z.toFixed(2), +P.yaw.toFixed(3), +P.pitch.toFixed(3)], slot, page, fly: P.fly,
+    inv: inv.map(s => s ? [s.id, s.n] : 0), hp, food: +food.toFixed(2), tod: +tod.toFixed(4), spawn: spawnPt, view: viewDist, shadows: shadowsPinned ? shadows : null, edits: ed, te: saveTEs() };
+}
+let saveTimer = 0, saveFailed = false;
+function queueSave() { if (saveTimer) return; saveTimer = setTimeout(saveNow, 1500); }
+function saveNow() {
+  saveTimer = 0;
+  try { localStorage.setItem(STORE, JSON.stringify(snapshot())); saveFailed = false; }
+  catch (e) { if (!saveFailed) { saveFailed = true; toast('This browser would not save the world'); } }
+}
+function loadLocal() { try { const s = localStorage.getItem(STORE); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+addEventListener('pagehide', saveNow);
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
+
+function findSpawn() {
+  for (let r = 0; r < 80; r++) for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) {
+    if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue;
+    const x = dx * 12, z = dz * 12;
+    columnInfo(x, z);
+    if ((colBiome === BIOME.PLAINS || colBiome === BIOME.FOREST) && colH > SEA + 2) return [x + 0.5, colH + 1, z + 0.5];
+  }
+  return [0.5, WY - 4, 0.5];
+}
+function settle(e) {                                     // stand a body on the first free ground at or above where it is
+  let y = Math.floor(e.y);
+  while (y > 2 && !solid(Math.floor(e.x), y - 1, Math.floor(e.z))) y--;
+  e.y = y;
+  while (hits(e) && e.y < WY) e.y += 1;
+}
+function clearWorld() { for (const c of chunks.values()) freeChunk(c); chunks.clear(); lastK = -1; lastC = null; mobs.length = 0; }
+function newWorld() {
+  seed = (Math.random() * 2147483647) | 0 || 1;
+  clearWorld(); edits.clear(); loadTEs([]);
+  inv.fill(null); hp = 10; food = 10; air = 10; tod = 0.02;
+  spawnPt = findSpawn(); P.x = spawnPt[0]; P.y = spawnPt[1]; P.z = spawnPt[2]; P.vx = P.vy = P.vz = 0;
+  streamChunks(1e9, 1); settle(P); spawnPt[1] = P.y;
+  setMode(mode); saveNow(); togglePanel(false);
+  if (mode === 'survival') toast('Hold R2 on a tree for logs. Y opens the bag.');
+}
+
+/* ---------- input ---------- */
+const keys = Object.create(null);
+addEventListener('keydown', e => {
+  if (uiOpen) {
+    const k = e.code;
+    if (k === 'ArrowUp' || k === 'KeyW') uiNav(0, -1); else if (k === 'ArrowDown' || k === 'KeyS') uiNav(0, 1);
+    else if (k === 'ArrowLeft' || k === 'KeyA') uiNav(-1, 0); else if (k === 'ArrowRight' || k === 'KeyD') uiNav(1, 0);
+    else if (k === 'Enter' || k === 'Space') { if (!e.repeat) uiAct(); }
+    else if (k === 'KeyQ') { if (!e.repeat) uiQuick(); }
+    else if (k === 'KeyR') { if (!e.repeat && focusEl && !focusEl._rec) slotHalf(focusEl); }
+    else if (k === 'Escape' || k === 'KeyE') { if (!e.repeat) closeUI(); }
+    else return;
+    e.preventDefault(); return;
+  }
+  if (e.repeat) { if (e.code === 'Space') e.preventDefault(); return; }
+  keys[e.code] = true;
+  if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
+  if (e.code === 'KeyF' && mode === 'creative') setFly(!P.fly);
+  if (e.code === 'KeyE' && mode === 'survival') openUI({});
+  if (e.code === 'KeyH') togglePanel();
+  if (e.code === 'KeyQ') doPick();
+  if (e.code === 'BracketLeft' || e.code === 'BracketRight') turnPage(e.code === 'BracketLeft' ? -1 : 1);
+  if (e.code.startsWith('Digit')) { const n = +e.code.slice(5); if (n >= 1 && n <= 9) select(n - 1); }
+});
+addEventListener('keyup', e => { keys[e.code] = false; });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+function turnPage(d) { if (mode !== 'creative') return; const n = Math.ceil(PALETTE.length / 9); page = (page + d + n) % n; drawSlots(); select(slot); toast('Blocks, page ' + (page + 1) + ' of ' + n); }
+
+let noLock = false, mouseBreak = false, mousePlace = false, mouseDrag = false, dragDist = 0, tapHit = false;
+const locked = () => document.pointerLockElement === canvas;
+canvas.addEventListener('mousedown', e => {
+  if (locked()) { if (e.button === 0) mouseBreak = true; if (e.button === 2) mousePlace = true; }
+  else if (noLock) { mouseDrag = true; dragDist = 0; if (e.button === 0 && mode === 'survival') mouseBreak = true; }
+});
+addEventListener('mouseup', e => {
+  if (!locked() && noLock && mouseDrag && dragDist < 6) { if (e.button === 0) tapHit = true; if (e.button === 2) useItem(); }
+  mouseBreak = mousePlace = mouseDrag = false;
+});
+canvas.addEventListener('click', () => {
+  if (lastPointer !== 'mouse' || locked() || noLock) return;
+  try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => { noLock = true; }); } catch (e) { noLock = true; }
+});
+document.addEventListener('pointerlockerror', () => { noLock = true; });
+addEventListener('mousemove', e => {
+  if (locked() || (noLock && mouseDrag)) { P.yaw += e.movementX * 0.0026; P.pitch -= e.movementY * 0.0026; dragDist += Math.abs(e.movementX) + Math.abs(e.movementY); }
+});
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('wheel', e => { e.preventDefault(); select(slot + (e.deltaY > 0 ? 1 : -1)); }, { passive: false });
+
+// touch
+let lastPointer = '', usingPad = false, touchJump = false;
+const touches = new Map(), touchEl = $('touch');
+function showTouch(v) { touchEl.classList.toggle('show', v); }
+canvas.addEventListener('pointerdown', e => {
+  lastPointer = e.pointerType;
+  if (e.pointerType === 'mouse') return;
+  usingPad = false; showTouch(true);
+  touches.set(e.pointerId, { side: e.clientX < innerWidth / 2 ? 'L' : 'R', sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY, t0: performance.now(), moved: 0 });
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* older browsers */ }
+});
+canvas.addEventListener('pointermove', e => {
+  const t = touches.get(e.pointerId); if (!t) return;
+  const dx = e.clientX - t.x, dy = e.clientY - t.y;
+  t.x = e.clientX; t.y = e.clientY; t.moved += Math.abs(dx) + Math.abs(dy);
+  if (t.side === 'R') { P.yaw += dx * 0.0062; P.pitch -= dy * 0.0062; }
+});
+function endTouch(e) {
+  const t = touches.get(e.pointerId); if (!t) return;
+  touches.delete(e.pointerId);
+  if (e.type === 'pointerup' && t.side === 'R' && t.moved < 12 && performance.now() - t.t0 < 320) tapHit = true;
+}
+canvas.addEventListener('pointerup', endTouch);
+canvas.addEventListener('pointercancel', endTouch);
+$('tPlace').addEventListener('pointerdown', e => { e.preventDefault(); useItem(); });
+$('tFly').addEventListener('pointerdown', e => { e.preventDefault(); if (mode === 'survival') openUI({}); else setFly(!P.fly); });
+const tj = $('tJump');
+tj.addEventListener('pointerdown', e => { e.preventDefault(); touchJump = true; });
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) tj.addEventListener(ev, () => { touchJump = false; });
+
+// gamepad
+const padEl = $('pad');
+let padPrev = [], padState = '', sprint = false;
+function setPad(state, text) { if (state === padState) return; padState = state; padEl.className = 'chip ' + state; padEl.textContent = text; }
+function readPad() {
+  let pads;
+  try { pads = navigator.getGamepads ? navigator.getGamepads() : []; }
+  catch (e) { setPad('blocked', 'Controllers are blocked in this view. Open the page in Safari.'); return null; }
+  let gp = null;
+  for (let i = 0; i < pads.length; i++) { const p = pads[i]; if (p && p.connected !== false && (!gp || (p.mapping === 'standard' && gp.mapping !== 'standard'))) gp = p; }
+  return gp;
+}
+const dead0 = v => { const a = Math.abs(v); return a < 0.16 ? 0 : Math.sign(v) * (a - 0.16) / 0.84; };
+const down = (gp, i) => { const b = gp.buttons[i]; return !!b && (b.pressed || b.value > 0.4); };
+addEventListener('gamepadconnected', () => { });
+
+const mineEl = $('mine'), mineFill = mineEl.firstChild, tintEl = $('tint');
+let wasNight = false, mineShown = false, headIn = 0;
+function update(dt) {
+  const now = performance.now();
+  let mx = 0, mz = 0, lx = 0, ly = 0, jump = false, sink = false, brk = false, plc = false, fast = false, ax = 0, ay = 0;
+  const gp = readPad();
+  const hit = i => !!gp && down(gp, i) && !padPrev[i];
+  const done = () => { if (gp) for (let i = 0; i < gp.buttons.length; i++) padPrev[i] = down(gp, i); };
+
+  if (gp) {
+    setPad('on', 'Controller connected');
+    ax = dead0(gp.axes[0] || 0); ay = dead0(gp.axes[1] || 0);
+    const rx = dead0(gp.axes[2] || 0), ry = dead0(gp.axes[3] || 0);
+    let any = ax || ay || rx || ry;
+    for (let i = 0; i < gp.buttons.length && !any; i++) any = down(gp, i);
+    if (any && !usingPad) { usingPad = true; showTouch(false); }
+    if (hit(9) || (hit(0) && !panelUsed && !panel.hidden)) togglePanel();
+    if (uiOpen) {
+      if (hit(12)) uiNav(0, -1); if (hit(13)) uiNav(0, 1); if (hit(14)) uiNav(-1, 0); if (hit(15)) uiNav(1, 0);
+      const nx = Math.abs(ax) > 0.6 ? Math.sign(ax) : 0, ny = Math.abs(ay) > 0.6 ? Math.sign(ay) : 0;
+      if (nx || ny) { navCd -= dt; if (navCd <= 0) { uiNav(nx, nx ? 0 : ny); navCd = 0.2; } } else navCd = 0;
+      if (hit(0)) uiAct();
+      if (hit(2)) uiQuick();
+      if (hit(5) && focusEl && !focusEl._rec) slotHalf(focusEl);
+      if (hit(1) || hit(3)) closeUI();
+    } else {
+      mx += ax; mz -= ay;
+      lx += (rx * Math.abs(rx) * 0.6 + rx * 0.4) * 2.9; ly += (ry * Math.abs(ry) * 0.6 + ry * 0.4) * 2.1;
+      jump = down(gp, 0); sink = down(gp, 1); brk = down(gp, 7); plc = down(gp, 6);
+      if (hit(2)) doPick();
+      if (hit(3)) { if (mode === 'survival') openUI({}); else setFly(!P.fly); }
+      if (hit(4) || hit(14)) select(slot - 1);
+      if (hit(5) || hit(15)) select(slot + 1);
+      if (hit(12)) turnPage(-1); if (hit(13)) turnPage(1);
+      if (hit(10)) sprint = !sprint;
+      if (!ax && !ay) sprint = false;
+      fast = sprint;
+    }
+  } else if (padState !== 'blocked') { setPad('', 'Press any controller button'); padPrev.length = 0; }
+
+  const survival = mode === 'survival', day = dayFactor();
+  if (uiOpen) { done(); return; }
+
+  if (keys.KeyW || keys.ArrowUp) mz += 1; if (keys.KeyS || keys.ArrowDown) mz -= 1;
+  if (keys.KeyD || keys.ArrowRight) mx += 1; if (keys.KeyA || keys.ArrowLeft) mx -= 1;
+  if (keys.Space) jump = true;
+  if (keys.ShiftLeft || keys.ShiftRight) { if (P.fly && !(mx || mz)) sink = true; else fast = true; }
+  if (keys.KeyC) sink = true;
+  if (mouseBreak) brk = true; if (mousePlace) plc = true;
+  for (const t of touches.values()) {
+    if (t.side === 'L') { mx += Math.max(-1, Math.min(1, (t.x - t.sx) / 46)); mz -= Math.max(-1, Math.min(1, (t.y - t.sy) / 46)); }
+    else if (survival && t.moved < 18 && now - t.t0 > 230) brk = true;
+  }
+  if (touchJump) jump = true;
+
+  P.yaw += lx * dt; P.pitch -= ly * dt;
+  if (P.pitch > 1.55) P.pitch = 1.55; if (P.pitch < -1.55) P.pitch = -1.55;
+
+  const len = Math.hypot(mx, mz); if (len > 1) { mx /= len; mz /= len; }
+  const sy = Math.sin(P.yaw), cy = Math.cos(P.yaw);
+  const speed = P.fly ? (fast ? 26 : 11) : (fast ? 7 : 4.5);
+  const tvx = (sy * mz + cy * mx) * speed, tvz = (-cy * mz + sy * mx) * speed;
+  const k = Math.min(1, dt * (P.fly || P.ground ? 13 : 5));
+  P.vx += (tvx - P.vx) * k; P.vz += (tvz - P.vz) * k;
+
+  const feet = getB(Math.floor(P.x), Math.floor(P.y + 0.4), Math.floor(P.z)), inFluid = SHAPE[feet] === 1;
+  if (P.fly) {
+    const tvy = ((jump ? 1 : 0) - (sink ? 1 : 0)) * (fast ? 16 : 8.5);
+    P.vy += (tvy - P.vy) * Math.min(1, dt * 12);
+  } else if (inFluid) {
+    P.vy -= 7 * dt; if (P.vy < -3) P.vy = -3;
+    if (jump) P.vy = 3.4;
+    P.vx *= 0.82; P.vz *= 0.82;
+  } else {
+    P.vy -= 27 * dt; if (P.vy < -42) P.vy = -42;
+    if (jump && P.ground) P.vy = 8.3;
+  }
+  P.ground = false; P.landV = 0;
+  moveAxis(P, 'x', P.vx * dt); moveAxis(P, 'z', P.vz * dt); moveAxis(P, 'y', P.vy * dt);
+
+  headIn = getB(Math.floor(P.x), Math.floor(P.y + EYE + 0.1), Math.floor(P.z));
+  if (survival) {
+    if (!inFluid && P.landV < -13.5) hurt(Math.ceil((-P.landV - 13.5) / 3));
+    tod = (tod + dt / DAYLEN) % 1;
+    const night = day < 0.3;
+    if (night !== wasNight) { wasNight = night; toast(night ? 'Night. Creatures come out where it is dark.' : 'Sunrise'); }
+    updateMobs(dt, day);
+    food = Math.max(0, food - dt / 55 * (fast && len > 0 ? 2.5 : 1));
+    regenT += dt;
+    if (food >= 7 && hp < 10 && regenT > 4) { hp++; regenT = 0; food -= 0.25; }
+    if (food <= 0) { starveT += dt; if (starveT > 5 && hp > 1) { starveT = 0; hurt(1); } } else starveT = 0;
+    if (headIn === B.water) { air = Math.max(0, air - dt * 0.8); if (air <= 0) { drownT += dt; if (drownT > 1) { drownT = 0; hurt(1); } } }
+    else { air = Math.min(10, air + dt * 5); drownT = 0; }
+    if (feet === B.lava || headIn === B.lava) { burnT -= dt; if (burnT <= 0) { burnT = 0.5; hurt(2); } } else burnT = 0;
+    drawVitals();
+  }
+
+  const cp = Math.cos(P.pitch), o = [P.x, P.y + EYE, P.z], d = [sy * cp, Math.sin(P.pitch), -cy * cp];
+  target = raycast(o[0], o[1], o[2], d[0], d[1], d[2], survival ? 5 : 6.5);
+  aimMob = null;
+  if (survival) { let best = target ? target.t : 99; for (const m of mobs) { const t = rayBox(o, d, m); if (t >= 0 && t < best) { best = t; aimMob = m; } } }
+
+  breakCd -= dt; placeCd -= dt; atkCd -= dt;
+  const tap = tapHit; tapHit = false;
+  if (!survival) {
+    if (brk || tap) { if ((breakCd <= 0 || tap) && target && target.b !== B.bedrock) { breakBlock(target.x, target.y, target.z, target.b, true); breakCd = 0.2; } } else breakCd = 0;
+  } else if ((brk || tap) && aimMob) {
+    if (atkCd <= 0) { hitMob(aimMob); atkCd = 0.35; }
+    mine.p = 0; mine.key = '';
+  } else if (brk && target && DEF[target.b].hard >= 0) mineTick(dt);
+  else { mine.p = 0; mine.key = ''; }
+  if (plc) { if (placeCd <= 0) { placeCd = 0.22; useItem(); } } else if (placeCd < 0) placeCd = 0;
+
+  const show = mine.p > 0;
+  if (show !== mineShown) { mineShown = show; mineEl.style.display = show ? 'block' : 'none'; }
+  if (show) mineFill.style.width = Math.min(100, mine.p * 100) + '%';
+  done();
+}
+
+/* ---------- loop ---------- */
+let last = 0, hudT = 1, slowT = 0, machT = 0, wasUnder = null, clock = 0, slowAvg = 0.016;
+const posEl = $('pos'), modeB = $('mode').firstChild;
+function frame(t) {
+  const dt = Math.min(0.05, Math.max(0, (t - last) / 1000)); last = t; clock += dt;
+  update(dt);
+  const day = dayFactor();
+  machT += dt;
+  while (machT >= 0.1) { machT -= 0.1; tickMachines(0.1, day); }
+  streamChunks(7, viewDist);
+
+  camX = P.x; camY = P.y + EYE; camZ = P.z;
+  if (target && !aimMob) {
+    const e = 0.006, x = target.x, y = target.y, z = target.z, w = TID.white;
+    dynBox(dynGlass, x - e, y - e, z - e, x + 1 + e, y + 1 + e, z + 1 + e, w, w, 2, 0);
+    if (mine.p > 0) { const c = TID['crack' + Math.min(3, Math.floor(mine.p * 4))]; dynBox(dynGlass, x - e, y - e, z - e, x + 1 + e, y + 1 + e, z + 1 + e, c, c, 2, 0); }
+  }
+  for (const m of mobs) {
+    const sq = 1 + Math.max(-0.2, Math.min(0.25, m.vy * 0.03)), w = m.hw / Math.sqrt(sq), l = getLight(Math.floor(m.x), Math.floor(m.y + 0.4), Math.floor(m.z));
+    dynBox(dynSolid, m.x - w, m.y, m.z - w, m.x + w, m.y + m.h * sq, m.z + w, m.hurtT > 0 ? TID.mob_hurt : TID.mob, m.hurtT > 0 ? TID.mob_hurt : TID.mob_top, (l >> 4) / 15, Math.max(0.45, (l & 15) / 15));
+  }
+  for (const q of TE.values()) if (q.k === 'quarry' && q.state.startsWith('Digging')) dynBox(dynSolid, q.tx + 0.25, q.ty + 0.2, q.tz + 0.25, q.tx + 0.75, q.ty + 1.4, q.tz + 0.75, TID.drill, TID.drill, 2, 0);
+
+  const under = headIn === B.lava ? 2 : headIn === B.water ? 1 : 0;
+  if (under !== wasUnder) { wasUnder = under; tintEl.style.display = under ? 'block' : 'none'; tintEl.style.background = under === 2 ? 'rgba(220,80,10,.5)' : 'rgba(20,70,140,.22)'; }
+  renderWorld({ x: camX, y: camY, z: camZ, yaw: P.yaw, pitch: P.pitch }, { day, tod: mode === 'creative' ? 0.17 : tod, under, viewDist, time: clock, shadows });
+
+  // if the device cannot keep up, drop the sun shadows once rather than stutter
+  if (shadows && !shadowsPinned) { slowAvg += (dt - slowAvg) * 0.02; if (clock > 12 && slowAvg > 0.036) { setShadows(false); toast('Shadows turned off to keep things smooth'); } }
+
+  if (uiOpen) uiRefresh();
+  hudT += dt; slowT += dt;
+  if (hudT > 0.3) {
+    hudT = 0;
+    columnInfo(Math.floor(P.x), Math.floor(P.z));
+    modeB.textContent = mode === 'creative' ? (P.fly ? 'CREATIVE · FLY' : 'CREATIVE') : (day < 0.3 ? 'NIGHT' : 'DAY');
+    posEl.textContent = BIOME_NAMES[colBiome] + ' · ' + Math.floor(P.x) + ' ' + Math.floor(P.y) + ' ' + Math.floor(P.z);
+  }
+  if (slowT > 4) { slowT = 0; unloadFar(); queueSave(); }
+  requestAnimationFrame(frame);
+}
+function start(data) {
+  let saved = (data && data.v === 3 && data.seed) ? data : loadLocal();
+  if (!saved || saved.v !== 3 || !saved.seed) saved = null;
+  if (!saved) {
+    seed = (Math.random() * 2147483647) | 0 || 1;
+    spawnPt = findSpawn(); P.x = spawnPt[0]; P.y = spawnPt[1]; P.z = spawnPt[2];
+  } else {
+    seed = saved.seed | 0;
+    if (Array.isArray(saved.edits)) for (const e of saved.edits) {
+      if (!Array.isArray(e) || !Array.isArray(e[1])) continue;
+      const m = new Map(); for (let i = 0; i + 1 < e[1].length; i += 2) if (e[1][i] >= 0 && e[1][i] < CH && e[1][i + 1] >= 0 && e[1][i + 1] < 64) m.set(e[1][i], e[1][i + 1]);
+      edits.set(e[0], m);
+    }
+    loadTEs(saved.te);
+    if (Array.isArray(saved.inv)) for (let i = 0; i < 36; i++) { const s = saved.inv[i]; if (Array.isArray(s) && DEF[s[0]] && s[1] > 0) inv[i] = { id: s[0], n: Math.min(DEF[s[0]].stack, s[1] | 0) }; }
+    if (saved.hp > 0 && saved.hp <= 10) hp = saved.hp | 0;
+    if (saved.food >= 0 && saved.food <= 10) food = +saved.food;
+    if (saved.tod >= 0 && saved.tod < 1) tod = +saved.tod;
+    if (VIEWS.includes(saved.view)) viewDist = saved.view;
+    if (typeof saved.shadows === 'boolean') { shadowsPinned = true; setShadows(saved.shadows); }
+    spawnPt = Array.isArray(saved.spawn) && saved.spawn.length === 3 ? saved.spawn.map(Number) : findSpawn();
+    const p = Array.isArray(saved.p) && saved.p.length >= 5 ? saved.p.map(Number) : [spawnPt[0], spawnPt[1], spawnPt[2], 0.6, -0.2];
+    P.x = p[0]; P.y = p[1]; P.z = p[2]; P.yaw = p[3]; P.pitch = p[4];
+    slot = saved.slot >= 0 && saved.slot < 9 ? saved.slot | 0 : 0;
+    page = saved.page >= 0 && saved.page < Math.ceil(PALETTE.length / 9) ? saved.page | 0 : 0;
+  }
+  streamChunks(1e9, 1);                                  // enough ground to stand on before the first frame
+  if (!saved) { settle(P); spawnPt[1] = P.y; } else if (hits(P)) settle(P);
+  setView(viewDist);
+  setMode(saved && saved.mode === 'creative' ? 'creative' : 'survival');
+  setFly(!!(saved && saved.fly));
+  wasNight = dayFactor() < 0.3;
+  if (!saved && mode === 'survival') toast('Hold R2 on a tree for logs. Y opens the bag.');
+  if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(snapshot);
+  requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); });
+}
+if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start);
+else start((window.claude && window.claude.hot && window.claude.hot.data) || {});
