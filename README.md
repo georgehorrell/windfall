@@ -18,9 +18,11 @@ For a clean big screen with no browser bars, add the page to the Home Screen on 
 
 ## Voxel Quarry
 
-Open `/quarry/` in Safari, press any button on the controller, and play. Add it to the Home Screen for full screen; after the first visit it also works offline. The world saves in that browser on that phone only.
+Open `/quarry/` in Safari, press any button on the controller, and play. Add it to the Home Screen for full screen; after the first visit it also works offline. In the Home Screen copy, tap the screen once first: iOS only passes controller input and sound to a web app after a touch.
 
-It is plain files with no build step: `quarry/index.html` loads the scripts in `quarry/js/`. Textures are drawn in code, so there are no image assets beyond the app icons.
+It keeps several worlds, each saved in that browser on that phone. The Worlds screen (View button, or the controls card) can copy a world out as a save code and load one back in, which is how a world moves between Safari, the Home Screen copy and another device.
+
+It is plain files with no build step: `quarry/index.html` loads the scripts in `quarry/js/`. Textures, sound effects and music are all generated in code, so there are no image or audio assets beyond the app icons.
 
 ## How the phones talk
 

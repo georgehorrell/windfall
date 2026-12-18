@@ -120,10 +120,12 @@ function breakInfo(b) {
 }
 function give(id, n) {
   const left = invAdd(inv, id, n);
+  SFX.pickup();
   toast(left ? 'Bag is full' : '+' + n + ' ' + DEF[id].name);
   invChanged();
 }
 function breakBlock(x, y, z, b, can) {
+  SFX.break(b);
   const inside = blockRemoved(x, y, z);
   setBlock(x, y, z, 0);
   const up = getB(x, y + 1, z);
@@ -144,7 +146,7 @@ function placeBlock(id) {
   if (cur !== 0 && SHAPE[cur] !== 1 && SHAPE[cur] !== 2) return false;
   if (SOLID[id] && x + 1 > P.x - P.hw && x < P.x + P.hw && z + 1 > P.z - P.hw && z < P.z + P.hw && y + 1 > P.y && y < P.y + P.h) return false;
   if (SHAPE[id] === 2) { const under = getB(x, y - 1, z); if (under !== 1 && under !== 2 && under !== 8 && under !== 5) return false; }
-  setBlock(x, y, z, id); blockPlaced(x, y, z, id);
+  setBlock(x, y, z, id); blockPlaced(x, y, z, id); SFX.place(id);
   return true;
 }
 let placeCd = 0, breakCd = 0, atkCd = 0;
@@ -160,7 +162,7 @@ function useItem() {
   const s = inv[slot];
   if (d.food) {
     if (food >= 9.5) { toast('Not hungry'); placeCd = 0.6; return; }
-    food = Math.min(10, food + d.food); s.n--; if (!s.n) inv[slot] = null; invChanged(); toast('Ate ' + d.name.toLowerCase()); placeCd = 0.5; return;
+    food = Math.min(10, food + d.food); s.n--; if (!s.n) inv[slot] = null; invChanged(); SFX.eat(); toast('Ate ' + d.name.toLowerCase()); placeCd = 0.5; return;
   }
   if (d.block && placeBlock(id)) { s.n--; if (!s.n) inv[slot] = null; invChanged(); }
 }
@@ -169,11 +171,12 @@ function doPick() {
   if (mode === 'creative') { const i = PALETTE.indexOf(target.b === B.furnace_lit ? B.furnace : target.b); if (i >= 0) { page = Math.floor(i / 9); drawSlots(); select(i % 9); } }
   else for (let i = 0; i < 9; i++) if (inv[i] && inv[i].id === target.b) { select(i); return; }
 }
-const mine = { key: '', p: 0 };
+const mine = { key: '', p: 0, snd: 0 };
 const TIER_HINT = ['', 'Needs a pickaxe to drop anything', 'Needs a stone pickaxe or better', 'Needs an iron pickaxe or better'];
 function mineTick(dt) {
   const key = target.x + ',' + target.y + ',' + target.z, info = breakInfo(target.b);
-  if (key !== mine.key) { mine.key = key; mine.p = 0; if (!info.can) toast(TIER_HINT[DEF[target.b].tier]); }
+  if (key !== mine.key) { mine.key = key; mine.p = 0; mine.snd = 0; if (!info.can) toast(TIER_HINT[DEF[target.b].tier]); }
+  mine.snd -= dt; if (mine.snd <= 0) { mine.snd = 0.21; SFX.dig(target.b); }
   mine.p += dt / info.time;
   if (mine.p < 1) return;
   mine.p = 0; mine.key = ''; food = Math.max(0, food - 0.015);
@@ -182,7 +185,8 @@ function mineTick(dt) {
 function hitMob(m) {
   const dx = m.x - P.x, dz = m.z - P.z, d = Math.hypot(dx, dz) || 1, t = heldTool();
   m.hp -= t ? t.dmg : 1; m.hurtT = 0.22; m.vx = dx / d * 6; m.vz = dz / d * 6; m.vy = 5; m.ground = false;
-  if (m.hp <= 0) toast('Creature popped');
+  SFX.mobHit();
+  if (m.hp <= 0) { SFX.mobDie(); toast('Creature popped'); }
 }
 
 /* ---------- vitals ---------- */
@@ -190,7 +194,7 @@ let regenT = 0, starveT = 0, drownT = 0, burnT = 0;
 const hurtEl = $('hurt');
 function hurt(n) {
   if (mode !== 'survival') return;
-  hp -= n;
+  hp -= n; SFX.hurt();
   hurtEl.classList.add('on'); setTimeout(() => hurtEl.classList.remove('on'), 90);
   if (hp <= 0) {
     toast('You blacked out. Back at camp, bag intact.');
@@ -228,7 +232,7 @@ function updateMobs(dt, day) {
       m.vy -= 27 * dt;
       if (m.ground) {
         m.vx *= 0.6; m.vz *= 0.6;
-        if (m.hopT <= 0 && dist < 30) { m.vy = 8.2; m.vx = dx / dist * 3.4; m.vz = dz / dist * 3.4; m.hopT = 0.75 + Math.random() * 0.4; }
+        if (m.hopT <= 0 && dist < 30) { m.vy = 8.2; m.vx = dx / dist * 3.4; m.vz = dz / dist * 3.4; m.hopT = 0.75 + Math.random() * 0.4; if (dist < 22) SFX.mobHop(1 - dist / 22); }
       }
     }
     m.ground = false;
@@ -283,8 +287,11 @@ const toastEl = $('toast'); let toastTimer = 0;
 function toast(msg) { if (!msg) return; toastEl.textContent = msg; toastEl.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('on'), 2400); }
 
 const panel = $('panel');
-let panelUsed = false;
-function togglePanel(show) { panel.hidden = (show === undefined) ? !panel.hidden : !show; panelUsed = true; }
+function togglePanel(show) {
+  panel.hidden = (show === undefined) ? !panel.hidden : !show;
+  if (uiOpen) return;
+  setFocus(panel.hidden ? null : $('closeBtn'));
+}
 $('closeBtn').addEventListener('click', () => togglePanel(false));
 $('helpBtn').addEventListener('click', () => togglePanel());
 if (document.fullscreenEnabled) {
@@ -296,18 +303,16 @@ if (document.fullscreenEnabled) {
     } catch (e) { $('fsBtn').textContent = 'Full screen is blocked here'; }
   });
 }
-let wipeArmed = 0;
-$('newBtn').addEventListener('click', () => {
-  const now = performance.now();
-  if (now - wipeArmed < 3000) { wipeArmed = 0; $('newBtn').textContent = 'New world'; newWorld(); }
-  else { wipeArmed = now; $('newBtn').textContent = 'Tap again to wipe this world and bag'; setTimeout(() => { if (wipeArmed) { wipeArmed = 0; $('newBtn').textContent = 'New world'; } }, 3000); }
-});
+$('worldsBtn').addEventListener('click', () => openUI({ worlds: true }));
+$('soundBtn').addEventListener('click', () => { setSound(!AU.sound); labelAudio(); saveSettings(); });
+$('musicBtn').addEventListener('click', () => { setMusic(!AU.music); labelAudio(); saveSettings(); });
+function labelAudio() { $('soundBtn').textContent = 'Sound: ' + (AU.sound ? 'on' : 'off'); $('musicBtn').textContent = 'Music: ' + (AU.music ? 'on' : 'off'); }
 const VIEWS = [4, 6, 8, 10];
 function setView(v) { viewDist = v; $('viewBtn').textContent = 'View distance: ' + v + ' chunks'; }
-$('viewBtn').addEventListener('click', () => { setView(VIEWS[(VIEWS.indexOf(viewDist) + 1) % VIEWS.length]); queueSave(); });
+$('viewBtn').addEventListener('click', () => { setView(VIEWS[(VIEWS.indexOf(viewDist) + 1) % VIEWS.length]); saveSettings(); });
 let shadows = true, shadowsPinned = false;
 function setShadows(v) { shadows = v; $('gfxBtn').textContent = 'Shadows: ' + (v ? 'on' : 'off'); }
-$('gfxBtn').addEventListener('click', () => { shadowsPinned = true; setShadows(!shadows); queueSave(); });
+$('gfxBtn').addEventListener('click', () => { shadowsPinned = true; setShadows(!shadows); saveSettings(); });
 function setFly(v) { P.fly = v && mode === 'creative'; P.vy = 0; }
 function setMode(m) {
   mode = m;
@@ -345,15 +350,20 @@ function craft(r, many) {
     if (invAdd(inv, r.out, r.n)) { toast('Bag is full'); invChanged(); return; }
     made++;
   }
+  if (made) SFX.craft(); else SFX.deny();
   toast(made ? 'Crafted ' + DEF[r.out].name + (made * r.n > 1 ? ' ×' + made * r.n : '') : 'Not enough materials');
   invChanged();
 }
 function openUI(ctx) {
   if (uiOpen) return;
+  togglePanel(false);
   uiOpen = true; uiCtx = ctx; carry = null; uiBars = []; uiStatus = null; uiStatusEl = null;
   ctxEl.textContent = '';
+  ui.classList.toggle('solo', !!ctx.worlds);
+  SFX.open();
   let first = null;
-  if (ctx.te) {
+  if (ctx.worlds) { selWorld = worldId; delArmed = 0; first = buildWorlds(); }
+  else if (ctx.te) {
     const t = ctx.te, v = teView(t);
     ctxTitle.textContent = v.title;
     for (const g of v.groups) {
@@ -400,12 +410,12 @@ function closeUI() {
   if (!uiOpen) return;
   if (carry) { const left = invAdd(inv, carry.id, carry.n); if (left) toast('No room: ' + left + ' ' + DEF[carry.id].name + ' lost'); carry = null; }
   uiOpen = false; uiCtx = null; ui.hidden = true; $('bar').style.visibility = ''; document.body.classList.remove('uiopen');
-  setFocus(null); invChanged();
+  setFocus(null); invChanged(); SFX.close();
 }
 ui.addEventListener('click', e => { if (e.target === ui) closeUI(); });
 function uiRefresh() {
   for (const b of ui.querySelectorAll('.slot')) { const s = b._arr[b._i]; fillSlot(b, s ? s.id : 0, s ? s.n : 0); }
-  for (const b of ui.querySelectorAll('.rec')) b.classList.toggle('can', canCraft(b._rec));
+  for (const b of ui.querySelectorAll('.rec')) if (b._rec) b.classList.toggle('can', canCraft(b._rec));
   for (const m of uiBars) m[0].style.width = (m[1]() * 100).toFixed(1) + '%';
   if (uiStatusEl) uiStatusEl.textContent = uiStatus();
   hintEl.textContent = carry ? 'Holding ' + carry.n + ' × ' + DEF[carry.id].name + '. A puts it down, R1 puts down one.' : 'A picks up a stack or crafts. X sends a stack across or crafts all. R1 takes half.';
@@ -413,10 +423,11 @@ function uiRefresh() {
 function setFocus(el) {
   if (focusEl) focusEl.classList.remove('sel');
   focusEl = el;
-  if (el) { el.classList.add('sel'); if (el.classList.contains('rec')) el.scrollIntoView({ block: 'nearest' }); }
+  if (el) { el.classList.add('sel'); if (!el.classList.contains('slot')) el.scrollIntoView({ block: 'nearest' }); }
 }
 function uiNav(dx, dy) {
-  const els = Array.from(ui.querySelectorAll('.slot,.rec'));
+  const els = Array.from((uiOpen ? ui : panel).querySelectorAll('.slot,.rec,.foc')).filter(e => !e.hidden && e.offsetParent !== null);
+  if (!els.length) return;
   if (!focusEl || !els.includes(focusEl)) { setFocus(els[0]); return; }
   const r = focusEl.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
   let best = null, bs = 1e9;
@@ -425,13 +436,16 @@ function uiNav(dx, dy) {
     const q = e.getBoundingClientRect(), ddx = q.left + q.width / 2 - cx, ddy = q.top + q.height / 2 - cy;
     const along = dx ? ddx * dx : ddy * dy, across = dx ? Math.abs(ddy) : Math.abs(ddx);
     if (along < 4) continue;
-    const s = along + across * 2.5;
+    // prefer something in the same row or column; only then fall back to the nearest thing in that direction
+    const lined = dx ? !(q.bottom < r.top + 2 || q.top > r.bottom - 2) : !(q.right < r.left + 2 || q.left > r.right - 2);
+    const s = along + across * 2.5 + (lined ? 0 : 400);
     if (s < bs) { bs = s; best = e; }
   }
-  if (best) setFocus(best);
+  if (best) { setFocus(best); SFX.ui(); }
 }
 const slotOk = (b, id) => !b._te || (!isOutput(b._te, b._i) && slotAllows(b._te, b._i, id));
 function slotAct(b) {
+  SFX.slot();
   const arr = b._arr, i = b._i, s = arr[i];
   if (!carry) { if (s) { carry = s; arr[i] = null; } }
   else if (!slotOk(b, carry.id)) toast(b._te && isOutput(b._te, i) ? 'That slot is for output' : 'That does not go there');
@@ -466,24 +480,54 @@ function slotQuick(b) {
   }
   invChanged();
 }
-function uiAct() { if (!focusEl) return; if (focusEl._rec) craft(focusEl._rec, false); else slotAct(focusEl); }
-function uiQuick() { if (!focusEl) return; if (focusEl._rec) craft(focusEl._rec, true); else slotQuick(focusEl); }
+function uiAct() { if (!focusEl) return; if (focusEl._rec) craft(focusEl._rec, false); else if (focusEl._arr) slotAct(focusEl); else focusEl.click(); }
+function uiQuick() { if (!focusEl) return; if (focusEl._rec) craft(focusEl._rec, true); else if (focusEl._arr) slotQuick(focusEl); }
 
-/* ---------- saving (this browser only) ---------- */
+/* ---------- saving: several worlds, each kept in this browser ---------- */
+const INDEX_KEY = 'voxel-quarry-worlds', WORLD_KEY = 'voxel-quarry-w-', SETTINGS_KEY = 'voxel-quarry-settings';
+let worldId = '', worldIndex = { cur: '', list: [] }, lastSaved = 0;
+const lsGet = k => { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : null; } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+const lsDel = k => { try { localStorage.removeItem(k); } catch (e) { /* nothing to remove */ } };
+const newId = () => Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+const worldMeta = id => worldIndex.list.find(w => w.id === id);
+const validSave = d => !!d && d.v === 3 && !!d.seed;
+function loadIndex() {
+  const ix = lsGet(INDEX_KEY);
+  if (ix && Array.isArray(ix.list)) worldIndex = ix;
+  const old = lsGet(STORE);                              // the single save from before there were worlds
+  if (validSave(old) && !worldIndex.list.length) {
+    const id = newId();
+    if (lsSet(WORLD_KEY + id, old)) { worldIndex.list.push({ id, name: 'World 1', created: Date.now(), played: Date.now(), mode: old.mode || 'survival' }); worldIndex.cur = id; lsSet(INDEX_KEY, worldIndex); lsDel(STORE); }
+  }
+}
+function saveSettings() { lsSet(SETTINGS_KEY, { view: viewDist, shadows: shadowsPinned ? shadows : null, sound: AU.sound, music: AU.music }); }
+function loadSettings() {
+  const s = lsGet(SETTINGS_KEY) || {};
+  if (VIEWS.includes(s.view)) viewDist = s.view;
+  if (typeof s.shadows === 'boolean') { shadowsPinned = true; setShadows(s.shadows); }
+  if (s.sound === false) setSound(false);
+  if (s.music === false) setMusic(false);
+  setView(viewDist); labelAudio();
+}
 function snapshot() {
   const ed = [];
   for (const [k, m] of edits) { const flat = []; for (const [i, b] of m) flat.push(i, b); ed.push([k, flat]); }
   return { v: 3, seed, mode, p: [+P.x.toFixed(2), +P.y.toFixed(2), +P.z.toFixed(2), +P.yaw.toFixed(3), +P.pitch.toFixed(3)], slot, page, fly: P.fly,
-    inv: inv.map(s => s ? [s.id, s.n] : 0), hp, food: +food.toFixed(2), tod: +tod.toFixed(4), spawn: spawnPt, view: viewDist, shadows: shadowsPinned ? shadows : null, edits: ed, te: saveTEs() };
+    inv: inv.map(s => s ? [s.id, s.n] : 0), hp, food: +food.toFixed(2), tod: +tod.toFixed(4), spawn: spawnPt, edits: ed, te: saveTEs() };
 }
 let saveTimer = 0, saveFailed = false;
 function queueSave() { if (saveTimer) return; saveTimer = setTimeout(saveNow, 1500); }
 function saveNow() {
-  saveTimer = 0;
-  try { localStorage.setItem(STORE, JSON.stringify(snapshot())); saveFailed = false; }
-  catch (e) { if (!saveFailed) { saveFailed = true; toast('This browser would not save the world'); } }
+  clearTimeout(saveTimer); saveTimer = 0;
+  if (!worldId) return false;
+  const ok = lsSet(WORLD_KEY + worldId, snapshot());
+  if (ok) {
+    const m = worldMeta(worldId); if (m) { m.played = Date.now(); m.mode = mode; }
+    worldIndex.cur = worldId; lsSet(INDEX_KEY, worldIndex); lastSaved = Date.now(); saveFailed = false;
+  } else if (!saveFailed) { saveFailed = true; toast('Storage is full, so this world did not save. Delete an old world, or copy this one out as a save code.'); }
+  return ok;
 }
-function loadLocal() { try { const s = localStorage.getItem(STORE); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
 addEventListener('pagehide', saveNow);
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
 
@@ -503,26 +547,193 @@ function settle(e) {                                     // stand a body on the 
   while (hits(e) && e.y < WY) e.y += 1;
 }
 function clearWorld() { for (const c of chunks.values()) freeChunk(c); chunks.clear(); lastK = -1; lastC = null; mobs.length = 0; }
+// put a saved world in play, or start a fresh one when there is nothing saved
+function applySave(saved) {
+  clearWorld(); edits.clear(); loadTEs([]); inv.fill(null);
+  hp = 10; food = 10; air = 10; tod = 0.02; slot = 0; page = 0;
+  P.vx = P.vy = P.vz = 0; P.yaw = 0.6; P.pitch = -0.2; mine.p = 0; mine.key = ''; target = null; aimMob = null;
+  if (!saved) {
+    seed = (Math.random() * 2147483647) | 0 || 1;
+    spawnPt = findSpawn(); P.x = spawnPt[0]; P.y = spawnPt[1]; P.z = spawnPt[2];
+  } else {
+    seed = saved.seed | 0;
+    if (Array.isArray(saved.edits)) for (const e of saved.edits) {
+      if (!Array.isArray(e) || !Array.isArray(e[1])) continue;
+      const m = new Map(); for (let i = 0; i + 1 < e[1].length; i += 2) if (e[1][i] >= 0 && e[1][i] < CH && e[1][i + 1] >= 0 && e[1][i + 1] < 64) m.set(e[1][i], e[1][i + 1]);
+      edits.set(e[0], m);
+    }
+    loadTEs(saved.te);
+    if (Array.isArray(saved.inv)) for (let i = 0; i < 36; i++) { const s = saved.inv[i]; if (Array.isArray(s) && DEF[s[0]] && s[1] > 0) inv[i] = { id: s[0], n: Math.min(DEF[s[0]].stack, s[1] | 0) }; }
+    if (saved.hp > 0 && saved.hp <= 10) hp = saved.hp | 0;
+    if (saved.food >= 0 && saved.food <= 10) food = +saved.food;
+    if (saved.tod >= 0 && saved.tod < 1) tod = +saved.tod;
+    spawnPt = Array.isArray(saved.spawn) && saved.spawn.length === 3 ? saved.spawn.map(Number) : findSpawn();
+    const p = Array.isArray(saved.p) && saved.p.length >= 5 ? saved.p.map(Number) : [spawnPt[0], spawnPt[1], spawnPt[2], 0.6, -0.2];
+    P.x = p[0]; P.y = p[1]; P.z = p[2]; P.yaw = p[3]; P.pitch = p[4];
+    slot = saved.slot >= 0 && saved.slot < 9 ? saved.slot | 0 : 0;
+    page = saved.page >= 0 && saved.page < Math.ceil(PALETTE.length / 9) ? saved.page | 0 : 0;
+  }
+  streamChunks(1e9, 1);                                  // enough ground to stand on before the next frame
+  if (!saved) { settle(P); spawnPt[1] = P.y; } else if (hits(P)) settle(P);
+  setMode(saved && saved.mode === 'creative' ? 'creative' : 'survival');
+  setFly(!!(saved && saved.fly));
+  wasNight = dayFactor() < 0.3;
+}
+function createWorld(name, data) {
+  const id = newId();
+  worldIndex.list.push({ id, name: name || 'World ' + (worldIndex.list.length + 1), created: Date.now(), played: Date.now(), mode: (data && data.mode) || 'survival' });
+  if (data) lsSet(WORLD_KEY + id, data);
+  return id;
+}
+function playWorld(id) {
+  if (worldId) saveNow();
+  const data = lsGet(WORLD_KEY + id);
+  worldId = id; applySave(validSave(data) ? data : null); saveNow();
+}
 function newWorld() {
-  seed = (Math.random() * 2147483647) | 0 || 1;
-  clearWorld(); edits.clear(); loadTEs([]);
-  inv.fill(null); hp = 10; food = 10; air = 10; tod = 0.02;
-  spawnPt = findSpawn(); P.x = spawnPt[0]; P.y = spawnPt[1]; P.z = spawnPt[2]; P.vx = P.vy = P.vz = 0;
-  streamChunks(1e9, 1); settle(P); spawnPt[1] = P.y;
-  setMode(mode); saveNow(); togglePanel(false);
-  if (mode === 'survival') toast('Hold R2 on a tree for logs. Y opens the bag.');
+  if (worldId) saveNow();
+  worldId = createWorld(); applySave(null); saveNow();
+  closeUI(); togglePanel(false);
+  if (mode === 'survival') toast('New world. Hold R2 on a tree for logs. Y opens the bag.');
+}
+function deleteWorld(id) {
+  lsDel(WORLD_KEY + id);
+  worldIndex.list = worldIndex.list.filter(w => w.id !== id);
+  lsSet(INDEX_KEY, worldIndex);
+  if (id !== worldId) return;
+  worldId = '';
+  if (worldIndex.list.length) playWorld(worldIndex.list[0].id); else { worldId = createWorld(); applySave(null); saveNow(); }
+}
+
+/* a world as text, to back it up or carry it to another browser or phone */
+const b64 = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); };
+const unb64 = str => { const s = atob(str.replace(/\s+/g, '')), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; };
+async function packWorld(id) {
+  const m = worldMeta(id), data = id === worldId ? snapshot() : lsGet(WORLD_KEY + id);
+  if (!validSave(data)) throw new Error('nothing saved');
+  const json = JSON.stringify({ game: 'voxel-quarry', name: m ? m.name : 'World', data });
+  if (window.CompressionStream) {
+    try { const z = new Blob([json]).stream().pipeThrough(new CompressionStream('gzip')); return 'VQ1:' + b64(new Uint8Array(await new Response(z).arrayBuffer())); } catch (e) { /* fall through to plain */ }
+  }
+  return 'VQ0:' + b64(new TextEncoder().encode(json));
+}
+async function unpackWorld(text) {
+  text = String(text).trim();
+  let obj;
+  if (text.startsWith('VQ1:')) { const z = new Blob([unb64(text.slice(4))]).stream().pipeThrough(new DecompressionStream('gzip')); obj = JSON.parse(await new Response(z).text()); }
+  else if (text.startsWith('VQ0:')) obj = JSON.parse(new TextDecoder().decode(unb64(text.slice(4))));
+  else obj = JSON.parse(text);
+  if (!obj || obj.game !== 'voxel-quarry' || !validSave(obj.data)) throw new Error('not a save');
+  return obj;
+}
+async function importWorld(text) {
+  const obj = await unpackWorld(text);
+  const id = createWorld(String(obj.name || 'Imported world').slice(0, 24), obj.data);
+  if (!validSave(lsGet(WORLD_KEY + id))) { worldIndex.list = worldIndex.list.filter(w => w.id !== id); throw new Error('storage full'); }
+  lsSet(INDEX_KEY, worldIndex);
+  playWorld(id);
+}
+
+/* the worlds screen */
+const SANDBOXED = window.self !== window.top;            // inside the Claude app a page cannot start a download
+let selWorld = '', delArmed = 0;
+function buildWorlds() {
+  if (!worldMeta(selWorld)) selWorld = worldId;
+  ctxTitle.textContent = 'WORLDS'; ctxEl.textContent = '';
+  const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  const fmt = ts => new Date(ts).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const list = mk('div'); list.id = 'worldList';
+  let first = null;
+  for (const w of worldIndex.list) {
+    const b = mk('button', 'rec can world' + (w.id === selWorld ? ' cur' : '')); b.type = 'button';
+    b.append(mk('b', '', w.name + (w.id === worldId ? ' · playing now' : '')), mk('small', '', (w.mode === 'creative' ? 'Creative' : 'Survival') + ' · last played ' + fmt(w.played)));
+    b.addEventListener('click', () => { selWorld = w.id; delArmed = 0; rebuildWorlds(); });
+    list.appendChild(b);
+    if (w.id === selWorld) first = b;
+  }
+  ctxEl.appendChild(list);
+  const sel = worldMeta(selWorld);
+  const nameRow = mk('label', 'field', 'Name ');
+  const name = mk('input'); name.id = 'worldName'; name.maxLength = 24; name.value = sel ? sel.name : ''; name.autocomplete = 'off';
+  name.addEventListener('change', () => { const m = worldMeta(selWorld); if (m && name.value.trim()) { m.name = name.value.trim().slice(0, 24); lsSet(INDEX_KEY, worldIndex); rebuildWorlds(); } });
+  nameRow.appendChild(name); ctxEl.appendChild(nameRow);
+  const acts = mk('div', 'acts');
+  const act = (label, fn, cls) => { const b = mk('button', 'foc act' + (cls ? ' ' + cls : ''), label); b.type = 'button'; b.addEventListener('click', fn); acts.appendChild(b); return b; };
+  if (selWorld !== worldId) act('Play this world', () => { const id = selWorld; closeUI(); playWorld(id); toast('Loaded ' + worldMeta(id).name); }, 'go');
+  act('Save now', () => { toast(saveNow() ? 'Saved' : 'Could not save'); rebuildWorlds(); });
+  act('New world', () => newWorld());
+  act(delArmed === 1 ? 'Press again to delete for good' : 'Delete this world', () => {
+    if (delArmed !== 1) { delArmed = 1; rebuildWorlds(); return; }
+    delArmed = 0; const gone = worldMeta(selWorld), wasCur = selWorld === worldId; deleteWorld(selWorld); selWorld = worldId;
+    toast('Deleted ' + (gone ? gone.name : 'world')); if (wasCur) closeUI(); else rebuildWorlds();
+  });
+  act('Copy save code', copyCode);
+  if (!SANDBOXED) act('Download save file', downloadSave);
+  ctxEl.appendChild(acts);
+  const box = mk('textarea'); box.id = 'saveCode'; box.rows = 2; box.placeholder = 'Paste a save code here to load it as a new world'; box.spellcheck = false;
+  ctxEl.appendChild(box);
+  const acts2 = mk('div', 'acts');
+  const load = mk('button', 'foc act', 'Load pasted code'); load.type = 'button';
+  load.addEventListener('click', () => { if (!box.value.trim()) { toast('Paste a save code into the box first'); return; } loadCode(box.value); });
+  const fileLabel = mk('label', 'act', 'Load a save file'); const file = mk('input'); file.type = 'file'; file.id = 'saveFile'; file.accept = '.txt,text/plain'; file.hidden = true;
+  file.addEventListener('change', () => { const f = file.files && file.files[0]; if (f) f.text().then(loadCode, () => toast('Could not read that file')); });
+  fileLabel.appendChild(file); acts2.append(load, fileLabel); ctxEl.appendChild(acts2);
+  let used = 0; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('voxel-quarry')) used += localStorage.getItem(k).length; } } catch (e) { /* storage unavailable */ }
+  ctxEl.appendChild(mk('p', 'status', 'The world you are playing saves by itself every few seconds' + (lastSaved ? ', last at ' + new Date(lastSaved).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '') + '. Worlds live in this browser on this device: about ' + Math.max(1, Math.round(used / 1024)) + ' KB used of roughly 5,000. A save code moves a world to another browser or phone.'));
+  return first || acts.firstChild;
+}
+function rebuildWorlds() {
+  if (!uiOpen || !uiCtx || !uiCtx.worlds) return;
+  const keep = focusEl ? Array.from(ctxEl.querySelectorAll('.rec,.foc')).indexOf(focusEl) : -1;
+  const first = buildWorlds(), els = ctxEl.querySelectorAll('.rec,.foc');
+  setFocus(keep >= 0 && els[keep] ? els[keep] : first);
+}
+function loadCode(text) {
+  importWorld(text).then(() => { closeUI(); toast('Loaded ' + worldMeta(worldId).name + ' as a new world'); },
+    e => toast(e && e.message === 'storage full' ? 'No room to store that world: delete one first' : 'That is not a Voxel quarry save code'));
+}
+async function copyCode() {
+  const box = $('saveCode');
+  let p;
+  try {
+    p = packWorld(selWorld);
+    if (navigator.clipboard && window.ClipboardItem) {
+      await navigator.clipboard.write([new ClipboardItem({ 'text/plain': p.then(t => new Blob([t], { type: 'text/plain' })) })]);
+      if (box) box.value = await p;
+      toast('Save code copied'); return;
+    }
+  } catch (e) { /* try the plain way below */ }
+  try {
+    const t = await (p || packWorld(selWorld));
+    if (box) box.value = t;
+    try { await navigator.clipboard.writeText(t); toast('Save code copied'); }
+    catch (e) { if (box) { box.focus(); box.select(); } toast('The code is in the box: select all, then copy'); }
+  } catch (e) { toast('Nothing saved in that world yet'); }
+}
+async function downloadSave() {
+  try {
+    const t = await packWorld(selWorld), m = worldMeta(selWorld);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([t], { type: 'text/plain' }));
+    a.download = 'voxel-quarry-' + (m ? m.name : 'world').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.txt';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    toast('Save file made');
+  } catch (e) { toast('Nothing saved in that world yet'); }
 }
 
 /* ---------- input ---------- */
 const keys = Object.create(null);
 addEventListener('keydown', e => {
+  const tag = e.target && e.target.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA') { if (e.code === 'Escape') e.target.blur(); return; }   // typing a world name or pasting a save code
   if (uiOpen) {
     const k = e.code;
     if (k === 'ArrowUp' || k === 'KeyW') uiNav(0, -1); else if (k === 'ArrowDown' || k === 'KeyS') uiNav(0, 1);
     else if (k === 'ArrowLeft' || k === 'KeyA') uiNav(-1, 0); else if (k === 'ArrowRight' || k === 'KeyD') uiNav(1, 0);
     else if (k === 'Enter' || k === 'Space') { if (!e.repeat) uiAct(); }
     else if (k === 'KeyQ') { if (!e.repeat) uiQuick(); }
-    else if (k === 'KeyR') { if (!e.repeat && focusEl && !focusEl._rec) slotHalf(focusEl); }
+    else if (k === 'KeyR') { if (!e.repeat && focusEl && focusEl._arr) slotHalf(focusEl); }
     else if (k === 'Escape' || k === 'KeyE') { if (!e.repeat) closeUI(); }
     else return;
     e.preventDefault(); return;
@@ -595,7 +806,12 @@ for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) tj.addEventList
 // gamepad
 const padEl = $('pad');
 let padPrev = [], padState = '', sprint = false;
-function setPad(state, text) { if (state === padState) return; padState = state; padEl.className = 'chip ' + state; padEl.textContent = text; }
+let padText = '';
+function setPad(state, text) { if (state === padState && text === padText) return; padState = state; padText = text; padEl.className = 'chip ' + state; padEl.textContent = text; }
+// a Home Screen web app on iPhone gets no controller input until the screen has been touched once
+const STANDALONE = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches;
+let touchedOnce = false;
+for (const ev of ['pointerdown', 'touchend']) addEventListener(ev, () => { touchedOnce = true; }, true);
 function readPad() {
   let pads;
   try { pads = navigator.getGamepads ? navigator.getGamepads() : []; }
@@ -609,7 +825,7 @@ const down = (gp, i) => { const b = gp.buttons[i]; return !!b && (b.pressed || b
 addEventListener('gamepadconnected', () => { });
 
 const mineEl = $('mine'), mineFill = mineEl.firstChild, tintEl = $('tint');
-let wasNight = false, mineShown = false, headIn = 0;
+let wasNight = false, mineShown = false, headIn = 0, stepDist = 0, wasInFluid = false;
 function update(dt) {
   const now = performance.now();
   let mx = 0, mz = 0, lx = 0, ly = 0, jump = false, sink = false, brk = false, plc = false, fast = false, ax = 0, ay = 0;
@@ -623,30 +839,37 @@ function update(dt) {
     const rx = dead0(gp.axes[2] || 0), ry = dead0(gp.axes[3] || 0);
     let any = ax || ay || rx || ry;
     for (let i = 0; i < gp.buttons.length && !any; i++) any = down(gp, i);
-    if (any && !usingPad) { usingPad = true; showTouch(false); }
-    if (hit(9) || (hit(0) && !panelUsed && !panel.hidden)) togglePanel();
+    if (any && !usingPad) { usingPad = true; showTouch(false); if (AU.sound && !audioLive()) toast('Tap the screen once to switch sound on'); }
+    if (hit(9) && !uiOpen) togglePanel();
+    if (hit(8)) { if (uiOpen) closeUI(); else openUI({ worlds: true }); }
     if (uiOpen) {
       if (hit(12)) uiNav(0, -1); if (hit(13)) uiNav(0, 1); if (hit(14)) uiNav(-1, 0); if (hit(15)) uiNav(1, 0);
       const nx = Math.abs(ax) > 0.6 ? Math.sign(ax) : 0, ny = Math.abs(ay) > 0.6 ? Math.sign(ay) : 0;
       if (nx || ny) { navCd -= dt; if (navCd <= 0) { uiNav(nx, nx ? 0 : ny); navCd = 0.2; } } else navCd = 0;
       if (hit(0)) uiAct();
       if (hit(2)) uiQuick();
-      if (hit(5) && focusEl && !focusEl._rec) slotHalf(focusEl);
+      if (hit(5) && focusEl && focusEl._arr) slotHalf(focusEl);
       if (hit(1) || hit(3)) closeUI();
     } else {
       mx += ax; mz -= ay;
       lx += (rx * Math.abs(rx) * 0.6 + rx * 0.4) * 2.9; ly += (ry * Math.abs(ry) * 0.6 + ry * 0.4) * 2.1;
-      jump = down(gp, 0); sink = down(gp, 1); brk = down(gp, 7); plc = down(gp, 6);
+      const card = !panel.hidden;                         // while the controls card is up, the D-pad and A work its buttons
+      if (card) {
+        if (hit(12)) uiNav(0, -1); if (hit(13)) uiNav(0, 1); if (hit(14)) uiNav(-1, 0); if (hit(15)) uiNav(1, 0);
+        if (hit(0)) uiAct();
+        if (hit(1)) togglePanel(false);
+      }
+      jump = down(gp, 0) && !card; sink = down(gp, 1); brk = down(gp, 7); plc = down(gp, 6);
       if (hit(2)) doPick();
       if (hit(3)) { if (mode === 'survival') openUI({}); else setFly(!P.fly); }
-      if (hit(4) || hit(14)) select(slot - 1);
-      if (hit(5) || hit(15)) select(slot + 1);
-      if (hit(12)) turnPage(-1); if (hit(13)) turnPage(1);
+      if (hit(4) || (hit(14) && !card)) select(slot - 1);
+      if (hit(5) || (hit(15) && !card)) select(slot + 1);
+      if (!card) { if (hit(12)) turnPage(-1); if (hit(13)) turnPage(1); }
       if (hit(10)) sprint = !sprint;
       if (!ax && !ay) sprint = false;
       fast = sprint;
     }
-  } else if (padState !== 'blocked') { setPad('', 'Press any controller button'); padPrev.length = 0; }
+  } else if (padState !== 'blocked') { setPad('', STANDALONE && !touchedOnce ? 'Tap the screen once, then press a controller button' : 'Press any controller button'); padPrev.length = 0; }
 
   const survival = mode === 'survival', day = dayFactor();
   if (uiOpen) { done(); return; }
@@ -689,6 +912,12 @@ function update(dt) {
   moveAxis(P, 'x', P.vx * dt); moveAxis(P, 'z', P.vz * dt); moveAxis(P, 'y', P.vy * dt);
 
   headIn = getB(Math.floor(P.x), Math.floor(P.y + EYE + 0.1), Math.floor(P.z));
+  if (P.ground && !P.fly) {
+    if (P.landV < -6) SFX.land(-P.landV);
+    stepDist += Math.hypot(P.vx, P.vz) * dt;
+    if (stepDist > 2) { stepDist = 0; SFX.step(getB(Math.floor(P.x), Math.floor(P.y - 0.5), Math.floor(P.z))); }
+  }
+  if (inFluid !== wasInFluid) { wasInFluid = inFluid; if (feet === B.water || !inFluid) SFX.splash(); }
   if (survival) {
     if (!inFluid && P.landV < -13.5) hurt(Math.ceil((-P.landV - 13.5) / 3));
     tod = (tod + dt / DAYLEN) % 1;
@@ -728,7 +957,9 @@ function update(dt) {
 }
 
 /* ---------- loop ---------- */
-let last = 0, hudT = 1, slowT = 0, machT = 0, wasUnder = null, clock = 0, slowAvg = 0.016;
+let last = 0, hudT = 1, slowT = 0, machT = 0, wasUnder = null, clock = 0, slowAvg = 0.016, ambT = 0;
+const amb = { wind: 0, cave: false, under: false, hum: 0, fire: 0, mood: 'day' };
+function quarryDug(t, b) { const d = Math.hypot(t.tx - P.x, t.ty - P.y, t.tz - P.z); if (d < 26) { SFX.drill(1 - d / 26); SFX.break(b, 0.5 * (1 - d / 26)); } }
 const posEl = $('pos'), modeB = $('mode').firstChild;
 function frame(t) {
   const dt = Math.min(0.05, Math.max(0, (t - last) / 1000)); last = t; clock += dt;
@@ -755,7 +986,7 @@ function frame(t) {
   renderWorld({ x: camX, y: camY, z: camZ, yaw: P.yaw, pitch: P.pitch }, { day, tod: mode === 'creative' ? 0.17 : tod, under, viewDist, time: clock, shadows });
 
   // if the device cannot keep up, drop the sun shadows once rather than stutter
-  if (shadows && !shadowsPinned) { slowAvg += (dt - slowAvg) * 0.02; if (clock > 12 && slowAvg > 0.036) { setShadows(false); toast('Shadows turned off to keep things smooth'); } }
+  if (shadows && !shadowsPinned) { slowAvg += (dt - slowAvg) * 0.02; if (clock > 12 && slowAvg > 0.036) { setShadows(false); shadowsPinned = true; saveSettings(); toast('Shadows turned off to keep things smooth'); } }
 
   if (uiOpen) uiRefresh();
   hudT += dt; slowT += dt;
@@ -766,42 +997,43 @@ function frame(t) {
     posEl.textContent = BIOME_NAMES[colBiome] + ' · ' + Math.floor(P.x) + ' ' + Math.floor(P.y) + ' ' + Math.floor(P.z);
   }
   if (slowT > 4) { slowT = 0; unloadFar(); queueSave(); }
+
+  // what the world sounds like from where you stand
+  ambT += dt;
+  if (ambT > 0.25) {
+    ambT = 0; amb.hum = 0; amb.fire = 0;
+    for (const q of TE.values()) {
+      const running = (q.k === 'generator' && q.burn > 0) || ((q.k === 'macerator' || q.k === 'efurnace') && q.on) || (q.k === 'quarry' && q.state.startsWith('Digging'));
+      const burning = (q.k === 'furnace' && q.lit) || (q.k === 'generator' && q.burn > 0);
+      if (!running && !burning) continue;
+      const d = Math.hypot(q.x + 0.5 - P.x, q.y + 0.5 - P.y - 1, q.z + 0.5 - P.z);
+      if (running) amb.hum = Math.max(amb.hum, 1 - d / 14);
+      if (burning) amb.fire = Math.max(amb.fire, 1 - d / 10);
+    }
+    const skyHere = (getLight(Math.floor(P.x), Math.floor(P.y + EYE), Math.floor(P.z)) >> 4) / 15;
+    amb.under = under !== 0; amb.cave = skyHere === 0 && P.y < SEA + 8 && !amb.under;
+    amb.wind = amb.under ? 0 : skyHere * (0.45 + 0.55 * Math.min(1, Math.max(0, (P.y - SEA) / 50)));
+    amb.mood = mode === 'creative' ? 'day' : amb.cave ? 'cave' : day < 0.3 ? 'night' : 'day';
+  }
+  audioFrame(dt, amb);
   requestAnimationFrame(frame);
 }
 function start(data) {
-  let saved = (data && data.v === 3 && data.seed) ? data : loadLocal();
-  if (!saved || saved.v !== 3 || !saved.seed) saved = null;
-  if (!saved) {
-    seed = (Math.random() * 2147483647) | 0 || 1;
-    spawnPt = findSpawn(); P.x = spawnPt[0]; P.y = spawnPt[1]; P.z = spawnPt[2];
-  } else {
-    seed = saved.seed | 0;
-    if (Array.isArray(saved.edits)) for (const e of saved.edits) {
-      if (!Array.isArray(e) || !Array.isArray(e[1])) continue;
-      const m = new Map(); for (let i = 0; i + 1 < e[1].length; i += 2) if (e[1][i] >= 0 && e[1][i] < CH && e[1][i + 1] >= 0 && e[1][i + 1] < 64) m.set(e[1][i], e[1][i + 1]);
-      edits.set(e[0], m);
-    }
-    loadTEs(saved.te);
-    if (Array.isArray(saved.inv)) for (let i = 0; i < 36; i++) { const s = saved.inv[i]; if (Array.isArray(s) && DEF[s[0]] && s[1] > 0) inv[i] = { id: s[0], n: Math.min(DEF[s[0]].stack, s[1] | 0) }; }
-    if (saved.hp > 0 && saved.hp <= 10) hp = saved.hp | 0;
-    if (saved.food >= 0 && saved.food <= 10) food = +saved.food;
-    if (saved.tod >= 0 && saved.tod < 1) tod = +saved.tod;
-    if (VIEWS.includes(saved.view)) viewDist = saved.view;
-    if (typeof saved.shadows === 'boolean') { shadowsPinned = true; setShadows(saved.shadows); }
-    spawnPt = Array.isArray(saved.spawn) && saved.spawn.length === 3 ? saved.spawn.map(Number) : findSpawn();
-    const p = Array.isArray(saved.p) && saved.p.length >= 5 ? saved.p.map(Number) : [spawnPt[0], spawnPt[1], spawnPt[2], 0.6, -0.2];
-    P.x = p[0]; P.y = p[1]; P.z = p[2]; P.yaw = p[3]; P.pitch = p[4];
-    slot = saved.slot >= 0 && saved.slot < 9 ? saved.slot | 0 : 0;
-    page = saved.page >= 0 && saved.page < Math.ceil(PALETTE.length / 9) ? saved.page | 0 : 0;
+  loadSettings(); loadIndex();
+  let saved = null;
+  if (data && validSave(data)) { saved = data; if (worldMeta(data.worldId)) worldId = data.worldId; }   // carried across a page update
+  if (!worldId) {
+    const cur = worldMeta(worldIndex.cur) ? worldIndex.cur : (worldIndex.list[0] && worldIndex.list[0].id);
+    if (cur) { worldId = cur; if (!saved) { const d = lsGet(WORLD_KEY + cur); if (validSave(d)) saved = d; } }
+    else worldId = createWorld();
   }
-  streamChunks(1e9, 1);                                  // enough ground to stand on before the first frame
-  if (!saved) { settle(P); spawnPt[1] = P.y; } else if (hits(P)) settle(P);
-  setView(viewDist);
-  setMode(saved && saved.mode === 'creative' ? 'creative' : 'survival');
-  setFly(!!(saved && saved.fly));
-  wasNight = dayFactor() < 0.3;
-  if (!saved && mode === 'survival') toast('Hold R2 on a tree for logs. Y opens the bag.');
-  if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(snapshot);
+  const fresh = !saved;
+  applySave(saved);
+  saveNow();
+  setFocus($('closeBtn'));
+  if (STANDALONE) toast('Tap the screen once so the controller and sound can start');
+  else if (fresh && mode === 'survival') toast('Hold R2 on a tree for logs. Y opens the bag.');
+  if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => Object.assign({ worldId }, snapshot()));
   requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); });
 }
 if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start);

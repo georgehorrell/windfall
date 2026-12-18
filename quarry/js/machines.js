@@ -167,6 +167,7 @@ function tickQuarry(t, dt) {
     if (drop) invAdd(t.s, drop.id, drop.n);
     t.e -= QUARRY_COST; t.wait = QUARRY_TIME; t.qi++;
     setBlock(x, t.qy, z, 0, true);
+    if (typeof quarryDug === 'function') quarryDug(t, b);
     t.state = 'Digging layer ' + t.qy;
     return;
   }
