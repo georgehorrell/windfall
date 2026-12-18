@@ -4,6 +4,7 @@ Cozy three-a-side party games for one TV and a handful of phones.
 
 - **Windfall Cup** (`/`): soccer with pip shooters. Pop pips at a runaway apple and roll it into the other team's goal.
 - **Windfall Ice Cup** (`/hockey/`): pond hockey. Skate, pass, check and one-time it past the snowman in goal.
+- **Voxel Quarry** (`/quarry/`): a solo block-building survival game for one phone and a gamepad. Mine, craft, smelt, then wire up machines and a quarry.
 
 ## Play
 
@@ -11,9 +12,15 @@ Cozy three-a-side party games for one TV and a handful of phones.
 2. Everyone else scans the QR code on the TV (or opens the page and types the room code) and taps their face.
 3. Left thumb runs. Tap **Shoot** for a quick pip, hold it to charge a big one.
 
-No accounts and no install. Each game is a single `index.html`.
+No accounts and no install. Each party game is a single `index.html`.
 
 For a clean big screen with no browser bars, add the page to the Home Screen on the phone you mirror (Share, then Add to Home Screen) and open it from there.
+
+## Voxel Quarry
+
+Open `/quarry/` in Safari, press any button on the controller, and play. Add it to the Home Screen for full screen; after the first visit it also works offline. The world saves in that browser on that phone only.
+
+It is plain files with no build step: `quarry/index.html` loads the scripts in `quarry/js/`. Textures are drawn in code, so there are no image assets beyond the app icons.
 
 ## How the phones talk
 
