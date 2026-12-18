@@ -2,7 +2,7 @@
 /* Sound effects, ambience and music, all synthesised with Web Audio: there are no audio files.
    Browsers only allow sound after a tap, click or key press, so audioStart() is called from those. */
 
-const AU = { ctx: null, sound: true, music: true, out: null, sfx: null, mus: null, verb: null, wet: null, noise: null, wind: null, hum: null, lp: null };
+const AU = { ctx: null, sound: true, music: true, musicMode: 'tracks', trackEl: null, out: null, sfx: null, mus: null, verb: null, wet: null, noise: null, wind: null, hum: null, lp: null };
 
 function audioStart() {
   if (AU.ctx) { if (AU.ctx.state !== 'running') { try { AU.ctx.resume().catch(() => { }); } catch (e) { /* not allowed yet */ } } return; }
@@ -38,12 +38,39 @@ function audioStart() {
   const hf = c.createBiquadFilter(); hf.type = 'lowpass'; hf.frequency.value = 260; hf.connect(AU.hum); AU.hum.connect(AU.sfx);
   for (const f of [55, 110.6, 164.2]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; const g = c.createGain(); g.gain.value = f < 60 ? 0.5 : 0.22; o.connect(g); g.connect(hf); o.start(); }
   MUS.nextBar = c.currentTime + 5;
+  // recorded tracks play through one <audio> element. Playing a silent clip inside this tap lets it start later by itself.
+  try {
+    const a = new Audio(); a.preload = 'auto';
+    const wav = new Uint8Array(44 + 800), dv = new DataView(wav.buffer);
+    'RIFF'.split('').forEach((ch, i) => dv.setUint8(i, ch.charCodeAt(0))); dv.setUint32(4, 36 + 800, true);
+    'WAVEfmt '.split('').forEach((ch, i) => dv.setUint8(8 + i, ch.charCodeAt(0))); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+    dv.setUint32(24, 8000, true); dv.setUint32(28, 8000, true); dv.setUint16(32, 1, true); dv.setUint16(34, 8, true);
+    'data'.split('').forEach((ch, i) => dv.setUint8(36 + i, ch.charCodeAt(0))); dv.setUint32(40, 800, true); wav.fill(128, 44);
+    a.src = URL.createObjectURL(new Blob([wav], { type: 'audio/wav' }));
+    const pr = a.play(); if (pr && pr.catch) pr.catch(() => { });
+    AU.trackEl = a;
+    AU.trackGain = c.createGain(); AU.trackGain.gain.value = 2;
+    try { c.createMediaElementSource(a).connect(AU.trackGain); AU.trackGain.connect(AU.mus); } catch (e) { a.volume = 0.5; }
+    a.addEventListener('ended', () => { if (TRK.name) { TRK.name = ''; TRK.restUntil = c.currentTime + 50 + Math.random() * 70; } });
+    a.addEventListener('error', () => { if (TRK.name) trackFailed(); });
+    TRK.restUntil = c.currentTime + 2.5;
+  } catch (e) { TRK.failed = true; }
 }
 for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(ev, audioStart, true);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && AU.ctx && AU.ctx.state !== 'running') audioStart(); });
+// a recorded track would carry on playing with the game in the background, so it stops and picks up again with the page
+document.addEventListener('visibilitychange', () => {
+  const a = AU.trackEl; if (!a || !TRK.name) return;
+  try { if (document.hidden) a.pause(); else if (AU.musicMode === 'tracks') { const pr = a.play(); if (pr && pr.catch) pr.catch(() => { }); } } catch (e) { /* nothing to resume */ }
+});
 const audioLive = () => !!AU.ctx && AU.ctx.state === 'running';
 function setSound(on) { AU.sound = on; if (AU.ctx) AU.sfx.gain.setTargetAtTime(on ? 1 : 0, AU.ctx.currentTime, 0.05); }
-function setMusic(on) { AU.music = on; if (AU.ctx) AU.mus.gain.setTargetAtTime(on ? 0.3 : 0, AU.ctx.currentTime, 0.3); }
+// mode: 'tracks' plays the recorded soundtrack, 'gen' the generated music, 'off' neither
+function setMusic(mode) {
+  AU.musicMode = mode; AU.music = mode !== 'off';
+  if (AU.ctx) AU.mus.gain.setTargetAtTime(AU.music ? 0.3 : 0, AU.ctx.currentTime, 0.3);
+  if (mode !== 'tracks' && AU.trackEl && TRK.name) { TRK.name = ''; try { AU.trackEl.pause(); } catch (e) { /* already stopped */ } }
+}
 
 /* ---------- building blocks ---------- */
 function burst(o) {                                          // a filtered slice of noise
@@ -182,6 +209,21 @@ function scheduleBar(t, moodName) {
     if (Math.random() < 0.16) pluck(best + (notes.includes(best + 7) ? 7 : 12), when + 0.02, 0.06, m.bright);
   }
 }
+/* recorded soundtrack: tracks from the Terasology soundtrack by Chris Köbke, see CREDITS.md */
+const TRACKS = { day: ['PeacefulWorld', 'ShootingStars', 'Heaven', 'Snowflakes'], night: ['NightTheme', 'Snowflakes', 'Heaven'] };
+const TRK = { name: '', last: '', restUntil: 0, fails: 0, failed: false };
+const trackTitle = n => n.replace(/([a-z])([A-Z])/g, '$1 $2');
+function trackFailed() { TRK.name = ''; if (++TRK.fails >= 2) TRK.failed = true; if (AU.ctx) TRK.restUntil = AU.ctx.currentTime + 15; }   // offline, most likely: the generated music takes over
+function startTrack(mood) {
+  const pool = TRACKS[mood] || TRACKS.day, pick = pool.filter(n => n !== TRK.last), name = pick[Math.floor(Math.random() * pick.length)];
+  TRK.name = name; TRK.last = name;
+  const a = AU.trackEl;
+  try {
+    a.src = 'music/' + name + '.mp3';
+    const pr = a.play();
+    if (pr && pr.then) pr.then(() => { TRK.fails = 0; if (typeof toast === 'function') toast('♪ ' + trackTitle(name) + ' · Chris Köbke'); }, trackFailed);
+  } catch (e) { trackFailed(); }
+}
 /* called every frame. st: { wind 0..1, cave bool, under bool, hum 0..1, fire 0..1, mood 'day'|'night'|'cave' } */
 let dripT = 6;
 function audioFrame(dt, st) {
@@ -195,6 +237,10 @@ function audioFrame(dt, st) {
   if (st.fire > 0 && Math.random() < dt * 9 * st.fire) SFX.crackle(st.fire);
   if (st.cave) { dripT -= dt; if (dripT <= 0) { dripT = 3 + Math.random() * 9; SFX.drip(); } }
   if (!AU.music) return;
+  if (AU.musicMode === 'tracks' && AU.trackEl && !TRK.failed) {
+    if (TRK.name) return;                                      // a track is playing
+    if (st.mood !== 'cave') { if (now >= TRK.restUntil) startTrack(st.mood); return; }   // quiet between tracks
+  }                                                            // underground, and when tracks cannot load, the generated music plays
   if (MUS.nextBar < now - 1) MUS.nextBar = now + 0.2;          // the page was in the background
   while (MUS.nextBar < now + 0.6) {
     if (now >= MUS.restUntil) {

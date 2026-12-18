@@ -123,6 +123,17 @@ const edge = (x, y) => x === 0 || y === 0 || x === 15 || y === 15;
   });
 })();
 
+/* optional texture pack: tiles in js/pack.js replace the painted ones of the same name. Machines, creatures and
+   anything else the pack does not cover keep their painted tiles. */
+const TEXTURE_KEY = 'voxel-quarry-textures';
+const packOn = typeof PACK !== 'undefined' && (() => { try { return localStorage.getItem(TEXTURE_KEY) !== 'builtin'; } catch (e) { return true; } })();
+if (packOn) for (const name in PACK.tiles) {
+  if (!(name in TID)) continue;
+  const s = atob(PACK.tiles[name]), img = new ImageData(TS, TS);
+  for (let i = 0; i < s.length && i < img.data.length; i++) img.data[i] = s.charCodeAt(i);
+  TEX.data[TID[name]] = img;
+}
+
 /* tile lookups per block face, and a 2D sheet for interface icons */
 const TT = new Uint8Array(64), TSD = new Uint8Array(64), TB = new Uint8Array(64);
 for (let i = 1; i < 64; i++) { const d = DEF[i]; if (!d) continue; TT[i] = TID[d.tiles[0]]; TSD[i] = TID[d.tiles[1]]; TB[i] = TID[d.tiles[2]]; }

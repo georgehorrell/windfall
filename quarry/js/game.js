@@ -478,13 +478,13 @@ function loadIndex() {
     if (lsSet(WORLD_KEY + id, old)) { worldIndex.list.push({ id, name: 'World 1', created: Date.now(), played: Date.now(), mode: old.mode || 'survival' }); worldIndex.cur = id; lsSet(INDEX_KEY, worldIndex); lsDel(STORE); }
   }
 }
-function saveSettings() { lsSet(SETTINGS_KEY, { view: viewDist, shadows: shadowsPinned ? shadows : null, sound: AU.sound, music: AU.music }); }
+function saveSettings() { lsSet(SETTINGS_KEY, { view: viewDist, shadows: shadowsPinned ? shadows : null, sound: AU.sound, music: AU.musicMode }); }
 function loadSettings() {
   const s = lsGet(SETTINGS_KEY) || {};
   if (VIEWS.includes(s.view)) viewDist = s.view;
   if (typeof s.shadows === 'boolean') { shadowsPinned = true; setShadows(s.shadows); }
   if (s.sound === false) setSound(false);
-  if (s.music === false) setMusic(false);
+  if (s.music === false || s.music === 'off') setMusic('off'); else if (s.music === 'gen') setMusic('gen');
 }
 function snapshot() {
   const ed = [];

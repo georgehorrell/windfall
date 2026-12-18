@@ -44,7 +44,8 @@ function showMenu(name, keepIndex) {
       item('New world', '', newWorld),
       item('Worlds', worldIndex.list.length + ' saved', () => openUI({ worlds: true })),
       item('Settings', '', () => showMenu('settings')),
-      item('How to play', '', () => showMenu('help')));
+      item('How to play', '', () => showMenu('help')),
+      item('Credits', '', () => showMenu('credits')));
     frontPane.append(list, el('p', 'foot', 'Saves on this device as you play.'));
   } else if (name === 'pause') {
     frontPane.append(el('h2', 'head', 'PAUSED'), el('p', 'sub', (w ? w.name : 'World') + ' · saved just now'));
@@ -61,7 +62,8 @@ function showMenu(name, keepIndex) {
     list.append(
       item('Game mode', mode === 'creative' ? 'Creative' : 'Survival', () => { setMode(mode === 'survival' ? 'creative' : 'survival'); again(); }),
       item('Sound effects', onOff(AU.sound), () => { setSound(!AU.sound); saveSettings(); again(); }),
-      item('Music', onOff(AU.music), () => { setMusic(!AU.music); saveSettings(); again(); }),
+      item('Music', { tracks: 'Soundtrack', gen: 'Generated', off: 'Off' }[AU.musicMode], () => { setMusic({ tracks: 'gen', gen: 'off', off: 'tracks' }[AU.musicMode]); saveSettings(); again(); }),
+      item('Textures', packOn ? PACK.name : 'Built-in', () => { try { localStorage.setItem(TEXTURE_KEY, packOn ? 'builtin' : 'pack'); } catch (e) { toast('Could not change textures here'); return; } saveNow(); location.reload(); }),
       item('View distance', viewDist + ' chunks', () => { setView(VIEWS[(VIEWS.indexOf(viewDist) + 1) % VIEWS.length]); saveSettings(); again(); }),
       item('Sun shadows', onOff(shadows), () => { shadowsPinned = true; setShadows(!shadows); saveSettings(); again(); }));
     if (document.fullscreenEnabled) list.append(item('Full screen', onOff(!!document.fullscreenElement), () => {
@@ -87,6 +89,22 @@ function showMenu(name, keepIndex) {
     c.append(el('h3', '', 'TOUCH'), el('p', '', 'Drag the left side to move and the right side to look. Hold still on the right side to mine. Buttons for jump, use and the bag sit on the right.'),
       el('h3', '', 'KEYBOARD'), el('p', '', 'WASD and mouse. Space jumps, Shift sprints, E opens the bag, Q sends a stack, R takes half, 1 to 9 pick a slot, Esc pauses. In creative, F flies and [ ] change the block page.'));
     cols.append(a, b, c); frontPane.append(cols);
+  }
+  else if (name === 'credits') {
+    frontPane.append(el('h2', 'head', 'CREDITS'));
+    list.append(item('Back', '', () => showMenu(back), 'back'));
+    frontPane.append(list);
+    const cols = el('div', 'help');
+    const link = (text, url) => { const a = el('a', '', text); a.href = url; a.target = '_blank'; a.rel = 'noopener'; return a; };
+    const tx = el('section'), p1 = el('p');
+    p1.append('Block and item textures are from ', link('Pixel Perfection', 'https://github.com/Athemis/PixelPerfectionCE'), ' by XSSheep and the Pixel Perfection CE contributors, used under ', link('CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'), '. Changes: grey foliage tinted, animations cut to one frame, copper and tin recoloured from iron. Machines and creatures are drawn by the game.');
+    tx.append(el('h3', '', 'TEXTURES'), p1);
+    const mu = el('section'), p2 = el('p');
+    p2.append('Peaceful World, Shooting Stars, Heaven, Snowflakes and Night Theme by Chris Köbke, from the ', link('Terasology soundtrack, Volume 1', 'https://github.com/Terasology/ChrisVolume1OST'), '. Terasology licenses its artwork under ', link('CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'), '; the soundtrack repository carries the Apache 2.0 licence. Converted from Ogg to MP3.');
+    mu.append(el('h3', '', 'MUSIC'), p2);
+    const gm = el('section');
+    gm.append(el('h3', '', 'GAME'), el('p', '', 'Code, sound effects, generated music and machine art were written for this game. Sound effects are synthesised as you play.'));
+    cols.append(tx, mu, gm); frontPane.append(cols);
   }
   const els = frontPane.querySelectorAll('.foc');
   setFocus(els[keepIndex ? Math.min(lastFocusIndex, els.length - 1) : 0] || null);

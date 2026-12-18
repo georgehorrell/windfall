@@ -22,7 +22,9 @@ Open `/quarry/` in Safari, press any button on the controller, and play. Add it 
 
 It keeps several worlds, each saved in that browser on that phone. The Worlds screen (View button, or the controls card) can copy a world out as a save code and load one back in, which is how a world moves between Safari, the Home Screen copy and another device.
 
-It is plain files with no build step: `quarry/index.html` loads the scripts in `quarry/js/`. Textures, sound effects and music are all generated in code, so there are no image or audio assets beyond the app icons.
+It is plain files with no build step: `quarry/index.html` loads the scripts in `quarry/js/`. Sound effects are synthesised in code.
+
+Block and item textures come from the Pixel Perfection resource pack (CC BY-SA 4.0), packed into `quarry/js/pack.js` by `quarry/tools/build_pack.py`. The music in `quarry/music/` is from the Terasology soundtrack by Chris Köbke. Both are credited, with licences and the changes made, in [`quarry/CREDITS.md`](quarry/CREDITS.md) and on the game's Credits screen. Settings can switch back to the game's own textures and generated music; the music also falls back to generated when the tracks cannot load, such as offline.
 
 ## How the phones talk
 

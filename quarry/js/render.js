@@ -48,7 +48,7 @@ vec3 blockGlow(float b){ float k=curve(b); return vec3(1.0,0.56,0.24)*k*(2.5+0.4
 const chunkProg = program(`#version 300 es
 layout(location=0) in vec3 aPos; layout(location=1) in vec4 aA; layout(location=2) in vec2 aB;
 uniform mat4 uVP, uShadowMat; uniform vec3 uOrigin, uCamW; uniform float uTime;
-out vec3 vUV; out vec3 vPos; out vec3 vWorld; out vec3 vN; out vec3 vSh; out vec2 vLight; out float vAO; out float vFlags;
+out vec3 vUV; out vec3 vPos; out vec3 vWorld; out vec3 vN; out vec3 vSh; out vec2 vLight; out float vAO; flat out float vFlags;
 const vec3 NRM[6]=vec3[6](vec3(1,0,0),vec3(-1,0,0),vec3(0,1,0),vec3(0,-1,0),vec3(0,0,1),vec3(0,0,-1));
 void main(){
   vec3 p=aPos/16.0+uOrigin;
@@ -66,7 +66,7 @@ void main(){
 }`, `#version 300 es
 ${COMMON}
 uniform sampler2DShadow uShadow; uniform float uShadowOn, uShadowTexel;
-in vec3 vUV; in vec3 vPos; in vec3 vWorld; in vec3 vN; in vec3 vSh; in vec2 vLight; in float vAO; in float vFlags;
+in vec3 vUV; in vec3 vPos; in vec3 vWorld; in vec3 vN; in vec3 vSh; in vec2 vLight; in float vAO; flat in float vFlags;   // flat: an interpolated 16 can arrive as 15.999 and read as other flags
 out vec4 o;
 float shadow(){
   if(uShadowOn<0.5) return 1.0;
