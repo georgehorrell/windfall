@@ -42,7 +42,9 @@ function setBlock(x, y, z, id) {
   ed.set(li, id);
   const c = chunkAt(cx, cz);
   if (c) {
+    const was = c.data[li];
     c.data[li] = id; c.dirty = true; if (id && y + 1 > c.top) c.top = y + 1;
+    if (was !== id && !leafQuiet && (isLog(was) || isLeaf(was))) leafWatch(x, y, z);   // a trunk or a leaf went: the leaves around may have lost their tree
     // a block on the chunk's edge also changes the faces and shading next door
     const ex = lx === 0 ? -1 : lx === 15 ? 1 : 0, ez = lz === 0 ? -1 : lz === 15 ? 1 : 0;
     const mark = (dx, dz) => { const n = chunkAt(cx + dx, cz + dz); if (n) n.dirty = true; };
@@ -131,6 +133,65 @@ function breakBlock(x, y, z, b, can) {
     else { const d = dropFor(b); if (d) dropItem(d.id, d.n, cx, cy, cz, true); }
   }
   for (const s of inside) dropItem(s.id, s.n, cx, cy, cz, true);
+}
+
+/* ---------- leaf decay: leaves with no trunk within reach wither away, unless someone placed them by hand ---------- */
+const LEAF_REACH = 4;                                      // steps through leaves from a leaf to its nearest log; every grown canopy fits, and in thick forest a felled tree still clears
+const isLeaf = b => b === B.leaves || b === B.pineleaves, isLog = b => b === B.log || b === B.pinelog;
+const withering = new Map();                                // "x,y,z" -> [x, y, z, seconds until it is looked at]
+let leafQuiet = false, leafTickT = 0, rustleT = 0;
+function leafQueue(x, y, z, wait) { const k = x + ',' + y + ',' + z; if (!withering.has(k)) withering.set(k, [x, y, z, wait]); }
+function leafWatch(x, y, z) {
+  const R = LEAF_REACH;
+  for (let dy = -R; dy <= R; dy++) for (let dz = -R; dz <= R; dz++) for (let dx = -R; dx <= R; dx++)
+    if (isLeaf(getB(x + dx, y + dy, z + dz))) leafQueue(x + dx, y + dy, z + dz, 0.8 + Math.random() * 5);
+}
+// placed leaves are in the world's list of edits; grown ones are not
+function leafPlaced(x, y, z) { const ed = edits.get(ckey(x >> 4, z >> 4)); return !!ed && isLeaf(ed.get((y * 16 + (z & 15)) * 16 + (x & 15))); }
+const leafSeen = new Set(), leafQ = [], LEAF_N = [1, 0, 0, -1, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 1, 0, 0, -1];
+function leafHasTrunk(x, y, z) {
+  leafSeen.clear(); leafQ.length = 0; leafQ.push(x, y, z, 0); leafSeen.add(0);
+  for (let i = 0; i < leafQ.length; i += 4) {
+    const d = leafQ[i + 3];
+    for (let n = 0; n < 18; n += 3) {
+      const nx = leafQ[i] + LEAF_N[n], ny = leafQ[i + 1] + LEAF_N[n + 1], nz = leafQ[i + 2] + LEAF_N[n + 2], b = getB(nx, ny, nz);
+      if (isLog(b)) return true;
+      if (!isLeaf(b) || d + 1 >= LEAF_REACH) continue;
+      const k = ((nx - x) * 32 + (ny - y)) * 32 + (nz - z);
+      if (!leafSeen.has(k)) { leafSeen.add(k); leafQ.push(nx, ny, nz, d + 1); }
+    }
+  }
+  return false;
+}
+function updateLeaves(dt) {
+  rustleT -= dt; leafTickT -= dt;
+  if (leafTickT <= 0) {                                     // a slow sweep near the player catches leaves left over from an earlier session
+    leafTickT = 0.25;
+    for (let i = 0; i < 24; i++) {
+      const x = Math.floor(P.x + (Math.random() - 0.5) * 40), y = Math.floor(P.y - 8 + Math.random() * 30), z = Math.floor(P.z + (Math.random() - 0.5) * 40);
+      if (isLeaf(getB(x, y, z))) leafQueue(x, y, z, 1 + Math.random() * 3);
+    }
+  }
+  if (!withering.size) return;
+  let budget = 6;
+  const R = LEAF_REACH;
+  for (const [k, w] of withering) {
+    w[3] -= dt;
+    if (w[3] > 0) continue;
+    if (budget-- <= 0) break;
+    const x = w[0], y = w[1], z = w[2], b = getB(x, y, z);
+    if (!isLeaf(b)) { withering.delete(k); continue; }
+    if (!loadedAt(x - R, z - R) || !loadedAt(x + R, z - R) || !loadedAt(x - R, z + R) || !loadedAt(x + R, z + R)) {   // its trunk may be in ground that is not built yet
+      if (Math.abs(x - P.x) > 96 || Math.abs(z - P.z) > 96) withering.delete(k); else w[3] = 2;
+      continue;
+    }
+    withering.delete(k);
+    if (leafPlaced(x, y, z) || leafHasTrunk(x, y, z)) continue;
+    leafQuiet = true; setBlock(x, y, z, 0); leafQuiet = false;
+    if (mode === 'survival') { const r = Math.random(); if (r < 0.025 && b === B.leaves) dropItem(B.apple, 1, x + 0.5, y + 0.3, z + 0.5, true); else if (r < 0.075) dropItem(B.stick, 1, x + 0.5, y + 0.3, z + 0.5, true); }   // a whole canopy goes at once, so less per leaf than picking by hand
+    const d = Math.hypot(x - P.x, y - P.y, z - P.z);
+    if (rustleT <= 0 && d < 20) { rustleT = 0.12; SFX.break(b, 0.3 * (1 - d / 20)); }
+  }
 }
 
 /* ---------- loose items: what a broken block gives pops out, lies in the world, and is picked up by walking to it ---------- */
@@ -580,7 +641,7 @@ function settle(e) {                                     // stand a body on the 
 function clearWorld() { for (const c of chunks.values()) freeChunk(c); chunks.clear(); lastK = -1; lastC = null; mobs.length = 0; }
 // put a saved world in play, or start a fresh one when there is nothing saved
 function applySave(saved) {
-  clearWorld(); edits.clear(); loadTEs([]); inv.fill(null); drops.length = 0;
+  clearWorld(); edits.clear(); loadTEs([]); inv.fill(null); drops.length = 0; withering.clear();
   hp = 10; food = 10; air = 10; tod = 0.02; slot = 0; page = 0;
   P.vx = P.vy = P.vz = 0; P.yaw = 0.6; P.pitch = -0.2; mine.p = 0; mine.key = ''; target = null; aimMob = null;
   if (!saved) {
@@ -968,7 +1029,7 @@ function update(dt) {
     if (stepDist > 2) { stepDist = 0; SFX.step(getB(Math.floor(P.x), Math.floor(P.y - 0.5), Math.floor(P.z))); }
   }
   if (inFluid !== wasInFluid) { wasInFluid = inFluid; if (feet === B.water || !inFluid) SFX.splash(); }
-  updateDrops(dt);
+  updateDrops(dt); updateLeaves(dt);
   if (survival) {
     if (!inFluid && P.landV < -13.5) hurt(Math.ceil((-P.landV - 13.5) / 3));
     tod = (tod + dt / DAYLEN) % 1;
