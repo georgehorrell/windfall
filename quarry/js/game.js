@@ -118,24 +118,78 @@ function breakInfo(b) {
   const d = DEF[b], t = heldTool(), match = !!t && t.type === d.tool, can = d.tier === 0 || (match && t.tier >= d.tier);
   return { can, time: d.hard < 0 ? Infinity : d.hard === 0 ? 0.06 : d.hard * (can ? 1.5 : 5) / (match ? t.speed : 1) * 0.75 };
 }
-function give(id, n) {
-  const left = invAdd(inv, id, n);
-  SFX.pickup();
-  toast(left ? 'Bag is full' : '+' + n + ' ' + DEF[id].name);
-  invChanged();
-}
 function breakBlock(x, y, z, b, can) {
   SFX.break(b);
   const inside = blockRemoved(x, y, z);
   setBlock(x, y, z, 0);
   const up = getB(x, y + 1, z);
-  if (SHAPE[up] === 2 || up === B.torch) { setBlock(x, y + 1, z, 0); if (up === B.torch && mode === 'survival') give(up, 1); }
+  if (SHAPE[up] === 2 || up === B.torch) { setBlock(x, y + 1, z, 0); if (up === B.torch && mode === 'survival') dropItem(up, 1, x + 0.5, y + 1.2, z + 0.5, true); }
   if (mode !== 'survival') return;
+  const cx = x + 0.5, cy = y + 0.3, cz = z + 0.5;
   if (can) {
-    if (b === B.leaves || b === B.pineleaves) { const r = Math.random(); if (r < 0.07 && b === B.leaves) give(B.apple, 1); else if (r < 0.13) give(B.stick, 1); }
-    else { const d = dropFor(b); if (d) give(d.id, d.n); }
+    if (b === B.leaves || b === B.pineleaves) { const r = Math.random(); if (r < 0.07 && b === B.leaves) dropItem(B.apple, 1, cx, cy, cz, true); else if (r < 0.13) dropItem(B.stick, 1, cx, cy, cz, true); }
+    else { const d = dropFor(b); if (d) dropItem(d.id, d.n, cx, cy, cz, true); }
   }
-  for (const s of inside) give(s.id, s.n);
+  for (const s of inside) dropItem(s.id, s.n, cx, cy, cz, true);
+}
+
+/* ---------- loose items: what a broken block gives pops out, lies in the world, and is picked up by walking to it ---------- */
+const drops = [];
+const DROP_LIFE = 300, DROP_MAX = 160;
+function dropItem(id, n, x, y, z, pop) {
+  if (!DEF[id] || !(n > 0)) return;
+  if (drops.length >= DROP_MAX) drops.shift();
+  const a = Math.random() * 6.283, sp = pop ? 0.7 + Math.random() * 1.1 : 0;
+  drops.push({ id, n, x, y, z, vx: Math.cos(a) * sp, vy: pop ? 4 + Math.random() * 1.6 : 0, vz: Math.sin(a) * sp, hw: 0.125, h: 0.25, ground: false, landV: 0, age: pop ? 0 : 1, wait: pop ? 0.45 : 0, take: 0, spin: a });
+}
+const roomFor = id => inv.some(s => !s || (s.id === id && s.n < DEF[id].stack));
+const gotNote = { id: 0, n: 0, t: -9 };
+let fullNoteT = 0, pileT = 0;
+function updateDrops(dt) {
+  const px = P.x, py = P.y + P.h * 0.5, pz = P.z;
+  let full = false;
+  fullNoteT -= dt; pileT -= dt;
+  for (let i = drops.length - 1; i >= 0; i--) {
+    const d = drops[i];
+    d.age += dt; d.wait -= dt; d.spin += dt * 2.2;
+    if (d.age > DROP_LIFE) { drops.splice(i, 1); continue; }
+    const dx = px - d.x, dy = py - (d.y + 0.12), dz = pz - d.z, dist = Math.hypot(dx, dy, dz);
+    if (d.take) {                                           // on its way into the bag
+      d.take += dt;
+      const k = Math.min(1, dt * 14); d.x += dx * k; d.y += dy * k; d.z += dz * k;
+      if (dist < 0.5 || d.take > 0.35) {
+        const left = invAdd(inv, d.id, d.n), got = d.n - left;
+        if (got) {
+          if (gotNote.id === d.id && clock - gotNote.t < 1.6) gotNote.n += got; else { gotNote.id = d.id; gotNote.n = got; }
+          gotNote.t = clock; SFX.pickup(); toast('+' + gotNote.n + ' ' + DEF[d.id].name); invChanged();
+        }
+        if (left) { d.n = left; d.take = 0; d.wait = 1.5; d.vy = 2.5; } else drops.splice(i, 1);
+      }
+      continue;
+    }
+    if (dist > 48) continue;                                // far off: it lies where it is
+    const here = getB(Math.floor(d.x), Math.floor(d.y + 0.1), Math.floor(d.z));
+    if (here === B.lava) { drops.splice(i, 1); continue; }
+    if (SOLID[here]) { d.y += dt * 5; d.vy = 0; continue; } // a block was put on it: squeeze up and out
+    if (SHAPE[here] === 1) { d.vy += (1.6 - d.vy) * Math.min(1, dt * 5); d.vx *= 0.9; d.vz *= 0.9; }   // it floats
+    else d.vy -= 22 * dt;
+    if (d.ground) { const f = Math.pow(0.0005, dt); d.vx *= f; d.vz *= f; }
+    d.ground = false;
+    moveAxis(d, 'x', d.vx * dt); moveAxis(d, 'z', d.vz * dt); moveAxis(d, 'y', d.vy * dt);
+    if (d.wait <= 0 && Math.hypot(dx, dz) < 1.25 && d.y + d.h > P.y - 0.5 && d.y < P.y + P.h + 0.5) { if (roomFor(d.id)) d.take = 0.001; else full = true; }
+  }
+  if (pileT <= 0) {                                         // piles of the same thing lying together become one
+    pileT = 0.5;
+    for (let i = 0; i < drops.length; i++) {
+      const a = drops[i]; if (!a.ground || a.take) continue;
+      for (let j = drops.length - 1; j > i; j--) {
+        const b = drops[j];
+        if (b.id !== a.id || !b.ground || b.take || a.n + b.n > DEF[a.id].stack || Math.abs(a.x - b.x) > 0.7 || Math.abs(a.y - b.y) > 0.5 || Math.abs(a.z - b.z) > 0.7) continue;
+        a.n += b.n; a.wait = Math.max(a.wait, b.wait); drops.splice(j, 1);
+      }
+    }
+  }
+  if (full && fullNoteT <= 0) { fullNoteT = 4; toast('Bag is full'); }
 }
 function placeBlock(id) {
   if (!target) return false;
@@ -490,7 +544,8 @@ function snapshot() {
   const ed = [];
   for (const [k, m] of edits) { const flat = []; for (const [i, b] of m) flat.push(i, b); ed.push([k, flat]); }
   return { v: 3, seed, mode, p: [+P.x.toFixed(2), +P.y.toFixed(2), +P.z.toFixed(2), +P.yaw.toFixed(3), +P.pitch.toFixed(3)], slot, page, fly: P.fly,
-    inv: inv.map(s => s ? [s.id, s.n] : 0), hp, food: +food.toFixed(2), tod: +tod.toFixed(4), spawn: spawnPt, edits: ed, te: saveTEs() };
+    inv: inv.map(s => s ? [s.id, s.n] : 0), hp, food: +food.toFixed(2), tod: +tod.toFixed(4), spawn: spawnPt, edits: ed, te: saveTEs(),
+    drops: drops.slice(-80).map(d => [d.id, d.n, +d.x.toFixed(2), +d.y.toFixed(2), +d.z.toFixed(2)]) };
 }
 let saveTimer = 0, saveFailed = false;
 function queueSave() { if (saveTimer) return; saveTimer = setTimeout(saveNow, 1500); }
@@ -525,7 +580,7 @@ function settle(e) {                                     // stand a body on the 
 function clearWorld() { for (const c of chunks.values()) freeChunk(c); chunks.clear(); lastK = -1; lastC = null; mobs.length = 0; }
 // put a saved world in play, or start a fresh one when there is nothing saved
 function applySave(saved) {
-  clearWorld(); edits.clear(); loadTEs([]); inv.fill(null);
+  clearWorld(); edits.clear(); loadTEs([]); inv.fill(null); drops.length = 0;
   hp = 10; food = 10; air = 10; tod = 0.02; slot = 0; page = 0;
   P.vx = P.vy = P.vz = 0; P.yaw = 0.6; P.pitch = -0.2; mine.p = 0; mine.key = ''; target = null; aimMob = null;
   if (!saved) {
@@ -539,6 +594,7 @@ function applySave(saved) {
       edits.set(e[0], m);
     }
     loadTEs(saved.te);
+    if (Array.isArray(saved.drops)) for (const d of saved.drops) if (Array.isArray(d) && DEF[d[0]] && d[1] > 0 && d.slice(2, 5).every(Number.isFinite)) dropItem(d[0], Math.min(DEF[d[0]].stack, d[1] | 0), d[2], d[3], d[4], false);
     if (Array.isArray(saved.inv)) for (let i = 0; i < 36; i++) { const s = saved.inv[i]; if (Array.isArray(s) && DEF[s[0]] && s[1] > 0) inv[i] = { id: s[0], n: Math.min(DEF[s[0]].stack, s[1] | 0) }; }
     if (saved.hp > 0 && saved.hp <= 10) hp = saved.hp | 0;
     if (saved.food >= 0 && saved.food <= 10) food = +saved.food;
@@ -912,6 +968,7 @@ function update(dt) {
     if (stepDist > 2) { stepDist = 0; SFX.step(getB(Math.floor(P.x), Math.floor(P.y - 0.5), Math.floor(P.z))); }
   }
   if (inFluid !== wasInFluid) { wasInFluid = inFluid; if (feet === B.water || !inFluid) SFX.splash(); }
+  updateDrops(dt);
   if (survival) {
     if (!inFluid && P.landV < -13.5) hurt(Math.ceil((-P.landV - 13.5) / 3));
     tod = (tod + dt / DAYLEN) % 1;
@@ -977,6 +1034,19 @@ function frame(t) {
   for (const m of mobs) {
     const sq = 1 + Math.max(-0.2, Math.min(0.25, m.vy * 0.03)), w = m.hw / Math.sqrt(sq), l = getLight(Math.floor(m.x), Math.floor(m.y + 0.4), Math.floor(m.z));
     dynBox(dynSolid, m.x - w, m.y, m.z - w, m.x + w, m.y + m.h * sq, m.z + w, m.hurtT > 0 ? TID.mob_hurt : TID.mob, m.hurtT > 0 ? TID.mob_hurt : TID.mob_top, (l >> 4) / 15, Math.max(0.45, (l & 15) / 15));
+  }
+  for (const d of drops) {
+    if (Math.abs(d.x - P.x) > 44 || Math.abs(d.z - P.z) > 44) continue;
+    const l = getLight(Math.floor(d.x), Math.floor(d.y + 0.2), Math.floor(d.z)), sky = (l >> 4) / 15, blk = Math.max(0.3, (l & 15) / 15);
+    const g = Math.min(1, d.age * 7 + 0.15), y = d.y + (d.take ? 0 : 0.07 + Math.sin(d.spin * 1.4) * 0.035);
+    if (DEF[d.id].block && SHAPE[d.id] === 0) {            // a small copy of the block, two when it is a pile
+      dynSpin(dynSolid, d.x, y, d.z, 0.14 * g, 0.28 * g, 0.14 * g, d.spin, TSD[d.id], TT[d.id], sky, blk);
+      if (d.n > 1) dynSpin(dynSolid, d.x + 0.09, y + 0.1, d.z + 0.07, 0.14 * g, 0.28 * g, 0.14 * g, d.spin + 0.9, TSD[d.id], TT[d.id], sky, blk);
+    } else {                                                // items and plants stand as a flat card
+      const t = iconTile(d.id);
+      dynSpin(dynSolid, d.x, y, d.z, 0.2 * g, 0.4 * g, 0.012, d.spin, t, t, sky, blk);
+      if (d.n > 1) dynSpin(dynSolid, d.x + 0.05, y + 0.04, d.z + 0.05, 0.2 * g, 0.4 * g, 0.012, d.spin, t, t, sky, blk);
+    }
   }
   for (const q of TE.values()) if (q.k === 'quarry' && q.state.startsWith('Digging')) dynBox(dynSolid, q.tx + 0.25, q.ty + 0.2, q.tz + 0.25, q.tx + 0.75, q.ty + 1.4, q.tz + 0.75, TID.drill, TID.drill, 2, 0);
 

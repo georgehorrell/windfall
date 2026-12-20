@@ -1,5 +1,5 @@
 /* Offline support for the Home Screen copy: fetch from the network when there is one, and keep a copy for when there is not. */
-const CACHE = 'voxel-quarry-v5';
+const CACHE = 'voxel-quarry-v6';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png',
   'js/defs.js', 'js/pack.js', 'js/textures.js', 'js/world.js', 'js/mesh.js', 'js/render.js', 'js/machines.js', 'js/audio.js', 'js/game.js', 'js/link.js', 'js/phone.js', 'js/menu.js', 'pad.html', 'js/padpage.js'];
 self.addEventListener('install', e => {

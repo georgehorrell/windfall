@@ -286,6 +286,13 @@ function dynBox(L, x0, y0, z0, x1, y1, z1, tSide, tTop, sky, blk) {
   }
   L.n = n;
 }
+// the same box turned about its own upright axis, for things that spin
+function dynSpin(L, cx, y0, cz, hx, h, hz, ang, tSide, tTop, sky, blk) {
+  const from = L.n;
+  dynBox(L, cx - hx, y0, cz - hz, cx + hx, y0 + h, cz + hz, tSide, tTop, sky, blk);
+  const c = Math.cos(ang), s = Math.sin(ang), ox = cx - camX, oz = cz - camZ, d = L.d;
+  for (let i = from; i < L.n; i += DYN_STRIDE) { const x = d[i] - ox, z = d[i + 2] - oz; d[i] = ox + x * c - z * s; d[i + 2] = oz + x * s + z * c; }
+}
 function drawDyn(L) {
   if (!L.n) return;
   gl.bindVertexArray(L.vao); gl.bindBuffer(gl.ARRAY_BUFFER, L.vbo);
