@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Voxel quarry</title>
+<meta name="claude:search" content="A first-person voxel survival and factory game that runs in the browser. Explore an endless generated world of biomes, caves and ore veins, mine and craft tools, smelt in furnaces, and build powered machines such as generators, solar panels, macerators and a quarry; creatures appear in the dark, and a creative mode gives free building and flying. It plays with a gamepad, keyboard and mouse, or touch, in a pixel-art look with hearts, a hotbar and a bag screen. A Minecraft-like block game with Tekkit-style industry.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Voxel quarry">
+<meta name="theme-color" content="#16181d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;600&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: full-bleed game canvas; HUD pinned to the corners; controls card on the left edge; bag and machines as a centred sheet */
+  --sky:#a8cfe6; --ink:#f4efe6; --mute:#b9c2c9; --panel:rgba(22,26,31,.88); --edge:rgba(255,255,255,.16); --copper:#e58a3c;
+  --heart:#e5484d; --airc:#7cc4f0;
+  --display:"Silkscreen","Courier New",monospace; --body:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--sky);color:var(--ink);font:400 15px/1.35 var(--body);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+button{font:inherit;color:inherit}
+button:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#tint,#hurt{position:fixed;inset:0;pointer-events:none}
+#tint{background:rgba(28,84,150,.38);display:none}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 58%,rgba(0,0,0,.34) 100%)}
+#hurt{background:radial-gradient(ellipse at center,rgba(200,30,30,0) 40%,rgba(200,30,30,.6) 100%);opacity:0;transition:opacity .35s}
+#hurt.on{opacity:1;transition:none}
+#cross{position:fixed;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;pointer-events:none;
+  background:linear-gradient(#fff,#fff) center/2px 100% no-repeat,linear-gradient(#fff,#fff) center/100% 2px no-repeat;mix-blend-mode:difference;opacity:.85}
+#mine{position:fixed;left:50%;top:50%;width:46px;height:5px;margin:16px 0 0 -23px;background:rgba(0,0,0,.55);border:1px solid var(--edge);border-radius:2px;display:none;pointer-events:none}
+#mine i{display:block;height:100%;width:0;background:var(--copper)}
+</style>
+<canvas id="gl" aria-label="Voxel world"></canvas>
+<div id="vig"></div>
+<div id="tint"></div>
+<div id="hurt"></div>
+<div id="cross"></div>
+<div id="mine"><i></i></div>
+
+<style>
+.hud{position:fixed;display:flex;gap:8px;align-items:center;pointer-events:none}
+#topL{top:calc(10px + env(safe-area-inset-top));left:calc(14px + env(safe-area-inset-left))}
+#topR{top:calc(10px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right))}
+.chip{background:var(--panel);border:1px solid var(--edge);border-radius:4px;padding:4px 9px;font-size:13px;letter-spacing:.02em;white-space:nowrap}
+.chip b{font:400 11px var(--display);letter-spacing:.06em}
+#pad::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#7d868e;margin-right:7px;vertical-align:1px}
+#pad.on::before{background:#6fd08c}
+#pad.blocked::before{background:#e5653c}
+#mode b{color:var(--copper)}
+#menuBtn{pointer-events:auto;cursor:pointer;font:400 11px var(--display);padding:7px 12px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(48px + env(safe-area-inset-top));max-width:calc(100% - 28px);white-space:normal;text-align:center;
+  font:400 11px var(--display);letter-spacing:.05em;pointer-events:none;opacity:0;transition:opacity .3s;z-index:5}
+#toast.on{opacity:1}
+#toast{z-index:9}
+.act.sel{outline:2px solid #fff;outline-offset:2px}
+.uiopen #toast{top:auto;bottom:calc(6px + env(safe-area-inset-bottom))}
+@media (max-width:560px){#pad{display:none}}
+</style>
+<div class="hud" id="topL">
+  <div class="chip" id="pad">Press any controller button</div>
+</div>
+<div class="hud" id="topR">
+  <div class="chip" id="mode"><b>DAY</b> <span id="pos"></span></div>
+  <button class="chip" id="menuBtn" type="button">MENU</button>
+</div>
+<div class="chip" id="toast" role="status"></div>
+
+<style>
+/* title, menu and pause: one left-hand pane over the live world */
+#front{position:fixed;inset:0;z-index:6;display:flex;background:linear-gradient(90deg,rgba(8,10,14,.9) 0,rgba(8,10,14,.66) 36%,rgba(8,10,14,0) 74%)}
+#front[hidden]{display:none}
+#front.pause,#front.settings,#front.help,#front.credits,#front.phone{background:linear-gradient(90deg,rgba(8,10,14,.92) 0,rgba(8,10,14,.74) 40%,rgba(8,10,14,.38) 100%)}
+#frontPane{width:min(440px,100%);display:flex;flex-direction:column;justify-content:center;gap:14px;overflow-y:auto;
+  padding:calc(20px + env(safe-area-inset-top)) 24px calc(20px + env(safe-area-inset-bottom)) calc(30px + env(safe-area-inset-left))}
+#front.help #frontPane,#front.credits #frontPane,#front.phone #frontPane{width:min(860px,100%);justify-content:flex-start}
+#front.phone .items{flex-direction:row;flex-wrap:wrap} #front.phone .items .mbtn{flex:0 1 300px;animation:none}
+.pair{display:flex;gap:20px;align-items:flex-start}
+.pair canvas{width:min(190px,34vh);height:auto;aspect-ratio:1;border-radius:6px;flex:none;image-rendering:pixelated}
+.pairText ol{margin:0 0 10px;padding-left:20px;display:grid;gap:6px} .pairText b{font-weight:600}
+.pairText .code{font:400 20px var(--display);letter-spacing:.14em;color:var(--copper);white-space:nowrap}
+.pairStatus{margin:0 0 8px;padding:7px 11px;border:1px solid var(--edge);border-left:3px solid var(--mute);border-radius:4px;background:rgba(255,255,255,.06)}
+.pairStatus.good{border-left-color:#6fcf7a}
+.help a{color:var(--copper)}
+#front.splash{cursor:pointer}
+.logo{margin:0;font:400 clamp(34px,10vh,58px)/.92 var(--display);letter-spacing:.03em;color:#fff;text-shadow:0 4px 0 #0a0b0e,5px 5px 0 rgba(0,0,0,.45)}
+.logo .q{color:var(--copper)}
+.logo.big{font-size:clamp(44px,17vh,96px)}
+.tag{margin:0;font-size:clamp(15px,3.6vh,20px);color:var(--mute)}
+.prompt{margin:10px 0 0;font:400 clamp(13px,3.4vh,17px) var(--display);letter-spacing:.14em;color:#fff;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.head{margin:0;font:400 clamp(22px,6vh,30px)/1 var(--display);letter-spacing:.05em}
+.sub,.foot{margin:-6px 0 0;font-size:14px;color:var(--mute)}
+.foot{margin:2px 0 0}
+.items{display:flex;flex-direction:column;gap:7px}
+.mbtn{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:46px;padding:6px 16px;text-align:left;cursor:pointer;
+  background:rgba(24,28,34,.82);border:1px solid var(--edge);border-left:4px solid transparent;border-radius:4px;font:600 18px/1.15 var(--body)}
+.mbtn small{font:400 13.5px var(--body);color:var(--mute);text-align:right}
+.mbtn.primary{background:var(--copper);border-color:var(--copper);color:#1b1410}
+.mbtn.primary small{color:#3b2410}
+.mbtn.back{align-self:flex-start;min-height:40px;font-weight:400}
+.mbtn.sel{border-left-color:#fff;outline:2px solid #fff;outline-offset:1px}
+.mbtn:not(.primary).sel{background:rgba(229,138,60,.3)}
+#front.menu .items .mbtn{animation:rise .28s both}
+#front.menu .items .mbtn:nth-child(2){animation-delay:.03s} #front.menu .items .mbtn:nth-child(3){animation-delay:.06s}
+#front.menu .items .mbtn:nth-child(4){animation-delay:.09s} #front.menu .items .mbtn:nth-child(5){animation-delay:.12s}
+#front.settings .items .mbtn{animation:none}
+@media (min-width:700px){                                  /* a phone held sideways is wide and short: two columns keep every setting on screen */
+  #front.settings #frontPane{width:min(820px,100%)}
+  #front.settings .items{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+  #front.settings .mbtn.back{justify-self:start}
+}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.help{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px 26px;font-size:14.5px}
+.help h3{margin:0 0 7px;font:400 11px var(--display);letter-spacing:.08em;color:var(--copper)}
+.help h3:not(:first-child){margin-top:14px}
+.help ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.help p{margin:0;color:var(--ink)}
+.help dl{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;margin:0;align-items:baseline}
+.help dt{font:400 10.5px var(--display);background:rgba(255,255,255,.1);border:1px solid var(--edge);border-radius:3px;padding:2px 6px;text-align:center;white-space:nowrap}
+.help dd{margin:0}
+@media (max-height:450px){
+  #frontPane{gap:10px;justify-content:flex-start;padding-top:calc(14px + env(safe-area-inset-top))}
+  #front.splash #frontPane{justify-content:center}
+  .logo:not(.big){font-size:28px} .logo:not(.big) br{display:none} .logo:not(.big) .q{margin-left:.35em}
+  .mbtn{min-height:42px;font-size:17px} .items{gap:6px}
+}
+/* nothing from the game's HUD shows while a menu is up */
+.infront #bar,.infront #topL,.infront #topR,.infront #cross,.infront #mine,.infront #touch{display:none!important}
+</style>
+<div id="front" hidden><div id="frontPane"></div></div>
+
+<style>
+#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none}
+#vitals{display:flex;justify-content:space-between;align-self:stretch;gap:8px;padding:0 4px}
+#vitals[hidden]{display:none}
+.pips{display:flex;gap:2px}
+.pips i{width:10px;height:10px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.28);border-radius:1px}
+#hp i.on{background:var(--heart)} #food i.on{background:var(--copper)} #air i.on{background:var(--airc)}
+#air{visibility:hidden} #air.show{visibility:visible}
+#barName{font:400 11px var(--display);letter-spacing:.06em;background:var(--panel);border:1px solid var(--edge);border-radius:3px;padding:2px 8px}
+#slots{display:flex;gap:4px;background:var(--panel);border:1px solid var(--edge);border-radius:5px;padding:4px;pointer-events:auto}
+.slot{position:relative;width:38px;height:38px;padding:3px;background:rgba(255,255,255,.06);border:2px solid transparent;border-radius:3px;cursor:pointer;line-height:0}
+.slot.sel{border-color:var(--copper);background:rgba(229,138,60,.22)}
+.slot canvas{width:100%;height:100%;image-rendering:pixelated}
+.slot span{position:absolute;right:1px;bottom:1px;font:400 9px/1 var(--display);text-shadow:1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000}
+@media (max-width:440px){#slots .slot{width:32px;height:32px}}
+#touch{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(86px + env(safe-area-inset-bottom));display:none;flex-direction:column;gap:8px}
+#touch.show{display:flex}
+#touch button{width:62px;height:46px;background:var(--panel);border:1px solid var(--edge);border-radius:6px;font:400 11px var(--display);touch-action:none}
+</style>
+<div id="bar">
+  <div id="vitals"><div class="pips" id="hp" aria-label="Health"></div><div class="pips" id="air" aria-label="Air"></div><div class="pips" id="food" aria-label="Food"></div></div>
+  <div id="barName">EMPTY HAND</div>
+  <div id="slots" role="toolbar" aria-label="Hotbar"></div>
+</div>
+<div id="touch">
+  <button id="tFly" type="button">BAG</button>
+  <button id="tPlace" type="button">USE</button>
+  <button id="tJump" type="button">JUMP</button>
+</div>
+
+<style>
+#ui{position:fixed;inset:0;z-index:7;background:rgba(10,12,16,.62);display:flex;align-items:center;justify-content:center;padding:calc(10px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
+#ui[hidden]{display:none}
+#uiBox{display:flex;flex-wrap:wrap;gap:14px 22px;width:min(780px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:1px solid var(--edge);border-top:3px solid var(--copper);border-radius:5px;padding:16px 20px 18px}
+#ui.solo #uiBox{width:min(620px,100%)}
+#ui.solo #ctx{gap:12px 14px}
+#uiBox h2{font:400 13px var(--display);letter-spacing:.06em;margin:0 0 8px}
+#uiBox .col{min-width:0}
+#uiBox .col.ctx{flex:1 1 270px}
+#bagGrid{display:grid;grid-template-columns:repeat(9,34px);gap:3px}
+#uiBox .slot{width:34px;height:34px}
+#bagGrid .slot:nth-child(-n+9){margin-bottom:6px;background:rgba(229,138,60,.1)}
+#bagGrid .slot.sel:nth-child(-n+9){background:rgba(229,138,60,.3)}
+#uiHint{font-size:12.5px;color:var(--mute);margin:8px 0 0;max-width:330px;min-height:2.7em}
+#ctx{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end}
+.grp label,.meter label{display:block;font:400 10px var(--display);letter-spacing:.05em;color:var(--mute);margin-bottom:3px}
+.grp .row{display:flex;flex-wrap:wrap;gap:3px}
+.grp.wide{flex-basis:100%}
+.grp.wide .row{display:grid;grid-template-columns:repeat(9,34px)}
+.meter{flex:1 1 110px}
+.track{height:9px;background:rgba(0,0,0,.5);border:1px solid var(--edge);border-radius:2px;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--copper)}
+.status{flex-basis:100%;font-size:12.5px;color:var(--mute);margin:0}
+#recipes{flex-basis:100%;display:flex;flex-direction:column;gap:3px;max-height:214px;overflow-y:auto;padding-right:2px}
+.rec{display:grid;grid-template-columns:26px 1fr;gap:1px 9px;align-items:center;text-align:left;background:rgba(255,255,255,.05);border:2px solid transparent;border-radius:3px;padding:4px 7px;cursor:pointer;opacity:.5}
+.rec.can{opacity:1}
+.rec.sel{border-color:var(--copper);background:rgba(229,138,60,.2)}
+.rec canvas{grid-row:1 / span 2;width:26px;height:26px;image-rendering:pixelated}
+.rec b{font-weight:600;font-size:14px}
+.rec small{font-size:12px;color:var(--mute)}
+#ui.solo #uiBox .col:first-child{display:none}
+#worldList{flex-basis:100%;display:flex;flex-direction:column;gap:5px;max-height:150px;overflow-y:auto;padding-right:2px}
+.rec.world{padding:8px 12px}
+.rec.world b{font-size:16px}
+.rec.world{grid-template-columns:1fr}
+.rec.world.cur{border-color:var(--copper)}
+.field{flex-basis:100%;font:400 10px var(--display);letter-spacing:.05em;color:var(--mute);display:flex;align-items:center;gap:8px}
+.field input,#saveCode{flex:1;min-width:0;background:rgba(0,0,0,.45);color:var(--ink);border:1px solid var(--edge);border-radius:3px;padding:5px 8px;font:400 14px var(--body);-webkit-user-select:text;user-select:text;touch-action:auto}
+#saveCode{flex-basis:100%;font:12px/1.3 ui-monospace,Menlo,Consolas,monospace;resize:none}
+.acts{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px}
+.act{background:rgba(255,255,255,.08);border:1px solid var(--edge);border-radius:4px;padding:9px 14px;cursor:pointer;font-size:15px}
+.act.go{background:var(--copper);border-color:var(--copper);color:#1b1410;font-weight:600}
+</style>
+<div id="ui" hidden>
+  <section id="uiBox" aria-label="Bag">
+    <div class="col">
+      <h2>BAG</h2>
+      <div id="bagGrid"></div>
+      <p id="uiHint"></p>
+    </div>
+    <div class="col ctx">
+      <h2 id="ctxTitle">CRAFT</h2>
+      <div id="ctx"></div>
+    </div>
+  </section>
+</div>
+
+<script src="js/defs.js"></script>
+<script src="js/pack.js"></script>
+<script src="js/textures.js"></script>
+<script src="js/world.js"></script>
+<script src="js/mesh.js"></script>
+<script src="js/render.js"></script>
+<script src="js/machines.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+<script src="js/link.js"></script>
+<script src="js/phone.js"></script>
+<script src="js/menu.js"></script>
+<script>
+// Keeps the Home Screen copy playable offline. Hosts that do not allow service workers just skip this.
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) { /* not allowed here */ }
+}
+</script>
+</body>
+</html>

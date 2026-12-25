@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Quarry pad</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Quarry pad">
+<meta name="theme-color" content="#16181d">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;600&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: status bar on top; below it one controller face: shoulders along the top edge, sticks and buttons underneath */
+  --ink:#f4efe6; --mute:#b9c2c9; --bg:#16181d; --panel:#20242b; --edge:rgba(255,255,255,.16); --copper:#e58a3c; --good:#6fcf7a;
+  --display:"Silkscreen","Courier New",monospace; --body:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.35 var(--body);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;flex-direction:column}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+#top{display:flex;align-items:center;gap:8px;padding:8px 12px;flex:none;min-width:0}
+.chip{background:var(--panel);border:1px solid var(--edge);border-left:3px solid var(--mute);border-radius:4px;padding:5px 10px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.chip.good{border-left-color:var(--good)} .chip.bad{border-left-color:#e5484d}
+#state{flex:0 1 auto} #padChip{flex:0 1 auto;color:var(--mute)} #padChip.good{color:var(--ink)}
+#codeBtn{margin-left:auto;flex:none;background:none;border:1px solid var(--edge);border-radius:4px;padding:5px 10px;font:400 13px var(--display);letter-spacing:.12em;color:var(--copper);cursor:pointer}
+#deck{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:auto 1fr;gap:8px 10px;padding:4px 14px 12px;align-items:center;justify-items:center}
+.row{display:flex;gap:8px;width:100%}
+.row.l{justify-content:flex-start} .row.m{grid-column:2 / span 2;justify-content:center} .row.r{justify-content:flex-end}
+.btn{background:var(--panel);border:1px solid var(--edge);border-radius:8px;min-width:58px;min-height:44px;padding:4px 12px;font:400 12px var(--display);letter-spacing:.06em;display:grid;place-items:center;cursor:pointer}
+.btn.on{background:var(--copper);border-color:var(--copper);color:#1b1410}
+.btn.small{min-width:50px;color:var(--mute)} .btn.small.on{color:#1b1410}
+.stick{width:min(40vh,150px);aspect-ratio:1;border-radius:50%;background:var(--panel);border:1px solid var(--edge);position:relative;touch-action:none}
+.stick i{position:absolute;left:50%;top:50%;width:42%;aspect-ratio:1;margin:-21% 0 0 -21%;border-radius:50%;background:#3a414c;border:1px solid var(--edge);pointer-events:none}
+.stick.on i{background:var(--copper)}
+.stick small{position:absolute;left:0;right:0;bottom:-20px;text-align:center;color:var(--mute);font-size:12px;pointer-events:none}
+.cluster{display:grid;grid-template-columns:repeat(3,min(13vh,50px));grid-template-rows:repeat(3,min(13vh,50px));gap:3px}
+.cluster .btn{min-width:0;min-height:0;padding:0;border-radius:50%;font-size:13px}
+.cluster.dpad .btn{border-radius:8px;font-family:var(--body);font-size:16px}
+.cluster [data-p="t"]{grid-area:1/2} .cluster [data-p="l"]{grid-area:2/1} .cluster [data-p="r"]{grid-area:2/3} .cluster [data-p="b"]{grid-area:3/2}
+#entry{position:fixed;inset:0;background:rgba(12,14,18,.96);display:grid;place-items:center;padding:20px;z-index:5}
+#entry[hidden]{display:none}
+#entry form{display:grid;gap:12px;width:min(360px,100%);text-align:center}
+#entry h1{margin:0;font:400 22px var(--display);letter-spacing:.06em} #entry h1 span{color:var(--copper)}
+#entry p{margin:0;color:var(--mute)}
+#codeIn{font:400 30px var(--display);letter-spacing:.3em;text-align:center;text-transform:uppercase;padding:10px 6px 10px 14px;border-radius:6px;border:1px solid var(--edge);background:var(--panel);color:var(--ink);width:100%;-webkit-user-select:text;user-select:text}
+#codeIn:focus{outline:2px solid var(--copper);outline-offset:2px}
+#entry button{min-height:48px;border-radius:6px;border:0;background:var(--copper);color:#1b1410;font:600 18px var(--body);cursor:pointer}
+#entryErr{color:#f0a0a3;min-height:1.35em}
+#turn{display:none;position:fixed;inset:0;background:var(--bg);place-items:center;text-align:center;padding:24px;z-index:4;color:var(--mute)}
+@media (orientation:portrait){ body:not(.phys) #turn{display:grid} }
+@media (max-height:340px){ #top{padding:5px 12px} .btn{min-height:38px} }
+</style>
+</head>
+<body>
+<header id="top">
+  <div class="chip" id="state" role="status">Starting…</div>
+  <div class="chip" id="padChip">Press a controller button</div>
+  <button id="codeBtn" type="button" aria-label="Change the pairing code"></button>
+</header>
+<main id="deck">
+  <div class="row l"><button class="btn" data-b="6" type="button">L2</button><button class="btn" data-b="4" type="button">L1</button></div>
+  <div class="row m"><button class="btn small" data-b="8" type="button">VIEW</button><button class="btn small" data-b="10" type="button">L3</button><button class="btn small" data-b="9" type="button">MENU</button></div>
+  <div class="row r"><button class="btn" data-b="5" type="button">R1</button><button class="btn" data-b="7" type="button">R2</button></div>
+  <div class="stick" id="ls" data-ax="0"><i></i><small>Move</small></div>
+  <div class="cluster dpad">
+    <button class="btn" data-b="12" data-p="t" type="button" aria-label="D-pad up">▲</button><button class="btn" data-b="14" data-p="l" type="button" aria-label="D-pad left">◀</button>
+    <button class="btn" data-b="15" data-p="r" type="button" aria-label="D-pad right">▶</button><button class="btn" data-b="13" data-p="b" type="button" aria-label="D-pad down">▼</button>
+  </div>
+  <div class="stick" id="rs" data-ax="2"><i></i><small>Look</small></div>
+  <div class="cluster">
+    <button class="btn" data-b="3" data-p="t" type="button">Y</button><button class="btn" data-b="2" data-p="l" type="button">X</button>
+    <button class="btn" data-b="1" data-p="r" type="button">B</button><button class="btn" data-b="0" data-p="b" type="button">A</button>
+  </div>
+</main>
+<div id="turn"><p>Turn the phone sideways for the touch controls.</p></div>
+<div id="entry" hidden>
+  <form id="entryForm" autocomplete="off">
+    <h1>QUARRY <span>PAD</span></h1>
+    <p>On the laptop: Menu, Settings, Phone controller. Type the five-letter code it shows.</p>
+    <input id="codeIn" type="text" inputmode="text" maxlength="5" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Pairing code" placeholder="·····">
+    <div id="entryErr" role="alert"></div>
+    <button type="submit">Connect</button>
+  </form>
+</div>
+<script src="js/link.js"></script>
+<script src="js/padpage.js"></script>
+</body>
+</html>
