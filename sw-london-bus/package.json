@@ -1,0 +1,1 @@
+{"name":"riverside-buses","private":true,"type":"module","scripts":{"serve":"node tools/serve.mjs","shot":"node tools/shot.mjs","build":"node tools/build.mjs"},"devDependencies":{"esbuild":"*","three":"0.188.0"}}
