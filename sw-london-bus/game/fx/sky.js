@@ -12,7 +12,7 @@ export const WEATHER = {
   clear: { ov: 0, dark: 1, ext: .00026, H: 400, hide: 0, wet: .04, rain: 0 },
   overcast: { ov: 1, dark: 1, ext: .00045, H: 400, hide: 0, wet: .12, rain: 0 },
   drizzle: { ov: 1, dark: .72, ext: .0009, H: 500, hide: .25, wet: .72, rain: .3 },
-  rain: { ov: 1, dark: .5, ext: .0013, H: 600, hide: .4, wet: 1, rain: 1 },
+  rain: { ov: 1, dark: .5, ext: .0010, H: 600, hide: .4, wet: 1, rain: 1 },
   fog: { ov: 1, dark: .8, ext: .0135, H: 60, hide: 1, wet: .35, rain: 0 },
 };
 export async function createSky(ctx) {
@@ -40,7 +40,7 @@ export async function createSky(ctx) {
       if ( mixv.x < 1. ) { float A = row( 5., az, v ) * ${S[5]}, T = row( 6., az, v ), s = mix( row( rows.x, az, v ) * rows.z, row( rows.y, az, v ) * rows.w, mixv.y ); T = mix( 1., T, low ); vec3 cl = s * mix( sTint, hTint, smoothstep( .1, .5, T ) ) + A * aTint;
         ${envPass ? '' : 'fair += disc * g + night.w * star( d ) * smoothstep( .05, .4, d.y );'} fair = fair * T + cl * low; }
       if ( mixv.x > 0. ) { float A = row( 7., az, v ) * ${S[7]}, T = row( 8., az, v ); float lump = mix( ${(.355).toFixed(3)}, A + T * .16, mixv.z ); vec3 deck = oTint * lump * ( .72 + .5 * up ) / .355; dull = mix( L, deck, low ); }
-      L = mix( fair, dull, mixv.x );
+      L = mix( fair, dull, mixv.x ); L *= 1. - fxSun.w * smoothstep( .004, - .02, d.y );
       ${envPass ? 'L = mix( ground, L, smoothstep( -.02, .02, d.y ) ); L = mix( L, vec3( dot( L, vec3( .2126, .7152, .0722 ) ) ) * vec3( 1.06, 1., .90 ), envMix );' : ''}
       gl_FragColor = vec4( L, 20000. );
       ${envPass ? '' : '#include <tonemapping_fragment>\n#include <colorspace_fragment>\n'}
@@ -69,10 +69,10 @@ export async function createSky(ctx) {
     const night = 1 - clamp((Math.log10(lum(E) * LUX) - .9) / 2.5, 0, 1), street = 5 * night, Em = (.5 * lum(E) + .5 * (lum(sunR) * sunK * .4 + lerp(lum(skyE), lum(ovE), w.ov) * .5)) * LUX + street;
     const target = Math.pow(Em / 14000, .24), unit = target * Math.PI / Em;                                              // scene radiance per cd/m2; white paper reads `target`
     const mean = [0, 1, 2].map(i => E[i] + sunR[i] * sunK * .4), ml = lum(mean), wbk = .42 * (1 - night) + .1 * night, wb = mean.map(c => Math.pow(ml / Math.max(c, 1e-9), wbk)), k = LUX * unit;   // unit irradiance of the table is LUX
-    const g = i => k * wb[i]; const dir = u.sunDir.value.set(Math.cos(p.el) * Math.sin(p.az), Math.sin(p.el), -Math.cos(p.el) * Math.cos(p.az)); const hl = Math.hypot(dir.x, dir.z) || 1; U.fxSun.value.set(dir.x / hl, dir.z / hl, 1, 0);
+    const g = i => k * wb[i]; const dir = u.sunDir.value.set(Math.cos(p.el) * Math.sin(p.az), Math.sin(p.el), -Math.cos(p.el) * Math.cos(p.az)); const hl = Math.hypot(dir.x, dir.z) || 1; U.fxSun.value.set(dir.x / hl, dir.z / hl, 1, .88 * night * night * (1 - w.hide));
     const deckL = ovE.map((c, i) => (c / Math.PI + glow * [1.2, 1.04, .94][i]) * g(i));
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const s = 13 + (j * N + i) * 3, o = (j * N + i) * 4, el = j / (N - 1), haz = Math.exp(-el * el * 90 / 9), near = w.ov;
-      for (let c = 0; c < 3; c++) { const g0 = (row[s + c] + glow * [.92, .85, .84][c] * (.35 + 1.4 * haz)) * g(c) * (1 + haz * [.03, -.035, .02][c]), f = deckL[c] * (.80 + .35 * el * (1 - w.hide)); atmData[o + c] = THREE.DataUtils.toHalfFloat(Math.min(60, lerp(g0, f, near))); } atmData[o + 3] = 15360; }
+      for (let c = 0; c < 3; c++) { const g0 = (row[s + c] + glow * [.92, .85, .84][c] * (.35 + 1. * haz)) * g(c) * (1 + haz * [.03, -.035, .02][c]), f = deckL[c] * (.80 + .35 * el * (1 - w.hide)); atmData[o + c] = THREE.DataUtils.toHalfFloat(Math.min(60, lerp(g0, f, near))); } atmData[o + 3] = 15360; }
     atm.needsUpdate = true;
     const hh = NOON + Math.abs(hour - NOON), hs = meta.hours; let q = 0; while (q < 3 && hs[q + 1] < hh) q++;
     u.rows.value.set(q, q + 1, meta.scale[q], meta.scale[q + 1]); u.mixv.value.set(w.ov, clamp((hh - hs[q]) / (hs[q + 1] - hs[q]), 0, 1), 1 - w.hide); u.flip.value = hour < NOON ? -1 : 1;

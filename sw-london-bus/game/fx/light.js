@@ -29,6 +29,7 @@ import { createLamps } from './lamps.js';
 import { createPost } from './post.js';
 import { createRain } from './rain.js';
 import { createPerf } from './perf.js';
+import { tile, NEAR_LAYER } from './tiles.js';
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, KEYS = ['ov', 'dark', 'ext', 'H', 'hide', 'wet', 'rain'];
 export async function create(ctx) {
   const { scene, renderer: r, state, q } = ctx, env = state.env, Q = ctx.quality; if (q.has('tier')) Q.tier = +q.get('tier'); Q.scale ??= 1;
@@ -46,14 +47,14 @@ export async function create(ctx) {
     s.map = new THREE.WebGLRenderTarget(size, size, { format: THREE.RedFormat, generateMipmaps: false }); const d = s.map.depthTexture = new THREE.DepthTexture(size, size, THREE.UnsignedShortType); d.format = THREE.DepthFormat; d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter;
     c.updateProjectionMatrix(); l.matrixAutoUpdate = l.target.matrixAutoUpdate = false; l.userData.half = half; l.userData.dist = far * .55; scene.add(l, l.target); return l;
   };
-  const near = mk(Q.tier ? 2048 : 1024, 34, 420, -.0004, .045, 2.0), far = mk(Q.tier > 1 ? 2048 : 1536, 185, 900, -.0006, .28, 1.3); near.name = 'sun'; far.name = 'sunFar'; far.shadow.camera.layers.set(3); far.color.set(0);
+  const near = mk(Q.tier ? 2048 : 1024, 34, 420, -.0004, .045, 2.0), far = mk(Q.tier > 1 ? 2048 : 1536, 185, 900, -.0006, .28, 1.3); near.name = 'sun'; far.name = 'sunFar'; far.shadow.camera.layers.set(3); near.shadow.camera.layers.enable(NEAR_LAYER); far.color.set(0);
   const vx = new THREE.Vector3(), vy = new THREE.Vector3(), vz = new THREE.Vector3(), ce = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), sd = new THREE.Vector3(0, 1, 0);
   const aim = (l, c) => {                                                                                                // centre snapped to whole shadow texels so edges do not crawl
     vz.copy(sd); vx.crossVectors(UP, vz).normalize(); vy.crossVectors(vz, vx); const t = l.userData.half * 2 / l.shadow.mapSize.x, a = Math.round(c.dot(vx) / t) * t, b = Math.round(c.dot(vy) / t) * t, d = c.dot(vz);
     l.target.position.set(0, 0, 0).addScaledVector(vx, a).addScaledVector(vy, b).addScaledVector(vz, d); l.position.copy(l.target.position).addScaledVector(vz, l.userData.dist); l.updateMatrix(); l.updateMatrixWorld(true); l.target.updateMatrix(); l.target.updateMatrixWorld(true);
   };
   const flagged = new WeakSet(); let primed = false, farAt = new THREE.Vector3(1e9, 0, 0), farSun = new THREE.Vector3(), farDirty = true, farAge = 0, cellCount = '';
-  const flagCells = () => { let sig = 0; for (const c of ctx.stream.cells.values()) for (const e of c.parts.values()) if (e.obj) { sig++; if (!flagged.has(e.obj)) { flagged.add(e.obj); e.obj.traverse(m => { if (m.castShadow) m.layers.enable(3); }); farDirty = true; } } if (sig !== cellCount) { cellCount = sig; farDirty = true; } };
+  const flagCells = () => { let sig = 0; for (const c of ctx.stream.cells.values()) for (const e of c.parts.values()) if (e.obj) { sig++; if (!flagged.has(e.obj)) { flagged.add(e.obj); const big = []; e.obj.traverse(m => { if (m.castShadow) { m.layers.enable(3); if (m.isMesh && !m.isInstancedMesh && !m.isBatchedMesh) big.push(m); } }); if (!q.has('notiles')) for (const m of big) tile(m, c => c === near.shadow.camera); farDirty = true; } } if (sig !== cellCount) { cellCount = sig; farDirty = true; } };
 
   const w = {}, tgt = {}; let snap = true, sinceEnv = 1e9, envEl = 99, envOv = -1, st = null, sinceSky = 1e9, last = { h: -1 }, exposure = 1, tiltE = 1; const lampOn = { v: 0 };
   const glow = {}, nits = cd => cd * (st ? st.unit : 1e-4), soft = (x, m) => x / (1 + x / m);

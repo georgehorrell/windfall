@@ -4,7 +4,7 @@ import * as THREE from 'three';
 const C = THREE.ShaderChunk;
 export const U = {
   fxAtm: { value: null },                                     // clear-air + weather sky radiance, x = azimuth from the sun 0..180, y = sqrt(elevation / 90)
-  fxSun: { value: new THREE.Vector4(1, 0, 0, 0) },            // unit vector to the sun on the ground plane (x, z), 1 = patches active, spare
+  fxSun: { value: new THREE.Vector4(1, 0, 0, 0) },            // unit vector to the sun on the ground plane (x, z), 1 = patches active, how much darker the far land is than the horizon
   fxFog: { value: new THREE.Vector4(3e-4, 1 / 300, 0, 1) },   // extinction per metre, 1 / scale height, ground height, streaming-edge fade on/off
   fxEdge: { value: new THREE.Vector4(0, 0, 300, 430) },       // streaming focus x, z, fade start, fade end
   fxLamp: { value: null },                                    // lamp light map: E, E * warmth, E * dir.x, E * dir.z
@@ -27,8 +27,8 @@ vec4 fxHaze( vec3 rel, vec3 cam ) {
   float d = length( rel ), k = rel.y * fxFog.y, g = abs( k ) < 1e-3 ? 1. - k * .5 : ( 1. - exp( - k ) ) / k;
   float od = fxFog.x * d * g * exp( - max( 0., cam.y - fxFog.z ) * fxFog.y ), a = 1. - exp( - od );
   a = 1. - ( 1. - a ) * ( 1. - fxFog.w * smoothstep( fxEdge.z, fxEdge.w, distance( cam.xz + rel.xz, fxEdge.xy ) ) );
-  vec3 dir = rel / max( d, 1e-3 ); dir.y = max( dir.y, .012 );
-  return vec4( fxSkyAt( dir ), a );
+  vec3 dir = rel / max( d, 1e-3 ); float dn = 1. - fxSun.w * smoothstep( .004, - .02, dir.y ); dir.y = max( dir.y, .012 );   /* after dark the land is darker than the glow above it */
+  return vec4( fxSkyAt( dir ) * dn, a );
 }
 #endif
 `;
@@ -75,7 +75,7 @@ const NIGHT = /* glsl */`
     vec2 fxR = fxW.xz - fxBus.xy; vec3 fxL = vec3( fxR.x * fxBus.z - fxR.y * fxBus.w, fxW.y - fxBusDim.z, fxR.x * fxBus.w + fxR.y * fxBus.z );
     float fxIn = step( abs( fxL.x ), fxBusDim.x - .12 ) * step( abs( fxL.z ), fxBusDim.y - .10 ) * step( .25, fxL.y ) * step( fxL.y, fxBusDim.w - .15 );
     /* light that has bounced off lit streets plus town glow, so nothing outdoors at night is ever black */
-    float fxB = 2.6;
+    float fxB = 3.6;
     if ( fxP.x > 0. && fxP.x < 1. && fxP.y > 0. && fxP.y < 1. ) {
       vec4 m = texture2D( fxLamp, fxP ); float fxQ = max( m.x, 1e-4 ); vec2 q = m.zw / fxQ; float up = sqrt( max( .06, 1. - dot( q, q ) ) );
       float hy = fxW.y - fxBusDim.z, edge = smoothstep( 0., .06, min( min( fxP.x, 1. - fxP.x ), min( fxP.y, 1. - fxP.y ) ) );
@@ -118,11 +118,11 @@ vec4 fxReflect( vec3 wp, vec3 r, float rough ) {
   float t = .4, last = 0.;                                                                       /* no per-pixel jitter: against thin branches it turns into speckle */
   for ( int i = 0; i < FX_STEPS; i ++ ) {
     vec3 p = wp + r * t; vec4 c = fxHistVP * vec4( p, 1. ); if ( c.w < .05 ) break; vec2 uv = c.xy / c.w * .5 + .5; if ( uv.x < 0. || uv.x > 1. || uv.y < 0. || uv.y > 1. ) break;
-    float d = distance( p, fxHistEye.xyz ), s = textureLod( fxHist, uv, 0. ).a;
+    float d = distance( p, fxHistEye.xyz ), s = textureLod( fxHist, uv, 1.5 ).a;
     if ( s < d && s > d - ( t - last ) * 1.6 - .4 ) {
-      float a = last, b = t; for ( int k = 0; k < 4; k ++ ) { float m = ( a + b ) * .5; p = wp + r * m; c = fxHistVP * vec4( p, 1. ); uv = c.xy / c.w * .5 + .5; if ( textureLod( fxHist, uv, 0. ).a < distance( p, fxHistEye.xyz ) ) b = m; else a = m; }
+      float a = last, b = t; for ( int k = 0; k < 4; k ++ ) { float m = ( a + b ) * .5; p = wp + r * m; c = fxHistVP * vec4( p, 1. ); uv = c.xy / c.w * .5 + .5; if ( textureLod( fxHist, uv, 1.5 ).a < distance( p, fxHistEye.xyz ) ) b = m; else a = m; }
       vec2 e = smoothstep( vec2( 0. ), vec2( .08, .1 ), min( uv, 1. - uv ) ); float lod = clamp( 1.1 + log2( 1. + rough * 46. * b / ( 1. + d * .3 ) ), 0., 4. );
-      return vec4( fxSoft( uv, max( lod, 2. ) ), e.x * e.y * ( 1. - smoothstep( .35, .6, rough ) ) );
+      return vec4( fxSoft( uv, max( lod, 2. ) ), e.x * e.y * ( 1. - smoothstep( .35, .6, rough ) ) * ( 1. - smoothstep( .05, .16, abs( textureLod( fxHist, uv, 2.5 ).a - d ) / ( d + 2. ) ) ) );   /* where the blurred distance disagrees with ours the ray hit a twig, a leaf or an edge: leave that to the sky */
     }
     last = t; t *= FX_GROW;
   }
