@@ -47,13 +47,15 @@ LIST = '--list' in sys.argv; QUICK = '--r68' in sys.argv; sys.argv = [a for a in
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 rd = lambda p: json.load(gzip.open(os.path.join(ROOT, p)))
 B = rd('data/buildings.json.gz'); R = rd('data/roads.json.gz'); SF = rd('data/surface.json.gz'); RT = rd('data/routes.json.gz')
-# buildings another module draws instead (tools/survey/riverside_hide.json): "cell_x_cell_y:index" in data/buildings.json.gz. Emptied, not removed, so the other indices keep their meaning
-_hide = os.path.join(ROOT, 'tools/survey/riverside_hide.json'); HIDE = set(json.load(open(_hide))) if os.path.exists(_hide) else set(); _h = 0
-for _k in HIDE:
-    _c, _, _i = str(_k).rpartition(':')
-    if _c in B['cells'] and _i.isdigit() and int(_i) < len(B['cells'][_c]): B['cells'][_c][int(_i)] = []; _h += 1
-    else: print('hide list: no such building', _k)
-if HIDE: print('hidden for the riverside', _h, 'of', len(HIDE))
+# buildings another module draws instead (tools/survey/riverside_hide.json): [x, y], a world point inside each one. An index would not do: places in the baked cells move with every bake
+_hide = os.path.join(ROOT, 'tools/survey/riverside_hide.json'); HIDE = json.load(open(_hide)) if os.path.exists(_hide) else []; _n = []
+_bad = [q for q in HIDE if isinstance(q, str)]
+if _bad: print('hide list: %d entries are "cell:index" and are NOT applied; give [x, y] points instead' % len(_bad))
+for _x, _y in (q for q in HIDE if not isinstance(q, str)):
+    _m = [(c, i) for c in {'%d_%d' % ((_x + a) // 250, (_y + b) // 250) for a in (-60, 0, 60) for b in (-60, 0, 60)} for i, bs in enumerate(B['cells'].get(c, [])) if any(len(q[9]) >= 6 and Polygon([(q[9][k] / 10, q[9][k + 1] / 10) for k in range(0, len(q[9]), 2)]).buffer(0).contains(Point(_x, _y)) for q in bs)]
+    if not _m: print('hide list: no building at', _x, _y)
+    for c, i in _m: B['cells'][c][i] = []; _n.append((c, i))                # emptied, not removed
+if HIDE: print('hidden for the riverside', len(_n), 'of', len(HIDE))
 if QUICK:
     _l = rd('game/data/drives.json.gz')['R68-in']['line']; _g = LineString([(_l[i] / 10, _l[i + 1] / 10) for i in range(0, len(_l), 2)]); _p = [_g.interpolate(s_) for s_ in range(3800, 9000, 20)]
     KEEP = {'%d_%d' % ((p.x + a) // 250, (p.y + b) // 250) for p in _p for a in (-90, 0, 90) for b in (-90, 0, 90)}; near = {'%d_%d' % (int(k.split('_')[0]) + i, int(k.split('_')[1]) + j) for k in KEEP for i in (-1, 0, 1) for j in (-1, 0, 1)}; B['cells'] = {k: v for k, v in B['cells'].items() if k in near}
@@ -89,7 +91,8 @@ SHOPS = {'Broad Street': None, 'High Street': None, 'Church Street': (0, 1700, 4
  'Priory Road': None, 'Milton Road': None, 'Ashley Road': None, 'Richmond Road': (300, 1950, 1300, 2700), 'St Margarets Road': (900, 2400, 1700, 3000), 'Saint Margarets Road': (900, 2400, 1700, 3000), 'Sandycombe Road': None, 'Church Lane': None, 'Lower Richmond Road': None, 'Castelnau': None, 'Barnes High Street': None}
 MAIN = {'Broad Street', 'High Street', 'King Street', 'York Street', 'London Road', 'Heath Road', 'George Street', 'Hill Street', 'The Quadrant', 'Clarence Street', 'Eden Street', 'Upper Richmond Road West', 'Church Street', 'Church Road', 'Thames Street', 'Sheen Road', 'Kew Road'}
 # landmarks: name, a point inside the footprint, whether everything touching it goes too
-SPECIAL = [('stalbans', 410, -207), ('stmary', 352, -170), ('bank', -370, -446), ('zinc', -392, -421)]
+SPECIAL = [('stalbans', 410, -207), ('stmary', 352, -170), ('bank', -370, -446), ('zinc', -392, -421), ('fork', 167, 1844), ('crescent', 154, 1892), ('arcade', 3, 1694), ('lodge', -103, 1345), ('grotto', -178, 1246), ('white51', -17, 762),
+    ('school', -88, 1330, (-76.7, 1331.4), (-73, 1337.5), (-78, 1342))]   # further points: other parts of the footprint that the model takes in; the rest of it stays
 
 # ---- bodies
 class Body: pass
@@ -388,7 +391,7 @@ for o in bodies:
 print('styles', dict(cnt))
 
 # ---- facts from photographs
-CHECKED = (3840, 4200, 4600, 5000, 5380, 5760)               # sections the checkers have signed off; add 6100, 6800, 7500, 8150 when they are
+CHECKED = (3840, 4200, 4600, 5000, 5380, 5760, 6100, 6800, 7500, 8150)               # sections the checkers have signed off
 def survey():                                                # facts from the 2019 street photographs, then tools/buildings_detail.json, then hand corrections
     best = {}; conf = lambda o: max([v.get('confidence') or 0 for v in (o, o.get('survey') or {}, o.get('extra') or {})]); pre = []
     for f in sorted(glob.glob(os.path.join(ROOT, 'tools/survey/overrides_*.json'))):
@@ -453,7 +456,11 @@ def colour(t):
     if m: return m.group(0)
     return next((v for w in re.findall('[a-z]+', str(t or '').lower()) for k, v in NAMED.items() if w == k and v), 0)
 def polish(o, ov):                                           # free-text survey fields -> the few the mesher understands
-    x = ov.get('extra') or {}; sv = ov.get('survey') or {}; O = o.ov; pre = O.get; el = x.get('elevation')
+    x = ov.get('extra') or {}; sv = ov.get('survey') or {}; O = o.ov; stripe = 'stripe' in json.dumps(x).lower() + str(ov.get('note', '')).lower()
+    if x and O.get('bandColour') and not stripe: O['course'] = O.pop('bandColour')                       # a survey names the colour of one course per floor, not of striped brick
+    t = O.get('turret')
+    if t and t['h'] > 5: O['turret'] = {**t, 'h': round(max(1.4, min(3.2, t['h'] - (ov.get('eaves') or o.eaves) - .25)), 1), 'cap': 'dome'}      # and the height of a turret from the ground
+    pre = O.get; el = x.get('elevation')
     for k in ('extra', 'survey', 'confidence', 'elevation', 'mansardNote'): O.pop(k, None)
     rc = x.get('roofColour') or sv.get('roofColour')
     if rc and HEX.search(str(rc)): O['roofColour'] = HEX.search(rc).group(0)
@@ -562,10 +569,12 @@ def plot(o, f, z0):                                          # what lies between
     gaps = [g for g in gaps if g[0] < f.l - .5 and g[1] > .5] or [(f.l / 2 - .5, f.l / 2 + .5)]; g = max(gaps, key=lambda g: min(g[1], f.l) - max(g[0], 0)); return [dm(d), z, dm(g[0]), dm(g[1])]
 cells = collections.defaultdict(list); fronts = []; dm = lambda v: int(round(v * 10)); stat = collections.Counter()
 special = []
-for name, x, y in SPECIAL:
+for name, x, y, *more in SPECIAL:
     P = Point(x, y); hit = [o for o in bodies if o.q.distance(P) < .5]
-    if hit: b = {o.bid for o in hit}; o0 = max(hit, key=lambda o: o.q.area); special.append((name, o0, b)); print('special', name, 'area', round(o0.q.area), 'top', o0.top)
-    else: print('special', name, 'NOT FOUND')
+    if not hit: print('special', name, 'NOT FOUND'); continue
+    o0 = max(hit, key=lambda o: o.q.area); b = [o for o in bodies if o.bid in {o.bid for o in hit}] if not more else [min(hit, key=lambda o: o.q.area)] + [o for p in more for o in bodies if o.q.contains(Point(p)) and o.q.area < 200]
+    if more: o0 = b[0]
+    special.append((name, o0, b)); print('special', name, 'area', round(o0.q.area), 'top', o0.top, 'parts', len(b))
 gone = {}
 base0 = {}
 for o in sorted(bodies, key=lambda o: o.q.area):
@@ -575,7 +584,7 @@ shops = sorted((o for o in bodies if o.shop), key=lambda o: (o.front.street, int
 for o in shops: o.sn = k % 65000; k += max(1, sum(max(1, round(e.l / 5.6)) for e in o.E if e.code >= 3 and e.kerb < 9 and e.l > 2.4))
 print('shop units', k)
 for name, o0, b in special:
-    for i in b: gone[i] = (name, o0)
+    for i in b: gone[id(i)] = (name, o0)
 for o in bodies:
     c = o.q.centroid if o.bid is None else o.q.centroid; cx, cy = [int(v) for v in o.key.split('_')]; X, Y = cx * 250, cy * 250
     o.seed = zlib.crc32(('%.1f %.1f' % (c.x, c.y)).encode()) & 0xffff
@@ -583,10 +592,10 @@ for o in bodies:
     if f is not None and f.kerb < 6: z0 += .12
     if o.upper or o.rear or f is None: z0 = base0.get(o.bid, z0)
     zlo = min(gz) - z0 - .5
-    if o.bid in gone:
-        name, o0 = gone[o.bid]
+    if id(o) in gone:
+        name, o0 = gone[id(o)]
         if o is not o0: continue
-        cells[o.key].append([o.style, o.wall, o.roof, o.seed, int(z0 * 100), dm(min(gz) - z0 - .5), dm(o.base), dm(o.eaves), 1, 0, [v for x, y in o.ring for v in (dm(x - X), dm(y - Y))], [], [], [], name]); continue
+        cells[o.key].append([o.style, o.wall, o.roof, o.seed, int(z0 * 100), dm(min(gz) - z0 - .5), dm(o.base), dm(o.eaves), 1, 0, [v for x, y in o.ring for v in (dm(x - X), dm(y - Y))], [], [], [], name, 0, [X, Y]]); continue
     W = []
     for e in o.E:
         if e is f and hasattr(o, 'ov'): o.ov['fi'] = len(W)
