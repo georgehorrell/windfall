@@ -4,38 +4,38 @@ import { clamp } from '../core/geo.js';
 import { createSlim } from './mirrors_slim.js';
 const WIPE = [0, 3.1, 1.25], R = Math.PI / 180;                      // seconds per full cycle for each wiper setting
 /* Convex glass: the view is wider than a flat mirror. yaw is outwards from straight back, pitch down, degrees. */
-const VIEW = { L: { fov: 54, yaw: 7.5, pitch: -15, side: -1, far: 60 }, R: { fov: 48, yaw: 7.5, pitch: -9, side: 1, far: 75 }, saloon: { fov: 46, yaw: 0, pitch: -9, side: 0, far: 14 } };
+const VIEW = { L: { fov: 54, yaw: 7.5, pitch: -15, side: -1, far: 60 }, R: { fov: 48, yaw: 7.5, pitch: -9, side: 1, far: 75 }, saloon: { fov: 46, yaw: 0, pitch: -9, side: 0, far: 14 }, rear: { fov: 58, yaw: 0, pitch: -24, side: 0, far: 45 } };   // rear: the reversing camera, shown in the saloon mirror's glass
 export function createMirrors(ctx, drive) {
   const { THREE, renderer, scene } = ctx, b = ctx.state.bus, cam = new THREE.PerspectiveCamera(50, 1, .1, 80); cam.matrixAutoUpdate = false; const view = new THREE.Matrix4(), frustum = new THREE.Frustum(); let n = 0, turn = 0, set = null, tier = -1, own = null, was = '';
-  const T = {}, dir = new THREE.Vector3(), up = new THREE.Vector3(), pos = new THREE.Vector3(), m = new THREE.Matrix4(), look = new THREE.Vector3(), hid = [], shown = [], hidLater = [], slim = createSlim(ctx); let avg = 1 / 60, slow = 0, res = 1;
+  const T = {}, dir = new THREE.Vector3(), up = new THREE.Vector3(), pos = new THREE.Vector3(), m = new THREE.Matrix4(), look = new THREE.Vector3(), hid = [], shown = [], hidLater = [], slim = createSlim(ctx); let avg = 1 / 60, slow = 0, res = 1, boost = 15;
   const hide = o => { if (o && o.visible) { o.visible = false; hid.push(o); } }, show = o => { o.visible = true; shown.push(o); };
   function build(bus) {
     tier = ctx.quality.tier; const k = ([.62, 1, 1.5][tier] || 1) * res; let g = bus.mirrors; if (!g) { if (!bus.anchors?.mirrorL) return; own ||= {}; g = own; for (const [id, a, w, h] of [['L', 'mirrorL', .22, .42], ['R', 'mirrorR', .22, .42], ['saloon', 'mirrorSaloon', .34, .16]]) if (!g[id] && bus.anchors[a]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, h)); q.position.set(...bus.anchors[a]); q.lookAt(...bus.anchors.eye); (bus.body || bus.root).add(q); g[id] = q; } }
     set = {}; for (const id in VIEW) {
       const mesh = g[id]; if (!mesh) continue; const old = T[id]; mesh.geometry.computeBoundingBox(); const s = mesh.geometry.boundingBox.getSize(new THREE.Vector3()), d = [s.x, s.y, s.z].sort((a, b) => b - a), asp = mesh.userData.aspect || (id === 'saloon' ? Math.max(d[0], d[1]) / Math.min(d[0], d[1]) : Math.min(d[0], d[1]) / Math.max(d[0], d[1])), H = Math.round((id === 'saloon' ? 128 : 320) * k), W = Math.round(H * asp);
-      const rt = T[id] = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, generateMipmaps: false, minFilter: THREE.LinearFilter, samples: tier > 1 ? 2 : 0 }); rt.texture.wrapS = THREE.RepeatWrapping; rt.texture.repeat.set(-1, 1); rt.texture.offset.set(1, 0);
+      const rt = T[id] = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, generateMipmaps: false, minFilter: THREE.LinearFilter, samples: tier ? 4 : 0 }); rt.texture.wrapS = THREE.RepeatWrapping; rt.texture.repeat.set(-1, 1); rt.texture.offset.set(1, 0);
       const mat = new THREE.MeshBasicMaterial({ map: rt.texture, color: 0xe4e8ea, fog: false }); set[id] = { rt, mesh, asp, mat, old, ready: false };
       if (id !== 'saloon' && !mesh.userData.rim) { const c = mesh.geometry.boundingBox.getCenter(new THREE.Vector3()), rim = mesh.userData.rim = new THREE.Mesh(mesh.geometry, new THREE.MeshStandardMaterial({ color: 0x101214, roughness: .6, side: THREE.DoubleSide })); rim.scale.set(1.13, 1.07, 1); rim.position.set(-c.x * .13, -c.y * .07, -.006); mesh.add(rim); mesh.userData.size = mesh.scale.clone(); }
     }
   }
   /* leave out what this mirror cannot show: whole cells away from the strip of road behind, and everything outside for the saloon mirror */
   function trim(id) {
-    const cells = ctx.stream?.cells, c = Math.cos(b.h), s = Math.sin(b.h); if (id === 'saloon') for (const o of scene.children) if (/^(cars|traffic|parked|nature|furniture|garden)/.test(o.name)) hide(o);
+    const cells = ctx.stream?.cells, c = Math.cos(b.h), s = Math.sin(b.h); if (id === 'saloon') for (const g of scene.children) if (/^(traffic|parked|nature|furniture|garden|people)/.test(g.name)) hide(g); else for (const o of g.children) if (o.name === 'cars') hide(o);
     if (id !== 'saloon' && tier < 2) for (const o of scene.children) if (/^(nature|furniture|garden)/.test(o.name)) hide(o);   // trees cost more than the rest of the street and are specks at this size
     if (cells) for (const e of cells.values()) { let far = id === 'saloon'; if (!far) { far = true; for (let d = 0; d <= 75 && far; d += 15) { const l = VIEW[id].side * -d * .22, x = b.x - c * d - s * l, y = b.y - s * d + c * l, dx = Math.max(0, Math.abs(x - (e.cx + .5) * 250) - 125), dy = Math.max(0, Math.abs(y - (e.cy + .5) * 250) - 125); if (dx * dx + dy * dy < 144) far = false; } } for (const [p, q] of e.parts) if (q.obj) { if (far) hide(q.obj); else if (/buildings|ground/.test(p.name)) slim.cell(id, q.obj, cam, b, show, hide); } }
   }
   let wh = null; const wheels = (id, on) => { wh ||= ctx.mods.bus.root.getObjectByName('wheels'); if (wh?.isBatchedMesh) for (let i = id === 'L' ? 1 : 0; i < 4; i += 2) try { wh.setVisibleAt(i, on); } catch { /* a wheel fewer */ } };   // only the pair on this side
   function draw(id, bus) {
-    const s = set[id], v = VIEW[id]; if (!s) return; const M = (bus.body || bus.root).matrixWorld, a = bus.anchors[{ L: 'mirrorL', R: 'mirrorR', saloon: 'mirrorSaloon' }[id]];
+    const s = set[id]; if (!s) return; if (id === 'saloon' && b.reversing) id = 'rear'; const v = VIEW[id], M = (bus.body || bus.root).matrixWorld, a = id === 'rear' ? [-(bus.dims?.length || 10.4) / 2 - .05, 2.75, 0] : bus.anchors[{ L: 'mirrorL', R: 'mirrorR', saloon: 'mirrorSaloon' }[id]];
     pos.set(a[0] - (id === 'saloon' ? .06 : .02), a[1], a[2] + v.side * .04); const y = v.yaw * R, p = v.pitch * R; dir.set(-Math.cos(y) * Math.cos(p), Math.sin(p), v.side * Math.sin(y) * Math.cos(p)); look.copy(pos).add(dir); up.set(0, 1, 0);
     m.lookAt(pos, look, up).setPosition(pos); cam.matrix.multiplyMatrices(M, m); cam.matrixWorld.copy(cam.matrix); cam.matrixWorldInverse.copy(cam.matrixWorld).invert(); cam.matrixWorldNeedsUpdate = false; cam.fov = v.fov; cam.aspect = s.asp; cam.far = v.far; cam.near = id === 'saloon' ? .05 : .12; cam.updateProjectionMatrix();
     const old = renderer.getRenderTarget(), au = renderer.shadowMap.autoUpdate, nu = renderer.shadowMap.needsUpdate, mw = scene.matrixWorldAutoUpdate, tm = renderer.toneMapping, inside = bus.setView; for (const k in set) set[k].mesh.visible = false; const gv = glass && glass.visible; if (glass) glass.visible = false;
     if (inside) bus.setView(id === 'saloon' ? 'saloon' : 'mirror'); renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = false; scene.matrixWorldAutoUpdate = false; renderer.toneMapping = THREE.NoToneMapping;
-    trim(id); if (id !== 'saloon') { const bm = ctx.mods.bus; (bm.root || bm.body).traverseVisible(o => { if (/^(passengers|caster)/.test(o.name)) hidLater.push(o); }); for (const o of hidLater) hide(o); hidLater.length = 0; slim.bus(id, bm.root, cam, s.rt.height, show, hide); wheels(id, false); }
+    if (id !== 'saloon') slim.begin(id); trim(id); if (id !== 'saloon') { const bm = ctx.mods.bus; (bm.root || bm.body).traverseVisible(o => { if (/^(passengers|caster)/.test(o.name)) hidLater.push(o); }); for (const o of hidLater) hide(o); hidLater.length = 0; slim.bus(id, bm.root, cam, s.rt.height, show, hide); if (id !== 'rear') wheels(id, false); }
     const i0 = renderer.info.render, t0 = renderer.info.autoReset ? 0 : i0.triangles, c0 = renderer.info.autoReset ? 0 : i0.calls;
     try { renderer.setRenderTarget(s.rt); renderer.clear(); renderer.render(scene, cam); if (!s.ready) { if (s.old) { s.mesh.material.dispose(); s.old.dispose(); s.old = null; } s.mesh.material = s.mat; s.ready = true; }   // keep what was there until the first picture is in
       s.tris = i0.triangles - t0; s.calls = i0.calls - c0; } catch (e) { ctx.warn('mirror', e); }
-    if (id !== 'saloon') wheels(id, true); for (const o of hid) o.visible = true; hid.length = 0; for (const o of shown) o.visible = false; shown.length = 0; renderer.setRenderTarget(old); renderer.shadowMap.autoUpdate = au; renderer.shadowMap.needsUpdate = nu; scene.matrixWorldAutoUpdate = mw; renderer.toneMapping = tm; if (inside) bus.setView(b.cam); for (const k in set) set[k].mesh.visible = true; if (glass) glass.visible = gv;
+    if (id === 'L' || id === 'R') wheels(id, true); for (const o of hid) o.visible = true; hid.length = 0; for (const o of shown) o.visible = false; shown.length = 0; renderer.setRenderTarget(old); renderer.shadowMap.autoUpdate = au; renderer.shadowMap.needsUpdate = nu; scene.matrixWorldAutoUpdate = mw; renderer.toneMapping = tm; if (inside) bus.setView(b.cam); for (const k in set) set[k].mesh.visible = true; if (glass) glass.visible = gv;
   }
 
   // ---- rain on the glass
@@ -61,18 +61,18 @@ export function createMirrors(ctx, drive) {
     const f = scene.fog?.color, c = U.uLight.value; if (f) c.copy(f).multiplyScalar(1.05); else c.setRGB(.55, .6, .66); c.multiplyScalar(1 - .55 * (e.night || 0)); c.r += .02; c.g += .02; c.b += .02;
   }
   return {
-    get targets() { return T; }, views: VIEW, get set() { return set; }, refresh() { const u = ctx.mods.bus; if (!u) return; if (!set) build(u); slim.work(b, true); for (const id in set || {}) draw(id, u); },
+    get targets() { return T; }, views: VIEW, get set() { return set; }, slim, refresh() { const u = ctx.mods.bus; if (!u) return; if (!set) build(u); slim.work(b, true); for (const id in set || {}) draw(id, u); },
     update(dt) {
-      const bus = ctx.mods.bus; rain(dt, bus); if (set && b.cam !== was) { was = b.cam; for (const id in set) { const u = set[id].mesh.userData; if (u.size) { set[id].mesh.scale.copy(u.size); u.rim.visible = was === 'cab'; } } } if (!bus || b.cam !== 'cab' || ctx.phase === 'title' || ctx.phase === 'menu' || ctx.phase === 'paused' || ctx.q?.has?.('nomirrors')) return; if (!set || tier !== ctx.quality.tier) build(bus); if (!set) return;
+      const bus = ctx.mods.bus; rain(dt, bus); if (set && b.cam !== was) { was = b.cam; boost = 15; for (const id in set) { const u = set[id].mesh.userData; if (u.size) { set[id].mesh.scale.copy(u.size); u.rim.visible = was === 'cab'; } } } if (!bus || b.cam !== 'cab' || ctx.phase === 'title' || ctx.phase === 'menu' || ctx.phase === 'paused' || ctx.q?.has?.('nomirrors')) return; if (!set || tier !== ctx.quality.tier) build(bus); if (!set) return;
       for (const id in set) { const M = set[id].mesh, z = M.userData.size; if (z) M.scale.copy(z).multiplyScalar(1.3); }   // a touch over life size: this has to work on a phone
-      slim.work(b); if (dt > 0 && dt < .2) avg += (dt - avg) * .05;
+      slim.work(b, false, boost > 0 ? (boost--, 8) : undefined); if (dt > 0 && dt < .2) avg += (dt - avg) * .05;
       // a struggling phone gets smaller mirror pictures first, never slower ones
       slow = avg > .029 ? slow + dt : Math.max(0, slow - dt); if (slow > 4 && res > .6) { slow = 0; res *= .8; build(bus); }
       for (const id in set) if (!set[id].ready) return draw(id, bus);
       // One small picture every frame, never none and never two: an even cost, so no hitching. The outside pair share the frames (30 Hz each); the saloon mirror moves little and gets one frame in twelve.
       n++; view.multiplyMatrices(ctx.camera.projectionMatrix, ctx.camera.matrixWorldInverse); frustum.setFromProjectionMatrix(view);
       const seen = id => set[id] && frustum.intersectsObject(set[id].mesh), out = ['L', 'R'].filter(seen);
-      if (n % 12 === 0 && seen('saloon')) return draw('saloon', bus);
+      if (n % (b.reversing ? 3 : 12) === 0 && seen('saloon')) return draw('saloon', bus);
       if (!out.length) return; draw(out[turn++ % out.length], bus); if (out.length > 1 && avg > .025) draw(out[turn++ % out.length], bus);   // at 30 fps both, so each still runs at 30 Hz
     },
   };
