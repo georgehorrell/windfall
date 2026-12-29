@@ -11,13 +11,13 @@ export function createPost(ctx) {
     void main() { vec4 s = k( vec2( 0. ) ) * 4. + ( k( vec2( 1., 1. ) ) + k( vec2( -1., 1. ) ) + k( vec2( 1., -1. ) ) + k( vec2( -1. ) ) ) * 2. + k( vec2( 2., 0. ) ) + k( vec2( -2., 0. ) ) + k( vec2( 0., 2. ) ) + k( vec2( 0., -2. ) ); gl_FragColor = vec4( s.rgb / s.a, 1. ); }`);
   const up = M({ t: { value: null }, px: { value: new THREE.Vector2() }, k: { value: 1 } }, `uniform sampler2D t; uniform vec2 px; uniform float k; void main() { vec3 s = texture2D( t, q ).rgb * 4.; for ( int i = 0; i < 4; i ++ ) { vec2 o = i == 0 ? vec2( 1., 0. ) : i == 1 ? vec2( -1., 0. ) : i == 2 ? vec2( 0., 1. ) : vec2( 0., -1. ); s += texture2D( t, q + o * px ).rgb * 2.; } s += texture2D( t, q + px ).rgb + texture2D( t, q - px ).rgb + texture2D( t, q + px * vec2( 1., -1. ) ).rgb + texture2D( t, q + px * vec2( -1., 1. ) ).rgb; gl_FragColor = vec4( s / 16. * k, 1. ); }`);
   up.transparent = true; up.blending = THREE.CustomBlending; up.blendSrc = THREE.OneFactor; up.blendDst = THREE.OneFactor;
-  const aoM = M({ t: { value: null }, tanv: { value: new THREE.Vector2() }, px: { value: new THREE.Vector2() } }, /* contact shading from the distance channel */`uniform sampler2D t; uniform vec2 tanv, px;
-    vec3 P( vec2 u ) { return normalize( vec3( ( u * 2. - 1. ) * tanv, -1. ) ) * textureLod( t, u, 0. ).a; }
+  const aoM = M({ t: { value: null }, tanv: { value: new THREE.Vector2() }, px: { value: new THREE.Vector2() }, lodK: { value: 0 } }, /* contact shading from the distance channel */`uniform sampler2D t; uniform vec2 tanv, px; uniform float lodK;
+    vec3 P( vec2 u ) { return normalize( vec3( ( u * 2. - 1. ) * tanv, -1. ) ) * textureLod( t, u, 0. ).a; } vec3 PL( vec2 u, float l ) { return normalize( vec3( ( u * 2. - 1. ) * tanv, -1. ) ) * textureLod( t, u, l ).a; }
     void main() { vec3 p = P( q ); float d = length( p ); if ( d > 110. || d < .9 ) { gl_FragColor = vec4( 1. ); return; }
       vec3 a = P( q + vec2( px.x, 0. ) ) - p, b = p - P( q - vec2( px.x, 0. ) ), c = P( q + vec2( 0., px.y ) ) - p, e = p - P( q - vec2( 0., px.y ) ); vec3 n = normalize( cross( abs( a.z ) < abs( b.z ) ? a : b, abs( c.z ) < abs( e.z ) ? c : e ) );
-      float R = .55 + d * .012, s = R / ( -p.z * tanv.y * 2. ), phi = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( .06711056, .00583715 ) ) ) ) * 6.2832, o = 0.; s = min( s, .16 );
-      for ( int i = 0; i < 8; i ++ ) { float f = ( float( i ) + .5 ) / 8., g = phi + float( i ) * 2.399963; vec3 v = P( q + vec2( cos( g ) * tanv.y / tanv.x, sin( g ) ) * sqrt( f ) * s ) - p; float l = dot( v, v ), h = dot( v, n ) - .012 * d * .25 - .012; o += max( 0., h ) / ( sqrt( l ) + .02 ) * max( 0., 1. - l / ( R * R * 1.8 ) ); }
-      gl_FragColor = vec4( clamp( 1. - o / 8. * 2.1, 0., 1. ) ); gl_FragColor.rgb = vec3( mix( gl_FragColor.r, 1., smoothstep( 60., 110., d ) ) ); }`);
+      float R = .55 + d * .012, s = R / ( -p.z * tanv.y * 2. ), phi = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( .06711056, .00583715 ) ) ) ) * 6.2832, o = 0.; s = min( s, .16 ); float lod = clamp( log2( s / px.y ) * lodK - 2., 0., 3. );
+      for ( int i = 0; i < TAPS; i ++ ) { float f = ( float( i ) + .5 ) / float( TAPS ), g = phi + float( i ) * 2.399963; vec3 v = PL( q + vec2( cos( g ) * tanv.y / tanv.x, sin( g ) ) * sqrt( f ) * s, lod ) - p; float l = dot( v, v ), h = dot( v, n ) - .012 * d * .25 - .012; o += max( 0., h ) / ( sqrt( l ) + .02 ) * max( 0., 1. - l / ( R * R * 1.8 ) ); }
+      gl_FragColor = vec4( clamp( 1. - o / float( TAPS ) * 2.1, 0., 1. ) ); gl_FragColor.rgb = vec3( mix( gl_FragColor.r, 1., smoothstep( 60., 110., d ) ) ); }`, { TAPS: 8 });
   const fin = M({ t: { value: null }, b: { value: null }, ao: { value: null }, aoOn: { value: 0 }, px: { value: new THREE.Vector2() }, apx: { value: new THREE.Vector2() }, exp: { value: 1 }, bloom: { value: .05 }, sharp: { value: .12 }, time: { value: 0 }, vig: { value: .22 }, asp: { value: 2 }, grain: { value: 1 }, sat: { value: 1 }, grade: { value: new THREE.Vector3(.035, 1.27, 1.05) } }, TONE + `
     uniform sampler2D t, b, ao; uniform vec2 px, apx; uniform float exp, bloom, sharp, time, vig, asp, aoOn, grain, sat; uniform vec3 grade;
     void main() { vec4 c0 = texture2D( t, q ); vec3 c = c0.rgb;
@@ -36,8 +36,11 @@ export function createPost(ctx) {
     hist = RT(w >> 1, h >> 1, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); aoT = RT(w >> 1, h >> 1, { type: THREE.UnsignedByteType, format: THREE.RedFormat });
     for (let i = 0, a = w >> 2, b = h >> 2; i < 5 && b > 6; i++, a >>= 1, b >>= 1) chain.push(RT(a, b));
   }
-  const pass = (m, t, clear) => { tri.material = m; r.setRenderTarget(t); r.render(tri, cam); };
-  const P = { sat: 1, grade: new THREE.Vector3(.035, 1.27, 1.05), bloom: .012, vig: .2, grain: 1, ao: .85, sharp: .1, enabled: true };
+  /* Phones and Apple chips draw in tiles: whatever a target held is read back before a pass and written out after it unless told otherwise. After the multisampled picture is resolved nobody needs its samples or its depth (three only says so on Oculus), and a pass that covers its whole target never needs what was there. */
+  const gl = r.getContext(), blit = gl.blitFramebuffer, C0 = [gl.COLOR_ATTACHMENT0], CD = [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT], CV = [gl.COLOR, gl.DEPTH, gl.STENCIL];
+  gl.blitFramebuffer = function (...a) { blit.apply(gl, a); if (P.discard && a[8] === gl.COLOR_BUFFER_BIT) gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, CD); };
+  const pass = (m, t) => { tri.material = m; r.setRenderTarget(t); if (P.discard && m !== up) gl.invalidateFramebuffer(gl.FRAMEBUFFER, t ? C0 : CV); r.render(tri, cam); };
+  const P = { sat: 1, grade: new THREE.Vector3(.035, 1.27, 1.05), bloom: .012, vig: .2, grain: 1, ao: .85, sharp: .1, enabled: true, discard: true };
   function render(exposure, scale, tier, time) {
     const S = ctx.scene, C = ctx.camera; r.toneMappingExposure = exposure;
     if (!P.enabled) { R.fxHistEye.value.w = 0; r.toneMapping = THREE.CustomToneMapping; r.setRenderTarget(null); r.render(S, C); return; }
@@ -49,5 +52,5 @@ export function createPost(ctx) {
     const u = fin.uniforms; u.t.value = main.texture; u.b.value = tier ? chain[0].texture : null; u.ao.value = tier ? aoT.texture : null; u.aoOn.value = tier && P.ao > .01 ? P.ao : 0; if (tier) u.apx.value.set(1 / aoT.width, 1 / aoT.height); u.px.value.set(1 / main.width, 1 / main.height); u.exp.value = exposure; u.bloom.value = tier ? P.bloom : 0; u.sharp.value = P.sharp + Math.min(.3, (1 - scale) * .3); u.time.value = time % 7; u.vig.value = P.vig; u.asp.value = main.width / main.height; u.grain.value = P.grain; u.sat.value = P.sat; u.grade.value.copy(P.grade);
     up.uniforms.k.value = 1; pass(fin, null); r.autoClear = ac; r.shadowMap.autoUpdate = sm;
   }
-  return { render, P, bytes, get main() { return main; }, get hist() { return hist; }, get aoT() { return aoT; }, get chain() { return chain; } };
+  return { render, P, bytes, aoM, fin, get main() { return main; }, get hist() { return hist; }, get aoT() { return aoT; }, get chain() { return chain; } };
 }

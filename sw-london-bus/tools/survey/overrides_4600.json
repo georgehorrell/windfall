@@ -1957,7 +1957,7 @@
   ]
  },
  {
-  "id": "-595_-457",
+  "at": [-595, -457],
   "note": "SINGLE STOREY lock-up shop, fascia close to the parapet, old brick or stone pilasters between units. The game shows an 8.8 m gabled house here (OSM also says one level) [confidence high; KartaView ['518618433', '518618437']]",
   "style": "parade",
   "storeys": 1,
@@ -1980,7 +1980,7 @@
   ]
  },
  {
-  "id": "-589_-458",
+  "at": [-589, -458],
   "note": "SINGLE STOREY lock-up shop, fascia close to the parapet, old brick or stone pilasters between units. The game shows a 9.8 m building here (OSM also says one level) [confidence high; KartaView ['518618433', '518618437']]",
   "style": "parade",
   "storeys": 1,

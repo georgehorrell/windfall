@@ -10,8 +10,10 @@ SPEC = [('weeping birch', 'birch'), ('birch', 'birch'), ('betula', 'birch'), ('p
 def species(t): t = (t or '').lower(); return next((s for k, s in SPEC if k in t), 'maple')
 WALL, WALLHEDGE, HEDGE, WALLRAIL, FENCE, LAUREL, PLATE, PANELLED = range(8)
 # ---- corrections from photos paired with the game at their true positions (tools/survey/offsets.json); s along the R68 inbound DRIVE line (as ?s= in the game), + = left
-FIX_CLEAR = [(5160, 5193, 1), (5265, 5292, 1), (5809, 5831, 1)]                      # boundaries here are replaced by FIX_LINES: s0, s1, side
-FIX_LINES = [(5165, 5191, 5.3, PANELLED, 2.2, 0), (5265, 5285, 5.3, PLATE, 1.8, 0), (5285.5, 5288.5, 5.3, WALL, 1.9, 199), (5809, 5813, 5.6, WALL, .9, 199), (5818, 5830, 5.6, WALL, .9, 199)]      # s0, s1, off, type, height, seed
+FIX_CLEAR = [(5160, 5193, 1), (5265, 5292, 1), (5809, 5831, 1), (6332, 6386, 1)]                      # boundaries here are replaced by FIX_LINES: s0, s1, side
+FIX_LINES = [(5165, 5191, 5.3, PANELLED, 2.2, 0), (5265, 5285, 5.3, PLATE, 1.8, 0), (5285.5, 5288.5, 5.3, WALL, 1.9, 199), (5809, 5813, 5.6, WALL, .9, 199), (5818, 5830, 5.6, WALL, .9, 199),
+    # Victorian terrace: low brick wall, the steps, evergreens standing apart so that the doors show (Commons 110244565)
+    *[(a, b, 5.3, WALL, .5, 165) for a, b in ((6334, 6343), (6344.5, 6354), (6355.5, 6364.5), (6366, 6374), (6375.5, 6383))], *[(a, a + w, 6.3, LAUREL, h, 77) for a, w, h in ((6335, 3.2, 2.1), (6351, 2.6, 1.7), (6361, 3.6, 2.), (6368.5, 4, 2.2), (6378, 4, 1.9))]]      # s0, s1, off, type, height, seed
 FIX_TREES = [(5285, 5302, 3, 28), (5803, 5822, 3, 13)]                                # no trees between s0 and s1, off0 to off1: not in the photos
 RENDER = 8
 def btype(k, note):

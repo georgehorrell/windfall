@@ -24,7 +24,8 @@ export class Track {
   nud(k) {
     let v = this.nc.get(k); if (v !== undefined) return v; if (!this.surf) return 0; let sum = 0, w = 0, sure = true;
     const near = q => { let u = this.vc.get(q); if (u === undefined) { const e = this.kerbs(q, this.surf); if (!this.kerb.has(clamp(q, 0, Math.round(this.line.length)))) { sure = false; return 0; } const M = 1.72, l = Math.max(0, M - e[0]), r = Math.max(0, M - e[1]); u = l && r ? (e[0] - e[1]) / 2 : r - l; this.vc.set(q, u); } return u; };
-    for (let d = -6; d <= 6; d++) { let m = 0; for (let j = -3; j <= 3; j++) { const u = near(k + d + j); if (Math.abs(u) > Math.abs(m)) m = u; } const g = 7 - Math.abs(d); sum += m * g; w += g; }
+    const J = Math.abs(this.curv(k)) < .03 ? 6 : 3;                    // on the straight the nose is at an island well before the middle is
+    for (let d = -6; d <= 6; d++) { let m = 0; for (let j = -J; j <= J; j++) { const u = near(k + d + j); if (Math.abs(u) > Math.abs(m)) m = u; } const g = 7 - Math.abs(d); sum += m * g; w += g; }
     v = clamp(sum / w, -1.1, 1.1); if (sure) this.nc.set(k, v); return v;
   }
   /* swing out for a tight corner so that the back wheels clear the inside kerb, as far as there is road on the outside */
@@ -46,7 +47,7 @@ export class Track {
     for (let d = -3; d <= 8; d++) { const q = this.beside(s + d), g = d < 0 ? -.1 * (d + 1) : .1 * d; e[0] = Math.max(e[0], q[0] - g); e[1] = Math.min(e[1], q[1] + g); } return e;
   }
   beside(s) {
-    let e = this.sides.get(s); if (e) return e; e = [-9, 9]; this.sides.set(s, e); const L = this.line, at = clamp(s, 0, L.length), p = L.at(at), h = L.smoothHeading(Math.max(0, at - this.d.wheelbase / 2), 2), c = Math.cos(h), q = Math.sin(h), w = this.d.width / 2 + .22;
+    let e = this.sides.get(s); if (e) return e; e = [-9, 9]; this.sides.set(s, e); const L = this.line, at = clamp(s, 0, L.length), p = L.at(at), h = L.smoothHeading(Math.max(0, at - this.d.wheelbase / 2), 2), c = Math.cos(h), q = Math.sin(h), w = this.d.width / 2 + .22 + Math.min(.25, 1.6 * Math.abs(this.curv(at)));
     for (const g of this.edge) { const o = g.o, dx = o.x - p.x, dy = o.y - p.y, f = dx * c + dy * q, l = dy * c - dx * q, a = (o.h || 0) - h, ca = Math.abs(Math.cos(a)), sa = Math.abs(Math.sin(a)), len = o.len || .3, wid = o.wid || .3; if (Math.abs(f) > this.d.length / 2 + .5 + (len * ca + wid * sa) / 2) continue; const n = w + (len * sa + wid * ca) / 2; if (l > 0) e[1] = Math.min(e[1], l - n); else e[0] = Math.max(e[0], l + n); }
     return e;
   }
@@ -92,7 +93,7 @@ export class Track {
       const rel = (o.h || 0) - L.smoothHeading(n.s), c = Math.abs(Math.cos(rel)), q = Math.abs(Math.sin(rel)), person = isPerson(o.kind), len = o.len || .5, wid = o.wid || .5;
       const post = !!o.post, e = { o, post, s: n.s, off: n.off, hs: (len * c + wid * q) / 2, ho: (len * q + wid * c) / 2, v: (o.v || 0) * Math.cos(rel), person, still: Math.abs(o.v || 0) < .2 }; out.push(e);
       const fixed = !person && e.still && (post || o.parked || /^(parked|skip|barrier|cone|works)/.test(o.kind || '') || this.waits && this.waits.get(o.id ?? o) > 45);
-      e.fixed = fixed; if (!fixed) continue; if (post) this.edge.push(e);
+      e.fixed = fixed; if (!fixed) continue; if (post) { this.edge.push(e); continue; }
       const base = this.dockAt(n.s), need = hw + e.ho + (post ? .32 : .55);
       if (Math.abs(e.off - base) < need) { const right = e.off - need, left = e.off + need, kl = this.kerbs(n.s, null); if (right < 0 && (e.off > -1.2 || kl[1] < 9 && -right + hw > kl[1])) { if (right > -5.5) this.avoid.push({ a: e.s - e.hs, b: e.s + e.hs, off: right }); } else if (left > 0 && left < 3) this.avoid.push({ a: e.s - e.hs, b: e.s + e.hs, off: left }); }
     }
