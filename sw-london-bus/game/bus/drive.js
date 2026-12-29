@@ -41,10 +41,10 @@ export async function create(ctx) {
   }
   ctx.on('bus:placed', placed); ctx.on('collision', () => { hitT = 1.2; });
   const place = (s, id) => { const r = ctx.data.routes[id] || route; ctx.placeBus(r, clamp(s, 0, r.drive.length)); };
-  function clearAt(s) { const p = route.drive.at(s), h = route.drive.smoothHeading(s), me = { x: p.x + Math.cos(h) * MID, y: p.y + Math.sin(h) * MID, h, len: D.length + 1, wid: D.width + .3 }; for (const o of query(p.x, p.y, 14)) if (!isPerson(o.kind) && overlap(me, { ...o, len: o.len || 1, wid: o.wid || 1 })) return false; return true; }
+  function clearAt(s) { const p = route.drive.at(s), h = route.drive.smoothHeading(s), me = { x: p.x + Math.cos(h) * MID, y: p.y + Math.sin(h) * MID, h, len: D.length + 1, wid: D.width + .3 }; for (const o of query(p.x, p.y, 14)) if (!isPerson(o.kind) && overlap(me, { ...o, len: o.len || 1, wid: o.wid || 1 })) return false; const wall = ctx.mods.buildings?.blockedAt; if (wall) for (let f = -FRONT; f <= FRONT; f += 1.5) for (const l of [-1.2, 0, 1.2]) if (wall(p.x + Math.cos(h) * f - Math.sin(h) * l, p.y + Math.sin(h) * f + Math.cos(h) * l)) return false; return true; }
   function recover() {
     if (!route) return; const s = lastS, again = stuckT > .5 && block || Math.abs(s - recS) < 14; let at = s; recS = s;   // jammed on something, or back so soon: go past it
-    for (const d of again ? [16, 20, 25, 32, 40, 50, 0, -10, -20] : [0, 4, 8, -5, 13, -10, 18, 24, -16, 32, 40]) if (s + d > 1 && s + d < route.drive.length - 1 && clearAt(s + d)) { at = s + d; break; }
+    for (const d of again ? [16, 20, 25, 32, 40, 50, 62, 75, 90, 0, -10, -20] : [0, 4, 8, -5, 13, -10, 18, 24, -16, 32, 40]) if (s + d > 1 && s + d < route.drive.length - 1 && clearAt(s + d)) { at = s + d; break; }
     const sv = auto.served, late = [doorWant, b.doors]; place(at); auto.served = sv; [doorWant, b.doors] = late; b.recovered = (b.recovered || 0) + 1; ctx.emit('recover', { s: at }); ctx.emit('toast', { text: 'Back in lane' });
   }
   const posts = (x, y, r) => { const o = []; for (const m of ['furniture', 'nature']) { const l = ctx.mods[m]?.obstaclesNear?.(x, y, r); if (l) for (const e of l) if (!e.soft) { e.post = true; o.push(e); } } return o; };
@@ -68,7 +68,7 @@ export async function create(ctx) {
   ctx.on('phase', () => { hornBtn = bDown = false; });
 
   // ---- lane help. w -> 1: the helper steers. It yields to the stick unless the player is turning the same way as the road.
-  let risk = 0, guard = 0;
+  let risk = 0, guard = 0, firmT = 0, idleT = 0;
   function steerFor(ax, dt) {
     const lock = lockAt(sim.v, D.wheelbase); stick = damp(stick, ax, 14, dt); const m = Math.abs(stick), ps = Math.sign(stick) * lock * (.6 * m + .4 * m * m);
     if (!help || !track || b.reversing || Math.abs(b.off) > 9) { b.help = 0; return ps; }
@@ -80,7 +80,7 @@ export async function create(ctx) {
     const here = b.off - track.shift(b.s), own = m > .12 ? 1 - w : 0; track.user += (here - track.user) * clamp(own * 6 * dt, 0, 1);
     if (m < .12) { const back = (help === 2 ? .9 : .55) * dt * clamp(sim.v / 4, 0, 1); track.user -= clamp(track.user, -back, back); }
     // about to clip a kerb or a post the helper would miss: it takes more of the wheel, unless the player is firmly steering the other way
-    if (n % 3 === 0) { const far = Math.round(clamp(5 + sim.v * 1.5, 9, 18)), mine = track.clearFor(sim, lerp(ps, h, w), surf, far), firm = m > .6 && hd * ps < 0; risk = !firm && mine < far && sim.v > .3 && track.clearFor(sim, hd, surf, far) > mine ? 1 : 0; }
+    if (n % 3 === 0) { const far = Math.round(clamp(5 + sim.v * 1.5, 9, 18)), mine = track.clearFor(sim, lerp(ps, h, w), surf, far), firm = (firmT = m > .6 && hd * ps < 0 ? firmT + 3 * dt : 0) > .9; risk = !firm && mine < far && sim.v > .3 && track.clearFor(sim, hd, surf, far) > mine ? 1 : 0; }
     guard += clamp(risk - guard, -1.2 * dt, 6 * dt); if (guard > .01) { const g = guard * (help === 2 ? 1 : .96); track.user *= 1 - Math.min(1, 3 * guard * dt); b.help = lerp(w, 1, g); return lerp(lerp(ps, h, w), hd, g); }
     b.help = w; return lerp(ps, h, w);
   }
@@ -118,6 +118,8 @@ export async function create(ctx) {
     if (track.seen?.length && sim.v > .5) turn: { let h = sim.h, x = sim.x, y = sim.y; for (let d = .75; d <= 6; d += .75) { h += .75 * Math.tan(sim.delta) / D.wheelbase; x += Math.cos(h) * .75; y += Math.sin(h) * .75; const me = { x: x + Math.cos(h) * MID, y: y + Math.sin(h) * MID, h, len: D.length, wid: D.width + .15 }; for (const e of track.seen) if (!e.person && Math.abs(e.v) < 1 && e.s > s && Math.hypot(e.o.x - me.x, e.o.y - me.y) < 9 && overlap(me, { ...e.o, len: e.o.len || 1, wid: e.o.wid || 1 })) { const v = Math.max(.35, Math.sqrt(2.4 * Math.max(0, d - 1.2))); if (v < want.v) want = { v, why: 'squeeze', a: -1.2 }; break turn; } } }
     auto.why = want.why; if (sim.v > .4) jamT = 0; else if ((want.why === 'blocked' || want.why === 'oncoming') && !(sig && sig.state !== 'g' && sig.s - s < 70)) jamT += dt;   // a red light ahead stops the clock, it does not reset it
     const ahead = track.seen?.find(e => e.s > s && e.s < s + 14 && Math.abs(e.off - track.shift(e.s)) < e.ho + D.width / 2), queue = ahead && !ahead.fixed && !ahead.o.parked && !ahead.post && ahead.o.hit; if (jamT > (queue ? 100 : 25)) { jamT = 0; recS = s; recover(); return { throttle: 0, brake: .5 }; }
+    // meaning to go and not going, with nothing to wait for: against a wall, or wedged. Past it, then
+    if (sim.v > .5 || dwellT > 0) idleT = 0; else if (sim.v < .2 && !(to !== null && to - s < .7) && /^(limit|bend|stop|squeeze)$/.test(want.why)) idleT += dt; if (idleT > 8) { idleT = 0; stuckT = Math.max(stuckT, 1); block ||= { kind: 'wall' }; recS = s; recover(); return { throttle: 0, brake: .5 }; }
     if (dwellT > 0) { const R = ctx.mods.people?.riders; if (dwellT < 2.2 && dwellT > 1.9 && holdDoors < 20 && R && (R.job && (R.job.now || R.job.list.length) || R.off?.length)) { holdDoors += dt; return { throttle: 0, brake: .5 }; } dwellT -= dt; if (dwellT < 1.9) setDoors(false); if (dwellT < 1.2) b.ind = -1; return { throttle: 0, brake: .5 }; }
     if (to !== null && to - s < .7 && sim.v < .08) { auto.served = next.i; dwellT = auto.dwell + 2; holdDoors = 0; setDoors(true); ctx.emit('auto:stop', { stop: next.i, s: b.s, gap: gapNow() }); return { throttle: 0, brake: .5 }; }
     if (to !== null && to - s < 45) b.ind = 1; else if (b.ind === 1 && !turnSoon()) b.ind = 0; else if (b.ind === -1 && sim.v > 5 && !turnSoon()) b.ind = 0; const ts = turnSoon(); if (ts && !(to !== null && to - s < 45)) b.ind = ts;

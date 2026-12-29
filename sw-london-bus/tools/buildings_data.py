@@ -256,7 +256,7 @@ for d in OPS:
     o = max(hit, key=lambda o: o.q.area); name = nameof(o); a, b = d['line']; q1, q2 = half(o.q, a, b, True), half(o.q, a, b, False)     # the new piece lies to the right of the line, or to the left with "left"
     if d.get('left'): q1, q2 = q2, q1
     if q1.area < 3 or q2.area < 3: print('cut missed', d); continue
-    n = Body(); n.__dict__.update(o.__dict__); bid += 1; n.bid = bid; n.alias = d['new']; n.slab = o if d.get('shop') else None; o.alias = name
+    n = Body(); n.__dict__.update(o.__dict__); bid += 1; n.bid = bid; n.alias = d['new']; n.slab = o if d.get('shop') else None; o.alias = name; n.front_of = None
     if d.get('shop'): o.front_of = n
     for w, q in ((n, q1), (o, q2)):
         q = q.simplify(d.get('tol', .1)); w.q = q; w.ring = orient(q); w.holes = []; w.roofs = []; w.rg = None; w.multi = False; w.kind = 'flat'; w.top = w.eaves; w.lone = False; w.cutpiece = True

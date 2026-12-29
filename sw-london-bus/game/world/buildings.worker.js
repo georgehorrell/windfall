@@ -137,7 +137,8 @@ class House {
     for (let i = 0; i < this.ns; i++) {
       const f = this.fh(i), top = Math.min(this.fh(i + 1) - .38, H - .15), want = ov.floors && ov.floors[i], free = u => !busy.some(b => b[0] === i && Math.abs(b[1] - u) < b[2] + .35); let L0 = Array.isArray(want) ? want : null;
       if (!L0) { const n = want === undefined ? Math.max(1, Math.round(len / 2.7)) : want; L0 = []; for (let k = 0; k < n; k++) { const at = (k + .5) / n; if (want !== undefined || free(at * len)) L0.push([at]); } }
-      for (const q of L0) { const ww = q[1] || W0.w || 1.05, h = q[2] || W0.h || (this.style === THIRTIES || this.style === POSTWAR ? 1.25 : 1.6), sill = q[3] ?? W0.sill ?? Math.max(.6, Math.min(.95, 2.45 - h)), uc = clamp(q[0] * len, ww / 2 + .08, len - ww / 2 - .08), v0 = f + sill, v1 = Math.min(v0 + h, top); if (v1 - v0 < .3) continue; const r = this.win(F, uc - ww / 2, uc + ww / 2, v0, v1, q[4] ? WT[q[4]] : t); if (r) holes.push(r); }
+      for (const q of L0) { const ww = q[1] || W0.w || 1.05, h = q[2] || W0.h || (this.style === THIRTIES || this.style === POSTWAR ? 1.25 : 1.6), sill = q[3] ?? W0.sill ?? Math.max(.6, Math.min(.95, 2.45 - h)), uc = clamp(q[0] * len, ww / 2 + .08, len - ww / 2 - .08), v0 = f + sill, v1 = Math.min(v0 + h, top); if (v1 - v0 < .3) continue; const r = this.win(F, uc - ww / 2, uc + ww / 2, v0, v1, q[4] ? WT[q[4]] : t); if (r) holes.push(r); if (!i && ov.basement && f > 1 && this.hi) { const b1 = f + sill - .75, b0 = .12; if (b1 - b0 > .5) { F.glass(uc - ww * .45, uc + ww * .45, b0, b1, .012, t, this.joinery, this.sd()); F.box(uc - ww * .45 - .1, uc + ww * .45 + .1, b1, b1 + .16, 0, .05, this.trimM, 'FLRTB'); for (const e of [-1, 1]) F.box(uc + e * (ww * .45 + .05) - .05, uc + e * (ww * .45 + .05) + .05, .02, b1, 0, .04, this.trimM, 'FLR'); } } }
+      if (!i && ov.basement && f > 1) F.box(0, len, f - .22, f - .06, 0, .05, this.stone, 'FTB');
     }
     const up = ov.upperWall; if (up && up.from < this.ns) { const v = this.fh(up.from) - .1; F.wall(0, len, bot, v, m, holes); F.wall(0, len, v, H, this.tint(up.wall, up.wallColour), holes, hi > 1 ? .35 : 0); if (this.hi) F.box(0, len, v - .06, v + .06, 0, .05, this.trimM, 'FTB'); } else this.front2(F, len, bot, H, m, holes, hi > 1 ? .35 : 0);
     if (this.hi) { if (ov.band) for (let i = 1; i < this.ns; i++) F.box(0, len, this.fh(i) - .16, this.fh(i) - .02, 0, .04, ov.course ? paint(hex(ov.course), 170, 90) : this.stone, 'FTB'); if (ov.quoins) for (const e of [0, 1]) for (let v = .3, k = 0; v < H - .4; v += .3, k++) { const q = k & 1 ? .22 : .34; F.box(e ? len - q : 0, e ? len : q, v + .01, v + .29, 0, .03, this.stone, 'FLRTB'); } if (this.terr) this.pipe(F, .1, H); }
@@ -256,8 +257,8 @@ class House {
   }
 
   parade(F, len, bot, H, w, hi, m, isFront) {
-    const gs = this.gs, holes = [], shop = this.shop && w[6] < 90 && len > 2.4, nU = this.ov.shops && isFront ? this.ov.shops.length : Math.max(1, Math.round(len / 5.6)), part = isFront && this.ov.shopTo || 1, uw = len * part / nU, g = shop ? Math.min(3.45, H - .25) : 0; if (shop) {
-      const main = isFront ? 0 : 50; for (let i = 0; i < nU; i++) this.shopfront(F, i * uw, (i + 1) * uw, bot, g, this.sn + (this.un = (this.un ?? -1) + 1), hi, w, main ? -1 : i); holes.push({ u0: 0, u1: len * part, v0: bot, v1: g });
+    const gs = this.gs, holes = [], shop = this.shop && w[6] < 90 && len > (this.ov.wrap ? 1.3 : 2.4), nU = this.ov.shops && isFront ? this.ov.shops.length : Math.max(1, Math.round(len / 5.6)), part = isFront && this.ov.shopTo || 1, uw = len * part / nU, g = shop ? Math.min(3.45, H - .25) : 0; if (shop) {
+      const main = isFront || this.ov.wrap ? 0 : 50; for (let i = 0; i < nU; i++) this.shopfront(F, i * uw, (i + 1) * uw, bot, g, this.sn + (this.un = (this.un ?? -1) + 1), hi, w, main ? -1 : i); holes.push({ u0: 0, u1: len * part, v0: bot, v1: g });
     }
     const OB = isFront && this.ov.bays || [], busy = []; for (const b of OB) { const fr = shop ? Math.max(1, b.from || 1) : b.from || 0, ww = Math.min(b.w || 2.5, len - .3), uc = clamp(b.at * len, ww / 2 + .1, len - ww / 2 - .1), n = Math.min(b.floors || 1, this.ns); if (n <= fr) continue; this.bay(F, uc, ww, b.kind || 'cant', n, H, hi, { ...b, from: fr }); for (let i = fr; i < n; i++) busy.push([i, uc, ww / 2]); if (b.gable) this.gablet(F, uc, Math.min(ww + .45, 4), H, b); }
     const taken = (i, u) => busy.some(b => b[0] === i && Math.abs(b[1] - u) < b[2] + .25);
@@ -267,8 +268,16 @@ class House {
       for (let k = 0; k < n; k++) { const ww = trip ? 1.6 : 1.02, uc = (k + .5) * cw; if (cw < ww + .3 || taken(i, uc)) continue; const h = this.win(F, uc - ww / 2, uc + ww / 2, v0, v1, this.winT(), { fancy: i === 1 && gs % 3 === 0 }); if (h) holes.push(h); }
     }
     if (isFront) this.front2(F, len, bot, H, m, holes, 0); else F.wall(0, len, bot, H, m, holes);
+    if (isFront && hi && (this.ov.brackets || this.ov.flowers)) this.pub(F, len, H, hi);
     if (this.hi && H > 5 && !(isFront && (this.ov.mansard || this.ov.gables))) { if (gs % 3 !== 1) F.box(0, len, H - this.par - .24, H - this.par - .02, 0, .13, this.stone, 'FLRTB'); if (gs % 4 === 2 && this.ns > 2) F.box(0, len, this.fh(2) + .5, this.fh(2) + .62, 0, .05, this.stone, 'FTB'); if (gs % 5 === 0 && this.flat && len > 5) { const c = len / 2, t = H + .07; F.poly([c - 1.5, t, c + 1.5, t, c + .9, t + .75, c - .9, t + .75], -.02, m); F.box(c - .95, c + .95, t + .75, t + .85, -.2, .06, this.stone, 'FLRTB'); F.rect(c - .55, c + .55, t + .12, t + .55, 0, this.stone); } }
     if (hi > 2 && this.seed & 1) this.pipeUp(F, len - .16, g + .1, H);
+  }
+  /* a public house from its photograph: deep bracketed eaves, a downpipe between the pairs of windows, a hanging garden the length of the fascia */
+  pub(F, len, H, hi) {
+    const v = this.ov; if (v.brackets) { const m = paint(hex(v.brackets), 150, 40, 3); F.box(-.1, len + .1, H - .16, H + .04, 0, .5, m, 'FLRB'); F.box(0, len, H - .42, H - .16, 0, .05, m, 'FB'); for (let u = .12; u < len - .1; u += .48) { F.box(u, u + .1, H - .4, H - .16, .05, .42, m, 'FLR'); F.box(u, u + .1, H - .6, H - .4, .05, .16, m, 'FLRB'); } }
+    if (v.pipe) F.box(v.pipe * len - .05, v.pipe * len + .05, 3.5, H - .2, .02, .12, paint(BLACK, 110), 'FLR');
+    if (v.flowers) { const r = rng(this.seed & 255 | 5), g = [paint([46, 66, 32], 240, 0, 3), paint([74, 100, 44], 240, 0, 4)], c = [[196, 38, 40], [226, 176, 46], [206, 60, 52], [232, 200, 90], [150, 30, 40], [226, 224, 214]].map(q => paint(q, 210)), q = (u, y, d, w, t, m) => quad3(this.o, F.at(u - w, y - w * .8, d + t), F.at(u + w, y - w - t * .4, d + .02), F.at(u + w * .9, y + w, d - .04), F.at(u - w * .8, y + w * .9, d - .02 + t), m, [0, 0, .2, 0, .2, .2, 0, .2]);
+      for (let u = .15; u < len - .1; u += .3) { const y = 3.35 + r() * .3; F.box(u - .17, u + .17, y - .28, y + .3, .06, .26 + r() * .12, g[0], 'FLRTB'); for (let k = 0; k < (hi > 1 ? 9 : 4); k++) q(u + (r() - .5) * .36, y + (r() - .45) * .85, .34 + r() * .16, .05 + r() * .05, (r() - .5) * .1, k % 3 ? c[r() * 6 | 0] : g[1]); } }
   }
   pipeUp(F, u, a, H) { F.box(u, u + .08, a, H - .1, .02, .1, paint([60, 60, 60], 110), 'FLR'); }
   shopfront(F, a, b, bot, g, n, hi, w, k0) {

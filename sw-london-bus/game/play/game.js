@@ -54,7 +54,7 @@ export async function create(ctx) {
   function rescue() {
     if (!shift) return; const b = ctx.state.bus, r = shift.route; resN = Math.abs(b.s - resAt) < 45 ? resN + 1 : 0; resAt = b.s;
     let s = clamp(b.s + (resN ? 24 * resN : 0), 0, r.drive.length - 1); if (shift.phase === 'atstop') s = Math.max(s, b.s); else s = Math.min(s, shift.stops[shift.pub.next].s - shift.door - 2);
-    const d = drive(); if (d && d.recover && !resN) d.recover(); else if (d && d.reset) d.reset(s); else ctx.placeBus(r, s); shift.quiet = 1.5; shift.prog = 0; shift.stuck = false; shift.off = 0; if (shift.offOn && !d) { shift.offOn = false; ctx.emit('offroute', { on: false }); } ctx.emit('score', { delta: -20, reason: 'Put back on the road', tone: 'bad' });
+    const free = !!ctx.state.bus.deadEnd; const d = drive(); if (d && d.recover && !resN) d.recover(); else if (d && d.reset) d.reset(s); else ctx.placeBus(r, s); shift.quiet = 1.5; shift.prog = 0; shift.stuck = false; shift.off = 0; if (shift.offOn && !d) { shift.offOn = false; ctx.emit('offroute', { on: false }); } if (!free) ctx.emit('score', { delta: -20, reason: 'Put back on the road', tone: 'bad' });
   }
   ctx.on('button', ({ name }) => { if (ctx.phase !== 'drive') return; if (name === 'menu') pause(); else if (name === 'view' && shift && (shift.stuck || shift.offOn)) rescue(); });
   ctx.on('hidden', () => { if (!SHOT) pause(); }); ctx.on('pad:lost', () => { if (ctx.phase === 'drive') { pause(); hud.toast('Controller disconnected'); } });

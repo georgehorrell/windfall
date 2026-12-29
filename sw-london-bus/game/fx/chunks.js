@@ -76,11 +76,11 @@ const NIGHT = /* glsl */`
     vec2 fxR = fxW.xz - fxBus.xy; vec3 fxL = vec3( fxR.x * fxBus.z - fxR.y * fxBus.w, fxW.y - fxBusDim.z, fxR.x * fxBus.w + fxR.y * fxBus.z );
     float fxIn = step( abs( fxL.x ), fxBusDim.x - .12 ) * step( abs( fxL.z ), fxBusDim.y - .10 ) * step( .25, fxL.y ) * step( fxL.y, fxBusDim.w - .15 );
     /* light that has bounced off lit streets plus town glow, so nothing outdoors at night is ever black */
-    float fxB = 3.6;
+    float fxB = 1.3;
     if ( fxP.x > 0. && fxP.x < 1. && fxP.y > 0. && fxP.y < 1. ) {
       vec4 m = texture2D( fxLamp, fxP ); float fxQ = max( m.x, 1e-4 ); vec2 q = m.zw / fxQ; float up = sqrt( max( .06, 1. - dot( q, q ) ) );
       float hy = fxW.y - fxBusDim.z, edge = smoothstep( 0., .06, min( min( fxP.x, 1. - fxP.x ), min( fxP.y, 1. - fxP.y ) ) );
-      fxB += edge * ( 3.2 * min( textureLod( fxLamp, fxP, 0. ).x, 1.6 ) );
+      fxB += edge * ( 1.7 * min( textureLod( fxLamp, fxP, 0. ).x, 1.6 ) );
       directLight.color = mix( vec3( .86, .95, 1.12 ), vec3( 1.22, .92, .60 ), clamp( m.y / fxQ, 0., 1. ) ) * m.x * fxLampAt.w * edge * ( 1. - .74 * smoothstep( 6., 13., hy ) ) * ( 1. - .9 * fxIn ) / max( up, .3 );
       vec3 fxD = normalize( vec3( q.x, up, q.y ) ); directLight.direction = normalize( ( viewMatrix * vec4( fxD, 0. ) ).xyz ); directLight.visible = true;
       RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );

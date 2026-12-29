@@ -26,6 +26,8 @@ def pick(w, u):
         if t <= 0: return n
     return w[-1][0]
 GONE = [(421, -130, 4), (505.4, -43, 3)]                                                  # x, y, radius: in the lists, but no laser flight sees a tree
+LOWHEDGE = [(-766, -372, 10), (-746, -378, 10)]                                # x, y, radius: basement windows behind (houses at s 4760-4800): hedges at most .9 m
+EXTRA = [[(-514.4, -440), (-515.7, -423.8), (-513, -423.6), (-511.7, -439.8)]]    # built forward of its footprint: cafe side front, s 5035
 NOFENCE = [(515, -38, 9)]                                                 # the boathouse in Ferry Road: white wall straight on the pavement (Geograph 113222629)
 XR = (427, -129)                                                        # the crossroads in Teddington, s 6085
 class Place:
@@ -35,7 +37,7 @@ class Place:
             for p in m['parts']:
                 if len(p) > 9 and len(p[9]) >= 6: q = Polygon(xy(p[9])); s.B.append(q if q.is_valid else q.buffer(0))
         for c in json.load(open(ROOT + '/game/assets/riverside_ferry/footprints.json')).values(): s.B += [q for q in (Polygon(xy(np.array(e['q']) * 10)).buffer(0) for e in c if e['h'] > 1.5) if q.area]
-        s.bt = STRtree(s.B); s.links = [(w.tags[l[3]], LineString(xy(l[4]))) for l in w.links.values()]; s.lt = STRtree([g for _, g in s.links])
+        s.B += [Polygon(q) for q in EXTRA]; s.bt = STRtree(s.B); s.links = [(w.tags[l[3]], LineString(xy(l[4]))) for l in w.links.values()]; s.lt = STRtree([g for _, g in s.links])
         try: s.patch = [Polygon(xy(p)).buffer(0) for p in load('game/data/net/patch.json.gz')]
         except Exception: s.patch = []
         s.rd = STRtree(w.spoly + s.patch); s.rpoly = w.spoly + s.patch
@@ -244,6 +246,7 @@ class Place:
         for k, o in s.out.items():
             cx, cy = map(int, k.split('_')); F = []
             for a in o['f']:
+                if a[0] == 2 and any((cx * 250 + a[3] / 10 - q[0]) ** 2 + (cy * 250 + a[4] / 10 - q[1]) ** 2 < q[2] ** 2 for q in LOWHEDGE): a[1] = min(a[1], 9)
                 if any((cx * 250 + a[i] / 10 - q[0]) ** 2 + (cy * 250 + a[i + 1] / 10 - q[1]) ** 2 < q[2] ** 2 for q in NOFENCE for i in range(3, len(a) - 1, 2)): continue
                 P = [(cx * 250 + a[i] / 10, cy * 250 + a[i + 1] / 10) for i in range(3, len(a) - 1, 2)]; g = LineString(P) if len(P) > 1 else None; hit = [A[i] for i in T.query(g, 'intersects')] if g else []
                 if g: hit += [q for q in (s.B[i].buffer(-.25) for i in s.bt.query(g, 'intersects')) if q.intersection(g).length > .8]      # nor through a building
