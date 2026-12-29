@@ -8,7 +8,11 @@ from ground_bake import hsh
 SPEC = [('weeping birch', 'birch'), ('birch', 'birch'), ('betula', 'birch'), ('plane', 'plane'), ('pollard', 'pollard'), ('chestnut', 'chestnut'), ('aesculus', 'chestnut'), ('willow', 'willow'), ('cedar', 'conifer'), ('conifer', 'conifer'), ('fir', 'conifer'), ('yew', 'conifer'),
         ('magnolia', 'evergreen'), ('evergreen', 'evergreen'), ('holm', 'evergreen'), ('holly', 'evergreen'), ('cherry', 'cherry'), ('plum', 'cherry'), ('hornbeam', 'hornbeam'), ('lime', 'lime'), ('ash', 'ash'), ('robinia', 'ash'), ('pinnate', 'ash'), ('sycamore', 'maple'), ('maple', 'maple'), ('oak', 'oak'), ('beech', 'maple'), ('alder', 'hornbeam'), ('ivy', 'lime')]
 def species(t): t = (t or '').lower(); return next((s for k, s in SPEC if k in t), 'maple')
-WALL, WALLHEDGE, HEDGE, WALLRAIL, FENCE, LAUREL, PLATE = range(7)
+WALL, WALLHEDGE, HEDGE, WALLRAIL, FENCE, LAUREL, PLATE, PANELLED = range(8)
+# ---- corrections from photos paired with the game at their true positions (tools/survey/offsets.json); s along the R68 inbound DRIVE line (as ?s= in the game), + = left
+FIX_CLEAR = [(5160, 5193, 1), (5265, 5292, 1), (5809, 5831, 1)]                      # boundaries here are replaced by FIX_LINES: s0, s1, side
+FIX_LINES = [(5165, 5191, 5.3, PANELLED, 2.2, 0), (5265, 5285, 5.3, PLATE, 1.8, 0), (5285.5, 5288.5, 5.3, WALL, 1.9, 199), (5809, 5813, 5.6, WALL, .9, 199), (5818, 5830, 5.6, WALL, .9, 199)]      # s0, s1, off, type, height, seed
+FIX_TREES = [(5285, 5302, 3, 28), (5803, 5822, 3, 13)]                                # no trees between s0 and s1, off0 to off1: not in the photos
 def btype(k, note):
     t = (k + ' ' + note).lower(); w = 'wall' in k.lower() or 'brick' in k.lower()
     if 'close-boarded' in t or 'picket' in k or 'fence' in k: return FENCE
@@ -26,9 +30,9 @@ class Survey:
         for f in sorted(glob.glob(ROOT + '/tools/survey/street_*.json')):
             try: s.photo(json.load(open(f)))
             except Exception as e: print('survey', os.path.basename(f), type(e).__name__, e)
-        s.zonel = shapely.union_all([shapely.ops.substring(s.L, a, b) for a, b in s.zone]) if s.zone else LineString(); shapely.prepare(s.zonel); n = len(s.trees); s.osm(); print('survey: photo trees', n, 'map trees', len(s.trees) - n, 'boundaries', len(s.lines), 'furniture', len(s.furn), 'stretches', s.zone)
+        s.zonel = shapely.union_all([shapely.ops.substring(s.L, a, b) for a, b in s.zone]) if s.zone else LineString(); shapely.prepare(s.zonel); n = len(s.trees); s.osm(); s.fix(); print('survey: photo trees', n, 'map trees', len(s.trees) - n, 'boundaries', len(s.lines), 'furniture', len(s.furn), 'stretches', s.zone)
     # ---- geometry
-    def frame(s, d): p, q = s.L.interpolate(max(0, d - .5)), s.L.interpolate(d + .5); t = np.array([q.x - p.x, q.y - p.y]); t /= np.hypot(*t) + 1e-9; p = s.L.interpolate(d); return np.array([p.x, p.y]), t, np.array([-t[1], t[0]])
+    def frame(s, d, L=None): L = L or s.L; p, q = L.interpolate(max(0, d - .5)), L.interpolate(d + .5); t = np.array([q.x - p.x, q.y - p.y]); t /= np.hypot(*t) + 1e-9; p = L.interpolate(d); return np.array([p.x, p.y]), t, np.array([-t[1], t[0]])
     def back(s, d, sg, ex=.2):
         """back edge of the footway at d on side sg (+1 left); None at a side road or where a building stands there"""
         p, t, n = s.frame(d); on = False
@@ -58,6 +62,18 @@ class Survey:
         if (q and q[0] < back - .12) or s.P.bdist(x, y) < .28: return False
         if any(o['kind'] == kind and math.hypot(o['x'] - x, o['y'] - y) < 1.5 for o in s.furn): return False
         s.furn.append(dict(kind=kind, x=round(x, 2), y=round(y, 2), h=round(math.atan2(q[2], q[1]), 3) if q else 0., **k)); return True
+    def strip(s, a, b, o0, o1, step=2.):
+        P = [[tuple(p + n * o) for p, _, n in (s.frame(d, s.D) for d in np.arange(a, b + step / 2, step))] for o in (o0, o1)]; return shapely.Polygon(P[0] + P[1][::-1]).buffer(0)
+    def fix(s):
+        s.D = LineString(xy(load('game/data/drives.json.gz')['R68-in']['line'])); road = lambda d: s.L.project(s.D.interpolate(d))
+        s.bare = shapely.union_all([s.strip(*q) for q in FIX_TREES]); shapely.prepare(s.bare); s.trees = [t for t in s.trees if not s.bare.contains(Point(t[0], t[1]))]
+        Z = shapely.union_all([s.strip(a, b, *sorted((sg * 2, sg * 11))) for a, b, sg in FIX_CLEAR]); L = []
+        for ty, h, sd, P in s.lines:
+            g = LineString(P).difference(Z); L += [(ty, h, sd, list(q.coords)) for q in getattr(g, 'geoms', [g]) if q.length > .6]
+        s.lines = L
+        for a, b, sg in FIX_CLEAR: s.done[sg].append((road(a), road(b)))
+        for a, b, off, ty, h, sd in FIX_LINES:
+            g = LineString([tuple(p + n * off) for p, _, n in (s.frame(d, s.D) for d in np.linspace(a, b, max(2, int((b - a) / 2))))]).simplify(.08); s.lines.append((ty, h, sd, list(g.coords)))
     # ---- photo surveys: three hands, three layouts
     def photo(s, d):
         S = d.get('section', {}); z = S if isinstance(S, list) else S.get('s') if isinstance(S, dict) else None
@@ -81,7 +97,7 @@ class Survey:
                         p, _, n = s.frame(t); q = p + n * sg * (abs(off or 9) + (i % 3) * 2.2); s.trees.append((*q, kinds[i % len(kinds)], H * (.8 + .3 * hsh(t, 3)))); i += 1
                 elif at:
                     for i in range(min(5, o.get('count', 1))): s.trees.append((at[0] + i % 3 * 1.8 - (1.8 if o.get('count') else 0), at[1] + i // 3 * 1.6, species(sp), H))
-            elif k == 'lamp' and at: s.put('lamp', *at, style='black' if 'black' in low else 'dark' if 'green' in (str(o.get('colour', '')) + low) and 'grey' not in str(o.get('colour', '')) else 'slim', height=10 if z[0] >= 4600 else 8.5, basket='flower' in low or 'hangingBasket' in o)
+            elif k == 'lamp' and at: s.put('lamp', *at, style='black' if 'black' in low else 'dark' if 5000 <= z[0] < 5700 or 'green' in (str(o.get('colour', '')) + low) and 'grey' not in str(o.get('colour', '')) else 'slim', height=10 if z[0] >= 4600 else 8.5, basket='flower' in low or 'hangingBasket' in o)
             elif k in ('cycle_stands', 'bikeStands') and at: s.put('cyclestand', *at, back=.9, n=min(6, o.get('count', 3)))
             elif k in ('bollards', 'bollard') and at:
                 n = o.get('count', 1); d0 = pr(at); wood = 'timber' in str(o.get('type', ''))
@@ -120,14 +136,16 @@ class Survey:
             x, y = t['x'] / 10, t['y'] / 10; conif = t.get('leaf_type') == 'needleleaved'
             if near(x, y, 4) or s.P.bdist(x, y) < 1: continue
             u = hsh(x // 90, y // 90, 4); s.trees.append((x, y, 'conifer' if conif else ['plane', 'lime', 'maple', 'lime', 'chestnut', 'cherry', 'birch', 'ash'][int(u * 8) if hsh(x, y) < .6 else int(hsh(x, y, 8) * 8)], float(t.get('height') or 0) or 9 + 6 * hsh(x, y, 2)))
+        ZB = s.zonel.buffer(11)
         for b in d['barriers']:
             if b['kind'] not in ('wall', 'fence', 'hedge', 'retaining_wall') or abs(b.get('off') or 0) > 700: continue
             for l in b['line']:
                 P = [(l[i] / 10, l[i + 1] / 10) for i in range(0, len(l) - 1, 2)]; g = LineString(P)
-                if s.zone and g.distance(s.zonel) < 11 and g.length < 60: continue                                  # the photos know better
+                if s.zone: g = g.difference(ZB)                                                                     # the photos know better
+                if g.is_empty: continue
                 try: h = min(2.4, float(b.get('height', '').split()[0]))
                 except Exception: h = {'wall': 1.7, 'retaining_wall': 1.0, 'fence': 1.4, 'hedge': 1.7}[b['kind']]
-                rail = b['kind'] == 'fence' and any(w in str(b) for w in ('railing', 'metal', 'bars')); u = hsh(*P[0]); s.lines.append(({'wall': WALL, 'retaining_wall': WALL, 'hedge': HEDGE}.get(b['kind'], WALLRAIL if rail else FENCE), h, seed(u < .5, None, 0, u), P))
+                rail = b['kind'] == 'fence' and any(w in str(b) for w in ('railing', 'metal', 'bars')); u = hsh(*P[0]); [s.lines.append(({'wall': WALL, 'retaining_wall': WALL, 'hedge': HEDGE}.get(b['kind'], WALLRAIL if rail else FENCE), h, seed(u < .5, None, 0, u), list(q.coords))) for q in getattr(g, 'geoms', [g]) if q.length > 1]
         K = {'bicycle_parking': 'cyclestand', 'bench': 'bench', 'waste_basket': 'bin', 'post_box': 'postbox', 'telephone': 'kiosk', 'telephone_box': 'phone'}
         for f in d['furniture']:
             k = K.get(f['kind'])

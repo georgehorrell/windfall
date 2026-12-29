@@ -38,6 +38,7 @@ class Place:
         for x0, y0, x1, y1, tk, _, shop, _, bd in load('game/data/buildings/fronts.json.gz')['fronts']:
             a, b = np.array([x0, y0]) / 10, np.array([x1, y1]) / 10; t = (b - a) / (np.hypot(*(b - a)) + 1e-9); n = np.array([t[1], -t[0]]) * (tk / 10 + .5); s.fr.append((Point(*(a + b) / 2), Polygon([a - t * .4, b + t * .4, b + t * .4 + n, a - t * .4 + n]).buffer(0), shop, bd))
         s.ft = STRtree([q[0] for q in s.fr]); s.out = collections.defaultdict(lambda: dict(t=[], f=[], s=[])); s.pts = collections.defaultdict(list)
+        s.sst = STRtree(s.w.sv.strips)
     # ---- queries
     def road(s, x, y, r=12):
         """(distance to the carriageway, direction to it); negative inside"""
@@ -55,6 +56,7 @@ class Place:
             t, g = s.links[i]; hw = t.get('highway')
             if hw in ('service', 'track'): continue
             m = min(m, g.distance(p) - width(t) / 2 - (1.6 if hw == 'living_street' else 2.7 if hw in MAINHW else 2.1))
+        for i in s.sst.query(p.buffer(6)): m = min(m, s.w.sv.strips[i].distance(p) - 2.7)      # beside a bay
         return m
     def bdist(s, x, y, r=8):
         p = Point(x, y); m = r
@@ -63,7 +65,7 @@ class Place:
     def near(s, x, y, r):
         cx, cy = int(x // 10), int(y // 10); return any((a - x) ** 2 + (b - y) ** 2 < r * r for i in range(-1, 2) for j in range(-1, 2) for a, b in s.pts[cx + i, cy + j])
     def tree(s, x, y, sp, size, gap=0.):
-        if gap and s.near(x, y, gap): return False
+        if gap and s.near(x, y, gap) or s.sv.bare.contains(Point(x, y)): return False
         q = s.road(x, y, 9); brg, kd = -1, 0
         if q and q[0] > 0: brg = int(round((math.atan2(q[2], q[1]) % (2 * math.pi)) / (2 * math.pi) * 256)) % 256; kd = int(round(q[0] * 10))
         s.pts[int(x // 10), int(y // 10)].append((x, y)); cx, cy = math.floor(x / 250), math.floor(y / 250); s.out[f'{cx}_{cy}']['t'].append([round((x - cx * 250) * 10), round((y - cy * 250) * 10), SP[sp], int(size * 100), int(hsh(x * 10, y * 10) * 256), brg, kd]); return True
@@ -77,6 +79,21 @@ class Place:
                 l = math.hypot(q[1], q[2]); sg = -1 if q[0] > 0 else 1; m = clear - q[0] + .02; x += sg * q[1] / l * m; y += sg * q[2] / l * m; q = s.road(x, y)
             if q and q[0] < clear - .1 or s.bdist(x, y) < .35: continue
             n += s.tree(x, y, sp, min(1.7, max(.4, H / SH[sp]))); s.kn[int(x // 10), int(y // 10)].append((x, y))
+        # crowns measured from the air (laser, 2022): real place and height for every tree within 120 m of the R68, gardens included
+        s.air = collections.defaultdict(list); a = load('data/survey/trees.json.gz')['trees'] if os.path.exists(ROOT + '/data/survey/trees.json.gz') else []; m = 0; s.airn = bool(a); s.airz = s.sv.L.buffer(118); shapely.prepare(s.airz)
+        for t in sorted(a, key=lambda t: -t['h']):
+            tr = t.get('trunk'); x, y = tr[:2] if isinstance(tr, list) else (t['x'], t['y']); H, w = t['h'], t['r']; s.air[int(x // 10), int(y // 10)].append((x, y))
+            if H < 3.6 or t['conf'] < .6 or s.isknown(x, y, min(6, max(2.6, w * .8))): continue
+            u = hsh(x * 10, y * 10, 5); k = t.get('street_tree'); fat = w / H
+            sp = pick(MAP[k], hsh(x // 160, y // 160, 3) if k in ('Plane', 'Lime') else u) if k in MAP else pick([('conifer', 3), ('birch', 1.5), ('small', 1), ('evergreen', 1)], u) if fat < .17 else pick([('small', 3), ('cherry', 3), ('evergreen', 3), ('birch', 1)], u) if H < 7 else pick([('maple', 3), ('ash', 2), ('lime', 2), ('birch', 2), ('hornbeam', 1.5), ('evergreen', 1), ('conifer', .8)], u) if H < 13 else pick([('ash', 3), ('lime', 3), ('plane', 2), ('oak', 2), ('chestnut', 1.5), ('maple', 1)], u)
+            q = s.road(x, y); clear = RAD[sp] + .4
+            if q and q[0] < clear:
+                if abs(q[1]) + abs(q[2]) < 1e-6 or q[0] < -4: continue      # only a crown over the road; its trunk is somebody else's
+                l = math.hypot(q[1], q[2]); sg = -1 if q[0] > 0 else 1; g_ = clear - q[0] + .05; x += sg * q[1] / l * g_; y += sg * q[2] / l * g_; q = s.road(x, y)
+                if q and q[0] < clear - .1: continue
+            if s.bdist(x, y) < .4 + RAD[sp]: continue
+            m += s.tree(x, y, sp, min(1.8, max(.35, H / SH[sp]))); s.kn[int(x // 10), int(y // 10)].append((x, y))
+        print('trees measured from the air', m, 'of', len(a))
         for ty, h, sd, P in s.sv.lines:
             g = LineString(P).difference(shapely.union_all([s.rpoly[i].buffer(.4) for i in s.rd.query(LineString(P).buffer(1))] or [Polygon()]))
             for l in getattr(g, 'geoms', [g]):
@@ -91,7 +108,7 @@ class Place:
         n = lost = 0
         for x, y, k in s.raw:
             if s.routes.distance(Point(x, y)) > 420: continue
-            if s.isknown(x, y, 6.5 if s.sv.zonel.distance(Point(x, y)) < 16 else 4): continue
+            if s.isknown(x, y, 6.5 if s.sv.zonel.distance(Point(x, y)) < 16 else 4.5): continue
             blk = hsh(x // 160, y // 160, 3); sp = pick(MAP[k], blk if k in ('Plane', 'Lime') else hsh(x * 10, y * 10, 5)); r = RAD[sp]
             q = s.road(x, y); clear = r + .42
             for _ in range(3):
@@ -141,7 +158,7 @@ class Place:
         for key in sorted(cells):
             cx, cy = map(int, key.split('_')); 
             for x, y in np.column_stack([cx * 250 + r.uniform(0, 250, 330), cy * 250 + r.uniform(0, 250, 330)]):
-                if inpark.contains(Point(x, y)) or s.river.contains(Point(x, y)) or s.foot(x, y) < 2.5 or s.isknown(x, y, 7) or s.sv.zonel.distance(Point(x, y)) < 17: continue
+                if inpark.contains(Point(x, y)) or s.river.contains(Point(x, y)) or s.foot(x, y) < 2.5 or s.airz.contains(Point(x, y)) and s.airn or s.isknown(x, y, 7) or s.sv.zonel.distance(Point(x, y)) < 11.5: continue
                 b = s.bdist(x, y, 24)
                 if b < 2.6 or b > 22: continue
                 q = s.road(x, y)

@@ -1,7 +1,7 @@
 // Materials for vegetation. Wood and twig cards share one material (aux.x tells them apart); far trees are lit impostors.
 import * as THREE from 'three';
 export const N = { uTime: { value: 0 }, uWind: { value: new THREE.Vector4(.8, .6, .5, 0) }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uWet: { value: 0 }, cards: { value: null }, bark: { value: null }, barkN: { value: null }, far: { value: null }, farN: { value: null } };
-export const RANGE = [[[13, 15], [38, 41]], [[21, 23.5], [58, 62]], [[32, 35], [78, 82]]];      // by quality tier, metres: near mesh fades out, impostor fades in
+export const RANGE = [[15, 41], [23.5, 62], [35, 82]];      // by quality tier, metres: detailed mesh up to, plain mesh up to; sprites beyond
 const after = (s, inc, add) => s.replace(`#include <${inc}>`, `#include <${inc}>\n${add}`), swap = (s, inc, by) => s.replace(`#include <${inc}>`, by);
 export const WIND = /* glsl */`
 uniform float uTime; uniform vec4 uWind;
@@ -12,14 +12,14 @@ vec3 windAt( vec3 w, float sway, float flutter, float ph ) {
 }
 `;
 const VTX = /* glsl */`
-attribute vec4 aux; attribute vec2 iE; attribute vec4 iT; varying vec2 vQ; varying vec4 vA; varying vec4 vT;
+attribute vec4 aux; attribute vec3 iE; attribute vec4 iT; varying vec2 vQ; varying vec4 vA; varying vec4 vT;
 ` + WIND;
 /* branches never reach low over the carriageway: buses comb them back */
 const MOVE = /* glsl */`
 vQ = uv; vA = aux; vT = iT;
 #ifdef USE_INSTANCING
-{ vec3 o = instanceMatrix[ 3 ].xyz; vec3 w = ( instanceMatrix * vec4( transformed, 1. ) ).xyz, r = w - o; float k = length( iE );
-  if ( k > 0. ) { vec2 e = iE / k; float q = dot( r.xz, e ), lim = k + .2 + max( 0., r.y - 4.4 ) * 2.2; if ( q > lim ) r.xz -= e * ( q - lim ) * .92; }
+{ vec3 o = instanceMatrix[ 3 ].xyz; vec3 w = ( instanceMatrix * vec4( transformed, 1. ) ).xyz, r = w - o; float k = length( iE.xy );
+  if ( k > 0. ) { vec2 e = iE.xy / k; float q = dot( r.xz, e ), lim = k + .2 + max( 0., r.y - 4.4 ) * 2.2; if ( q > lim ) r.xz -= e * ( q - lim ) * .92; }
   float s = instanceMatrix[ 1 ].y; r += windAt( w, aux.z * 1.1, aux.x * smoothstep( .05, .6, aux.z ), aux.w );
   mat3 m = mat3( instanceMatrix ); transformed = ( r * m ) / dot( m[ 0 ], m[ 0 ] ); }
 #endif
@@ -42,52 +42,52 @@ export const THROUGH = /* glsl */`
 { float l = dot( normal, directionalLights[ 0 ].direction ); if ( l < .25 ) normal = normalize( normal + directionalLights[ 0 ].direction * ( .25 - l ) * THRU ); }
 #endif
 `;
-export function treeMaterial(fade) {
+export function treeMaterial() {
   const m = new THREE.MeshStandardMaterial({ roughness: .9, side: THREE.DoubleSide, alphaToCoverage: true });
   m.defines.THRU = '1.15'; m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, N, { uF: { value: fade } });
-    s.vertexShader = VTX + 'uniform vec4 uF; varying float vFade;\n' + after(s.vertexShader, 'begin_vertex', MOVE + '\nvFade = 1.;\n#ifdef USE_INSTANCING\n{ float d = distance( cameraPosition, instanceMatrix[ 3 ].xyz + vec3( 0., 3., 0. ) ); vFade = smoothstep( uF.x, uF.y, d ) * ( 1. - smoothstep( uF.z, uF.w, d ) ); if ( uF.x > 0. && d <= uF.x ) vFade = 0.; }\n#endif\n');
-    let f = 'varying vec2 vQ; varying vec4 vA, vT; varying float vFade; uniform vec4 uF; uniform sampler2D cards, bark, barkN; uniform float uWet;\n' + COVER + s.fragmentShader;
+    Object.assign(s.uniforms, N);
+    s.vertexShader = VTX + 'varying float vFade;\n' + after(s.vertexShader, 'begin_vertex', MOVE + '\nvFade = 1.;\n#ifdef USE_INSTANCING\nvFade = iE.z;\n#endif\n');
+    let f = 'varying vec2 vQ; varying vec4 vA, vT; varying float vFade; uniform sampler2D cards, bark, barkN; uniform float uWet;\n' + COVER + s.fragmentShader;
     f = swap(f, 'map_fragment', /* glsl */`
-      float isCard = step( .5, vA.x ), lodC = mipOf( vQ * 1536. ); vec4 tc = texture2D( cards, vQ ), tb = texture2D( bark, vQ ); vec3 nb = texture2D( barkN, vQ ).xyz * 2. - 1.;
+      float isCard = step( .5, vA.x ), lodC = mipOf( vQ * 1280. ); vec4 tc = texture2D( cards, vQ ), tb = texture2D( bark, vQ ); vec3 nb = vec3( texture2D( barkN, vQ ).xy * 2. - 1., 0. ); nb.z = sqrt( max( 0., 1. - dot( nb.xy, nb.xy ) ) );
       float ca = tc.a * ( 1. + lodC * .32 ), cw = max( fwidth( ca ) * .6, .02 ); ca = clamp( ( ca - .42 ) / cw + .5, 0., 1. );
-      float n0 = ign( gl_FragCoord.xy ); if ( uF.x > 0. ? ( vFade < 1. && n0 > vFade && distance( cameraPosition, vec3( 0. ) ) > 0. ) : n0 > vFade ) discard;
+      float n0 = ign( gl_FragCoord.xy ); if ( vFade < 0. ? n0 < - vFade : n0 > vFade ) discard;      // coming in: grows with the fade; going out: the same dots, taken away
       vec3 leaf = tc.rgb * vT.rgb; diffuseColor.rgb = mix( tb.rgb * mix( 1., .62, uWet ) * vT.w, leaf * mix( 1., .82, uWet ), isCard ); diffuseColor.a = mix( 1., ca, isCard ); if ( diffuseColor.a < .06 ) discard;`);
     f = swap(f, 'roughnessmap_fragment', 'float roughnessFactor = mix( mix( .92, .62, uWet ), mix( .74, .45, uWet ), isCard );');
     f = after(f, 'normal_fragment_begin', `if ( isCard > .5 ) { normal = normalize( vNormal ); ${THROUGH} nonPerturbedNormal = normal; }
       else { vec3 q0 = dFdx( - vViewPosition ), q1 = dFdy( - vViewPosition ); vec2 s0 = dFdx( vQ * vec2( 6., 1. ) ), s1 = dFdy( vQ * vec2( 6., 1. ) ); vec3 P = cross( q1, normal ), Q = cross( normal, q0 ), T = P * s0.x + Q * s1.x, B = P * s0.y + Q * s1.y; float dt = max( dot( T, T ), dot( B, B ) ); if ( dt > 0. ) { float k = inversesqrt( dt ); normal = normalize( T * k * nb.x * 1.2 - B * k * nb.y * 1.2 + normal * max( nb.z, .3 ) ); } }`);
     f = swap(f, 'aomap_fragment', 'float ao = vA.y; reflectedLight.indirectDiffuse *= ao; reflectedLight.indirectSpecular *= ao * ao * ( isCard > .5 ? .35 : .8 ); reflectedLight.directDiffuse *= mix( 1., ao, .35 ); reflectedLight.directSpecular *= mix( .6, .25, isCard );');
     s.fragmentShader = after(f, 'dithering_fragment', ALPHA_OUT);
-  }; m.customProgramCacheKey = () => 'tree1'; return m;
+  }; m.customProgramCacheKey = () => 'tree2'; return m;
 }
 export function treeDepth() {
   const m = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide }); m.onBeforeCompile = s => { Object.assign(s.uniforms, N);
     s.vertexShader = VTX + after(s.vertexShader, 'begin_vertex', MOVE); s.fragmentShader = 'varying vec2 vQ; varying vec4 vA; uniform sampler2D cards;\n' + swap(s.fragmentShader, 'map_fragment', 'if ( vA.x > .5 && texture2D( cards, vQ ).a < .4 ) discard;'); };
-  m.customProgramCacheKey = () => 'treeD1'; return m;
+  m.customProgramCacheKey = () => 'treeD2'; return m;
 }
 /* far trees. iA: x, y, z, scale. iB: yaw, species, half width, height */
 const COLS = 146 / 2048, IMP = /* glsl */`
-attribute vec4 iA, iB; attribute vec4 iT; varying vec2 vU0, vU1; varying float vMix; varying vec4 vT; varying vec3 vR, vC; varying float vFade; uniform vec4 uF;
+attribute vec4 iA, iB; attribute vec4 iT; varying vec2 vU0, vU1; varying float vMix; varying vec4 vT; varying vec3 vR, vC; varying float vFade;
 void imp( vec2 to, out vec3 p ) {
   vec3 right = vec3( to.y, 0., - to.x ); float c = cos( iB.x ), s = sin( iB.x ), a = atan( to.x * s + to.y * c, to.x * c - to.y * s ) / 1.5707963; a = mod( a + 4., 4. );
   float v0 = floor( a ), v1 = mod( v0 + 1., 4. ); vMix = smoothstep( .3, .7, a - v0 ); vec2 q = vec2( ( iB.y + .5 + position.x * .5 ) * ${COLS.toFixed(8)}, ( 1. - position.y ) * .25 ); vU0 = q + vec2( 0., v0 * .25 ); vU1 = q + vec2( 0., v1 * .25 );
   vT = iT; vR = right; vC = vec3( to.x, 0., to.y ); p = iA.xyz + right * position.x * iB.z * iA.w + vec3( 0., position.y * iB.w * iA.w, 0. );
 }
 `;
-export function farMaterial(fade) {
+export function farMaterial() {
   const m = new THREE.MeshStandardMaterial({ roughness: .95, transparent: true, depthWrite: false, side: THREE.DoubleSide }); m.defines.THRU = '.9';
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, N, { uF: { value: fade } });
-    s.vertexShader = IMP + 'uniform vec3 uSun;\n' + s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed; { vec2 to = normalize( cameraPosition.xz - iA.xz ); imp( to, transformed ); float d = distance( cameraPosition, iA.xyz + vec3( 0., 3., 0. ) ); vFade = smoothstep( uF.x, uF.y, d ); if ( vFade <= 0. ) transformed = vec3( 0., -1e4, 0. ); }')
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, N);
+    s.vertexShader = IMP + 'uniform vec3 uSun;\n' + s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed; { vec2 to = normalize( cameraPosition.xz - iA.xz ); imp( to, transformed ); vFade = iT.w; if ( vFade <= 0. ) transformed = vec3( 0., -1e4, 0. ); }')
       .replace('#include <shadowmap_vertex>', '#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0\nworldPosition.xyz += uSun * ( iB.z * iA.w + 1. );\n#endif\n#include <shadowmap_vertex>');
     let f = 'varying vec2 vU0, vU1; varying float vMix, vFade; varying vec4 vT; varying vec3 vR, vC; uniform sampler2D far, farN; uniform float uWet;\n' + COVER + s.fragmentShader;
-    f = swap(f, 'map_fragment', 'vec4 t0 = texture2D( far, vU0 ), t1 = texture2D( far, vU1 ); float a0 = t0.a * ( 1. - vMix ), a1 = t1.a * vMix; vec4 t = vec4( ( t0.rgb * a0 + t1.rgb * a1 ) / max( a0 + a1, 1e-3 ), a0 + a1 ); float lodF = mipOf( vU0 * vec2( 2048., 1024. ) ); t.a = clamp( t.a * ( 1.12 + .1 * lodF ), 0., 1. ) * vFade; if ( t.a < .015 ) discard; diffuseColor = vec4( t.rgb * mix( vec3( 1. ), vT.rgb, .8 ) * mix( 1., .8, uWet ), t.a );');
-    f = after(f, 'normal_fragment_begin', `{ vec3 n = mix( texture2D( farN, vU0 ).xyz, texture2D( farN, vU1 ).xyz, vMix ) * 2. - 1.; normal = normalize( ( viewMatrix * vec4( vR * n.x + vec3( 0., n.y, 0. ) + vC * n.z, 0. ) ).xyz ); ${THROUGH} }`);
+    f = swap(f, 'map_fragment', 'vec4 t0 = texture2D( far, vU0, -.8 ), t1 = texture2D( far, vU1, -.8 ); float a0 = t0.a * ( 1. - vMix ), a1 = t1.a * vMix; vec4 t = vec4( ( t0.rgb * a0 + t1.rgb * a1 ) / max( a0 + a1, 1e-3 ), a0 + a1 ); float lodF = mipOf( vU0 * vec2( 1792., 896. ) ); t.a = clamp( t.a * ( 1.12 + .1 * lodF ), 0., 1. ) * vFade; if ( t.a < .015 ) discard; diffuseColor = vec4( t.rgb * mix( vec3( 1. ), vT.rgb, .8 ) * mix( 1., .8, uWet ), t.a );');
+    f = after(f, 'normal_fragment_begin', `{ vec3 n = vec3( mix( texture2D( farN, vU0 ).xy, texture2D( farN, vU1 ).xy, vMix ) * 2. - 1., 0. ); n.z = sqrt( max( 0., 1. - dot( n.xy, n.xy ) ) ); normal = normalize( ( viewMatrix * vec4( vR * n.x + vec3( 0., n.y, 0. ) + vC * n.z, 0. ) ).xyz ); ${THROUGH} }`);
     f = swap(f, 'aomap_fragment', 'reflectedLight.indirectDiffuse *= .72; reflectedLight.indirectSpecular *= .3; reflectedLight.directDiffuse *= .86; reflectedLight.directSpecular *= .3;');
-    s.fragmentShader = f; }; m.customProgramCacheKey = () => 'far1'; return m;
+    s.fragmentShader = f; }; m.customProgramCacheKey = () => 'far2'; return m;
 }
 /* the wide shadow cascade sees each tree as one card turned to the sun */
 export function farDepth() {
-  const m = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide }); m.onBeforeCompile = s => { Object.assign(s.uniforms, N, { uF: { value: new THREE.Vector4() } });
+  const m = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide }); m.onBeforeCompile = s => { Object.assign(s.uniforms, N);
     s.vertexShader = IMP + 'uniform vec3 uSun;\n' + s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed; vFade = 1.; imp( normalize( uSun.xz + vec2( 1e-4, 0. ) ), transformed );');
     s.fragmentShader = 'varying vec2 vU0, vU1; varying float vMix; uniform sampler2D far;\n' + swap(s.fragmentShader, 'map_fragment', 'if ( ( vMix < .5 ? texture2D( far, vU0 ).a : texture2D( far, vU1 ).a ) < .3 ) discard;'); };
   m.customProgramCacheKey = () => 'farD1'; return m;

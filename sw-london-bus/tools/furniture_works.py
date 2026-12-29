@@ -7,8 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from net_common import load, xy, ROOT
 from ground_bake import hsh
 from nature_place import Place
-from nature_survey import Survey
-S = Place(); SV = Survey(S); R = S.routes; shapely.prepare(R); out = collections.defaultdict(list); near = []
+S = Place(); R = S.routes; shapely.prepare(R); out = collections.defaultdict(list); near = []
 put = lambda x, y, *a: out[f'{math.floor(x / 250)}_{math.floor(y / 250)}'].append([a[0], round(x, 2), round(y, 2), *a[1:]])
 gap = lambda x, y, r: all((x - a) ** 2 + (y - b) ** 2 > r * r for a, b in near)
 # ---- houses: two storeys, a straight front, garden deep enough for the outer standards
@@ -58,9 +57,4 @@ for u, c, f in sorted(C, key=lambda c: c[0]):
     if not gap(*c, 480): continue
     near.append(tuple(c)); n += 1; put(*c, 'dig', round(math.atan2(f[1], f[0]), 3), int(u * 999))
 print('digs', n, 'of', len(C)); os.makedirs(ROOT + '/game/assets/furniture', exist_ok=True)
-# ---- the real street: lamps, stands, benches, boxes read from photos and the map (furniture.js lays them over the net module's guesses)
-items = collections.defaultdict(list)
-for o in SV.furn: items[f"{math.floor(o['x'] / 250)}_{math.floor(o['y'] / 250)}"].append(o)
-pts = lambda g, st: [int(round(v)) for l in getattr(g, 'geoms', [g]) for d in np.arange(0, l.length + st, st) for v in l.interpolate(min(d, l.length)).coords[0]]
-out['street'] = dict(zone=pts(SV.zonel, 10), zoneDrop=['lamp', 'bollard', 'cyclestand', 'postbox', 'phone', 'guardrail', 'bench'], route=pts(SV.L, 40), routeDrop=['postbox', 'phone', 'cyclestand'], items=items)
 b = gzip.compress(json.dumps(out, separators=(',', ':')).encode(), 9, mtime=0); open(ROOT + '/game/assets/furniture/works.json.gz', 'wb').write(b); print(len(b), 'bytes')

@@ -113,12 +113,16 @@ def main():
         nonlocal blob
         while len(blob) % 4: blob += b'\0'
         o = len(blob); blob += a.tobytes(); return o
+    def pack(a):
+        """columns of small whole numbers: difference to the row above, zigzag, low bytes then high bytes (gzip likes that); undone by nature_trees.js"""
+        a = np.asarray(a, np.int64).reshape(len(a), -1); d = np.diff(a, axis=0, prepend=np.zeros((1, a.shape[1]), np.int64)); d = (d + 32768) % 65536 - 32768; z = np.where(d < 0, -2 * d - 1, 2 * d).astype('<u2'); b = z.T.copy().view('u1').reshape(a.shape[1], -1, 2); return put(np.concatenate([np.concatenate([c[:, 0], c[:, 1]]) for c in b]))
     for name, seed, P in SPEC:
         t = Tree(P, seed); e = {'name': name, 'lods': []}
         for lod in (0, 1):
-            V, N, U, A, I = t.mesh(lod); sc = np.abs(V).max() / 32000
+            V, N, U, A, I = t.mesh(lod); sc = np.abs(V).max() / 4000
             if lod == 0: e['h'] = round(float(V[:, 1].max()), 2); e['w'] = round(float(np.hypot(V[:, 0], V[:, 2]).max() * .985), 2)
-            e['lods'].append(dict(nv=len(V), ni=len(I), sc=float(sc), p=put((V / sc).astype('<i2')), n=put((N * 127).astype('i1')), u=put(np.column_stack([U[:, 0] * 32767, np.clip(U[:, 1] * 1024 if False else np.where(A[:, 0] > .5, U[:, 1] * 32767, np.clip(U[:, 1], 0, 30) * 1024), 0, 32767)]).astype('<i2')), a=put((np.clip(A, 0, 1) * 255).astype('u1')), i=put(I.astype('<u2' if len(V) < 65536 else '<u4'))))
+            card = A[:, 0] > .5; u = np.column_stack([np.round(U[:, 0] * 4096), np.where(card, np.round(U[:, 1] * 4096), np.round(np.clip(U[:, 1], 0, 30) * 256))]); assert len(V) < 65536
+            e['lods'].append(dict(nv=len(V), ni=len(I), sc=float(sc), p=pack(np.round(V / sc)), n=pack(np.round(N * 31)), u=pack(u), a=pack(np.round(np.clip(A, 0, 1) * [1, 31, 31, 15])), i=pack(I)))
         head['species'].append(e); print(name, 'h', e['h'], 'r', e['w'], 'tris', [l['ni'] // 3 for l in e['lods']], 'cards', len(t.cards))
     h = json.dumps(head).encode(); h += b' ' * (-len(h) % 4); out = len(h).to_bytes(4, 'little') + h + blob
     open(OUT, 'wb').write(gzip.compress(out, 9, mtime=0)); print(len(out), os.path.getsize(OUT))

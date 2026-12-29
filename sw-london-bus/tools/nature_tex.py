@@ -138,7 +138,7 @@ def main():
         # keep a clear border so tiles never bleed into each other
         q = np.asarray(im).copy(); b = 3 * SS; q[:b, :, 3] = 0; q[:, :b, 3] = 0; q[:, -b:, 3] = 0
         t = shrink(Image.fromarray(q), T, T); y, x = k // 4 * T, k % 4 * T; sheet[y:y + T, x:x + T] = t
-    Image.fromarray((sheet * 255 + .5).astype(np.uint8), 'RGBA').save(OUT + '/cards.webp', quality=84, alpha_quality=90, method=6, exact=True)
+    Image.fromarray((sheet * 255 + .5).astype(np.uint8), 'RGBA').resize((1280, 1280), Image.LANCZOS).save(OUT + '/cards.webp', quality=74, alpha_quality=90, method=6, exact=True)
     # bark: strips 256 wide, 1024 long
     def load(p, w, h): return np.asarray(Image.open(p).convert('RGB').resize((w, h), Image.LANCZOS)).astype(np.float32) / 255
     a = SRC + '/ambientcg-materials-bark/'; H = SRC + '/polyhaven-textures-wood/'
@@ -161,7 +161,7 @@ def main():
             c = np.asarray(im.filter(ImageFilter.GaussianBlur(1.1))).astype(np.float32) / 255
         else: g = c.mean(2, keepdims=True); c = (g + (c - g) * sat) * np.array(mul)
         c = np.clip(c, 0, 1); x = i * 256; idx = np.arange(-G, w + G) % w; col[:, x:x + 256] = c[:, idx]; nor[:, x:x + 256] = n[:, idx]
-    Image.fromarray((col * 255).astype(np.uint8)).save(OUT + '/bark.webp', quality=82, method=6); Image.fromarray((nor * 255).astype(np.uint8)).save(OUT + '/bark_n.webp', quality=80, method=6)
+    Image.fromarray((col * 255).astype(np.uint8)).resize((1152, 384), Image.LANCZOS).save(OUT + '/bark.webp', quality=82, method=6); Image.fromarray((nor * 255).astype(np.uint8)).resize((768, 256), Image.LANCZOS).save(OUT + '/bark_n.webp', quality=84, method=6)
 def hedge(seed, src, size, base, n):
     """a clipped hedge face: leaves in layers from deep shade to lit tips, tiles both ways. 4 x 1 m"""
     r = np.random.default_rng(seed); W, H, k = 1024, 256, 2; im = Image.new('RGBA', (W * k, H * k), base + (255,))
@@ -180,7 +180,7 @@ def garden():
     for i, l in enumerate((1, 0)):
         q = b[l * 512:l * 512 + 256]; q = np.concatenate([q, q], 1).astype(float); n = ndi.gaussian_filter(np.random.default_rng(i).normal(size=(256, 1024)), (22, 30), mode='wrap'); n /= n.std(); green = np.linspace(0, 1, 256)[:, None] ** 3; q *= (1 + .07 * n)[..., None]; q = q * (1 - .3 * green[..., None]) + np.array([52, 58, 34]) * .3 * green[..., None]; out[i * 256:i * 256 + 256] = np.clip(q, 0, 255)
     out[512:768] = hedge(3, [tone(i, (1.12, 1.12, 1.0), .85) for i in box + gl], .085, (13, 17, 9), 5200); out[768:] = hedge(4, laur, .15, (12, 17, 8), 2100)
-    Image.fromarray(out).save(OUT + '/garden.webp', quality=82, method=6)
+    Image.fromarray(out).resize((768, 768), Image.LANCZOS).save(OUT + '/garden.webp', quality=82, method=6)
 if __name__ == '__main__':
     if len(sys.argv) < 3 or sys.argv[2] == 'cards': main()
     if len(sys.argv) < 3 or sys.argv[2] == 'garden': garden()

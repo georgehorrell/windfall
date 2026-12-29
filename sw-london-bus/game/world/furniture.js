@@ -4,8 +4,14 @@ import { cellKey, CELL, hash2 } from '../core/geo.js';
 import { gzJson } from '../core/data.js';
 import { MODELS, COL } from './furniture_models.js';
 import { createSheet, dirH } from './furniture_signs.js';
+import { Knock } from './knock.js';
 /* model: [capacity, visible to (m), detailed to (m, 0 = one level), casts into the wide shadow cascade] */
 const SPEC = { lampLed: [150, 420, 55, 1], lampOld: [100, 420, 55, 1], lampHeritage: [60, 420, 45, 1], signal: [60, 380, 60, 1], ped: [50, 200, 50, 0], button: [50, 60, 0, 0], belisha: [24, 380, 50, 1], bollard: [60, 130, 0, 0], bollardHeritage: [60, 130, 0, 0], bollardWood: [60, 130, 0, 0], rail: [80, 170, 0, 0], bin: [40, 150, 0, 0], cabinet: [40, 170, 0, 0], postbox: [16, 260, 0, 1], phone: [8, 300, 0, 1], bench: [30, 130, 0, 0], legs: [30, 60, 0, 0], post: [130, 170, 40, 0], wheelie: [90, 100, 0, 0], cycle: [70, 110, 0, 0], stop: [24, 260, 45, 1], shelter: [14, 320, 0, 1], cone: [30, 120, 0, 0], barrier: [18, 160, 0, 0], scaffold: [12, 330, 45, 1], ladder: [3, 120, 0, 0], spoil: [3, 120, 0, 0], basket: [20, 130, 0, 0], kiosk: [6, 260, 0, 1], ticket: [10, 90, 0, 0], fingerpost: [6, 110, 0, 0], flagpole: [3, 330, 0, 1], memorial: [2, 300, 0, 1], railGreen: [50, 170, 0, 0] }, PLATES = 260;
+/* what the bus can hit: [kind, along its front axis (m), across, height, mass kg or 0 = immovable, 'loose' | 'fixed', bends to at most] */
+const BODY = { lamp: ['lamp post', .2, .2, 8, 0], signal: ['signal post', .18, .18, 3.4, 0], signalped: ['signal post', .14, .14, 2.6, 0], belisha: ['beacon post', .14, .14, 3, 0], postbox: ['pillar box', .5, .5, 1.6, 0], phone: ['phone kiosk', .92, .92, 2.4, 0], kiosk: ['kiosk', .32, .95, 2.9, 0], flagpole: ['flag pole', .16, .16, 9, 0], memorial: ['memorial', 2.5, 2.5, 5, 0], scaffold: ['scaffold', 1.1, 2.1, 5, 0],
+  bin: ['bin', .5, .58, 1.05, 45, 'loose'], wheelie: ['wheelie bin', .7, .56, 1.07, 20, 'loose'], cone: ['cone', .38, .38, .75, 5, 'loose'], barrier: ['barrier', .4, 1.95, 1, 14, 'loose'], bench: ['bench', .6, 1.65, .85, 70, 'loose'],
+  bollard: ['bollard', .16, .16, 1, 40, 'fixed'], guardrail: ['guard rail', .07, 2, 1, 90, 'fixed'], cabinet: ['cabinet', .4, 1.22, 1.25, 130, 'fixed'], cyclestand: ['rail hoop', .75, .07, .8, 40, 'fixed'], ticket: ['ticket machine sign', .3, .36, 1.7, 90, 'fixed'], fingerpost: ['sign', .12, .12, 3, 45, 'fixed'], sign: ['sign', .1, .1, 2.6, 22, 'fixed'], dirsign: ['sign', .1, 1.4, 2.8, 50, 'fixed'], nameplate: ['sign', .07, 1.1, .6, 16, 'fixed'], pole: ['bus stop sign', .11, .11, 3, 45, 'fixed'] };
+BODY.speed = BODY.parksign = BODY.sign;
 const PAINT = { black: [.012, .013, .014], blue: [.02, .07, .2], green: [.02, .1, .04], brown: [.09, .045, .02], grey: [.12, .12, .125] };
 const LAMP = { slim: [.13, .145, .14], dark: [.022, .045, .037], black: [.012, .013, .014] };
 export async function create(ctx) {
@@ -28,16 +34,13 @@ export async function create(ctx) {
   const glassPool = {}; const gpool = k => glassPool[k] ||= (() => { const m = new THREE.InstancedMesh(MODELS[k](), glass, 14); m.count = 0; m.visible = false; m.frustumCulled = false; m.matrixAutoUpdate = false; m.renderOrder = 2; root.add(m); return { m, n: 0 }; })();
   /* plates: quads cut from the sign sheet, grey aluminium behind */
   const pg = new THREE.InstancedBufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, -.5, .5, 0, -.5, -.5, 0, .5, -.5, 0, .5, .5]), 3)); pg.setAttribute('normal', new THREE.BufferAttribute(new Float32Array([1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0]), 3)); pg.setIndex([0, 1, 2, 0, 2, 3]); pg.instanceCount = 0;
-  const pa = ['iP', 'iR', 'iW'].map(k => { const a = new THREE.InstancedBufferAttribute(new Float32Array(PLATES * 4), 4); a.setUsage(THREE.DynamicDrawUsage); pg.setAttribute(k, a); return a; });
+  const pa = ['iP', 'iR', 'iW', 'iK'].map(k => { const a = new THREE.InstancedBufferAttribute(new Float32Array(PLATES * 4), 4); a.setUsage(THREE.DynamicDrawUsage); pg.setAttribute(k, a); return a; });
   const pm = new THREE.MeshStandardMaterial({ roughness: .42, side: THREE.DoubleSide }); pm.onBeforeCompile = s => { Object.assign(s.uniforms, U);
-    s.vertexShader = 'attribute vec4 iP, iR, iW; varying vec2 vUvP; varying float vLit;\n' + s.vertexShader.replace('#include <beginnormal_vertex>', 'float pc = cos( iP.w ), ps = sin( iP.w ); vec3 objectNormal = vec3( pc, 0., - ps );').replace('#include <begin_vertex>', 'vec3 q = vec3( 0., position.y * iW.y, position.z * iW.x ); vec3 transformed = iP.xyz + vec3( q.z * ps, q.y, q.z * pc ); vUvP = iR.xy + vec2( .5 - position.z, .5 - position.y ) * iR.zw; vLit = iW.z;');
+    s.vertexShader = 'attribute vec4 iP, iR, iW, iK; varying vec2 vUvP; varying float vLit;\nvec3 tip( vec3 v ) { float a = length( iK.xyz ); if ( a < 1e-3 ) return v; vec3 k = iK.xyz / a; return v * cos( a ) + cross( k, v ) * sin( a ) + k * dot( k, v ) * ( 1. - cos( a ) ); }\n' + s.vertexShader.replace('#include <beginnormal_vertex>', 'float pc = cos( iP.w ), ps = sin( iP.w ); vec3 objectNormal = tip( vec3( pc, 0., - ps ) );').replace('#include <begin_vertex>', 'vec3 q = vec3( 0., position.y * iW.y, position.z * iW.x ); vec3 transformed = iP.xyz + tip( vec3( q.z * ps, q.y, q.z * pc ) ); vUvP = iR.xy + vec2( .5 - position.z, .5 - position.y ) * iR.zw; vLit = iW.z;');
     s.fragmentShader = 'varying vec2 vUvP; varying float vLit; uniform sampler2D sheet; uniform vec3 uGlow[ 6 ];\n' + s.fragmentShader.replace('#include <map_fragment>', 'vec4 tp = texture2D( sheet, vUvP ); if ( tp.a < .5 ) discard; diffuseColor.rgb = gl_FrontFacing ? tp.rgb : vec3( .15, .155, .155 );').replace('#include <emissivemap_fragment>', 'if ( gl_FrontFacing ) totalEmissiveRadiance += tp.rgb * uGlow[ 5 ] * vLit;'); };
   const plates = new THREE.Mesh(pg, pm); plates.name = 'sign plates'; plates.frustumCulled = false; plates.matrixAutoUpdate = false; plates.receiveShadow = true; root.add(plates);
 
   /* ---- records: one item -> parts [{model, x, y, z, h, lift, c, glass}] and plates [{x, y, z, h, w, hh, rect | slot}] */
-  /* streets we have photos or map points for: net's guesses there give way to the real things. Wrapped here so lamps light, and people avoid, the same posts we draw. */
-  const N0 = ctx.mods.net; if (N0?.furniture && works.street) { const W = works.street, g = N0.furniture.bind(N0), Z = W.zone, R2 = W.route, near = (L, o, r) => { for (let i = 0; i < L.length; i += 2) if ((L[i] - o.x) ** 2 + (L[i + 1] - o.y) ** 2 < r * r) return true; return false; }, inZ = new Set(W.zoneDrop), inR = new Set(W.routeDrop);
-    N0.furniture = async (cx, cy) => { const l = await g(cx, cy) || [], add = W.items[cellKey(cx, cy)] || []; return l.filter(o => !(inZ.has(o.kind) && near(Z, o, 18)) && !(inR.has(o.kind) && near(R2, o, 60)) && !add.some(a => (a.x - o.x) ** 2 + (a.y - o.y) ** 2 < 1)).concat(add); }; }
   const cells = new Map(), R = sheet.rects, Q = Math.PI / 2, off = (o, f, l) => [o.x + Math.cos(o.h) * f - Math.sin(o.h) * l, o.y + Math.sin(o.h) * f + Math.cos(o.h) * l];
   function expand(o) {
     const z = ctx.data.height(o.x, o.y) + .12, P = [], S = [], h = o.h || 0, seed = hash2(Math.round(o.x * 10), Math.round(o.y * 10)), p = (m, e = {}) => { P.push({ m, x: o.x, y: o.y, z, h, lift: 0, ...e }); return p; }, s = (y, w, hh, src, e = {}) => S.push({ x: o.x, y: o.y, z: z + y, h, w, hh, ...src, ...e });
@@ -69,21 +72,49 @@ export async function create(ctx) {
           const ad = R['ad' + seed % 4], fr = R['ad' + (seed >>> 3) % 4], q = (z2, d, hh, r) => S.push({ x: sx + Math.sin(b) * z2 , y: sy - Math.cos(b) * z2, z: z + 1.2, h: hh, w: .8, hh: 1.62, rect: r, lit: 1 }); q(1.95 + .055, 0, b - Q, ad); q(1.95 - .055, 0, b + Q, fr); }
         break; }
     }
-    return { x: o.x, y: o.y, P, S };
+    return { x: o.x, y: o.y, P, S, U: bodies(o, P, S, z) };
   }
+  /* the solid things in one item, each with the parts and plates that move with it */
+  function bodies(o, P, S, z) {
+    const L = [], mk = (k, q, parts, plates = [], wid) => { const B = BODY[k]; if (!B) return; const u = { id: 'f' + k + Math.round(q.x * 20) + '_' + Math.round(q.y * 20), kind: B[0], x: q.x, y: q.y, h: q.h ?? o.h ?? 0, len: B[1], wid: wid || B[2], hgt: B[3], mass: B[4] || undefined, mode: B[5], z, parts, plates, from: { x: q.x, y: q.y, h: q.h ?? o.h ?? 0 } }; if (B[4]) for (const p of [...parts, ...plates]) p.u = u; L.push(u); return u; };
+    switch (o.kind) {
+      case 'wheelie': case 'cyclestand': for (const p of P) mk(o.kind, p, [p]); break;
+      case 'guardrail': for (const p of P) mk('guardrail', p, [p]); break;
+      case 'scaffold': for (const p of P) if (p.m === 'scaffold') mk('scaffold', { x: p.x + Math.cos(p.h) * 1.17, y: p.y + Math.sin(p.h) * 1.17, h: p.h }, []); break;
+      case 'dig': for (const p of P) if (p.m === 'barrier' || p.m === 'cone') mk(p.m, p, [p]); else if (p.m === 'post') mk('sign', p, [p], S); break;
+      case 'nameplate': if (o.post) mk('nameplate', o, P, S); break;
+      case 'pole': { mk('pole', o, P.filter(p => p.m === 'stop'), S.filter(s => !s.lit)); const q = P.find(p => p.m === 'shelter'); if (q) L.push({ id: 'fshelter' + o.key, kind: 'shelter', x: q.x - Math.cos(q.h) * .05, y: q.y - Math.sin(q.h) * .05, h: q.h, len: 1.3, wid: 4, hgt: 2.4, mass: undefined, parts: [], plates: [] }); break; }
+      default: mk(o.kind, o, P, S);
+    }
+    return L;
+  }
+  const ground = (x, y) => { const g = ctx.mods.ground?.surface?.(x, y, scr); return g && g.raw !== -1 ? g.z : ctx.data.height(x, y) + .12; }, scr = {}, stiff = [];
+  const K = new Knock({ ctx, ground, blocked: (x, y) => { if (ctx.mods.buildings?.blockedAt?.(x, y)) return true; stiff.length = 0; ctx.mods.nature?.obstaclesNear?.(x, y, .3, stiff); K.grid.near(x, y, .3, stiff); for (const o of stiff) if (!o.mass && (o.x - x) ** 2 + (o.y - y) ** 2 < 9) { const c = Math.cos(o.h), s = Math.sin(o.h), a = Math.abs((x - o.x) * c + (y - o.y) * s), b = Math.abs((y - o.y) * c - (x - o.x) * s); if (a < o.len / 2 + .2 && b < o.wid / 2 + .2) return true; } return false; }, moved: draw });
+  ctx.on('shift:start', () => { K.reset(); dirty = true; });
+  /* pose of a part of something knocked over: turned and moved with it, tilted about its foot, resting on its edge. Leaves position in v and rotation in qt */
+  const tl = new THREE.Quaternion(), ax = new THREE.Vector3();
+  function pose(p, u, height) {
+    const s = u.st, f = u.from, a = u.h - f.h, c = Math.cos(a), q = Math.sin(a), rx = p.x - f.x, ry = p.y - f.y, k = u.h, e = Math.abs(s.dx * Math.cos(k) + s.dy * Math.sin(k)) * u.len / 2 + Math.abs(-s.dx * Math.sin(k) + s.dy * Math.cos(k)) * u.wid / 2;
+    tl.setFromAxisAngle(ax.set(-s.dy, 0, -s.dx), s.th); v.set(rx * c - ry * q, height, -(rx * q + ry * c)).applyQuaternion(tl); const g = e * (1 - Math.cos(s.th)); v.x += u.x + s.dx * g; v.z -= u.y + s.dy * g; v.y += s.z + e * Math.sin(s.th); qt.setFromAxisAngle(YA, p.h + a).premultiply(tl); return s;
+  }
+  function drawPart(p, o, i) { if (p.u?.st) pose(p, p.u, p.z - p.u.z); else { v.set(p.x, p.z, -p.y); qt.setFromAxisAngle(YA, p.h); } mtx.compose(v, qt, sc.set(1, p.sy || 1, p.sy || 1)); o.m.instanceMatrix.array.set(mtx.elements, i * 16); }
+  function drawPlate(s, i) { const [A, , , T] = pa.map(a => a.array); if (s.u?.st) { const t = pose(s, s.u, s.z - s.u.z); A[i] = v.x; A[i + 1] = v.y; A[i + 2] = v.z; A[i + 3] = s.h + s.u.h - s.u.from.h; T[i] = -t.dy * t.th; T[i + 1] = 0; T[i + 2] = -t.dx * t.th; } else { A[i] = s.x; A[i + 1] = s.z; A[i + 2] = -s.y; A[i + 3] = s.h; T[i] = T[i + 1] = T[i + 2] = 0; } }
+  /* only the struck thing's own slots are written again */
+  function draw(u) { if (dirty) return; for (const p of u.parts) if (p.n === round) { drawPart(p, p.o, p.i); const a = p.o.m.instanceMatrix; a.addUpdateRange(p.i * 16, 16); a.needsUpdate = true; } for (const s of u.plates) if (s.n === round) { drawPlate(s, s.i); for (const a of [pa[0], pa[3]]) { a.addUpdateRange(s.i, 4); a.needsUpdate = true; } } }
+  let round = 0;
   async function load(cx, cy) {
     const N = ctx.mods.net; if (!N || !N.furniture) return; const k = cellKey(cx, cy); if (cells.has(k)) return; const rec = []; cells.set(k, rec); let list = [];
-    try { list = await N.furniture(cx, cy) || []; } catch (e) { ctx.warn('furniture', e); } for (const o of list) rec.push(expand(o)); for (const [kind, x, y, h, a, b] of works[k] || []) rec.push(expand({ kind, x, y, h, bays: a, eaves: b })); if (N.poles) for (const p of await N.poles(cx, cy) || []) rec.push(expand({ kind: 'pole', ...p, x: p.flag ? p.flag.x : p.x, y: p.flag ? p.flag.y : p.y, routes: (p.routes || []).map(r => typeof r === 'string' ? r.replace(/-(in|out)$/, '') : r.route || r).filter((r, i, a) => a.indexOf(r) === i) })); dirty = true;
+    try { list = await N.furniture(cx, cy) || []; } catch (e) { ctx.warn('furniture', e); } for (const o of list) rec.push(expand(o)); for (const [kind, x, y, h, a, b] of works[k] || []) rec.push(expand({ kind, x, y, h, bays: a, eaves: b })); if (N.poles) for (const p of await N.poles(cx, cy) || []) rec.push(expand({ kind: 'pole', ...p, x: p.flag ? p.flag.x : p.x, y: p.flag ? p.flag.y : p.y, routes: (p.routes || []).map(r => typeof r === 'string' ? r.replace(/-(in|out)$/, '') : r.route || r).filter((r, i, a) => a.indexOf(r) === i) })); if (cells.get(k) !== rec) return; for (const r of rec) for (const u of r.U) K.add(u); rec.in = true; dirty = true;
   }
   const at = new THREE.Vector3(1e9, 0, 0), live = [], mtx = new THREE.Matrix4(), qt = new THREE.Quaternion(), YA = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), sc = new THREE.Vector3(); let dirty = true;
   function deal() {
-    ctx.camera.getWorldPosition(at); for (const o of Object.values(M)) { o.n = 0; o.src.length = 0; } for (const o of Object.values(glassPool)) o.n = 0; live.length = 0; const pl = [];
+    round++; ctx.camera.getWorldPosition(at); for (const o of Object.values(M)) { o.n = 0; o.src.length = 0; } for (const o of Object.values(glassPool)) o.n = 0; live.length = 0; const pl = [];
     for (const rec of cells.values()) for (const r of rec) { const d = Math.hypot(r.x - at.x, r.y + at.z); if (d > 430) continue; for (const p of r.P) { const sp = SPEC[p.m]; if (d < sp[1]) live.push({ p, d }); } if (d < 170) for (const s of r.S) pl.push({ s, d }); }
     live.sort((a, b) => a.d - b.d);
-    for (const { p, d } of live) { const sp = SPEC[p.m], o = pool(p.m, sp[2] && d > sp[2]); if (o.n >= o.cap) continue; const i = o.n++; mtx.compose(v.set(p.x, p.z, -p.y), qt.setFromAxisAngle(YA, p.h), sc.set(1, p.sy || 1, p.sy || 1)); o.m.instanceMatrix.array.set(mtx.elements, i * 16); o.s.array[i * 4 + 3] = p.lift; if (p.c) o.c.array.set(p.c, i * 3); if (p.sig !== undefined || p.bel !== undefined) o.src.push([i, p]); if (p.glass && d < 120) { const g = gpool(p.glass); if (g.n < 14) g.m.instanceMatrix.array.set(mtx.elements, 16 * g.n++); } }
+    for (const { p, d } of live) { const sp = SPEC[p.m], o = pool(p.m, sp[2] && d > sp[2]); if (o.n >= o.cap) continue; const i = o.n++; drawPart(p, o, i); if (p.u) { p.o = o; p.i = i; p.n = round; } o.s.array[i * 4 + 3] = p.lift; if (p.c) o.c.array.set(p.c, i * 3); if (p.sig !== undefined || p.bel !== undefined) o.src.push([i, p]); if (p.glass && d < 120) { const g = gpool(p.glass); if (g.n < 14) g.m.instanceMatrix.array.set(mtx.elements, 16 * g.n++); } }
     for (const o of Object.values(M)) { o.m.count = o.n; o.m.visible = o.n > 0; if (o.n) for (const [a, k] of [[o.m.instanceMatrix, 16], [o.s, 4], [o.c, 3]]) { a.clearUpdateRanges(); a.addUpdateRange(0, o.n * k); a.needsUpdate = true; } } for (const g of Object.values(glassPool)) { g.m.count = g.n; g.m.visible = g.n > 0; g.m.instanceMatrix.needsUpdate = true; }
-    pl.sort((a, b) => a.d - b.d); sheet.age(); let n = 0; const [A, B, C] = pa.map(a => a.array);
-    for (const { s, d } of pl) { if (n >= PLATES) break; let r = s.rect; if (!r) { if (d > 130) continue; r = sheet.slot(s.slot, s.key, s.o, d); if (!r) continue; } const i = 4 * n++; A[i] = s.x; A[i + 1] = s.z; A[i + 2] = -s.y; A[i + 3] = s.h; B[i] = r[0]; B[i + 1] = r[1]; B[i + 2] = r[2]; B[i + 3] = r[3] * (s.vh || 1); C[i] = s.w; C[i + 1] = s.hh; C[i + 2] = s.lit || 0; }
+    pl.sort((a, b) => a.d - b.d); sheet.age(); let n = 0; const [, B, C] = pa.map(a => a.array);
+    for (const { s, d } of pl) { if (n >= PLATES) break; let r = s.rect; if (!r) { if (d > 130) continue; r = sheet.slot(s.slot, s.key, s.o, d); if (!r) continue; } const i = 4 * n++; drawPlate(s, i); s.i = i; s.n = round; B[i] = r[0]; B[i + 1] = r[1]; B[i + 2] = r[2]; B[i + 3] = r[3] * (s.vh || 1); C[i] = s.w; C[i + 1] = s.hh; C[i + 2] = s.lit || 0; }
     pg.instanceCount = n; plates.visible = n > 0; for (const a of pa) { a.clearUpdateRanges(); a.addUpdateRange(0, n * 4); a.needsUpdate = true; } dirty = false;
   }
   let tick = 1; const set = (i, r, g, b, k = 1) => U.uGlow.value[i].set(r * k, g * k, b * k);
@@ -91,12 +122,13 @@ export async function create(ctx) {
     const N = ctx.mods.net; for (const o of Object.values(M)) if (o.src.length) { for (const [i, p] of o.src) { let r = 0, a = 0, g = 0; if (p.bel !== undefined) a = (time * .75 + p.bel) % 1 < .5 ? 1 : .03; else { const s = N.signals[p.sig], q = s ? s.state(p.group) : 'r'; r = q === 'r' || q === 'ra' ? 1 : 0; a = q === 'a' || q === 'ra' ? 1 : 0; g = q === 'g' ? 1 : q === 'f' ? (p.group === 'p' && time * 1.4 % 1 < .5 ? 1 : 0) : 0; } const w = o.s.array; w[i * 4] = r; w[i * 4 + 1] = a; w[i * 4 + 2] = g; } o.s.clearUpdateRanges(); o.s.needsUpdate = true; }
   }
   return {
-    name: 'furniture', sheet, pools: M, plates,
+    name: 'furniture', sheet, pools: M, plates, knock: K,
+    obstaclesNear: (x, y, r, out) => K.near(x, y, r, out),
     async loadCell(cx, cy) { await load(cx, cy); return null; },
     update(dt, time) {
       const G = ctx.mods.light?.glow, e = ctx.state.env, sig = G ? Math.max(G.signal, .9) : 2; set(1, 1, .055, .02, sig); set(2, 1, .42, .03, sig); set(3, .03, 1, .42, sig * .8); const L = G ? G.lamp : e.night * 4; set(4, 1, .84, .6, L); const pn = G ? Math.min(G.sign, G.shop) * (ctx.mods.light.on ?? 0) : e.night; set(5, 1, .95, .85, pn * .8); U.uWetF.value = e.wet;
-      for (const k of cells.keys()) if (!ctx.stream.cells.has(k)) { cells.delete(k); dirty = true; }
-      const c = ctx.camera.matrixWorld.elements; if (dirty || (c[12] - at.x) ** 2 + (c[14] - at.z) ** 2 > 9) { deal(); tick = 1; } tick += dt; if (tick > .1) { tick = 0; states(time); } sheet.flush(ctx.renderer);
+      for (const k of cells.keys()) if (!ctx.stream.cells.has(k)) { const l = cells.get(k); if (l.in) for (const r of l) for (const u of r.U) K.drop(u); cells.delete(k); dirty = true; }
+      const c = ctx.camera.matrixWorld.elements; if (dirty || (c[12] - at.x) ** 2 + (c[14] - at.z) ** 2 > 9) { deal(); tick = 1; } K.update(dt); K.wake(); tick += dt; if (tick > .1) { tick = 0; states(time); } sheet.flush(ctx.renderer);
     },
   };
 }
