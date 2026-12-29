@@ -17,9 +17,9 @@ export function createHud(ctx) {
   const pops = el('div', { class: 'pops', 'aria-live': 'polite' });
   const mood = el('div', { class: 'h-mood' }, el('div', { class: 'm-row' }, mWord, el('span', { class: 'm-pts' }, mScore, ' points')), el('div', { class: 'm-bar' }, mFill), el('div', { class: 'm-row small' }, mAboard), pops);
   /* speed */
-  const sNum = el('b', { class: 's-num' }, '0'), sLim = el('span', { class: 's-lim' }, '20'), iL = icon('left', 's-ind'), iR = icon('right', 's-ind'), sig = el('span', { class: 's-sig' }, el('i'), el('i'), el('i'));
+  const sNum = el('b', { class: 's-num' }, '0'), sRev = el('span', { class: 's-rev', 'aria-label': 'Reverse' }, 'R'), sLim = el('span', { class: 's-lim' }, '20'), iL = icon('left', 's-ind'), iR = icon('right', 's-ind'), sig = el('span', { class: 's-sig' }, el('i'), el('i'), el('i'));
   const tDoors = el('span', { class: 'tell' }, icon('doors'), el('span')), tBell = el('span', { class: 'tell amber' }, icon('bell'), 'Stopping'), tBrake = el('span', { class: 'tell' }, icon('handbrake'), 'Handbrake'), tKneel = el('span', { class: 'tell' }, icon('kneel'), 'Lowered');
-  const speed = el('div', { class: 'h-speed' }, el('div', { class: 'tells' }, tBell, tDoors, tKneel, tBrake), el('div', { class: 's-row' }, iL, el('div', { class: 's-dial' }, sNum, el('span', { class: 's-unit' }, 'mph')), sLim, sig, iR));
+  const speed = el('div', { class: 'h-speed' }, el('div', { class: 'tells' }, tBell, tDoors, tKneel, tBrake), el('div', { class: 's-row' }, iL, el('div', { class: 's-dial' }, sNum, el('span', { class: 's-unit' }, 'mph')), sRev, sLim, sig, iR));
   /* stopping aid */
   const aBus = el('div', { class: 'a-bus' }), aFlag = el('div', { class: 'a-flag' }), aTxt = el('div', { class: 'a-txt' }), aGap = el('div', { class: 'a-txt' });
   const aid = el('div', { class: 'h-aid' }, el('div', { class: 'a-kerb' }, aFlag, aBus), el('div', { class: 'a-row' }, aTxt, aGap));
@@ -88,7 +88,7 @@ export function createHud(ctx) {
     const m = mph(Math.abs(b.v)), lim = v.limit; txt(sNum, m < .5 ? 0 : Math.round(m)); txt(sLim, lim); cls(speed, 'over', m > lim + 3); cls(speed, 'near', m > lim + .5 && m <= lim + 3);
     blink = (blink + dt) % .78; const lit = blink < .42; cls(iL, 'lit', lit && (b.ind === 1 || b.ind === 2)); cls(iR, 'lit', lit && (b.ind === -1 || b.ind === 2));
     cls(tBell, 'on', S.bell); cls(tDoors, 'on', b.doors > .05); txt(tDoors.lastChild, b.doors > .95 ? 'Doors open' : 'Doors moving'); cls(tKneel, 'on', b.kneel > .5); cls(tBrake, 'on', b.handbrake && Math.abs(b.v) < .3 && !S.atStop);
-    cls(sig, 'on', !!v.signal); if (v.signal) for (let i = 0; i < 3; i++) cls(sig.children[i], 'lit', v.signal === 'r' && i === 0 || v.signal === 'ra' && i < 2 || v.signal === 'a' && i === 1 || v.signal === 'g' && i === 2);
+    cls(speed, 'rev', b.reversing); cls(sig, 'on', !!v.signal); if (v.signal) for (let i = 0; i < 3; i++) cls(sig.children[i], 'lit', v.signal === 'r' && i === 0 || v.signal === 'ra' && i < 2 || v.signal === 'a' && i === 1 || v.signal === 'g' && i === 2);
     cls(hud, 'still', Math.abs(b.v) < .5);
     /* next stop */
     txt(nRoute, v.route); const name = cleanStop(v.stopName); if (nLed._t !== name) { txt(nLed, name); nLed.style.animation = 'none'; const over = nLed.scrollWidth - nLed.parentNode.clientWidth; nLed.style.setProperty('--over', -Math.max(0, over) + 'px'); nLed.style.animation = over > 4 ? '' : 'none'; }

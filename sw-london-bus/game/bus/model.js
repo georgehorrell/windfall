@@ -100,7 +100,7 @@ export async function create(ctx) {
     for (let i = 0; i < 2; i++) { m.multiplyMatrices((T.wf ||= wiperFrames())[i], T.r.makeRotationZ(-1.535 + wipe * 1.92)); mov.set('p' + i, m); }
     // lamps
     blink = b.ind ? blink + dt : 0; const fl = b.ind && (blink * 1.45) % 1 < .52 ? 1 : 0, night = env.night || 0, braking = b.braking ?? (b.brake > .05), sh = ctx.state.shift, set = (n, v, r = 30) => { L[LAMP[n]] = damp(L[LAMP[n]], v, r, dt); };
-    const hl = b.headlights ? 1 : 0; revT = b.v < -.05 ? 1 : 0; set('head', hl * 26); set('drl', hl && night > .4 ? 5 : 9); set('indL', b.ind > 0 && fl ? 16 : 0, 40); set('indR', b.ind && b.ind !== 1 && fl ? 16 : 0, 40); set('tail', hl * 3.2); set('brake', braking || b.handbrake && b.v < .1 && b.brake > .02 ? 16 : hl * 1.2); set('rev', revT * 10); set('side', hl * 2);
+    const hl = b.headlights ? 1 : 0; revT = b.reversing || b.gear === 'R' || b.v < -.05 ? 1 : 0; set('head', hl * 26); set('drl', hl && night > .4 ? 5 : 9); set('indL', b.ind > 0 && fl ? 16 : 0, 40); set('indR', b.ind && b.ind !== 1 && fl ? 16 : 0, 40); set('tail', hl * 3.2); set('brake', braking || b.handbrake && b.v < .1 && b.brake > .02 ? 16 : hl * 1.2); set('rev', revT * 10); set('side', hl * 2);
     const dark = clamp(Math.max(night, (env.weather === 'fog' || env.weather === 'rain' ? .35 : 0)), 0, 1); set('low', 2.6 + 2.4 * dark, 3); set('up', 1.8 + 1.8 * dark, 3); set('cab', view === 'cab' ? (b.doors > .1 ? 1.5 * dark : 0) : dark * .4, 4); set('stop', sh && sh.bell ? 7 : 0, 25); set('bell', .8 + dark); set('btnF', b.doors > .5 ? 4 : .5); set('btnC', b.doors > .5 ? 4 : .5); set('warn', b.handbrake ? 5 : 0);
     M.update(dt, dark, doorF); disp.update(dt, time, view);
   }

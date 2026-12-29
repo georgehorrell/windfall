@@ -107,8 +107,9 @@ export async function create(ctx) {
   }
 
   /* ---------- merge ---------- */
-  let kSteer = 0, kGo = 0, kBr = 0;
+  let kSteer = 0, kGo = 0, kBr = 0, rev = false;
   function update(dt) {
+    const rv = !!ctx.state.bus.reversing; if (rv !== rev) { rev = rv; pB.lastChild.textContent = rv ? 'Reverse' : 'Brake'; pG.lastChild.textContent = rv ? 'Forward' : 'Go'; layer.classList.toggle('reversing', rv); }
     const g = readPad(), k = c => keys.has(c), m = menuish(), drv = !m && ctx.phase === 'drive';
     const ks = drv ? (k('ArrowLeft') || k('KeyA') ? 1 : 0) - (k('ArrowRight') || k('KeyD') ? 1 : 0) : 0, kg = drv && (k('ArrowUp') || k('KeyW')) ? 1 : 0, kb = drv && (k('ArrowDown') || k('KeyS')) ? 1 : 0;
     kSteer = damp(kSteer, ks * .8, ks ? 3.2 : 7, dt); if (Math.abs(kSteer) < .004) kSteer = 0;

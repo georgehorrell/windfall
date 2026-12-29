@@ -1335,12 +1335,12 @@
   {
    "kind": "building",
    "at": [
-    335,
-    -300
+    350,
+    -265
    ],
-   "s": 5921,
-   "confidence": 0.4,
-   "note": "brick building with a big dark tiled roof and orange-brick gable, half-timbered low entrance, seen in the gap of Langham Road; footprint not identified"
+   "s": 5939,
+   "confidence": 0.6,
+   "note": "brick hall with a big steep dark tiled roof and an orange-brick gable, half-timbered low entrance, seen in the gap of Langham Road; this is building 364_-258 (corrected by check)"
   },
   {
    "kind": "pillarBox",

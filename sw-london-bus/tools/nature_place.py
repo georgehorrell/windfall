@@ -9,10 +9,13 @@ from shapely.geometry import Polygon, LineString, Point, box
 from shapely.strtree import STRtree
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from net_common import World, load, xy, width, ROOT
+import shapely.ops
 import ground_places as GP
+from nature_survey import Survey
 from ground_bake import polys, hsh, MAINHW
 SP = {n: i for i, n in enumerate('plane pollard lime maple birch cherry oak ash chestnut willow conifer evergreen small hornbeam'.split())}
-FT = ['wall', 'wallhedge', 'hedge', 'wallrail', 'fence', 'laurel']
+FT = ['wall', 'wallhedge', 'hedge', 'wallrail', 'fence', 'laurel', 'plate']
+SH = dict(plane=18.45, pollard=10.34, lime=15.23, maple=10.77, birch=12.58, cherry=7.04, oak=13.47, ash=17.18, chestnut=16.63, willow=12.46, conifer=9.55, evergreen=7.88, small=7.49, hornbeam=13.82)      # model heights, printed by nature_trees.py
 MAP = {'Maple': [('maple', 7), ('hornbeam', 2)], 'Plane': [('plane', 6), ('pollard', 5)], 'Cypress': [('conifer', 1)], 'Chestnut/ Sweet Chestnut': [('chestnut', 1)], 'Other': [('small', 4), ('cherry', 3), ('maple', 2), ('ash', 1)], 'Apple': [('cherry', 1), ('small', 1)], 'Cherry': [('cherry', 4), ('small', 1)], 'Birch': [('birch', 1)],
   'Lime': [('lime', 6), ('pollard', 3)], 'Willow': [('willow', 1)], 'Hornbeam': [('hornbeam', 1)], 'Pine': [('conifer', 1)], 'Whitebeam': [('small', 1)], 'Hawthorn': [('small', 1)], 'Ash': [('ash', 1)], 'Oak': [('oak', 1)], 'Beech': [('oak', 1), ('lime', 1)], 'Black Locust': [('ash', 2), ('lime', 1)], 'Poplar': [('hornbeam', 1)], 'Hazel': [('small', 1)], 'Elm': [('lime', 1)], 'Alder': [('hornbeam', 2), ('birch', 1)], 'Pear': [('small', 2), ('cherry', 1)]}
 RAD = dict(plane=.42, pollard=.32, lime=.3, maple=.25, birch=.17, cherry=.17, oak=.4, ash=.3, chestnut=.42, willow=.4, conifer=.6, evergreen=.6, small=.15, hornbeam=.24)
@@ -41,7 +44,7 @@ class Place:
         p = Point(x, y); b = None
         for i in s.rd.query(p.buffer(r)):
             g = s.rpoly[i]
-            if g.contains(p): q = shapely.shortest_line(p, g.exterior); d = -q.length
+            if g.contains(p): q = shapely.shortest_line(p, g.boundary); d = -q.length
             else: q = shapely.shortest_line(p, g); d = q.length
             if b is None or d < b[0]: b = (d, q.coords[1][0] - x, q.coords[1][1] - y)
         return b
@@ -64,11 +67,31 @@ class Place:
         q = s.road(x, y, 9); brg, kd = -1, 0
         if q and q[0] > 0: brg = int(round((math.atan2(q[2], q[1]) % (2 * math.pi)) / (2 * math.pi) * 256)) % 256; kd = int(round(q[0] * 10))
         s.pts[int(x // 10), int(y // 10)].append((x, y)); cx, cy = math.floor(x / 250), math.floor(y / 250); s.out[f'{cx}_{cy}']['t'].append([round((x - cx * 250) * 10), round((y - cy * 250) * 10), SP[sp], int(size * 100), int(hsh(x * 10, y * 10) * 256), brg, kd]); return True
+    # ---- what the photos and the map show comes first; guesses keep away from it
+    def known(s):
+        s.sv = Survey(s); s.kn = collections.defaultdict(list); n = 0
+        for x, y, sp, H in s.sv.trees:
+            q = s.road(x, y); clear = RAD[sp] + .3
+            for _ in range(3):
+                if not q or q[0] >= clear or (abs(q[1]) + abs(q[2])) < 1e-6: break
+                l = math.hypot(q[1], q[2]); sg = -1 if q[0] > 0 else 1; m = clear - q[0] + .02; x += sg * q[1] / l * m; y += sg * q[2] / l * m; q = s.road(x, y)
+            if q and q[0] < clear - .1 or s.bdist(x, y) < .35: continue
+            n += s.tree(x, y, sp, min(1.7, max(.4, H / SH[sp]))); s.kn[int(x // 10), int(y // 10)].append((x, y))
+        for ty, h, sd, P in s.sv.lines:
+            g = LineString(P).difference(shapely.union_all([s.rpoly[i].buffer(.4) for i in s.rd.query(LineString(P).buffer(1))] or [Polygon()]))
+            for l in getattr(g, 'geoms', [g]):
+                if l.geom_type != 'LineString' or l.length < .5: continue
+                for a in np.arange(0, l.length, 40):                       # short runs, so each lands in its own cell
+                    c = shapely.ops.substring(l, a, min(l.length, a + 40)); m = c.interpolate(.5, normalized=True); cx, cy = math.floor(m.x / 250), math.floor(m.y / 250)
+                    if c.length > .4: s.out[f'{cx}_{cy}']['f'].append([ty, int(round(h * 10)), sd] + [int(round((v - (cx if i % 2 == 0 else cy) * 250) * 10)) for i, v in enumerate(np.array(c.coords).ravel())])
+        s.kl = shapely.union_all([LineString(P) for *_, P in s.sv.lines]) if s.sv.lines else Polygon(); shapely.prepare(s.kl); print('known trees', n, 'of', len(s.sv.trees))
+    def isknown(s, x, y, r): cx, cy = int(x // 10), int(y // 10); return any((a - x) ** 2 + (b - y) ** 2 < r * r for i in range(-1, 2) for j in range(-1, 2) for a, b in s.kn[cx + i, cy + j])
     # ---- the borough survey, nudged clear of traffic, doors and walls
     def street(s):
         n = lost = 0
         for x, y, k in s.raw:
             if s.routes.distance(Point(x, y)) > 420: continue
+            if s.isknown(x, y, 6.5 if s.sv.zonel.distance(Point(x, y)) < 16 else 4): continue
             blk = hsh(x // 160, y // 160, 3); sp = pick(MAP[k], blk if k in ('Plane', 'Lime') else hsh(x * 10, y * 10, 5)); r = RAD[sp]
             q = s.road(x, y); clear = r + .42
             for _ in range(3):
@@ -118,7 +141,7 @@ class Place:
         for key in sorted(cells):
             cx, cy = map(int, key.split('_')); 
             for x, y in np.column_stack([cx * 250 + r.uniform(0, 250, 330), cy * 250 + r.uniform(0, 250, 330)]):
-                if inpark.contains(Point(x, y)) or s.river.contains(Point(x, y)) or s.foot(x, y) < 2.5: continue
+                if inpark.contains(Point(x, y)) or s.river.contains(Point(x, y)) or s.foot(x, y) < 2.5 or s.isknown(x, y, 7) or s.sv.zonel.distance(Point(x, y)) < 17: continue
                 b = s.bdist(x, y, 24)
                 if b < 2.6 or b > 22: continue
                 q = s.road(x, y)
@@ -161,7 +184,7 @@ class Place:
             for s0, s1 in ((0, at), (at + gap, L)):
                 if s1 - s0 < .45: continue
                 z = shapely.ops.substring(l, s0 + .02, s1 - .02).simplify(.06); pts = [inset(q) for q in z.coords]
-                if say == 'open' or any(block.contains(Point(*q)) or FC.contains(Point(*q)) for q in pts): continue
+                if say == 'open' or s.kl.distance(LineString(pts) if len(pts) > 1 else Point(*pts[0])) < 2.2 or any(block.contains(Point(*q)) or FC.contains(Point(*q)) for q in pts): continue
                 o['f'].append([ty, ht, seed] + [v for q in pts for v in rel(q)])
             # side boundary towards the neighbour, one per house
             e0 = np.array(l.coords)[-1] - f * .17; b1 = e0 - f * max(0, d - .5)
@@ -179,7 +202,7 @@ class Place:
                 if BU.distance(Point(*q)) > 1.7: s.tree(*q, pick([('small', 3), ('cherry', 3), ('evergreen', 2), ('birch', 1), ('conifer', .7)], float(rr.random())), float(rr.uniform(.5, .82)), 3.)
 def main():
     import shapely.ops
-    s = Place(); s.street(); s.parks_(); keys = sorted(load('data/buildings.json.gz')['cells'])
+    s = Place(); s.known(); s.street(); s.parks_(); keys = sorted(load('data/buildings.json.gz')['cells'])
     for i, k in enumerate(keys): s.fronts(*map(int, k.split('_')))
     s.gardens(); out = os.path.join(ROOT, 'game/data/nature'); os.makedirs(out, exist_ok=True); n = 0
     for f in os.listdir(out): os.remove(os.path.join(out, f))

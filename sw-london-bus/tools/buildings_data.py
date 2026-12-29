@@ -28,7 +28,7 @@ OVERRIDES  tools/buildings_overrides.json : a list of facts read from photograph
  dormers   {"front": n, "rear": n, "kind": "gable|box"};  rooflights n;  chimneys n (0 = none);  pots n
  shopfront false | [{"name": "...from signs.json", "kind": n}, ...] one per unit left to right
  front     {"boundary": "wall|wallhedge|hedge|wallrail|fence|laurel|open", "drive": true, "path": true, "surface": "block|gravel|tarmac|slab"}   (boundary is passed on in fronts.json.gz)"""
-import sys, os, json, gzip, math, collections, zlib, numpy as np
+import sys, os, glob, json, gzip, math, collections, zlib, numpy as np
 from shapely.geometry import Polygon, LineString, Point, MultiPolygon
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
@@ -346,7 +346,18 @@ for o in bodies:
 print('styles', dict(cnt))
 
 # ---- facts from photographs
-OV = os.path.join(ROOT, 'tools/buildings_overrides.json'); OV = json.load(open(OV)) if os.path.exists(OV) else []
+def survey():                                                # facts from the 2019 street photographs, then tools/buildings_detail.json, then hand corrections
+    best = {}; conf = lambda o: max([v.get('confidence') or 0 for v in (o, o.get('survey') or {}, o.get('extra') or {})]); pre = []
+    for f in sorted(glob.glob(os.path.join(ROOT, 'tools/survey/overrides_*.json'))):
+        try: d = json.load(open(f))
+        except ValueError as e: print('unreadable', f, e); continue
+        for o in d:
+            k = str(o.get('id') or o.get('at'))
+            if k not in best or conf(o) > conf(best[k]): best[k] = o
+    f = os.path.join(ROOT, 'tools/buildings_detail.json'); D = json.load(open(f)) if os.path.exists(f) else []
+    f = os.path.join(ROOT, 'tools/buildings_overrides.json'); H = json.load(open(f)) if os.path.exists(f) else []
+    return list(best.values()) + D + H
+OV = survey()
 STYLES = dict(victorian=VIC, edwardian=EDW, thirties=THIRTIES, postwar=POSTWAR, parade=PARADE, modern=MODERN, shed=SHED, plain=PLAIN); WALLS = dict(stock=STOCK, red=RED, orange=ORANGE, brown=BROWN, render=RENDER, pebble=PEBBLE, rag=RAG, concrete=CONC, ashlar=ASHLAR, tile=CLAY)
 FLOOR = {VIC: 3.0, EDW: 2.9, THIRTIES: 2.65, POSTWAR: 2.7, PARADE: 3.2, MODERN: 2.9, SHED: 2.6, PLAIN: 3.0}
 bido = lambda o: '%d_%d' % (round(o.q.centroid.x), round(o.q.centroid.y)); tr = STRtree([o.q for o in bodies]); idx = {bido(o): o for o in bodies}; used = 0
@@ -367,22 +378,23 @@ def retop(o, ov):
     else: o.roofs = gable(o.ring, a, o.eaves, rise); o.kind = 'gabled'; o.top = o.eaves + rise; o.ang = a
 for o in bodies:                                             # two floors need more height than the source gives many small houses
     if not o.upper and not o.rear and not o.shop and o.bid not in stacked and o.style in (VIC, EDW, THIRTIES) and 3.7 < o.eaves < 5.1 and o.q.area > 42 and o.front is not None and near110.contains(o.q.centroid): retop(o, dict(eaves=5.2 if o.style == THIRTIES else 5.6))
+lost = []
 for ov in OV:
     if 'to' in ov: ln = LineString([ov['at'], ov['to']]); hit = [bodies[j] for j in tr.query(ln.buffer(9)) if bodies[j].q.centroid.distance(ln) < 9]
     elif 'at' in ov: hit = [bodies[j] for j in tr.query(Point(ov['at'])) if bodies[j].q.distance(Point(ov['at'])) < .6]
     else: hit = [idx[ov['id']]] if ov.get('id') in idx else []
     hit = [o for o in hit if o.q.area > 24 or 'to' not in ov]
-    if not hit: print('override matches nothing', ov.get('at', ov.get('id')), ov.get('note', '')); continue
+    if not hit: lost.append(ov.get('id') or ov.get('at')); continue
     used += 1
     for o in hit:
         o.ov = {**getattr(o, 'ov', {}), **{k: v for k, v in ov.items() if k not in ('at', 'to', 'id', 'note')}}
         if 'style' in ov: o.style = STYLES[ov['style']]
         if 'wall' in ov: o.wall = WALLS[ov['wall']]
         if 'roof' in ov: o.roof = dict(slate=SLATE, clay=CLAY, felt=FELT)[ov['roof']]
-        if 'shopfront' in ov: o.shop = bool(ov['shopfront'])
+        if 'shopfront' in ov: o.shop = bool(ov['shopfront']) and o.front is not None
         if 'shopfront' in ov and ov['shopfront']: o.ov['shops'] = [SIGNN.index(u['name']) if u.get('name') in SIGNN else ([i for i, k in enumerate(SIGNK) if k == u.get('kind')] or [-1])[(int(o.q.centroid.x) + n_) % max(1, SIGNK.count(u.get('kind')))] for n_, u in enumerate(ov['shopfront'])]
         if not o.upper: retop(o, ov)
-print('overrides', len(OV), 'used', used)
+print('overrides', len(OV), 'used', used, '' if QUICK else ('no such building:', lost))
 # ---- write
 def roofz(o, x, y):
     P = Point(x, y); best = None

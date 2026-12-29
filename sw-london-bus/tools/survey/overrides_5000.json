@@ -245,7 +245,7 @@
   "eaves": 7.2,
   "floors": [
    [],
-   1
+   2
   ],
   "dormers": {
    "front": 1,
@@ -277,7 +277,7 @@
     "kind": 10
    }
   ],
-  "note": "KV 469, 473: same yellow stock terrace; white dentilled cornice and consoles over the shop",
+  "note": "KV 469, 473: same yellow stock terrace; white dentilled cornice and consoles over the shop; two round-headed windows between the downpipes, brick string course above them (KV 469)",
   "survey": {
    "confidence": 0.8,
    "trade": "sports shop",
@@ -427,17 +427,13 @@
    {
     "name": "Pope's Pills",
     "kind": 11
-   },
-   {
-    "name": "Brewed Awakening",
-    "kind": 7
    }
   ],
   "note": "KV 501, 509, 513: one late-1970s block from -482 to -427: shops, deep cream render band over them, one floor of orange-brown brick, then a steep standing-seam ZINC mansard (pale grey) with windows cut in and boxed-out zinc bays; first shop half hidden by a street tree",
   "survey": {
    "confidence": 0.75,
-   "trade": "pharmacy; cafe",
-   "fascia": "#5a1a1a dark red (cafe), other not seen"
+   "trade": "pharmacy",
+   "fascia": "not seen (tree in front)"
   }
  },
  {
@@ -470,15 +466,15 @@
   },
   "shopfront": [
    {
-    "name": "Lease of Life",
-    "kind": 15
+    "name": "Brewed Awakening",
+    "kind": 7
    }
   ],
   "note": "KV 501, 509, 513: one late-1970s block from -482 to -427: shops, deep cream render band over them, one floor of orange-brown brick, then a steep standing-seam ZINC mansard (pale grey) with windows cut in and boxed-out zinc bays",
   "survey": {
    "confidence": 0.8,
-   "trade": "optician or cafe",
-   "fascia": "#1d3594"
+   "trade": "cafe",
+   "fascia": "#5a1a1a dark red"
   }
  },
  {
@@ -1789,6 +1785,83 @@
   "pots": 3,
   "shopfront": [
    {
+    "name": "Bun Intended",
+    "kind": 0
+   }
+  ],
+  "note": "KV 501, 509, 513, 517: the parade's signature: four identical gabled houses. White two-storey canted ORIEL from first floor up (starts above the shop), roughcast panels between, small-paned upper sashes, under a projecting white gable with bargeboards, brackets and finial; dark red brick with a narrow sash and white lintel on each side of it; white box dormers behind, corbelled party walls",
+  "survey": {
+   "confidence": 0.9,
+   "trade": "bakery, one shop with -438 (Nos 60-62)",
+   "fascia": "not clear"
+  }
+ },
+ {
+  "id": "-426_-469",
+  "floors": [
+   [],
+   [
+    [
+     0.12,
+     0.6,
+     1.7,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.88,
+     0.6,
+     1.7,
+     0.7,
+     "edwardian"
+    ]
+   ],
+   [
+    [
+     0.12,
+     0.6,
+     1.7,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.88,
+     0.6,
+     1.7,
+     0.7,
+     "edwardian"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.5,
+    "w": 2.5,
+    "floors": 3,
+    "kind": "cant",
+    "gable": true
+   }
+  ],
+  "style": "edwardian",
+  "storeys": 3,
+  "eaves": 9.6,
+  "wall": "red",
+  "wallColour": "#8a3a28",
+  "roof": "clay",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 42,
+  "trim": "#e6e1d3",
+  "joinery": "#efebe0",
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "box"
+  },
+  "chimneys": 1,
+  "pots": 3,
+  "shopfront": [
+   {
     "name": "Shear Panic",
     "kind": 1
    }
@@ -1801,7 +1874,7 @@
   }
  },
  {
-  "id": "-426_-469",
+  "id": "-419_-470",
   "floors": [
    [],
    [
@@ -1873,84 +1946,7 @@
   "note": "KV 501, 509, 513, 517: the parade's signature: four identical gabled houses. White two-storey canted ORIEL from first floor up (starts above the shop), roughcast panels between, small-paned upper sashes, under a projecting white gable with bargeboards, brackets and finial; dark red brick with a narrow sash and white lintel on each side of it; white box dormers behind, corbelled party walls",
   "survey": {
    "confidence": 0.9,
-   "trade": "bookshop",
-   "fascia": "dark"
-  }
- },
- {
-  "id": "-419_-470",
-  "floors": [
-   [],
-   [
-    [
-     0.12,
-     0.6,
-     1.7,
-     0.7,
-     "edwardian"
-    ],
-    [
-     0.88,
-     0.6,
-     1.7,
-     0.7,
-     "edwardian"
-    ]
-   ],
-   [
-    [
-     0.12,
-     0.6,
-     1.7,
-     0.7,
-     "edwardian"
-    ],
-    [
-     0.88,
-     0.6,
-     1.7,
-     0.7,
-     "edwardian"
-    ]
-   ]
-  ],
-  "bays": [
-   {
-    "at": 0.5,
-    "w": 2.5,
-    "floors": 3,
-    "kind": "cant",
-    "gable": true
-   }
-  ],
-  "style": "edwardian",
-  "storeys": 3,
-  "eaves": 9.6,
-  "wall": "red",
-  "wallColour": "#8a3a28",
-  "roof": "clay",
-  "roofType": "gable",
-  "ridge": "along",
-  "pitch": 42,
-  "trim": "#e6e1d3",
-  "joinery": "#efebe0",
-  "dormers": {
-   "front": 1,
-   "rear": 0,
-   "kind": "box"
-  },
-  "chimneys": 1,
-  "pots": 3,
-  "shopfront": [
-   {
-    "name": "Press Gang",
-    "kind": 15
-   }
-  ],
-  "note": "KV 501, 509, 513, 517: the parade's signature: four identical gabled houses. White two-storey canted ORIEL from first floor up (starts above the shop), roughcast panels between, small-paned upper sashes, under a projecting white gable with bargeboards, brackets and finial; dark red brick with a narrow sash and white lintel on each side of it; white box dormers behind, corbelled party walls",
-  "survey": {
-   "confidence": 0.9,
-   "trade": "newsagent and stationer in 2019, now hairdresser",
+   "trade": "bookshop; stationer and newsagent in 2019",
    "fascia": "#26324d dark blue-grey"
   }
  },
@@ -1991,7 +1987,7 @@
     "kind": 1
    }
   ],
-  "note": "KV 509, 513, 517: dark red-brown brick, white bowed many-light window at first floor, plain brick parapet, long white strip dormer",
+  "note": "KV 509, 513, 517: dark red-brown brick, white bowed many-light window at first floor, plain brick parapet, long white strip dormer; -414 and -411 together are ONE house front with one wide bowed window group (KV 509)",
   "survey": {
    "confidence": 0.75,
    "trade": "hairdresser",
@@ -2035,7 +2031,7 @@
     "kind": 11
    }
   ],
-  "note": "KV 509, 517: as -414",
+  "note": "KV 509, 517: as -414; -414 and -411 together are ONE house front with one wide bowed window group (KV 509)",
   "survey": {
    "confidence": 0.7,
    "trade": "beauty",
@@ -2112,14 +2108,14 @@
  {
   "id": "-391_-470",
   "style": "edwardian",
-  "storeys": 2,
-  "eaves": 8.6,
+  "storeys": 3,
+  "eaves": 9.4,
   "wall": "red",
   "wallColour": "#6b3a2c",
   "roof": "slate",
-  "note": "KV 521: only a glimpse behind the mount: brick gablets and parapet turning into The Causeway; laser about 9 to 11 m",
+  "note": "Not seen: the brick gablet in KV 517 and 521 is the second gable of -402, not this building. Three floors from OpenStreetMap, height from the laser (about 9 to 11 m); material is a guess",
   "survey": {
-   "confidence": 0.35
+   "confidence": 0.2
   }
  },
  {

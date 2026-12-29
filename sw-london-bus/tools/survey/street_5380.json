@@ -1,0 +1,1529 @@
+{
+"section": [
+5380,
+5760
+],
+"route": "R68-in",
+"units": "world metres; s and off along the road line of data/routes.json.gz, off positive to the left; line = [[x,y],...]",
+"source": "KartaView (CC BY-SA 4.0, © KartaView contributors) sequence 2030245, 2019-10-01, frames 518618605 to 518618785; positions of trees, stops, stands, benches, post boxes and the garden walls from OpenStreetMap contributors (ODbL); roof heights west of s 5500 from Environment Agency laser survey (OGL v3)",
+"carriageway": [
+{
+"s": [
+5380,
+5420
+],
+"width": 11,
+"confidence": 0.5,
+"note": "junction: two lanes split by the island, widening to the Elmfield Avenue mouth"
+},
+{
+"s": [
+5420,
+5490
+],
+"width": 9.3,
+"confidence": 0.65,
+"note": "kerb trees stand 9.7 m apart; parked cars on both sides. The road line runs about 2.5 m right (south) of the real middle here: tree offsets are +7.8 left and -2.2 right"
+},
+{
+"s": [
+5490,
+5535
+],
+"width": 9,
+"confidence": 0.45,
+"note": "zebra or refuge, no parking"
+},
+{
+"s": [
+5535,
+5660
+],
+"width": 9,
+"confidence": 0.5,
+"note": "two running lanes and parking, mostly on the right"
+},
+{
+"s": [
+5660,
+5700
+],
+"width": 8,
+"confidence": 0.45,
+"note": "pelican crossing, no parking"
+},
+{
+"s": [
+5700,
+5760
+],
+"width": 9.5,
+"confidence": 0.5,
+"note": "room for a standing double-decker on the right"
+}
+],
+"gameCarriageway": "6.8 m throughout, centred on the line",
+"markings": [
+{
+"s": [
+5385,
+5410
+],
+"what": "KEEP CLEAR in white across the Elmfield Avenue mouth, broken white give-way lines"
+},
+{
+"s": [
+5400,
+5445
+],
+"what": "white zig-zags round the signal crossing, stop line"
+},
+{
+"s": [
+5445,
+5650
+],
+"what": "broken white centre line"
+},
+{
+"s": [
+5490,
+5520
+],
+"what": "double yellow lines round the Vicarage Road corner, ladder of short white lines at the kerb"
+},
+{
+"s": [
+5650,
+5705
+],
+"what": "long white zig-zags at both kerbs and centre, two stop lines"
+},
+{
+"s": [
+5725,
+5760
+],
+"what": "double yellow lines left, hatching before the refuge"
+}
+],
+"paving": [
+{
+"s": [
+5380,
+5760
+],
+"side": "both",
+"what": "rectangular slabs, warm grey-buff, laid in courses, light granite kerb; darker brick-red block paving at crossovers and at the Field Lane corner"
+}
+],
+"surface": "dark asphalt, smooth, patched; no coloured surfacing",
+"lampType": "dark green round steel column about 8 m, short straight horizontal arm over the road with a flat oval grey LED or sodium head; many carry one or two round hanging baskets full of red flowers at 3 to 4 m and parking plates",
+"localWouldMiss": [
+"the brown brick tower on the corner and its green",
+"the splayed brick bank corner with red dressings and the pale stone curved bank front with its half-dome next to it",
+"birches at the kerb on the left and the leafy tunnel on the right as you enter the street",
+"the low row of one-storey shops with bright awnings after Vicarage Road, with chimneys behind",
+"the long brick garden wall with trees on the right, opposite",
+"three tall Victorian shops with white triple arches at Wades Lane and their blank yellow flank",
+"the saw-tooth of eight red gables on the right",
+"the cream veranda and the yellow house with roof railings",
+"the big blank buff brick wall behind the crossing",
+"the black and white timbered pair",
+"cream stone pilasters of the supermarket and the wooden box on its roof",
+"the pub with white shutters, navy awning and flowers",
+"the dark red gabled mansion parade",
+"hanging baskets of red flowers on the lamp columns"
+],
+"temporary": "scaffolding and plywood hoarding at -79_-305 in 2019: leave out",
+"features": [
+{
+"kind": "island",
+"at": [
+-209.5,
+-333.5
+],
+"s": 5395,
+"off": 3.2,
+"confidence": 0.85,
+"note": "grey granite kerb, dark cobbled top; two bollards (one white back, one yellow with blue keep-left arrow) and a tall grey post with a large keep-left disc under a lamp hood",
+"size": [
+4.5,
+1.8
+]
+},
+{
+"kind": "island",
+"at": [
+-93,
+-318.5
+],
+"s": 5512,
+"off": 0.6,
+"confidence": 0.75,
+"note": "narrow island at a zebra crossing: Belisha beacon, white globe on a black (grey in shade) and white banded post, internally lit yellow keep-left bollard and a cream stub bollard; the crossing itself was hidden by the car ahead. Map data of 2026 shows no zebra: check",
+"size": [
+3,
+1.2
+]
+},
+{
+"kind": "island",
+"at": [
+149,
+-300
+],
+"s": 5755,
+"off": 0.3,
+"confidence": 0.85,
+"note": "refuge: two yellow bollards with keep-left arrow, tall grey post with blue disc (also in the 5760 section)",
+"size": [
+4,
+1.5
+]
+},
+{
+"kind": "crossing",
+"at": [
+-180,
+-326
+],
+"s": 5425,
+"off": 0.0,
+"confidence": 0.9,
+"note": "signal-controlled crossing at the Elmfield Avenue corner, black-cased signals on dark green or black posts, zig-zags; map data calls it only \"marked\"",
+"type": "signal"
+},
+{
+"kind": "crossing",
+"at": [
+71.7,
+-312.2
+],
+"s": 5677,
+"off": -0.0,
+"confidence": 0.95,
+"note": "pelican crossing: black heads with black backing on black posts, yellow push-button boxes, long white zig-zags both sides (s about 5650 to 5700), stop lines, tactile paving",
+"type": "pelican"
+},
+{
+"kind": "signal",
+"at": [
+-184,
+-321.5
+],
+"s": 5422,
+"off": 5.2,
+"confidence": 0.8,
+"note": "left kerb, primary head"
+},
+{
+"kind": "signal",
+"at": [
+-181,
+-331
+],
+"s": 5422,
+"off": -4.7,
+"confidence": 0.45,
+"note": "right kerb, partly seen"
+},
+{
+"kind": "signal",
+"at": [
+67,
+-308.2
+],
+"s": 5672,
+"off": 4.3,
+"confidence": 0.8,
+"note": "left kerb"
+},
+{
+"kind": "signal",
+"at": [
+75.5,
+-316.5
+],
+"s": 5680,
+"off": -4.7,
+"confidence": 0.8,
+"note": "right kerb, in front of the big blank flank"
+},
+{
+"kind": "busStop",
+"at": [
+-210.5,
+-325
+],
+"s": 5398,
+"off": 11.1,
+"confidence": 0.95,
+"note": "Shelter: long flat dark roof with red end panel, grey frame, clear glass, red bench, timetable case; separate post with red roundel flag about 9 m before it",
+"shelter": true,
+"post": [
+-216,
+-331
+]
+},
+{
+"kind": "busStop",
+"at": [
+-118.2,
+-327.2
+],
+"s": 5486,
+"off": -6.3,
+"confidence": 0.85,
+"note": "opposite direction; flag post and shelter with a red advert panel, seen from behind",
+"shelter": true
+},
+{
+"kind": "busStop",
+"at": [
+115.8,
+-311.2
+],
+"s": 5720,
+"off": -4.6,
+"confidence": 0.95,
+"note": "opposite direction; shelter with a big red advert end panel and a flag on a tall post; double-deckers and the R68 both call",
+"shelter": true
+},
+{
+"kind": "lamp",
+"at": [
+-190,
+-318
+],
+"s": 5417,
+"off": 10.0,
+"confidence": 0.85,
+"note": "at the Elmfield Avenue corner",
+"height": 8
+},
+{
+"kind": "lamp",
+"at": [
+-125,
+-315
+],
+"s": 5480,
+"off": 6.4,
+"confidence": 0.8,
+"note": "as lampType",
+"height": 8
+},
+{
+"kind": "lamp",
+"at": [
+-97,
+-325
+],
+"s": 5508,
+"off": -5.8,
+"confidence": 0.75,
+"note": "with hanging basket and direction finger signs",
+"height": 8
+},
+{
+"kind": "lamp",
+"at": [
+-74,
+-311
+],
+"s": 5531,
+"off": 7.3,
+"confidence": 0.8,
+"note": "with two hanging baskets",
+"height": 8
+},
+{
+"kind": "lamp",
+"at": [
+-57,
+-325
+],
+"s": 5548,
+"off": -7.2,
+"confidence": 0.7,
+"note": "as lampType",
+"height": 8
+},
+{
+"kind": "lamp",
+"at": [
+-20,
+-324
+],
+"s": 5585,
+"off": -7.3,
+"confidence": 0.7,
+"note": "yellow sign plate",
+"height": 8
+},
+{
+"kind": "lamp",
+"at": [
+9,
+-322
+],
+"s": 5614,
+"off": -6.3,
+"confidence": 0.75,
+"note": "hanging basket",
+"height": 8
+},
+{
+"kind": "lamp",
+"at": [
+33,
+-307.5
+],
+"s": 5638,
+"off": 7.1,
+"confidence": 0.85,
+"note": "two big red flower baskets",
+"height": 8
+},
+{
+"kind": "lamp",
+"at": [
+60,
+-320
+],
+"s": 5664,
+"off": -6.9,
+"confidence": 0.8,
+"note": "hanging basket",
+"height": 8
+},
+{
+"kind": "lamp",
+"at": [
+85,
+-306
+],
+"s": 5691,
+"off": 4.8,
+"confidence": 0.85,
+"note": "two big red flower baskets",
+"height": 8
+},
+{
+"kind": "lamp",
+"at": [
+116,
+-313
+],
+"s": 5720,
+"off": -6.4,
+"confidence": 0.75,
+"note": "as lampType",
+"height": 8
+},
+{
+"kind": "lamp",
+"at": [
+125,
+-297.5
+],
+"s": 5732,
+"off": 7.4,
+"confidence": 0.85,
+"note": "two baskets and a yellow hump warning sign",
+"height": 8
+},
+{
+"kind": "lamp",
+"at": [
+151,
+-307
+],
+"s": 5755,
+"off": -7.0,
+"confidence": 0.7,
+"note": "as lampType",
+"height": 8
+},
+{
+"kind": "tree",
+"at": [
+-223.2,
+-327.4
+],
+"s": 5387,
+"off": 15.5,
+"confidence": 0.8,
+"note": "on the green in front of the office tower",
+"species": "maple or lime, dense",
+"height": 10,
+"crown": 7
+},
+{
+"kind": "tree",
+"at": [
+-207.2,
+-320
+],
+"s": 5402,
+"off": 14.2,
+"confidence": 0.85,
+"note": "behind the bus shelter",
+"species": "ash or false acacia, light green feathery",
+"height": 9,
+"crown": 7
+},
+{
+"kind": "tree",
+"at": [
+-203.7,
+-339.7
+],
+"s": 5397,
+"off": -5.1,
+"confidence": 0.8,
+"note": "right side, on the Station Road corner, hides the curved building",
+"species": "broadleaf, round",
+"height": 9,
+"crown": 6
+},
+{
+"kind": "tree",
+"at": [
+-180.7,
+-318.3
+],
+"s": 5425,
+"off": 7.7,
+"confidence": 0.9,
+"note": "the first of three: hides half of the shops",
+"species": "birch, drooping, upright oval",
+"height": 11,
+"crown": 5
+},
+{
+"kind": "tree",
+"at": [
+-174.3,
+-317.1
+],
+"s": 5431,
+"off": 8.2,
+"confidence": 0.9,
+"note": "",
+"species": "birch",
+"height": 11,
+"crown": 5
+},
+{
+"kind": "tree",
+"at": [
+-164.8,
+-316.8
+],
+"s": 5440,
+"off": 7.7,
+"confidence": 0.9,
+"note": "in front of the bakery",
+"species": "birch, leaning trunk with pale brown bark",
+"height": 11,
+"crown": 5
+},
+{
+"kind": "tree",
+"at": [
+-166.9,
+-327
+],
+"s": 5437,
+"off": -2.3,
+"confidence": 0.85,
+"note": "",
+"species": "birch or plane, full crown",
+"height": 10,
+"crown": 7
+},
+{
+"kind": "tree",
+"at": [
+-159.7,
+-326.4
+],
+"s": 5445,
+"off": -2.3,
+"confidence": 0.85,
+"note": "",
+"species": "as before",
+"height": 10,
+"crown": 7
+},
+{
+"kind": "tree",
+"at": [
+-152.3,
+-326.1
+],
+"s": 5452,
+"off": -2.5,
+"confidence": 0.85,
+"note": "",
+"species": "as before",
+"height": 10,
+"crown": 7
+},
+{
+"kind": "tree",
+"at": [
+-140.9,
+-324.8
+],
+"s": 5464,
+"off": -2.1,
+"confidence": 0.85,
+"note": "",
+"species": "as before, forked trunk",
+"height": 11,
+"crown": 8
+},
+{
+"kind": "tree",
+"at": [
+-131.9,
+-325.3
+],
+"s": 5473,
+"off": -3.4,
+"confidence": 0.8,
+"note": "",
+"species": "as before",
+"height": 10,
+"crown": 6
+},
+{
+"kind": "tree",
+"at": [
+-78.5,
+-311.6
+],
+"s": 5527,
+"off": 6.9,
+"confidence": 0.95,
+"note": "the only tree on the north side between Vicarage Road and the pub: a landmark in the view",
+"species": "broadleaf, round crown, trunk grows straight from the paving",
+"height": 9,
+"crown": 7
+},
+{
+"kind": "tree",
+"at": [
+-66.8,
+-326.9
+],
+"s": 5538,
+"off": -8.8,
+"confidence": 0.85,
+"note": "group in the garden behind the wall",
+"species": "dark dense evergreen-looking cones",
+"height": 12,
+"crown": 6
+},
+{
+"kind": "tree",
+"at": [
+-66.8,
+-330.3
+],
+"s": 5538,
+"off": -12.2,
+"confidence": 0.8,
+"note": "",
+"species": "as before",
+"height": 12,
+"crown": 6
+},
+{
+"kind": "tree",
+"at": [
+-62,
+-326.7
+],
+"s": 5543,
+"off": -8.8,
+"confidence": 0.85,
+"note": "",
+"species": "broadleaf",
+"height": 9,
+"crown": 6
+},
+{
+"kind": "tree",
+"at": [
+-58.2,
+-325.3
+],
+"s": 5546,
+"off": -7.5,
+"confidence": 0.8,
+"note": "",
+"species": "broadleaf",
+"height": 9,
+"crown": 6
+},
+{
+"kind": "tree",
+"at": [
+-52.4,
+-325.1
+],
+"s": 5552,
+"off": -7.4,
+"confidence": 0.8,
+"note": "",
+"species": "broadleaf",
+"height": 9,
+"crown": 6
+},
+{
+"kind": "tree",
+"at": [
+-40,
+-327
+],
+"s": 5565,
+"off": -9.6,
+"confidence": 0.6,
+"note": "position by eye",
+"species": "dark conifer or cedar, layered",
+"height": 12,
+"crown": 8
+},
+{
+"kind": "tree",
+"at": [
+-15,
+-327
+],
+"s": 5589,
+"off": -10.5,
+"confidence": 0.65,
+"note": "overhangs the footway at the Field Lane corner; position by eye",
+"species": "maple or plane, large leaves",
+"height": 11,
+"crown": 9
+},
+{
+"kind": "tree",
+"at": [
+123.3,
+-308.1
+],
+"s": 5728,
+"off": -2.8,
+"confidence": 0.9,
+"note": "first of the line of kerb trees that goes on past Udney Park Road",
+"species": "alder or lime, tall oval",
+"height": 12,
+"crown": 7
+},
+{
+"kind": "hedge",
+"at": [
+-222,
+-333
+],
+"s": 5385,
+"off": 10.2,
+"confidence": 0.85,
+"note": "low clipped shrub bed along the back of the footway on the tower side, from the station end to the shelter, with a low black or brown rail in front",
+"line": [
+[
+-250,
+-352
+],
+[
+-235,
+-341
+],
+[
+-222,
+-333
+],
+[
+-209,
+-323
+]
+],
+"height": 1.0
+},
+{
+"kind": "fingerpost",
+"at": [
+-236,
+-344
+],
+"s": 5367,
+"off": 9.3,
+"confidence": 0.75,
+"note": "dark post with several white and brown fingers, by the green before the tower"
+},
+{
+"kind": "sign",
+"at": [
+-205,
+-325
+],
+"s": 5402,
+"off": 8.8,
+"confidence": 0.8,
+"note": "white controlled-parking zone plate on a grey post, just after the shelter"
+},
+{
+"kind": "bollard",
+"at": [
+-198.5,
+-323
+],
+"s": 5409,
+"off": 7.9,
+"confidence": 0.75,
+"note": "dark green-grey round cast bollard with a cap, along the Elmfield Avenue corner",
+"height": 1.0
+},
+{
+"kind": "bollard",
+"at": [
+-195.5,
+-321.5
+],
+"s": 5411,
+"off": 8.3,
+"confidence": 0.75,
+"note": "dark green-grey round cast bollard with a cap, along the Elmfield Avenue corner",
+"height": 1.0
+},
+{
+"kind": "bollard",
+"at": [
+-192,
+-320.8
+],
+"s": 5415,
+"off": 7.9,
+"confidence": 0.75,
+"note": "dark green-grey round cast bollard with a cap, along the Elmfield Avenue corner",
+"height": 1.0
+},
+{
+"kind": "bollard",
+"at": [
+-187.5,
+-320.3
+],
+"s": 5418,
+"off": 7.1,
+"confidence": 0.75,
+"note": "dark green-grey round cast bollard with a cap, along the Elmfield Avenue corner",
+"height": 1.0
+},
+{
+"kind": "bollard",
+"at": [
+-185.8,
+-320.3
+],
+"s": 5420,
+"off": 6.8,
+"confidence": 0.75,
+"note": "dark green-grey round cast bollard with a cap, along the Elmfield Avenue corner",
+"height": 1.0
+},
+{
+"kind": "bollard",
+"at": [
+-3.5,
+-310.5
+],
+"s": 5601,
+"off": 5.7,
+"confidence": 0.75,
+"note": "two dark cast bollards at the mouth of Wades Lane",
+"count": 2
+},
+{
+"kind": "bollard",
+"at": [
+51,
+-307
+],
+"s": 5656,
+"off": 6.8,
+"confidence": 0.75,
+"note": "about six dark cast bollards along the Watts Lane corner",
+"count": 6
+},
+{
+"kind": "bollard",
+"at": [
+105,
+-300
+],
+"s": 5711,
+"off": 8.2,
+"confidence": 0.8,
+"note": "four dark cast bollards at the delivery yard beside the supermarket",
+"count": 4
+},
+{
+"kind": "bollard",
+"at": [
+96,
+-318.5
+],
+"s": 5700,
+"off": -8.8,
+"confidence": 0.7,
+"note": "row of short rust-brown posts by the big flank wall",
+"count": 5
+},
+{
+"kind": "bench",
+"at": [
+-190.7,
+-312.3
+],
+"s": 5417,
+"off": 15.6,
+"confidence": 0.9,
+"note": "dark green slatted bench on the splayed corner of the brick bank"
+},
+{
+"kind": "bench",
+"at": [
+-55.2,
+-325.2
+],
+"s": 5549,
+"off": -7.4,
+"confidence": 0.8,
+"note": "metal, in front of the garden wall"
+},
+{
+"kind": "bench",
+"at": [
+-49.3,
+-325
+],
+"s": 5555,
+"off": -7.4,
+"confidence": 0.8,
+"note": "metal"
+},
+{
+"kind": "gritBin",
+"at": [
+-196,
+-311
+],
+"s": 5414,
+"off": 18.4,
+"confidence": 0.7,
+"note": "large black covered bin or container beside the bank on Elmfield Avenue"
+},
+{
+"kind": "bin",
+"at": [
+-189.1,
+-313.7
+],
+"s": 5418,
+"off": 13.9,
+"confidence": 0.85,
+"note": "black square litter bin with a hood"
+},
+{
+"kind": "bin",
+"at": [
+60.1,
+-307.9
+],
+"s": 5665,
+"off": 5.2,
+"confidence": 0.8,
+"note": "black twin litter bin"
+},
+{
+"kind": "postBox",
+"at": [
+-179.7,
+-314.5
+],
+"s": 5426,
+"off": 11.4,
+"confidence": 0.7,
+"note": "map data"
+},
+{
+"kind": "postBox",
+"at": [
+40,
+-310.5
+],
+"s": 5645,
+"off": 3.8,
+"confidence": 0.8,
+"note": "red pillar box, Edward VII; map data"
+},
+{
+"kind": "bikeStands",
+"at": [
+-184.4,
+-322.9
+],
+"s": 5421,
+"off": 4.0,
+"confidence": 0.85,
+"note": "bright steel hoops at the kerb",
+"count": 2
+},
+{
+"kind": "bikeStands",
+"at": [
+-175.9,
+-322.2
+],
+"s": 5429,
+"off": 3.3,
+"confidence": 0.85,
+"note": "bright steel hoops at the kerb",
+"count": 3
+},
+{
+"kind": "bikeStands",
+"at": [
+-110.2,
+-314
+],
+"s": 5495,
+"off": 6.2,
+"confidence": 0.85,
+"note": "bright steel hoops at the kerb",
+"count": 3
+},
+{
+"kind": "bikeStands",
+"at": [
+-84,
+-315.7
+],
+"s": 5521,
+"off": 3.0,
+"confidence": 0.85,
+"note": "bright steel hoops at the kerb",
+"count": 2
+},
+{
+"kind": "bikeStands",
+"at": [
+25.5,
+-310.5
+],
+"s": 5631,
+"off": 4.5,
+"confidence": 0.85,
+"note": "bright steel hoops at the kerb",
+"count": 5
+},
+{
+"kind": "bikeStands",
+"at": [
+58.4,
+-309.1
+],
+"s": 5664,
+"off": 4.1,
+"confidence": 0.85,
+"note": "bright steel hoops at the kerb",
+"count": 1
+},
+{
+"kind": "bikeStands",
+"at": [
+66.4,
+-308.8
+],
+"s": 5672,
+"off": 3.8,
+"confidence": 0.85,
+"note": "bright steel hoops at the kerb",
+"count": 1
+},
+{
+"kind": "bikeStands",
+"at": [
+86.9,
+-307.5
+],
+"s": 5692,
+"off": 3.2,
+"confidence": 0.85,
+"note": "bright steel hoops at the kerb",
+"count": 2
+},
+{
+"kind": "bikeStands",
+"at": [
+98.8,
+-306.2
+],
+"s": 5704,
+"off": 3.0,
+"confidence": 0.85,
+"note": "bright steel hoops at the kerb",
+"count": 1
+},
+{
+"kind": "bikeStands",
+"at": [
+112.1,
+-303.6
+],
+"s": 5718,
+"off": 3.5,
+"confidence": 0.85,
+"note": "bright steel hoops at the kerb",
+"count": 2
+},
+{
+"kind": "bikeStands",
+"at": [
+49.5,
+-318
+],
+"s": 5654,
+"off": -4.1,
+"confidence": 0.85,
+"note": "bright steel hoops at the kerb",
+"count": 1
+},
+{
+"kind": "bikeStands",
+"at": [
+135.5,
+-311
+],
+"s": 5740,
+"off": -7.7,
+"confidence": 0.85,
+"note": "bright steel hoops at the kerb",
+"count": 1
+},
+{
+"kind": "bikeStands",
+"at": [
+4.9,
+-318.8
+],
+"s": 5610,
+"off": -2.9,
+"confidence": 0.85,
+"note": "bright steel hoops at the kerb",
+"count": 1
+},
+{
+"kind": "bikeStands",
+"at": [
+-7.5,
+-327.5
+],
+"s": 5597,
+"off": -11.2,
+"confidence": 0.8,
+"note": "heart-shaped steel hoops outside the corner coffee shop",
+"count": 2
+},
+{
+"kind": "wall",
+"at": [
+-30,
+-324.5
+],
+"s": 5575,
+"off": -7.4,
+"confidence": 0.85,
+"note": "old brown stock brick wall 2 to 3 m high with ivy and tree crowns over it, all along the south side from Cedar Road to Field Lane: the green gap in the row of shops",
+"line": [
+[
+-68,
+-326
+],
+[
+-62,
+-326
+]
+],
+"line2": [
+[
+-48,
+-325
+],
+[
+-13,
+-324
+],
+[
+-13,
+-327
+]
+],
+"height": 2.6
+},
+{
+"kind": "wall",
+"at": [
+-54,
+-326.5
+],
+"s": 5551,
+"off": -8.8,
+"confidence": 0.7,
+"note": "low part 1 m high with benches in front",
+"line": [
+[
+-59,
+-327
+],
+[
+-49,
+-326
+],
+[
+-48,
+-325
+]
+],
+"height": 1.0
+},
+{
+"kind": "railing",
+"at": [
+75,
+-320.5
+],
+"s": 5679,
+"off": -8.6,
+"confidence": 0.9,
+"note": "black iron railings 1.1 m with upright bars, dark hedge or grass behind",
+"line": [
+[
+64,
+-322
+],
+[
+88,
+-319.5
+]
+],
+"height": 1.1
+},
+{
+"kind": "noticeBoards",
+"at": [
+94.5,
+-319.3
+],
+"s": 5698,
+"off": -9.4,
+"confidence": 0.9,
+"note": "two white-faced boards on the blank brick flank and a dark round-topped sign panel beside them",
+"count": 2
+},
+{
+"kind": "gate",
+"at": [
+-121.5,
+-314
+],
+"s": 5484,
+"off": 7.1,
+"confidence": 0.85,
+"note": "2 m dark metal gate across the yard between the two modern blocks"
+},
+{
+"kind": "trellis",
+"at": [
+35,
+-307.5
+],
+"s": 5640,
+"off": 7.1,
+"confidence": 0.85,
+"note": "two brown wooden trellis panels with climbers, low red brick wall and small wooden gate in the gap west of the yellow house"
+},
+{
+"kind": "pubTerrace",
+"at": [
+130,
+-296.5
+],
+"s": 5737,
+"off": 7.5,
+"confidence": 0.95,
+"note": "about 2 m deep, long low black planters with red geraniums, two brick piers 1.3 m high topped with flower tubs and small conifers, two folding menu boards, pub sign on a white post",
+"line": [
+[
+121,
+-298
+],
+[
+139,
+-294.6
+]
+]
+},
+{
+"kind": "wall",
+"at": [
+147,
+-293
+],
+"s": 5755,
+"off": 7.5,
+"confidence": 0.9,
+"note": "low concrete-coped wall 0.5 m round the pub car park; open tarmac with parked cars behind, then low red brick gabled buildings",
+"line": [
+[
+139,
+-295
+],
+[
+143,
+-293
+],
+[
+157,
+-290
+]
+],
+"height": 0.5
+},
+{
+"kind": "boundary",
+"at": [
+160,
+-288.5
+],
+"s": 5768,
+"off": 9.0,
+"confidence": 0.9,
+"note": "white rendered wall 1.6 m with a street name plate, two dark green cabinets behind it on Cambridge Road"
+},
+{
+"kind": "outdoorSeating",
+"at": [
+-4,
+-329
+],
+"s": 5601,
+"off": -12.8,
+"confidence": 0.75,
+"note": "dark tables and chairs outside the corner coffee shop"
+},
+{
+"kind": "outdoorSeating",
+"at": [
+28,
+-324.8
+],
+"s": 5632,
+"off": -9.9,
+"confidence": 0.7,
+"note": "cafe tables under awnings"
+},
+{
+"kind": "parkingBay",
+"at": [
+-150,
+-327
+],
+"s": 5454,
+"off": -3.6,
+"confidence": 0.85,
+"note": "right kerb, one unbroken line of parked cars between the trees",
+"s_range": [
+5425,
+5480
+],
+"side": "right"
+},
+{
+"kind": "parkingBay",
+"at": [
+-140,
+-315.5
+],
+"s": 5465,
+"off": 7.1,
+"confidence": 0.85,
+"note": "left kerb in front of the supermarket",
+"s_range": [
+5445,
+5490
+],
+"side": "left"
+},
+{
+"kind": "parkingBay",
+"at": [
+-55,
+-312
+],
+"s": 5550,
+"off": 5.8,
+"confidence": 0.85,
+"note": "left kerb, short bays",
+"s_range": [
+5535,
+5580
+],
+"side": "left"
+},
+{
+"kind": "parkingBay",
+"at": [
+-50,
+-324
+],
+"s": 5555,
+"off": -6.4,
+"confidence": 0.6,
+"note": "right kerb, a few cars along the wall",
+"s_range": [
+5535,
+5575
+],
+"side": "right"
+},
+{
+"kind": "parkingBay",
+"at": [
+25,
+-321
+],
+"s": 5630,
+"off": -6.0,
+"confidence": 0.95,
+"note": "right kerb, continuous line in front of the red gabled row",
+"s_range": [
+5600,
+5660
+],
+"side": "right"
+},
+{
+"kind": "parkingBay",
+"at": [
+20,
+-309
+],
+"s": 5625,
+"off": 6.2,
+"confidence": 0.8,
+"note": "left kerb, a few spaces and loading",
+"s_range": [
+5605,
+5640
+],
+"side": "left"
+},
+{
+"kind": "sideRoad",
+"at": [
+-196,
+-320
+],
+"s": 5411,
+"off": 9.9,
+"confidence": 0.95,
+"note": "Elmfield Avenue, wide mouth, give-way lines, KEEP CLEAR across it"
+},
+{
+"kind": "sideRoad",
+"at": [
+-99,
+-316
+],
+"s": 5506,
+"off": 3.3,
+"confidence": 0.95,
+"note": "Vicarage Road, wide mouth with double yellow lines and a kerbside loading patch"
+},
+{
+"kind": "sideRoad",
+"at": [
+-74,
+-324
+],
+"s": 5531,
+"off": -5.7,
+"confidence": 0.9,
+"note": "Cedar Road"
+},
+{
+"kind": "sideRoad",
+"at": [
+-6,
+-321
+],
+"s": 5599,
+"off": -4.8,
+"confidence": 0.9,
+"note": "Field Lane, brick-paved footway round the corner"
+},
+{
+"kind": "sideRoad",
+"at": [
+-2.5,
+-312
+],
+"s": 5602,
+"off": 4.2,
+"confidence": 0.9,
+"note": "Wades Lane, 3 m wide between the restaurant and the tall flank"
+},
+{
+"kind": "sideRoad",
+"at": [
+51,
+-309
+],
+"s": 5656,
+"off": 4.8,
+"confidence": 0.9,
+"note": "Watts Lane"
+},
+{
+"kind": "sideRoad",
+"at": [
+144,
+-309
+],
+"s": 5748,
+"off": -7.4,
+"confidence": 0.9,
+"note": "Udney Park Road"
+},
+{
+"kind": "sideRoad",
+"at": [
+106,
+-303
+],
+"s": 5712,
+"off": 5.1,
+"confidence": 0.9,
+"note": "delivery yard, brick-paved crossover"
+}
+],
+"unseen": "Right side s 5405 to 5470: upper floors behind trees and the camera mount, so brick, shopfronts and window layout there are inferred. Fronts of the school or garden building behind the wall (s 5530 to 5590) not seen. Station Road fronts (-185_-366 to -186_-381) not seen. The front of 80_-340 only as a sliver. Ground floors of the right row mostly behind parked cars."
+}

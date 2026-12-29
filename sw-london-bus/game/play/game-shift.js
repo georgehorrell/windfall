@@ -116,7 +116,7 @@ export class Shift {
     const limit = this.limit = (c.mods.drive ? b.limit : 0) || this.route.limitAt(b.s);
     /* comfort */
     const a = b.a || 0; if (this.pull) { this.pull.t += dt; this.pull.peak = Math.max(this.pull.peak, a); if (this.pull.t > 7) { const ok = !this.phaseHarsh, k = this.pull.peak; S.mark('smooth', clamp(1.1 - Math.max(0, k - 1.25) * .4, .3, 1) * (ok ? 1 : .6)); if (ok && k < 1.7 && v > 2) this.give(30, 'Smooth pull-away', 1); this.pull = null; this.phaseHarsh = 0; } }
-    if (this.appr) this.appr.peak = Math.max(this.appr.peak, v > .4 ? -a : 0);
+    if (this.appr) this.appr.peak = Math.max(this.appr.peak, v > .4 && !b.reversing ? -a : 0);
     /* speed: a little over is forgiven, staying over costs more each time */
     if (m > limit + 3) { this.over += dt; const step = 1.4 + this.overStep * 3.2; if (this.over > step) { this.overStep++; const by = Math.round(m - limit); c.emit('overspeed', { by }); S.fault('road', 2 + this.overStep * 1.5 + by * .2); S.note('speeding'); this.take(-Math.min(80, 10 * this.overStep + 2 * by), `${by} mph over the limit`, -Math.min(4, this.overStep)); } } else if (m < limit + 1) { this.over = Math.max(0, this.over - dt); if (this.over === 0) this.overStep = 0; }
     /* doors on the move */

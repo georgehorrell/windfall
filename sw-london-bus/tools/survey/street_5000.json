@@ -457,17 +457,6 @@
    "note": "small slim tree (KV 501)"
   },
   {
-   "kind": "phone_kiosk",
-   "s": 5117,
-   "off": 8.1,
-   "at": [
-    -449,
-    -443.5
-   ],
-   "confidence": 0.85,
-   "note": "slab-shaped digital advertising/wifi kiosk, black screens with grey sides, 2.9 m high (KV 513)"
-  },
-  {
    "kind": "bus_shelter",
    "s": 5121,
    "off": 6.8,
@@ -502,6 +491,17 @@
    ],
    "confidence": 0.55,
    "note": "right (KV 509, 513)"
+  },
+  {
+   "kind": "phone_kiosk",
+   "s": 5134,
+   "off": 6.5,
+   "at": [
+    -433,
+    -444
+   ],
+   "confidence": 0.7,
+   "note": "slab-shaped digital advertising/wifi kiosk, black screens with grey sides, 2.9 m high (KV 513); stands between the birch and the cycle hoops (KV 509, 513)"
   },
   {
    "kind": "bench",

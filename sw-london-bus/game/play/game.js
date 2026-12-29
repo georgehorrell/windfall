@@ -80,9 +80,19 @@ export async function create(ctx) {
   }
 
   /* ---------- prompts: teaching first, then only what matters now ---------- */
+  /* once ever: nose against something for three seconds, and the way out is backwards. Silent until the driving model offers reverse. */
+  let revT = 0, revShow = 0, bumped = 99, revSeen = store.get('reversed', false); ctx.on('collision', () => { bumped = 0; }); ctx.on('shift:start', () => { revT = revShow = 0; bumped = 99; });
+  function reverseHint(dt, b, at, v) {
+    bumped += dt; if (b.reversing === undefined || revSeen && !revShow) return null;
+    if (b.reversing) { revShow = 0; if (!revSeen) { revSeen = true; store.set('reversed', true); } return null; }
+    if (revShow > 0) { revShow = Math.max(0, revShow - dt); return revShow ? ['rev', [{ g: 'LT' }, 'Release the brake, then hold it to reverse'], 'tip'] : null; }
+    const held = v < .25 && !at && b.doors < .05 && shift.sig !== 'r' && shift.sig !== 'ra' && (b.stuck || bumped < 6 || input.axes.throttle > .25); revT = held ? revT + dt : 0;
+    if (revT >= 3) { revShow = 9; revSeen = true; store.set('reversed', true); } return null;
+  }
   function promptFor(dt) {
     const b = ctx.state.bus, at = shift.phase === 'atstop', open = b.doors > .5, v = Math.abs(b.v);
     if (shift.stuck) return ['stuck', ['Stuck?', { view: 1 }, 'puts you back on the road'], 'warn']; if (shift.offOn) return ['off', ['Off route.', { view: 1 }, 'puts you back'], 'warn'];
+    const rh = reverseHint(dt, b, at, v); if (rh) return rh;
     if (coach) { const c = coach.step(dt, b, shift, at, open, v); if (c) return c; if (coach.over) { coach = null; store.set('coached', true); } }
     if (at) {
       if (shift.here === shift.to) return shift.doorsWere ? ['end', ['End of the shift. Everyone off']] : ['endo', [{ g: 'A' }, 'Open the doors, last stop']];

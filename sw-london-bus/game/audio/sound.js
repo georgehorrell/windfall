@@ -9,7 +9,7 @@ export async function create(ctx) {
     try { ac = new AC({ latencyHint: 'interactive' }); } catch { ac = new AC(); }
     bank = new Bank(ac); mix = createMix(ctx, ac, bank);
     const get = (u, n = 0) => bank.load(u).catch(e => n < 3 ? new Promise(r => setTimeout(r, 1500 * (n + 1))).then(() => get(u, n + 1)) : ctx.warn('sound pack', e));
-    get('assets/audio/bus.pack').then(() => get('assets/audio/world.pack'));
+    get('assets/audio/bus.pack').then(() => get('assets/audio/impact.pack')).then(() => get('assets/audio/world.pack'));
   } catch (e) { ctx.warn('audio', e); ac = mix = null; }
   const play = (n, o) => { try { return mix ? mix.play(n, o) : null; } catch (e) { ctx.warn('play', e); return null; } }, live = () => ctx.phase === 'drive';
 
@@ -55,7 +55,21 @@ export async function create(ctx) {
   on('bell', () => play('bell', { to: 'cab', g: .5, must: 1 }));
   on('passenger:board', d => { const p = d.person || {}, no = p.declined || p.fare === false || p.card === 'declined' || p.tap === 'no'; steps(3, .26, .34); play(no ? 'tapNo' : 'tapOk', { to: 'cab', g: .30, in: .3, pan: -.35 }); });
   on('passenger:alight', () => steps(4, .24, .3)); on('runner', () => steps(12, .5, .27, { grow: true }));
-  on('collision', d => { const s = Math.min(1, (d.speed || 1) / 7), k = d.kind || ''; if (/person/.test(k)) { play('thump0', { g: .5, must: 1 }); mix && mix.gasp(1); return; } play(s > .25 ? 'crash' : 'kerb', { g: .35 + .65 * s, vary: .06, must: 1 }); if (s < .6) play('scrape', { g: .2 + .3 * s, in: .05 }); if (s > .3) { mix && mix.gasp(s); play('rattle2', { to: 'cab', g: .5 * s, in: .1 }); } if (/car|van|lorry|bus|taxi/.test(k) && R() < .5) play('honk', { to: 'town', g: .4, in: .9, pan: R() - .5 }); });
+  /* What was hit decides the layers, how hard decides how many. Heavy things are judged by impulse (kg m/s), light ones by speed. */
+  const HIT = [['person', /person|people|child/i], ['mirror', /mirror/i], ['bike', /bi(ke|cycle)|cycl|moped|scooter|trolley/i], ['car', /car|van|lorry|truck|bus(?!.?(stop|flag))|taxi|coach|tipper|vehicle|drive|parked|bay|turn|road/i], ['hedge', /hedge|bush|shrub|plant|flower/i], ['fence', /fence|gate|barrier|crate|bench|board/i], ['bin', /bin|cabinet|box(?!.*pillar)|cone|works|skip/i], ['bollard', /bollard|beacon/i], ['sign', /sign|flag|pole|post|lamp|rail|shelter|signal|light/i]];
+  const kindOf = k => /pillar|post ?box|cone/i.test(k) ? /cone/i.test(k) ? 'bollard' : 'wall' : (HIT.find(h => h[1].test(k)) || ['wall'])[0];
+  on('collision', d => {
+    const k = kindOf(d.kind || ''), v = Math.abs(d.speed || 1), heavy = k === 'car' || k === 'wall', s = Math.min(1, heavy && d.impulse > 0 ? Math.sqrt(d.impulse / (k === 'wall' ? 30000 : 9000)) : v / 6.5), pan = mix && d.x !== undefined ? mix.side(d.x, d.y) : 0, g = .25 + .75 * s;
+    if (k !== 'person' && !once('hit' + k, .18)) return; const p = (n, o) => play(n, { pan, vary: .08, must: 1, ...o });
+    if (k === 'person') { p('thump0', { g: .28 }); mix && mix.gasp(1); return; }
+    if (k === 'car') { p(s > .45 ? 'crunch1' : 'crunch0', { g }); if (s > .3) p('glass', { g: .16 + .45 * s, in: .06 + .05 * R() }); if (s > .75) p('crunch0', { g: .5 * s, in: .16, rate: .85 }); if (!d.obstacle?.parked && once('hoot', 6) && R() < .55) play('honk', { to: 'town', g: .4, in: 1, pan, vary: .1 }); }
+    else if (k === 'wall') { p('wall', { g }); if (s > .4) p('crunch0', { g: .55 * s, in: .02, rate: .9 }); if (s > .7) p('glass', { g: .3 * s, in: .1 }); }
+    else if (k === 'bike') { p('sign', { g: .5 * g, rate: 1.35 }); p('bin', { g: .3 * g, rate: 1.5, in: .08 }); }
+    else p(k, { g: g * { mirror: .8, bin: .85, sign: .7, bollard: .8, hedge: .75, fence: .8 }[k], rate: 1.08 - .16 * s });
+    if (k === 'sign' && s > .5) p('bollard', { g: .4 * s });
+    if (heavy || s > .6) play('thump1', { g: .5 * s, in: .03 }); if (s > .3 && k !== 'hedge') { play('rattle2', { to: 'cab', g: .5 * s, in: .08 }); if (heavy) mix && mix.gasp(s); }
+  });
+  on('scrape', d => mix && mix.scrape(d)); ctx.on('alarm', d => d && mix && mix.alarm(d)); on('reverse', () => play('click', { to: 'cab', g: .5 })); ctx.on('bus:placed', () => mix && mix.clear());
   on('kerb', d => { const s = Math.min(1, .35 + (d.speed || 1) / 6); play('kerb', { g: s, vary: .08, must: 1 }); play('rattle' + (R() * 4 | 0), { to: 'cab', g: .4 * s, in: .06 }); });
   on('harsh', d => { const g = Math.min(1, (d.g || .3) / .5); mix && mix.gasp(.35 + .4 * g); play('rattle' + (R() * 4 | 0), { to: 'cab', g: .45 * g }); play('creak' + (R() * 3 | 0), { to: 'cab', g: .25 * g, in: .1 }); if (d.type === 'brake' && g > .75) play('squeal', { g: .30 * g * (1 - .7 * (ctx.state.env.wet || 0)) }); if (d.type === 'corner') play('thump1', { g: .35 * g, in: .15 }); });
   on('redlight', () => { play('dash', { to: 'cab', g: .3 }); if (once('hoot', 8)) play('honk', { to: 'town', g: .42, in: .7, pan: R() - .5, vary: .08 }); }); on('overspeed', () => { if (once('over', 6)) play('dash', { to: 'cab', g: .24 }); });

@@ -226,7 +226,10 @@
   }
  },
  {
-  "id": "-1601_-109",
+  "at": [
+   -1601.0,
+   -109.0
+  ],
   "note": "kv 185,189; conf high. Right half of the first semi; low picket fence and shrubs in front. Yellow gault brick with two thin red-orange brick bands (first-floor sill, window head), white moulded surrounds, white canted bay with its own tile-brown hipped roof on the outer side, white arched door recess with keystone on the party-wall side, date plaque in red brick between the pair.",
   "style": "victorian",
   "storeys": 2,
@@ -354,7 +357,10 @@
   }
  },
  {
-  "id": "-1589_-112",
+  "at": [
+   -1589.0,
+   -112.0
+  ],
   "note": "kv 189,193; conf high. Right half of the second semi; rounded clipped hedge mounds by the bay, creeper round the arch. Yellow gault brick with two thin red-orange brick bands (first-floor sill, window head), white moulded surrounds, white canted bay with its own tile-brown hipped roof on the outer side, white arched door recess with keystone on the party-wall side, date plaque in red brick between the pair.",
   "style": "victorian",
   "storeys": 2,
@@ -2060,7 +2066,10 @@
   }
  },
  {
-  "id": "-1483_-178",
+  "at": [
+   -1483.0,
+   -177.5
+  ],
   "note": "kv 229 to 249; conf high. Three tall houses in one footprint, each a different colour, from the west: white-painted brick (#cfd1cd), blue-grey render (#77878f), pinkish-beige render (#a1958d). Colour here is the middle house. Three storeys, two windows wide each, stucco surrounds with keystones, dark eaves. Bare yellow-brown stock west gable (#9c7a52) with an outside chimney breast and four pots, very visible over the low neighbour. White-grey square bay and porch at the west house; low rendered garden walls.",
   "style": "victorian",
   "storeys": 3,

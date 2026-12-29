@@ -238,7 +238,7 @@
  },
  {
   "id": "-851_-320",
-  "note": "Large Victorian villa: bright yellow stock brick with red brick quoins, red and cream string bands, arcaded red eaves course; white painted lintels and sashes; white canted ground-floor bays with slate tops, arched white porch between; attic with a pair of sashes in the west gable and dormer in the front slope; brown-grey slate roof, tall chimney. Lower two-storey wing at the east end [confidence high; KartaView ['515596469', '515596473', '515596477', '515596481']]",
+  "note": "Large Victorian villa: bright yellow stock brick with red brick quoins, red and cream string bands, arcaded red eaves course; white painted lintels and sashes; white canted ground-floor bays with slate tops, arched white porch between; attic with a pair of sashes in the west gable and dormer in the front slope; brown-grey slate roof, tall chimney. Lower two-storey wing at the east end [confidence high; KartaView ['515596469', '515596473', '515596477', '515596481']] Main block taken as the west 3/4 of the front (three window bays), wing as the east 1/4 (two windows): proportions estimated.",
   "style": "victorian",
   "storeys": 2,
   "eaves": 6.4,
@@ -256,25 +256,45 @@
    "lintel": "stone"
   },
   "floors": [
-   [],
-   4
+   [
+    [
+     0.9,
+     0.9,
+     1.2
+    ]
+   ],
+   [
+    0.13,
+    0.37,
+    0.61,
+    [
+     0.83,
+     0.85,
+     1.5
+    ],
+    [
+     0.94,
+     0.85,
+     1.5
+    ]
+   ]
   ],
   "bays": [
    {
-    "at": 0.25,
-    "w": 2.5,
+    "at": 0.13,
+    "w": 2.4,
     "floors": 1,
     "kind": "cant"
    },
    {
-    "at": 0.75,
-    "w": 2.5,
+    "at": 0.61,
+    "w": 2.4,
     "floors": 1,
     "kind": "cant"
    }
   ],
   "door": {
-   "at": 0.5,
+   "at": 0.37,
    "type": "panel",
    "porch": "hood"
   },
@@ -1060,13 +1080,13 @@
    [
     [
      0.27,
-     1.0,
-     1.4
+     1.1,
+     1.65
     ],
     [
      0.73,
-     1.0,
-     1.4
+     1.1,
+     1.65
     ]
    ]
   ],
@@ -1110,13 +1130,13 @@
    [
     [
      0.27,
-     1.0,
-     1.4
+     1.1,
+     1.65
     ],
     [
      0.73,
-     1.0,
-     1.4
+     1.1,
+     1.65
     ]
    ]
   ],
@@ -1160,13 +1180,13 @@
    [
     [
      0.27,
-     1.0,
-     1.4
+     1.1,
+     1.65
     ],
     [
      0.73,
-     1.0,
-     1.4
+     1.1,
+     1.65
     ]
    ]
   ],
@@ -1210,13 +1230,13 @@
    [
     [
      0.27,
-     1.0,
-     1.4
+     1.1,
+     1.65
     ],
     [
      0.73,
-     1.0,
-     1.4
+     1.1,
+     1.65
     ]
    ]
   ],
@@ -1260,13 +1280,13 @@
    [
     [
      0.27,
-     1.0,
-     1.4
+     1.1,
+     1.65
     ],
     [
      0.73,
-     1.0,
-     1.4
+     1.1,
+     1.65
     ]
    ]
   ],
@@ -1310,13 +1330,13 @@
    [
     [
      0.27,
-     1.0,
-     1.4
+     1.1,
+     1.65
     ],
     [
      0.73,
-     1.0,
-     1.4
+     1.1,
+     1.65
     ]
    ]
   ],
@@ -1347,25 +1367,33 @@
   "windows": {
    "type": "steel",
    "colour": "#f2f0ea",
-   "w": 1.7,
+   "w": 1.4,
    "h": 1.4,
    "lintel": "none"
   },
   "floors": [
    [],
    [
-    0.27,
-    0.73
-   ],
-   [
     [
      0.27,
-     1.0,
+     1.4,
      1.4
     ],
     [
      0.73,
-     1.0,
+     1.4,
+     1.4
+    ]
+   ],
+   [
+    [
+     0.27,
+     1.4,
+     1.4
+    ],
+    [
+     0.73,
+     1.4,
      1.4
     ]
    ]
@@ -1410,13 +1438,13 @@
    [
     [
      0.27,
-     1.0,
-     1.4
+     1.15,
+     1.65
     ],
     [
      0.73,
-     1.0,
-     1.4
+     1.15,
+     1.65
     ]
    ]
   ],
@@ -1460,13 +1488,13 @@
    [
     [
      0.27,
-     1.0,
-     1.4
+     1.1,
+     1.65
     ],
     [
      0.73,
-     1.0,
-     1.4
+     1.1,
+     1.65
     ]
    ]
   ],
@@ -1510,13 +1538,13 @@
    [
     [
      0.27,
-     1.0,
-     1.4
+     0.95,
+     1.65
     ],
     [
      0.73,
-     1.0,
-     1.4
+     0.95,
+     1.65
     ]
    ]
   ],
@@ -1536,7 +1564,7 @@
  },
  {
   "id": "-555_-428",
-  "note": "Three storeys, grey-beige lined stucco with rusticated quoins on the exposed east corner and a heavy cornice; three windows per floor. The game has a low red-brick building with a pitched roof here [confidence high; KartaView ['518618453', '518618457']]",
+  "note": "Three storeys, grey-beige lined stucco with rusticated quoins on the exposed east corner and a heavy cornice; two windows per floor, wide modern lights on the first. The game has a low red-brick building with a pitched roof here [confidence high; KartaView ['518618453', '518618457']]",
   "style": "parade",
   "storeys": 3,
   "eaves": 9.6,
@@ -1555,21 +1583,27 @@
    [],
    [
     [
-     0.2,
+     0.3,
      1.9,
      1.8
     ],
     [
-     0.5
-    ],
-    [
-     0.8
+     0.76,
+     1.6,
+     1.8
     ]
    ],
    [
-    0.2,
-    0.5,
-    0.8
+    [
+     0.3,
+     1.1,
+     1.7
+    ],
+    [
+     0.76,
+     1.1,
+     1.7
+    ]
    ]
   ],
   "trim": "#c9b99a",
@@ -1649,7 +1683,7 @@
  },
  {
   "id": "-640_-450",
-  "note": "Corner of Queen's Road: three storeys, plain dark red-brown brick with brighter red dressings at corners and heads, blunt chamfered corner, flat roof behind a dark coping, small irregular white windows (two bays to Broad Street, scattered singles to Queen's Road). Ground floor is painted cream render with big plain windows [confidence high; KartaView ['515596565', '515596577', '515596585', '515596589', '518618413']]",
+  "note": "Corner of Queen's Road: three storeys, plain dark red-brown brick with brighter red dressings at corners and heads, blunt chamfered corner, flat roof behind a dark coping, small irregular white windows (two bays to Broad Street, scattered singles to Queen's Road). Ground floor is painted cream render with big plain windows [confidence high; KartaView ['515596565', '515596577', '515596585', '515596589', '518618413']] Cream block quoins at both ends of the front (joins with the white house and the next house in the side street).",
   "style": "parade",
   "storeys": 3,
   "eaves": 10,
@@ -1696,11 +1730,12 @@
     "awning": false,
     "closed": true
    }
-  ]
+  ],
+  "quoins": true
  },
  {
   "id": "-632_-451",
-  "note": "Low white house between two taller ones: two storeys, white painted render with a moulded cornice, tall first-floor sashes, and two dark box dormers behind the parapet [confidence high; KartaView ['515596585', '518618413', '518618417']]",
+  "note": "Low white house between two taller ones: two storeys, white painted render with a moulded cornice, two tall first-floor sashes, and two dark box dormers behind the parapet [confidence high; KartaView ['515596585', '518618413', '518618417']]",
   "style": "parade",
   "storeys": 2,
   "eaves": 6.8,
@@ -1718,9 +1753,8 @@
   "floors": [
    [],
    [
-    0.2,
-    0.5,
-    0.8
+    0.27,
+    0.73
    ]
   ],
   "trim": "#f0eee8",

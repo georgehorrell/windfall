@@ -88,7 +88,21 @@
   },
   "extra": {
    "west": "blank 2-storey white flank on Cambridge Road, 4 sashes (2 first floor, 1 ground left), flat-roofed terrace with glass balustrade behind the gable; white gable peak with wide attic window; white rendered garden wall ramping down",
-   "basementWindows": true
+   "basementWindows": true,
+   "elevation": {
+    "street": "High Street",
+    "wall": [
+     [
+      167.7,
+      -285.1
+     ],
+     [
+      175.1,
+      -283.4
+     ]
+    ],
+    "note": "floors, bays, door and shopfront describe this wall. The baker takes a longer side wall (9.6 m) as the front, so it would put them on the wrong side"
+   }
   }
  },
  {
@@ -1282,7 +1296,21 @@
   "extra": {
    "shopDoors": "side door at far left (.08), shop door at .62; cream pilasters, net half-curtains",
    "westWall": "blank brick flank with one window, black pipes, vertical strip of white-painted brick at the front corner",
-   "flag": "angled pole at first floor"
+   "flag": "angled pole at first floor",
+   "elevation": {
+    "street": "High Street",
+    "wall": [
+     [
+      290.0,
+      -259.5
+     ],
+     [
+      296.7,
+      -257.9
+     ]
+    ],
+    "note": "floors, bays, door and shopfront describe this wall. The baker takes a longer side wall (12.6 m) as the front, so it would put them on the wrong side"
+   }
   },
   "front": {
    "boundary": "open"
@@ -1617,7 +1645,21 @@
   },
   "extra": {
    "windowHeads": "door fanlight in a round arch",
-   "sills": "dark red-brown"
+   "sills": "dark red-brown",
+   "elevation": {
+    "street": "High Street",
+    "wall": [
+     [
+      324.6,
+      -238.3
+     ],
+     [
+      328.3,
+      -235.0
+     ]
+    ],
+    "note": "floors, bays, door and shopfront describe this wall. The baker takes a longer side wall (13.8 m) as the front, so it would put them on the wrong side"
+   }
   },
   "shopfront": false
  },
@@ -1703,7 +1745,21 @@
    "firstFloor": "small moulded brick pediment over the wide window",
    "pilasters": "brick strips between units",
    "shopframe": "console brackets between fascias",
-   "roof": "dark slate mansard, ornamental iron cresting along the top; side street face has three white two-light dormers"
+   "roof": "dark slate mansard, ornamental iron cresting along the top; side street face has three white two-light dormers",
+   "elevation": {
+    "street": "High Street",
+    "wall": [
+     [
+      149.7,
+      -308.6
+     ],
+     [
+      143.9,
+      -309.8
+     ]
+    ],
+    "note": "floors, bays, door and shopfront describe this wall. The baker takes a longer side wall (18.1 m) as the front, so it would put them on the wrong side"
+   }
   }
  },
  {
@@ -2679,7 +2735,21 @@
    "firstFloor": "small moulded brick pediment over the wide window",
    "pilasters": "brick strips between units",
    "shopframe": "console brackets between fascias",
-   "roof": "dark slate mansard, ornamental iron cresting along the top; side street face has three white two-light dormers"
+   "roof": "dark slate mansard, ornamental iron cresting along the top; side street face has three white two-light dormers",
+   "elevation": {
+    "street": "High Street",
+    "wall": [
+     [
+      219.5,
+      -294.1
+     ],
+     [
+      213.7,
+      -295.3
+     ]
+    ],
+    "note": "floors, bays, door and shopfront describe this wall. The baker takes a longer side wall (7.9 m) as the front, so it would put them on the wrong side"
+   }
   }
  },
  {
@@ -2747,7 +2817,21 @@
    "attic": "wide brick gable with a clipped flat top, white coping on the slopes and white quoin blocks, white four-light window",
    "firstFloor": "white timber canted oriel with a segmental white pediment above it (starts at first floor, not at the ground)",
    "pilasters": "red and white striped piers with big white console brackets at fascia level",
-   "corner": "chamfered corner door in an arched white frame, white shopfront wraps round into Kingston Lane, plain red flank above, tall red stack with 3 pots"
+   "corner": "chamfered corner door in an arched white frame, white shopfront wraps round into Kingston Lane, plain red flank above, tall red stack with 3 pots",
+   "elevation": {
+    "street": "High Street",
+    "wall": [
+     [
+      237.6,
+      -288.2
+     ],
+     [
+      233.4,
+      -289.1
+     ]
+    ],
+    "note": "floors, bays, door and shopfront describe this wall. The baker takes a longer side wall (19.5 m) as the front, so it would put them on the wrong side"
+   }
   }
  },
  {
@@ -3006,7 +3090,21 @@
   },
   "extra": {
    "centreWall": "cream render #cdbf9d over the middle 60 %, red brick at both ends",
-   "balconies": "black steel Juliet balconies on the cream part"
+   "balconies": "black steel Juliet balconies on the cream part",
+   "elevation": {
+    "street": "High Street",
+    "wall": [
+     [
+      266.5,
+      -282.3
+     ],
+     [
+      250.3,
+      -285.8
+     ]
+    ],
+    "note": "floors, bays, door and shopfront describe this wall. The baker takes a longer side wall (15.3 m) as the front, so it would put them on the wrong side"
+   }
   }
  },
  {
@@ -3069,7 +3167,21 @@
   },
   "extra": {
    "gable": "one shared wide low brick gable with sloping shoulders over both units (275 and 278), stone roundel in the middle, white cornice under it",
-   "westFlank": "white-painted brick, picnic benches in the yard beside it"
+   "westFlank": "white-painted brick, picnic benches in the yard beside it",
+   "elevation": {
+    "street": "High Street",
+    "wall": [
+     [
+      275.1,
+      -279.9
+     ],
+     [
+      271.5,
+      -280.6
+     ]
+    ],
+    "note": "floors, bays, door and shopfront describe this wall. The baker takes a longer side wall (5.2 m) as the front, so it would put them on the wrong side"
+   }
   }
  },
  {
@@ -3252,43 +3364,77 @@
  },
  {
   "id": "311_-280",
-  "note": "KartaView 518618837-841; confidence 0.75. White single-storey convenience store; the map gives this 13.9 m of stock brick, which is wrong. Two white volumes seen, boundary with 319_-272 assumed.",
-  "confidence": 0.75,
-  "style": "parade",
-  "storeys": 1,
-  "eaves": 5.4,
-  "wall": "render",
-  "wallColour": "#e9eaea",
-  "roof": "felt",
-  "roofType": "flat",
-  "parapet": 0.8,
-  "chimneys": 0,
-  "shopfront": [
-   {
-    "kind": 8,
-    "trade": "food",
-    "fasciaColour": "#1d1c1e",
-    "letterColour": "#e06a2a",
-    "stallRiser": "white painted",
-    "stallColour": "#e9eaea",
-    "awning": null
-   }
+  "confidence": 0.5,
+  "note": "KartaView 518618821-837 and OpenStreetMap (use: office); confidence 0.5. Corrected by check: this 5 m front is the east end of the brick offices 297_-284, not the white shop; both white volumes belong to 319_-272.",
+  "style": "postwar",
+  "storeys": 3,
+  "eaves": 9.8,
+  "wall": "brown",
+  "wallColour": "#79583a",
+  "roof": "clay",
+  "roofType": "hip",
+  "pitch": 42,
+  "trim": "#cdbd94",
+  "joinery": "#f0eee8",
+  "windows": {
+   "type": "sash22",
+   "colour": "#f0eee8",
+   "w": 1.0,
+   "h": 1.7,
+   "lintel": "stone",
+   "sill": 0.8
+  },
+  "floors": [
+   [
+    [
+     0.5,
+     3.0,
+     2.8,
+     0.3,
+     "steel"
+    ]
+   ],
+   [
+    [
+     0.5,
+     2.0,
+     1.6,
+     0.8,
+     "sash22"
+    ]
+   ],
+   [
+    [
+     0.5,
+     2.0,
+     1.6,
+     0.8,
+     "sash22"
+    ]
+   ]
   ],
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "gable"
+  },
+  "chimneys": 0,
+  "shopfront": false,
   "front": {
    "boundary": "open"
   },
   "extra": {
-   "parapet": "stepped white Art Deco parapet with horizontal mouldings",
-   "glazing": "tall shop window with white glazing bars"
+   "eaves": "deep white boxed eaves",
+   "unsure": "windows assumed from the bay next door; a tree hides this end"
   }
  },
  {
   "id": "319_-272",
-  "note": "KartaView 518618837-841; confidence 0.7. Lower half of the same shop towards Langham Road (map: 8.8 m gabled).",
-  "confidence": 0.7,
+  "note": "KartaView 518618837-841; confidence 0.75. White single-storey convenience store (map: 8.8 m gabled). Corrected by check: both white volumes stand on this footprint; seen from the street the lower one is the left 45-60 %, the higher one with a stepped parapet the rest.",
+  "confidence": 0.75,
   "style": "parade",
   "storeys": 1,
-  "eaves": 4.2,
+  "eaves": 4.8,
   "wall": "render",
   "wallColour": "#e9eaea",
   "roof": "felt",
@@ -3304,105 +3450,41 @@
     "stallRiser": "glazed to the ground",
     "stallColour": "#1d1c1e",
     "awning": null
+   },
+   {
+    "kind": 8,
+    "trade": "food",
+    "fasciaColour": "#1d1c1e",
+    "letterColour": "#e06a2a",
+    "stallRiser": "white painted",
+    "stallColour": "#e9eaea",
+    "awning": null
    }
   ],
   "front": {
    "boundary": "open"
   },
   "extra": {
-   "parapet": "lower continuation of the same moulded parapet"
+   "volumes": [
+    {
+     "from": 0,
+     "to": 0.5,
+     "height": 4.2
+    },
+    {
+     "from": 0.5,
+     "to": 1,
+     "height": 5.4,
+     "parapet": "stepped, about 0.8 m higher in the middle"
+    }
+   ],
+   "parapet": "white, Art Deco horizontal mouldings",
+   "glazing": "tall shop windows, dark frames"
   }
  },
  {
   "id": "352_-246",
-  "note": "KartaView 518618841-861; confidence 0.9. Cream link block in the Cloister Court group, slight bend in the front; clipped 1.3 m hedge along the pavement.",
-  "confidence": 0.9,
-  "style": "modern",
-  "storeys": 2,
-  "eaves": 5.2,
-  "wall": "render",
-  "wallColour": "#ece6cf",
-  "roof": "clay",
-  "roofType": "gable",
-  "ridge": "along",
-  "pitch": 42,
-  "windows": {
-   "type": "casement",
-   "colour": "#efece2",
-   "w": 1.7,
-   "h": 1.2,
-   "lintel": "none",
-   "sill": 0.9
-  },
-  "floors": [
-   [
-    [
-     0.15,
-     1.0,
-     1.2,
-     0.9,
-     "casement"
-    ],
-    [
-     0.5,
-     1.7,
-     1.2,
-     0.9,
-     "casement"
-    ],
-    [
-     0.82,
-     1.7,
-     1.2,
-     0.9,
-     "casement"
-    ]
-   ],
-   [
-    [
-     0.15,
-     1.0,
-     1.2,
-     0.9,
-     "casement"
-    ],
-    [
-     0.32,
-     0.5,
-     0.7,
-     1.3,
-     "casement"
-    ],
-    [
-     0.52,
-     1.8,
-     1.2,
-     0.9,
-     "casement"
-    ],
-    [
-     0.84,
-     1.7,
-     1.2,
-     0.9,
-     "casement"
-    ]
-   ]
-  ],
-  "chimneys": 0,
-  "front": {
-   "boundary": "hedge",
-   "drive": false
-  },
-  "extra": {
-   "roofColour": "#4e403a",
-   "surrounds": "buff stone sills and mullions"
-  },
-  "shopfront": false
- },
- {
-  "id": "364_-258",
-  "note": "KartaView 518618837-853; confidence 0.85. Closes the view along the High Street at the bend, with the brick church gable behind it.",
+  "note": "KartaView 518618837-857; confidence 0.85. Corrected by check: the orange-brick wing with the red-framed oriel stands on this 17 m footprint, not on 364_-258 (camera bearings calibrated on the church gable in frames 841, 849, 853, 857; the gabled bay falls on the bend of the front, .58 along it). Closes the view along the High Street, church gable behind.",
   "confidence": 0.85,
   "style": "modern",
   "storeys": 2,
@@ -3424,7 +3506,7 @@
   "floors": [
    [
     [
-     0.85,
+     0.74,
      0.8,
      1.1,
      1,
@@ -3445,13 +3527,6 @@
      1.2,
      1,
      "casement"
-    ],
-    [
-     0.85,
-     0.8,
-     1.1,
-     1,
-     "casement"
     ]
    ]
   ],
@@ -3468,19 +3543,55 @@
   },
   "extra": {
    "centre": {
-    "at": 0.55,
+    "at": 0.56,
     "w": 3.0,
-    "note": "gabled brick bay with a three-storey red-framed glazed oriel, white panels between the floors"
+    "note": "gabled orange-brick bay from the ground, with a red-framed glazed oriel on it above the ground floor, white panels between the floors"
    },
-   "porches": "low tiled lean-to porches",
+   "porches": "low tiled lean-to porches at about .15 and .92",
    "roofColour": "#4e403a"
   },
-  "shopfront": false
+  "shopfront": false,
+  "bays": [
+   {
+    "at": 0.56,
+    "w": 3.0,
+    "floors": 2,
+    "kind": "square",
+    "gable": true
+   }
+  ]
+ },
+ {
+  "id": "364_-258",
+  "confidence": 0.55,
+  "note": "KartaView 518618829-845; confidence 0.55. Corrected by check: low brick hall with a big steep dark-brown tiled roof and a pointed orange-brick gable rising through it, seen between the orange-brick wing and the white shop; matched by bearing from three frames. Mostly behind a tree and a van.",
+  "style": "modern",
+  "storeys": 1,
+  "eaves": 3.2,
+  "wall": "orange",
+  "wallColour": "#9a4a2c",
+  "roof": "clay",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 45,
+  "chimneys": 0,
+  "rooflights": 1,
+  "shopfront": false,
+  "front": {
+   "boundary": "hedge",
+   "drive": false
+  },
+  "extra": {
+   "roofColour": "#35302c",
+   "gable": "tall narrow orange-brick gable with a pale vertical strip at the apex, above the lower roof",
+   "entrance": "dark timber framed porch",
+   "unsure": "wall openings, ridge direction and height not measured"
+  }
  },
  {
   "id": "364_-210",
-  "note": "KartaView 518618849-893; confidence 0.95. Four-level curved range of flats right behind the pavement (at .. seen from the street, left = north). Map has it 7.5 m high and as stock brick; pink gabled bays are what a local remembers.",
-  "confidence": 0.95,
+  "note": "KartaView 518618849-897; confidence 0.8. Four-level curved range of flats right behind the pavement. Map has it 7.5 m high and as stock brick. The baker's front wall is the 17.6 m north-east wall (384.9,-184.3)-(370.2,-193.9), where no pink bay was seen, so the pink gabled bays were taken out of 'bays' and are given in world metres in extra.bays: they stand on the two walls further south and are what a local remembers. The cream 2-storey block is the south end of this same footprint.",
+  "confidence": 0.8,
   "style": "modern",
   "storeys": 3,
   "eaves": 9.0,
@@ -3503,50 +3614,22 @@
   "floors": [
    [
     [
-     0.14,
+     0.25,
      1.2,
      1.2,
      0.9,
      "casement"
     ],
     [
-     0.22,
-     1.2,
-     1.2,
-     0.9,
-     "casement"
-    ],
-    [
-     0.38,
-     1.2,
+     0.6,
+     0.7,
      1.2,
      0.9,
      "casement"
     ],
     [
-     0.46,
-     1.2,
-     1.2,
-     0.9,
-     "casement"
-    ],
-    [
-     0.62,
-     1.2,
-     1.2,
-     0.9,
-     "casement"
-    ],
-    [
-     0.72,
-     1.2,
-     1.2,
-     0.9,
-     "casement"
-    ],
-    [
-     0.88,
-     1.2,
+     0.85,
+     1.4,
      1.2,
      0.9,
      "casement"
@@ -3554,50 +3637,22 @@
    ],
    [
     [
-     0.14,
+     0.25,
      1.2,
      1.2,
      0.9,
      "casement"
     ],
     [
-     0.22,
-     1.2,
-     1.2,
-     0.9,
-     "casement"
-    ],
-    [
-     0.38,
-     1.2,
+     0.6,
+     0.7,
      1.2,
      0.9,
      "casement"
     ],
     [
-     0.46,
-     1.2,
-     1.2,
-     0.9,
-     "casement"
-    ],
-    [
-     0.62,
-     1.2,
-     1.2,
-     0.9,
-     "casement"
-    ],
-    [
-     0.72,
-     1.2,
-     1.2,
-     0.9,
-     "casement"
-    ],
-    [
-     0.88,
-     1.2,
+     0.85,
+     1.4,
      1.2,
      0.9,
      "casement"
@@ -3605,81 +3660,31 @@
    ],
    [
     [
-     0.14,
+     0.25,
      1.2,
      1.2,
      0.9,
      "casement"
     ],
     [
-     0.22,
-     1.2,
-     1.2,
-     0.9,
-     "casement"
-    ],
-    [
-     0.38,
-     1.2,
+     0.6,
+     0.7,
      1.2,
      0.9,
      "casement"
     ],
     [
-     0.46,
-     1.2,
-     1.2,
-     0.9,
-     "casement"
-    ],
-    [
-     0.62,
-     1.2,
-     1.2,
-     0.9,
-     "casement"
-    ],
-    [
-     0.72,
-     1.2,
-     1.2,
-     0.9,
-     "casement"
-    ],
-    [
-     0.88,
-     1.2,
+     0.85,
+     1.4,
      1.2,
      0.9,
      "casement"
     ]
    ]
   ],
-  "bays": [
-   {
-    "at": 0.06,
-    "w": 3.4,
-    "floors": 3,
-    "kind": "square",
-    "gable": true
-   },
-   {
-    "at": 0.3,
-    "w": 3.4,
-    "floors": 3,
-    "kind": "square",
-    "gable": true
-   },
-   {
-    "at": 0.8,
-    "w": 3.4,
-    "floors": 3,
-    "kind": "square",
-    "gable": true
-   }
-  ],
+  "bays": [],
   "dormers": {
-   "front": 6,
+   "front": 2,
    "rear": 0,
    "kind": "gable"
   },
@@ -3693,10 +3698,48 @@
     "wall": "pale pink render #e6c3b4",
     "quoins": "toothed yellow brick edges",
     "windows": "white casements, one per floor, middle of the bay",
-    "note": "bays run a storey above the eaves to a coped gable, open porch below at the pavement; first two measured, position of further ones guessed"
+    "note": "both bays seen; positions +-3 m; bays run a storey above the eaves to a coped gable, open porch below at the pavement. No third bay confirmed",
+    "at": [
+     [
+      344.8,
+      -230.5
+     ],
+     [
+      350.9,
+      -218.9
+     ]
+    ],
+    "w": 3.4,
+    "floors": 3,
+    "kind": "square",
+    "gable": true
    },
    "surrounds": "buff stone",
-   "flank": "north end plain red-brown brick with tall gable"
+   "flank": "north end plain red-brown brick with tall gable",
+   "southBlock": {
+    "wall": [
+     [
+      345.2,
+      -240.2
+     ],
+     [
+      343.0,
+      -234.6
+     ],
+     [
+      344.0,
+      -232.5
+     ]
+    ],
+    "note": "cream 2-storey link block at the south end, about 10 m of front with a bend in it; tiled hipped roof running up against the pink bay's brick flank",
+    "storeys": 2,
+    "eaves": 5.2,
+    "wallColour": "#ece6cf",
+    "roofColour": "#4e403a",
+    "windows": "white casements with buff stone sills: single and small one left of the bend, two pairs right of it",
+    "boundary": "clipped 1.3 m hedge"
+   },
+   "dormersAll": "about 6 over the whole curve"
   },
   "shopfront": false
  },

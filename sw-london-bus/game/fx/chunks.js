@@ -74,16 +74,20 @@ const NIGHT = /* glsl */`
     vec3 fxW = ( vec4( - vViewPosition, 0. ) * viewMatrix ).xyz + cameraPosition; vec2 fxP = ( fxW.xz - fxLampAt.xy ) * fxLampAt.z + .5;
     vec2 fxR = fxW.xz - fxBus.xy; vec3 fxL = vec3( fxR.x * fxBus.z - fxR.y * fxBus.w, fxW.y - fxBusDim.z, fxR.x * fxBus.w + fxR.y * fxBus.z );
     float fxIn = step( abs( fxL.x ), fxBusDim.x - .12 ) * step( abs( fxL.z ), fxBusDim.y - .10 ) * step( .25, fxL.y ) * step( fxL.y, fxBusDim.w - .15 );
+    /* light that has bounced off lit streets plus town glow, so nothing outdoors at night is ever black */
+    float fxB = 2.6;
     if ( fxP.x > 0. && fxP.x < 1. && fxP.y > 0. && fxP.y < 1. ) {
       vec4 m = texture2D( fxLamp, fxP ); float fxQ = max( m.x, 1e-4 ); vec2 q = m.zw / fxQ; float up = sqrt( max( .06, 1. - dot( q, q ) ) );
       float hy = fxW.y - fxBusDim.z, edge = smoothstep( 0., .06, min( min( fxP.x, 1. - fxP.x ), min( fxP.y, 1. - fxP.y ) ) );
-      directLight.color = mix( vec3( .86, .95, 1.12 ), vec3( 1.22, .92, .60 ), clamp( m.y / fxQ, 0., 1. ) ) * m.x * fxLampAt.w * edge * ( 1. - .82 * smoothstep( 5.5, 10., hy ) ) * ( 1. - .9 * fxIn ) / max( up, .3 );
+      fxB += edge * ( 3.2 * min( textureLod( fxLamp, fxP, 0. ).x, 1.6 ) );
+      directLight.color = mix( vec3( .86, .95, 1.12 ), vec3( 1.22, .92, .60 ), clamp( m.y / fxQ, 0., 1. ) ) * m.x * fxLampAt.w * edge * ( 1. - .74 * smoothstep( 6., 13., hy ) ) * ( 1. - .9 * fxIn ) / max( up, .3 );
       vec3 fxD = normalize( vec3( q.x, up, q.y ) ); directLight.direction = normalize( ( viewMatrix * vec4( fxD, 0. ) ).xyz ); directLight.visible = true;
       RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
     }
 #ifdef STANDARD
     material.roughness = max( fxRo, .62 );
 #endif
+    reflectedLight.indirectDiffuse += vec3( 1.10, .97, .80 ) * fxB * .05 * fxLampAt.w * ( 1. - fxIn ) * ( .75 - .25 * inverseTransformDirection( geometryNormal, viewMatrix ).y ) * RECIPROCAL_PI * diffuseColor.rgb;
     if ( fxBeam.x > 0. && fxL.x > fxBeam.y ) {
       vec3 b = vec3( fxL.x - fxBeam.y + .05, fxL.y - fxBeam.z, fxL.z ); float a = b.z / b.x, e = b.y / b.x, cut = - .012 + .16 * clamp( - a - .02, 0., .16 );
       float I = ( exp( - a * a * 14. ) * exp( - pow2( ( e - cut + .035 ) * 13. ) ) + .20 * exp( - a * a * 2.2 ) * exp( - pow2( min( 0., e + .10 ) * 4. ) ) ) * ( 1. - smoothstep( cut - .006, cut + .014, e ) ) + .006 * exp( - a * a * 3. );
@@ -105,17 +109,20 @@ export const REFLECT = /* glsl */`
 #ifndef FX_REFLECT
 #define FX_REFLECT
 uniform sampler2D fxHist; uniform mat4 fxHistVP; uniform vec4 fxHistEye;
+/* five taps, each limited, so a thin branch or a lamp against the sky smears instead of sparkling */
+vec3 fxSoft( vec2 uv, float lod ) { vec2 o = exp2( lod ) * .75 / vec2( textureSize( fxHist, 0 ) ); vec3 m = vec3( fxHistEye.w );
+  return ( min( textureLod( fxHist, uv, lod ).rgb, m ) * 2. + min( textureLod( fxHist, uv + vec2( 0., o.y * 2. ), lod ).rgb, m ) + min( textureLod( fxHist, uv - vec2( 0., o.y * 2. ), lod ).rgb, m ) + min( textureLod( fxHist, uv + vec2( o.x, 0. ), lod ).rgb, m ) + min( textureLod( fxHist, uv - vec2( o.x, 0. ), lod ).rgb, m ) ) / 6.; }
 /* wp: world position, r: world mirror direction, rough: 0 mirror .. 1. Returns rgb and confidence (0 when the ray leaves the screen or is hidden). */
 vec4 fxReflect( vec3 wp, vec3 r, float rough ) {
   if ( fxHistEye.w < .5 || r.y < .002 ) return vec4( 0. );
-  float j = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( .06711056, .00583715 ) ) ) ), t = .3 + .22 * j, last = 0.;
+  float t = .4, last = 0.;                                                                       /* no per-pixel jitter: against thin branches it turns into speckle */
   for ( int i = 0; i < FX_STEPS; i ++ ) {
     vec3 p = wp + r * t; vec4 c = fxHistVP * vec4( p, 1. ); if ( c.w < .05 ) break; vec2 uv = c.xy / c.w * .5 + .5; if ( uv.x < 0. || uv.x > 1. || uv.y < 0. || uv.y > 1. ) break;
     float d = distance( p, fxHistEye.xyz ), s = textureLod( fxHist, uv, 0. ).a;
     if ( s < d && s > d - ( t - last ) * 1.6 - .4 ) {
       float a = last, b = t; for ( int k = 0; k < 4; k ++ ) { float m = ( a + b ) * .5; p = wp + r * m; c = fxHistVP * vec4( p, 1. ); uv = c.xy / c.w * .5 + .5; if ( textureLod( fxHist, uv, 0. ).a < distance( p, fxHistEye.xyz ) ) b = m; else a = m; }
       vec2 e = smoothstep( vec2( 0. ), vec2( .08, .1 ), min( uv, 1. - uv ) ); float lod = clamp( 1.1 + log2( 1. + rough * 46. * b / ( 1. + d * .3 ) ), 0., 4. );
-      return vec4( min( textureLod( fxHist, uv, lod ).rgb, vec3( fxHistEye.w ) ), e.x * e.y * ( 1. - smoothstep( .35, .6, rough ) ) );
+      return vec4( fxSoft( uv, max( lod, 2. ) ), e.x * e.y * ( 1. - smoothstep( .35, .6, rough ) ) );
     }
     last = t; t *= FX_GROW;
   }
@@ -126,7 +133,7 @@ vec4 fxReflect( vec3 wp, vec3 r, float rough ) {
 C.envmap_physical_pars_fragment += '\n#ifdef FX_WET\n' + REFLECT.replace('FX_REFLECT\n#define FX_REFLECT', 'FX_REFLECT\n#define FX_REFLECT\n#define FX_STEPS 14\n#define FX_GROW 1.42') + '#endif\n';
 C.lights_fragment_maps += /* glsl */`
 #if defined( FX_WET ) && defined( RE_IndirectSpecular )
-  { vec3 fxWp = ( vec4( - vViewPosition, 0. ) * viewMatrix ).xyz + cameraPosition, fxRd = inverseTransformDirection( reflect( - geometryViewDir, normalize( mix( nonPerturbedNormal, geometryNormal, .22 ) ) ), viewMatrix );   /* mostly the smooth surface, or gravel turns lamps into sparkle */
+  { vec3 fxWp = ( vec4( - vViewPosition, 0. ) * viewMatrix ).xyz + cameraPosition, fxRd = inverseTransformDirection( reflect( - geometryViewDir, normalize( mix( nonPerturbedNormal, geometryNormal, .07 ) ) ), viewMatrix );   /* mostly the smooth surface, or gravel turns lamps into sparkle */
     if ( material.roughness < .6 ) { vec4 fxr = fxReflect( fxWp, normalize( fxRd ), material.roughness ); radiance = mix( radiance, fxr.rgb, fxr.a ); } }
 #endif
 `;

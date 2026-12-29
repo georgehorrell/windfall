@@ -89,7 +89,7 @@ export async function create(ctx) {
     U.fxBeam.value.set(b.headlights && ctx.mods.bus ? 13000 * st.unit * sm(.05, .5, st.night) : 0, U.fxBusDim.value.x + .05, .78, 0);
     lamps.update(Math.max(L.on, st.night > .05 ? .02 : 0), st.unit);
     /* exposure: known light, not a meter, so a dark cab never burns out the road. The eye gives a little when it looks into a low sun. */
-    ctx.camera.getWorldDirection(ce); const into = Math.max(0, ce.dot(st.dir)) ** 6 * sm(0, .5, sunL), goal = 1.08 * (1 + .2 * st.night) * (1 - .22 * into); tiltE += (goal - tiltE) * (snap ? 1 : 1 - Math.exp(-dt * 1.6)); L.exposure = exposure = tiltE; post.P.sat = 1 - .14 * st.night;
+    ctx.camera.getWorldDirection(ce); const into = Math.max(0, ce.dot(st.dir)) ** 6 * sm(0, .5, sunL), goal = 1.08 * (1 + .3 * st.night) * (1 - .22 * into); tiltE += (goal - tiltE) * (snap ? 1 : 1 - Math.exp(-dt * 1.6)); L.exposure = exposure = tiltE; post.P.sat = 1 - .14 * st.night;
     rain.update(dt, time, st, w, L); snap = false;
   }
   function shadows() {

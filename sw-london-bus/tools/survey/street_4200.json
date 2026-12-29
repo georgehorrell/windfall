@@ -1,0 +1,1619 @@
+{
+ "section": "R68 inbound, s 4200 to 4600 on data/routes.json.gz line (drive-line s is about 8.6 m less). off > 0 = left (north). Positions are metres in the world frame.",
+ "credit": "Dashcam frames © KartaView contributors, CC BY-SA 4.0. Crossing and stop nodes, tree and building tags: OpenStreetMap contributors, ODbL. Aerial 2007: see data/survey.",
+ "method": "KartaView sequence of September 2019, one direction only (inbound). The logged position runs about 10 to 20 m ahead of the picture; positions here are corrected by about 11 m and read by eye, so along-road error is about 5 to 8 m unless an OSM node fixes it. All frames cited are 515596nnn.",
+ "missing_frames": [
+  "515596301",
+  "515596305",
+  "515596309",
+  "515596337 (the server answers 500)"
+ ],
+ "road": {
+  "carriageway": {
+   "width_m": 8.5,
+   "conf": 0.5,
+   "desc": "One lane each way plus a hatched centre strip. Game surface is about 6.8 m. Width is estimated from proportions, not measured",
+   "surface": "Mid-grey worn asphalt, some patching; leaves and dark wet dirt in the channel; no red or green surfacing"
+  },
+  "markings": [
+   {
+    "kind": "centre_hatching",
+    "s0": 4200,
+    "s1": 4488,
+    "side": "centre",
+    "from": [
+     -1331.1,
+     -230.9
+    ],
+    "to": [
+     -1054.8,
+     -305.3
+    ],
+    "conf": 0.95,
+    "frames": "317 to 405",
+    "desc": "Ghost island all the way: two broken white edge lines about 1.2 to 1.5 m apart with diagonal bars, opening round each refuge. No single dashed centre line",
+    "width": 1.3
+   },
+   {
+    "kind": "zigzag",
+    "s0": 4476,
+    "s1": 4488,
+    "side": "both",
+    "from": [
+     -1066.7,
+     -303.5
+    ],
+    "to": [
+     -1054.8,
+     -305.3
+    ],
+    "conf": 0.95,
+    "frames": "401,405,409",
+    "desc": "White zigzags at both kerbs and in the centre before the crossing"
+   },
+   {
+    "kind": "zigzag",
+    "s0": 4500,
+    "s1": 4513,
+    "side": "both",
+    "from": [
+     -1043.0,
+     -307.2
+    ],
+    "to": [
+     -1030.2,
+     -309.5
+    ],
+    "conf": 0.95,
+    "frames": "413,417",
+    "desc": "White zigzags after the crossing"
+   },
+   {
+    "kind": "centre_hatching",
+    "s0": 4513,
+    "s1": 4640,
+    "side": "centre",
+    "from": [
+     -1030.2,
+     -309.5
+    ],
+    "to": [
+     -906.6,
+     -338.8
+    ],
+    "conf": 0.9,
+    "frames": "417 to 457",
+    "desc": "Hatching again after the crossing",
+    "width": 1.3
+   },
+   {
+    "kind": "stop_cage",
+    "s": 4243,
+    "off": 2.6,
+    "at": [
+     -1290.6,
+     -245.5
+    ],
+    "conf": 0.9,
+    "frames": "321,325,329",
+    "desc": "Bus stop cage: wide single yellow kerb line, broken yellow outline, BUS STOP lettering"
+   },
+   {
+    "kind": "stop_cage",
+    "s": 4462,
+    "off": 2.6,
+    "at": [
+     -1080.1,
+     -298.8
+    ],
+    "conf": 0.5,
+    "frames": "397,401",
+    "desc": "Cage at the second stop, mostly hidden by the bus ahead"
+   },
+   {
+    "kind": "double_yellow",
+    "s0": 4600,
+    "s1": 4640,
+    "side": "left",
+    "from": [
+     -945.3,
+     -328.4
+    ],
+    "to": [
+     -906.6,
+     -338.8
+    ],
+    "conf": 0.9,
+    "frames": "445,449,453,457",
+    "desc": "Double yellow lines start here. Before s 4600 there are NO yellow lines at the kerb except the stop cage"
+   },
+   {
+    "kind": "giveway",
+    "s": 4389,
+    "off": 5,
+    "at": [
+     -1151.7,
+     -284.6
+    ],
+    "conf": 0.95,
+    "frames": "369",
+    "desc": "Anlaby Road mouth: double dashed white line across, wide flared corners, long white centre line in the side road"
+   },
+   {
+    "kind": "giveway",
+    "s": 4550,
+    "off": 5,
+    "at": [
+     -992.9,
+     -311.9
+    ],
+    "conf": 0.95,
+    "frames": "429",
+    "desc": "Gloucester Road mouth: double dashed white give-way across a wide opening"
+   },
+   {
+    "kind": "giveway",
+    "s": 4594,
+    "off": 5,
+    "at": [
+     -949.9,
+     -322.1
+    ],
+    "conf": 0.8,
+    "frames": "441",
+    "desc": "Exit of the service road: dashed give-way"
+   }
+  ]
+ },
+ "islands": [
+  {
+   "kind": "island",
+   "s": 4220,
+   "off": 0,
+   "at": [
+    -1312.8,
+    -238.8
+   ],
+   "conf": 0.95,
+   "frames": "317",
+   "desc": "Short refuge: raised kerbed ends, one pole with a round amber-and-white refuge beacon on a black-and-white-banded post, blue keep-left disc under it, white-backed lit bollard one end and yellow-faced keep-left bollard the other",
+   "osm": "n8798386426"
+  },
+  {
+   "kind": "island",
+   "s": 4334,
+   "off": 0,
+   "at": [
+    -1206.7,
+    -279.8
+   ],
+   "conf": 0.95,
+   "frames": "345,349,353",
+   "desc": "Refuge: grey pole with large blue keep-left disc, solar panel on top; low rounded bollards, yellow face towards traffic with keep-left disc, plain cream back",
+   "osm": "n8798386401"
+  },
+  {
+   "kind": "island",
+   "s": 4407,
+   "off": 0,
+   "at": [
+    -1134.8,
+    -292.7
+   ],
+   "conf": 0.95,
+   "frames": "373,377,381",
+   "desc": "Same as s 4334, solar panel on the sign pole",
+   "osm": "n8798386425"
+  }
+ ],
+ "crossings": [
+  {
+   "kind": "signal_crossing",
+   "s": 4494,
+   "off": 0,
+   "at": [
+    -1048.9,
+    -306.3
+   ],
+   "conf": 0.95,
+   "frames": "401,405,409,413",
+   "desc": "Signal-controlled pedestrian crossing, no island. Black posts, primary heads with white-edged backing boards, yellow push-button boxes; near-side post plus a second post about 5 m on; heads on the far side too. Kerbs dropped with tactile paving",
+   "osm": "n8798386419",
+   "width_note": "missing in the game"
+  }
+ ],
+ "stops": [
+  {
+   "kind": "bus_stop",
+   "s": 4243,
+   "off": 5,
+   "at": [
+    -1289.6,
+    -243.4
+   ],
+   "conf": 0.7,
+   "frames": "321,325,329",
+   "desc": "Inbound stop: slim white post with flag, then a grey-brown metal and glass shelter with flat roof and red bench about 4 m further on, open to the road, advert panel at the far end; ivy behind. The photo puts it WEST of the lane at x -1260; OSM node n469776724 puts it at s 4286, the game data at s 4254"
+  },
+  {
+   "kind": "bus_stop",
+   "s": 4461,
+   "off": 5.2,
+   "at": [
+    -1080.7,
+    -296.1
+   ],
+   "conf": 0.9,
+   "frames": "393,397,401",
+   "desc": "Inbound stop: shelter first (s 4450 to 4457), black slatted litter bin at its west end, flag fixed to the lamp column just after it; red bench, brown-grey frame. Shelter backs onto the white-capped wall"
+  },
+  {
+   "kind": "bus_stop",
+   "s": 4620,
+   "off": -6.3,
+   "at": [
+    -927.6,
+    -339.6
+   ],
+   "conf": 0.8,
+   "frames": "433,437,441",
+   "desc": "Outbound stop with shelter opposite, under the golden tree; just past the section",
+   "osm": "n469776969"
+  }
+ ],
+ "lamps": [
+  {
+   "kind": "lamp",
+   "s": 4218,
+   "off": 5.2,
+   "at": [
+    -1312.5,
+    -233.3
+   ],
+   "conf": 0.6,
+   "frames": "317",
+   "desc": "Slim dark-green tapered steel column, about 8 to 10 m, one short straight arm, flat grey oval lantern"
+  },
+  {
+   "kind": "lamp",
+   "s": 4257,
+   "off": -5.2,
+   "at": [
+    -1281.0,
+    -258.4
+   ],
+   "conf": 0.6,
+   "frames": "321,325",
+   "desc": "Slim dark-green tapered steel column, about 8 to 10 m, one short straight arm, flat grey oval lantern"
+  },
+  {
+   "kind": "lamp",
+   "s": 4321,
+   "off": -5.2,
+   "at": [
+    -1220.7,
+    -282.0
+   ],
+   "conf": 0.6,
+   "frames": "341,345",
+   "desc": "Slim dark-green tapered steel column, about 8 to 10 m, one short straight arm, flat grey oval lantern"
+  },
+  {
+   "kind": "lamp",
+   "s": 4346,
+   "off": -5.2,
+   "at": [
+    -1195.8,
+    -287.1
+   ],
+   "conf": 0.6,
+   "frames": "349,353",
+   "desc": "Slim dark-green tapered steel column, about 8 to 10 m, one short straight arm, flat grey oval lantern"
+  },
+  {
+   "kind": "lamp",
+   "s": 4398,
+   "off": -5.2,
+   "at": [
+    -1144.6,
+    -296.2
+   ],
+   "conf": 0.6,
+   "frames": "353,357,361,365,369",
+   "desc": "Slim dark-green tapered steel column, about 8 to 10 m, one short straight arm, flat grey oval lantern"
+  },
+  {
+   "kind": "lamp",
+   "s": 4412,
+   "off": 5.2,
+   "at": [
+    -1129.0,
+    -288.4
+   ],
+   "conf": 0.6,
+   "frames": "373,377,381",
+   "desc": "Slim dark-green tapered steel column, about 8 to 10 m, one short straight arm, flat grey oval lantern"
+  },
+  {
+   "kind": "lamp",
+   "s": 4448,
+   "off": -5.2,
+   "at": [
+    -1095.1,
+    -304.4
+   ],
+   "conf": 0.6,
+   "frames": "385",
+   "desc": "Slim dark-green tapered steel column, about 8 to 10 m, one short straight arm, flat grey oval lantern"
+  },
+  {
+   "kind": "lamp",
+   "s": 4461,
+   "off": 5.2,
+   "at": [
+    -1080.7,
+    -296.1
+   ],
+   "conf": 0.75,
+   "frames": "397,401",
+   "desc": "Slim dark-green tapered steel column, about 8 to 10 m, one short straight arm, flat grey oval lantern"
+  },
+  {
+   "kind": "lamp",
+   "s": 4511,
+   "off": 5,
+   "at": [
+    -1031.2,
+    -304.3
+   ],
+   "conf": 0.7,
+   "frames": "413,417,421",
+   "desc": "Slim dark-green tapered steel column, about 8 to 10 m, one short straight arm, flat grey oval lantern"
+  },
+  {
+   "kind": "lamp",
+   "s": 4560,
+   "off": -5.2,
+   "at": [
+    -985.4,
+    -324.2
+   ],
+   "conf": 0.55,
+   "frames": "421,425",
+   "desc": "Slim dark-green tapered steel column, about 8 to 10 m, one short straight arm, flat grey oval lantern"
+  },
+  {
+   "kind": "lamp",
+   "s": 4568,
+   "off": 5,
+   "at": [
+    -975.2,
+    -316.1
+   ],
+   "conf": 0.75,
+   "frames": "429,433,437",
+   "desc": "Slim dark-green tapered steel column, about 8 to 10 m, one short straight arm, flat grey oval lantern"
+  },
+  {
+   "kind": "lamp",
+   "s": 4632,
+   "off": -5.2,
+   "at": [
+    -915.7,
+    -341.6
+   ],
+   "conf": 0.5,
+   "frames": "437,441,449",
+   "desc": "Slim dark-green tapered steel column, about 8 to 10 m, one short straight arm, flat grey oval lantern"
+  }
+ ],
+ "trees": [
+  {
+   "kind": "tree",
+   "s": 4224,
+   "off": 8.5,
+   "at": [
+    -1305.8,
+    -232.5
+   ],
+   "conf": 0.6,
+   "frames": "317,321",
+   "desc": "Garden tree over the buff wall; red-leaved shrub beside it",
+   "height": 10,
+   "crown": 7,
+   "species": "dense dark broadleaf, ivy-clad"
+  },
+  {
+   "kind": "tree",
+   "s": 4242,
+   "off": 8,
+   "at": [
+    -1289.3,
+    -240.2
+   ],
+   "conf": 0.6,
+   "frames": "321,325,329",
+   "desc": "Mature tree right behind the stop, forked trunk about 0.9 m, canopy over footway and near lane",
+   "height": 15,
+   "crown": 14,
+   "species": "large broadleaf (oak or plane?)"
+  },
+  {
+   "kind": "tree",
+   "s": 4262,
+   "off": 8.5,
+   "at": [
+    -1270.8,
+    -248.0
+   ],
+   "conf": 0.5,
+   "frames": "333",
+   "desc": "Leaning trunk behind the low hedge",
+   "height": 16,
+   "crown": 12,
+   "species": "tall broadleaf or pine, bare lower trunk"
+  },
+  {
+   "kind": "tree",
+   "s": 4275,
+   "off": 9,
+   "at": [
+    -1258.8,
+    -252.9
+   ],
+   "conf": 0.6,
+   "frames": "333,341",
+   "desc": "Dark flat-sprayed conifer at the west side of the lane",
+   "height": 14,
+   "crown": 10,
+   "species": "cedar or cypress"
+  },
+  {
+   "kind": "tree",
+   "s": 4296,
+   "off": 4.6,
+   "at": [
+    -1241.3,
+    -264.6
+   ],
+   "conf": 0.7,
+   "frames": "341",
+   "desc": "In the footway near the kerb",
+   "height": 8,
+   "crown": 4,
+   "species": "young street tree, upright broadleaf (alder in tree data)"
+  },
+  {
+   "kind": "tree",
+   "s": 4340,
+   "off": 4.6,
+   "at": [
+    -1200.0,
+    -276.4
+   ],
+   "conf": 0.8,
+   "frames": "345,349,353",
+   "desc": "In the footway; the main tree in the view ahead",
+   "height": 11,
+   "crown": 6,
+   "species": "street tree, conical (alder in tree data)"
+  },
+  {
+   "kind": "tree",
+   "s": 4362,
+   "off": 9,
+   "at": [
+    -1177.5,
+    -275.9
+   ],
+   "conf": 0.7,
+   "frames": "357,361",
+   "desc": "Garden trees overhang the footway",
+   "height": 13,
+   "crown": 10,
+   "species": "broadleaf, dense, starting to turn"
+  },
+  {
+   "kind": "tree",
+   "s": 4376,
+   "off": 4.6,
+   "at": [
+    -1164.5,
+    -282.7
+   ],
+   "conf": 0.7,
+   "frames": "365",
+   "desc": "Sparse, slender",
+   "height": 8,
+   "crown": 3,
+   "species": "thin young street tree (alder in tree data)"
+  },
+  {
+   "kind": "tree",
+   "s": 4401,
+   "off": 9,
+   "at": [
+    -1139.2,
+    -282.8
+   ],
+   "conf": 0.7,
+   "frames": "369,373,377",
+   "desc": "Corner clump behind the white-capped wall",
+   "height": 13,
+   "crown": 11,
+   "species": "broadleaf, multi-stem"
+  },
+  {
+   "kind": "tree",
+   "s": 4425,
+   "off": 8.5,
+   "at": [
+    -1115.6,
+    -287.4
+   ],
+   "conf": 0.7,
+   "frames": "381,385,389",
+   "desc": "One of three or four in line behind the wall to s 4450",
+   "height": 14,
+   "crown": 10,
+   "species": "broadleaf turning gold"
+  },
+  {
+   "kind": "tree",
+   "s": 4440,
+   "off": 8.5,
+   "at": [
+    -1101.0,
+    -289.7
+   ],
+   "conf": 0.6,
+   "frames": "389,393",
+   "desc": "Same line",
+   "height": 14,
+   "crown": 10,
+   "species": "broadleaf turning gold (lime?)"
+  },
+  {
+   "kind": "tree",
+   "s": 4464,
+   "off": 9,
+   "at": [
+    -1077.2,
+    -292.8
+   ],
+   "conf": 0.7,
+   "frames": "397,401",
+   "desc": "Behind the wall by the shelter",
+   "height": 14,
+   "crown": 10,
+   "species": "broadleaf, twin trunk"
+  },
+  {
+   "kind": "tree",
+   "s": 4480,
+   "off": 9,
+   "at": [
+    -1061.4,
+    -295.2
+   ],
+   "conf": 0.7,
+   "frames": "401,405",
+   "desc": "Copse either side of the drive",
+   "height": 13,
+   "crown": 10,
+   "species": "broadleaf, multi-stem, yellowing"
+  },
+  {
+   "kind": "tree",
+   "s": 4513,
+   "off": 5.5,
+   "at": [
+    -1029.1,
+    -304.2
+   ],
+   "conf": 0.7,
+   "frames": "417",
+   "desc": "In the footway at the start of the service road",
+   "height": 9,
+   "crown": 6,
+   "species": "light upright broadleaf (alder in tree data)"
+  },
+  {
+   "kind": "tree",
+   "s": 4529,
+   "off": 4.5,
+   "at": [
+    -1013.6,
+    -308.3
+   ],
+   "conf": 0.7,
+   "frames": "421",
+   "desc": "On the grass verge",
+   "height": 8,
+   "crown": 6,
+   "species": "broadleaf (maple in tree data)"
+  },
+  {
+   "kind": "tree",
+   "s": 4540,
+   "off": 4.5,
+   "at": [
+    -1002.8,
+    -310.5
+   ],
+   "conf": 0.8,
+   "frames": "425",
+   "desc": "East nose of the first verge",
+   "height": 11,
+   "crown": 9,
+   "species": "round dense maple, turning"
+  },
+  {
+   "kind": "tree",
+   "s": 4557,
+   "off": 12,
+   "at": [
+    -984.3,
+    -306.8
+   ],
+   "conf": 0.75,
+   "frames": "421,425,429",
+   "desc": "Big trunk behind a low red wall on the east corner of Gloucester Road",
+   "height": 17,
+   "crown": 16,
+   "species": "oak"
+  },
+  {
+   "kind": "tree",
+   "s": 4569,
+   "off": 4.5,
+   "at": [
+    -974.4,
+    -316.8
+   ],
+   "conf": 0.7,
+   "frames": "429,433",
+   "desc": "Second verge",
+   "height": 10,
+   "crown": 8,
+   "species": "broadleaf turning, on verge"
+  },
+  {
+   "kind": "tree",
+   "s": 4585,
+   "off": 15,
+   "at": [
+    -956.4,
+    -310.3
+   ],
+   "conf": 0.85,
+   "frames": "433,437,441",
+   "desc": "LANDMARK. Large dark cedar in front of the red-brick flats, by the drive",
+   "height": 17,
+   "crown": 15,
+   "species": "cedar, layered branches"
+  },
+  {
+   "kind": "tree",
+   "s": 4589,
+   "off": 4.5,
+   "at": [
+    -954.9,
+    -321.5
+   ],
+   "conf": 0.7,
+   "frames": "437,441",
+   "desc": "Second verge, near its east nose",
+   "height": 7,
+   "crown": 5,
+   "species": "maple, yellow"
+  },
+  {
+   "kind": "tree",
+   "s": 4607,
+   "off": 4.5,
+   "at": [
+    -937.3,
+    -325.8
+   ],
+   "conf": 0.8,
+   "frames": "445",
+   "desc": "West end of the third verge",
+   "height": 10,
+   "crown": 9,
+   "species": "maple, strong yellow"
+  },
+  {
+   "kind": "tree",
+   "s": 4617,
+   "off": 11,
+   "at": [
+    -926.0,
+    -322.1
+   ],
+   "conf": 0.8,
+   "frames": "445,449",
+   "desc": "On the lawn of the buff flats",
+   "height": 8,
+   "crown": 7,
+   "species": "purple-leaved plum or maple"
+  },
+  {
+   "kind": "tree",
+   "s": 4632,
+   "off": 6.5,
+   "at": [
+    -912.7,
+    -330.4
+   ],
+   "conf": 0.85,
+   "frames": "449,453,457,461",
+   "desc": "LANDMARK. Huge pale-barked plane at the footway back, just past the section",
+   "height": 19,
+   "crown": 18,
+   "species": "London plane"
+  },
+  {
+   "kind": "tree",
+   "s": 4350,
+   "off": -9,
+   "at": [
+    -1192.5,
+    -291.5
+   ],
+   "conf": 0.7,
+   "frames": "345,349,353",
+   "desc": "Two tall open-crowned trees behind the wall east of Blandford Road",
+   "height": 12,
+   "crown": 12,
+   "species": "broadleaf, thin leaf, ivy on trunk"
+  },
+  {
+   "kind": "tree",
+   "s": 4384,
+   "off": -9,
+   "at": [
+    -1159.1,
+    -297.5
+   ],
+   "conf": 0.85,
+   "frames": "353,357,361",
+   "desc": "LANDMARK. Limbs reach over the carriageway",
+   "height": 13,
+   "crown": 14,
+   "species": "Scots pine, flat-topped, leaning, orange trunk"
+  },
+  {
+   "kind": "tree",
+   "s": 4470,
+   "off": -10,
+   "at": [
+    -1074.1,
+    -312.5
+   ],
+   "conf": 0.6,
+   "frames": "385,389,397",
+   "desc": "Continuous dark belt, s 4430 to 4500",
+   "height": 13,
+   "crown": 9,
+   "species": "conifers and evergreen broadleaf"
+  },
+  {
+   "kind": "tree",
+   "s": 4492,
+   "off": -6,
+   "at": [
+    -1051.8,
+    -311.9
+   ],
+   "conf": 0.6,
+   "frames": "405,409",
+   "desc": "Overhangs the crossing",
+   "height": 12,
+   "crown": 9,
+   "species": "false acacia (Black Locust in tree data)"
+  },
+  {
+   "kind": "tree",
+   "s": 4612,
+   "off": -9,
+   "at": [
+    -936.0,
+    -340.1
+   ],
+   "conf": 0.8,
+   "frames": "437,441,445,449,453",
+   "desc": "Stands out by the opposite bus stop",
+   "height": 10,
+   "crown": 9,
+   "species": "broadleaf, bright golden yellow"
+  },
+  {
+   "kind": "tree",
+   "s": 4600,
+   "off": -22,
+   "at": [
+    -950.4,
+    -349.8
+   ],
+   "conf": 0.6,
+   "frames": "437,441",
+   "desc": "In the research site behind the fence",
+   "height": 15,
+   "crown": 12,
+   "species": "cedar, flat-topped"
+  }
+ ],
+ "frontage_left": [
+  {
+   "kind": "driveway_or_road_mouth",
+   "s0": 4200,
+   "s1": 4209,
+   "side": "left",
+   "from": [
+    -1331.1,
+    -230.9
+   ],
+   "to": [
+    -1322.9,
+    -234.5
+   ],
+   "conf": 0.6,
+   "frames": "317",
+   "desc": "Oxford Road mouth, tall loose shrubs on its far corner"
+  },
+  {
+   "kind": "wall",
+   "s0": 4210,
+   "s1": 4227,
+   "side": "left",
+   "from": [
+    -1319.4,
+    -228.9
+   ],
+   "to": [
+    -1303.8,
+    -235.5
+   ],
+   "conf": 0.9,
+   "frames": "317,321",
+   "desc": "1.9 m buff brick, thin darker coping, red brick end pier with cap, two half-round grilled openings; part nearest the lens stepped down once",
+   "height": 1.9,
+   "colour": "#b79a66",
+   "off": 6.5
+  },
+  {
+   "kind": "gap",
+   "s0": 4227,
+   "s1": 4232,
+   "side": "left",
+   "from": [
+    -1306.3,
+    -241.5
+   ],
+   "to": [
+    -1301.7,
+    -243.4
+   ],
+   "conf": 0.7,
+   "frames": "321",
+   "desc": "Drive; green wheelie bins and a blue recycling box stand out"
+  },
+  {
+   "kind": "wall",
+   "s0": 4232,
+   "s1": 4239,
+   "side": "left",
+   "from": [
+    -1299.2,
+    -237.4
+   ],
+   "to": [
+    -1292.6,
+    -240.3
+   ],
+   "conf": 0.8,
+   "frames": "321,325",
+   "desc": "Buff brick wall 1.6 m, bright green hedge above",
+   "height": 1.6,
+   "colour": "#b79a66",
+   "off": 6.5
+  },
+  {
+   "kind": "wall",
+   "s0": 4240,
+   "s1": 4246,
+   "side": "left",
+   "from": [
+    -1291.7,
+    -240.8
+   ],
+   "to": [
+    -1286.2,
+    -243.2
+   ],
+   "conf": 0.8,
+   "frames": "325,329",
+   "desc": "Low buff wall between taller piers, hedge and railing behind",
+   "height": 1,
+   "colour": "#b79a66",
+   "off": 6.5
+  },
+  {
+   "kind": "wall",
+   "s0": 4247,
+   "s1": 4268,
+   "side": "left",
+   "from": [
+    -1285.3,
+    -243.6
+   ],
+   "to": [
+    -1266.2,
+    -252.3
+   ],
+   "conf": 0.85,
+   "frames": "329,333",
+   "desc": "Low red-brown brick wall, ivy then clipped green hedge above; set back a little at the shelter",
+   "height": 0.7,
+   "colour": "#7d4a38",
+   "off": 6.5
+  },
+  {
+   "kind": "fence",
+   "s0": 4268,
+   "s1": 4277,
+   "side": "left",
+   "from": [
+    -1268.8,
+    -258.2
+   ],
+   "to": [
+    -1260.6,
+    -261.9
+   ],
+   "conf": 0.7,
+   "frames": "333",
+   "desc": "Brick piers with timber panels, dark bin"
+  },
+  {
+   "kind": "gap",
+   "s0": 4277,
+   "s1": 4283,
+   "side": "left",
+   "from": [
+    -1260.6,
+    -261.9
+   ],
+   "to": [
+    -1255.0,
+    -264.1
+   ],
+   "conf": 0.8,
+   "frames": "341",
+   "desc": "Private lane with red block paving across the footway"
+  },
+  {
+   "kind": "wall",
+   "s0": 4284,
+   "s1": 4303,
+   "side": "left",
+   "from": [
+    -1251.7,
+    -258.4
+   ],
+   "to": [
+    -1234.1,
+    -265.4
+   ],
+   "conf": 0.9,
+   "frames": "341,345",
+   "desc": "Tall orange-red brick pier and wall 1.9 m (one bright new length, then older purple-brown), curved in to drive openings, stone-tiled coping",
+   "height": 1.9,
+   "colour": "#93452f",
+   "off": 6.5
+  },
+  {
+   "kind": "wall",
+   "s0": 4304,
+   "s1": 4324,
+   "side": "left",
+   "from": [
+    -1233.1,
+    -265.8
+   ],
+   "to": [
+    -1214.8,
+    -271.5
+   ],
+   "conf": 0.85,
+   "frames": "345,349",
+   "desc": "Low rough brown stone or brick wall with tall overgrown hedge",
+   "height": 0.7,
+   "colour": "#6d5a44",
+   "off": 6.5
+  },
+  {
+   "kind": "gap",
+   "s0": 4324,
+   "s1": 4328,
+   "side": "left",
+   "from": [
+    -1216.5,
+    -277.8
+   ],
+   "to": [
+    -1212.6,
+    -278.7
+   ],
+   "conf": 0.8,
+   "frames": "349",
+   "desc": "Drive to the villas, dropped kerb, black asphalt apron"
+  },
+  {
+   "kind": "wall",
+   "s0": 4328,
+   "s1": 4383,
+   "side": "left",
+   "from": [
+    -1211.4,
+    -272.3
+   ],
+   "to": [
+    -1157.3,
+    -282.1
+   ],
+   "conf": 0.85,
+   "frames": "349,353,357,361,365",
+   "desc": "Low ragstone-like brown wall 0.8 m with square brick piers at three drives, shrubs and hedge behind; white slab nameboard on short legs by a pier at s 4346",
+   "height": 0.8,
+   "colour": "#7b6a50",
+   "off": 6.5
+  },
+  {
+   "kind": "cabinet",
+   "s": 4373,
+   "off": 6,
+   "at": [
+    -1167.2,
+    -280.8
+   ],
+   "conf": 0.85,
+   "frames": "357,361",
+   "desc": "Dark green telecom cabinet, about 1.4 m, against the wall"
+  },
+  {
+   "kind": "nameplate",
+   "s": 4394,
+   "off": 7,
+   "at": [
+    -1146.4,
+    -283.5
+   ],
+   "conf": 0.9,
+   "frames": "369,373",
+   "desc": "White street nameplate on two black legs in front of the corner wall"
+  },
+  {
+   "kind": "postbox_wall",
+   "s": 4396,
+   "off": 7,
+   "at": [
+    -1144.4,
+    -283.9
+   ],
+   "conf": 0.95,
+   "frames": "365,369,373",
+   "desc": "Red GR WALL box set into a brick pier of the corner wall (not a pillar box)",
+   "osm": "n3177559531"
+  },
+  {
+   "kind": "wall",
+   "s0": 4392,
+   "s1": 4484,
+   "side": "left",
+   "from": [
+    -1148.4,
+    -283.5
+   ],
+   "to": [
+    -1057.8,
+    -298.1
+   ],
+   "conf": 0.98,
+   "frames": "369 to 409",
+   "desc": "LANDMARK. 90 m of brown stock brick wall, 1.6 m: moulded WHITE coping, a second white string band halfway down, and brick piers every 4 to 5 m with big white pyramid caps. The thing a local would miss most",
+   "height": 1.6,
+   "colour": "#7a6040",
+   "trim": "#f1efe8",
+   "pier_spacing": 4.5,
+   "off": 6.7
+  },
+  {
+   "kind": "gate",
+   "s": 4443,
+   "off": 8,
+   "at": [
+    -1098.1,
+    -290.6
+   ],
+   "conf": 0.9,
+   "frames": "393,397",
+   "desc": "Ornate black wrought-iron pedestrian double gate between piers, slate-blue name plaque",
+   "osm": "n3177559565"
+  },
+  {
+   "kind": "gate",
+   "s": 4486,
+   "off": 8.5,
+   "at": [
+    -1055.5,
+    -296.6
+   ],
+   "conf": 0.85,
+   "frames": "405,409",
+   "desc": "Vehicle entrance: black iron gates, large grey plaques on the west pier, drifts of brown leaves",
+   "osm": "n8798386417"
+  },
+  {
+   "kind": "wall",
+   "s0": 4488,
+   "s1": 4500,
+   "side": "left",
+   "from": [
+    -1053.7,
+    -297.9
+   ],
+   "to": [
+    -1041.8,
+    -299.8
+   ],
+   "conf": 0.95,
+   "frames": "409,413",
+   "desc": "White-capped wall resumes; the last three piers are close together with gabled caps",
+   "height": 1.2,
+   "colour": "#7a6040",
+   "trim": "#f1efe8",
+   "off": 7.5
+  },
+  {
+   "kind": "wall",
+   "s0": 4502,
+   "s1": 4540,
+   "side": "left",
+   "from": [
+    -1038.8,
+    -293.7
+   ],
+   "to": [
+    -1001.0,
+    -301.1
+   ],
+   "conf": 0.85,
+   "frames": "413,417,421,425",
+   "desc": "Low red-brown brick wall along the service road, thick mixed shrubs above",
+   "height": 0.8,
+   "colour": "#7b4d3a",
+   "off": 14
+  },
+  {
+   "kind": "fence",
+   "s0": 4553,
+   "s1": 4562,
+   "side": "left",
+   "from": [
+    -987.7,
+    -303.9
+   ],
+   "to": [
+    -979.0,
+    -306.0
+   ],
+   "conf": 0.85,
+   "frames": "421,425",
+   "desc": "Dark green close-boarded fence on the east corner of Gloucester Road, then low orange-red brick wall; white nameplate on two black legs between them",
+   "height": 1.6,
+   "off": 14
+  },
+  {
+   "kind": "hedge",
+   "s0": 4575,
+   "s1": 4592,
+   "side": "left",
+   "from": [
+    -966.6,
+    -309.9
+   ],
+   "to": [
+    -950.0,
+    -313.9
+   ],
+   "conf": 0.9,
+   "frames": "433,437,441",
+   "desc": "Clipped dark hedge 1.7 m in front of the flats, broken by a drive with a small dark red name board on white legs",
+   "height": 1.7,
+   "off": 13
+  },
+  {
+   "kind": "wall",
+   "s0": 4602,
+   "s1": 4630,
+   "side": "left",
+   "from": [
+    -941.2,
+    -320.1
+   ],
+   "to": [
+    -913.9,
+    -327.4
+   ],
+   "conf": 0.9,
+   "frames": "445,449,453,457",
+   "desc": "Low buff brick retaining wall 0.8 m, lawn above, gap with steps",
+   "height": 0.8,
+   "colour": "#a98a6c",
+   "off": 9
+  }
+ ],
+ "frontage_right": [
+  {
+   "kind": "wall",
+   "s0": 4212,
+   "s1": 4300,
+   "side": "right",
+   "from": [
+    -1322.7,
+    -241.6
+   ],
+   "to": [
+    -1241.7,
+    -276.4
+   ],
+   "conf": 0.6,
+   "frames": "321,325,333,341",
+   "desc": "Dark brown brick walls 0.8 to 1.2 m with panel fences and hedges; white timber drive gates at about s 4290; partly behind the mount",
+   "off": -6.5
+  },
+  {
+   "kind": "hedge",
+   "s0": 4300,
+   "s1": 4322,
+   "side": "right",
+   "from": [
+    -1241.7,
+    -276.4
+   ],
+   "to": [
+    -1220.1,
+    -283.6
+   ],
+   "conf": 0.8,
+   "frames": "345,349",
+   "desc": "Tall dark hedge with bronze-leaved shrub on the west side of Blandford Road and beyond it",
+   "height": 2,
+   "off": -6.5
+  },
+  {
+   "kind": "nameplate",
+   "s": 4330,
+   "off": -7,
+   "at": [
+    -1211.9,
+    -286.0
+   ],
+   "conf": 0.85,
+   "frames": "341,345",
+   "desc": "White street nameplate low in the hedge at the Blandford Road corner"
+  },
+  {
+   "kind": "wall",
+   "s0": 4332,
+   "s1": 4385,
+   "side": "right",
+   "from": [
+    -1209.9,
+    -285.9
+   ],
+   "to": [
+    -1157.6,
+    -295.2
+   ],
+   "conf": 0.8,
+   "frames": "353,357,361",
+   "desc": "Dark stock and red brick wall about 1 m, drive gaps, shrubs over it",
+   "height": 1,
+   "off": -6.5
+  },
+  {
+   "kind": "fence",
+   "s0": 4385,
+   "s1": 4410,
+   "side": "right",
+   "from": [
+    -1157.9,
+    -296.7
+   ],
+   "to": [
+    -1133.2,
+    -301.1
+   ],
+   "conf": 0.85,
+   "frames": "361,365,369",
+   "desc": "Low planted beds and pale new close-boarded fence behind them",
+   "height": 1.7,
+   "off": -8
+  },
+  {
+   "kind": "planting",
+   "s0": 4425,
+   "s1": 4490,
+   "side": "right",
+   "from": [
+    -1118.3,
+    -302.6
+   ],
+   "to": [
+    -1053.9,
+    -312.5
+   ],
+   "conf": 0.85,
+   "frames": "377 to 405",
+   "desc": "Thick evergreen belt; black railings at the back of the footway; houses not visible from the road",
+   "off": -7
+  },
+  {
+   "kind": "fence",
+   "s0": 4510,
+   "s1": 4592,
+   "side": "right",
+   "from": [
+    -1034.7,
+    -316.8
+   ],
+   "to": [
+    -954.9,
+    -334.3
+   ],
+   "conf": 0.95,
+   "frames": "409 to 437",
+   "desc": "Tall black metal fence, 2.5 to 3 m, solid with ivy, and a ground-ivy bank in front: a continuous dark wall of green",
+   "height": 2.7,
+   "off": -8,
+   "osm": "w813133856"
+  },
+  {
+   "kind": "entrance",
+   "s": 4595,
+   "off": -9,
+   "at": [
+    -952.2,
+    -336.0
+   ],
+   "conf": 0.95,
+   "frames": "429 to 441",
+   "desc": "Gated entrance of the research site (Stanton Avenue): white board with black lettering on two white posts, low kerbed flare. Use an invented or plain text"
+  }
+ ],
+ "service_road": [
+  {
+   "kind": "service_road",
+   "s0": 4506,
+   "s1": 4550,
+   "side": "left",
+   "from": [
+    -1035.2,
+    -298.4
+   ],
+   "to": [
+    -991.9,
+    -307.0
+   ],
+   "conf": 0.95,
+   "frames": "413,417,421,425",
+   "desc": "Narrow road parallel to the main road, entered just after the crossing; cars parked along its north side",
+   "off": 10
+  },
+  {
+   "kind": "service_road",
+   "s0": 4553,
+   "s1": 4597,
+   "side": "left",
+   "from": [
+    -988.7,
+    -307.8
+   ],
+   "to": [
+    -945.9,
+    -318.0
+   ],
+   "conf": 0.95,
+   "frames": "429 to 445",
+   "desc": "Continues east of Gloucester Road with a parked row nose to tail on its north side, rejoins the main road at s 4597",
+   "off": 10
+  },
+  {
+   "kind": "grass_verge",
+   "s0": 4511,
+   "s1": 4545,
+   "side": "left",
+   "from": [
+    -1031.2,
+    -304.3
+   ],
+   "to": [
+    -997.8,
+    -310.9
+   ],
+   "conf": 0.95,
+   "frames": "417,421,425",
+   "desc": "Long lens of worn grass between the roads, granite-type kerb, fallen leaves, small trees",
+   "width": 4,
+   "off": 5
+  },
+  {
+   "kind": "grass_verge",
+   "s0": 4555,
+   "s1": 4592,
+   "side": "left",
+   "from": [
+    -987.9,
+    -313.1
+   ],
+   "to": [
+    -951.9,
+    -321.7
+   ],
+   "conf": 0.95,
+   "frames": "429 to 441",
+   "desc": "Second lens. East nose edged with a strip of small setts or cobbles",
+   "width": 4.5,
+   "off": 5
+  },
+  {
+   "kind": "grass_verge",
+   "s0": 4601,
+   "s1": 4635,
+   "side": "left",
+   "from": [
+    -943.1,
+    -323.8
+   ],
+   "to": [
+    -910.1,
+    -332.6
+   ],
+   "conf": 0.95,
+   "frames": "445,449,453,457",
+   "desc": "Third strip between kerb and footway, setts at its nose; footway runs behind it",
+   "width": 2.5,
+   "off": 5
+  }
+ ],
+ "footways": [
+  {
+   "kind": "footway",
+   "s0": 4200,
+   "s1": 4505,
+   "side": "left",
+   "from": [
+    -1329.2,
+    -226.3
+   ],
+   "to": [
+    -1037.1,
+    -303.1
+   ],
+   "conf": 0.9,
+   "frames": "317 to 413",
+   "desc": "Grey-buff rectangular concrete slabs, uneven, about 2.5 to 3 m wide, pale granite kerb; black asphalt aprons at drives; leaf litter along the wall",
+   "off": 5
+  },
+  {
+   "kind": "footway",
+   "s0": 4200,
+   "s1": 4600,
+   "side": "right",
+   "from": [
+    -1333.1,
+    -235.5
+   ],
+   "to": [
+    -946.4,
+    -333.2
+   ],
+   "conf": 0.8,
+   "frames": "341 to 437",
+   "desc": "Same slabs, narrower, about 2 m; ivy and leaves spill on to it east of s 4510",
+   "off": -5
+  }
+ ],
+ "bollards": [
+  {
+   "kind": "bollard",
+   "s": 4478,
+   "off": -5.5,
+   "at": [
+    -1065.5,
+    -309.2
+   ],
+   "conf": 0.7,
+   "frames": "405,409",
+   "desc": "Short square timber post on the grass edge"
+  },
+  {
+   "kind": "bollard",
+   "s": 4483,
+   "off": -5.5,
+   "at": [
+    -1060.6,
+    -310.0
+   ],
+   "conf": 0.7,
+   "frames": "405,409",
+   "desc": "Short square timber post on the grass edge"
+  },
+  {
+   "kind": "bollard",
+   "s": 4488,
+   "off": -5.5,
+   "at": [
+    -1055.7,
+    -310.8
+   ],
+   "conf": 0.7,
+   "frames": "405,409",
+   "desc": "Short square timber post on the grass edge"
+  }
+ ],
+ "signs": [
+  {
+   "kind": "sign",
+   "s": 4412,
+   "off": 5.2,
+   "at": [
+    -1129.0,
+    -288.4
+   ],
+   "conf": 0.9,
+   "frames": "377,381",
+   "desc": "On the lamp column: red triangle \"traffic signals ahead\" with a small 20 roundel under it"
+  },
+  {
+   "kind": "sign",
+   "s": 4560,
+   "off": -5.2,
+   "at": [
+    -985.4,
+    -324.2
+   ],
+   "conf": 0.85,
+   "frames": "421,425",
+   "desc": "On the lamp column: triangle seen from behind and 20 repeater"
+  }
+ ],
+ "temporary": [
+  "Estate-agent boards, sale hoardings, flags and cones in the frames are not permanent; leave them out or use generic ones"
+ ],
+ "parking": [
+  {
+   "kind": "bay_row",
+   "s0": 4508,
+   "s1": 4548,
+   "off": 11.5,
+   "desc": "Kerb parking on the north side of the service road"
+  },
+  {
+   "kind": "bay_row",
+   "s0": 4556,
+   "s1": 4596,
+   "off": 12,
+   "desc": "Same, longer row"
+  },
+  {
+   "kind": "none",
+   "s0": 4200,
+   "s1": 4505,
+   "desc": "No cars parked on the main carriageway"
+  }
+ ]
+}

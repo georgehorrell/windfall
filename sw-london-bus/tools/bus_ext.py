@@ -44,7 +44,7 @@ def mir(p): return affinity.scale(p, -1, 1, origin=(0, 0))
 def fl(x0, x1, v0, v1, side, r=.06): a, b = sorted((float(X(x0, side)), float(X(x1, side)))); return rrect(a, v0, b, v1, r)
 
 # RED is deeper than the finished colour looks: the game's tone curve lifts sunlit paint, and a brighter or yellower red goes pink or orange there
-RED, SKIRT, BLACK, RUB = '#860206', '#131315', '#08090a', '#0d0d0e'; SKV = .405
+RED, SKIRT, BLACK, RUB = '#720104', '#131315', '#08090a', '#0d0d0e'; SKV = .405
 # ---- openings, all in (s, v)
 _low = lambda w, v0, k: [(q, v0 + k * abs(q) ** 2.6) for q in np.linspace(-w, w, 25)]
 WS = rpoly([*_low(1.44, 1.055, .072), (1.40, 2.44), (-1.40, 2.44)], .08)
@@ -211,9 +211,9 @@ def lod(p):
     sh = outline().simplify(.004).difference(unary_union([q(h, .03) for h in ARCH])); win = q(unary_union([UWS, WS, *UP, *LO, DW, *[d.buffer(-.05) for d in DOORS]]), .02); win = win.difference(unary_union([sbox((d.bounds[0] + d.bounds[2]) / 2 - .03, 0, (d.bounds[0] + d.bounds[2]) / 2 + .03, 3) for d in DOORS])); win = two(unary_union([win, q(RW, .02)]))
     trimk = two(unary_union([rrect(-1.6, 1.02, 1.6, 2.93, 0), sbox(float(X(4.62)), 2.95, float(X(-4.84)), 3.81), sbox(-float(X(-4.84)), 2.95, -float(X(4.62)), 3.81), sbox(-1.62, 2.96, 1.62, 3.84), *[q(d.buffer(.03), .02) for d in DOORS], *[sbox(*g.buffer(.03).bounds) for g in (*LO, DW, *TL, RNUM, GRL, FGR)]]))
     x1, x2 = float(X(2.42)), float(X(-.30, -1)); ads = [(sbox(x1 - 1.976, 2.425, x1 + 1.976, 2.805), '#14294e'), (sbox(x2 - 1.67, 2.36, x2 + 1.67, 2.86), '#e6dcc4'), (sbox(L - .6, 1.17, L + .6, 1.71), '#f0c23a')]; adu = two(unary_union([g for g, _ in ads])); lam = [(q(HL, .02), '#cfd6da'), (q(mir(HL), .02), '#cfd6da'), *[(g.buffer(-.02).simplify(.03), '#8c0c0c') for g in TL], (sbox(-.265, .557, .265, .673), '#e6e4dc'), (sbox(L - .265, .922, L + .265, 1.038), '#e2b40c'), (sbox(-1.02, 2.53, 1.02, 2.85), '#2a1604'), (sbox(L - .31, 2.465, L + .31, 2.755), '#2a1604')]; lu = two(unary_union([g for g, _ in lam]))
-    rest = sh.difference(unary_union([win, trimk, adu, lu])); sk = sbox(-9, 0, 2 * L, SKV); skin(p, rest.difference(sk), 0, RED, .28); skin(p, rest.intersection(sk), 0, SKIRT, .6); skin(p, trimk.intersection(sh).difference(unary_union([win, lu, adu])), 0, '#08090a', .2); skin(p, win.intersection(sh).difference(adu), 0, '#12181b', .05)
+    rest = sh.difference(unary_union([win, trimk, adu, lu])); sk = sbox(-9, 0, 2 * L, SKV); skin(p, rest.difference(sk), 0, '#620104', .28); skin(p, rest.intersection(sk), 0, SKIRT, .6); skin(p, trimk.intersection(sh).difference(unary_union([win, lu, adu])), 0, '#08090a', .2); skin(p, win.intersection(sh).difference(adu), 0, '#12181b', .05)
     for g, c in ads + lam: skin(p, g, 0, c, .35)
-    s = np.unique(np.round(np.r_[GF, X(4.5), X(0), X(-4.9), -X(4.5), -X(0), -X(-4.9), GR, -GR], 3)); s = s[s > -L + .01]; r, _ = S(s, np.full(len(s), VT)); V, T = grid(np.stack([r, np.c_[r[:, 0] * .8, r[:, 1] + .06, r[:, 2] * 0]]), wrap_v=True); p.add(V, T if np.cross(V[T[0, 1]] - V[T[0, 0]], V[T[0, 2]] - V[T[0, 0]])[1] > 0 else T[:, ::-1], RED, .3)
+    s = np.unique(np.round(np.r_[GF, X(4.5), X(0), X(-4.9), -X(4.5), -X(0), -X(-4.9), GR, -GR], 3)); s = s[s > -L + .01]; r, _ = S(s, np.full(len(s), VT)); V, T = grid(np.stack([r, np.c_[r[:, 0] * .8, r[:, 1] + .06, r[:, 2] * 0]]), wrap_v=True); p.add(V, T if np.cross(V[T[0, 1]] - V[T[0, 0]], V[T[0, 2]] - V[T[0, 0]])[1] > 0 else T[:, ::-1], '#620104', .3)
     GF, GS, GR, GV, GVS = k
     for x0, x1 in ((-5.2, -3.4), (-2.2, 2.2), (3.4, 4.85)): p.add(*rbox((x1 - x0, .02, 2.2), 0, 1, ((x0 + x1) / 2, .30, 0)), '#050505', .9)
     for x in (AXF, AXR):

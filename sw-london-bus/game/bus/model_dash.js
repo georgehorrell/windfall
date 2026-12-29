@@ -25,11 +25,11 @@ export function makeDisplays(ctx, M) {
   const halves = (g, s) => { let best = [s], w = 1e9; for (let i = s.indexOf(' '); i > 0; i = s.indexOf(' ', i + 1)) { const a = s.slice(0, i).replace(/\s*\/$/, ''), b = s.slice(i + 1).replace(/^\/\s*/, ''), m = Math.max(g.measureText(a).width, g.measureText(b).width); if (a && b && m < w) { w = m; best = [a, b]; } } return best; };
   const wide = (g, s, px, b = 700) => { g.font = `${b} ${px}px ${FONT}`; return g.measureText(s).width; };
   /* a name too long for one readable line goes on two, as on the real blinds */
-  const lines = (p, h) => { const q = Math.floor(h * .47), one = p.px * Math.min(1, p.w / wide(led.g, p.s, p.px) / .72); if (one >= q * 1.12) return [p]; const s = halves(led.g, p.s); return s.length < 2 ? [p] : s.map((s, i) => ({ ...p, s, px: q, y: i * h / 2, h: h / 2 })); };
+  const lines = (p, h) => { const q = Math.floor(h * .47), one = p.px * Math.min(1, p.w / wide(led.g, p.s, p.px) / .72); if (one >= q * 1.45) return [p]; const s = halves(led.g, p.s); return s.length < 2 ? [p] : s.map((s, i) => ({ ...p, s, px: q, y: i * h / 2, h: h / 2 })); };
   function row(k, parts) { const [x, y, w, h] = led.L[k], g = led.g; g.fillStyle = '#000'; g.fillRect(x, y, w, h); const keep = led.L[k]; for (const p of parts.flatMap(p => p.two ? lines(p, h) : [p])) { led.L[k] = [x + p.x, y + (p.y || 0), p.w, p.h || h]; ledText(k, p.s, { px: p.px, at: p.at, b: p.b }); led.L[k] = keep; } crisp(k); led.t.needsUpdate = true; }
   function setBlind(r, d) {
     route = String(r ?? ''); dest = String(d ?? ''); if (!led) return; const n = route.length > 2 ? 58 : 44;
-    row('front', [{ x: 11, w: 200 - n - 25, s: dest, px: 25, two: 1 }, { x: 200 - n - 9, w: n, s: route, px: 36, b: 800 }]); row('side', [{ x: 2, w: 50, s: route, px: 32, b: 800 }, { x: 58, w: 108, s: dest, px: 26, two: 1 }]); row('rear', [{ x: 1, w: 58, s: route, px: 33, b: 800 }]);
+    row('front', [{ x: 15, w: 200 - n - 29, s: dest, px: 25, two: 1 }, { x: 200 - n - 9, w: n, s: route, px: 36, b: 800 }]); row('side', [{ x: 2, w: 50, s: route, px: 32, b: 800 }, { x: 58, w: 108, s: dest, px: 26, two: 1 }]); row('rear', [{ x: 1, w: 58, s: route, px: 33, b: 800 }]);
   }
   function setSign(s) { if (s === sign || !led) return; sign = s; row('saloon', [{ x: 2, w: 156, s, px: 16 }]); }
   /* ---- instrument cluster: a backlit panel with two dials, redrawn when a needle has moved enough to see */
@@ -53,7 +53,7 @@ export function makeDisplays(ctx, M) {
     T(g, String(Math.round(mph)), CX[0], CY + 44, 34, over ? '#ff6a52' : '#eef2f0', 700); needle(g, CX[0], mph / 60, '#ff7a2e'); needle(g, CX[1], (air - .35) / 12, '#c9d2d2', R - 30, 4); needle(g, CX[1], air / 12, '#ff7a2e');
     // centre screen
     g.fillStyle = '#0a1216'; g.beginPath(); g.roundRect(276, 14, 248, 272, 10); g.fill(); arrow(g, 300, 38, -1, L); arrow(g, 500, 38, 1, Rr); T(g, clock(hr), 400, 39, 32, '#eaf3f0', 600);
-    g.fillStyle = '#1c2a30'; g.fillRect(288, 62, 224, 2); T(g, b.gear === 'D' ? 'D' : b.gear, 326, 104, 62, '#eaf3f0', 700); if (b.gear === 'D') T(g, String(b.gearNo || 1), 360, 122, 24, '#8fa3a6', 600);
+    g.fillStyle = '#1c2a30'; g.fillRect(288, 62, 224, 2); T(g, b.gear || 'N', 326, 104, 62, b.gear === 'R' ? '#ffb02e' : '#eaf3f0', 700); if (b.gear === 'D') T(g, String(b.gearNo || 1), 360, 122, 24, '#8fa3a6', 600);
     g.strokeStyle = '#d23b2b'; g.lineWidth = 8; g.fillStyle = '#f4f4f0'; g.beginPath(); g.arc(454, 106, 33, 0, TAU); g.fill(); g.stroke(); T(g, String(lim), 454, 108, 32, '#101010', 800);
     const chip = (x, w, s, on, col) => { g.fillStyle = on ? col : '#121c20'; g.beginPath(); g.roundRect(x, 152, w, 30, 6); g.fill(); T(g, s, x + w / 2, 168, 16, on ? '#0b0d0e' : '#3d4b50', 700); }; chip(288, 70, 'DOORS', door, '#ffb02e'); chip(363, 74, 'BRAKE', b.handbrake, '#ff5a46'); chip(442, 70, 'STOP', bell, '#ffd23c');
     T(g, 'Next stop', 290, 204, 14, '#7f9296', 500, 'left'); name(g, st ? st.name : 'Not in service', 290, 227, 222, 21, 17, '#eaf3f0', 17); if (sh) T(g, late > 0 ? late + ' min late' : late < 0 ? -late + ' min early' : 'On time', 290, 264, 19, late > 1 ? '#ffb02e' : late < -1 ? '#7fc4ff' : '#5fe08a', 600, 'left'); if (b.kneel > .05) T(g, 'KNEEL', 510, 260, 17, '#ffb02e', 700, 'right'); else if (b.headlights) T(g, 'LIGHTS', 510, 260, 17, '#3fae6b', 700, 'right'); k.t.needsUpdate = true;

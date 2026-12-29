@@ -5,8 +5,9 @@ import { gzJson } from '../core/data.js';
 import { MODELS, COL } from './furniture_models.js';
 import { createSheet, dirH } from './furniture_signs.js';
 /* model: [capacity, visible to (m), detailed to (m, 0 = one level), casts into the wide shadow cascade] */
-const SPEC = { lampLed: [150, 420, 55, 1], lampOld: [100, 420, 55, 1], lampHeritage: [60, 420, 45, 1], signal: [60, 380, 60, 1], ped: [50, 200, 50, 0], button: [50, 60, 0, 0], belisha: [24, 380, 50, 1], bollard: [60, 130, 0, 0], bollardHeritage: [60, 130, 0, 0], bollardWood: [60, 130, 0, 0], rail: [80, 170, 0, 0], bin: [40, 150, 0, 0], cabinet: [40, 170, 0, 0], postbox: [16, 260, 0, 1], phone: [8, 300, 0, 1], bench: [30, 130, 0, 0], legs: [30, 60, 0, 0], post: [130, 170, 40, 0], wheelie: [90, 100, 0, 0], cycle: [70, 110, 0, 0], stop: [24, 260, 45, 1], shelter: [14, 320, 0, 1], cone: [30, 120, 0, 0], barrier: [18, 160, 0, 0], scaffold: [12, 330, 45, 1], ladder: [3, 120, 0, 0], spoil: [3, 120, 0, 0] }, PLATES = 260;
+const SPEC = { lampLed: [150, 420, 55, 1], lampOld: [100, 420, 55, 1], lampHeritage: [60, 420, 45, 1], signal: [60, 380, 60, 1], ped: [50, 200, 50, 0], button: [50, 60, 0, 0], belisha: [24, 380, 50, 1], bollard: [60, 130, 0, 0], bollardHeritage: [60, 130, 0, 0], bollardWood: [60, 130, 0, 0], rail: [80, 170, 0, 0], bin: [40, 150, 0, 0], cabinet: [40, 170, 0, 0], postbox: [16, 260, 0, 1], phone: [8, 300, 0, 1], bench: [30, 130, 0, 0], legs: [30, 60, 0, 0], post: [130, 170, 40, 0], wheelie: [90, 100, 0, 0], cycle: [70, 110, 0, 0], stop: [24, 260, 45, 1], shelter: [14, 320, 0, 1], cone: [30, 120, 0, 0], barrier: [18, 160, 0, 0], scaffold: [12, 330, 45, 1], ladder: [3, 120, 0, 0], spoil: [3, 120, 0, 0], basket: [20, 130, 0, 0], kiosk: [6, 260, 0, 1], ticket: [10, 90, 0, 0], fingerpost: [6, 110, 0, 0], flagpole: [3, 330, 0, 1], memorial: [2, 300, 0, 1], railGreen: [50, 170, 0, 0] }, PLATES = 260;
 const PAINT = { black: [.012, .013, .014], blue: [.02, .07, .2], green: [.02, .1, .04], brown: [.09, .045, .02], grey: [.12, .12, .125] };
+const LAMP = { slim: [.13, .145, .14], dark: [.022, .045, .037], black: [.012, .013, .014] };
 export async function create(ctx) {
   const root = new THREE.Group(); root.name = 'furniture'; root.matrixAutoUpdate = false; ctx.scene.add(root); const sheet = await createSheet(ctx), works = await gzJson('assets/furniture/works.json.gz').catch(() => ({}));
   const U = { uGlow: { value: [0, 1, 2, 3, 4, 5].map(() => new THREE.Vector3()) }, uWetF: { value: 0 }, sheet: { value: sheet.tex }, uPlate: { value: .0 } };
@@ -34,17 +35,21 @@ export async function create(ctx) {
   const plates = new THREE.Mesh(pg, pm); plates.name = 'sign plates'; plates.frustumCulled = false; plates.matrixAutoUpdate = false; plates.receiveShadow = true; root.add(plates);
 
   /* ---- records: one item -> parts [{model, x, y, z, h, lift, c, glass}] and plates [{x, y, z, h, w, hh, rect | slot}] */
+  /* streets we have photos or map points for: net's guesses there give way to the real things. Wrapped here so lamps light, and people avoid, the same posts we draw. */
+  const N0 = ctx.mods.net; if (N0?.furniture && works.street) { const W = works.street, g = N0.furniture.bind(N0), Z = W.zone, R2 = W.route, near = (L, o, r) => { for (let i = 0; i < L.length; i += 2) if ((L[i] - o.x) ** 2 + (L[i + 1] - o.y) ** 2 < r * r) return true; return false; }, inZ = new Set(W.zoneDrop), inR = new Set(W.routeDrop);
+    N0.furniture = async (cx, cy) => { const l = await g(cx, cy) || [], add = W.items[cellKey(cx, cy)] || []; return l.filter(o => !(inZ.has(o.kind) && near(Z, o, 18)) && !(inR.has(o.kind) && near(R2, o, 60)) && !add.some(a => (a.x - o.x) ** 2 + (a.y - o.y) ** 2 < 1)).concat(add); }; }
   const cells = new Map(), R = sheet.rects, Q = Math.PI / 2, off = (o, f, l) => [o.x + Math.cos(o.h) * f - Math.sin(o.h) * l, o.y + Math.sin(o.h) * f + Math.cos(o.h) * l];
   function expand(o) {
     const z = ctx.data.height(o.x, o.y) + .12, P = [], S = [], h = o.h || 0, seed = hash2(Math.round(o.x * 10), Math.round(o.y * 10)), p = (m, e = {}) => { P.push({ m, x: o.x, y: o.y, z, h, lift: 0, ...e }); return p; }, s = (y, w, hh, src, e = {}) => S.push({ x: o.x, y: o.y, z: z + y, h, w, hh, ...src, ...e });
     const post = (top, e) => p('post', { lift: top - 2, ...e }), front = (d, l = 0, a = h) => ({ x: o.x + Math.cos(a) * d - Math.sin(a) * l, y: o.y + Math.sin(a) * d + Math.cos(a) * l });
     switch (o.kind) {
-      case 'lamp': p(o.style === 'heritage' ? 'lampHeritage' : o.style === 'old' ? 'lampOld' : 'lampLed', { lift: (o.height || 8) - 5 }); break;
+      case 'lamp': p(o.style === 'heritage' ? 'lampHeritage' : o.style === 'old' ? 'lampOld' : 'lampLed', { lift: (o.height || 8) - 5, c: LAMP[o.style] || LAMP.slim }); if (o.basket) p('basket'); break;
+      case 'kiosk': case 'ticket': case 'fingerpost': case 'flagpole': case 'memorial': p(o.kind); break;
       case 'signal': { p('signal', { sig: o.id, group: o.group }); if (o.ped) { const a = o.ph ?? h + (o.far ? -Q : Q); p('ped', { h: a, sig: o.id, group: 'p' }); p('button', { h: a }); } break; }
       case 'signalped': p('ped', { h: o.ph ?? h, sig: o.id, group: 'p' }); p('button', { h: o.ph ?? h }); break;
       case 'belisha': p('belisha', { bel: seed % 100 / 100 }); break;
       case 'bollard': p(o.style === 'heritage' ? 'bollardHeritage' : o.style === 'wood' ? 'bollardWood' : 'bollard'); break;
-      case 'guardrail': { const n = Math.max(1, Math.round((o.len || 2) / 2)); for (let i = 0; i < n; i++) p('rail', front(0, (i - (n - 1) / 2) * 1.98)); break; }
+      case 'guardrail': { const n = Math.max(1, Math.round((o.len || 2) / 2)); for (let i = 0; i < n; i++) p(o.style === 'green' ? 'railGreen' : 'rail', front(0, (i - (n - 1) / 2) * 1.98)); break; }
       case 'bin': case 'cabinet': case 'postbox': case 'bench': p(o.kind, { sy: o.kind === 'cabinet' ? [.72, .9, 1.12][o.size ?? 1] : 1 }); break;
       case 'phone': p('phone', { glass: 'phoneGlass' }); break;
       case 'nameplate': { const e = { ...(o.post ? front(.012) : front(.03)) }; if (o.post) p('legs'); s(o.post ? .46 : .9, 1.12, .176, { slot: 'name', key: 'n' + o.text + (o.code || ''), o }, e); break; }

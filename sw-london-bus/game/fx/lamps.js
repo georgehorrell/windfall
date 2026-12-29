@@ -20,11 +20,11 @@ export function createLamps(ctx) {
   const sets = new Map(); let cellSig = '', dirty = false, furn = [], cars = [];
   /* rows: {x, y, reach, E (lux below), warm 0..1, kind 'lamp' | 'beam' | 'window', h (heading, for beam and window: the way the light goes)} in world metres */
   const setLights = (key, rows) => rows && rows.length ? sets.set(key, rows) : sets.delete(key);
-  const cellLamps = new Map(), WARM = { led: .52, old: 1, heritage: .72 };
+  const cellLamps = new Map(), WARM = { led: .7, old: 1, heritage: .72 };
   function gather(bx, by) {                                                                                              // net.furniture may answer at once or later
     const N = ctx.mods.net; if (!N || !N.furniture) return; const cx = Math.floor(bx / 250), cy = Math.floor(by / 250), sig = cx + '_' + cy; if (sig !== cellSig) { cellSig = sig; dirty = true; for (const k of cellLamps.keys()) { const [a, b] = k.split('_').map(Number); if (Math.abs(a - cx) > 2 || Math.abs(b - cy) > 2) cellLamps.delete(k); } }
     for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const k = (cx + i) + '_' + (cy + j); if (cellLamps.has(k)) continue; cellLamps.set(k, []);
-      Promise.resolve().then(() => N.furniture(cx + i, cy + j)).then(list => { const out = []; for (const f of list || []) if (/^lamp|streetlight/i.test(f.kind)) { const arm = f.arm > 0 ? +f.arm : f.style === 'heritage' ? 0 : 1.2, H = f.height || 8, h = f.h || 0, w = f.warm ?? WARM[f.style] ?? .45; out.push({ x: f.x + Math.cos(h) * arm, y: f.y + Math.sin(h) * arm, reach: H * 2.95, E: f.lux ?? (f.style === 'heritage' ? 18 : 30), warm: w, kind: 'lamp', h: 0 }); } cellLamps.set(k, out); dirty = true; }).catch(() => { setTimeout(() => cellLamps.delete(k), 4000); }); }
+      Promise.resolve().then(() => N.furniture(cx + i, cy + j)).then(list => { const out = []; for (const f of list || []) if (/^lamp|streetlight/i.test(f.kind)) { const arm = f.arm > 0 ? +f.arm : f.style === 'heritage' ? 0 : 1.2, H = f.height || 8, h = f.h || 0, w = f.warm ?? WARM[f.style] ?? .45; out.push({ x: f.x + Math.cos(h) * arm, y: f.y + Math.sin(h) * arm, reach: H * 2.95, E: f.lux ?? (f.style === 'heritage' ? 32 : 46), warm: w, kind: 'lamp', h: 0 }); } cellLamps.set(k, out); dirty = true; }).catch(() => { setTimeout(() => cellLamps.delete(k), 4000); }); }
     if (dirty) { dirty = false; furn = [...cellLamps.values()].flat(); }
   }
   let n = 0; const put = r => { if (n >= MAX) return; const o = n * 4, h = r.h || 0; A.array[o] = r.x; A.array[o + 1] = -r.y; A.array[o + 2] = r.reach; A.array[o + 3] = r.E / 20; B.array[o] = r.warm ?? .6; B.array[o + 1] = r.kind === 'beam' ? 1 : r.kind === 'window' ? 2 : 0; B.array[o + 2] = Math.cos(h); B.array[o + 3] = Math.sin(h); n++; };

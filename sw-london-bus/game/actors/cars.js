@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { gz } from '../core/data.js';
 import { tex } from '../core/assets.js';
 
+export const INST = 5;                                                 // texels per vehicle in the state texture
 export const PLATES = 64;                                              // 4 x 16 grid in plates.webp: white fronts, yellow rears, then four painted signs
 const Q = 1 / 4000;
 export async function loadModels(url = 'assets/cars/cars.bin.gz') {
@@ -25,7 +26,6 @@ export async function loadModels(url = 'assets/cars/cars.bin.gz') {
 export const PAINTS = [[.17, 0x5b6066, 1], [.10, 0x3b3f44, 1], [.07, 0x8d9194, 1], [.19, 0x101113, 1], [.15, 0xe6e7e4, 0], [.06, 0xb9bcbd, 1], [.08, 0x1c3557, 1], [.045, 0x0e2036, 1], [.02, 0x4a7196, 1], [.055, 0x8d1016, 0], [.015, 0x5d1016, 1], [.015, 0x1f3b2c, 1], [.012, 0xc9b89a, 1], [.01, 0xc25a1c, 0], [.008, 0xc7b02a, 0], [.01, 0x6d7a63, 0]];
 export function pickPaint(r) { let t = 0; for (const p of PAINTS) t += p[0]; r *= t; for (const p of PAINTS) if ((r -= p[0]) <= 0) return p; return PAINTS[0]; }
 
-const INST = 4;                                                        // texels per vehicle in the state texture
 const VERT_PARS = `
 attribute vec4 aCol; attribute vec4 aMat; attribute vec3 aAxle; uniform highp sampler2D uInst; uniform float uAO;
 varying vec4 vCol; varying vec4 vMt; varying vec3 vEm; varying vec2 vPl; varying vec3 vObj; varying float vDirt;
@@ -43,18 +43,19 @@ mat3 cRot(vec4 a, float part){                                         // wheels
   if (part < 1.5) { float d=cos(a.y), e=sin(a.y); R = mat3(d,0.,-e, 0.,1.,0., e,0.,d) * R; } return R; }
 `;
 const VERT_INIT = `
-int cId = int(getIndirectIndex(gl_DrawID)); vec4 cA = cInst(cId,0), cB = cInst(cId,1), cC = cInst(cId,2), cD = cInst(cId,3);
+int cId = int(getIndirectIndex(gl_DrawID)); vec4 cA = cInst(cId,0), cB = cInst(cId,1), cC = cInst(cId,2), cD = cInst(cId,3), cE = cInst(cId,4);
+vec3 cDn = position - cE.xyz; float cDk = cE.w > 0. ? cE.w * exp(-dot(cDn, cDn) * 5.5) : 0.;   // dent: place in the model, depth
 float cPart = aAxle.z; bool cWheel = cPart > .5 && cPart < 2.5; mat3 cW = cWheel ? cRot(cA, cPart) : mat3(1.); vec3 cPv = vec3(0.), cPt = vec3(0.); if (cPart > 3.5) cLeg(cA.x, cPart, cW, cPv, cPt);
 float cCp = cos(cA.z), cSp = sin(cA.z), cCr = cos(cA.w), cSr = sin(cA.w); mat3 cBody = mat3(cCp,cSp,0., -cSp,cCp,0., 0.,0.,1.) * mat3(1.,0.,0., 0.,cCr,cSr, 0.,-cSr,cCr);
 float cSide = position.z < 0. ? 1. : -1.;
 vec3 cPos(vec3 p){ return p; }
 `;
-const NORMAL_V = `vec3 objectNormal = cWheel || cPart > 3.5 ? cW * normal : cBody * normal;`;
+const NORMAL_V = `vec3 objectNormal = cWheel || cPart > 3.5 ? cW * normal : cBody * normalize(normal + cDk * (cDn * 7. + 2.6 * sin(position.yzx * 31. + position.zxy * 17.)));`;
 const POS_V = `
 vec3 transformed = position;
 if (cWheel) { float zc = cPart < 1.5 ? sign(position.z) * cHubZ * step(.4, abs(position.z)) : 0.; vec3 c = vec3(aAxle.x, aAxle.y, zc); transformed = cW * (position - c) + c; }
 else if (cPart > 3.5) transformed = cW * (position - cPv) + cPt;
-else { transformed = cBody * (position - vec3(0.,.35,0.)) + vec3(0.,.35,0.); if (cPart > 2.5 && cC.w < .5) transformed = vec3(0.,.6,0.); }
+else { vec3 cDp = position - normalize(vec3(cE.x, .1, cE.z) + 1e-4) * cDk * (.8 + .35 * sin(position.y * 29. + position.x * 13. + position.z * 19.)); transformed = cBody * (cDp - vec3(0.,.35,0.)) + vec3(0.,.35,0.); if (cPart > 2.5 && cC.w < .5) transformed = vec3(0.,.6,0.); }
 `;
 /* aMat = paint mask, roughness, metalness, emissive channel */
 const COLOR_V = `
@@ -62,9 +63,11 @@ vCol = vec4(pow(aCol.rgb, vec3(2.2)), aCol.a); vMt = vec4(aMat.xyz / 255., 0.); 
 #ifdef USE_BATCHING_COLOR
 vec4 cPaint = getBatchingColor(float(cId)); if (aMat.x > 127.) { vCol.rgb = cPaint.rgb; vMt.w = cD.w; }
 #endif
+if (cDk > .004) vCol.rgb *= 1. - min(.65, cDk * 5.) * step(.25, fract(position.y * 9. + position.x * 3.7 + position.z * 5.1));
 int ch = int(aMat.w + .5);
 if (ch == 1) vEm = vec3(1.,.98,.94) * cB.x; else if (ch == 2) vEm = vec3(1.,.96,.88) * cB.y; else if (ch == 3) vEm = vec3(1.,.02,.015) * cB.z; else if (ch == 4) vEm = vec3(1.,.025,.015) * max(cB.w, cB.z * .35);
 else if (ch == 5) vEm = vec3(1.,.33,.02) * cC.x; else if (ch == 6) vEm = vec3(1.,.33,.02) * cC.y; else if (ch == 7) vEm = vec3(1.) * cC.z; else if (ch == 8) vEm = vec3(.35) * cB.z; else if (ch == 9) vEm = vec3(1.,.42,.06) * cD.z; else if (ch == 10) vEm = vec3(.9,.8,.6) * cD.z;
+if (cE.w > .05) vEm *= smoothstep(.32, .5, length(cDn));
 if (uv.x > 32000.) vPl = uv / 8191. - vec2(4., 0.); else if (uv.x > 16000.) { vec2 q = uv / 8191.; vPl = vec2((q.x - 2. + mod(cD.y, 4.)) / 4., (min(q.y, q.y >= 1.999 ? 9. : 1.) - (q.y > 1.5 ? 2. : 0.) + floor(cD.y / 4.) + (q.y > 1.5 ? 16. : 0.)) / 48.); }
 `;
 const FRAG_PARS = `
@@ -155,7 +158,7 @@ export class Fleet {
     const L = this.glare = new THREE.Mesh(ig, gm); L.frustumCulled = false; L.renderOrder = 6; this.group.add(L);
   }
   alloc(kind, paint, metallic, plate, dirt) {
-    const id = this.free.pop(); if (id === undefined) return -1; const o = id * INST * 4; this.inst.fill(0, o, o + 16); this.inst[o + 12] = dirt; this.inst[o + 13] = plate % PLATES; this.inst[o + 15] = metallic;
+    const id = this.free.pop(); if (id === undefined) return -1; const o = id * INST * 4; this.inst.fill(0, o, o + INST * 4); this.inst[o + 12] = dirt; this.inst[o + 13] = plate % PLATES; this.inst[o + 15] = metallic;
     this.body.setColorAt(id, _c.setHex(paint)); this.items[id] = { kind, lod: -1 }; return id;
   }
   release(id) { if (id < 0 || !this.items[id]) return; this.items[id] = null; this.body.setVisibleAt(id, false); this.glass.setVisibleAt(id, false); this.free.push(id); }

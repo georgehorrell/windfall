@@ -63,7 +63,7 @@ export async function createSky(ctx) {
     for (let c = 0; c < 3; c++) { row[10 + c] *= 1 + TW[c] * cool; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) row[13 + (j * N + i) * 3 + c] *= 1 + TW[c] * cool * (.25 + .75 * Math.min(1, j / 14 + i / 40)); }
     const sunR = [row[1], row[2], row[3]], skyE = [row[10], row[11], row[12]], sh = Math.max(0, Math.sin(p.el));
     /* city glow keeps a floor under the night sky, warm near the horizon */
-    const glow = 1.0 / LUX * (1 + w.ov * .35), clearE = [0, 1, 2].map(i => sunR[i] * sh + skyE[i]), ovE = clearE.map((c, i) => (lum(clearE) * .8 + c * .2) * [.97, 1, 1.05][i] * .26 * w.dark);
+    const glow = 1.5 / LUX * (1 + w.ov * .35), clearE = [0, 1, 2].map(i => sunR[i] * sh + skyE[i]), ovE = clearE.map((c, i) => (lum(clearE) * .8 + c * .2) * [.97, 1, 1.05][i] * .26 * w.dark);
     const sunK = Math.pow(1 - w.ov, 2.2), E = [0, 1, 2].map(i => lerp(sunR[i] * sh * sunK + skyE[i], ovE[i], w.ov) + glow * Math.PI * .3 * [1, .9, .82][i]);
     /* what the eye settles to: half the horizontal light, half what falls on upright things, plus lamps after dark */
     const night = 1 - clamp((Math.log10(lum(E) * LUX) - .9) / 2.5, 0, 1), street = 5 * night, Em = (.5 * lum(E) + .5 * (lum(sunR) * sunK * .4 + lerp(lum(skyE), lum(ovE), w.ov) * .5)) * LUX + street;

@@ -855,25 +855,25 @@
   },
   {
    "kind": "railing on low wall",
-   "s0": 4860,
+   "s0": 4865,
    "s1": 4880,
-   "off": -8,
+   "off": -9,
    "line": [
     [
-     -700.7,
-     -414.8
+     -695.8,
+     -415.7
     ],
     [
-     -689.7,
-     -418.1
+     -687.9,
+     -419.2
     ],
     [
-     -680.6,
-     -419.9
+     -681.8,
+     -423.2
     ]
    ],
    "confidence": "medium",
-   "note": "dark vertical railings on a low brick wall towards the Queen's Road corner; small fire hydrant or notice plate on the wall",
+   "note": "dark vertical railings on a low brick wall towards the Queen's Road corner; small fire hydrant or notice plate on the wall; line re-laid east of the hospital drive and behind the footway, off -7 at s 4865 to -11.5 at s 4880",
    "height": 1.5
   },
   {
@@ -970,13 +970,13 @@
   {
    "kind": "tree",
    "at": [
-    -884,
-    -328
+    -883.7,
+    -327.1
    ],
    "s": 4658.7,
-   "off": 16.7,
+   "off": 17.7,
    "confidence": "medium",
-   "note": "cedar-like layered conifer behind the town houses",
+   "note": "cedar-like layered conifer behind the town houses; moved out of the mapped roadway in checking",
    "species": "cedar",
    "height": 14,
    "crown": 10
@@ -1082,13 +1082,13 @@
   {
    "kind": "tree",
    "at": [
-    -833.7,
-    -367.4
+    -832.1,
+    -367.8
    ],
-   "s": 4718,
-   "off": -7,
+   "s": 4719.7,
+   "off": -7.0,
    "confidence": "medium",
-   "note": "large dark tree overhanging the right lane",
+   "note": "large dark tree overhanging the right lane; moved out of the mapped roadway in checking",
    "species": "horse chestnut (probable)",
    "height": 14,
    "crown": 12
@@ -1138,13 +1138,13 @@
   {
    "kind": "tree",
    "at": [
-    -802.9,
-    -358.4
+    -801.9,
+    -358.7
    ],
-   "s": 4745,
-   "off": 10,
+   "s": 4746.1,
+   "off": 10.0,
    "confidence": "medium",
-   "note": "small horse chestnut in the villa garden",
+   "note": "small horse chestnut in the villa garden; moved out of the mapped roadway in checking",
    "species": "horse chestnut",
    "height": 7,
    "crown": 5
@@ -1499,13 +1499,13 @@
    {
     "kind": "lamp",
     "at": [
-     -679.1,
-     -421.4
+     -679.6,
+     -422.2
     ],
-    "s": 4882,
-    "off": -9,
+    "s": 4881.8,
+    "off": -9.9,
     "confidence": "high",
-    "note": "right"
+    "note": "right; moved out of the mapped roadway in checking"
    },
    {
     "kind": "lamp",
@@ -1843,24 +1843,24 @@
   {
    "kind": "street name plate",
    "at": [
-    -655.3,
-    -442.3
+    -649.5,
+    -442.5
    ],
-   "s": 4915,
-   "off": -19,
-   "confidence": "medium",
-   "note": "white plate on two short legs in front of the corner building"
+   "s": 4920.1,
+   "off": -16.4,
+   "confidence": "low",
+   "note": "white plate on two short legs in front of the corner building; moved out of the mapped roadway in checking"
   },
   {
    "kind": "direction sign",
    "at": [
-    -633.4,
-    -441.0
+    -633.8,
+    -442.6
    ],
-   "s": 4934,
-   "off": -7,
+   "s": 4934.5,
+   "off": -8.6,
    "confidence": "medium",
-   "note": "back of a large grey direction sign on two posts facing the other way"
+   "note": "back of a large grey direction sign on two posts facing the other way; moved out of the mapped roadway in checking"
   },
   {
    "kind": "parking zone sign",

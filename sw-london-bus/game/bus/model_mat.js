@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { tex } from '../core/assets.js';
 const A = 'assets/bus/';
 export async function makeMaterials(ctx) {
-  const tier = ctx.quality?.tier ?? 1, lampU = { value: new Float32Array(16) }, U = { amb: { value: 1 }, ambIn: { value: .5 }, ambUp: { value: .62 }, fill: { value: new THREE.Color(0, 0, 0) }, fillUp: { value: new THREE.Color(0, 0, 0) }, fillDec: { value: new THREE.Color(0, 0, 0) }, fillCab: { value: new THREE.Color(0, 0, 0) }, wet: { value: 0 }, dirt: { value: .6 } };
+  const tier = ctx.quality?.tier ?? 1, lampU = { value: new Float32Array(16) }, U = { amb: { value: 1 }, ambIn: { value: .5 }, ambUp: { value: .62 }, fill: { value: new THREE.Color(0, 0, 0) }, fillUp: { value: new THREE.Color(0, 0, 0) }, fillDec: { value: new THREE.Color(0, 0, 0) }, fillCab: { value: new THREE.Color(0, 0, 0) }, wet: { value: 0 }, dirt: { value: .6 }, sky: { value: .25 } };
   const get = (f, o) => tex(A + f, o).catch(e => { ctx.warn('bus texture ' + f, e); return null; }), [paintMap, decalMap, clothMap, grain, cabDecal] = await Promise.all([get('paint.webp', { srgb: false, repeat: false, aniso: 8 }), get('decals.webp', { repeat: false, aniso: 8 }), get('cloth.webp', { aniso: 4 }), get('cabgrain.webp', { srgb: false, aniso: 4 }), get('cabdecal.webp', { repeat: false, aniso: 8 })]);
   const CODE = 'diffuseColor.rgb *= vColor.rgb * vColor.rgb;', ROUGH = 'float roughnessFactor = vColor.a < .5 ? vColor.a / .49 : (vColor.a - .51) / .49;', METAL = 'float metalnessFactor = step(vColor.a, .5);';
   const AMB = `#include <lights_fragment_end>
@@ -30,9 +30,9 @@ export async function makeMaterials(ctx) {
   if (grain) { const f = cabTex.onBeforeCompile; cabTex.onBeforeCompile = s => { f(s); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 uv; varying vec2 vGr; uniform mat3 uGrT;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGr = uv;'); s.vertexShader = s.vertexShader.replace('attribute vec2 uv; ', ''); }; }
   // paint: livery in the vertices, shade / road film / gloss breakup in the map
   const paint = make({ map: paintMap, ...(tier > 1 ? { physical: true, clearcoat: .8, clearcoatRoughness: .04 } : {}) }, {
-    lights_fragment_end: '#include <lights_fragment_end>\nreflectedLight.indirectSpecular *= .55;',           // a full sky reflection washes the red out to coral
+    lights_fragment_end: '#include <lights_fragment_end>\nreflectedLight.indirectSpecular *= uSky;',           // a full sky reflection washes the red out to coral
     map_fragment: 'vec3 pm = texture2D(map, vMapUv).rgb; float film = pm.g * uDirt;', color_fragment: CODE + ' diffuseColor.rgb = mix(diffuseColor.rgb * pm.r, vec3(.105, .088, .066) * (.45 + .55 * pm.r), film);',
-    roughnessmap_fragment: 'float roughnessFactor = clamp((vColor.a - .51) / .49 + (pm.b - .5) * .16 + film * mix(.62, .28, uWet), .04, 1.);' }, { uDirt: U.dirt, uWet: U.wet }, 'uniform float uDirt, uWet;');
+    roughnessmap_fragment: 'float roughnessFactor = clamp((vColor.a - .51) / .49 + (pm.b - .5) * .16 + film * mix(.62, .28, uWet), .04, 1.);' }, { uDirt: U.dirt, uWet: U.wet, uSky: U.sky }, 'uniform float uDirt, uWet, uSky;');
   const decal = make({ map: decalMap, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, visible: !!decalMap }, { color_fragment: CODE, roughnessmap_fragment: ROUGH });
   const cabDecalM = inner(U.ambIn, U.fillDec, { map: cabDecal, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, visible: !!cabDecal }, { color_fragment: CODE, roughnessmap_fragment: ROUGH });
   /* glass: opacity in vertex alpha, reflections added on top at full strength */

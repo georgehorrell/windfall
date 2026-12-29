@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Bakes game/assets/audio/{bus,world}.pack for game/audio/sound.js.
-   python3 tools/sound_bake.py [--src DIR] [--wav DIR] [--only bus|world]
+"""Bakes game/assets/audio/{bus,world,impact}.pack for game/audio/sound.js.
+   python3 tools/sound_bake.py [--src DIR] [--wav DIR] [--only bus|world|impact]
 DIR holds shallow clones r8..r12 of github.com/zuujis-cc0/opengameart-sound-effect-8 .. -12 (all CC0, see CREDITS.d/sound.md).
 Everything else is synthesised here. Pack = u32 header length, JSON header, blobs. Codecs: 'a' IMA ADPCM mono (sample exact, for loops that must
 stay in phase and for clicks), 'm' MP3 (long beds; loops carry `pad` seconds of wrap-around each side so encoder delay cannot click)."""
@@ -52,7 +52,7 @@ def hiss(dur, lo=900, hi=9000, att=.01, shape=1.6, whistle=0):   # air escaping:
     if whistle: y += whistle * np.sin(TAU * np.cumsum(2300 - 700 * k) / SR) * e ** 2
     return y
 
-BUS, WORLD = {}, {}
+BUS, WORLD, IMPACT = {}, {}, {}
 def put(B, name, x, codec='a', loop=False, kbps=64, pad=.12, **meta): B[name] = dict(x=np.asarray(x), codec=codec, loop=loop, kbps=kbps, pad=pad if loop and codec == 'm' else 0, meta=meta)
 
 # ---------------------------------------------------------------- engine
@@ -312,6 +312,25 @@ def bake_music():
     tn = [(.5, 69, .5, .7), (1, 74, 1.4, .8), (3, 72, .9, .7), (4.5, 69, .5, .6), (5, 65, 2.2, .75), (8.5, 64, .5, .6), (9, 65, .5, .65), (9.5, 69, 2, .8), (12.5, 67, .5, .6), (13, 70, 1, .7), (14, 69, 1.6, .7), (17, 77, 1.4, .8), (18.5, 76, .5, .7), (19, 74, .9, .7), (20.5, 73, 1.8, .75), (23, 70, .8, .6), (24.5, 72, 2.4, .75), (28.5, 70, .5, .6), (29, 69, .9, .7), (30, 67, 1.6, .65)]
     put(WORLD, 'report', song(68, 8, ch, bl, tn, .6, 'flugel', 68), 'm', True, 64)
 
+# ---------------------------------------------------------------- impacts and reversing
+def bake_impact():
+    hit = lambda f, a=0, b=9: (lambda x: x / np.abs(x).max())(trim(load(MW + f + '.ogg'))[int(a * SR):int(b * SR)]); g = load('r11/glass-break/glass_breaking.wav'); g = bp(g, 1400, 13000); g /= np.abs(g).max(); I = lambda k, x, d=-3, b=.12: put(IMPACT, k, norm(fade(x, .001, b), d))
+    slow = lambda x, p, q: resample_poly(x, p, q); grit = lambda d, lo, hi, dec: bp(noise(int(d * SR)), lo, hi) * np.exp(-T(d) / dec) * (.4 + (R.random(int(d * SR)) > .93) * 2)
+    I('crunch0', mix(.62, (0, .7, thud(92, .22, .8, .8)), (0, .8, hit('metal_sheet_05')), (.02, .7, hit('metal_sheet_03')), (.09, .35, hit('misc_11'))))
+    I('crunch1', mix(1.15, (0, 1, thud(58, .5, 1.2, 1)), (0, .9, slow(hit('metal_sheet_03'), 5, 4)), (.03, .8, slow(hit('metal_slam_01'), 6, 5)), (.10, .7, slow(hit('metal_sheet_01'), 4, 3)), (.2, .5, hit('metal_sheet_05')), (.42, .22, hit('metal_hit_03'))), -1.5, .25)
+    I('glass', g, -5, .3); I('mirror', mix(.42, (0, 1, hit('wood_cracking_02')), (.005, .5, hit('metal_hit_01', 0, .1)), (.09, .3, g[:int(.3 * SR)])), -4)
+    I('wall', mix(.8, (0, 1, thud(52, .5, .8, .5)), (0, .8, slow(hit('wood_slam_01'), 4, 3)), (.01, .3, grit(.7, 500, 6000, .16))), -2)
+    I('bin', mix(1.1, (0, .9, modes((148, 236, 395, 610, 980), (.05, .045, .03, .02, .012), (1, .8, .6, .4, .25), .3)), (0, .6, hit('misc_06')), (.22, .5, hit('misc_01')), (.5, .35, slow(hit('metal_sheet_05'), 6, 5))), -4, .25)
+    I('sign', mix(1.0, (0, .9, hit('metal_hit_05')), (0, .5, modes((478, 1130, 1790, 2870, 4300), (.22, .16, .10, .07, .04), (1, .8, .6, .4, .25), .95)), (.24, .25, hit('metal_hit_03'))), -5, .25)
+    I('bollard', mix(.4, (0, 1, modes((165, 310, 520, 870), (.035, .025, .016, .01), (1, .8, .5, .3), .3)), (0, .35, hit('wood_cracking_02')), (.13, .35, modes((180, 340, 560), (.03, .02, .012), (1, .7, .4), .2))), -5)
+    ru = load('r12/20-rustles-dry-leaves/qubodup-rustle/rustle/rustle02.flac'); I('hedge', mix(1.0, (0, 1, bp(ru, 300)), (.0, .25, hit('wood_breaking_01')), (.2, .5, bp(slow(ru, 5, 4), 300))), -6, .3)
+    I('fence', mix(.8, (0, 1, hit('wood_breaking_01')), (.05, .6, slow(hit('wood_falling_02'), 7, 6)), (0, .5, thud(110, .2))), -4, .2)
+    n = int(1.6 * SR); y = cnoise(n, lambda q: slope(q, 350, 3800, 1.5, 1) * hump(q, 760, .2, 8) * hump(q, 1650, .15, 8) * hump(q, 2900, .15, 7)); m = cnoise(n, lambda q: slope(q, 6, 38, 1, 1)); put(IMPACT, 'rub', np.tanh(y * np.exp(.55 * np.clip(m, -2, 2)) * .8) * db(-12), loop=True)
+    n = int(1.2 * SR); t = np.arange(n) / SR; y = np.zeros(n)                                             # hazard-style hoot: on for 0.45 s, off, twice a second or so
+    for a in (0, .6): m = np.clip((t - a) / .01, 0, 1) * np.clip((a + .34 - t) / .03, 0, 1); y += m * sum(np.sin(TAU * f0 * j * t + j) / j ** .6 for f0 in (640, 805) for j in range(1, 9))
+    put(IMPACT, 'alarm', norm(bp(y, 500, 5000), -6), loop=True)
+    n = SR; t = np.arange(n) / SR; y = sum(a * np.sin(TAU * f * t + b * np.sin(TAU * 20 * t) + f) for f, a, b in ((300, .5, .2), (600, 1, .3), (900, .3, .3), (1200, .4, .5), (1800, .15, .6))) * (1 + .12 * np.sin(TAU * 20 * t)) + .15 * cnoise(n, lambda q: slope(q, 300, 1500)); put(IMPACT, 'revWhine', y / rms(y) * db(-20), loop=True)
+
 # ---------------------------------------------------------------- packing
 STEP = [7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60, 66, 73, 80, 88, 97, 107, 118, 130, 143, 157, 173, 190, 209, 230, 253, 279, 307, 337, 371, 408, 449, 494, 544, 598, 658, 724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066, 2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871, 5358, 5894, 6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767]
 IDX = [-1, -1, -1, -1, 2, 4, 6, 8]
@@ -351,5 +370,6 @@ def pack(B, name):
     j = json.dumps(dict(sr=SR, s=head), separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4)
     with open(f'{OUT}/{name}.pack', 'wb') as f: f.write(struct.pack('<I', len(j)) + j + b''.join(blobs))
     print(name, len(B), 'sounds', at // 1024, 'KB'); 
-if A.only != 'world': bake_engine(); bake_road(); bake_shots(); pack(BUS, 'bus')
-if A.only != 'bus': bake_world(); bake_music(); pack(WORLD, 'world')
+if A.only in (None, 'bus'): bake_engine(); bake_road(); bake_shots(); pack(BUS, 'bus')
+if A.only in (None, 'world'): bake_world(); bake_music(); pack(WORLD, 'world')
+if A.only in (None, 'impact'): bake_impact(); pack(IMPACT, 'impact')

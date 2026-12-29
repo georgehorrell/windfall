@@ -58,6 +58,7 @@ export function pose(rig, p, dt, time) {
   }
   if (p.crouch) rig.turn(f, SP1, 0, 0, 1, -.35 * p.crouch);
   if (p.sway) { rig.turn(f, SP1, 1, 0, 0, p.sway * .6); rig.turn(f, SP2, 1, 0, 0, p.sway * .4); }
+  if (p.tip) { rig.turn(f, SP1, 0, 0, 1, -p.tip * .6); rig.turn(f, SP2, 0, 0, 1, -p.tip * .4); }
   // head: glance towards the look target, eased
   const lk = p.look; let y = 0; if (lk) y = clamp(wrapAngle(Math.atan2(-(lk.z ?? 0), lk.x)), -1.25, 1.25); p.yaw = damp(p.yaw || 0, y, 4, dt); const W = lk || Math.abs(p.yaw) > .01 ? 1 : 0;
   if (W || p.nodd) { rig.turn(f, SP3, 0, 1, 0, p.yaw * .18); rig.turn(f, NECK, 0, 1, 0, p.yaw * .32); rig.turn(f, HEAD, 0, 1, 0, p.yaw * .5); rig.turn(f, NECK, 0, 0, 1, p.nodd * .5); rig.turn(f, HEAD, 0, 0, 1, p.nodd * .5); }

@@ -1,0 +1,811 @@
+[
+ {
+  "id": "-1320_-259",
+  "at": [
+   -1320.5,
+   -258.8
+  ],
+  "note": "conf 0.4. KartaView frames 515596297,321, 2019-09; half hidden by the camera mount. Edwardian semi pair, one of a matching run (-1371_-234, -1354_-242, -1339_-251, -1320_-259): black-and-white half-timbered front gables, white bays below, orange clay tile (aerial), tall red chimneys. Red brick lower wall is a guess",
+  "style": "edwardian",
+  "storeys": 2,
+  "wall": "red",
+  "wallColour": "#9a4a34",
+  "roof": "clay",
+  "chimneys": 2,
+  "joinery": "#f0ece2",
+  "bays": [
+   {
+    "at": 0.2,
+    "w": 3,
+    "floors": 2,
+    "kind": "square",
+    "gable": true
+   },
+   {
+    "at": 0.8,
+    "w": 3,
+    "floors": 2,
+    "kind": "square",
+    "gable": true
+   }
+  ],
+  "front": {
+   "boundary": "wallhedge"
+  }
+ },
+ {
+  "id": "-1256_-291",
+  "at": [
+   -1256,
+   -290.9
+  ],
+  "note": "conf 0.5. KartaView frames 515596321, 2019-09, distant and half behind the mount. Red brick semi pair, red-brown clay tile hip, white square upper bay with small-pane casements, half-timbered gable (west half), rooflight on the street slope, red chimney. Two small white windows in the east side wall. Bay positions approximate",
+  "style": "edwardian",
+  "storeys": 2,
+  "wall": "red",
+  "wallColour": "#94472f",
+  "roof": "clay",
+  "chimneys": 2,
+  "rooflights": 1,
+  "joinery": "#f0ece2",
+  "windows": {
+   "type": "casement",
+   "colour": "#f2f0ea"
+  },
+  "bays": [
+   {
+    "at": 0.22,
+    "w": 2.8,
+    "floors": 2,
+    "kind": "square"
+   },
+   {
+    "at": 0.75,
+    "w": 3.2,
+    "floors": 2,
+    "kind": "square",
+    "gable": true
+   }
+  ],
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true
+  }
+ },
+ {
+  "id": "-1247_-227",
+  "at": [
+   -1247,
+   -229
+  ],
+  "note": "conf 0.65. KartaView frames 515596333, 2019-09. Set far back behind the lane, seen between trees. Left third: red brick cross gable with white bargeboards and a white-framed sash per floor, stone sill band. Right: first floor white painted render with two casements over a lean-to tiled porch. Red-brown clay tile, yellow-brown chimney. Source eaves 3.5 m is far too low",
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 5.7,
+  "wall": "red",
+  "wallColour": "#a0482f",
+  "upperWall": {
+   "from": 1,
+   "wall": "render",
+   "wallColour": "#ece9e2"
+  },
+  "roof": "clay",
+  "chimneys": 1,
+  "joinery": "#f4f2ec",
+  "trim": "#f0ece2",
+  "windows": {
+   "type": "upvc",
+   "colour": "#f4f4f0",
+   "lintel": "stone"
+  },
+  "bays": [
+   {
+    "at": 0.18,
+    "w": 4.6,
+    "floors": 2,
+    "kind": "square",
+    "gable": true
+   }
+  ],
+  "door": {
+   "at": 0.55,
+   "porch": "canopy"
+  },
+  "front": {
+   "boundary": "fence",
+   "drive": true
+  }
+ },
+ {
+  "id": "-1229_-239",
+  "at": [
+   -1229.3,
+   -240
+  ],
+  "note": "conf 0.3. KartaView frames 515596333, 2019-09 (only a yellowish wall, white verge and one chimney behind trees); roof from the 2007 aerial: orange clay tile. Wall stock is a guess",
+  "wall": "stock",
+  "wallColour": "#b08a58",
+  "roof": "clay",
+  "chimneys": 1,
+  "joinery": "#f0ece2",
+  "front": {
+   "boundary": "wall",
+   "drive": true
+  }
+ },
+ {
+  "id": "-1212_-244",
+  "at": [
+   -1209,
+   -246
+  ],
+  "note": "conf 0.85. KartaView frames 515596345,349, 2019-09. West half of a mirrored pair of grand Italianate villas (with -1196_-248). White channelled stucco ground floor with square sashes, brown stock above, two floors of white-surround sashes in pairs, white flat band between them, deep white eaves frieze on paired brackets, low dark slate hip, broad brown stacks. End bay steps back about 4 m: arched stair window on first floor. Party stack is very wide (about 4 m)",
+  "style": "victorian",
+  "storeys": 3,
+  "eaves": 10.8,
+  "wall": "render",
+  "wallColour": "#eeeae0",
+  "roof": "slate",
+  "roofType": "hip",
+  "pitch": 20,
+  "trim": "#f0ece2",
+  "joinery": "#f0ece2",
+  "band": true,
+  "windows": {
+   "type": "sash11",
+   "colour": "#f4f2ec",
+   "w": 1.05,
+   "h": 1.9,
+   "lintel": "surround",
+   "sill": 0.6
+  },
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true,
+   "surface": "gravel"
+  },
+  "upperWall": {
+   "from": 1,
+   "wall": "stock",
+   "wallColour": "#8a6238"
+  },
+  "floors": [
+   [
+    [
+     0.55,
+     1,
+     1.3,
+     0.9,
+     "sash11"
+    ],
+    [
+     0.82,
+     1,
+     1.3,
+     0.9,
+     "sash11"
+    ]
+   ],
+   [
+    [
+     0.16,
+     1.1,
+     2.1,
+     0.7,
+     "sash11"
+    ],
+    [
+     0.55,
+     1.1,
+     2.2,
+     0.4,
+     "sash11"
+    ],
+    [
+     0.82,
+     1.1,
+     2.2,
+     0.4,
+     "sash11"
+    ]
+   ],
+   [
+    [
+     0.16,
+     1.1,
+     1.6,
+     0.7,
+     "sash11"
+    ],
+    [
+     0.55,
+     1.1,
+     1.6,
+     0.7,
+     "sash11"
+    ],
+    [
+     0.82,
+     1.1,
+     1.6,
+     0.7,
+     "sash11"
+    ]
+   ]
+  ],
+  "chimneys": 3,
+  "pots": 0
+ },
+ {
+  "id": "-1196_-248",
+  "at": [
+   -1196,
+   -247.6
+  ],
+  "note": "conf 0.85. KartaView frames 515596345,349, 2019-09. East half, mirror of -1212_-244: two window pairs then a narrow end bay",
+  "style": "victorian",
+  "storeys": 3,
+  "eaves": 10.8,
+  "wall": "render",
+  "wallColour": "#eeeae0",
+  "roof": "slate",
+  "roofType": "hip",
+  "pitch": 20,
+  "trim": "#f0ece2",
+  "joinery": "#f0ece2",
+  "band": true,
+  "windows": {
+   "type": "sash11",
+   "colour": "#f4f2ec",
+   "w": 1.05,
+   "h": 1.9,
+   "lintel": "surround",
+   "sill": 0.6
+  },
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true,
+   "surface": "gravel"
+  },
+  "upperWall": {
+   "from": 1,
+   "wall": "stock",
+   "wallColour": "#8a6238"
+  },
+  "floors": [
+   [
+    [
+     0.2,
+     1,
+     1.3,
+     0.9,
+     "sash11"
+    ],
+    [
+     0.45,
+     1,
+     1.3,
+     0.9,
+     "sash11"
+    ]
+   ],
+   [
+    [
+     0.2,
+     1.1,
+     2.2,
+     0.4,
+     "sash11"
+    ],
+    [
+     0.45,
+     1.1,
+     2.2,
+     0.4,
+     "sash11"
+    ],
+    [
+     0.85,
+     1.1,
+     2.1,
+     0.7,
+     "sash11"
+    ]
+   ],
+   [
+    [
+     0.2,
+     1.1,
+     1.6,
+     0.7,
+     "sash11"
+    ],
+    [
+     0.45,
+     1.1,
+     1.6,
+     0.7,
+     "sash11"
+    ],
+    [
+     0.85,
+     1.1,
+     1.6,
+     0.7,
+     "sash11"
+    ]
+   ]
+  ],
+  "chimneys": 1,
+  "pots": 0
+ },
+ {
+  "at": [
+   -1182,
+   -251
+  ],
+  "note": "conf 0.75. KartaView frames 515596341,349,353, 2019-09. Between the villas and the tower house: two storeys of brown stock with segment-headed white sashes, and a flat-topped steep mansard storey hung in buff-brown concrete tile with white casements; white eaves board. Mansard is entered as an upper wall of hung tile because the schema has no mansard. Steps back in two planes",
+  "style": "victorian",
+  "storeys": 3,
+  "eaves": 9.3,
+  "roofType": "flat",
+  "parapet": 0,
+  "wall": "stock",
+  "wallColour": "#8f6a3e",
+  "upperWall": {
+   "from": 2,
+   "wall": "tile",
+   "wallColour": "#9c7450"
+  },
+  "joinery": "#f4f4f0",
+  "windows": {
+   "type": "sash22",
+   "colour": "#f4f4f0",
+   "w": 1,
+   "h": 1.7,
+   "lintel": "brick"
+  },
+  "floors": [
+   [
+    0.17,
+    0.5,
+    0.83
+   ],
+   [
+    0.17,
+    0.5,
+    0.83
+   ],
+   [
+    [
+     0.17,
+     1.9,
+     1.2,
+     0.9,
+     "upvc"
+    ],
+    [
+     0.5,
+     1.2,
+     1.2,
+     0.9,
+     "upvc"
+    ],
+    [
+     0.83,
+     1.2,
+     1.2,
+     0.9,
+     "upvc"
+    ]
+   ]
+  ],
+  "chimneys": 0,
+  "front": {
+   "boundary": "wallhedge"
+  }
+ },
+ {
+  "id": "-1169_-248",
+  "at": [
+   -1169,
+   -250
+  ],
+  "note": "conf 0.75. KartaView frames 515596345,349,353,361, 2019-09. LANDMARK: brown stock Gothic villa with a square belvedere tower about 14 m to the tip (centre about -1171,-256, 3 m square, paired round-headed lights, steep bell-cast pyramid roof in brown tile with small white gablets). Two-storey canted bay in front of it with tiled skirt roof; white band between floors; brown tile roof, yellow-brown stacks at both ends. Tower not expressible here",
+  "style": "victorian",
+  "storeys": 2,
+  "eaves": 7.2,
+  "wall": "stock",
+  "wallColour": "#94703f",
+  "roof": "clay",
+  "trim": "#f0ece2",
+  "band": true,
+  "joinery": "#f0ece2",
+  "windows": {
+   "type": "sash11",
+   "colour": "#f4f2ec",
+   "lintel": "stone"
+  },
+  "bays": [
+   {
+    "at": 0.3,
+    "w": 3.2,
+    "floors": 2,
+    "kind": "cant"
+   }
+  ],
+  "chimneys": 2,
+  "front": {
+   "boundary": "wallhedge"
+  }
+ },
+ {
+  "id": "-1210_-308",
+  "at": [
+   -1210.4,
+   -306
+  ],
+  "note": "conf 0.55. KartaView frames 515596345, 2019-09. Corner of Blandford Road (placed by the street nameplate and exposed side wall). Cream-peach smooth render, blank west side wall, brown clay tile hip with a big red external stack, white bay window with black-and-white pointed gablet over it on the street front",
+  "style": "thirties",
+  "storeys": 2,
+  "wall": "render",
+  "wallColour": "#e6cfa4",
+  "roof": "clay",
+  "roofType": "hip",
+  "windows": {
+   "type": "casement",
+   "colour": "#f2f0ea"
+  },
+  "bays": [
+   {
+    "at": 0.35,
+    "w": 2.6,
+    "floors": 2,
+    "kind": "cant",
+    "gable": true
+   }
+  ],
+  "chimneys": 1,
+  "front": {
+   "boundary": "hedge"
+  }
+ },
+ {
+  "id": "-1106_-324",
+  "at": [
+   -1105.8,
+   -324
+  ],
+  "note": "conf 0.3. KartaView frames 515596357, 2019-09, long view under the pine: pale grey-white steep gable with one tall white window, cream wall to its right. Could be a neighbour",
+  "wall": "render",
+  "wallColour": "#d9d5cb",
+  "front": {
+   "boundary": "hedge"
+  }
+ },
+ {
+  "id": "-1085_-267",
+  "at": [
+   -1090,
+   -268
+  ],
+  "note": "conf 0.8. KartaView frames 515596369,373,377,385,389,393,397,401, 2019-09. LANDMARK, converted institution. West wing: pale buff-yellow brick, corbelled cornice, triplets of round-headed dark-framed windows with white keystones on the 2nd floor, square ones below, wide arches at ground; steep pale-grey standing-seam mansard with a row of white-cheeked dormers. Then a recessed two-storey glazed link (white spandrels, dark frames), a second matching arched block, and at the east end an older browner stock wing with white stucco arcaded ground floor and slate roof. Mansard entered as grey upper wall; one override cannot give the four parts. Source shows 5 plain flat-roofed storeys",
+  "style": "victorian",
+  "storeys": 4,
+  "eaves": 13.2,
+  "roofType": "flat",
+  "parapet": 0,
+  "wall": "stock",
+  "wallColour": "#cda566",
+  "upperWall": {
+   "from": 3,
+   "wall": "concrete",
+   "wallColour": "#a9adb0"
+  },
+  "trim": "#f0ece2",
+  "band": true,
+  "joinery": "#2c2e30",
+  "windows": {
+   "type": "sash11",
+   "colour": "#2c2e30",
+   "w": 1,
+   "h": 2,
+   "lintel": "stone"
+  },
+  "chimneys": 0,
+  "front": {
+   "boundary": "wall",
+   "path": true
+  }
+ },
+ {
+  "id": "-1027_-276",
+  "at": [
+   -1027.4,
+   -276.2
+  ],
+  "note": "conf 0.4. KartaView frames 515596409,413,417, 2019-09, behind dense trees: brown stock-coloured gable, white windows and white trim, about three storeys; brown clay tile hips and gables in the 2007 aerial. Not a flat-roofed block. Eaves estimated",
+  "style": "victorian",
+  "storeys": 3,
+  "eaves": 9,
+  "wall": "stock",
+  "wallColour": "#8d653c",
+  "roof": "clay",
+  "roofType": "gable",
+  "ridge": "across",
+  "joinery": "#f0ece2",
+  "chimneys": 1,
+  "front": {
+   "boundary": "wallhedge"
+  }
+ },
+ {
+  "id": "-1009_-279",
+  "at": [
+   -1008.9,
+   -279.1
+  ],
+  "note": "conf 0.3. KartaView frames 515596417, 2019-09: red-brown clay tile roof and a chimney above the hedge; walls look reddish, not certain",
+  "roof": "clay",
+  "roofType": "hip",
+  "front": {
+   "boundary": "wallhedge"
+  }
+ },
+ {
+  "id": "-970_-280",
+  "at": [
+   -969.7,
+   -280.3
+  ],
+  "note": "conf 0.8. KartaView frames 515596421,425,429, 2019-09. Big square Italianate villa: yellow-brown stock, white string bands and deep white frieze, low hipped roof with wide eaves and a white box dormer on the west slope, white sashes. NOT red brick with a flat roof",
+  "style": "victorian",
+  "storeys": 4,
+  "eaves": 12.2,
+  "wall": "stock",
+  "wallColour": "#a27a48",
+  "roof": "slate",
+  "roofType": "hip",
+  "pitch": 22,
+  "trim": "#f0ece2",
+  "band": true,
+  "joinery": "#f0ece2",
+  "windows": {
+   "type": "sash11",
+   "colour": "#f4f2ec",
+   "w": 1.05,
+   "h": 1.8,
+   "lintel": "surround"
+  },
+  "floors": [
+   [
+    0.2,
+    0.5,
+    0.8
+   ],
+   [
+    0.2,
+    0.5,
+    0.8
+   ],
+   [
+    0.2,
+    0.5,
+    0.8
+   ],
+   [
+    0.2,
+    0.5,
+    0.8
+   ]
+  ],
+  "chimneys": 2,
+  "front": {
+   "boundary": "fence",
+   "drive": true
+  }
+ },
+ {
+  "id": "-948_-285",
+  "at": [
+   -948.4,
+   -287
+  ],
+  "note": "conf 0.85. KartaView frames 515596433,437,441, 2019-09. 1960s flats, three storeys: dark red brick bands under each window line, white boarded panels between white-framed casements, projecting concrete balconies with thin white railings on both upper floors (a pair either side of the centre), red-brown concrete tile roof. Picture window at ground, about 3.3 m wide",
+  "style": "postwar",
+  "storeys": 3,
+  "eaves": 8.3,
+  "wall": "red",
+  "wallColour": "#7c2c22",
+  "roof": "clay",
+  "roofType": "keep",
+  "joinery": "#f2f2ee",
+  "trim": "#ecebe4",
+  "windows": {
+   "type": "upvc",
+   "colour": "#f4f4f0",
+   "w": 1.5,
+   "h": 1.25,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "floors": [
+   [
+    [
+     0.08,
+     1.5,
+     1.2,
+     0.95,
+     "upvc"
+    ],
+    [
+     0.27,
+     3.3,
+     1.6,
+     0.6,
+     "upvc"
+    ],
+    [
+     0.62,
+     2.8,
+     1.6,
+     0.6,
+     "upvc"
+    ],
+    [
+     0.92,
+     1.5,
+     1.2,
+     0.95,
+     "upvc"
+    ]
+   ],
+   [
+    [
+     0.08,
+     1.5,
+     1.2,
+     0.95,
+     "upvc"
+    ],
+    [
+     0.27,
+     3,
+     2.1,
+     0.1,
+     "upvc"
+    ],
+    [
+     0.62,
+     3,
+     2.1,
+     0.1,
+     "upvc"
+    ],
+    [
+     0.8,
+     1.2,
+     1.2,
+     0.95,
+     "upvc"
+    ],
+    [
+     0.93,
+     1.5,
+     1.2,
+     0.95,
+     "upvc"
+    ]
+   ],
+   [
+    [
+     0.08,
+     1.5,
+     1.2,
+     0.95,
+     "upvc"
+    ],
+    [
+     0.27,
+     3,
+     2.1,
+     0.1,
+     "upvc"
+    ],
+    [
+     0.62,
+     3,
+     2.1,
+     0.1,
+     "upvc"
+    ],
+    [
+     0.8,
+     1.2,
+     1.2,
+     0.95,
+     "upvc"
+    ],
+    [
+     0.93,
+     1.5,
+     1.2,
+     0.95,
+     "upvc"
+    ]
+   ]
+  ],
+  "chimneys": 0,
+  "front": {
+   "boundary": "hedge",
+   "drive": true,
+   "surface": "block"
+  }
+ },
+ {
+  "id": "-916_-296",
+  "at": [
+   -916,
+   -300
+  ],
+  "note": "conf 0.65 (s 4611, just past the section). KartaView frames 515596445,449,453, 2019-09. 1960s flats in mottled pinkish-buff brick, wide white windows, glazed French window with thin-railed balcony above at the right-hand end, central glazed door under a flat hood. Upper floor hidden by trees: three storeys is from the source height",
+  "style": "postwar",
+  "storeys": 3,
+  "wall": "brown",
+  "wallColour": "#b08466",
+  "roof": "clay",
+  "joinery": "#f2f2ee",
+  "windows": {
+   "type": "upvc",
+   "colour": "#f4f4f0",
+   "w": 1.8,
+   "h": 1.3,
+   "lintel": "none"
+  },
+  "door": {
+   "at": 0.55,
+   "porch": "canopy",
+   "type": "modern"
+  },
+  "front": {
+   "boundary": "wall",
+   "drive": true,
+   "path": true
+  }
+ },
+ {
+  "id": "-1312_-207",
+  "at": [
+   -1312.4,
+   -208
+  ],
+  "note": "conf 0.7 for the boundary only. KartaView frames 515596317,321, 2019-09. House hidden by trees. 1.9 m buff brick garden wall from the Oxford Road corner, red brick end pier, two half-round openings with iron grilles, stone-coloured coping",
+  "front": {
+   "boundary": "wall"
+  }
+ },
+ {
+  "id": "-1295_-219",
+  "at": [
+   -1295.1,
+   -219
+  ],
+  "note": "conf 0.6 for the boundary only. KartaView frames 515596321,325, 2019-09. House hidden. Drive gap, then 1.6 m buff brick wall with hedge above",
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true
+  }
+ },
+ {
+  "id": "-1281_-221",
+  "at": [
+   -1281.2,
+   -221.1
+  ],
+  "note": "conf 0.6 for the boundary only. KartaView frames 515596325,329, 2019-09. House hidden. Low buff brick wall between piers, dense hedge and ivy behind",
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true
+  }
+ }
+]

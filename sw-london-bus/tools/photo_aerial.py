@@ -105,10 +105,12 @@ class Sheets:
 
 
 def colour(rgb):
-    """The film has a blue haze. Black point and gain per band, from shadows and white road paint."""
+    """The film has a blue haze. Black point per band from shadows, gain from sunlit asphalt."""
     lo, hi = np.array([22, 40, 52.]), np.array([247, 250, 252.])
     v = np.clip((rgb - lo) / (hi - lo), 0, 1)
-    return v ** .9 * 255
+    v = v ** .9 * np.array([1.035, 1.01, .955])       # sunlit asphalt comes out neutral
+    l = v.mean(-1, keepdims=True)
+    return np.clip(l + (v - l) * 1.5, 0, 1) * 255     # colour lost to haze, by eye against red tile and grass
 
 
 class Tifs:
@@ -453,18 +455,18 @@ def roof_form(P, h, pl, axis):
 def cover(px):
     """Material guess from colour corrected pixels (n x 3). The brighter part of the roof is the lit side."""
     lum = px.mean(1)
-    green = (2 * px[:, 1] - px[:, 0] - px[:, 2]) > 24
+    green = (2 * px[:, 1] - px[:, 0] - px[:, 2]) > 34
     veg = float((green & (px[:, 1] > px[:, 0] + 6)).mean())
     q = px[~green] if (~green).sum() > 12 else px
     l = q.mean(1)
     lit = q[l >= np.percentile(l, 45)]
     r, g, b = c = np.median(lit, 0)
-    L, warm = c.mean(), r - b
+    L, red, warm = c.mean(), r - g, r - b
     if L > 185:
         k = 'white'                             # membrane, white chippings, glass glare
-    elif warm > 45 or (warm > 28 and L < 125):
+    elif red > 12 and warm > 14:
         k = 'clay'                              # red or orange tile
-    elif warm > 14:
+    elif red > 5 and warm > 7 or warm > 22:
         k = 'brown'                             # concrete tile, weathered clay
     elif L > 150:
         k = 'light_grey'
@@ -662,7 +664,20 @@ def survey_roof(b, C, lean, names, move=(0, 0)):
 
 
 # ---------------------------------------------------------------- front gardens
-def front(b, roads, rt, C, others, line):
+def streets(roads, rt):
+    """Road surfaces of real streets: no service roads, alleys or car parks."""
+    from shapely.geometry import LineString
+    d, ok = jz('roads.json.gz'), set()
+    for l in d['links']:
+        if d['tags'][l[3]].get('highway') in ('service', 'track', 'footway', 'path', 'cycleway'):
+            continue
+        g = LineString(np.array(l[4], float).reshape(-1, 2) / 10)
+        ok.update(int(i) for i in rt.query(g, predicate='intersects') if roads[i].intersection(g).length > .5 * g.length
+                  or roads[i].contains(g.interpolate(.5, normalized=True)))
+    return [roads[i] for i in sorted(ok)]
+
+
+def front(b, roads, rt, C, others):
     """Strip between the house front and the pavement of the street it faces."""
     from shapely.geometry import LineString, Point, Polygon
     from shapely.ops import nearest_points
@@ -675,6 +690,9 @@ def front(b, roads, rt, C, others, line):
     gap = p.distance(q)
     if gap < .8:
         return None
+    way = LineString([p, q])
+    if any(others[1][z] is not u and others[1][z].intersection(way).length > 1 for z in others[0].query(way)):
+        return None                                  # another building stands in front
     d = np.array([q.x - p.x, q.y - p.y]) / gap
     t = np.array([-d[1], d[0]])
     xy = np.array(u.convex_hull.exterior.coords)
@@ -689,6 +707,7 @@ def front(b, roads, rt, C, others, line):
         return dict(r, surface='pavement', conf=.8)
     A = lambda s, v: tuple(d * s + t * v)
     strip = Polygon([A(f0 + .4, w0), A(f0 + .4, w1), A(f0 + depth, w1), A(f0 + depth, w0)])
+    r['strip'] = [[round(float(v), 1) for v in p] for p in list(strip.exterior.coords)[:4]]
     ids = others[0].query(strip)
     for z in ids:
         if others[1][z] is not u:
@@ -701,8 +720,8 @@ def front(b, roads, rt, C, others, line):
     if len(px) < 60 or (px.max(1) > 8).mean() < .9:
         return dict(r, surface='unknown', conf=0)
     lum = px.mean(1)
-    green = ((2 * px[:, 1] - px[:, 0] - px[:, 2]) > 20) & (px[:, 1] > px[:, 0])
-    shade = lum < 45
+    green = ((2 * px[:, 1] - px[:, 0] - px[:, 2]) > 28) & (px[:, 1] > px[:, 0])
+    shade = (lum < 45) | (lum < 78) & (px[:, 2] > px[:, 0] + 6)
     lit = ~shade
     gs = float(green[lit].mean()) if lit.mean() > .25 else float(green.mean())
     # edge towards the pavement, 0.3 to 2.3 m high in the laser survey: hedge or tall wall
@@ -715,7 +734,7 @@ def front(b, roads, rt, C, others, line):
     mid = float(((hv > .55) & (hv < 2.8)).mean()) if len(hv) else 0
     ep, EX, EY = C.crop(*edge.bounds, 'photo')
     ev = ep[draw([edge], EX, EY, PR, ep.shape[:2])]
-    eg = float((((2 * ev[:, 1] - ev[:, 0] - ev[:, 2]) > 18) & (ev[:, 1] > ev[:, 0])).mean()) if len(ev) else 0
+    eg = float((((2 * ev[:, 1] - ev[:, 0] - ev[:, 2]) > 25) & (ev[:, 1] > ev[:, 0])).mean()) if len(ev) else 0
     surf = 'planted' if gs > .55 else 'paved' if gs < .22 else 'mixed'
     c = np.median(px[lit & ~green], 0) if (lit & ~green).sum() > 20 else None
     r.update(surface=surf, green=round(gs, 2), hedge=bool(mid > .4 and eg > .4), edge_high=round(mid, 2))
@@ -724,7 +743,9 @@ def front(b, roads, rt, C, others, line):
         r['hedge_h'] = round(float(np.median(z)), 1)
     if c is not None:
         r['paving'] = [int(v) for v in c]
-    r['conf'] = round(float((.85 - .6 * shade.mean()) * min(1, depth / 3) * (.6 + .8 * min(.5, abs(gs - .38)))), 2)
+    if shade.mean() > .5:
+        r['shaded'] = round(float(shade.mean()), 2)
+    r['conf'] = round(float((.9 - .8 * shade.mean()) * min(1, depth / 3) * (.6 + .8 * min(.5, abs(gs - .38)))), 2)
     return r
 
 
@@ -736,7 +757,7 @@ def survey_trees(C, line, blds, roads, council):
     kind = {}
     for x, y, q in council['trees']:
         kind.setdefault((int(x // 100), int(y // 100)), []).append((x / 10, y / 10, council['kinds'][q]))
-    out, used = [], set()
+    out, used, solid = [], set(), []
     pad = 10
     for cx, cy in cell_keys(line):
         x0, y0 = cx * CELL, cy * CELL
@@ -748,13 +769,36 @@ def survey_trees(C, line, blds, roads, council):
         ph = ph[:H.shape[0] * 5 // 2, :H.shape[1] * 5 // 2]
         p = np.asarray(Image.fromarray(ph.astype('u1')).resize(H.shape[::-1], Image.BOX)).astype('f4')
         has = p.max(-1) > 8
-        green = ((2 * p[..., 1] - p[..., 0] - p[..., 2]) > 14) & has
+        green = ((2 * p[..., 1] - p[..., 0] - p[..., 2]) > 20) & has
         B = draw([blds[i] for i in bt.query(box(*bx))], X, Y, HR, H.shape)
         R = draw([roads[i] for i in rt.query(box(*bx))], X, Y, HR, H.shape)
         H0 = np.nan_to_num(H)
         thin = np.nan_to_num(H - L) > 1.2                     # laser went through: leaves and twigs
         near = ndi.distance_transform_edt(~B) * HR
         rough = ndi.generic_gradient_magnitude(H0, ndi.sobel) / 8
+        # things with a hard flat or sloping top and no footprint: buildings the data lacks
+        hard = (H0 > 2.4) & (np.nan_to_num(L) > 2.2) & ~thin & (near > .9) & (abs(ndi.gaussian_laplace(H0, 1.2)) < .45)
+        hard = ndi.binary_opening(hard, np.ones((5, 5)))
+        lb, n = ndi.label(hard)
+        for q, sl in enumerate(ndi.find_objects(lb), 1):
+            z = lb[sl] == q
+            area = z.sum() * HR * HR
+            if area < 18:
+                continue
+            full = np.zeros_like(hard)
+            full[sl] = z
+            g = rect(full, X, Y, HR)
+            o = O[sl][z]
+            # filled share of its rectangle, greenness, and height spread left after a plane tell roofs from crowns
+            fill, gz = area / max(g[2] * g[3], 1), float(green[sl][z].mean())
+            if not (x0 <= g[0] < x0 + CELL and y0 <= g[1] < y0 + CELL) or line.distance(Point(g[0], g[1])) > REACH:
+                continue
+            if fill < .5 or gz > .45 or min(g[2], g[3]) < 2.5 or R[sl][z].mean() > .5:
+                continue
+            solid.append(dict(rect=g, area=round(area, 1), low=round(float(np.percentile(H0[sl][z], 10)), 1),
+                              top=round(float(np.percentile(H0[sl][z], 95)), 1),
+                              in2012=bool(np.isfinite(o).mean() > .5 and np.nanmedian(o) > 2),
+                              conf=round(min(1, .3 + .5 * fill) * (1 - gz), 2)))
         # over a building only where the laser saw through it, so roofs stay out
         T = (H0 > 2.6) & ((near > 1.2) | thin & (H0 > 6))
         T = ndi.binary_opening(T, np.ones((3, 3)))
@@ -804,7 +848,7 @@ def survey_trees(C, line, blds, roads, council):
                 sc -= .25                                       # not there in 2012 and solid now
             if onb > .4:
                 sc -= .15
-            if sc < .5:
+            if sc < .5 or th < .2 and (gr is None or gr < .3):
                 continue
             t = dict(x=round(x, 1), y=round(y, 1), h=round(hp, 1), r=round(math.sqrt(area / math.pi), 1),
                      conf=round(min(sc, 1), 2), route=round(dist, 1))
@@ -829,7 +873,7 @@ def survey_trees(C, line, blds, roads, council):
             if gr is not None:
                 t['colour'] = [int(v) for v in np.median(p[sl][z], 0)]
             out.append(t)
-    return out
+    return out, solid
 
 
 def leans(work):
@@ -863,6 +907,8 @@ def do_survey(work, s0=None, s1=None, what='all'):
     roads = [Polygon(r[0], r[1:]).buffer(0) for g, r in ((p[0], rings_of(p[2:])) for p in jz('surface.json.gz')['polys']) if g == 0]
     us = [b[3] for b in buildings(line, 170)[1]]
     rt, bt = STRtree(roads), STRtree(us)
+    street = streets(roads, rt)
+    st = STRtree(street)
     local = Local(C, bt, us)
     if what in ('all', 'roofs'):
         out = []
@@ -873,7 +919,7 @@ def do_survey(work, s0=None, s1=None, what='all'):
                 continue
             r = survey_roof(b, C, lean(int(c.x // CELL), int(c.y // CELL)), names, local.at(c.x, c.y))
             r['s'], r['off'] = round(s), round(line.distance(b[3]), 1)
-            f = front(b, roads, rt, C, (bt, us), line)
+            f = front(b, street, st, C, (bt, us))
             if f:
                 r['front'] = f
             out.append(r)
@@ -883,12 +929,12 @@ def do_survey(work, s0=None, s1=None, what='all'):
         save('roofs.json.gz' if not s0 else 'roofs_part.json.gz', dict(source=SRC, notes=NOTES, buildings=out))
         print(len(out), 'buildings')
     if what in ('all', 'trees'):
-        t = survey_trees(C, line, us, roads, jz('trees.json.gz'))
+        t, solid = survey_trees(C, line, us, roads, jz('trees.json.gz'))
         for q in t:
             q['s'] = round(line.project(Point(q['x'], q['y'])))
         t.sort(key=lambda q: q['s'])
-        save('trees.json.gz', dict(source=SRC, notes=TREE_NOTES, trees=t))
-        print(len(t), 'trees')
+        save('trees.json.gz', dict(source=SRC, notes=TREE_NOTES, trees=t, solid=solid))
+        print(len(t), 'trees', len(solid), 'solid things without a footprint')
 
 
 NOTES = {
@@ -900,8 +946,9 @@ NOTES = {
     'chimneys': '[x, y, top height, rise above roof], hints only: 0.5 to 1 m laser spacing misses some',
     'colour': 'RGB of the lit slope, colour corrected 2007-08 photo', 'cover': 'guess from colour',
     'data': 'what buildings.json.gz says', 'differs': 'survey minus data in metres, or data->survey',
-    'front': 'strip towards the nearest road, from the 2007-08 photo; may have been paved since'}
-TREE_NOTES = {'h': 'height, 2022 composite', 'r': 'crown radius', 'route': 'distance to the R68 line',
+    'front': 'depth and corners of the strip towards the nearest road, from the 2007-08 photo; may have been paved since'}
+TREE_NOTES = {'solid': 'hard-topped blocks over 18 m2 with no footprint in buildings.json.gz: likely missing buildings; rect as in roofs',
+              'h': 'height, 2022 composite', 'r': 'crown radius', 'route': 'distance to the R68 line',
               'x,y': 'crown centre', 'trunk,street_tree': 'matched council record of 2016'}
 
 
@@ -942,6 +989,10 @@ def do_look(work, x, y, size, out, layer='photo', scale=None):
                         e = np.array([math.cos(v['ridge_dir']), math.sin(v['ridge_dir'])]) * l
                         d.line(P([m[:2] - e, m[:2] + e]), fill=(255, 40, 40), width=2)
                     d.text(P([m[:2]])[0], f"{v['form'][:4]} {v['eaves']:.0f}/{v['ridge']:.0f} {v.get('cover', '')[:3]}", fill=(255, 255, 255), stroke_width=1, stroke_fill=(0, 0, 0))
+                    e = v.get('front', {})
+                    if e.get('strip'):
+                        tint = {'paved': (255, 170, 0), 'planted': (60, 255, 60), 'mixed': (200, 255, 0)}.get(e['surface'], (160, 160, 160))
+                        d.line(P(e['strip'] + e['strip'][:1]), fill=tint, width=3 if e.get('hedge') else 2)
                     for c in v.get('chimneys', []):
                         u, w = P([c[:2]])[0]
                         d.rectangle((u - 3, w - 3, u + 3, w + 3), outline=(255, 120, 0))
@@ -952,6 +1003,12 @@ def do_look(work, x, y, size, out, layer='photo', scale=None):
             q = t['r'] / r * k
             if -q < u < im.width + q and -q < w < im.height + q:
                 d.ellipse((u - q, w - q, u + q, w + q), outline=(120, 255, 80) if 'street_tree' not in t else (255, 90, 255))
+        for t in json.loads(gzip.open(f).read()).get('solid', []):
+            m = t['rect']
+            e = np.array([math.cos(m[4]), math.sin(m[4])])
+            g = np.array([-e[1], e[0]])
+            q = [np.array(m[:2]) + e * m[2] / 2 * i + g * m[3] / 2 * j for i, j in ((1, 1), (1, -1), (-1, -1), (-1, 1), (1, 1))]
+            d.line(P(q), fill=(255, 0, 0), width=2)
     im.save(out)
 
 

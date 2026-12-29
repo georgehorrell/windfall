@@ -1,7 +1,7 @@
 // Materials for vegetation. Wood and twig cards share one material (aux.x tells them apart); far trees are lit impostors.
 import * as THREE from 'three';
 export const N = { uTime: { value: 0 }, uWind: { value: new THREE.Vector4(.8, .6, .5, 0) }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uWet: { value: 0 }, cards: { value: null }, bark: { value: null }, barkN: { value: null }, far: { value: null }, farN: { value: null } };
-export const RANGE = { near: [32, 35], mid: [68, 72] };          // metres: near mesh fades out, impostor fades in
+export const RANGE = [[[13, 15], [38, 41]], [[21, 23.5], [58, 62]], [[32, 35], [78, 82]]];      // by quality tier, metres: near mesh fades out, impostor fades in
 const after = (s, inc, add) => s.replace(`#include <${inc}>`, `#include <${inc}>\n${add}`), swap = (s, inc, by) => s.replace(`#include <${inc}>`, by);
 export const WIND = /* glsl */`
 uniform float uTime; uniform vec4 uWind;
@@ -45,7 +45,7 @@ export const THROUGH = /* glsl */`
 export function treeMaterial(fade) {
   const m = new THREE.MeshStandardMaterial({ roughness: .9, side: THREE.DoubleSide, alphaToCoverage: true });
   m.defines.THRU = '1.15'; m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, N, { uF: { value: new THREE.Vector4(...fade) } });
+    Object.assign(s.uniforms, N, { uF: { value: fade } });
     s.vertexShader = VTX + 'uniform vec4 uF; varying float vFade;\n' + after(s.vertexShader, 'begin_vertex', MOVE + '\nvFade = 1.;\n#ifdef USE_INSTANCING\n{ float d = distance( cameraPosition, instanceMatrix[ 3 ].xyz + vec3( 0., 3., 0. ) ); vFade = smoothstep( uF.x, uF.y, d ) * ( 1. - smoothstep( uF.z, uF.w, d ) ); if ( uF.x > 0. && d <= uF.x ) vFade = 0.; }\n#endif\n');
     let f = 'varying vec2 vQ; varying vec4 vA, vT; varying float vFade; uniform vec4 uF; uniform sampler2D cards, bark, barkN; uniform float uWet;\n' + COVER + s.fragmentShader;
     f = swap(f, 'map_fragment', /* glsl */`
@@ -76,7 +76,7 @@ void imp( vec2 to, out vec3 p ) {
 `;
 export function farMaterial(fade) {
   const m = new THREE.MeshStandardMaterial({ roughness: .95, transparent: true, depthWrite: false, side: THREE.DoubleSide }); m.defines.THRU = '.9';
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, N, { uF: { value: new THREE.Vector4(...fade) } });
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, N, { uF: { value: fade } });
     s.vertexShader = IMP + 'uniform vec3 uSun;\n' + s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed; { vec2 to = normalize( cameraPosition.xz - iA.xz ); imp( to, transformed ); float d = distance( cameraPosition, iA.xyz + vec3( 0., 3., 0. ) ); vFade = smoothstep( uF.x, uF.y, d ); if ( vFade <= 0. ) transformed = vec3( 0., -1e4, 0. ); }')
       .replace('#include <shadowmap_vertex>', '#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0\nworldPosition.xyz += uSun * ( iB.z * iA.w + 1. );\n#endif\n#include <shadowmap_vertex>');
     let f = 'varying vec2 vU0, vU1; varying float vMix, vFade; varying vec4 vT; varying vec3 vR, vC; uniform sampler2D far, farN; uniform float uWet;\n' + COVER + s.fragmentShader;

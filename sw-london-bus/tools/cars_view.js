@@ -1,7 +1,7 @@
 /* Render sheet for the vehicles: node tools/shot.mjs out.png "k=hatch&v=34,rear,side,front" --dir . --page tools/cars_view.html
    k kinds (comma list or all), v views, night=1, lod=0..3, paint=hex, bin=path */
 import * as THREE from 'three';
-import { loadModels, Fleet, pickPaint, PAINTS } from '../game/actors/cars.js';
+import { INST, loadModels, Fleet, pickPaint, PAINTS } from '../game/actors/cars.js';
 import { tex } from '../game/core/assets.js';
 const q = new URLSearchParams(location.search), night = q.get('night') === '1', W = innerWidth, H = innerHeight;
 const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); document.body.append(r.domElement); r.toneMapping = THREE.AgXToneMapping; r.toneMappingExposure = night ? 1.1 : 1.05; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
@@ -18,7 +18,7 @@ const base = q.get('bin') || '/game/assets/cars/cars.bin.gz', ms = await loadMod
 let ks = q.get('k') === 'all' || !q.get('k') ? ms.map(m => m.name) : q.get('k').split(','), vs = (q.get('v') || '34,rear').split(','), cols = +(q.get('cols') || Math.ceil(Math.sqrt(ks.length * vs.length * .8))), rows = Math.ceil(ks.length * vs.length / cols), w = W / cols, h = H / rows; r.setScissorTest(true); r.autoClear = false; r.clear();
 const M4 = new THREE.Matrix4(), lod = +(q.get('lod') || 0), pc = q.get('paint'), P = PAINTS; let n = 0;
 for (const k of ks) for (const v of vs) {
-  const i = ms.findIndex(m => m.name === k), m = ms[i], p = P[(n * 5 + 2) % P.length], id = F.alloc(i, pc ? parseInt(pc, 16) : p[1], pc ? +(q.get('met') || 0) : p[2], n * 7 + 3, +(q.get('dirt') || .35)); F.setMatrix(id, M4.identity()); F.setLod(id, lod); const o = id * 16;
+  const i = ms.findIndex(m => m.name === k), m = ms[i], p = P[(n * 5 + 2) % P.length], id = F.alloc(i, pc ? parseInt(pc, 16) : p[1], pc ? +(q.get('met') || 0) : p[2], n * 7 + 3, +(q.get('dirt') || .35)); F.setMatrix(id, M4.identity()); F.setLod(id, lod); const o = id * INST * 4;
   F.inst[o + 1] = v === '34' ? .35 : 0; F.inst[o + 4] = 3; F.inst[o + 5] = night ? 14 : 0; F.inst[o + 6] = night ? 1.6 : 0; F.inst[o + 7] = night ? 5 : 0; F.inst[o + 8] = night ? 5 : 0; F.inst[o + 11] = 1; F.inst[o + 14] = night ? 2 : 0; F.flush();
   F.blob.count = 1; F.blob.setMatrixAt(0, M4.makeScale(m.len + .5, 1, m.wid + .6)); F.blob.instanceMatrix.needsUpdate = true; M4.identity();
   const c = new THREE.PerspectiveCamera(v === 'eye' ? 50 : 24, w / h, .1, 200), D = m.len * 1.05 / Math.tan(12 * Math.PI / 180) / Math.min(1.9, w / h) * .62 + 1, y = m.ht * .48;

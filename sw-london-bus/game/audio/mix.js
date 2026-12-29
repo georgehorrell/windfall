@@ -41,6 +41,20 @@ export function createMix(ctx, ac, bank) {
   const horn = loop('horn', body), murmur = loop('murmur', cab, { big: 1 }), rainIn = loop('rainGlass', cab, { big: 1 });
   const town = loop('traffic', townLP, { big: 1, at: 7 }), birds = loop('birds', townLP, { big: 1, at: 3 }), park = loop('park', townLP, { big: 1 }), weirPan = Pan(townLP), weir = loop('weir', weirPan, { big: 1 }), school = loop('school', townLP, { big: 1 }), rainOut = loop('rain', townLP, { big: 1 }), gust = loop('gust', townLP, { big: 1, at: 5 });
   const tune = { title: loop('title', musicBus, { big: 1 }), report: loop('report', musicBus, { big: 1 }) };
+  const rub = loop('rub', body), revWhine = loop('revWhine', eng), alarms = [0, 1].map(() => { const pan = Pan(townLP), lp = F('lowpass', 2600, .4, pan), l = loop('alarm', lp); return { pan, lp, l, on: false, x: 0, y: 0, t: 0 }; }), Z = { on: false, speed: 0, x: 0, y: 0, t: 0 };
+  /* where a world point sits for the listener: pan -1..1 */
+  const side = (x, y) => { if (!isFinite(x) || !isFinite(y)) return 0; const dx = x - L.x, dy = y - L.y; return clamp((dx * L.rx + dy * L.ry) / Math.max(2.5, Math.hypot(dx, dy)) * .8, -.85, .85); };
+  function scrape(d) { Z.on = d.on !== false; Z.speed = Math.abs(d.speed ?? B.v ?? 1); Z.v0 = Math.max(.3, Math.abs(B.v)); Z.x = d.x; Z.y = d.y; Z.t = 0; }
+  function alarm(d) {
+    let a = null, m = 1e9; for (const q of alarms) if (q.on) { const e = Math.hypot(q.x - d.x, q.y - d.y); if (e < m) { m = e; a = q; } }
+    if (d.on === false) { if (a && m < 12) a.on = false; return; } if (!a || m > 4) { a = alarms.find(q => !q.on) || alarms.reduce((u, w) => u.t > w.t ? u : w); a.l.at = R(); } a.on = true; a.x = d.x; a.y = d.y; a.t = 0;
+  }
+  function contact(dt, live) {
+    Z.t += dt; const v = Math.abs(B.v), sp = Z.on ? Math.max(0, Z.speed * Math.min(1.5, v / Z.v0)) : 0; if (Z.t > 15 || v < .04 && Z.t > .4) Z.on = false; rate(rub, .72 + .055 * Math.min(12, sp), .08); lev(rub, Z.on && live ? (.10 + .5 * smooth(0, 7, sp)) * smooth(.02, .4, sp) : 0, Z.on ? .03 : .06);
+    for (const a of alarms) { a.t += dt; if (a.t > 60) a.on = false; const d = Math.hypot(a.x - L.x, a.y - L.y); set(a.pan.pan, side(a.x, a.y), .1); set(a.lp.frequency, clamp(5200 / (1 + d / 25), 700, 3500), .2); lev(a.l, a.on && d < 220 ? .20 / (1 + (d / 14) ** 1.3) : 0, .1); }
+    rate(revWhine, .25 + v / 2.6, .06); lev(revWhine, back() && live ? .26 * smooth(.08, 1.6, v) : 0, .08);
+  }
+  const back = () => B.reversing !== undefined ? !!B.reversing : B.gear === 'R' || B.v < -.12;
   const turbo = ac.createOscillator(), turboG = G(eng, 0); turbo.type = 'sine'; turbo.frequency.value = 1800; turbo.connect(turboG); turbo.start();
   // ---- one-shots
   const OUT = { cab, body, town: calls, ui: uiBus }; let shots = 0;
@@ -90,7 +104,7 @@ export function createMix(ctx, ac, bank) {
     if (engOn) for (const c of cyl) { const a = c.i === i ? Math.cos(w * 1.5708) : c.i === i + 1 ? Math.sin(w * 1.5708) : 0, q = c.j ? Math.sin(ld * 1.5708) : Math.cos(ld * 1.5708); set(c.g.gain, a * q * lv, .04); set(c.src.playbackRate, r * dop / bank.info[c.name].rpm, .035); c.rate = r / bank.info[c.name].rpm; }
     S.boost = damp(S.boost || 0, ld * smooth(900, 1900, r), ld > (S.boost || 0) ? 2.2 : 3.5, dt); set(turbo.frequency, (1500 + 2300 * S.boost + r * .35) * dop, .06); set(turboG.gain, .010 * S.boost * S.boost * on, .08);
     // traction motor: pulling away, and harvesting on the brake
-    const regen = (B.brake || 0) > .03 && v > .8 ? clamp(.35 + B.brake, 0, 1) * smooth(.8, 3, v) : (thr < .02 && v > 3 ? .16 : 0), drive = thr > .03 ? (.35 + .65 * thr) * (1 - .62 * smooth(5, 12, v)) * smooth(.05, .5, v + thr * .4) : 0; S.motor = damp(S.motor, Math.max(regen * .85, drive), 7, dt);
+    const regen = !back() && (B.brake || 0) > .03 && v > .8 ? clamp(.35 + B.brake, 0, 1) * smooth(.8, 3, v) : (thr < .02 && v > 3 ? .16 : 0), drive = thr > .03 ? (.35 + .65 * thr) * (1 - .62 * smooth(5, 12, v)) * smooth(.05, .5, v + thr * .4) : 0; S.motor = damp(S.motor, Math.max(regen * .85, drive), 7, dt);
     rate(whine, Math.max(.06, v / 5) * dop, .05); lev(whine, S.motor * .48 * smooth(.1, 1.5, v) * (1 - .5 * smooth(9, 16, v)), .06);
     const pump = B.pump !== undefined ? B.pump : (S.used = Math.max(0, (S.used || 0) - dt * .1)) > .5; lev(comp, pump && live ? .16 : 0, .12);
   }
@@ -111,7 +125,7 @@ export function createMix(ctx, ac, bank) {
     const dk = k - S.kneel; if (dk > .001 && S.kneelDir !== 1) { S.kneelDir = 1; play('kneel', { g: .7, rate: 1.25, must: 1 }); } else if (dk < -.001 && S.kneelDir !== -1) { S.kneelDir = -1; play('raise', { g: .6, rate: 1.2, must: 1 }); } else if (k <= 0 || k >= 1) S.kneelDir = 0; S.kneel = k;
     // air: parking brake, footbrake release, dryer
     if (B.handbrake !== S.hb) { S.hb = B.handbrake; if (live) play(S.hb ? 'parkOn' : 'parkOff', { g: S.hb ? .55 : .5 }); }
-    const br = B.brake || 0; S.held = br > .12 ? Math.max(S.held || 0, br) : S.held || 0; if (br < .04 && S.held > .12) { if (live) play(S.held > .55 || v < .3 ? 'airRelease' : 'airTap', { g: .16 + .34 * S.held, vary: .06 }); S.held = 0; }
+    const br = back() ? 0 : B.brake || 0; S.held = br > .12 ? Math.max(S.held || 0, br) : S.held || 0; if (br < .04 && S.held > .12) { if (live) play(S.held > .55 || v < .3 ? 'airRelease' : 'airTap', { g: .16 + .34 * S.held, vary: .06 }); S.held = 0; }
     if ((B.purge || 0) !== S.purge) { if ((B.purge || 0) > S.purge && live) play('purge', { g: .6 }); S.purge = B.purge || 0; }
     S.squeak -= dt; if (br > .1 && v < 1.5 && v > .25 && (B.a || 0) < -.25 && S.squeak <= 0) { S.squeak = 5; if (R() < .55) play('squeakBrake', { g: .10 + .12 * R(), vary: .08 }); }
     // indicators: same rhythm as the lamps on the model
@@ -119,7 +133,7 @@ export function createMix(ctx, ac, bank) {
     // wipers follow the blades
     const w = typeof B.wipe === 'number' ? B.wipe : B.wipers ? (1 - Math.cos((S.wt = (S.wt || 0) + dt) * Math.PI * 2 * (B.wipers === 2 ? 1.5 : .6))) / 2 : 0, dw = Math.sign(Math.round((w - S.wipe) * 1e4)); if (dw && dw !== S.wipeDir) { const dry = 1 - clamp((E.rain || 0) * 2 + (E.wet || 0), 0, 1); play('slap', { g: .22, to: 'cab', vary: .05 }); play('wipe', { g: .16 + .08 * dry, to: 'cab', rate: B.wipers === 2 ? 1.5 : .9 }); if (R() < .12 + .6 * dry) play('squeak', { g: .06 + .14 * dry, to: 'cab', rate: dw > 0 ? 1 : .86, vary: .06, in: .12 }); } if (dw) S.wipeDir = dw; else if (w <= 0) S.wipeDir = 0; S.wipe = w;
     const hn = !!B.horn && live; if (hn !== S.horn) { S.horn = hn; } lev(horn, S.horn ? .62 : 0, S.horn ? .012 : .035);
-    S.rev -= dt; if ((B.gear === 'R' || B.v < -.12) && live) { if (S.rev <= 0) { S.rev = .86; play('reverse', { g: .3 }); } }
+    S.rev -= dt; if (back() && live) { if (S.rev <= 0) { S.rev = 1.05; play('reverse', { g: lerp(.24, .07, S.ins), rate: .88 }); } } else S.rev = Math.min(S.rev, .35);
   }
   const curve = (h, pts) => { h = (h % 24 + 24) % 24; for (let i = 1; i < pts.length; i++) if (h <= pts[i][0]) { const [a, u] = pts[i - 1], [b, w] = pts[i]; return lerp(u, w, (h - a) / (b - a || 1)); } return pts[pts.length - 1][1]; };
   const BUSY = [[0, .18], [4, .08], [6, .4], [8, 1], [10, .75], [15, .85], [17.5, 1], [19.5, .7], [22, .4], [24, .18]], SING = [[0, .02], [5.5, .1], [6.8, 1], [9, .75], [13, .5], [15.8, .65], [17, .15], [18, .02], [24, .02]], KIDS = [[0, 0], [8.1, 0], [8.4, 1], [8.9, 1], [9.1, .1], [10.4, .1], [10.6, .7], [10.9, .1], [12, .1], [12.2, .7], [13.1, .5], [13.3, .1], [14.9, .1], [15.2, 1], [15.8, .9], [16.4, .1], [17, 0], [24, 0]];
@@ -148,9 +162,9 @@ export function createMix(ctx, ac, bank) {
     const i = S.ins, o = 1 - i, near = 1 / (1 + (L.d / 13) ** 1.35), door = Math.max(B.doors || 0, 0); set(inG.gain, i * .95); set(inS.gain, i * .13); set(outG.gain, o * near * 2.5); set(outS.gain, o * .16 * Math.sqrt(near)); set(outLP.frequency, clamp(14000 / (1 + L.d / 16), 900, 11000)); set(outPan.pan, o * (L.pan || 0), .08);
     set(rInG.gain, i * .55); set(rOutG.gain, o * near * 1.9); set(bInG.gain, i * .8); set(bOutG.gain, o * near * 2.2); set(bPan.pan, o * (L.bpan || 0), .08); set(bInLP.frequency, 4200 + 4000 * door); set(cab.gain, i + o * .07 * near); set(cabS.gain, .28 * i); set(townG.gain, lerp(1, .42 + .40 * door, i)); set(townLP.frequency, lerp(12000, 1700 + 7000 * door, i), .15); set(inLP.frequency, 1000 + 700 * S.load + 900 * door, .1);
     if (ph === 'boot') return;
-    if (ph !== 'paused') { engine(dt, live); running(dt, live); controls(dt, live); traffic(dt); ambience(dt, live); } else lev(horn, 0, .03);
+    if (ph !== 'paused') { engine(dt, live); running(dt, live); controls(dt, live); contact(dt, live); traffic(dt); ambience(dt, live); } else { lev(horn, 0, .03); lev(rub, 0, .03); }
     slow += dt; if (slow > 1) { slow = 0; for (const L of loops) if (L.big) { if (L.lvl < .0015 && L.src) { if (++L.idle > 5) { stop(L); L.idle = 0; bank.drop(L.name); } } else L.idle = 0; } }
   }
-  const api = { update, play, played, S, V, L, loops, nodes: { master, duck, world }, stopStart: true, duck(v) { S.duckTo = v; }, gasp(x = 1) { S.gasp = Math.max(S.gasp || 0, x); }, setVolumes(o) { Object.assign(V, o); } };
+  const api = { update, play, played, side, scrape, alarm, clear() { Z.on = false; for (const a of alarms) a.on = false; }, S, V, L, loops, nodes: { master, duck, world }, stopStart: true, duck(v) { S.duckTo = v; }, gasp(x = 1) { S.gasp = Math.max(S.gasp || 0, x); }, setVolumes(o) { Object.assign(V, o); } };
   return api;
 }

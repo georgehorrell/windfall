@@ -70,16 +70,30 @@ export class Crowd {
     const dx = x - p.x, dy = y - p.y, d = Math.hypot(dx, dy); if (d < near) { p.sp = p.v = 0; return true; } const st = Math.min(d, v * dt), h = Math.atan2(dy, dx), t = Math.abs(wrapAngle(h - p.h)); p.h = wrapAngle(p.h + clamp(wrapAngle(h - p.h), -7 * dt, 7 * dt)); const k = t > 1.6 ? .25 : 1; p.x += dx / d * st * k; p.y += dy / d * st * k; p.sp = p.v = v * k; p.mh = h; p.z = damp(p.z, this.W.z(p.x, p.y), 14, dt); return false;
   }
   /* stay out of the way of the bus. Returns true while it takes over the figure */
+  /* touched by the bus: a stagger, or a sit-down on the pavement, then up again and a look at the driver. c = { nx, ny, speed } */
+  hit(p, c) {
+    if (p.fall || p.animal || p.inside || p.ghostly) return; const b = this.W.ctx.state.bus; let nx = c.nx, ny = c.ny; if (!Number.isFinite(nx) || !Number.isFinite(ny) || !(Math.hypot(nx, ny) > .1)) { const w = -(p.x - b.x) * Math.sin(b.h) + (p.y - b.y) * Math.cos(b.h), sg = w < 0 ? -1 : 1; nx = -Math.sin(b.h) * sg; ny = Math.cos(b.h) * sg; }
+    const v = Math.abs(c.speed || 0), down = v > 1.6 && !p.seat; p.fall = { t: 0, nx, ny, v: clamp(.9 + v * .35, .9, 2.6), down, end: down ? 3.6 + this.W.R() : 1.1, up: false }; p.leap = 0; p.lift = 0; p.v = 0;
+  }
+  tumble(p, dt) {
+    const F = p.fall, W = this.W, b = W.ctx.state.bus; F.t += dt; const v = F.v * Math.max(0, 1 - F.t / .65), x = p.x + F.nx * v * dt, y = p.y + F.ny * v * dt; if (!W.blocked(x, y)) { p.x = x; p.y = y; }
+    p.h = wrapAngle(p.h + clamp(wrapAngle(Math.atan2(-F.ny, -F.nx) - p.h), -9 * dt, 9 * dt)); p.sp = -v; p.v = 0; p.crouch = F.down ? 0 : .5 * Math.sin(Math.PI * clamp(F.t / .9, 0, 1)); if (F.down) { if (F.t > .22 && F.t < F.end - 1.3) p.seat = F.seat ||= { y: .02 }; else if (F.seat && p.seat === F.seat) p.seat = null; }
+    const a = wrapAngle(Math.atan2(b.y - p.y, b.x - p.x) - p.h); p.look = { x: Math.cos(a), z: -Math.sin(a) }; p.z = damp(p.z, W.z(p.x, p.y), 14, dt);
+    if (F.t > F.end) { p.fall = null; p.crouch = 0; p.dodging = .3; p.aware = 2; if (p.seat === F.seat) p.seat = null; } if (p.L && p.role === 'walk') { const n = this.line(p.L).nearest(p.x, p.y, p.s, 12); p.s = n.s; p.lat = n.off; } return true;
+  }
+  /* everybody near turns to see what the bang was */
+  gasp(x, y, who) { for (const p of this.W.people) { if (p.inside || p.animal || p === who || p.fall) continue; const d = Math.hypot(p.x - x, p.y - y); if (d < 32) p.gawk = { x, y, wait: .12 + d * .012 + this.W.R() * .35, t: 2 + this.W.R() * 2.5 + (d < 14 ? 1.2 : 0), stop: d < 15 && !p.jog && this.W.R() < .75 }; } }
   dodge(p, dt, b) {
-    const C = Math.cos(b.h), S = Math.sin(b.h), dx = p.x - b.x, dy = p.y - b.y, u = dx * C + dy * S, w = -dx * S + dy * C, g = Math.abs(w) - 1.275, v = Math.abs(b.v); p.aware = Math.max(0, (p.aware || 0) - dt); const shut = Math.max(b.doors || 0, b.doorRear || 0) < .3;   // doors shut: about to pull away, so keep well back
-    if (u > -7 && u < 7.5 + v * 1.3 && g < 1.05 && (v > .6 || g < (shut ? .95 : .22) && u < (shut ? 8 : 5.7) && u > -6.2)) {
-      const hot = g < .42 && v > .6 || g < .05 || p.role === 'cross' && p.cross && p.cross.on, sg = w >= 0 ? 1 : -1; let vo = hot ? 3.4 : 1.15, nx = -S * sg, ny = C * sg; if (this.W.blocked(p.x + nx * .4, p.y + ny * .4)) { vo = hot && g < 0 ? 3.4 : 0; } p.x += nx * vo * dt; p.y += ny * vo * dt; if (g < .05 && u < 5.6 && u > -5.6) { p.x += nx * (.05 - g) * Math.min(1, dt * 14); p.y += ny * (.05 - g) * Math.min(1, dt * 14); }
+    if (p.fall) return this.tumble(p, dt);
+    const C = Math.cos(b.h), S = Math.sin(b.h), dx = p.x - b.x, dy = p.y - b.y, u = dx * C + dy * S, w0 = -dx * S + dy * C, g0 = Math.abs(w0) - 1.275, w = u > 3 ? w0 - clamp(Math.tan(b.lock || 0) * Math.min(u, 16) ** 2 / 11.2, -6, 6) : w0, g = Math.abs(w) - 1.275, v = Math.abs(b.v); p.aware = Math.max(0, (p.aware || 0) - dt); const shut = Math.max(b.doors || 0, b.doorRear || 0) < .3;   // doors shut: about to pull away, so keep well back
+    if (u > -7 && u < 7.5 + v * 1.8 && g < 1.05 && (v > .6 || g < (shut ? .95 : .22) && u < (shut ? 8 : 5.7) && u > -6.2)) {
+      const hot = g < .42 && v > .6 || g < .05 || p.role === 'cross' && p.cross && p.cross.on, sg = (g0 < .3 && u < 6.5 ? w0 : w) >= 0 ? 1 : -1; let vo = hot ? 3.4 : 1.15, nx = -S * sg, ny = C * sg; if (this.W.blocked(p.x + nx * .4, p.y + ny * .4)) { vo = hot && g < 0 ? 3.4 : 0; } p.x += nx * vo * dt; p.y += ny * vo * dt; if (g0 < .05 && u < 5.6 && u > -5.6) { p.x += nx * (.05 - g0) * Math.min(1, dt * 14); p.y += ny * (.05 - g0) * Math.min(1, dt * 14); }
       const face = hot ? Math.atan2(ny, nx) : Math.atan2(-ny, -nx); p.h = wrapAngle(p.h + clamp(wrapAngle(face - p.h), -9 * dt, 9 * dt)); p.sp = hot ? 3 : vo ? -1.1 : 0; p.v = 0; p.dodging = .55; if (hot && !p.leap && g < .3) p.leap = .42; p.look = { x: 1, z: 0 }; p.aware = 1.6;
-    } else if (!((p.dodging = (p.dodging || 0) - dt) > 0)) { p.lift = 0; p.leap = 0; return false; } else if (p.dodging < .4) p.sp = p.v = 0;
+    } else if (!((p.dodging = (p.dodging || 0) - dt) > 0)) { p.lift = 0; p.leap = 0; if (v > 2.5 && u > 4 && u < 10 + v * 3 && g < 2.2 && p.role !== 'ride') { const a = wrapAngle(Math.atan2(-dy, -dx) - p.h); p.look = { x: Math.cos(a), z: -Math.sin(a) }; p.aware = .5; } return false; } else if (p.dodging < .4) p.sp = p.v = 0;
     if (p.leap > 0) { p.leap -= dt; p.lift = Math.max(0, Math.sin(Math.PI * clamp(p.leap / .42, 0, 1))) * .24; if (p.leap <= 0) { p.leap = -1; p.lift = 0; } } p.z = damp(p.z, this.W.z(p.x, p.y), 14, dt); if (p.L && p.role === 'walk') { const n = this.line(p.L).nearest(p.x, p.y, p.s, 12); p.s = n.s; p.lat = n.off; } return true;
   }
   step(p, dt, b) {
-    const W = this.W; if (p.scripted) return; if (this.dodge(p, dt, b)) return; if (p.aware <= 0 && p.look && p.role === 'walk') p.look = null;
+    const W = this.W; if (p.scripted) return; if (this.dodge(p, dt, b)) return; if (p.gawk && p.gawk.stop && p.gawk.wait <= 0 && p.role === 'walk') { p.sp = p.v = damp(p.v || 0, 0, 7, dt); return; } if (p.aware <= 0 && p.look && p.role === 'walk') p.look = null;
     if (p.role === 'mate') return this.mate(p, dt); if (p.role === 'cross') return this.crossing(p, dt, b);
     if (p.role === 'leave') { p.leaveT += dt; p.alpha = clamp(1.6 - p.leaveT * .5, 0, 1); this.goTo(p, p.x + Math.cos(p.h) * 2, p.y + Math.sin(p.h) * 2, .8, dt); if (p.alpha <= 0) this.drop(p); return; }
     if (p.role === 'stand') { p.sp = p.v = 0; p.stay -= dt; if (p.stay < 0 && !p.mate) { W.take(p); W.setArm(p, 1, null); this.adopt(p); } else if (!p.mate && W.R() < dt * .12) p.look = W.R() < .5 ? null : { x: .6, z: W.R() - .5 }; return; }
