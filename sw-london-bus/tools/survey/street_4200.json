@@ -312,6 +312,18 @@
   },
   {
    "kind": "lamp",
+   "s": 4368,
+   "off": -5.2,
+   "at": [
+    -1174.1,
+    -291.0
+   ],
+   "conf": 0.6,
+   "frames": "353,357,361",
+   "desc": "Slim dark-green tapered steel column, about 8 to 10 m, one short straight arm, flat grey oval lantern"
+  },
+  {
+   "kind": "lamp",
    "s": 4398,
    "off": -5.2,
    "at": [
@@ -319,7 +331,7 @@
     -296.2
    ],
    "conf": 0.6,
-   "frames": "353,357,361,365,369",
+   "frames": "357,361,365,369",
    "desc": "Slim dark-green tapered steel column, about 8 to 10 m, one short straight arm, flat grey oval lantern"
   },
   {
@@ -356,6 +368,18 @@
    ],
    "conf": 0.75,
    "frames": "397,401",
+   "desc": "Slim dark-green tapered steel column, about 8 to 10 m, one short straight arm, flat grey oval lantern"
+  },
+  {
+   "kind": "lamp",
+   "s": 4486,
+   "off": -5.2,
+   "at": [
+    -1057.6,
+    -310.1
+   ],
+   "conf": 0.65,
+   "frames": "405,409",
    "desc": "Slim dark-green tapered steel column, about 8 to 10 m, one short straight arm, flat grey oval lantern"
   },
   {
@@ -1259,11 +1283,46 @@
   {
    "kind": "wall",
    "s0": 4212,
-   "s1": 4300,
+   "s1": 4228,
    "side": "right",
    "from": [
     -1322.7,
     -241.6
+   ],
+   "to": [
+    -1307.9,
+    -247.9
+   ],
+   "conf": 0.5,
+   "frames": "321,325,333,341",
+   "desc": "Dark brown brick wall 0.8 to 1.2 m with hedge up to the Bushy Park Gardens corner; partly behind the mount",
+   "off": -6.5
+  },
+  {
+   "kind": "driveway_or_road_mouth",
+   "s0": 4229,
+   "s1": 4239,
+   "side": "right",
+   "from": [
+    -1306.9,
+    -248.3
+   ],
+   "to": [
+    -1297.9,
+    -252.2
+   ],
+   "conf": 0.8,
+   "frames": "317,321",
+   "desc": "Bushy Park Gardens mouth (position from the road data), white street nameplate low on its east corner"
+  },
+  {
+   "kind": "wall",
+   "s0": 4240,
+   "s1": 4300,
+   "side": "right",
+   "from": [
+    -1297.0,
+    -252.6
    ],
    "to": [
     -1241.7,
@@ -1292,6 +1351,23 @@
    "desc": "Tall dark hedge with bronze-leaved shrub on the west side of Blandford Road and beyond it",
    "height": 2,
    "off": -6.5
+  },
+  {
+   "kind": "driveway_or_road_mouth",
+   "s0": 4323,
+   "s1": 4330,
+   "side": "right",
+   "from": [
+    -1219.1,
+    -283.8
+   ],
+   "to": [
+    -1211.8,
+    -285.5
+   ],
+   "conf": 0.85,
+   "frames": "341,345",
+   "desc": "Blandford Road mouth, west end (position from the road data)"
   },
   {
    "kind": "nameplate",
@@ -1360,6 +1436,35 @@
    "frames": "377 to 405",
    "desc": "Thick evergreen belt; black railings at the back of the footway; houses not visible from the road",
    "off": -7
+  },
+  {
+   "kind": "entrance",
+   "s": 4431,
+   "off": -8,
+   "at": [
+    -1112.4,
+    -304.7
+   ],
+   "conf": 0.7,
+   "frames": "361,365,373,385",
+   "desc": "Mouth of a private road between two plain cream-white square gate piers, about 1.6 m high; seen well in frame 385"
+  },
+  {
+   "kind": "driveway_or_road_mouth",
+   "s0": 4502,
+   "s1": 4510,
+   "side": "right",
+   "from": [
+    -1042.0,
+    -313.9
+   ],
+   "to": [
+    -1034.4,
+    -315.3
+   ],
+   "conf": 0.85,
+   "frames": "409,413",
+   "desc": "Blandford Road mouth, east end (position from the road data), just after the crossing"
   },
   {
    "kind": "fence",

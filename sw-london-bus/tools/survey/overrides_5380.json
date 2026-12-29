@@ -704,22 +704,15 @@
 },
 {
 "id": "-111_-308",
-"note": "KartaView 518618xxx frames 653-661. Half of a twin-unit block under ONE wide street gable (white bargeboards, white boarded and glazed triangle at the top) that spans this and the neighbour; cream arched panel with windows on two floors; plain cream render band 0.9 m over the shop. Corner of Vicarage Road",
+"note": "KartaView 518618xxx frames 653-661. Half of a twin-unit block under ONE wide street gable (white bargeboards, white boarded and glazed triangle at the top) that spans this and the neighbour; cream arched panel with windows on two floors; plain cream render band 0.9 m over the shop. Corner of Vicarage Road. Checked: only one window per floor on the street front, in the arched panel (frames 657, 661)",
 "confidence": 0.9,
 "eaves": 9.4,
 "floors": [
 [],
 [
 [
-0.4,
+0.52,
 1.5,
-1.4,
-0.7,
-"upvc"
-],
-[
-0.85,
-1.2,
 1.4,
 0.7,
 "upvc"
@@ -727,15 +720,8 @@
 ],
 [
 [
-0.4,
+0.52,
 1.5,
-1.4,
-0.7,
-"upvc"
-],
-[
-0.85,
-1.2,
 1.4,
 0.7,
 "upvc"
@@ -1636,7 +1622,7 @@
 },
 {
 "id": "26_-294",
-"note": "KartaView 518618xxx frames 717-729. Listed long low cottage-like house: pale lilac-cream render, dark brown plain-tile roof with hipped west end, three white sashes in raised white frames with black sills, two brick chimneys with orange pots. Along the west two thirds a lean-to veranda with a grey ribbed metal roof on square cream posts, restaurant glazing behind; east third is plain wall with a white small-paned ground floor window. East end wall blank",
+"note": "KartaView 518618xxx frames 717-729. Listed long low cottage-like house: pale lilac-cream render, dark brown plain-tile roof with hipped west end, three white sashes in raised white frames with black sills, two brick chimneys with orange pots. Along the west two thirds a lean-to veranda with a grey ribbed metal roof on square cream posts, restaurant glazing behind; east third is plain wall with a white small-paned ground floor window. East end wall blank. Checked: hipped west end is what the driver sees (frame 717); hip set instead of gable",
 "confidence": 0.95,
 "style": "parade",
 "storeys": 2,
@@ -1644,7 +1630,7 @@
 "wall": "render",
 "wallColour": "#d6cabf",
 "roof": "clay",
-"roofType": "gable",
+"roofType": "hip",
 "ridge": "along",
 "pitch": 42,
 "windows": {
@@ -1768,18 +1754,26 @@
 },
 {
 "id": "42_-292",
-"note": "KartaView 518618xxx frames 725-733. Low shops up to the corner of Watts Lane: one with a red and white fascia, then a black one; a white gabled house with a dark roof shows behind them",
-"confidence": 0.7,
+"note": "KartaView 518618xxx frames 725-733. White painted brick two-storey house, dark roof with the ridge along the street, one small white casement near its right end; one-storey shop with a red and white fascia in front of it. Checked: the black shop on the corner is its own footprint, see [47,-303]",
+"confidence": 0.65,
 "style": "parade",
-"storeys": 1,
-"eaves": 3.4,
-"parapet": 0.4,
-"roofType": "flat",
+"storeys": 2,
+"eaves": 5.6,
+"roofType": "keep",
 "floors": [
-[]
+[],
+[
+[
+0.75,
+1.1,
+0.9,
+1.0,
+"casement"
+]
+]
 ],
 "wall": "render",
-"wallColour": "#d8d4cc",
+"wallColour": "#e4e2dc",
 "shopfront": [
 {
 "kind": 15,
@@ -1789,7 +1783,31 @@
 "stallRiser": "glass",
 "stallColour": "#d8d4cc",
 "awning": false
+}
+],
+"extra": {
+"shopProjects": "shop about 4.5 m deep and 3.4 m high with a flat roof; the house wall stands behind it, about y -302"
+}
 },
+{
+"at": [
+47,
+-303
+],
+"note": "KartaView 518618xxx frames 725-733. Low black one-storey shop on the corner of Watts Lane, lower than the shop next door, deep black fascia",
+"confidence": 0.8,
+"style": "parade",
+"storeys": 1,
+"eaves": 3.0,
+"parapet": 0.3,
+"roofType": "flat",
+"floors": [
+[]
+],
+"wall": "render",
+"wallColour": "#1c1c1e",
+"chimneys": 0,
+"shopfront": [
 {
 "kind": 1,
 "trade": "barber",
@@ -2448,7 +2466,7 @@
 },
 {
 "id": "-188_-341",
-"note": "KartaView 518618xxx frames 629-653. Three-storey red brick terrace over shops, plain slate roof, corbelled brick eaves, party-wall chimneys with cream pots, white sashes. Mostly behind street trees: brick, storeys and window type are read from gaps and from the units further east; the trade is from map data",
+"note": "KartaView 518618xxx frames 629-653. Three-storey red brick terrace over shops, plain slate roof, corbelled brick eaves, party-wall chimneys with cream pots, white sashes. Mostly behind street trees: brick, storeys and window type are read from gaps and from the units further east; the trade is from map data. Checked: top floor has three sashes per shop, narrow, wide, narrow, small arched panes in the head, brick heads (frame 653); carried over to this unit; first floor hidden, assumed the same",
 "confidence": 0.4,
 "wallColour": "#7e3a2c",
 "shopfront": [
@@ -2469,22 +2487,60 @@
 "ridge": "along",
 "pitch": 33,
 "windows": {
-"type": "sash11",
+"type": "edwardian",
 "colour": "#f0eee6",
 "w": 0.95,
 "h": 1.6,
-"lintel": "stone",
+"lintel": "brick",
 "sill": 0.8
 },
 "floors": [
 [],
 [
-0.27,
-0.73
+[
+0.17,
+0.75,
+1.6,
+0.7,
+"edwardian"
 ],
 [
-0.27,
-0.73
+0.5,
+1.3,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.83,
+0.75,
+1.6,
+0.7,
+"edwardian"
+]
+],
+[
+[
+0.17,
+0.75,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.5,
+1.3,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.83,
+0.75,
+1.6,
+0.7,
+"edwardian"
+]
 ]
 ],
 "trim": "#cfc3ac",
@@ -2494,7 +2550,7 @@
 },
 {
 "id": "-182_-339",
-"note": "KartaView 518618xxx frames 629-653. Three-storey red brick terrace over shops, plain slate roof, corbelled brick eaves, party-wall chimneys with cream pots, white sashes. Mostly behind street trees: brick, storeys and window type are read from gaps and from the units further east; the trade is from map data",
+"note": "KartaView 518618xxx frames 629-653. Three-storey red brick terrace over shops, plain slate roof, corbelled brick eaves, party-wall chimneys with cream pots, white sashes. Mostly behind street trees: brick, storeys and window type are read from gaps and from the units further east; the trade is from map data. Checked: top floor has three sashes per shop, narrow, wide, narrow, small arched panes in the head, brick heads (frame 653); carried over to this unit; first floor hidden, assumed the same",
 "confidence": 0.4,
 "wallColour": "#7e3a2c",
 "shopfront": [
@@ -2515,22 +2571,60 @@
 "ridge": "along",
 "pitch": 33,
 "windows": {
-"type": "sash11",
+"type": "edwardian",
 "colour": "#f0eee6",
 "w": 0.95,
 "h": 1.6,
-"lintel": "stone",
+"lintel": "brick",
 "sill": 0.8
 },
 "floors": [
 [],
 [
-0.27,
-0.73
+[
+0.17,
+0.75,
+1.6,
+0.7,
+"edwardian"
 ],
 [
-0.27,
-0.73
+0.5,
+1.3,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.83,
+0.75,
+1.6,
+0.7,
+"edwardian"
+]
+],
+[
+[
+0.17,
+0.75,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.5,
+1.3,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.83,
+0.75,
+1.6,
+0.7,
+"edwardian"
+]
 ]
 ],
 "trim": "#cfc3ac",
@@ -2540,7 +2634,7 @@
 },
 {
 "id": "-176_-338",
-"note": "KartaView 518618xxx frames 629-653. Three-storey red brick terrace over shops, plain slate roof, corbelled brick eaves, party-wall chimneys with cream pots, white sashes. Mostly behind street trees: brick, storeys and window type are read from gaps and from the units further east; the trade is from map data",
+"note": "KartaView 518618xxx frames 629-653. Three-storey red brick terrace over shops, plain slate roof, corbelled brick eaves, party-wall chimneys with cream pots, white sashes. Mostly behind street trees: brick, storeys and window type are read from gaps and from the units further east; the trade is from map data. Checked: top floor has three sashes per shop, narrow, wide, narrow, small arched panes in the head, brick heads (frame 653); carried over to this unit; first floor hidden, assumed the same",
 "confidence": 0.4,
 "wallColour": "#7e3a2c",
 "shopfront": [
@@ -2561,22 +2655,60 @@
 "ridge": "along",
 "pitch": 33,
 "windows": {
-"type": "sash11",
+"type": "edwardian",
 "colour": "#f0eee6",
 "w": 0.95,
 "h": 1.6,
-"lintel": "stone",
+"lintel": "brick",
 "sill": 0.8
 },
 "floors": [
 [],
 [
-0.27,
-0.73
+[
+0.17,
+0.75,
+1.6,
+0.7,
+"edwardian"
 ],
 [
-0.27,
-0.73
+0.5,
+1.3,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.83,
+0.75,
+1.6,
+0.7,
+"edwardian"
+]
+],
+[
+[
+0.17,
+0.75,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.5,
+1.3,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.83,
+0.75,
+1.6,
+0.7,
+"edwardian"
+]
 ]
 ],
 "trim": "#cfc3ac",
@@ -2586,7 +2718,7 @@
 },
 {
 "id": "-170_-338",
-"note": "KartaView 518618xxx frames 629-653. Three-storey red brick terrace over shops, plain slate roof, corbelled brick eaves, party-wall chimneys with cream pots, white sashes. Mostly behind street trees: brick, storeys and window type are read from gaps and from the units further east; the trade is from map data",
+"note": "KartaView 518618xxx frames 629-653. Three-storey red brick terrace over shops, plain slate roof, corbelled brick eaves, party-wall chimneys with cream pots, white sashes. Mostly behind street trees: brick, storeys and window type are read from gaps and from the units further east; the trade is from map data. Checked: top floor has three sashes per shop, narrow, wide, narrow, small arched panes in the head, brick heads (frame 653); carried over to this unit; first floor hidden, assumed the same",
 "confidence": 0.45,
 "wallColour": "#7e3a2c",
 "shopfront": [
@@ -2607,22 +2739,60 @@
 "ridge": "along",
 "pitch": 33,
 "windows": {
-"type": "sash11",
+"type": "edwardian",
 "colour": "#f0eee6",
 "w": 0.95,
 "h": 1.6,
-"lintel": "stone",
+"lintel": "brick",
 "sill": 0.8
 },
 "floors": [
 [],
 [
-0.27,
-0.73
+[
+0.17,
+0.75,
+1.6,
+0.7,
+"edwardian"
 ],
 [
-0.27,
-0.73
+0.5,
+1.3,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.83,
+0.75,
+1.6,
+0.7,
+"edwardian"
+]
+],
+[
+[
+0.17,
+0.75,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.5,
+1.3,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.83,
+0.75,
+1.6,
+0.7,
+"edwardian"
+]
 ]
 ],
 "trim": "#cfc3ac",
@@ -2632,7 +2802,7 @@
 },
 {
 "id": "-165_-337",
-"note": "KartaView 518618xxx frames 629-653. Three-storey red brick terrace over shops, plain slate roof, corbelled brick eaves, party-wall chimneys with cream pots, white sashes. Mostly behind street trees: brick, storeys and window type are read from gaps and from the units further east; the trade is from map data",
+"note": "KartaView 518618xxx frames 629-653. Three-storey red brick terrace over shops, plain slate roof, corbelled brick eaves, party-wall chimneys with cream pots, white sashes. Mostly behind street trees: brick, storeys and window type are read from gaps and from the units further east; the trade is from map data. Checked: top floor has three sashes per shop, narrow, wide, narrow, small arched panes in the head, brick heads (frame 653); carried over to this unit; first floor hidden, assumed the same",
 "confidence": 0.45,
 "wallColour": "#7e3a2c",
 "shopfront": [
@@ -2653,22 +2823,60 @@
 "ridge": "along",
 "pitch": 33,
 "windows": {
-"type": "sash11",
+"type": "edwardian",
 "colour": "#f0eee6",
 "w": 0.95,
 "h": 1.6,
-"lintel": "stone",
+"lintel": "brick",
 "sill": 0.8
 },
 "floors": [
 [],
 [
-0.27,
-0.73
+[
+0.17,
+0.75,
+1.6,
+0.7,
+"edwardian"
 ],
 [
-0.27,
-0.73
+0.5,
+1.3,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.83,
+0.75,
+1.6,
+0.7,
+"edwardian"
+]
+],
+[
+[
+0.17,
+0.75,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.5,
+1.3,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.83,
+0.75,
+1.6,
+0.7,
+"edwardian"
+]
 ]
 ],
 "trim": "#cfc3ac",
@@ -2678,7 +2886,7 @@
 },
 {
 "id": "-159_-343",
-"note": "KartaView 518618xxx frames 629-653. Three-storey red brick terrace over shops, plain slate roof, corbelled brick eaves, party-wall chimneys with cream pots, white sashes. Mostly behind street trees: brick, storeys and window type are read from gaps and from the units further east; the trade is from map data",
+"note": "KartaView 518618xxx frames 629-653. Three-storey red brick terrace over shops, plain slate roof, corbelled brick eaves, party-wall chimneys with cream pots, white sashes. Mostly behind street trees: brick, storeys and window type are read from gaps and from the units further east; the trade is from map data. Checked: top floor has three sashes per shop, narrow, wide, narrow, small arched panes in the head, brick heads (frame 653); carried over to this unit; first floor hidden, assumed the same",
 "confidence": 0.45,
 "wallColour": "#7e3a2c",
 "shopfront": [
@@ -2699,22 +2907,60 @@
 "ridge": "along",
 "pitch": 33,
 "windows": {
-"type": "sash11",
+"type": "edwardian",
 "colour": "#f0eee6",
 "w": 0.95,
 "h": 1.6,
-"lintel": "stone",
+"lintel": "brick",
 "sill": 0.8
 },
 "floors": [
 [],
 [
-0.27,
-0.73
+[
+0.17,
+0.75,
+1.6,
+0.7,
+"edwardian"
 ],
 [
-0.27,
-0.73
+0.5,
+1.3,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.83,
+0.75,
+1.6,
+0.7,
+"edwardian"
+]
+],
+[
+[
+0.17,
+0.75,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.5,
+1.3,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.83,
+0.75,
+1.6,
+0.7,
+"edwardian"
+]
 ]
 ],
 "trim": "#cfc3ac",
@@ -2724,7 +2970,7 @@
 },
 {
 "id": "-154_-337",
-"note": "KartaView 518618xxx frames 629-653. Three-storey red brick terrace over shops, plain slate roof, corbelled brick eaves, party-wall chimneys with cream pots, white sashes. Mostly behind street trees: brick, storeys and window type are read from gaps and from the units further east; the trade is from map data",
+"note": "KartaView 518618xxx frames 629-653. Three-storey red brick terrace over shops, plain slate roof, corbelled brick eaves, party-wall chimneys with cream pots, white sashes. Mostly behind street trees: brick, storeys and window type are read from gaps and from the units further east; the trade is from map data. Checked: top floor has three sashes per shop, narrow, wide, narrow, small arched panes in the head, brick heads (frame 653); carried over to this unit; first floor hidden, assumed the same",
 "confidence": 0.45,
 "wallColour": "#7e3a2c",
 "shopfront": [
@@ -2745,22 +2991,60 @@
 "ridge": "along",
 "pitch": 33,
 "windows": {
-"type": "sash11",
+"type": "edwardian",
 "colour": "#f0eee6",
 "w": 0.95,
 "h": 1.6,
-"lintel": "stone",
+"lintel": "brick",
 "sill": 0.8
 },
 "floors": [
 [],
 [
-0.27,
-0.73
+[
+0.17,
+0.75,
+1.6,
+0.7,
+"edwardian"
 ],
 [
-0.27,
-0.73
+0.5,
+1.3,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.83,
+0.75,
+1.6,
+0.7,
+"edwardian"
+]
+],
+[
+[
+0.17,
+0.75,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.5,
+1.3,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.83,
+0.75,
+1.6,
+0.7,
+"edwardian"
+]
 ]
 ],
 "trim": "#cfc3ac",
@@ -2770,7 +3054,7 @@
 },
 {
 "id": "-149_-336",
-"note": "KartaView 518618xxx frames 629-653. Three-storey red brick terrace over shops, plain slate roof, corbelled brick eaves, party-wall chimneys with cream pots, white sashes. Mostly behind street trees: brick, storeys and window type are read from gaps and from the units further east; the trade is from map data",
+"note": "KartaView 518618xxx frames 629-653. Three-storey red brick terrace over shops, plain slate roof, corbelled brick eaves, party-wall chimneys with cream pots, white sashes. Mostly behind street trees: brick, storeys and window type are read from gaps and from the units further east; the trade is from map data. Checked: top floor has three sashes per shop, narrow, wide, narrow, small arched panes in the head, brick heads (frame 653); carried over to this unit; first floor hidden, assumed the same",
 "confidence": 0.5,
 "wallColour": "#7e3a2c",
 "shopfront": [
@@ -2791,22 +3075,60 @@
 "ridge": "along",
 "pitch": 33,
 "windows": {
-"type": "sash11",
+"type": "edwardian",
 "colour": "#f0eee6",
 "w": 0.95,
 "h": 1.6,
-"lintel": "stone",
+"lintel": "brick",
 "sill": 0.8
 },
 "floors": [
 [],
 [
-0.27,
-0.73
+[
+0.17,
+0.75,
+1.6,
+0.7,
+"edwardian"
 ],
 [
-0.27,
-0.73
+0.5,
+1.3,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.83,
+0.75,
+1.6,
+0.7,
+"edwardian"
+]
+],
+[
+[
+0.17,
+0.75,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.5,
+1.3,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.83,
+0.75,
+1.6,
+0.7,
+"edwardian"
+]
 ]
 ],
 "trim": "#cfc3ac",
@@ -2816,7 +3138,7 @@
 },
 {
 "id": "-143_-343",
-"note": "KartaView 518618xxx frames 629-653. Three-storey red brick terrace over shops, plain slate roof, corbelled brick eaves, party-wall chimneys with cream pots, white sashes. Mostly behind street trees: brick, storeys and window type are read from gaps and from the units further east; the trade is from map data",
+"note": "KartaView 518618xxx frames 629-653. Three-storey red brick terrace over shops, plain slate roof, corbelled brick eaves, party-wall chimneys with cream pots, white sashes. Mostly behind street trees: brick, storeys and window type are read from gaps and from the units further east; the trade is from map data. Checked: top floor has three sashes per shop, narrow, wide, narrow, small arched panes in the head, brick heads (frame 653); carried over to this unit; first floor hidden, assumed the same",
 "confidence": 0.55,
 "wallColour": "#7e3a2c",
 "shopfront": [
@@ -2837,22 +3159,60 @@
 "ridge": "along",
 "pitch": 33,
 "windows": {
-"type": "sash11",
+"type": "edwardian",
 "colour": "#f0eee6",
 "w": 0.95,
 "h": 1.6,
-"lintel": "stone",
+"lintel": "brick",
 "sill": 0.8
 },
 "floors": [
 [],
 [
-0.27,
-0.73
+[
+0.17,
+0.75,
+1.6,
+0.7,
+"edwardian"
 ],
 [
-0.27,
-0.73
+0.5,
+1.3,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.83,
+0.75,
+1.6,
+0.7,
+"edwardian"
+]
+],
+[
+[
+0.17,
+0.75,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.5,
+1.3,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.83,
+0.75,
+1.6,
+0.7,
+"edwardian"
+]
 ]
 ],
 "trim": "#cfc3ac",
@@ -2862,7 +3222,7 @@
 },
 {
 "id": "-138_-336",
-"note": "KartaView 518618xxx frames 629-653. Three-storey red brick terrace over shops, plain slate roof, corbelled brick eaves, party-wall chimneys with cream pots, white sashes. Mostly behind street trees: brick, storeys and window type are read from gaps and from the units further east; the trade is from map data",
+"note": "KartaView 518618xxx frames 629-653. Three-storey red brick terrace over shops, plain slate roof, corbelled brick eaves, party-wall chimneys with cream pots, white sashes. Mostly behind street trees: brick, storeys and window type are read from gaps and from the units further east; the trade is from map data. Checked: top floor has three sashes per shop, narrow, wide, narrow, small arched panes in the head, brick heads (frame 653); carried over to this unit; first floor hidden, assumed the same",
 "confidence": 0.55,
 "wallColour": "#7e3a2c",
 "shopfront": [
@@ -2883,22 +3243,60 @@
 "ridge": "along",
 "pitch": 33,
 "windows": {
-"type": "sash11",
+"type": "edwardian",
 "colour": "#f0eee6",
 "w": 0.95,
 "h": 1.6,
-"lintel": "stone",
+"lintel": "brick",
 "sill": 0.8
 },
 "floors": [
 [],
 [
-0.27,
-0.73
+[
+0.17,
+0.75,
+1.6,
+0.7,
+"edwardian"
 ],
 [
-0.27,
-0.73
+0.5,
+1.3,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.83,
+0.75,
+1.6,
+0.7,
+"edwardian"
+]
+],
+[
+[
+0.17,
+0.75,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.5,
+1.3,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.83,
+0.75,
+1.6,
+0.7,
+"edwardian"
+]
 ]
 ],
 "trim": "#cfc3ac",
@@ -2908,7 +3306,7 @@
 },
 {
 "id": "-132_-342",
-"note": "KartaView 518618xxx frames 629-653. Three-storey red brick terrace over shops, plain slate roof, corbelled brick eaves, party-wall chimneys with cream pots, white sashes. Mostly behind street trees: brick, storeys and window type are read from gaps and from the units further east; the trade is from map data",
+"note": "KartaView 518618xxx frames 629-653. Three-storey red brick terrace over shops, plain slate roof, corbelled brick eaves, party-wall chimneys with cream pots, white sashes. Mostly behind street trees: brick, storeys and window type are read from gaps and from the units further east; the trade is from map data. Checked: top floor has three sashes per shop, narrow, wide, narrow, small arched panes in the head, brick heads (frame 653); carried over to this unit; first floor hidden, assumed the same",
 "confidence": 0.55,
 "wallColour": "#7e3a2c",
 "shopfront": [
@@ -2929,22 +3327,60 @@
 "ridge": "along",
 "pitch": 33,
 "windows": {
-"type": "sash11",
+"type": "edwardian",
 "colour": "#f0eee6",
 "w": 0.95,
 "h": 1.6,
-"lintel": "stone",
+"lintel": "brick",
 "sill": 0.8
 },
 "floors": [
 [],
 [
-0.27,
-0.73
+[
+0.17,
+0.75,
+1.6,
+0.7,
+"edwardian"
 ],
 [
-0.27,
-0.73
+0.5,
+1.3,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.83,
+0.75,
+1.6,
+0.7,
+"edwardian"
+]
+],
+[
+[
+0.17,
+0.75,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.5,
+1.3,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.83,
+0.75,
+1.6,
+0.7,
+"edwardian"
+]
 ]
 ],
 "trim": "#cfc3ac",
@@ -2954,7 +3390,7 @@
 },
 {
 "id": "-127_-342",
-"note": "KartaView 518618xxx frames 629-653. Three-storey red brick terrace over shops, plain slate roof, corbelled brick eaves, party-wall chimneys with cream pots, white sashes. Mostly behind street trees: brick, storeys and window type are read from gaps and from the units further east; the trade is from map data",
+"note": "KartaView 518618xxx frames 629-653. Three-storey red brick terrace over shops, plain slate roof, corbelled brick eaves, party-wall chimneys with cream pots, white sashes. Mostly behind street trees: brick, storeys and window type are read from gaps and from the units further east; the trade is from map data. Checked: top floor has three sashes per shop, narrow, wide, narrow, small arched panes in the head, brick heads (frame 653); carried over to this unit; first floor hidden, assumed the same",
 "confidence": 0.6,
 "wallColour": "#7e3a2c",
 "shopfront": [
@@ -2975,22 +3411,60 @@
 "ridge": "along",
 "pitch": 33,
 "windows": {
-"type": "sash11",
+"type": "edwardian",
 "colour": "#f0eee6",
 "w": 0.95,
 "h": 1.6,
-"lintel": "stone",
+"lintel": "brick",
 "sill": 0.8
 },
 "floors": [
 [],
 [
-0.27,
-0.73
+[
+0.17,
+0.75,
+1.6,
+0.7,
+"edwardian"
 ],
 [
-0.27,
-0.73
+0.5,
+1.3,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.83,
+0.75,
+1.6,
+0.7,
+"edwardian"
+]
+],
+[
+[
+0.17,
+0.75,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.5,
+1.3,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.83,
+0.75,
+1.6,
+0.7,
+"edwardian"
+]
 ]
 ],
 "trim": "#cfc3ac",
@@ -3000,7 +3474,7 @@
 },
 {
 "id": "-122_-341",
-"note": "KartaView 518618xxx frames 629-653. Three-storey red brick terrace over shops, plain slate roof, corbelled brick eaves, party-wall chimneys with cream pots, white sashes. Upper floors clear in 653",
+"note": "KartaView 518618xxx frames 629-653. Three-storey red brick terrace over shops, plain slate roof, corbelled brick eaves, party-wall chimneys with cream pots, white sashes. Upper floors clear in 653. Checked: top floor has three sashes per shop, narrow, wide, narrow, small arched panes in the head, brick heads (frame 653); first floor hidden, assumed the same",
 "confidence": 0.75,
 "wallColour": "#7e3a2c",
 "shopfront": [
@@ -3021,22 +3495,60 @@
 "ridge": "along",
 "pitch": 33,
 "windows": {
-"type": "sash11",
+"type": "edwardian",
 "colour": "#f0eee6",
 "w": 0.95,
 "h": 1.6,
-"lintel": "stone",
+"lintel": "brick",
 "sill": 0.8
 },
 "floors": [
 [],
 [
-0.27,
-0.73
+[
+0.17,
+0.75,
+1.6,
+0.7,
+"edwardian"
 ],
 [
-0.27,
-0.73
+0.5,
+1.3,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.83,
+0.75,
+1.6,
+0.7,
+"edwardian"
+]
+],
+[
+[
+0.17,
+0.75,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.5,
+1.3,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.83,
+0.75,
+1.6,
+0.7,
+"edwardian"
+]
 ]
 ],
 "trim": "#cfc3ac",
@@ -3046,7 +3558,7 @@
 },
 {
 "id": "-116_-339",
-"note": "KartaView 518618xxx frames 629-653. Three-storey red brick terrace over shops, plain slate roof, corbelled brick eaves, party-wall chimneys with cream pots, white sashes. Upper floors clear in 653",
+"note": "KartaView 518618xxx frames 629-653. Three-storey red brick terrace over shops, plain slate roof, corbelled brick eaves, party-wall chimneys with cream pots, white sashes. Upper floors clear in 653. Checked: top floor has three sashes per shop, narrow, wide, narrow, small arched panes in the head, brick heads (frame 653); first floor hidden, assumed the same",
 "confidence": 0.75,
 "wallColour": "#7e3a2c",
 "shopfront": [
@@ -3067,22 +3579,60 @@
 "ridge": "along",
 "pitch": 33,
 "windows": {
-"type": "sash11",
+"type": "edwardian",
 "colour": "#f0eee6",
 "w": 0.95,
 "h": 1.6,
-"lintel": "stone",
+"lintel": "brick",
 "sill": 0.8
 },
 "floors": [
 [],
 [
-0.27,
-0.73
+[
+0.17,
+0.75,
+1.6,
+0.7,
+"edwardian"
 ],
 [
-0.27,
-0.73
+0.5,
+1.3,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.83,
+0.75,
+1.6,
+0.7,
+"edwardian"
+]
+],
+[
+[
+0.17,
+0.75,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.5,
+1.3,
+1.6,
+0.7,
+"edwardian"
+],
+[
+0.83,
+0.75,
+1.6,
+0.7,
+"edwardian"
+]
 ]
 ],
 "trim": "#cfc3ac",

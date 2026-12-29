@@ -654,7 +654,7 @@
  },
  {
   "id": "-1551_-130",
-  "note": "kv 209,213,217,221; conf high. 1960s terrace of five: whole first floor hung with red scalloped (fish-scale) clay tile, ground floor white boarding or render, narrow yellow-brown brick piers projecting at every party wall, white uPVC windows (two per house upstairs), thin white fascia, low roof with barely visible slope, flat door canopies. West end house: its blank left flank is orange-brown brick with a white verge.",
+  "note": "kv 209,213,217,221; conf high. 1960s terrace of five: whole first floor hung with red scalloped (fish-scale) clay tile, ground floor white boarding or render, narrow yellow-brown brick piers projecting at every party wall, white uPVC windows (two per house upstairs), thin white fascia, low roof with barely visible slope, flat door canopies. West end house: its blank left flank is orange-brown brick with a white verge. [Check: door on the left and living-room window on the right in all five houses, kv 209,213,217.]",
   "style": "postwar",
   "storeys": 2,
   "eaves": 5.0,
@@ -680,7 +680,7 @@
   "floors": [
    [
     [
-     0.3,
+     0.68,
      2.1,
      1.35,
      0.8,
@@ -706,7 +706,7 @@
   ],
   "bays": [],
   "door": {
-   "at": 0.78,
+   "at": 0.2,
    "colour": "#5a4636",
    "porch": "canopy",
    "type": "modern",
@@ -723,7 +723,7 @@
  },
  {
   "id": "-1546_-131",
-  "note": "kv 209,213,217,221; conf high. 1960s terrace of five: whole first floor hung with red scalloped (fish-scale) clay tile, ground floor white boarding or render, narrow yellow-brown brick piers projecting at every party wall, white uPVC windows (two per house upstairs), thin white fascia, low roof with barely visible slope, flat door canopies. ",
+  "note": "kv 209,213,217,221; conf high. 1960s terrace of five: whole first floor hung with red scalloped (fish-scale) clay tile, ground floor white boarding or render, narrow yellow-brown brick piers projecting at every party wall, white uPVC windows (two per house upstairs), thin white fascia, low roof with barely visible slope, flat door canopies. [Check: door on the left and living-room window on the right in all five houses, kv 209,213,217.]",
   "style": "postwar",
   "storeys": 2,
   "eaves": 5.0,
@@ -749,7 +749,7 @@
   "floors": [
    [
     [
-     0.3,
+     0.68,
      2.1,
      1.35,
      0.8,
@@ -775,7 +775,7 @@
   ],
   "bays": [],
   "door": {
-   "at": 0.78,
+   "at": 0.2,
    "colour": "#5a4636",
    "porch": "canopy",
    "type": "modern",
@@ -792,7 +792,7 @@
  },
  {
   "id": "-1540_-133",
-  "note": "kv 209,213,217,221; conf high. 1960s terrace of five: whole first floor hung with red scalloped (fish-scale) clay tile, ground floor white boarding or render, narrow yellow-brown brick piers projecting at every party wall, white uPVC windows (two per house upstairs), thin white fascia, low roof with barely visible slope, flat door canopies. ",
+  "note": "kv 209,213,217,221; conf high. 1960s terrace of five: whole first floor hung with red scalloped (fish-scale) clay tile, ground floor white boarding or render, narrow yellow-brown brick piers projecting at every party wall, white uPVC windows (two per house upstairs), thin white fascia, low roof with barely visible slope, flat door canopies. [Check: door on the left and living-room window on the right in all five houses, kv 209,213,217.]",
   "style": "postwar",
   "storeys": 2,
   "eaves": 5.0,
@@ -818,7 +818,7 @@
   "floors": [
    [
     [
-     0.3,
+     0.68,
      2.1,
      1.35,
      0.8,
@@ -844,7 +844,7 @@
   ],
   "bays": [],
   "door": {
-   "at": 0.78,
+   "at": 0.2,
    "colour": "#5a4636",
    "porch": "canopy",
    "type": "modern",
@@ -861,7 +861,7 @@
  },
  {
   "id": "-1536_-135",
-  "note": "kv 209,213,217,221; conf high. 1960s terrace of five: whole first floor hung with red scalloped (fish-scale) clay tile, ground floor white boarding or render, narrow yellow-brown brick piers projecting at every party wall, white uPVC windows (two per house upstairs), thin white fascia, low roof with barely visible slope, flat door canopies. ",
+  "note": "kv 209,213,217,221; conf high. 1960s terrace of five: whole first floor hung with red scalloped (fish-scale) clay tile, ground floor white boarding or render, narrow yellow-brown brick piers projecting at every party wall, white uPVC windows (two per house upstairs), thin white fascia, low roof with barely visible slope, flat door canopies. [Check: door on the left and living-room window on the right in all five houses, kv 209,213,217.]",
   "style": "postwar",
   "storeys": 2,
   "eaves": 5.0,
@@ -887,7 +887,7 @@
   "floors": [
    [
     [
-     0.3,
+     0.68,
      2.1,
      1.35,
      0.8,
@@ -913,7 +913,7 @@
   ],
   "bays": [],
   "door": {
-   "at": 0.78,
+   "at": 0.2,
    "colour": "#5a4636",
    "porch": "canopy",
    "type": "modern",
@@ -930,7 +930,7 @@
  },
  {
   "id": "-1531_-136",
-  "note": "kv 209,213,217,221; conf high. 1960s terrace of five: whole first floor hung with red scalloped (fish-scale) clay tile, ground floor white boarding or render, narrow yellow-brown brick piers projecting at every party wall, white uPVC windows (two per house upstairs), thin white fascia, low roof with barely visible slope, flat door canopies. East end house, white verge.",
+  "note": "kv 209,213,217,221; conf high. 1960s terrace of five: whole first floor hung with red scalloped (fish-scale) clay tile, ground floor white boarding or render, narrow yellow-brown brick piers projecting at every party wall, white uPVC windows (two per house upstairs), thin white fascia, low roof with barely visible slope, flat door canopies. East end house, white verge. [Check: door on the left and living-room window on the right in all five houses, kv 209,213,217.]",
   "style": "postwar",
   "storeys": 2,
   "eaves": 5.0,
@@ -956,7 +956,7 @@
   "floors": [
    [
     [
-     0.3,
+     0.68,
      2.1,
      1.35,
      0.8,
@@ -982,7 +982,7 @@
   ],
   "bays": [],
   "door": {
-   "at": 0.78,
+   "at": 0.2,
    "colour": "#5a4636",
    "porch": "canopy",
    "type": "modern",
@@ -1100,7 +1100,7 @@
  },
  {
   "id": "-1498_-148",
-  "note": "kv 225 to 241; conf high. Corner pub, the landmark of this section: all brick painted coral red over a black plinth, chamfered corner with teal double door between black pilasters, black fascia band on both streets and round the corner with gold lettering, black painted name panel up in the parapet, cream sash windows with lace half curtains, eight or so very large hanging baskets, projecting picture sign on an iron bracket, black menu board between first-floor windows. Unpainted stock-brick rear part on Alpha Road with a two-storey canted bay under a parapet.",
+  "note": "kv 225 to 241; conf high. Corner pub, the landmark of this section: all brick painted coral red over a black plinth, chamfered corner with teal double door between black pilasters, black fascia band on both streets and round the corner with gold lettering, black painted name panel up in the parapet, cream sash windows with lace half curtains, eight or so very large hanging baskets, projecting picture sign on an iron bracket, black menu board between first-floor windows. Unpainted stock-brick rear part on Alpha Road with a two-storey canted bay under a parapet. shopfront is false on purpose: the ground floor is painted brick with sash windows, not shop glazing; the wanted black (#1f1f20) fascia band needs a new field.",
   "style": "victorian",
   "storeys": 2,
   "eaves": 6.6,
@@ -1161,14 +1161,7 @@
   },
   "chimneys": 1,
   "pots": 2,
-  "shopfront": [
-   {
-    "kind": 4,
-    "trade": "pub",
-    "fascia": "#1f1f20 with gold letters",
-    "stall": "red wall to the plinth, no shop glazing"
-   }
-  ],
+  "shopfront": false,
   "front": {
    "boundary": "open",
    "surface": "slab"
@@ -1444,11 +1437,11 @@
  },
  {
   "id": "-1417_-171",
-  "note": "kv 265,269; conf medium (tree and board fence hide the lower half). Two-storey light orange-brown brick with dark low roof; the end towards the flats is nearly blank with one small white window.",
+  "note": "kv 265,269,273; conf medium. Two-storey yellow to orange-brown stock brick, dark low roof. The west flank towards the flats is nearly blank with one small white window; the front has two thin red-brick bands, a red-brick panel and a white casement above the hedge. [Check: the banded front in kv 273 lies on this footprint, not on -1410_-170.]",
   "style": "postwar",
   "storeys": 2,
   "eaves": 5.0,
-  "wall": "orange",
+  "wall": "stock",
   "wallColour": "#a87a4c",
   "roof": "slate",
   "windows": {
@@ -1463,11 +1456,13 @@
   "front": {
    "boundary": "hedge",
    "surface": "gravel"
-  }
+  },
+  "band": true,
+  "trim": "#a0482f"
  },
  {
   "id": "-1410_-170",
-  "note": "kv 269,273; conf low. Only the upper corner shows over a 3 m hedge: stock brick with two red-brick bands and a red-orange corbelled chimney, slate roof, white casement window.",
+  "note": "conf low. Not clearly seen: hidden by a 3 m hedge. Shares a wall with -1417_-171 and is taken to match it (yellow stock brick, red bands, slate roof); a red-orange corbelled chimney shows above the trees between the two, kv 269.",
   "style": "victorian",
   "storeys": 2,
   "eaves": 5.2,
@@ -1488,7 +1483,8 @@
   "front": {
    "boundary": "hedge",
    "surface": "gravel"
-  }
+  },
+  "trim": "#a0482f"
  },
  {
   "id": "-1403_-177",
@@ -1673,7 +1669,7 @@
  },
  {
   "id": "-1622_-135",
-  "note": "kv 165 to 189; conf high (trade order from OSM). Unit of a six-shop 1930s to 50s two-storey parade: flat roof with a plain parapet and red-brick coping, stained grey pebbledash or render upstairs, thin party piers, one wide white three-light window and one narrow one per unit, separate fascias, wide slab footway. West end: orange-yellow stock flank with grey rendered quoins facing a gap.",
+  "note": "kv 165 to 189; conf high (trade order from OSM). Unit of a six-shop 1930s to 50s two-storey parade: flat roof with a plain parapet and red-brick coping, stained grey pebbledash or render upstairs, thin party piers, upstairs only one wide white three or four-light window in this end unit, separate fascias, wide slab footway. West end: orange-yellow stock flank with grey rendered quoins facing a gap. [Check: no narrow window upstairs here, kv 173.]",
   "style": "parade",
   "storeys": 2,
   "eaves": 6.0,
@@ -1693,15 +1689,8 @@
    [],
    [
     [
-     0.35,
-     2.3,
-     1.35,
-     1.0,
-     "upvc"
-    ],
-    [
-     0.85,
-     0.75,
+     0.45,
+     2.6,
      1.35,
      1.0,
      "upvc"
@@ -1726,7 +1715,7 @@
  },
  {
   "id": "-1617_-137",
-  "note": "kv 165 to 189; conf high (trade order from OSM). Unit of a six-shop 1930s to 50s two-storey parade: flat roof with a plain parapet and red-brick coping, stained grey pebbledash or render upstairs, thin party piers, one wide white three-light window and one narrow one per unit, separate fascias, wide slab footway. Fascia pale cream-green with a yellow sign, dark small-pane front.",
+  "note": "kv 165 to 189; conf high (trade order from OSM). Unit of a six-shop 1930s to 50s two-storey parade: flat roof with a plain parapet and red-brick coping, stained grey pebbledash or render upstairs, thin party piers, one wide white three-light window and one narrow one per unit, separate fascias, wide slab footway. Fascia pale cream-green with a yellow sign, dark small-pane front. [Check: narrow window is on the left, wide one on the right, handed against the next unit, kv 173,177.]",
   "style": "parade",
   "storeys": 2,
   "eaves": 6.0,
@@ -1746,15 +1735,15 @@
    [],
    [
     [
-     0.35,
-     2.3,
+     0.17,
+     0.75,
      1.35,
      1.0,
      "upvc"
     ],
     [
-     0.85,
-     0.75,
+     0.68,
+     2.3,
      1.35,
      1.0,
      "upvc"
@@ -1832,7 +1821,7 @@
  },
  {
   "id": "-1606_-140",
-  "note": "kv 165 to 189; conf high (trade order from OSM). Unit of a six-shop 1930s to 50s two-storey parade: flat roof with a plain parapet and red-brick coping, stained grey pebbledash or render upstairs, thin party piers, one wide white three-light window and one narrow one per unit, separate fascias, wide slab footway. Upper floor painted pale grey-white; grey fascia.",
+  "note": "kv 165 to 189; conf high (trade order from OSM). Unit of a six-shop 1930s to 50s two-storey parade: flat roof with a plain parapet and red-brick coping, stained grey pebbledash or render upstairs, thin party piers, one wide white three-light window and one narrow one per unit, separate fascias, wide slab footway. Upper floor painted pale grey-white; grey fascia. [Check: narrow window is on the left, wide one on the right, handed against the next unit, kv 173,177.]",
   "style": "parade",
   "storeys": 2,
   "eaves": 6.0,
@@ -1852,15 +1841,15 @@
    [],
    [
     [
-     0.35,
-     2.3,
+     0.17,
+     0.75,
      1.35,
      1.0,
      "upvc"
     ],
     [
-     0.85,
-     0.75,
+     0.68,
+     2.3,
      1.35,
      1.0,
      "upvc"
@@ -1938,7 +1927,7 @@
  },
  {
   "id": "-1596_-143",
-  "note": "kv 165 to 189; conf high (trade order from OSM). Unit of a six-shop 1930s to 50s two-storey parade: flat roof with a plain parapet and red-brick coping, stained grey pebbledash or render upstairs, thin party piers, one wide white three-light window and one narrow one per unit, separate fascias, wide slab footway. East end beside the drive: dark green front with brown-red doors.",
+  "note": "kv 165 to 189; conf high (trade order from OSM). Unit of a six-shop 1930s to 50s two-storey parade: flat roof with a plain parapet and red-brick coping, stained grey pebbledash or render upstairs, thin party piers, upstairs only one wide white three or four-light window in this end unit, separate fascias, wide slab footway. East end beside the drive: dark green front with brown-red doors. [Check: no narrow window upstairs here, kv 185.]",
   "style": "parade",
   "storeys": 2,
   "eaves": 6.0,
@@ -1958,15 +1947,8 @@
    [],
    [
     [
-     0.35,
-     2.3,
-     1.35,
-     1.0,
-     "upvc"
-    ],
-    [
-     0.85,
-     0.75,
+     0.5,
+     2.6,
      1.35,
      1.0,
      "upvc"
@@ -1991,7 +1973,7 @@
  },
  {
   "id": "-1586_-148",
-  "note": "kv 185,189,193; conf high. Small two-storey 1980s style house: orange-brown brick, slate-grey tiled gable roof with the ridge along the street, tiny windows, lean-to tiled porch and a brown board gate; blank gable end faces the drive; the street face is almost windowless.",
+  "note": "kv 185,189,193; conf high. Small two-storey 1980s style house: orange-brown brick, slate-grey tiled roof with the ridge running back from the street, so a narrow gable faces the road with one tiny first-floor window on its left. The long blank west flank with level eaves faces the drive and carries the lean-to tiled porch and a brown board gate; no door on the street side. [Check: ridge direction and door corrected.]",
   "style": "postwar",
   "storeys": 2,
   "eaves": 4.9,
@@ -1999,7 +1981,7 @@
   "wallColour": "#9a6438",
   "roof": "slate",
   "roofType": "gable",
-  "ridge": "along",
+  "ridge": "across",
   "pitch": 35,
   "windows": {
    "type": "casement",
@@ -2013,7 +1995,7 @@
    [],
    [
     [
-     0.1,
+     0.3,
      0.6,
      0.95,
      1.1,
@@ -2021,13 +2003,6 @@
     ]
    ]
   ],
-  "door": {
-   "at": 0.6,
-   "colour": "#5a4634",
-   "porch": "canopy",
-   "type": "modern",
-   "steps": 0
-  },
   "chimneys": 0,
   "front": {
    "boundary": "wall",
@@ -2070,7 +2045,7 @@
    -1483.0,
    -177.5
   ],
-  "note": "kv 229 to 249; conf high. Three tall houses in one footprint, each a different colour, from the west: white-painted brick (#cfd1cd), blue-grey render (#77878f), pinkish-beige render (#a1958d). Colour here is the middle house. Three storeys, two windows wide each, stucco surrounds with keystones, dark eaves. Bare yellow-brown stock west gable (#9c7a52) with an outside chimney breast and four pots, very visible over the low neighbour. White-grey square bay and porch at the west house; low rendered garden walls.",
+  "note": "kv 229 to 249; conf high. Three tall houses in one footprint, each a different colour, from the west: white-painted brick (#cfd1cd), blue-grey render (#77878f), pinkish-beige render (#a1958d). Colour here is the middle house. Three storeys, two windows wide each, stucco surrounds with keystones, dark eaves. Bare yellow-brown stock west gable (#9c7a52) with an outside chimney breast and four pots, very visible over the low neighbour. All three houses have a ground-floor bay: canted and pinkish at the east house, square with pale columns at the blue one, white-grey square at the west house with its porch at the far west corner; low rendered garden walls. [Check: bays from kv 237,241; places along the front about 1 m; doors of the east and middle houses not seen.]",
   "style": "victorian",
   "storeys": 3,
   "eaves": 8.9,
@@ -2089,29 +2064,7 @@
    "sill": 0.8
   },
   "floors": [
-   [
-    [
-     0.08,
-     0.95,
-     1.7,
-     0.8,
-     "sash11"
-    ],
-    [
-     0.42,
-     0.95,
-     1.7,
-     0.8,
-     "sash11"
-    ],
-    [
-     0.56,
-     0.95,
-     1.7,
-     0.8,
-     "sash11"
-    ]
-   ],
+   [],
    [
     [
      0.08,
@@ -2203,15 +2156,27 @@
   ],
   "bays": [
    {
-    "at": 0.88,
-    "w": 2.5,
+    "at": 0.22,
+    "w": 2.6,
+    "floors": 1,
+    "kind": "cant"
+   },
+   {
+    "at": 0.45,
+    "w": 2.6,
+    "floors": 1,
+    "kind": "square"
+   },
+   {
+    "at": 0.78,
+    "w": 2.4,
     "floors": 1,
     "kind": "square"
    }
   ],
   "trim": "#e3e4e0",
   "door": {
-   "at": 0.73,
+   "at": 0.93,
    "colour": "#33383d",
    "porch": "canopy",
    "type": "panel",
@@ -2460,7 +2425,7 @@
  },
  {
   "id": "-1407_-213",
-  "note": "kv 265,269,273; conf high. 1930s terrace of three or four: white-rendered upper floor, two-storey square bays with bright red-brown tile hanging between the floors, each under a small white-faced gable jutting from the red clay-tile roof; brown-red brick ground floor, arched door openings, white casements.",
+  "note": "kv 265,269,273; conf high. 1930s terrace of four: white-rendered upper floor, two-storey square bays with bright red-brown tile hanging between the floors, each under a small white-faced gable jutting from the red clay-tile roof; brown-red brick ground floor, arched door openings, white casements. [Check: four houses, four bays; the middle two bays sit side by side; the west gable is behind the camera mount and assumed, kv 269,273.]",
   "style": "thirties",
   "storeys": 2,
   "eaves": 5.2,
@@ -2487,30 +2452,23 @@
    [],
    [
     [
-     0.12,
-     0.6,
-     1.2,
+     0.29,
+     0.7,
+     1.25,
      0.9,
      "upvc"
     ],
     [
-     0.38,
-     0.6,
-     1.2,
+     0.7,
+     0.7,
+     1.25,
      0.9,
      "upvc"
     ],
     [
-     0.63,
-     0.6,
-     1.2,
-     0.9,
-     "upvc"
-    ],
-    [
-     0.88,
-     0.6,
-     1.2,
+     0.95,
+     0.7,
+     1.25,
      0.9,
      "upvc"
     ]
@@ -2518,21 +2476,28 @@
   ],
   "bays": [
    {
-    "at": 0.25,
+    "at": 0.17,
     "w": 2.7,
     "floors": 2,
     "kind": "square",
     "gable": true
    },
    {
-    "at": 0.51,
+    "at": 0.41,
     "w": 2.7,
     "floors": 2,
     "kind": "square",
     "gable": true
    },
    {
-    "at": 0.76,
+    "at": 0.58,
+    "w": 2.7,
+    "floors": 2,
+    "kind": "square",
+    "gable": true
+   },
+   {
+    "at": 0.83,
     "w": 2.7,
     "floors": 2,
     "kind": "square",
@@ -2540,7 +2505,7 @@
    }
   ],
   "door": {
-   "at": 0.38,
+   "at": 0.7,
    "colour": "#eceae4",
    "porch": "recess",
    "type": "thirties",
@@ -2557,20 +2522,19 @@
  },
  {
   "id": "-1371_-234",
-  "note": "kv 281,285; conf medium. Mock-Tudor semi: black timbers on white render in vertical studs and diagonal braces upstairs, wide white leaded windows, red-brown tile roof, red-brick chimney; front garden parked with cars behind a low brick wall.",
+  "note": "kv 281,285,289,293; conf medium. Mock-Tudor semi with two different halves under one roof. West half: black timbers on white render, vertical studs and diagonal braces, wide leaded window under level eaves (no front gable), garage door at the west end, darker roof with a white box dormer. East half: beige-brown render (#b7a48c) with cream-white timbers, two-storey bay at its east end, lean-to tiled porch in the middle, red tile roof. Tall red two-pot chimney at the east end. Front gardens parked with cars behind a low brick wall. [Check: the beige half was wrongly recorded as -1354_-242.]",
   "wall": "render",
   "wallColour": "#e8e4da",
   "bays": [
    {
-    "at": 0.3,
-    "w": 2.8,
+    "at": 0.17,
+    "w": 2.6,
     "floors": 2,
-    "kind": "square",
-    "gable": true
+    "kind": "square"
    }
   ],
   "door": {
-   "at": 0.6,
+   "at": 0.42,
    "colour": "#3b2f28",
    "porch": "canopy",
    "type": "thirties",
@@ -2596,22 +2560,33 @@
   },
   "joinery": "#1e1d1b",
   "chimneys": 1,
-  "pots": 2
+  "pots": 2,
+  "floors": [
+   [
+    [
+     0.64,
+     2.2,
+     1.3,
+     0.85,
+     "leaded"
+    ]
+   ],
+   [
+    [
+     0.64,
+     2.2,
+     1.4,
+     0.85,
+     "leaded"
+    ]
+   ]
+  ]
  },
  {
   "id": "-1354_-242",
-  "note": "kv 285,293; conf medium. The next pair: beige roughcast with cream-white timbers in the gable, red tile roof with a tall two-pot chimney.",
-  "wall": "pebble",
-  "wallColour": "#b7a48c",
-  "bays": [
-   {
-    "at": 0.7,
-    "w": 2.8,
-    "floors": 2,
-    "kind": "square",
-    "gable": true
-   }
-  ],
+  "note": "kv 293 (small copy only); conf low. Next pair: a sliver shows behind trees: white render upstairs with a wide white casement, red-brick ground floor, red tile roof. [Check: the earlier beige roughcast description belonged to -1371_-234.]",
+  "wall": "red",
+  "wallColour": "#8a4a36",
   "front": {
    "boundary": "wallhedge",
    "drive": true,
@@ -2623,15 +2598,20 @@
   "roof": "clay",
   "roofType": "keep",
   "windows": {
-   "type": "leaded",
+   "type": "upvc",
    "colour": "#f0eee8",
    "w": 1.8,
    "h": 1.3,
    "lintel": "none",
    "sill": 0.85
   },
-  "joinery": "#1e1d1b",
+  "joinery": "#f0eee8",
   "chimneys": 1,
-  "pots": 2
+  "pots": 2,
+  "upperWall": {
+   "from": 1,
+   "wall": "render",
+   "wallColour": "#e4e2dc"
+  }
  }
 ]

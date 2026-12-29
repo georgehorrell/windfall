@@ -39,7 +39,7 @@
    -1256,
    -290.9
   ],
-  "note": "conf 0.5. KartaView frames 515596321, 2019-09, distant and half behind the mount. Red brick semi pair, red-brown clay tile hip, white square upper bay with small-pane casements, half-timbered gable (west half), rooflight on the street slope, red chimney. Two small white windows in the east side wall. Bay positions approximate",
+  "note": "conf 0.5. KartaView frames 515596321, 2019-09, distant and half behind the mount. Red brick semi pair, red-brown clay tile hip, white square upper bay with small-pane casements, half-timbered gable (west half), rooflight on the street slope, red chimney. Two small white windows in the red brick at the east end of the street front. The bake takes the east wall (towards Blandford Road) as the front, so the bays (at about 0.25 and 0.8 of the Hampton Road front, the gabled one to the west) are left out here",
   "style": "edwardian",
   "storeys": 2,
   "wall": "red",
@@ -52,21 +52,6 @@
    "type": "casement",
    "colour": "#f2f0ea"
   },
-  "bays": [
-   {
-    "at": 0.22,
-    "w": 2.8,
-    "floors": 2,
-    "kind": "square"
-   },
-   {
-    "at": 0.75,
-    "w": 3.2,
-    "floors": 2,
-    "kind": "square",
-    "gable": true
-   }
-  ],
   "front": {
    "boundary": "wallhedge",
    "drive": true
@@ -139,7 +124,7 @@
    -1209,
    -246
   ],
-  "note": "conf 0.85. KartaView frames 515596345,349, 2019-09. West half of a mirrored pair of grand Italianate villas (with -1196_-248). White channelled stucco ground floor with square sashes, brown stock above, two floors of white-surround sashes in pairs, white flat band between them, deep white eaves frieze on paired brackets, low dark slate hip, broad brown stacks. End bay steps back about 4 m: arched stair window on first floor. Party stack is very wide (about 4 m)",
+  "note": "conf 0.85. KartaView frames 515596345,349, 2019-09. West half of a mirrored pair of grand Italianate villas (with -1196_-248). White channelled stucco ground floor with square sashes, brown stock above, two floors of white-surround sashes in pairs, white flat band between them, deep white eaves frieze on paired brackets, low dark slate hip, broad brown stacks. End bay steps back about 4 m: arched stair window on first floor. Party stack is very wide (about 4 m). Window positions are along the 10 m main front only (measured in frame 345); the set-back end bay, with its arched stair window on the first floor and one square sash above, is a separate wall and cannot be set here",
   "style": "victorian",
   "storeys": 3,
   "eaves": 10.8,
@@ -172,14 +157,14 @@
   "floors": [
    [
     [
-     0.55,
+     0.38,
      1,
      1.3,
      0.9,
      "sash11"
     ],
     [
-     0.82,
+     0.71,
      1,
      1.3,
      0.9,
@@ -188,21 +173,14 @@
    ],
    [
     [
-     0.16,
-     1.1,
-     2.1,
-     0.7,
-     "sash11"
-    ],
-    [
-     0.55,
+     0.38,
      1.1,
      2.2,
      0.4,
      "sash11"
     ],
     [
-     0.82,
+     0.71,
      1.1,
      2.2,
      0.4,
@@ -211,21 +189,14 @@
    ],
    [
     [
-     0.16,
+     0.38,
      1.1,
      1.6,
      0.7,
      "sash11"
     ],
     [
-     0.55,
-     1.1,
-     1.6,
-     0.7,
-     "sash11"
-    ],
-    [
-     0.82,
+     0.71,
      1.1,
      1.6,
      0.7,
@@ -344,7 +315,7 @@
    -1182,
    -251
   ],
-  "note": "conf 0.75. KartaView frames 515596341,349,353, 2019-09. Between the villas and the tower house: two storeys of brown stock with segment-headed white sashes, and a flat-topped steep mansard storey hung in buff-brown concrete tile with white casements; white eaves board. Mansard is entered as an upper wall of hung tile because the schema has no mansard. Steps back in two planes",
+  "note": "conf 0.75. KartaView frames 515596341,349,353, 2019-09. Between the villas and the tower house: two storeys of brown stock with segment-headed white sashes, and a flat-topped steep mansard storey hung in buff-brown concrete tile with white casements; white eaves board. Mansard is entered as an upper wall of hung tile because the schema has no mansard. Steps back in two planes. Four mansard windows: a wide one in the set-back west part, three in the front plane above the three first-floor sashes. Ground floor hidden, repeated from the first floor. In a trial bake this footprint gets no street front, so floors has no effect yet",
   "style": "victorian",
   "storeys": 3,
   "eaves": 9.3,
@@ -367,32 +338,39 @@
   },
   "floors": [
    [
-    0.17,
-    0.5,
-    0.83
+    0.37,
+    0.65,
+    0.89
    ],
    [
-    0.17,
-    0.5,
-    0.83
+    0.37,
+    0.65,
+    0.89
    ],
    [
     [
-     0.17,
+     0.08,
      1.9,
      1.2,
      0.9,
      "upvc"
     ],
     [
-     0.5,
+     0.37,
      1.2,
      1.2,
      0.9,
      "upvc"
     ],
     [
-     0.83,
+     0.65,
+     1.2,
+     1.2,
+     0.9,
+     "upvc"
+    ],
+    [
+     0.89,
      1.2,
      1.2,
      0.9,
@@ -411,7 +389,7 @@
    -1169,
    -250
   ],
-  "note": "conf 0.75. KartaView frames 515596345,349,353,361, 2019-09. LANDMARK: brown stock Gothic villa with a square belvedere tower about 14 m to the tip (centre about -1171,-256, 3 m square, paired round-headed lights, steep bell-cast pyramid roof in brown tile with small white gablets). Two-storey canted bay in front of it with tiled skirt roof; white band between floors; brown tile roof, yellow-brown stacks at both ends. Tower not expressible here",
+  "note": "conf 0.75. KartaView frames 515596345,349,353,361, 2019-09. LANDMARK: brown stock Gothic villa with a square belvedere tower about 14 m to the tip (centre about -1171,-256, 3 m square, paired round-headed lights, steep bell-cast pyramid roof in brown tile with small white gablets). Two-storey canted bay in front of it with tiled skirt roof; white band between floors; brown tile roof, yellow-brown stacks at both ends. Tower not expressible here. The canted bay is on the Hampton Road side at the west end; the bake takes the Anlaby Road wall as the front, so bays is left out here (it would land on the wrong side)",
   "style": "victorian",
   "storeys": 2,
   "eaves": 7.2,
@@ -426,14 +404,6 @@
    "colour": "#f4f2ec",
    "lintel": "stone"
   },
-  "bays": [
-   {
-    "at": 0.3,
-    "w": 3.2,
-    "floors": 2,
-    "kind": "cant"
-   }
-  ],
   "chimneys": 2,
   "front": {
    "boundary": "wallhedge"
@@ -445,7 +415,7 @@
    -1210.4,
    -306
   ],
-  "note": "conf 0.55. KartaView frames 515596345, 2019-09. Corner of Blandford Road (placed by the street nameplate and exposed side wall). Cream-peach smooth render, blank west side wall, brown clay tile hip with a big red external stack, white bay window with black-and-white pointed gablet over it on the street front",
+  "note": "conf 0.55. KartaView frames 515596345, 2019-09. Corner of Blandford Road (placed by the street nameplate and exposed side wall). Cream-peach smooth render, blank west side wall, brown clay tile hip with a big red external stack, white bay window with black-and-white pointed gablet over it on the street front. The bake takes the west wall on Blandford Road as the front, and that wall is the blank one: hence empty floors and no bays. The bay belongs on the Hampton Road wall, near its west corner",
   "style": "thirties",
   "storeys": 2,
   "wall": "render",
@@ -456,27 +426,22 @@
    "type": "casement",
    "colour": "#f2f0ea"
   },
-  "bays": [
-   {
-    "at": 0.35,
-    "w": 2.6,
-    "floors": 2,
-    "kind": "cant",
-    "gable": true
-   }
-  ],
   "chimneys": 1,
   "front": {
    "boundary": "hedge"
-  }
+  },
+  "floors": [
+   [],
+   []
+  ]
  },
  {
-  "id": "-1106_-324",
+  "id": "-1144_-319",
   "at": [
-   -1105.8,
-   -324
+   -1144.2,
+   -319.0
   ],
-  "note": "conf 0.3. KartaView frames 515596357, 2019-09, long view under the pine: pale grey-white steep gable with one tall white window, cream wall to its right. Could be a neighbour",
+  "note": "conf 0.35. KartaView frame 515596357, 2019-09, long view under the pine: pale grey-white steep gable with one tall white window, cream wall to its right. First entered as -1106_-324; its bearing from the camera (about 16 degrees right of the road) fits this footprint, -1106_-324 would stand at about 11. A pale pair with two front gables in the 2007 aerial. Could still be a neighbour",
   "wall": "render",
   "wallColour": "#d9d5cb",
   "front": {
@@ -524,7 +489,7 @@
    -1027.4,
    -276.2
   ],
-  "note": "conf 0.4. KartaView frames 515596409,413,417, 2019-09, behind dense trees: brown stock-coloured gable, white windows and white trim, about three storeys; brown clay tile hips and gables in the 2007 aerial. Not a flat-roofed block. Eaves estimated",
+  "note": "conf 0.4. KartaView frames 515596409,413,417, 2019-09, behind dense trees: brown stock-coloured gable, white windows and white trim, about three storeys; brown clay tile hips and gables in the 2007 aerial. Not a flat-roofed block. Eaves estimated. Checked: the roof line in frame 409 is long and level with a slope at its west end, so the gable direction is uncertain",
   "style": "victorian",
   "storeys": 3,
   "eaves": 9,

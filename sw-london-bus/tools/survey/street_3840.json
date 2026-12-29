@@ -269,10 +269,12 @@
    },
    {
     "at": [
-     -1598,
-     -134
+     -1619,
+     -128
     ],
-    "side": "south"
+    "side": "south",
+    "conf": "medium",
+    "note": "in front of the second and third shops of the parade"
    },
    {
     "at": [
@@ -284,11 +286,11 @@
    },
    {
     "at": [
-     -1545,
-     -152
+     -1557,
+     -149
     ],
     "side": "south",
-    "conf": "low"
+    "conf": "medium"
    },
    {
     "at": [
@@ -297,6 +299,14 @@
     ],
     "side": "north",
     "signs": "20 roundel facing traffic, flats beside"
+   },
+   {
+    "at": [
+     -1503,
+     -166
+    ],
+    "side": "south",
+    "conf": "medium"
    },
    {
     "at": [
@@ -309,10 +319,11 @@
    },
    {
     "at": [
-     -1459,
-     -169.5
+     -1466,
+     -166.5
     ],
-    "side": "north"
+    "side": "north",
+    "conf": "medium"
    },
    {
     "at": [
@@ -324,15 +335,35 @@
    },
    {
     "at": [
-     -1406,
-     -193
+     -1419,
+     -187.5
     ],
-    "side": "north"
+    "side": "north",
+    "conf": "medium",
+    "note": "at the end of the tall hedge and picket fence"
    },
    {
     "at": [
-     -1372,
-     -216
+     -1396,
+     -206.5
+    ],
+    "side": "south",
+    "conf": "medium",
+    "note": "west corner of the Laurel Road arm"
+   },
+   {
+    "at": [
+     -1361,
+     -222.5
+    ],
+    "side": "south",
+    "conf": "low",
+    "note": "near the outbound stop"
+   },
+   {
+    "at": [
+     -1347,
+     -230
     ],
     "side": "south",
     "conf": "low"
