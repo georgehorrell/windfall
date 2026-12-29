@@ -119,13 +119,21 @@ export class Sim {
   }
   /* what is a standing vehicle waiting for? null: nothing we can name */
   waitsOn(v) { return /^(claim|gap|exit|behind|courtesy)$/.test(v.reason) && v.blk || v.lead || (v.by && !v.by.dead ? v.by : null); }
-  rootOf(v) { const seen = []; let q = v; while (q && q.lane && !seen.includes(q)) { seen.push(q); if (q.v > .25 || q.rev || q.phys || q.hold || /^(red|zebra|forbus)$/.test(q.reason)) return { end: q, ring: null, seen }; q = this.waitsOn(q); } return { end: q, ring: q && q.lane ? seen.slice(seen.indexOf(q)) : null, seen }; }
-  knots() { const out = [], done = new Set(); for (const v of this.v) { if (v.still < 5 || done.has(v)) continue; const r = this.rootOf(v); for (const q of r.seen) done.add(q); if (r.ring) out.push({ ring: r.ring, t: Math.min(...r.ring.map(q => q.still)) }); else if (!r.end) out.push({ ring: [r.seen[r.seen.length - 1]], t: r.seen[r.seen.length - 1].still, open: true }); } return out; }
-  untangle() {                                                         // the safety net: rings of waiting vehicles, and ones waiting for nothing
+  busWaits() {                                                         // the vehicle that keeps the bus standing, if one does
+    if (this._bw !== undefined) return this._bw; const b = this.bus; this._bw = null; if (!b || b.atStop || !((b.idle || 0) > 3) || (this.env.busStop && b.s !== undefined && this.env.busStop(b.s) < 4)) return null;
+    let best = 16; const c = Math.cos(b.h), s = Math.sin(b.h); for (const o of this.hash.near(b.x + c * 9, b.y + s * 9, 12, [])) { const f = (o.x - b.x) * c + (o.y - b.y) * s, l = Math.abs(-(o.x - b.x) * s + (o.y - b.y) * c), a = Math.abs(Math.cos(o.h - b.h)), g = f - b.len / 2 - (a * o.len + (1 - a) * o.wid) / 2; if (f > 3 && l < 1.6 + (a * o.wid + (1 - a) * o.len) / 2 && g < best) { best = g; this._bw = o; } } return this._bw;
+  }
+  rootOf(v) {
+    const seen = [], b = this.bus; let q = v; while (q && (q.lane || q === b) && !seen.includes(q)) { seen.push(q); if (q === b) { q = this.busWaits(); if (!q) return { end: b, ring: null, seen: seen.filter(o => o !== b) }; continue; }
+      if (q.v > .25 || q.rev || q.phys || q.hold || /^(red|zebra)$/.test(q.reason)) return { end: q, ring: null, seen: seen.filter(o => o !== b) }; q = /^(forbus|bus|yield)$/.test(q.reason) ? b : this.waitsOn(q); }
+    return { end: q, ring: q && (q.lane || q === b) ? seen.slice(seen.indexOf(q)).filter(o => o !== b) : null, seen: seen.filter(o => o !== b) };
+  }
+  knots() { const out = [], done = new Set(); for (const v of this.v) { if (v.still < 5 || done.has(v)) continue; const r = this.rootOf(v); for (const q of r.seen) done.add(q); if (r.ring && r.ring.length) out.push({ ring: r.ring, t: Math.min(...r.ring.map(q => q.still)) }); else if (!r.end && r.seen.length) out.push({ ring: [r.seen[r.seen.length - 1]], t: r.seen[r.seen.length - 1].still, open: true }); } return out; }
+  untangle() { this._bw = undefined;                                                       // the safety net: rings of waiting vehicles, and ones waiting for nothing
     for (const k of this.knots()) {
-      if (!k.open) this.stats.knotMax = Math.max(this.stats.knotMax || 0, k.t); if (k.t < 7) continue; const R = k.ring;
-      if (k.t > 22) { const h = R.find(q => !q.scripted && this.env.hidden(q)); if (h) { h.gone = true; this.stats.resolved++; continue; } }
-      if (R.some(q => q.pass > this.time)) continue; const q = R.slice().sort((a, b) => (a.passed || 0) - (b.passed || 0) || (b.lane.kind === 'turn') - (a.lane.kind === 'turn') || b.still - a.still)[0]; q.pass = this.time + 5; q.passed = (q.passed || 0) + 1; q.noClaim = 0; if (q.passed > 2 && !q.ghost) { q.ghost = this.waitsOn(q); q.gt = 0; if (q.ghost && q.ghost.id === 'bus') q.ghost = null; }
+      if (!k.open) this.stats.knotMax = Math.max(this.stats.knotMax || 0, k.t); if (k.t < 5.5) continue; const R = k.ring;
+      if (k.t > 9) { const h = R.find(q => !q.scripted && this.env.hidden(q)); if (h) { h.gone = true; this.stats.resolved++; continue; } }
+      if (R.some(q => q.pass > this.time)) continue; const q = R.slice().sort((a, b) => (a.passed || 0) - (b.passed || 0) || (b.lane.kind === 'turn') - (a.lane.kind === 'turn') || b.still - a.still)[0]; q.stay = 0; q.pass = this.time + 3; q.passed = (q.passed || 0) + 1; q.noClaim = 0; if ((q.passed > 2 || k.t > 11) && !q.ghost) { q.ghost = this.waitsOn(q); this.stats.ghosted++; q.gt = 0; if (q.ghost && q.ghost.id === 'bus') q.ghost = null; }
     }
   }
   first(v, t, k) {                                                     // nobody between v and the line who has not got the junction yet

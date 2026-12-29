@@ -49,7 +49,8 @@ rd = lambda p: json.load(gzip.open(os.path.join(ROOT, p)))
 B = rd('data/buildings.json.gz'); R = rd('data/roads.json.gz'); SF = rd('data/surface.json.gz'); RT = rd('data/routes.json.gz')
 # footprints that OpenStreetMap has and the source lacks, measured by tools/buildings_lidar.py; put after the others, so the source's places in a cell stay as they are
 _f = os.path.join(ROOT, 'tools/survey/lidar.json.gz'); LASER = json.load(gzip.open(_f)) if os.path.exists(_f) else {'missing': [], 'slopes': {}}; ADDED = set()
-for _b in LASER['missing']: _c = B['cells'].setdefault(_b['cell'], []); ADDED.add((_b['cell'], len(_c))); _c.append(_b['parts'])
+NOTTHERE = {'w981521808'}                                    # forecourt block that the street photographs do not show
+for _b in (b for b in LASER['missing'] if b['id'] not in NOTTHERE): _c = B['cells'].setdefault(_b['cell'], []); ADDED.add((_b['cell'], len(_c))); _c.append(_b['parts'])
 print('added from OpenStreetMap', len(ADDED))
 # buildings another module draws instead (tools/survey/riverside_hide.json): [x, y], a world point inside each one. An index would not do: places in the baked cells move with every bake
 _hide = os.path.join(ROOT, 'tools/survey/riverside_hide.json'); HIDE = json.load(open(_hide)) if os.path.exists(_hide) else []; _n = []
@@ -98,6 +99,11 @@ MAIN = {'Broad Street', 'High Street', 'King Street', 'York Street', 'London Roa
 SPECIAL = [('stalbans', 410, -207), ('stmary', 352, -170), ('bank', -370, -446), ('zinc', -392, -421), ('fork', 167, 1844), ('crescent', 154, 1892), ('arcade', 3, 1694), ('lodge', -103, 1345), ('grotto', -178, 1246), ('white51', -17, 762),
     ('school', -88, 1330, (-76.7, 1331.4), (-73, 1337.5), (-78, 1342))]   # further points: other parts of the footprint that the model takes in; the rest of it stays
 
+LF = {}                                                      # laser survey of the roofs, by place in the source
+for r_ in rd('data/survey/roofs.json.gz')['buildings']:
+    if r_.get('conf', 0) >= .5 and 'ridge' in r_ and r_.get('open_share', 0) < .3: LF[r_['cell'], r_['i']] = r_
+def lowblock(o):                                             # measured, and really one floor high all over
+    r = LF.get(o.src); return o.src in ADDED or r is not None and r['ridge'] < 5.4 and not any(b['top'] > 6 for b in r.get('blocks', []))
 # ---- bodies
 class Body: pass
 bodies = []; F = B['finish']; C = B['cover']; RO = B['roof']
@@ -308,7 +314,7 @@ for o in bodies:
 stacked = {o.bid for o in bodies if o.upper}
 # deep single-storey shop blocks in the centres: the front range really stands two or three floors high
 for o in list(bodies):
-    if getattr(o, 'cutpiece', False) or not (o.shop and o.kind == 'flat' and o.top < 6.6 and o.front.street in MAIN and o.area < 1400 and o.bid not in stacked): continue
+    if getattr(o, 'cutpiece', False) or not (o.shop and o.kind == 'flat' and o.top < 6.6 and o.front.street in MAIN and o.area < 1400 and o.bid not in stacked) or lowblock(o): continue
     rnd = zlib.crc32(('%s%d' % (o.front.street, int(o.front.m[0] // 28 + o.front.m[1] // 28))).encode()) % 100
     if rnd < 18: continue
     e = o.front; dep = 10.5; lvl = 2 if rnd < 45 else 3; h = lvl * 3.1 + .5
@@ -457,9 +463,7 @@ def retop(o, ov):
 for o in bodies:                                             # two floors need more height than the source gives many small houses
     if not o.upper and not o.rear and not o.shop and o.bid not in stacked and o.style in (VIC, EDW, THIRTIES) and 3.7 < o.eaves < 5.1 and o.q.area > 42 and o.front is not None and near110.contains(o.q.centroid): retop(o, dict(eaves=5.2 if o.style == THIRTIES else 5.6))
 # ---- roofs as the laser survey measured them (data/survey/roofs.json.gz, read with data/survey/CORRECTIONS.md): eaves, ridge, form
-LF = {}; byb = collections.defaultdict(list); lst = collections.Counter(); PITCHED = ('gabled', 'hipped', 'skillion', 'half_hip_or_cross', 'multi_gable', 'valley')
-for r_ in rd('data/survey/roofs.json.gz')['buildings']:
-    if r_.get('conf', 0) >= .5 and 'ridge' in r_ and r_.get('open_share', 0) < .3: LF[r_['cell'], r_['i']] = r_
+byb = collections.defaultdict(list); lst = collections.Counter(); PITCHED = ('gabled', 'hipped', 'skillion', 'half_hip_or_cross', 'multi_gable', 'valley')
 for o in bodies: byb[o.bid].append(o)
 def laser(o):                                                # the record for this body, if it can be trusted for it
     r = LF.get(o.src)
