@@ -10,7 +10,9 @@ export class Track {
     const k = Math.round(clamp(s, 0, this.line.length)); let e = this.kerb.get(k); if (e) return e; e = [9, 9];
     if (surf) {
       const p = this.line.at(k), h = this.line.smoothHeading(k, 2.5), nx = -Math.sin(h), ny = Math.cos(h), z = surf(p.x, p.y);
-      if (!z.kind) return e; if (road(z.kind)) for (let g = 0; g < 2; g++) for (let o = .9; o < 6.5; o += .2) { const q = surf(p.x + nx * o * (g ? -1 : 1), p.y + ny * o * (g ? -1 : 1)); if (!road(q.kind)) { e[g] = o - .1; break; } }
+      if (!z.kind) return e; const at = o => surf(p.x + nx * o, p.y + ny * o).kind, edge = (o, g) => { for (; o < 6.5; o += .2) if (!road(at(o * g))) return o - .1; return 9; };
+      if (road(z.kind)) { e[0] = edge(.3, 1); e[1] = edge(.3, -1); }
+      else for (let o = .2; o < 1.7; o += .2) if (road(at(o)) && road(at(o + .6))) { e[0] = edge(o + .2, 1); e[1] = .1 - o; break; }      // the line runs over an island: keep left of it
     }
     this.kerb.set(k, e); return e;
   }
@@ -26,7 +28,7 @@ export class Track {
     const near = q => { let u = this.vc.get(q); if (u === undefined) { const e = this.kerbs(q, this.surf); if (!this.kerb.has(clamp(q, 0, Math.round(this.line.length)))) { sure = false; return 0; } const M = 1.72, l = Math.max(0, M - e[0]), r = Math.max(0, M - e[1]); u = l && r ? (e[0] - e[1]) / 2 : r - l; this.vc.set(q, u); } return u; };
     const J = Math.abs(this.curv(k)) < .03 ? 6 : 3;                    // on the straight the nose is at an island well before the middle is
     for (let d = -6; d <= 6; d++) { let m = 0; for (let j = -J; j <= J; j++) { const u = near(k + d + j); if (Math.abs(u) > Math.abs(m)) m = u; } const g = 7 - Math.abs(d); sum += m * g; w += g; }
-    v = clamp(sum / w, -1.1, 1.1); if (sure) this.nc.set(k, v); return v;
+    v = clamp(sum / w, -1.9, 1.9); if (sure) this.nc.set(k, v); return v;
   }
   /* swing out for a tight corner so that the back wheels clear the inside kerb, as far as there is road on the outside */
   wide(s) {
