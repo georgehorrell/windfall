@@ -25,6 +25,8 @@ def pick(w, u):
         t -= q
         if t <= 0: return n
     return w[-1][0]
+GONE = [(421, -130, 4), (505.4, -43, 3)]                                                  # x, y, radius: in the lists, but no laser flight sees a tree
+NOFENCE = [(515, -38, 9)]                                                 # the boathouse in Ferry Road: white wall straight on the pavement (Geograph 113222629)
 XR = (427, -129)                                                        # the crossroads in Teddington, s 6085
 class Place:
     def __init__(s):
@@ -71,7 +73,7 @@ class Place:
     def near(s, x, y, r):
         cx, cy = int(x // 10), int(y // 10); return any((a - x) ** 2 + (b - y) ** 2 < r * r for i in range(-1, 2) for j in range(-1, 2) for a, b in s.pts[cx + i, cy + j])
     def tree(s, x, y, sp, size, gap=0.):
-        if gap and s.near(x, y, gap) or s.sv.bare.contains(Point(x, y)): return False
+        if gap and s.near(x, y, gap) or s.sv.bare.contains(Point(x, y)) or any((x - a) ** 2 + (y - b) ** 2 < r * r for a, b, r in GONE): return False
         q = s.road(x, y, 9); brg, kd = -1, 0
         if q and q[0] > 0: brg = int(round((math.atan2(q[2], q[1]) % (2 * math.pi)) / (2 * math.pi) * 256)) % 256; kd = int(round(q[0] * 10))
         s.pts[int(x // 10), int(y // 10)].append((x, y)); cx, cy = math.floor(x / 250), math.floor(y / 250); s.out[f'{cx}_{cy}']['t'].append([round((x - cx * 250) * 10), round((y - cy * 250) * 10), SP[sp], int(size * 100), int(hsh(x * 10, y * 10) * 256), brg, kd]); return True
@@ -164,7 +166,8 @@ class Place:
         for i, (nme, (k, g)) in enumerate(s.parks.items()):
             edge = g.difference(g.buffer(-14)); c = s.scatter(edge, 95 if k == 'park' else 120, big if k == 'park' else green, 7, 100 + i, (.85, 1.2)) + s.scatter(g.buffer(-14), 620 if k == 'park' else 1900, big if k == 'park' else green, 11, 200 + i, (.9, 1.25)); print('  ', nme, c); n += c
         # the riverside: willows and planes on both banks
-        bank = s.river.buffer(11).difference(s.river.buffer(2.5)); n += s.scatter(bank, 130, [('willow', 4), ('plane', 2), ('ash', 2), ('maple', 1), ('small', 1)], 8, 7, (.75, 1.1), 1.5, 5); print('parks and river', n)
+        bank = s.river.buffer(11).difference(s.river.buffer(2.5)).difference(box(500, -60, 600, 0));      # not at the Ferry Road slipway: they hid the bridge
+        n += s.scatter(bank, 130, [('willow', 4), ('plane', 2), ('ash', 2), ('maple', 1), ('small', 1)], 8, 7, (.75, 1.1), 1.5, 5); print('parks and river', n)
     def keys(s): return set(load('data/buildings.json.gz')['cells']) | {m['cell'] for m in load('tools/survey/lidar.json.gz')['missing']}
     def gardens(s):
         """back gardens: whatever ground lies behind houses, seen over and between the roofs"""
@@ -241,13 +244,15 @@ class Place:
         for k, o in s.out.items():
             cx, cy = map(int, k.split('_')); F = []
             for a in o['f']:
+                if any((cx * 250 + a[i] / 10 - q[0]) ** 2 + (cy * 250 + a[i + 1] / 10 - q[1]) ** 2 < q[2] ** 2 for q in NOFENCE for i in range(3, len(a) - 1, 2)): continue
                 P = [(cx * 250 + a[i] / 10, cy * 250 + a[i + 1] / 10) for i in range(3, len(a) - 1, 2)]; g = LineString(P) if len(P) > 1 else None; hit = [A[i] for i in T.query(g, 'intersects')] if g else []
+                if g: hit += [q for q in (s.B[i].buffer(-.25) for i in s.bt.query(g, 'intersects')) if q.intersection(g).length > .8]      # nor through a building
                 if not hit: F.append(a); continue
                 n += 1
                 for l in getattr(d := g.difference(shapely.union_all(hit)), 'geoms', [d]):
                     if l.length > 1.5: F.append(a[:3] + [int(round((v - (cx if i % 2 == 0 else cy) * 250) * 10)) for i, v in enumerate(np.array(l.coords).ravel())])
             o['f'] = F
-        print('boundaries cut back from shopfronts', n)
+        print('boundaries cut back from shopfronts and buildings', n)
 def main():
     import shapely.ops
     s = Place(); s.known(); s.street(); s.parks_(); keys = sorted(s.keys())

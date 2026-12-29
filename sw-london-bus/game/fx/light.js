@@ -30,7 +30,7 @@ import { createPost } from './post.js';
 import { createRain } from './rain.js';
 import { createPerf } from './perf.js';
 import { createQuality } from './quality.js';
-import { createPrimer } from './lean.js';
+import { createPrimer, untangle } from './lean.js';
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, KEYS = ['ov', 'dark', 'ext', 'H', 'hide', 'wet', 'rain'];
 export async function create(ctx) {
   const { scene, renderer: r, state, q } = ctx, env = state.env, Q = ctx.quality; if (q.has('tier')) Q.tier = +q.get('tier'); Q.scale ??= 1;
@@ -60,7 +60,7 @@ export async function create(ctx) {
   const flagCells = () => { let sig = 0; for (const c of ctx.stream.cells.values()) for (const e of c.parts.values()) if (e.obj) { sig++; if (!flagged.has(e.obj)) { flagged.add(e.obj); e.obj.traverse(m => { if (m.castShadow) { m.layers.enable(3); if (m.layers.mask & 1) m.layers.enable(5); } }); dirty.near = dirty.far = true; } } if (sig !== cellCount) { cellCount = sig; dirty.near = dirty.far = true; } };
   /* twice a second: whatever stands outside the streamed cells is either street furniture and trees (still) or it moves. Also: three draws see-through two-sided things twice and rebuilds their shader key every time, for no visible gain. */
   const scan = () => { const cells = new Set(); for (const c of ctx.stream.cells.values()) for (const e of c.parts.values()) if (e.obj) cells.add(e.obj);
-    for (const o of scene.children) { const still = cells.has(o) || /^(nature|trees|tree |furniture|garden|refuge|buildings|ground)/.test(o.name || '') || /^(nature|furniture)/.test(o.userData.mod || ''); o.traverse(m => { if (m.castShadow && (m.layers.mask & 1)) m.layers.enable(still ? 5 : 6); const M = m.material; if (M) for (const x of Array.isArray(M) ? M : [M]) if (x.transparent && x.side === THREE.DoubleSide) x.forceSinglePass = true; }); } };
+    for (const o of scene.children) { const still = cells.has(o) || /^(nature|trees|tree |furniture|garden|refuge|buildings|ground)/.test(o.name || '') || /^(nature|furniture)/.test(o.userData.mod || ''); o.traverse(m => { if (m.castShadow && (m.layers.mask & 1)) m.layers.enable(still ? 5 : 6); const M = m.material; if (M) untangle(m); if (M) for (const x of Array.isArray(M) ? M : [M]) if (x.transparent && x.side === THREE.DoubleSide) x.forceSinglePass = true; }); } };
 
   const w = {}, tgt = {}; let snap = true, sinceEnv = 1e9, envEl = 99, envOv = -1, st = null, sinceSky = 1e9, last = { h: -1 }, exposure = 1, tiltE = 1; const lampOn = { v: 0 };
   const glow = {}, nits = cd => cd * (st ? st.unit : 1e-4), soft = (x, m) => x / (1 + x / m);
@@ -81,7 +81,7 @@ export async function create(ctx) {
   function update(dt, time) {
     const b = state.bus; if (ctx.phase === 'drive') env.hour = (env.hour + dt / 3600 * rate) % 24;
     prime(); weather(dt); sinceSky += dt; sinceEnv += dt;
-    if (snap || sinceSky > .5 || Math.abs(env.hour - last.h) > .02) { st = sky.update(env.hour, w); sinceSky = 0; last.h = env.hour; }
+    if (snap || sinceSky > (KEYS.some(k => Math.abs(w[k] - (WEATHER[env.weather] || WEATHER.clear)[k]) > .002) ? .5 : 3) || Math.abs(env.hour - last.h) > .02) { st = sky.update(env.hour, w); sinceSky = 0; last.h = env.hour; }
     if (snap || (sinceEnv > 2.5 && (Math.abs(st.el - envEl) > .35 || Math.abs(w.ov - envOv) > .06))) { sky.bakeEnv(); envEl = st.el; envOv = w.ov; sinceEnv = 0; }
     scene.environmentIntensity = clamp(st.lumSky / sky.baked.lumE, .5, 2) * (1.05 - .43 * w.ov);
     sd.copy(st.dir); if (sd.y < .035) { sd.y = .035; sd.normalize(); }

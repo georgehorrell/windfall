@@ -18,3 +18,7 @@ PARKS={
  'Barnes Common':('park',[(5984, 4334), (6400, 4445), (6746, 4222), (6469, 3888), (5984, 4000)]),
  'Fairfield':('lawn',[(2208, -2256), (2381, -2234), (2395, -2435), (2208, -2457)]),
 }
+
+# ground laid by hand where photos and the air photo show it (Teddington Lock): kind, slab direction (radians), outline
+PAVED=[('TARMAC',.79,[(463,-13),(478,-34),(490,-47),(497,-56),(516,-47),(530,-42),(547,-38),(553,-30),(537,-10),(527,-17),(514.5,-12.5),(507,-6),(497.7,-25.2),(465.1,-4.4)]),      # boathouse yard, down to the slip
+ ('FLAGS',.79,[(491,-75.5),(497.3,-81.3),(503.1,-75.5),(505.1,-74.2),(512.3,-67),(523.8,-56.1),(527,-53),(520,-49),(506,-62)])]                                                  # in front of the pub and its neighbours

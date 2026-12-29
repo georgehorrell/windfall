@@ -35,7 +35,7 @@ export async function create(ctx) {
     const r = ctx.data.routes[e.route] || route; if (!route || r !== route || !track) { route = r; track = new Track(r, D); track.surf = surf; }
     sim.place(b.x, b.y, b.h, b.z); sim.z = surf(b.x, b.y).z; sim.wt = null; sim.sampled = false;
     Object.assign(track, { dock: null, dockW: 0, user: 0, d1: 0, d2: 0, avoid: [], seen: [], waits: still }); lastS = b.s = e.s; b.off = 0; b.v = 0; b.ind = 0;
-    hd = stick = acc = stuckT = offT = dwellT = 0; block = null; sig = null; noHint = false; if (b.offroute) { b.offroute = false; ctx.emit('offroute', { on: false }); } still.clear(); touched.clear(); waved.clear(); waitT = 0; auto.served = -1; setRev(false); impact.reset(); holdDoors = 0;
+    hd = stick = acc = stuckT = offT = dwellT = 0; block = null; sig = null; noHint = false; b.deadEnd = false; endT = endSay = 0; if (b.offroute) { b.offroute = false; ctx.emit('offroute', { on: false }); } still.clear(); touched.clear(); waved.clear(); waitT = 0; auto.served = -1; setRev(false); impact.reset(); holdDoors = 0;
     for (const st of stops()) if (st.s < e.s + 1) auto.served = st.i;
     for (let i = 0; i < 90; i++) sim.step({ delta: 0, throttle: 0, brake: 1, lock: true }, surf, false); sim.hand = ctx.phase === 'drive' && !auto.on; sim.air = 9.6; prev = snap(); write(1); cams && cams.cut();
   }
@@ -68,6 +68,7 @@ export async function create(ctx) {
   ctx.on('phase', () => { hornBtn = bDown = false; });
 
   // ---- lane help. w -> 1: the helper steers. It yields to the stick unless the player is turning the same way as the road.
+  let risk = 0, guard = 0;
   function steerFor(ax, dt) {
     const lock = lockAt(sim.v, D.wheelbase); stick = damp(stick, ax, 14, dt); const m = Math.abs(stick), ps = Math.sign(stick) * lock * (.6 * m + .4 * m * m);
     if (!help || !track || b.reversing || Math.abs(b.off) > 9) { b.help = 0; return ps; }
@@ -78,6 +79,9 @@ export async function create(ctx) {
     // while the player holds the bus off line, that becomes the line; let go and it drifts home
     const here = b.off - track.shift(b.s), own = m > .12 ? 1 - w : 0; track.user += (here - track.user) * clamp(own * 6 * dt, 0, 1);
     if (m < .12) { const back = (help === 2 ? .9 : .55) * dt * clamp(sim.v / 4, 0, 1); track.user -= clamp(track.user, -back, back); }
+    // about to clip a kerb or a post the helper would miss: it takes more of the wheel, unless the player is firmly steering the other way
+    if (n % 3 === 0) { const far = Math.round(clamp(5 + sim.v * 1.5, 9, 18)), mine = track.clearFor(sim, lerp(ps, h, w), surf, far), firm = m > .6 && hd * ps < 0; risk = !firm && mine < far && sim.v > .3 && track.clearFor(sim, hd, surf, far) > mine ? 1 : 0; }
+    guard += clamp(risk - guard, -1.2 * dt, 6 * dt); if (guard > .01) { const g = guard * (help === 2 ? 1 : .96); track.user *= 1 - Math.min(1, 3 * guard * dt); b.help = lerp(w, 1, g); return lerp(lerp(ps, h, w), hd, g); }
     b.help = w; return lerp(ps, h, w);
   }
   function plan(dt) {                                                // 20 Hz
@@ -147,13 +151,27 @@ export async function create(ctx) {
     const tell = (n, d) => { if (!ctx.state.shift) ctx.emit(n, d); };    // during a shift play/game.js announces and scores these itself
     if (!b.offroute && offT > 1.6) { b.offroute = true; tell('offroute', { on: true }); } else if (b.offroute && Math.abs(r.off) < 5 && herr < 1) { b.offroute = false; tell('offroute', { on: false }); }
   }
+  /* down a side road that ends: standing there with no way on for 12 m on any lock, say so and offer the way back (the 'view' button, which the off-route prompt already shows) */
+  const FREE = [0, -.5, .5, -1, 1]; let endT = 0, endSay = 0, endX = 0, endY = 0;
+  function wayOn() {
+    const lock = lockAt(0, D.wheelbase), solid = ctx.mods.buildings?.blockedAt, q = {};
+    for (const k of FREE) { let x = sim.x, y = sim.y, h = sim.h, ok = true; const t = Math.tan(k * lock) / D.wheelbase; for (let d = 1; d <= 12 && ok; d++) { h += t; x += Math.cos(h); y += Math.sin(h); for (const l of [-.42, .42]) { const X = x + Math.cos(h) * FRONT - Math.sin(h) * l * D.width, Y = y + Math.sin(h) * FRONT + Math.cos(h) * l * D.width, z = surf(X, Y, q).kind; if (z && z !== 'road' && z !== 'deck' || solid && solid(X, Y)) { ok = false; break; } } } if (ok) return true; }
+    return false;
+  }
+  function deadEnd(dt) {
+    if (b.deadEnd && (!b.offroute || Math.hypot(sim.x - endX, sim.y - endY) > 25)) { b.deadEnd = false; ctx.emit('deadend', { on: false }); }
+    endSay -= dt; if (autoOn() || ctx.phase !== 'drive' || !b.offroute || b.reversing || Math.abs(sim.v) > .4) { endT = 0; return; }
+    const was = endT; endT += dt; if (Math.floor(endT * 2) === Math.floor(was * 2)) return; if (endT < 1 || b.deadEnd && endSay > 0) return; if (wayOn()) { endT = 0; return; }
+    if (!b.deadEnd) { b.deadEnd = true; endX = sim.x; endY = sim.y; ctx.emit('deadend', { on: true }); } endSay = 14;
+    ctx.emit('toast', { text: ctx.state.shift ? 'The road ends here, too tight to turn a bus. Press the button shown to go back to the route, or reverse out' : 'The road ends here, too tight to turn a bus. Hold B to go back to the route, or reverse out', time: 7 });
+  }
   function watch(dt) {                                               // events for scoring and sound
     const sg = sim.v < 0 ? -1 : 1, g = { brake: -sim.ax * sg, accel: sim.ax * sg, corner: Math.abs(sim.ay) }, T = { brake: .27, accel: .23, corner: .24 };
     for (const k in g) { const h = harshT[k]; if (h > 0 && g[k] < T[k] * .7) harshT[k] = Math.max(0, h - dt); else if (!(h > 0) && g[k] > T[k] && !b.reversing && Math.abs(sim.v) + (k === 'brake' ? 1 : 0) > .7 && hitT <= 0) { harshT[k] = 1.5; ctx.emit('harsh', { type: k, g: g[k] }); } }
     const by = sim.v / MPH - b.limit; overT = by > 2.5 ? overT + dt : 0; if (overT > 1.2) { overT = -.8; if (!ctx.state.shift) ctx.emit('overspeed', { by }); }
     if (Math.abs(b.ind) === 1 && !autoOn() && !b.reversing) { const y = sim.yaw * b.ind; if (y > .09) turned = 1; else if (turned && y < .025) { b.ind = 0; turned = 0; } }
     const st = b.throttle > .3 && Math.abs(sim.v) < .25 && !b.doors && !sim.hand && (block || !b.docking); stuckT = st && block ? stuckT + dt : Math.max(0, stuckT - dt * 2); b.stuck = stuckT > 1.5;
-    const patience = block && block.v !== undefined && /car|van|bus|lorry|truck|taxi|moving/.test(block.kind || '') && !block.parked ? 12 : 4; if (stuckT > patience) recover();
+    const patience = block && block.v !== undefined && /car|van|bus|lorry|truck|taxi|moving/.test(block.kind || '') && !block.parked ? 12 : b.deadEnd ? 9 : 4; if (stuckT > patience) recover();
     if (bDown) { bHold += dt; if (bHold > 1.3) { bDown = false; if (Math.abs(b.off) > 1.6 || stuckT > .5 || b.offroute || Math.abs(wrapAngle(sim.h - route.drive.smoothHeading(b.s))) > .35) recover(); } }
   }
   function fixed() {
@@ -171,7 +189,7 @@ export async function create(ctx) {
     const kerb = sim.step(u, surf, n % 2 === 0); kerbT -= H;
     const up = sim.kinds.reduce((q, k) => q + (k === 'foot' || k === 'grass' || k === 'garden' || k === 'water' ? 1 : 0), 0); b.onKerb = up; sim.drag = up * .28;
     if (kerb && Math.abs(sim.v) > .25) { sim.vz += .12 * kerb; sim.vp += .03 * (kerb === 1 ? 1 : -1); sim.v *= .86; if (kerbT <= 0) { kerbT = .7; ctx.emit('kerb', { speed: Math.abs(sim.v) }); } }
-    contacts(); follow(H); watch(H);
+    contacts(); follow(H); watch(H); deadEnd(H);
   }
   const P = { next: null, u: null }, AX0 = { steer: 0, throttle: 0, brake: 0, lookX: 0, lookY: 0 };
   const KEY = ['x', 'y', 'z', 'pitch', 'roll', 'v', 'delta'], snap = () => { const o = { h: sim.h, zg: sim.zg ?? sim.z, pg: sim.pg || 0, rg: sim.rg || 0 }; for (const k of KEY) o[k] = sim[k]; return o; };

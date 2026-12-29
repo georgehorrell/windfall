@@ -54,11 +54,23 @@ im, d = tile(448, 64, (236, 233, 222, 255)); text(d, 224 * Q, 33 * Q, 'KNOT TODA
 im, d = tile(640, 64); d.polygon([(10 * Q, 0), (630 * Q, 0), (630 * Q, 12 * Q), (640 * Q, 12 * Q), (640 * Q, 52 * Q), (630 * Q, 52 * Q), (630 * Q, 64 * Q), (10 * Q, 64 * Q), (10 * Q, 52 * Q), (0, 52 * Q), (0, 12 * Q), (10 * Q, 12 * Q)], fill=(28, 28, 30, 255)); text(d, 320 * Q, 34 * Q, 'THE PATIENT PIKE', font('josefin', 50 * Q), (246, 242, 230, 255), 6 * Q); put(im, 0, 256, 640, 64)
 im, d = tile(160, 64); d.ellipse((2 * Q, 2 * Q, 158 * Q, 62 * Q), fill=(52, 150, 168, 255), outline=(240, 240, 236, 255), width=3 * Q); text(d, 80 * Q, 30 * Q, 'Tin Kettle', font('pacifico', 25 * Q, 400), (250, 248, 240, 255)); put(im, 640, 256, 160, 64)
 im, d = tile(224, 64, (250, 250, 246, 255)); d.rectangle((2 * Q, 2 * Q, 222 * Q, 62 * Q), outline=(20, 20, 20, 255), width=2 * Q); text(d, 112 * Q, 33 * Q, 'FERRY ROAD', font('josefin', 27 * Q), (20, 20, 20, 255), 2 * Q); put(im, 800, 256, 224, 64)
-# --- gable lettering 0,320 640x64: brick-side board in black and gold; scalloped bargeboard 640,320 256x64 (repeats every 32 px)
+# --- gable lettering 0,320 640x64: brick-side board in black and gold
 im, d = tile(640, 64, (30, 30, 32, 255)); text(d, 320 * Q, 33 * Q, 'THE IDLE OARSMAN', font('cinzel', 44 * Q), GOLD, 3 * Q); put(im, 0, 320, 640, 64)
-im, d = tile(256, 64); d.rectangle((0, 0, 256 * Q, 30 * Q), fill=(226, 218, 190, 255))
-for k in range(8): d.ellipse(((k * 32 + 1) * Q, 10 * Q, (k * 32 + 31) * Q, 52 * Q), fill=(226, 218, 190, 255)); d.ellipse(((k * 32 + 11) * Q, 27 * Q, (k * 32 + 21) * Q, 38 * Q), fill=(0, 0, 0, 0))
-put(im, 640, 320, 256, 64)
+# the boathouse's bargeboard, from the photographs: round arches between pendants, a pierced drop over each pendant, curled cusps. 0,384 512x128, four bays
+im, d = tile(512, 128); CM = (226, 222, 192, 255); SH = (168, 164, 126, 255); NO = (0, 0, 0, 0); d.rectangle((0, 0, 512 * Q, 104 * Q), fill=CM)
+for k in range(5):
+    x = k * 128 - 64; d.ellipse(((x - 47) * Q, 53 * Q, (x + 47) * Q, 183 * Q), fill=SH); d.ellipse(((x - 45) * Q, 57 * Q, (x + 45) * Q, 187 * Q), fill=NO)
+for k in range(5):
+    x = k * 128; d.ellipse(((x - 19) * Q, 82 * Q, (x + 19) * Q, 122 * Q), fill=CM)
+    for s in (1, -1): d.ellipse(((x + s * 25 - 9) * Q, 88 * Q, (x + s * 25 + 9) * Q, 106 * Q), fill=CM)
+    for g, c in ((3, SH), (0, NO)): d.polygon([(x * Q, (72 + g) * Q), ((x - 21 - g) * Q, (36 - g) * Q), (x * Q, (30 - g) * Q), ((x + 21 + g) * Q, (36 - g) * Q)], fill=c); d.ellipse(((x - 6 - g) * Q, (62 - g) * Q, (x + 6 + g) * Q, (74 + g) * Q), fill=c)
+d.rectangle((0, 0, 512 * Q, 9 * Q), fill=(238, 235, 212, 255)); d.rectangle((0, 9 * Q, 512 * Q, 12 * Q), fill=SH); S.paste(leafpad(im.resize((512, 128), Image.LANCZOS)), (0, 384))
+# paint flaked off weatherboards: ragged dark dashes along the grain, 512,384 512x128 = three boards
+im, d = tile(512, 128); wr = random.Random(12)
+for i in range(330):
+    row = wr.choice([0, 1, 1, 2, 2, 2]); x = wr.gauss(256, 105); w = wr.uniform(8, 46); y = row * 42.67 + 40 - abs(wr.gauss(0, 11)); h = wr.uniform(1.2, 4.6); c = wr.choice([(62, 58, 52), (84, 80, 72), (112, 106, 94), (48, 46, 42)])
+    if 4 < x - w / 2 and x + w / 2 < 508: d.polygon([((x - w / 2) * Q, y * Q), ((x - w * .2) * Q, (y - h * wr.random()) * Q), ((x + w * .3) * Q, (y - h * .5) * Q), ((x + w / 2) * Q, (y + h * .2) * Q), ((x + w * .1) * Q, (y + h) * Q), ((x - w * .3) * Q, (y + h * .6) * Q)], fill=c + (255,))
+S.paste(leafpad(im.resize((512, 128), Image.LANCZOS)), (512, 384))
 # --- leaves
 G = Image.open(os.path.join(R, 'game/assets/nature/garden.webp')).convert('RGB'); K = Image.open(os.path.join(R, 'game/assets/nature/cards.webp')).convert('RGBA')
 def bright(im, k): r = im.convert('RGBA'); q = r.split(); return Image.merge('RGBA', [c.point(lambda v, k=k: min(255, int(v * k))) for c in q[:3]] + [q[3]])

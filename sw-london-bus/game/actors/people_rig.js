@@ -41,7 +41,7 @@ export class Rig {
     }
     for (const c of H.clips) this.clips[c.name] = { ...c, q: arr(Int16Array, c.q, c.n * NB * 4, NB * 4), r: Float32Array.from(arr(Int16Array, c.r, c.n * 3, 3), v => v / 20000) };
     for (const f of extra) for (const x of f(this)) { this.variants[x.name] = x.v; x.v.id = this.names.length; this.names.push(x.name); for (const g of x.geos) { nv += g.attributes.position.count; ni += g.index.count; geos.push([x.v, g, g.index.count / 3]); } }
-    const D = this.data = new Float32Array(W * this.max * 4), T = this.tex = new THREE.DataTexture(D, W, this.max, THREE.RGBAFormat, THREE.FloatType); T.needsUpdate = true;
+    const D = this.data = new Float32Array(W * this.max * 4), T = this.tex = new THREE.DataTexture(D, W, this.max, THREE.RGBAFormat, THREE.FloatType); T.needsUpdate = true; this.rows = new Set(); this.sent = false; T.onUpdate = () => { this.sent = true; this.rows.clear(); };
     const mat = this.mat = new THREE.MeshStandardMaterial({ map, normalMap: nrm, normalScale: new THREE.Vector2(1, 1), roughness: 1, metalness: 0, side: THREE.DoubleSide, alphaTest: .5 });
     const U = this.U = { uBones: { value: T } };
     mat.onBeforeCompile = s => {
@@ -85,8 +85,8 @@ export class Rig {
   }
   remove(f) { if (!f || f.gone) return; f.gone = true; this.hide(f); this.free.push(f.row); }
   /* cols: linear rgb per slot name */
-  colour(f, c) { const o = (f.row * W + NS * 3) * 4, S = [null, c.skin || [1, 1, 1], c.hair, c.top, c.bot, c.acc, c.bag, c.shoe], D = this.data; for (let i = 1; i < 8; i++) { const k = S[i] || [.2, .2, .2], g = i === 1 ? 1 : 2.5; for (let j = 0; j < 3; j++) D[o + 4 * i + j] = k[j] * g; D[o + 4 * i + 3] = 1; } this.fx(f); }
-  fx(f) { const o = (f.row * W + NS * 3) * 4, D = this.data; D[o] = f.glow; D[o + 1] = f.glow; D[o + 3] = f.fade; }
+  colour(f, c) { this.rows.add(f.row); const o = (f.row * W + NS * 3) * 4, S = [null, c.skin || [1, 1, 1], c.hair, c.top, c.bot, c.acc, c.bag, c.shoe], D = this.data; for (let i = 1; i < 8; i++) { const k = S[i] || [.2, .2, .2], g = i === 1 ? 1 : 2.5; for (let j = 0; j < 3; j++) D[o + 4 * i + j] = k[j] * g; D[o + 4 * i + 3] = 1; } this.fx(f); }
+  fx(f) { this.rows.add(f.row); const o = (f.row * W + NS * 3) * 4, D = this.data; D[o] = f.glow; D[o + 1] = f.glow; D[o + 3] = f.fade; }
   sample(f, clip, ph, w) {
     const c = this.clips[clip]; if (!c || w <= 0) return; let t = (ph - Math.floor(ph)) * c.n, i = t | 0, j = (i + 1) % c.n; t -= i; if (i >= c.n) i = 0; const q = c.q, L = f.L, a = i * NB * 4, b = j * NB * 4;
     for (let k = 0; k < NB * 4; k += 4) {
@@ -161,7 +161,7 @@ export class Rig {
   }
   /* write the posed bones: matrices that take rest positions to posed positions */
   commit(f) {
-    const D = this.data, G = f.G, P = f.P, J = f.v.J, arms = !!f.v.limb; let o = f.row * W * 4;
+    this.rows.add(f.row); const D = this.data, G = f.G, P = f.P, J = f.v.J, arms = !!f.v.limb; let o = f.row * W * 4;
     for (let i = 0; i < (arms ? NS : NB); i++, o += 12) {
       let j = i, x = G[4 * i], y = G[4 * i + 1], z = G[4 * i + 2], w = G[4 * i + 3];
       if (i >= NB) { const h = f.v.limb[0][i - NB]; j = h.i + 1; if (f.lod === 2) { x = G[4 * j]; y = G[4 * j + 1]; z = G[4 * j + 2]; w = G[4 * j + 3]; } else { qa.set(G[4 * j], G[4 * j + 1], G[4 * j + 2], G[4 * j + 3]); roll(qb, qa, qc.set(G[4 * j + 4], G[4 * j + 5], G[4 * j + 6], G[4 * j + 7]), h.f); qa.multiply(qb.slerp(ID, .06)); x = qa.x; y = qa.y; z = qa.z; w = qa.w; } }       // the forearm as it lies near the wrist: rolled with the hand, not bent
@@ -182,6 +182,12 @@ export class Rig {
           let X = P[3 * q], Y = P[3 * q + 1], Z = P[3 * q + 2];
           if (lo >= 0) { const u = clamp((X * ax.x + Y * ax.y + Z * ax.z - e0) / len, 0, 1), a = 4 * q + lo, m = Math.round(S[a] * u); if (m) { if (m === S[a]) I[a] = NB + o.side; else if (free >= 0) { S[a] -= m; S[4 * q + free] = m; I[4 * q + free] = NB + o.side; } else if (u > .5) I[a] = NB + o.side; }
             if (u > .6 && !plain && M[4 * q] >> 4 !== 1) { const h = .024 * k * Math.min(1, (u - .6) / .3); P[3 * q] = X + ax.x * h; P[3 * q + 1] = Y + ax.y * h; P[3 * q + 2] = Z + ax.z * h; } }      // sleeves come down over the wrist
+          if (!plain && M[4 * q] >> 4 === 1) {                         // skin
+            const a = (X - wr.x) * ax.x + (Y - wr.y) * ax.y + (Z - wr.z) * ax.z; if (fw || tw || a > -.006 * k) M[4 * q + 1] = Math.max(M[4 * q + 1], 165);      // no black corners between fingers that were baked closed
+            if (!fw && a > -.007 * k && a < .021 * k && tw < 60) {     // the hand ends at the wrist: carry its open edge on up the sleeve, held by the forearm, so that no gap opens when the wrist bends
+              const h = a * .7 + .042 * k, c = .92, x = X - wr.x - ax.x * a, y = Y - wr.y - ax.y * a, z = Z - wr.z - ax.z * a; P[3 * q] = wr.x + ax.x * (a - h) + x * c; P[3 * q + 1] = wr.y + ax.y * (a - h) + y * c; P[3 * q + 2] = wr.z + ax.z * (a - h) + z * c; for (let s = 0; s < 4; s++) S[4 * q + s] = 0; S[4 * q] = 255; I[4 * q] = NB + o.side; continue;
+            }
+          }
           if (fw || tw > 200) {
             X -= wr.x; Y -= wr.y; Z -= wr.z; let x = X * f.x + Y * f.y + Z * f.z, y = X * p.x + Y * p.y + Z * p.z, z = X * th.x + Y * th.y + Z * th.z; const u = fw / 255;
             if (fw && !plain) {                                        // which finger: they leave the knuckles as four lines
@@ -201,7 +207,7 @@ export class Rig {
       o.tip = tip[3] ? tip.map(q => q / tip[3]) : [.19 * k, .033 * k, .03 * k]; const T = tb[3] ? tb.map(q => q / tb[3]) : [.1 * k, .05 * k, .087 * k]; vb.copy(o.f).multiplyScalar(T[0] - o.tj[0]).addScaledVector(o.p, T[1] - o.tj[1]).addScaledVector(o.th, T[2] - o.tj[2]); o.tl = vb.length(); o.thumb = vb.clone().normalize();
     }
   }
-  rigid(f) { if (f.still) return; f.still = true; for (let i = 0; i < NS; i++) { const o = (f.row * W + 3 * i) * 4, D = this.data; D.fill(0, o, o + 12); D[o] = D[o + 5] = D[o + 10] = 1; } this.dirty = true; }
+  rigid(f) { if (f.still) return; f.still = true; this.rows.add(f.row); for (let i = 0; i < NS; i++) { const o = (f.row * W + 3 * i) * 4, D = this.data; D.fill(0, o, o + 12); D[o] = D[o + 5] = D[o + 10] = 1; } this.dirty = true; }
   /* m is a Matrix4 in world space, or in the space of the bus body when inside */
   place(f, m, lod, inside = false) {
     const M = inside ? this.inside : this.mesh; if (inside) M.setMatrixAt(f.row, m); else { const e = m.elements; m2.copy(m); m2.elements[12] = e[12] - this.origin.x; m2.elements[13] = e[13] - this.origin.y; m2.elements[14] = e[14] - this.origin.z; M.setMatrixAt(f.row, m2); }
@@ -209,7 +215,8 @@ export class Rig {
   }
   hide(f) { if (f.vis) { f.vis.setVisibleAt(f.row, false); f.vis = null; } }
   begin() { const bus = this.ctx.mods.bus, b = bus && (bus.body || bus.root && bus.root.body); if (b && this.inside.parent !== b) b.add(this.inside); const c = this.ctx.camera; c.updateWorldMatrix(true, false); this.origin.setFromMatrixPosition(c.matrixWorld).round(); this.mesh.position.copy(this.origin); this.mesh.updateMatrixWorld(); const s = this.stat; s.near = s.mid = s.far = s.tris = 0; }
-  end() { if (this.dirty) { this.tex.needsUpdate = true; this.dirty = false; } }
+  /* only the rows of figures that moved go to the graphics card; the first time, or when there are many, the whole table does */
+  end() { if (!this.dirty) return; const T = this.tex; T.clearUpdateRanges(); if (this.sent && this.rows.size && this.rows.size <= 48) for (const r of this.rows) T.addUpdateRange(r * W * 4, W * 4); T.needsUpdate = true; this.dirty = false; }
 }
 const ENDS = [], PD = [0, 0, 0, 1, 0], LIST = new Uint16Array(65536);
 /* the vertices that hang on bones a to b */

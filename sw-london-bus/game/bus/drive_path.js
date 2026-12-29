@@ -20,6 +20,16 @@ export class Track {
   bendAt(s) { let m = 0; for (let d = -4; d < 16; d += 2) { const c = this.curv(s + d); if (Math.abs(c) > Math.abs(m)) m = c; } return m; }
   curv(s) { const k = Math.round(s / 2); let c = this.kc.get(k); if (c === undefined) { const L = this.line; c = wrapAngle(L.smoothHeading(k * 2 + 3.5, 2.5) - L.smoothHeading(k * 2 - 3.5, 2.5)) / 7; this.kc.set(k, c); } return c; }
   /* where the line runs too near a kerb or island for the wheels, move over; smooth along the road */
+  /* how many metres the bus can go on this lock before a wheel or a corner meets a kerb or a post, up to far */
+  clearFor(sim, to, surf, far = 10) {
+    const D = this.d, wb = D.wheelbase, tw = D.track / 2 + .16, bw = D.width / 2 + .06, q = {}, v = Math.max(1.5, Math.abs(sim.v)), rate = .7 / (1 + Math.max(0, v - 2) * .16) / v; let x = sim.x - Math.cos(sim.h) * wb / 2, y = sim.y - Math.sin(sim.h) * wb / 2, h = sim.h, d = sim.delta;
+    for (let k = 1; k <= far; k++) {
+      d += clamp(to - d, -rate, rate); const dh = Math.tan(d) / (wb * (1 + .0022 * v * v)); x += Math.cos(h + dh / 2); y += Math.sin(h + dh / 2); h += dh; const C = Math.cos(h), S = Math.sin(h);
+      for (let i = 0; i < 4; i++) { const f = i < 2 ? wb : 0, l = i & 1 ? tw : -tw; if (off_(surf(x + C * f - S * l, y + S * f + C * l, q).kind)) return k - 1; }
+      for (const e of this.edge || []) { const o = e.o; if (o.mode === 'loose') continue; const dx = o.x - x, dy = o.y - y, f = dx * C + dy * S, l = Math.abs(dy * C - dx * S), r = Math.max(o.len || .2, o.wid || .2) / 2; if (f > -D.rearOverhang - r && f < wb + D.frontOverhang + r && l < bw + Math.min(r, .3)) return k - 1; }
+    }
+    return far;
+  }
   nudge(s) {
     const k = Math.floor(s), t = s - k; return this.nud(k) * (1 - t) + this.nud(k + 1) * t;
   }
@@ -27,7 +37,7 @@ export class Track {
     let v = this.nc.get(k); if (v !== undefined) return v; if (!this.surf) return 0; let sum = 0, w = 0, sure = true;
     const near = q => { let u = this.vc.get(q); if (u === undefined) { const e = this.kerbs(q, this.surf); if (!this.kerb.has(clamp(q, 0, Math.round(this.line.length)))) { sure = false; return 0; } const M = 1.72, l = Math.max(0, M - e[0]), r = Math.max(0, M - e[1]); u = l && r ? (e[0] - e[1]) / 2 : r - l; this.vc.set(q, u); } return u; };
     let J = 6; for (let d = -12; d <= 6; d += 2) if (Math.abs(this.curv(k + d)) > .04) J = 3;                    // on the straight the nose is at an island well before the middle is
-    for (let d = -6; d <= 6; d++) { let m = 0; for (let j = -J; j <= J; j++) { const u = near(k + d + j); if (Math.abs(u) > Math.abs(m)) m = u; } const g = 7 - Math.abs(d); sum += m * g; w += g; }
+    for (let d = -6; d <= 6; d++) { let m = 0; for (let j = -J; j <= 6; j++) { const u = near(k + d + j); if (j > J && u * this.curv(k + d) <= 0) continue; if (Math.abs(u) > Math.abs(m)) m = u; } const g = 7 - Math.abs(d); sum += m * g; w += g; }
     v = clamp(sum / w, -1.9, 1.9); if (sure) this.nc.set(k, v); return v;
   }
   /* swing out for a tight corner so that the back wheels clear the inside kerb, as far as there is road on the outside */

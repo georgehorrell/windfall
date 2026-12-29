@@ -106,14 +106,18 @@ uniform highp sampler2DArray uAlb, uNrm; uniform sampler2D uNoise, uIron; unifor
 }
 
 export function shadeWater(m, U) {
-  m.color.set(0x2c2f22); m.roughness = .08; m.defines.FX_WET = 1; m.metalness = 0;
+  m.color.set(0x1b2016); m.roughness = .08; m.defines.FX_WET = 1; m.metalness = 0;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U);
     s.vertexShader = inject(inject(s.vertexShader, 'common', 'varying vec2 vW;'), 'begin_vertex', 'vec3 gw = (modelMatrix * vec4(position, 1.)).xyz; vW = gw.xz;');
     s.fragmentShader = inject(s.fragmentShader, 'common', 'uniform sampler2D uNoise; uniform float uTime, uRain; varying vec2 vW;')
       .replace('#include <normal_fragment_maps>', `{ vec2 p = vW; float t = uTime;
   vec2 a = texture2D(uNoise, p * .021 + vec2(t * .004, t * .002)).rg - .5, b = texture2D(uNoise, p * .06 - vec2(t * .007, -t * .009)).gb - .5, c = texture2D(uNoise, p * .23 + vec2(t * .021, t * .013)).rg - .5;
-  float px = length(fwidth(p)); vec2 n = a * .05 + b * .09 / (1. + px * 2.) + c * (.08 + .2 * uRain) / (1. + px * 9.); normal = normalize(normal + (viewMatrix * vec4(n.x, 0., n.y, 0.)).xyz); }`);
+  float px = length(fwidth(p)); vec2 n = a * .05 + b * .09 / (1. + px * 2.) + c * (.08 + .2 * uRain) / (1. + px * 9.); normal = normalize(normal + (viewMatrix * vec4(n.x, 0., n.y, 0.)).xyz); }`)
+      /* What the river mirrors. Near the horizon that is the far bank and its trees, not the bright sky; and ripples tilt the surface, so that even far water returns about half of what a flat mirror would. */
+      .replace('#include <lights_fragment_maps>', THREE.ShaderChunk.lights_fragment_maps.replace('#if defined( FX_WET )', `{ vec3 rd = inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix); float up = rd.y + (texture2D(uNoise, vW * vec2(.011, .013)).r - .5) * .12;
+  radiance = mix(radiance * vec3(.10, .115, .075), radiance * vec3(.80, .92, 1.), smoothstep(.06, .34, up)); }
+#if defined( FX_WET )`) + '\n radiance *= .55;\n');
   };
-  m.customProgramCacheKey = () => 'water1'; return m;
+  m.customProgramCacheKey = () => 'water2'; return m;
 }

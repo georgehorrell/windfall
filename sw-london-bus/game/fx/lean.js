@@ -1,4 +1,5 @@
 /* Less script per frame. (1) three re-sends the draw list of every BatchedMesh each time it is drawn, changed or not: here each camera keeps its own list and it is sent only when it differs.
+  
    (2) prime(object): puts a new cell's buffers on the graphics card a piece per frame, before the cell is shown. */
 import * as THREE from 'three';
 const B = THREE.BatchedMesh.prototype, old = B._updateDrawParameters;
@@ -15,6 +16,12 @@ if (old && !B.fxLean) { B.fxLean = true;
     if (!s || s.d.length < D.length) s = t.fxSent = { d: new Uint32Array(D.length), n: 0 }; s.d.set(D.subarray(0, n)); s.n = n; return r;
   };
   const dispose = B.dispose; B.dispose = function () { if (this._fxLists) for (const t of this._fxLists.values()) if (t !== this._indirectTexture) t.dispose(); this._fxLists = this._fxCur = null; return dispose.call(this); };
+}
+/* (3) one material on both a BatchedMesh and a plain mesh makes three work out its shader again at every switch. The batched one gets a twin: the same object underneath, live in every setting, but with its own identity. */
+const plain = new WeakSet(), twins = new WeakMap(), isTwin = new WeakSet(); let nextId = 1e9;
+export function untangle(m) {
+  const M = m.material; if (!M || Array.isArray(M) || isTwin.has(M)) return; if (!m.isBatchedMesh) { if (!m.isInstancedMesh) plain.add(M); return; } if (!plain.has(M)) return;
+  let t = twins.get(M); if (!t) { t = Object.create(M, { id: { value: nextId++ } }); isTwin.add(t); twins.set(M, t); } m.material = t;
 }
 export function createPrimer(ctx, budget = 700e3) {
   const r = ctx.renderer, queue = [], done = new WeakSet(), rt = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false }), mesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ fog: false, depthTest: false })), cam = new THREE.Camera(); mesh.frustumCulled = false;

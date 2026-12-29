@@ -11,7 +11,7 @@ const at = (x, y, z, ex, ey, ez) => { T.x = x; T.y = y; T.z = z; T.e[0] = ex; T.
 const put = (r, b, t) => { T.a[0] = r; T.a[1] = b; T.a[2] = t; };
 const face = (dx, dy, dz, nx, ny, nz) => { T.q = true; T.d[0] = dx; T.d[1] = dy; T.d[2] = dz; T.n[0] = nx; T.n[1] = ny; T.n[2] = nz; };
 const fist = (g, g2, th = .2, pin = 0) => { T.g = g; T.g2 = g2; T.th = th; T.pin = pin; };
-const about = (g, g2, over) => { T.g = g; T.g2 = g2; T.pin = -1; T.over = over; }, BAR = [.066, .089, .073], RING = [.107, .054, .041];          // closed round a pole or a thin loop, the thumb over the fingertips; the numbers were fitted so that skin meets metal
+const about = (g, g2, over) => { T.g = g; T.g2 = g2; T.pin = -1; T.over = over; }, BAR = [.066, .089, .073], RING = [.107, .054, .041], CUP = [.036, .151, .062], holds = (p, s, kind) => { for (const q of p.props) if (q.kind === kind && q.side === (s > 0 ? 1 : 0)) return true; return false; };          // closed round a pole, a thin loop or a cup, the thumb over the fingertips; the numbers were fitted so that skin meets metal
 const hold = (f, p, t) => { T.h[0] = f; T.h[1] = p; T.h[2] = t; T.hold = T.h; };
 /* the hand closes round something that runs along t (the way the thumb end of the fist points), square to the forearm as it comes from the elbow */
 const round = (S, k, s, tx, ty, tz) => {
@@ -38,7 +38,7 @@ export const ARMS = {
   umbrella: (S, k, s) => { at(S.x + .20 * k, S.y - .26 * k, S.z - s * .05 * k, -.3, -1, s * .25); put(.05, .05, .10); fist(1.15, 1.15, .5, .6); },
   stick: (S, k, s, p, t, f) => { at(S.x + (.13 + .17 * Math.sin((f.ph || 0) * 2 * Math.PI + (s > 0 ? 2.4 : -.7)) * p.mv) * k, .885 * p.stickLen, S.z + s * .09 * k, -.6, -1, s * .2); put(-.35, -.12, -.12); fist(1.0, 1.0, .4, .5); },
   lead: (S, k, s) => { at(S.x + .15 * k, S.y - .42 * k, S.z + s * .05 * k, -.6, -1, s * .3); put(.05, .08, -.05); fist(1.15, 1.15, .5, .6); },
-  carry: (S, k, s, p) => { const q = Math.min(1, Math.abs(p.twist || 0) * 1.6); at(S.x + (.20 - .06 * q) * k, S.y - .29 * k, S.z - s * (.01 + .15 * q) * k, -.35, -1, s * (.3 + .3 * q)); put(.10, .04, .03); fist(.50, .85, .3, .25); },
+  carry: (S, k, s, p) => { const q = Math.min(1, Math.abs(p.twist || 0) * 1.6); at(S.x + (.20 - .06 * q) * k, S.y - .29 * k, S.z - s * (.01 + .15 * q) * k, -.35, -1, s * (.3 + .3 * q)); put(.10, .04, .03); if (holds(p, s, 'cup')) about(.32, .70, CUP); else fist(.50, .85, .3, .25); },
   note: (S, k, s) => { at(S.x + .34 * k, S.y - .20 * k, S.z - s * .06 * k, -.2, -1, s * .3); put(.85, .10, .02); fist(.24, .14, .2, 1); },
   card: (S, k, s) => { at(S.x + .22 * k, S.y - .27 * k, S.z - s * .02 * k, -.3, -1, s * .3); put(.80, .12, 0); fist(.24, .12, .2, 1); },
   oar: (S, k, s) => { at(S.x + .19 * k, S.y - .02 * k, S.z + s * .01 * k, .35, -1, s * .15); put(.35, .05, .05); fist(.95, .95, .4, .5); },
@@ -70,7 +70,7 @@ export function propMatrix(rig, f, side, kind, out) {
   else if (kind === 'oarup') out.makeBasis(X.set(0, 1, 0), Y.set(-1, 0, 0), Z.set(0, 0, 1));
   else if (kind === 'umbrella') { Y.set(-.10, 1, -s * .10).normalize(); Z.crossVectors(HX, Y).normalize(); out.makeBasis(X.crossVectors(Y, Z), Y, Z); }
   else if (kind === 'stick') { Y.set(f.P[3 * i] - f.P[9] > .2 ? .12 : -.1, 1, 0).normalize(); out.makeBasis(X.set(Y.y, -Y.x, 0), Y, Z.set(0, 0, 1)); }
-  else { out.identity(); if (kind === 'cup') { u = .082 * k; v = .036 * k + .012; } }
+  else { out.identity(); if (kind === 'cup') { u = .086 * k; v = .065 * k; } }
   return out.setPosition(f.P[3 * i] + d.x * u + n.x * v + th.x * w, f.P[3 * i + 1] + d.y * u + n.y * v + th.y * w, f.P[3 * i + 2] + d.z * u + n.z * v + th.z * w);
 }
 export function pose(rig, p, dt, time) {

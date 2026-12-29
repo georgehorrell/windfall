@@ -202,7 +202,9 @@ class Bake:
         ln(shapely.segmentize(S,6.)); ln(shapely.segmentize(SK,6.)); ln(F); ln(W); ln(SV)
         for a in s.oa.query(BB): ln(s.oag[a])
         for _,p in parks: ln(p.simplify(.2))
+        paved=[(globals()[k],a,p) for k,a,p in((k,a,Polygon(o).buffer(0)) for k,a,o in GP.PAVED) if p.intersects(C)]
         for _,p,_,_ in plots: ln(p)
+        for _,_,p in paved: ln(p)
         if not NB.is_empty: ln(NB.simplify(.8).difference(deck))
         walk=deck.difference(S)
         for x,y,r in dr:
@@ -222,6 +224,7 @@ class Bake:
             i=inside(s.oag[a]); kind[i]=s.oak[a]
         for k,p in parks: kind[inside(p)&~inb]=ROUGH if k=='park' else LAWN
         for k,p,a,t in plots: i=inside(p); kind[i]=k; ang[i]=a; tint[i]=t
+        for k,a,p in paved: i=inside(p); kind[i]=k; ang[i]=a; tint[i]=128
         IF=inside(F); 
         ll=[i for i in named] or []
         if ll:
