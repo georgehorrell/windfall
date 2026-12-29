@@ -1,4 +1,4 @@
-// Buildings: streams per-cell meshes from the worker and shades them. Two draw calls a cell: solid surfaces (photo-scanned texture arrays)
+// Buildings: streams per-cell meshes from the worker and shades them. Two materials: solid surfaces (photo-scanned texture arrays)
 // and detail (glass with rooms behind it, doors, shop signs), both MeshStandardMaterial so the light module's sky, fog and shadows apply.
 import * as THREE from 'three';
 import { opaqueMaterial, detailMaterial } from './buildings.shade.js';
@@ -31,10 +31,16 @@ export async function create(ctx) {
   wk.onmessage = e => { const f = wait.get(e.data.id); wait.delete(e.data.id); if (e.data.err) { ctx.warn('buildings.worker', new Error(e.data.err)); f && f(null); } else f && f(e.data.r); };
   wk.onerror = e => { ctx.warn('buildings.worker', new Error(e.message + ' ' + e.filename + ':' + e.lineno)); for (const f of wait.values()) f(null); wait.clear(); };
   wk.postMessage({ base: new URL('./', document.baseURI).href });
-  const geo = (s, r) => {
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(s.p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(s.nr, 4, true)); g.setAttribute('aUv', new THREE.BufferAttribute(s.uv, 2)); g.setAttribute('aC', new THREE.BufferAttribute(s.c, 4, true)); g.setAttribute('aD', new THREE.BufferAttribute(s.d, 4));
-    if (s.s) g.setAttribute('aS', new THREE.BufferAttribute(s.s, 2)); g.setIndex(new THREE.BufferAttribute(s.i, 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, r.ym, 0), r.r + 2);
-    for (const k in s) if (s[k]) stats.bytes += s[k].byteLength; stats.tris += s.i.length / 3; return g;
+  const attrs = s => { const A = { position: new THREE.BufferAttribute(s.p, 3), normal: new THREE.BufferAttribute(s.nr, 4, true), aUv: new THREE.BufferAttribute(s.uv, 2), aC: new THREE.BufferAttribute(s.c, 4, true), aD: new THREE.BufferAttribute(s.d, 4) }; if (s.s) A.aS = new THREE.BufferAttribute(s.s, 2); for (const k in s) if (s[k] && s[k].byteLength) stats.bytes += s[k].byteLength; stats.tris += s.i.length / 3; return A; };
+  /* One mesh for each square of a cell, all on the same vertex buffers with an index of their own, so what is behind the camera costs nothing. Triangles are sorted by size in the worker:
+     faces under a pixel wide are left out by distance, and the shadow maps leave out the smallest too. */
+  const eye = new THREE.Vector3(), mid = new THREE.Vector3();
+  const mesh = (A, i, q, mat, cast) => {
+    const g = new THREE.BufferGeometry(); for (const k in A) g.setAttribute(k, A[k]); g.setIndex(new THREE.BufferAttribute(i.subarray(q[0], q[0] + q[3]), 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(q[4], q[5], q[6]), q[7]); g.setDrawRange(0, q[3]);
+    const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.castShadow = cast; if (!cast) return m;
+    m.onBeforeRender = (r, s, cam) => { const d = (mid.copy(g.boundingSphere.center).applyMatrix4(m.matrixWorld).distanceTo(eye.setFromMatrixPosition(cam.matrixWorld)) - q[7]) * 1.8 / cam.projectionMatrix.elements[5]; g.setDrawRange(0, d > 70 ? q[1] : d > 14 ? q[2] : q[3]); };
+    m.onBeforeShadow = (r, o, c, sc) => g.setDrawRange(0, sc.right - sc.left < 120 ? q[2] : q[1]);   // the sharp map near the bus also needs window reveals, or sun leaks in round the glass
+    m.onAfterShadow = () => g.setDrawRange(0, q[3]); return m;
   };
   const feet = new Map();
   return {
@@ -42,7 +48,7 @@ export async function create(ctx) {
     async loadCell(cx, cy, lod) {
       const r = await new Promise(f => { wait.set(++id, f); wk.postMessage({ id, cx, cy, lod }); }); if (!r) return null; stats.cells++; stats.ms += r.ms; stats.max = Math.max(stats.max, r.ms);
       const G = new THREE.Group(); G.name = 'buildings ' + cellKey(cx, cy); G.position.set((cx + .5) * 250, 0, -(cy + .5) * 250);
-      const a = new THREE.Mesh(geo(r.O, r), solid); a.castShadow = a.receiveShadow = true; G.add(a); if (r.G.i.length) { const b = new THREE.Mesh(geo(r.G, r), detail); b.receiveShadow = true; G.add(b); }
+      const A = attrs(r.O); for (const q of r.O.parts) G.add(mesh(A, r.O.i, q, solid, true)); if (r.G.i.length) { const B = attrs(r.G); for (const q of r.G.parts) G.add(mesh(B, r.G.i, q, detail, false)); }
       G.traverse(o => { o.matrixAutoUpdate = false; o.updateMatrix(); });
       feet.set(cellKey(cx, cy), r.poly.map(q => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let i = 0; i < q.length; i += 2) { x0 = Math.min(x0, q[i]); x1 = Math.max(x1, q[i]); y0 = Math.min(y0, q[i + 1]); y1 = Math.max(y1, q[i + 1]); } return { q, x0, y0, x1, y1 }; })); return G;
     },
