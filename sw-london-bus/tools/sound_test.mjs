@@ -1,0 +1,40 @@
+/* Renders the real desk (game/audio/mix.js, sound.js) through an OfflineAudioContext over a scripted drive, and checks every event makes a sound.
+   node tools/sound_test.mjs outdir   -> outdir/<scene>.wav and a table of levels */
+import { serve } from './serve.mjs'; import { createRequire } from 'module'; import fs from 'fs'; import path from 'path';
+const { chromium } = createRequire('/')('playwright'), out = process.argv[2] || '.', only = process.argv[3]; fs.mkdirSync(out, { recursive: true });
+const sv = await serve(0, 'game'), b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--disable-audio-output'] }), p = await b.newPage(); p.on('pageerror', e => console.log('PAGEERROR', e.message)); p.on('console', m => m.type() === 'error' && console.log(m.text()));
+await p.goto(`http://127.0.0.1:${sv.port}/data/terrain.json`);
+const SC = {
+  cab: { len: 40, cam: 'cab' }, chase: { len: 40, cam: 'chase' }, road: { len: 40, cam: 'road' }, rain: { len: 26, cam: 'cab', env: { rain: 1, wet: 1, weather: 'rain' }, wipers: 2 }, title: { len: 20, cam: 'chase', phase: 'title' }, report: { len: 12, cam: 'chase', phase: 'report' }, lock: { len: 16, cam: 'road', still: true }, idle: { len: 6, cam: 'chase', still: true, nostop: true },
+};
+for (const [name, sc] of Object.entries(SC)) {
+  if (only && only !== name) continue;
+  const r = await p.evaluate(async sc => {
+    const { Bank } = await import('/audio/bank.js'), { createMix } = await import('/audio/mix.js'), SR = 44100, ac = new OfflineAudioContext(2, SR * sc.len, SR), bank = new Bank(ac); await bank.load('/assets/audio/bus.pack'); await bank.load('/assets/audio/world.pack'); for (const k of Object.keys(bank.raw)) await bank.need(k);
+    const cars = [1, 2, 3, 4, 5].map(i => ({ id: i, kind: i === 3 ? 'van' : 'car', len: 4.4, wid: 1.8, h: Math.PI, v: 10, x: 120 + i * 70, y: 3.4 }));
+    const m = { elements: new Float32Array(16) }, bus = { x: 0, y: 0, z: 0, h: 0, roll: 0, v: 0, a: 0, throttle: 0, brake: 0, handbrake: true, doors: 0, kneel: 0, ind: 0, wipers: 0, wipe: 0, cam: sc.cam, purge: 0, air: 9, rpm: 650, load: 0, gear: 'D', horn: false };
+    const ctx = { THREE: { Vector3: class {} }, phase: sc.phase || 'drive', time: 0, quality: { tier: 1 }, camera: { matrixWorld: m }, state: { bus, env: { hour: 9.4, rain: 0, wet: 0, weather: 'clear', ...sc.env }, shift: { aboard: 28 } }, mods: { traffic: { obstaclesNear: (x, y, r) => cars.filter(c => Math.hypot(c.x - x, c.y - y) < r) } }, data: { origin: undefined, routes: {} } };
+    const mix = createMix(ctx, ac, bank), dt = 1 / 30; if (sc.nostop) mix.stopStart = false; let v = 0; const RAT = [0, 760, 420, 255, 176, 128, 99]; let g = 1; if (sc.still) { bus.x = 450; bus.y = 20; }
+    const tick = t => {
+      ctx.time = t; let th = 0, br = 0;
+      if (!sc.still) { if (t < 1) bus.kneel = 0; if (t > 2 && t < 5) bus.doors = Math.min(1, bus.doors + dt / 1.5); if (t > 7) bus.doors = Math.max(0, bus.doors - dt / 1.8); if (t > 9.5) bus.handbrake = false; bus.ind = t > 8.5 && t < 13 ? -1 : t > 24 && t < 30 ? 1 : 0; th = t > 10 && t < 20 ? .75 : t < 25 && t >= 20 ? .25 : 0; br = t > 25 && t < 32 ? .35 : t >= 32 ? .3 : 0; if (t > 33.5) br = 0, bus.handbrake = true; bus.horn = t > 22 && t < 22.6; if (t > 35 && !bus.purge) bus.purge = 1; bus.pump = t > 28 && t < 35; }
+      const a = th * 1.7 * (1 - v / 16) - br * 4.2; v = Math.max(0, v + a * dt); bus.a = v > 0 ? a : 0; bus.v = v; bus.throttle = th; bus.brake = br; bus.x += v * dt; if (g < 6 && v * RAT[g] > 1330 + 620 * th) g++; else if (g > 1 && v * RAT[g] < 880) g--; bus.rpm += (Math.max(650, 650 + th * 620 * (1 - Math.min(1, v / 3)), v * RAT[g]) - bus.rpm) * .22; bus.load += (th - bus.load) * .3; bus.roll = .004 * Math.sin(t * 5) * v / 10;
+      if (sc.wipers) { bus.wipers = 2; const f = t / 1.25 % 1; bus.wipe = f < .5 ? f * 2 : 2 - f * 2; }
+      for (const c of cars) c.x -= c.v * dt; const e = m.elements; e.fill(0); const [cx, cy, cz] = sc.cam === 'cab' ? [bus.x + 5, .5, 2.2] : sc.cam === 'chase' ? [bus.x - 16, 3, 5] : [60, 8, 1.7]; e[12] = cx; e[13] = cz; e[14] = -cy; if (sc.cam === 'road') e[0] = 1; else e[2] = 1; mix.update(dt);
+    };
+    for (let i = 1; i < sc.len * 30 - 1; i++) { const t = i / 30; ac.suspend(t).then(() => { tick(t); ac.resume(); }); } tick(0); const w0 = performance.now(), buf = await ac.startRendering(), cpu = (performance.now() - w0) / 1000 / sc.len;
+    const L = buf.getChannelData(0), R = buf.getChannelData(1), o = new Int16Array(L.length * 2); let pk = 0, sq = 0; const sec = []; let q = 0; for (let i = 0; i < L.length; i++) { pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i])); q += L[i] ** 2; sq += L[i] ** 2; if (i % SR === SR - 1) { sec.push(Math.round(10 * Math.log10(q / SR + 1e-9))); q = 0; } o[2 * i] = L[i] * 32767; o[2 * i + 1] = R[i] * 32767; }
+    let s = ''; const u = new Uint8Array(o.buffer); for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return { b: btoa(s), pk: +(20 * Math.log10(pk)).toFixed(1), rms: +(10 * Math.log10(sq / L.length)).toFixed(1), cpu: +cpu.toFixed(3), sec: sec.join(' '), played: [...new Set(mix.played)].join(' ') };
+  }, sc);
+  const pcm = Buffer.from(r.b, 'base64'), h = Buffer.alloc(44); h.write('RIFF', 0); h.writeUInt32LE(36 + pcm.length, 4); h.write('WAVEfmt ', 8); h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(2, 22); h.writeUInt32LE(44100, 24); h.writeUInt32LE(176400, 28); h.writeUInt16LE(4, 32); h.writeUInt16LE(16, 34); h.write('data', 36); h.writeUInt32LE(pcm.length, 40); fs.writeFileSync(path.join(out, name + '.wav'), Buffer.concat([h, pcm])); delete r.b; console.log(name, JSON.stringify(r));
+}
+await p.evaluate(() => { const b = document.createElement('base'); b.href = '/'; document.head.append(b); });
+if (!only || only === 'events') console.log('events', JSON.stringify(await p.evaluate(async () => {
+  const hs = {}, said = [], ctx = { on(t, f) { (hs[t] ||= []).push(f); }, emit(t, d) { for (const f of hs[t] || []) f(d); if (t === 'say') said.push(d.kind + ': ' + d.text); }, warn: (w, e) => { throw e; }, q: new URLSearchParams(), phase: 'drive', time: 0, quality: { tier: 1 }, mods: {}, state: { bus: { x: 0, y: 0, z: 0, h: 0, v: 5, s: 100, cam: 'cab' }, env: { hour: 9 }, shift: { route: 'X', from: 0, to: 2, next: 1, aboard: 9 } }, data: { routes: { X: { route: 'R68', to: 'Kew', stops: [{ name: 'A', s: 0 }, { name: 'Elmfield Avenue', s: 160 }, { name: 'York Street / Twickenham', s: 500 }] } } } };
+  const m = await (await import('/audio/sound.js')).create(ctx); m.unlock(); for (let i = 0; i < 100 && !Object.keys(m.mix.nodes).length; i++) await 0; await new Promise(r => setTimeout(r, 4000)); const res = {}, step = (n, dt = .05) => { for (let i = 0; i < n; i++) m.update(dt); }; step(5);
+  const EV = { 'bell': {}, 'passenger:board': { person: {} }, 'passenger:alight': {}, 'runner': {}, 'collision': { kind: 'car', speed: 4 }, 'kerb': { speed: 2 }, 'harsh': { type: 'brake', g: .45 }, 'redlight': {}, 'overspeed': {}, 'offroute': { on: true }, 'stop:missed': {}, 'stop:arrive': {}, 'doors:open': {}, 'doors:closed': {}, 'score': { delta: 10, tone: 'good' }, 'toast': {}, 'dialog': { text: 'Does this go to Richmond?', who: 'Man' }, 'shift:end': {}, 'recover': {} };
+  for (const n of ['parakeets', 'stag', 'choir', 'rugby', 'bark', 'bellspam', 'honk']) EV['sfx ' + n] = { name: n };
+  for (const [k, d] of Object.entries(EV)) { m.mix.played.length = 0; ctx.emit(k.split(' ')[0], d); await new Promise(r => setTimeout(r, k.startsWith('sfx') ? 900 : 400)); res[k] = [...new Set(m.mix.played)].join('+') || 'NONE'; }
+  ctx.emit('shift:start', {}); step(220); ctx.state.shift.next = 1; ctx.emit('stop:depart', { stop: 0 }); step(200); ctx.emit('say', { who: 'Control', kind: 'control', text: 'Please regulate the service.' }); step(200); ctx.state.shift.next = 2; ctx.emit('stop:depart', { stop: 1 }); step(200); ctx.state.bus.s = 440; step(200); return { state: m.context.state, voices: m.voice.voices, queue: m.voice.queue, busy: m.busy, res, said };
+}), null, 1));
+await b.close(); sv.close(); process.exit(0);
