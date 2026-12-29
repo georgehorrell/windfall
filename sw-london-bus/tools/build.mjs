@@ -1,5 +1,5 @@
 /* Bundles game/ into dist/: plain files, one main.js, workers at their own paths, credits.json, versioned sw.js.
-   node tools/build.mjs [--version N] */
+   node tools/build.mjs [--version N] [--textures: also write GPU-compressed copies, slow the first time] */
 import * as esbuild from 'esbuild'; import fs from 'fs'; import crypto from 'crypto'; import path from 'path'; import { fileURLToPath } from 'url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), G = path.join(ROOT, 'game'), D = path.join(ROOT, 'dist');
 const i = process.argv.indexOf('--version'), V = i > 0 ? process.argv[i + 1] : 'dev';
@@ -18,6 +18,7 @@ credits.push({ module: 'three.js', text: 'three.js, © 2010-2026 three.js author
 fs.mkdirSync(path.join(D, 'data'), { recursive: true }); fs.writeFileSync(path.join(D, 'data/credits.json'), JSON.stringify(credits));
 fs.writeFileSync(path.join(D, 'index.html'), fs.readFileSync(path.join(G, 'index.html'), 'utf8').replace(/<!--dev-->.*?<!--\/dev-->\n?/s, '').replace('src="main.js"', `src="main.js?v=${V}"`).replace('href="play/ui.css"', `href="play/ui.css?v=${V}"`));
 if (files.includes('pad.html')) fs.writeFileSync(path.join(D, 'pad.html'), fs.readFileSync(path.join(G, 'pad.html'), 'utf8').replace(/<!--dev-->.*?<!--\/dev-->\n?/s, '').replace('play/pad.css"', `play/pad.css?v=${V}"`).replace('play/pad-page.js"', `play/pad-page.js?v=${V}"`));
+if (process.argv.includes('--textures')) (await import('child_process')).execFileSync(process.execPath, [path.join(ROOT, 'tools/light_textures.mjs'), '--dir', 'dist'], { cwd: ROOT, stdio: ['ignore', 'ignore', 'inherit'] });   // before the hashes, so the service worker knows the compressed files
 if (files.includes('sw.js')) {
   const hashes = Object.fromEntries(walk(D).map(f => [path.relative(D, f), crypto.createHash('sha1').update(fs.readFileSync(f)).digest('hex').slice(0, 10)]));
   const shell = ['./', 'index.html', `main.js?v=${V}`, `play/ui.css?v=${V}`, 'pad.html', `play/pad.css?v=${V}`, `play/pad-page.js?v=${V}`, 'vendor/phone-link.js', 'data/credits.json', 'data/terrain.json', 'data/terrain.i16.gz', 'data/routes.json.gz', 'data/drives.json.gz', ...workers, ...files.filter(f => /^(manifest|icon)|^play\/.*\.(woff2|png|webp|svg)$/.test(f))].filter(f => f === './' || fs.existsSync(path.join(D, f.split('?')[0])));

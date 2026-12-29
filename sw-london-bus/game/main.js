@@ -1,3 +1,4 @@
+import { initAssets } from './core/assets.js';
 import * as THREE from 'three';
 import { loadBase } from './core/data.js';
 import { Streamer } from './core/stream.js';
@@ -37,8 +38,8 @@ const ctx = window.__bus = {
 };
 async function boot() {
   const canvas = document.getElementById('gl');
-  const renderer = ctx.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: q.has('shot') });
-  renderer.setPixelRatio(q.has('shot') ? 1 : Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight, false);
+  const renderer = ctx.renderer = new THREE.WebGLRenderer({ canvas, antialias: q.get('tier') === '0' || q.has('nopost'), powerPreference: 'high-performance', preserveDrawingBuffer: q.has('shot') });
+  initAssets(renderer); renderer.setPixelRatio(q.has('shot') ? 1 : Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight, false);
   ctx.scene = new THREE.Scene(); ctx.camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, .08, 2500); ctx.scene.add(ctx.camera);
   addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight, false); ctx.camera.aspect = innerWidth / innerHeight; ctx.camera.updateProjectionMatrix(); ctx.emit('resize'); });
   ctx.stream = new Streamer(ctx);
