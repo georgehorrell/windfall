@@ -703,8 +703,8 @@ def front(b, roads, rt, C, others):
     walk = 2.                        # pavement, about
     depth = min(gap - walk, 14)
     r = dict(gap=round(gap, 1), depth=round(depth, 1), dir=round(math.atan2(d[1], d[0]), 2))
-    if depth < 1.2:
-        return dict(r, surface='pavement', conf=.8)
+    if depth < 2.2:                  # shops and houses straight on to the street
+        return dict(r, surface='pavement', conf=.8 if depth < 1.2 else .5)
     A = lambda s, v: tuple(d * s + t * v)
     strip = Polygon([A(f0 + .4, w0), A(f0 + .4, w1), A(f0 + depth, w1), A(f0 + depth, w0)])
     r['strip'] = [[round(float(v), 1) for v in p] for p in list(strip.exterior.coords)[:4]]
@@ -778,7 +778,8 @@ def survey_trees(C, line, blds, roads, council):
         rough = ndi.generic_gradient_magnitude(H0, ndi.sobel) / 8
         # things with a hard flat or sloping top and no footprint: buildings the data lacks
         hard = (H0 > 2.4) & (np.nan_to_num(L) > 2.2) & ~thin & (near > .9) & (abs(ndi.gaussian_laplace(H0, 1.2)) < .45)
-        hard = ndi.binary_opening(hard, np.ones((5, 5)))
+        hard = ndi.binary_opening(hard, np.hypot(*np.mgrid[-2:3, -2:3]) < 2.3)
+        firm = np.zeros_like(hard)
         lb, n = ndi.label(hard)
         for q, sl in enumerate(ndi.find_objects(lb), 1):
             z = lb[sl] == q
@@ -795,12 +796,19 @@ def survey_trees(C, line, blds, roads, council):
                 continue
             if fill < .5 or gz > .45 or min(g[2], g[3]) < 2.5 or R[sl][z].mean() > .5:
                 continue
+            r, c = np.nonzero(full)
+            w = np.random.default_rng(q).permutation(len(r))[:500]
+            pl = planes(np.c_[c[w], -r[w]] * HR, H0[r[w], c[w]].astype('f8'), np.random.default_rng(q), .2, 6)
+            known = sum(p[3].sum() for p in pl) / len(w)
+            if known < .72:                                         # a crown is not made of planes
+                continue
+            firm |= ndi.binary_dilation(full, iterations=2)
             solid.append(dict(rect=g, area=round(area, 1), low=round(float(np.percentile(H0[sl][z], 10)), 1),
                               top=round(float(np.percentile(H0[sl][z], 95)), 1),
                               in2012=bool(np.isfinite(o).mean() > .5 and np.nanmedian(o) > 2),
-                              conf=round(min(1, .3 + .5 * fill) * (1 - gz), 2)))
+                              conf=round(min(1, .3 + .4 * fill + .3 * (known - .72) / .28) * (1 - gz), 2)))
         # over a building only where the laser saw through it, so roofs stay out
-        T = (H0 > 2.6) & ((near > 1.2) | thin & (H0 > 6))
+        T = (H0 > 2.6) & ~(firm & ~thin) & ((near > 1.2) | thin & (H0 > 6))
         T = ndi.binary_opening(T, np.ones((3, 3)))
         S = ndi.gaussian_filter(np.where(T, H0, 0), 1.6)
         peaks = []
