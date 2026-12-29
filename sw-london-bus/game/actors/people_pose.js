@@ -27,10 +27,10 @@ export const ARMS = {
   bag: (S, k, s) => put(S.x + .10 * k, S.y - .02 * k, S.z - s * .035 * k, [.1, -1, s * .35], [-.4, .75, -s * .4], [-.75, -.3, 0], 1.2, .4),
   sing: (S, k, s, p, t) => put(S.x + .10 * k, S.y + (.47 + .05 * Math.sin(t * 5.2 + p.seed)) * k, S.z + s * (.16 + .04 * Math.sin(t * 2.6 + p.seed)) * k, [0, -.4, s], [0, 1, s * .2], [1, 0, 0], 1.2, .5),
   beckon: (S, k, s, p, t) => put(S.x + .34 * k, S.y + (-.10 + .03 * Math.sin(t * 1.3 + p.seed)) * k, S.z + s * .12 * k, [-.1, -1, s * .4], [.8, .5, s * .1], [-.2, .9, -s * .3], .25, .1),
-  wheel: (S, k, s, p) => { const q = p.grip[s > 0 ? 1 : 0]; put(q.x, q.y, q.z, [-.12, -1, s * .72], q.d, q.n, q.g, .75); },
+  wheel: (S, k, s, p) => { const q = p.grip[s > 0 ? 1 : 0]; put(q.x, q.y, q.z, [-.12, -1, s * .72], q.d, q.n, q.g, .4); },
 };
 const NOD = { phone: -.42, note: 0, card: -.35, tap: -.25 };
-export function setArm(p, side, name) { p.arms[side].want = name || null; }
+export function setArm(p, side, name) { p.arms[side].want = name ? ARMS[name] ? name : 'carry' : null; }
 /* props sit in the hand; returns a matrix in figure space */
 export function propMatrix(rig, f, side, kind, out) {
   const o = f.v.limb[0][side], i = 3 * ARM[side] + 9, G = f.G, q = hq2.set(G[4 * (ARM[side] + 3)], G[4 * (ARM[side] + 3) + 1], G[4 * (ARM[side] + 3) + 2], G[4 * (ARM[side] + 3) + 3]), d = a.copy(o.f).applyQuaternion(q), n = b.copy(o.p).applyQuaternion(q), k = f.v.h / 1.75, s = side ? 1 : -1;

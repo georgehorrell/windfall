@@ -112,7 +112,6 @@ def coat(b, tile, hem=.0, ease=.02, sleeve=.014, quilt=0., rows=.075, flare=.05,
         P = np.stack([c0[0] + np.cos(th) * rn, np.full(len(o), y), np.sin(th) * rn], 1); wt = smooth(-.02, .26, yh - y) * .94; L = smooth(.09, -.09, P[:, 2]); kn = smooth(J[B['calf_l'], 1] + .06, J[B['calf_l'], 1] - .2, y) * .5; w = np.zeros((len(o), NB)); hs = smooth(0, .1, yh - y)
         w[:, 0] = 1 - wt; w[:, B['thigh_l']] = wt * L * (1 - kn); w[:, B['thigh_r']] = wt * (1 - L) * (1 - kn); w[:, B['calf_l']] = wt * L * kn; w[:, B['calf_r']] = wt * (1 - L) * kn; w = W[o] * (1 - hs) + w * hs
         ids = np.arange(cnt, cnt + len(o)); cnt += len(o); nV.append(P); nW.append(w); nQ.append(np.stack([prev, np.roll(prev, -1), np.roll(ids, -1), ids], 1)); prev = ids
-    ids = np.arange(cnt, cnt + len(o)); nV.append((nV[-1] - [c0[0], 0, 0]) * [.93, 1, .93] + [c0[0], .035, 0]); nW.append(nW[-1]); nQ.append(np.stack([prev, np.roll(prev, -1), np.roll(ids, -1), ids], 1))       # turned-in hem
     V, W = np.concatenate(nV), np.concatenate(nW); sk = np.concatenate(nQ[1:]); body = nQ[1]; sk = sk if outward(V, body) else sk[:, ::-1]; Q = np.concatenate([Q, sk])
     V, Q, W = subdiv(V, Q, W); V = laplace(V, Q, 1, .35); A = b.arm(W); isarm = A > .5; n = normals(V, tri(Q))
     # arm coordinates, wrinkles, quilting

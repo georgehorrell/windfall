@@ -1,0 +1,5 @@
+- Tree leaves, twigs and grass: ambientCG LeafSet and Foliage photo sets, CC0 1.0; cut out, recoloured for November and arranged into twig cards by tools/nature_tex.py.
+- Bark: ambientCG Bark001, Bark009, Bark010 and Bark014; Poly Haven "bark_platanus" and "bark_willow_02"; all CC0 1.0; recoloured (the plane's camouflage and the birch's marks are painted on).
+- Garden wall brick: from the buildings module's brick sheet (see buildings).
+- Tree models and their distant pictures: generated for this game (tools/nature_trees.py, tools/nature_impostor.mjs).
+- Tree, hedge, wall and fence positions: London borough street-tree survey (see SOURCES.md); map data (c) OpenStreetMap contributors, ODbL 1.0; positions along the R68 read by eye from KartaView street photographs, (c) KartaView contributors, CC BY-SA 4.0 (no photograph is included).

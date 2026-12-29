@@ -162,7 +162,7 @@ def cap_pt(b, t, h, off):
     ce = np.array([b.J[B['head'], 0] + .010, b.eye[1] + .015, 0.]); d = np.array([np.cos(t) * .9, h / .1, np.sin(t) * .9]); d /= np.linalg.norm(d); q = b.skin.ray_cast(Vector(ce + d * .4), Vector(-d))[0]; return ce + d * (min(np.linalg.norm(np.array(q) - ce), .125) + off)
 @variant('driver', sex='m', special=1, near=1)
 def _():
-    b = BODY(1, .6, .55, .5, .55, WHITE, 25); c = outer(b, 'knit', ease=.010, sleeve=.014, tris=2600, seed=26, hem=.03, flare=0, wrinkle=.006); ps = head_parts(b, 'ym', seed=26); h = [p for p in ps if p.name in ('hands', 'wrist')]; h[0].tris = 2200; c = c.keep(b.arm(c.W)[c.F].mean(1) > .55); c.tris = 1500; cf = []
+    b = BODY(1, .6, .55, .5, .55, WHITE, 25); c = outer(b, 'knit', ease=.010, sleeve=.014, tris=2600, seed=26, hem=.03, flare=0, wrinkle=.006); ps = head_parts(b, 'ym', seed=26); h = [p for p in ps if p.name in ('hands', 'wrist')]; h = [p.keep(b.arm(p.W)[p.F].mean(1) > .5) for p in h]; h[0].tris = 2200; c = c.keep(b.arm(c.W)[c.F].mean(1) > .55); c.tris = 1500; cf = []
     for s in 'lr': e, w = b.J[B['lowerarm_' + s]], b.J[B['hand_' + s]]; d = (w - e) / np.linalg.norm(w - e); cf.append(tube([w - d * .055, w - d * .05, w - d * .012, w - d * .006, w - d * .012], [.034, .041, .041, .038, .033], tile('ribbed', lambda: T.small('ribbed')), TOP, 200, bw((5,), **{'lowerarm_' + s: 1}), 18, name='cuff'))
     return b, h + [c] + cf
 # ---- hand props: one rigid bone, origin at the grip, +y up, +x away from the palm holder

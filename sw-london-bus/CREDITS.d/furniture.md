@@ -1,0 +1,3 @@
+- Street furniture models, signs, adverts and the Riverside Buses stop design: made for this game. All advertisers are invented.
+- Sign lettering: Instrument Sans, SIL Open Font License 1.1 (play/fonts/OFL-instrument-sans.txt).
+- Positions of cycle stands, benches, bins, post boxes and telephones: (c) OpenStreetMap contributors, ODbL 1.0; lamp columns, bollards and rails along the R68 read by eye from KartaView street photographs, (c) KartaView contributors, CC BY-SA 4.0 (no photograph is included).
