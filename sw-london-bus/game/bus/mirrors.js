@@ -19,10 +19,13 @@ export function createMirrors(ctx, drive) {
     }
   }
   /* leave out what this mirror cannot show: whole cells away from the strip of road behind, and everything outside for the saloon mirror */
+  const near = {};
   function trim(id) {
     const cells = ctx.stream?.cells, c = Math.cos(b.h), s = Math.sin(b.h); if (id === 'saloon') for (const g of scene.children) if (/^(traffic|parked|nature|furniture|garden|people)/.test(g.name)) hide(g); else for (const o of g.children) if (o.name === 'cars') hide(o);
     if (id !== 'saloon' && tier < 2) for (const o of scene.children) if (/^(nature|furniture|garden)/.test(o.name)) hide(o);   // trees cost more than the rest of the street and are specks at this size
-    if (cells) for (const e of cells.values()) { let far = id === 'saloon'; if (!far) { far = true; for (let d = 0; d <= 75 && far; d += 15) { const l = VIEW[id].side * -d * .22, x = b.x - c * d - s * l, y = b.y - s * d + c * l, dx = Math.max(0, Math.abs(x - (e.cx + .5) * 250) - 125), dy = Math.max(0, Math.abs(y - (e.cy + .5) * 250) - 125); if (dx * dx + dy * dy < 144) far = false; } } for (const [p, q] of e.parts) if (q.obj) { if (far) hide(q.obj); else if (/buildings|ground/.test(p.name)) slim.cell(id, q.obj, cam, b, show, hide); } }
+    if (!cells) return; let N = near[id]; const ver = ctx.stream.version; if (!N || N.ver !== ver || Math.abs(b.x - N.x) + Math.abs(b.y - N.y) > 3 || Math.abs(b.h - N.h) > .05) {
+      N = near[id] = { ver, x: b.x, y: b.y, h: b.h, off: [], slim: [] }; for (const e of cells.values()) { let far = id === 'saloon'; if (!far) { far = true; for (let d = 0; d <= 75 && far; d += 15) { const l = VIEW[id].side * -d * .22, x = b.x - c * d - s * l, y = b.y - s * d + c * l, dx = Math.max(0, Math.abs(x - (e.cx + .5) * 250) - 125), dy = Math.max(0, Math.abs(y - (e.cy + .5) * 250) - 125); if (dx * dx + dy * dy < 225) far = false; } } for (const [p, q] of e.parts) if (q.obj) { if (far) N.off.push(q.obj); else if (/buildings|ground/.test(p.name)) N.slim.push(q.obj); } } }
+    for (const o of N.off) hide(o); for (const o of N.slim) slim.cell(id, o, cam, b, show, hide);
   }
   let wh = null; const wheels = (id, on) => { wh ||= ctx.mods.bus.root.getObjectByName('wheels'); if (wh?.isBatchedMesh) for (let i = id === 'L' ? 1 : 0; i < 4; i += 2) try { wh.setVisibleAt(i, on); } catch { /* a wheel fewer */ } };   // only the pair on this side
   function draw(id, bus) {

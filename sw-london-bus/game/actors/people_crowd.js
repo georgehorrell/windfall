@@ -1,20 +1,20 @@
 // Pedestrians: footway lines from tools/people_paths.py (the carriageway is on the right of each line), density by street and hour, crossings, dogs, joggers, couples, people standing about.
-import { Line, clamp, damp, wrapAngle, toCell } from '../core/geo.js';
+import { Line, clamp, damp, wrapAngle, toCell, hyp } from '../core/geo.js';
 const G = 100, key = (a, b) => a * 4096 + b, RAD = { bench: .85, phone: .65, postbox: .42, cabinet: .6, bin: .4, wheelie: .5, cyclestand: .8, nameplate: .3, dirsign: .4 };
 const HOUR = [.06, .04, .03, .03, .04, .10, .28, .62, .95, .75, .72, .85, 1, .98, .88, 1, .98, 1, .95, .72, .55, .45, .36, .2, .06];
 export class Crowd {
   constructor(W, data, riders) {
     Object.assign(this, { W, riders, paths: [], cells: new Map(), ends: new Map(), furn: new Map(), cross: null, t: 0, lx: 1e9, ly: 1e9, near: [], want: 0, walkers: new Set(), busy: new Set() });
     for (const [busy, closed, a] of data || []) {
-      const p = new Float32Array(a.length); let x = 0, y = 0; for (let i = 0; i < a.length; i += 2) { x += a[i]; y += a[i + 1]; p[i] = x / 10; p[i + 1] = y / 10; } const L = { i: this.paths.length, busy, closed, p, line: null, len: 0 }; for (let i = 2; i < p.length; i += 2) L.len += Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]); this.paths.push(L);
-      const seen = new Set(); for (let i = 0; i < p.length; i += 2) { const n = i + 2 < p.length ? Math.ceil(Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]) / 60) : 1; for (let j = 0; j < n; j++) { const t = j / n, k = key(Math.floor((p[i] + (i + 2 < p.length ? (p[i + 2] - p[i]) * t : 0)) / G) + 2000, Math.floor((p[i + 1] + (i + 2 < p.length ? (p[i + 3] - p[i + 1]) * t : 0)) / G) + 2000); if (!seen.has(k)) { seen.add(k); (this.cells.get(k) || this.cells.set(k, []).get(k)).push(L); } } }
+      const p = new Float32Array(a.length); let x = 0, y = 0; for (let i = 0; i < a.length; i += 2) { x += a[i]; y += a[i + 1]; p[i] = x / 10; p[i + 1] = y / 10; } const L = { i: this.paths.length, busy, closed, p, line: null, len: 0 }; for (let i = 2; i < p.length; i += 2) L.len += hyp(p[i] - p[i - 2], p[i + 1] - p[i - 1]); this.paths.push(L);
+      const seen = new Set(); for (let i = 0; i < p.length; i += 2) { const n = i + 2 < p.length ? Math.ceil(hyp(p[i + 2] - p[i], p[i + 3] - p[i + 1]) / 60) : 1; for (let j = 0; j < n; j++) { const t = j / n, k = key(Math.floor((p[i] + (i + 2 < p.length ? (p[i + 2] - p[i]) * t : 0)) / G) + 2000, Math.floor((p[i + 1] + (i + 2 < p.length ? (p[i + 3] - p[i + 1]) * t : 0)) / G) + 2000); if (!seen.has(k)) { seen.add(k); (this.cells.get(k) || this.cells.set(k, []).get(k)).push(L); } } }
       if (!closed) for (const e of [0, 1]) { const q = e ? p.length - 2 : 0, k = key(Math.floor(p[q] / 4) + 9000, Math.floor(p[q + 1] / 4) + 9000); (this.ends.get(k) || this.ends.set(k, []).get(k)).push([L, e, p[q], p[q + 1]]); }
     }
   }
   line(L) { return L.line || (L.line = new Line(L.p)); }
   pathsNear(x, y, r) { const o = new Set(); for (let i = Math.floor((x - r) / G); i <= Math.floor((x + r) / G); i++) for (let j = Math.floor((y - r) / G); j <= Math.floor((y + r) / G); j++) for (const l of this.cells.get(key(i + 2000, j + 2000)) || []) o.add(l); return [...o]; }
   nearest(x, y, r = 6) { let b = null, d = r; for (const L of this.pathsNear(x, y, r)) { const n = this.line(L).nearest(x, y), q = Math.abs(n.off); if (q < d) { d = q; b = { L, s: n.s, off: n.off }; } } return b; }
-  link(L, e) { const p = L.p, q = e ? p.length - 2 : 0, x = p[q], y = p[q + 1], a = Math.floor(x / 4) + 9000, b = Math.floor(y / 4) + 9000, o = []; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const [M, f, u, v] of this.ends.get(key(a + i, b + j)) || []) if (M !== L && Math.hypot(u - x, v - y) < 3.2) o.push([M, f]); return o.length ? this.W.pick(o) : null; }
+  link(L, e) { const p = L.p, q = e ? p.length - 2 : 0, x = p[q], y = p[q + 1], a = Math.floor(x / 4) + 9000, b = Math.floor(y / 4) + 9000, o = []; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const [M, f, u, v] of this.ends.get(key(a + i, b + j)) || []) if (M !== L && hyp(u - x, v - y) < 3.2) o.push([M, f]); return o.length ? this.W.pick(o) : null; }
   poles(x, y) {                                                        // street furniture as discs, by 250 m cell
     const net = this.W.ctx.mods.net; if (!net || !net.furniture) return []; const k = toCell(x) + '_' + toCell(y); let f = this.furn.get(k); if (f) return f; f = new Map(); this.furn.set(k, f);
     Promise.resolve(net.furniture(toCell(x), toCell(y))).then(l => { for (const q of l || []) { const add = (x, y, r) => { const c = key(Math.floor(x / 4) & 4095, Math.floor(y / 4) & 4095); (f.get(c) || f.set(c, []).get(c)).push([x, y, r]); }; if (q.kind === 'guardrail') { const n = Math.ceil((q.len || 2) / .5); for (let i = 0; i <= n; i++) { const t = (i / n - .5) * (q.len || 2); add(q.x - Math.sin(q.h) * t, q.y + Math.cos(q.h) * t, .15); } } else add(q.x, q.y, RAD[q.kind] || .22); } }).catch(e => this.W.ctx.warn('people furniture', e)); return f;
@@ -27,13 +27,13 @@ export class Crowd {
   /* ---- who is about */
   hourly(h) { const i = Math.floor(h), t = h - i; return HOUR[i] * (1 - t) + HOUR[i + 1] * t; }
   retarget(first) {
-    const b = this.W.ctx.state.bus, x = b.x, y = b.y, R = 105, h = this.W.hour(); let sum = 0; this.near = []; for (const L of this.pathsNear(x, y, R)) { let n = 0; const P = L.p, l = P.length / 2; let m = 0; for (let i = 0; i < l; i += Math.max(1, l >> 4)) { n++; if (Math.hypot(P[2 * i] - x, P[2 * i + 1] - y) < R) m++; } if (!m) continue; const w = L.busy / 100 * L.len * Math.max(.15, m / n); sum += w; this.near.push([L, w, sum]); }
+    const b = this.W.ctx.state.bus, x = b.x, y = b.y, R = 105, h = this.W.hour(); let sum = 0; this.near = []; for (const L of this.pathsNear(x, y, R)) { let n = 0; const P = L.p, l = P.length / 2; let m = 0; for (let i = 0; i < l; i += Math.max(1, l >> 4)) { n++; if (hyp(P[2 * i] - x, P[2 * i + 1] - y) < R) m++; } if (!m) continue; const w = L.busy / 100 * L.len * Math.max(.15, m / n); sum += w; this.near.push([L, w, sum]); }
     const cap = [24, 42, 60][this.W.ctx.quality.tier] ?? 42; this.sum = sum; this.want = Math.min(cap - Math.min(18, this.riders.onStreet()), Math.round(sum * .072 * this.hourly(h) * (this.W.rain() > .4 ? .7 : 1) + 2)); if (this.near.length && first) for (let i = 0; i < this.want * 5 && this.count() < this.want; i++) this.spawn(true);
   }
   count() { let n = 0; for (const p of this.walkers) if (!p.gone && !p.owner) n++; return n; }
   spawn(first) {
     const W = this.W, b = W.ctx.state.bus; if (!this.near.length || W.rig.free.length < 24) return; const r = W.R() * this.sum; let L = this.near[0][0]; for (const q of this.near) if (q[2] >= r) { L = q[0]; break; }
-    const l = this.line(L), s = W.R() * l.length, q = l.at(s), d = Math.hypot(q.x - b.x, q.y - b.y); if (d > 112 || d < (first ? 7 : 30)) return; const g = W.ctx.mods.ground; if (g && g.ready && !g.ready(q.x, q.y)) return;
+    const l = this.line(L), s = W.R() * l.length, q = l.at(s), d = hyp(q.x - b.x, q.y - b.y); if (d > 112 || d < (first ? 7 : 30)) return; const g = W.ctx.mods.ground; if (g && g.ready && !g.ready(q.x, q.y)) return;
     if (!first && d < 85 && W.seen(q.x, q.y, W.z(q.x, q.y))) return; if (this.hard(q.x, q.y, .1) || this.folk(null, q.x, q.y, 1.2)) return;
     const h = W.hour(), res = L.busy < 30, k = W.R(), day = h > 7 && h < 19.5; let p;
     if (k < (res ? .09 : .035) && day && W.rig.variants.jogger_w) { p = W.make(W.R() < .6 ? 'jogger_w' : 'rower_m'); if (!p) return; p.jog = true; p.pace = 2.7 + W.R() * .5; }
@@ -54,12 +54,12 @@ export class Crowd {
   }
   /* ---- frame */
   update(dt) {
-    const W = this.W, b = W.ctx.state.bus; this.t -= dt; const jump = Math.hypot(b.x - this.lx, b.y - this.ly) > 160;
-    if (jump) { const g = W.ctx.mods.ground; if (!g || !g.ready || g.ready(b.x, b.y)) { this.lx = b.x; this.ly = b.y; for (const p of [...this.walkers]) if (Math.hypot(p.x - b.x, p.y - b.y) > 120) this.drop(p); this.retarget(true); this.t = 1; } }
+    const W = this.W, b = W.ctx.state.bus; this.t -= dt; const jump = hyp(b.x - this.lx, b.y - this.ly) > 160;
+    if (jump) { const g = W.ctx.mods.ground; if (!g || !g.ready || g.ready(b.x, b.y)) { this.lx = b.x; this.ly = b.y; for (const p of [...this.walkers]) if (hyp(p.x - b.x, p.y - b.y) > 120) this.drop(p); this.retarget(true); this.t = 1; } }
     else if (this.t <= 0) { this.t = .5; this.lx = b.x; this.ly = b.y; this.retarget(false); if (this.count() < this.want) { this.spawn(false); this.spawn(false); } }
     for (const c of this.busy) c.busy = false; this.busy.clear();
     for (const p of [...this.walkers]) {
-      if (p.gone) { this.walkers.delete(p); continue; } const d = Math.hypot(p.x - b.x, p.y - b.y); if (d > 135 || d > 60 && this.count() > this.want + 6 && !W.seen(p.x, p.y, p.z)) { this.drop(p); continue; }
+      if (p.gone) { this.walkers.delete(p); continue; } const d = hyp(p.x - b.x, p.y - b.y); if (d > 135 || d > 60 && this.count() > this.want + 6 && !W.seen(p.x, p.y, p.z)) { this.drop(p); continue; }
       if (p.alpha !== undefined && p.role !== 'leave') { p.alpha += dt * 1.4; if (p.alpha >= 1) p.alpha = undefined; }
       try { this.step(p, dt, b); } catch (e) { W.ctx.warn('ped', e); this.drop(p); }
     }
@@ -67,12 +67,12 @@ export class Crowd {
   drop(p) { this.walkers.delete(p); if (p.dog) this.W.remove(p.dog); const m = p.mate; if (m) { m.mate = null; if (m.role === 'mate') { this.walkers.delete(m); this.W.remove(m); } } this.W.remove(p); }
   /* move towards a point; true when there */
   goTo(p, x, y, v, dt, near = .06) {
-    const dx = x - p.x, dy = y - p.y, d = Math.hypot(dx, dy); if (d < near) { p.sp = p.v = 0; return true; } const st = Math.min(d, v * dt), h = Math.atan2(dy, dx), t = Math.abs(wrapAngle(h - p.h)); p.h = wrapAngle(p.h + clamp(wrapAngle(h - p.h), -7 * dt, 7 * dt)); const k = t > 1.6 ? .25 : 1; p.x += dx / d * st * k; p.y += dy / d * st * k; p.sp = p.v = v * k; p.mh = h; p.z = damp(p.z, this.W.z(p.x, p.y), 14, dt); return false;
+    const dx = x - p.x, dy = y - p.y, d = hyp(dx, dy); if (d < near) { p.sp = p.v = 0; return true; } const st = Math.min(d, v * dt), h = Math.atan2(dy, dx), t = Math.abs(wrapAngle(h - p.h)); p.h = wrapAngle(p.h + clamp(wrapAngle(h - p.h), -7 * dt, 7 * dt)); const k = t > 1.6 ? .25 : 1; p.x += dx / d * st * k; p.y += dy / d * st * k; p.sp = p.v = v * k; p.mh = h; p.z = damp(p.z, this.W.z(p.x, p.y), 14, dt); return false;
   }
   /* stay out of the way of the bus. Returns true while it takes over the figure */
   /* touched by the bus: a stagger, or a sit-down on the pavement, then up again and a look at the driver. c = { nx, ny, speed } */
   hit(p, c) {
-    if (p.fall || p.animal || p.inside || p.ghostly) return; const b = this.W.ctx.state.bus; let nx = c.nx, ny = c.ny; if (!Number.isFinite(nx) || !Number.isFinite(ny) || !(Math.hypot(nx, ny) > .1)) { const w = -(p.x - b.x) * Math.sin(b.h) + (p.y - b.y) * Math.cos(b.h), sg = w < 0 ? -1 : 1; nx = -Math.sin(b.h) * sg; ny = Math.cos(b.h) * sg; }
+    if (p.fall || p.animal || p.inside || p.ghostly) return; const b = this.W.ctx.state.bus; let nx = c.nx, ny = c.ny; if (!Number.isFinite(nx) || !Number.isFinite(ny) || !(hyp(nx, ny) > .1)) { const w = -(p.x - b.x) * Math.sin(b.h) + (p.y - b.y) * Math.cos(b.h), sg = w < 0 ? -1 : 1; nx = -Math.sin(b.h) * sg; ny = Math.cos(b.h) * sg; }
     const v = Math.abs(c.speed || 0), down = v > 1.6 && !p.seat; p.fall = { t: 0, nx, ny, v: clamp(.9 + v * .35, .9, 2.6), down, end: down ? 3.6 + this.W.R() : 1.1, up: false }; p.leap = 0; p.lift = 0; p.v = 0;
   }
   tumble(p, dt) {
@@ -82,7 +82,7 @@ export class Crowd {
     if (F.t > F.end) { p.fall = null; p.crouch = 0; p.dodging = .3; p.aware = 2; if (p.seat === F.seat) p.seat = null; } if (p.L && p.role === 'walk') { const n = this.line(p.L).nearest(p.x, p.y, p.s, 12); p.s = n.s; p.lat = n.off; } return true;
   }
   /* everybody near turns to see what the bang was */
-  gasp(x, y, who) { for (const p of this.W.people) { if (p.inside || p.animal || p === who || p.fall) continue; const d = Math.hypot(p.x - x, p.y - y); if (d < 32) p.gawk = { x, y, wait: .12 + d * .012 + this.W.R() * .35, t: 2 + this.W.R() * 2.5 + (d < 14 ? 1.2 : 0), stop: d < 15 && !p.jog && this.W.R() < .75 }; } }
+  gasp(x, y, who) { for (const p of this.W.people) { if (p.inside || p.animal || p === who || p.fall) continue; const d = hyp(p.x - x, p.y - y); if (d < 32) p.gawk = { x, y, wait: .12 + d * .012 + this.W.R() * .35, t: 2 + this.W.R() * 2.5 + (d < 14 ? 1.2 : 0), stop: d < 15 && !p.jog && this.W.R() < .75 }; } }
   dodge(p, dt, b) {
     if (p.fall) return this.tumble(p, dt);
     const C = Math.cos(b.h), S = Math.sin(b.h), dx = p.x - b.x, dy = p.y - b.y, u = dx * C + dy * S, w0 = -dx * S + dy * C, g0 = Math.abs(w0) - 1.275, w = u > 3 ? w0 - clamp(Math.tan(b.lock || 0) * Math.min(u, 16) ** 2 / 11.2, -6, 6) : w0, g = Math.abs(w) - 1.275, v = Math.abs(b.v); p.aware = Math.max(0, (p.aware || 0) - dt); const shut = Math.max(b.doors || 0, b.doorRear || 0) < .3;   // doors shut: about to pull away, so keep well back
@@ -106,17 +106,17 @@ export class Crowd {
     }
     p.v = damp(p.v, p.vt, 4, dt); p.sp = p.v; p.s += p.dir * p.v * dt; const dl = clamp(p.latW - p.lat, -1, 1); p.lat += clamp(dl * 2.2, -.75, .75) * dt * clamp(p.v, .3, 1);
     if (p.s < 0 || p.s > l.length) { const e = p.s < 0 ? 0 : 1; if (p.L.closed) p.s = (p.s + l.length) % l.length; else { const n = this.link(p.L, e); if (n) { const [M, f] = n, m = this.line(M); p.L = M; p.s = f ? m.length - .01 : .01; p.dir = f ? -1 : 1; p.bias = p.dir * Math.abs(p.bias); const q = m.at(p.s); p.lat = clamp((p.x - q.x) * -Math.sin(q.h) + (p.y - q.y) * Math.cos(q.h), -2, 2); } else { p.dir *= -1; p.bias = -p.bias; p.s = clamp(p.s, 0, l.length); p.latW = p.bias; } } }
-    const M = this.line(p.L), q = M.at(p.s), nx = q.x - Math.sin(q.h) * p.lat, ny = q.y + Math.cos(q.h) * p.lat, dx = nx - p.x, dy = ny - p.y, d = Math.hypot(dx, dy), mx = (p.v * 1.6 + .5) * dt, k = d > mx ? mx / d : 1; p.x += dx * k; p.y += dy * k; if (d > .001 && p.v > .15) { p.mh = Math.atan2(dy, dx); p.h = wrapAngle(p.h + clamp(wrapAngle(p.mh - p.h) * Math.min(1, dt * 7), -5 * dt, 5 * dt)); } p.z = damp(p.z, W.z(p.x, p.y), 14, dt);
+    const M = this.line(p.L), q = M.at(p.s), nx = q.x - Math.sin(q.h) * p.lat, ny = q.y + Math.cos(q.h) * p.lat, dx = nx - p.x, dy = ny - p.y, d = hyp(dx, dy), mx = (p.v * 1.6 + .5) * dt, k = d > mx ? mx / d : 1; p.x += dx * k; p.y += dy * k; if (d > .001 && p.v > .15) { p.mh = Math.atan2(dy, dx); p.h = wrapAngle(p.h + clamp(wrapAngle(p.mh - p.h) * Math.min(1, dt * 7), -5 * dt, 5 * dt)); } p.z = damp(p.z, W.z(p.x, p.y), 14, dt);
   }
   mate(p, dt) {
     const m = p.mate; if (!m || m.gone) { p.role = 'leave'; p.leaveT = 0; return; } if (m.role !== 'walk') { const s = p.side; p.lag = false; this.goTo(p, m.x - Math.sin(m.h) * s * .6 - Math.cos(m.h) * .15, m.y + Math.cos(m.h) * s * .6 - Math.sin(m.h) * .15, 1.4, dt, .25); if (!p.sp) p.h = damp(p.h, p.h + wrapAngle(m.h - p.h), 4, dt); return; }
     p.tick = (p.tick || 0) - dt; if (p.tick <= 0) { p.tick = .3; const t = s => { const x = m.x + Math.cos(m.h) * .6 - Math.sin(m.h) * s * .62, y = m.y + Math.sin(m.h) * .6 + Math.cos(m.h) * s * .62; return !this.hard(x, y) && !this.folk(m, x, y, .5); }; const c = p.f.v.name === 'kid'; p.file = t(p.side) ? 0 : t(-p.side) && !c ? (p.side *= -1, 0) : 1; p.look = this.W.R() < .3 ? { x: .5, z: -p.side } : null; }
-    const s = p.side * (p.file ? .12 : .60), bk = p.file ? -.95 : .02, x = m.x + Math.cos(m.h) * bk - Math.sin(m.h) * s, y = m.y + Math.sin(m.h) * bk + Math.cos(m.h) * s, d = Math.hypot(x - p.x, y - p.y), a = (x - p.x) * Math.cos(m.h) + (y - p.y) * Math.sin(m.h); p.lag = a > .9; const v = clamp(m.v + a * 1.3, 0, m.v + 1.2), k = Math.min(1, dt * 2.2); p.x += Math.cos(m.h) * v * dt + (x - p.x - Math.cos(m.h) * a) * k; p.y += Math.sin(m.h) * v * dt + (y - p.y - Math.sin(m.h) * a) * k; if (d > 6) { p.x = x; p.y = y; } p.v = p.sp = v; p.h = wrapAngle(p.h + wrapAngle(m.h - p.h) * Math.min(1, dt * 6)); p.z = damp(p.z, this.W.z(p.x, p.y), 14, dt);
+    const s = p.side * (p.file ? .12 : .60), bk = p.file ? -.95 : .02, x = m.x + Math.cos(m.h) * bk - Math.sin(m.h) * s, y = m.y + Math.sin(m.h) * bk + Math.cos(m.h) * s, d = hyp(x - p.x, y - p.y), a = (x - p.x) * Math.cos(m.h) + (y - p.y) * Math.sin(m.h); p.lag = a > .9; const v = clamp(m.v + a * 1.3, 0, m.v + 1.2), k = Math.min(1, dt * 2.2); p.x += Math.cos(m.h) * v * dt + (x - p.x - Math.cos(m.h) * a) * k; p.y += Math.sin(m.h) * v * dt + (y - p.y - Math.sin(m.h) * a) * k; if (d > 6) { p.x = x; p.y = y; } p.v = p.sp = v; p.h = wrapAngle(p.h + wrapAngle(m.h - p.h) * Math.min(1, dt * 6)); p.z = damp(p.z, this.W.z(p.x, p.y), 14, dt);
   }
   /* ---- crossings */
   maybeCross(p) {
     const W = this.W, net = W.ctx.mods.net; p.xcool = .9; if (!net || !net.crossings) return; if (!this.cross) { this.cross = new Map(); for (const c of net.crossings) { const X = -Math.sin(c.h) * c.len / 2, Y = Math.cos(c.h) * c.len / 2; for (const s of [1, -1]) { const k = key(Math.floor((c.x + X * s) / 8) + 9000 & 4095, Math.floor((c.y + Y * s) / 8) + 9000 & 4095); (this.cross.get(k) || this.cross.set(k, []).get(k)).push([c, s, c.x + X * s, c.y + Y * s]); } } }
-    const a = Math.floor(p.x / 8) + 9000, b = Math.floor(p.y / 8) + 9000; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const [c, s, x, y] of this.cross.get(key(a + i & 4095, b + j & 4095)) || []) if (Math.hypot(x - p.x, y - p.y) < 3) {
+    const a = Math.floor(p.x / 8) + 9000, b = Math.floor(p.y / 8) + 9000; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const [c, s, x, y] of this.cross.get(key(a + i & 4095, b + j & 4095)) || []) if (hyp(x - p.x, y - p.y) < 3) {
       p.xcool = 14; if (W.R() > .42) return; const f = (W.R() - .5) * (c.width - .9), ux = -Math.sin(c.h) * s, uy = Math.cos(c.h) * s, ox = Math.cos(c.h) * f, oy = Math.sin(c.h) * f; p.role = 'cross'; p.cross = { c, ax: x + ux * .95 + ox, ay: y + uy * .95 + oy, bx: c.x - ux * (c.len / 2 + 1.1) + ox, by: c.y - uy * (c.len / 2 + 1.1) + oy, on: false, t: 0, at: false }; return;
     }
   }

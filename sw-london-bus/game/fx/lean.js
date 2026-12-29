@@ -23,11 +23,25 @@ export function untangle(m) {
   const M = m.material; if (!M || Array.isArray(M) || isTwin.has(M)) return; if (!m.isBatchedMesh) { if (!m.isInstancedMesh) plain.add(M); return; } if (!plain.has(M)) return;
   let t = twins.get(M); if (!t) { t = Object.create(M, { id: { value: nextId++ } }); isTwin.add(t); twins.set(M, t); } m.material = t;
 }
+/* (4) three draws every shadow with one depth material and works out its shader again whenever a batched, an instanced and a plain mesh follow each other: one each. */
+const depthOf = {};
+const depth = m => { const k = m.isBatchedMesh ? 'B' : m.isInstancedMesh ? m.instanceColor ? 'Ic' : 'I' : '', M = m.material; if (!k || !m.castShadow || m.customDepthMaterial || Array.isArray(M) || !M || M.alphaTest > 0 || M.alphaMap || M.displacementMap || M.clippingPlanes) return; m.customDepthMaterial = depthOf[k] ||= new THREE.MeshDepthMaterial({ name: 'shadow ' + k }); };
+/* what every mesh needs before it is first drawn */
+export function tidy(m) { const M = m.material; if (!M) return; untangle(m); depth(m); for (const x of Array.isArray(M) ? M : [M]) if (x.transparent && x.side === THREE.DoubleSide) x.forceSinglePass = true; }
+/* (5) three remembers sent uniforms in plain arrays, which makes a new number object for every change; typed arrays do not */
+const LEN = { 0x1406: 1, 0x8B50: 2, 0x8B51: 3, 0x8B52: 4, 0x8B5A: 4, 0x8B5B: 9, 0x8B5C: 16 }, typed = new WeakSet();
+export function leanUniforms(r) { for (const p of r.info.programs) if (!typed.has(p) && p.isReady()) { typed.add(p); const go = c => { for (const u of c.seq) if (u.seq) go(u); else if (Array.isArray(u.cache) && LEN[u.type] && u.size === undefined) u.cache = new Float64Array(LEN[u.type]).fill(NaN); }; try { go(p.getUniforms()); } catch { /* three changed: it works without */ } } }
 export function createPrimer(ctx, budget = 700e3) {
   const r = ctx.renderer, queue = [], done = new WeakSet(), rt = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false }), mesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ fog: false, depthTest: false })), cam = new THREE.Camera(); mesh.frustumCulled = false;
   const size = g => { let n = g.index ? g.index.array.byteLength : 0; for (const k in g.attributes) { const a = g.attributes[k], d = a.isInterleavedBufferAttribute ? a.data : a; if (!done.has(d)) { done.add(d); n += d.array.byteLength; } } return n; };
+  /* asks for the shaders of everything under o that has not been seen yet, without waiting; returns the materials still being built */
+  const seen = new WeakSet();
+  ctx.compile = o => { const T = ctx.mods.light?.post?.main, now = []; o.traverse(m => { if (!m.isMesh && !m.isLine && !m.isPoints) return; tidy(m); if (!seen.has(m)) { seen.add(m); now.push(m); } }); if (!T || !now.length) return []; const t = r.getRenderTarget(), tm = r.toneMapping, out = []; r.setRenderTarget(T); r.toneMapping = THREE.NoToneMapping;
+    const fresh = now.filter(m => { const M = m.material; return M && !Array.isArray(M) && !r.properties.get(M).currentProgram; }); for (const m of fresh) if (!r.properties.get(m.material).currentProgram) try { r.compile(m, ctx.camera, ctx.scene); out.push(m.material); } catch (e) { ctx.warn('compile', e); } r.setRenderTarget(t); r.toneMapping = tm; return out; };
+  const built = async l => { const t0 = performance.now(); while (l.length && performance.now() - t0 < 1500) { l = l.filter(M => { const p = r.properties.get(M).currentProgram; return p && !p.isReady(); }); if (l.length) await new Promise(ok => setTimeout(ok, 15)); } };
   /* resolves when the object may be shown; at once unless the bus is being driven */
-  ctx.prime = o => { if (ctx.phase !== 'drive' || ctx.q.has('shot') || !o) return; const gs = []; o.traverse(m => { const g = m.geometry; if (g && g.attributes.position && !done.has(g) && !m.isBatchedMesh) { done.add(g); gs.push(g); } }); if (!gs.length) return; return new Promise(ok => { const job = { gs, ok }; queue.push(job); setTimeout(() => { job.gs.length = 0; ok(); }, 1500); }); };   // never hold a cell back for long
+  ctx.prime = async o => { if (ctx.phase !== 'drive' || ctx.q.has('shot') || !o) return; const l = ctx.compile(o); await buffers(o); await built(l); };
+  const buffers = o => { const gs = []; o.traverse(m => { const g = m.geometry; if (g && g.attributes.position && !done.has(g) && !m.isBatchedMesh) { done.add(g); gs.push(g); } }); if (!gs.length) return; return new Promise(ok => { const job = { gs, ok }; queue.push(job); setTimeout(() => { job.gs.length = 0; ok(); }, 1500); }); };   // never hold a cell back for long
   return function work() {
     if (!queue.length) return; let bytes = 0; const t = r.getRenderTarget(), au = r.shadowMap.autoUpdate, ac = r.autoClear; r.shadowMap.autoUpdate = false; r.autoClear = false; r.setRenderTarget(rt);
     while (queue.length && bytes < budget) { const j = queue[0], g = j.gs.shift(); if (!g) { queue.shift(); j.ok(); continue; } bytes += size(g); const s = g.drawRange.start, c = g.drawRange.count, i = g.instanceCount; g.setDrawRange(0, 0); mesh.geometry = g; try { r.render(mesh, cam); } catch (e) { ctx.warn('prime', e); } g.setDrawRange(s, c); if (i !== undefined) g.instanceCount = i; }

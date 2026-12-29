@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { gz } from '../core/data.js';
 import { tex } from '../core/assets.js';
-import { clamp } from '../core/geo.js';
+import { clamp, hyp } from '../core/geo.js';
 export const NB = 28, PEL = 0, SP1 = 1, SP2 = 2, SP3 = 3, NECK = 4, HEAD = 5, ARM = [6, 13], LEG = [20, 24];     // arm: clavicle, upper, lower, hand, fingers, finger tips, thumb. [left, right]
 const COLS = 8, NS = NB + 2, W = NS * 3 + COLS, DEG = Math.PI / 180;                       // two more rows of bones hold the forearms' roll at the wrist, see hands()
 export const PAR = [-1, 0, 1, 2, 3, 4, 3, 6, 7, 8, 9, 10, 9, 3, 13, 14, 15, 16, 17, 16, 0, 20, 21, 22, 0, 24, 25, 26];
@@ -97,7 +97,7 @@ export class Rig {
     }
     const r = c.r, k = f.v.leg / .87, m = 1 - w, R = f.R; R.x = R.x * m + (r[3 * i] * (1 - t) + r[3 * j] * t) * k * w; R.y = R.y * m + (r[3 * i + 1] * (1 - t) + r[3 * j + 1] * t) * k * w; R.z = R.z * m + (r[3 * i + 2] * (1 - t) + r[3 * j + 2] * t) * k * w; f.lift = (f.lift || 0) * m + (c.lift[i] * (1 - t) + c.lift[j] * t) * k * w;
   }
-  rest(f, w = 1) { const L = f.L; for (let k = 0; k < NB * 4; k += 4) { L[k] *= 1 - w; L[k + 1] *= 1 - w; L[k + 2] *= 1 - w; L[k + 3] = L[k + 3] * (1 - w) + w; const n = 1 / Math.hypot(L[k], L[k + 1], L[k + 2], L[k + 3]); L[k] *= n; L[k + 1] *= n; L[k + 2] *= n; L[k + 3] *= n; } f.R.multiplyScalar(1 - w); f.lift = 0; }
+  rest(f, w = 1) { const L = f.L; for (let k = 0; k < NB * 4; k += 4) { L[k] *= 1 - w; L[k + 1] *= 1 - w; L[k + 2] *= 1 - w; L[k + 3] = L[k + 3] * (1 - w) + w; const n = 1 / hyp(L[k], L[k + 1], L[k + 2], L[k + 3]); L[k] *= n; L[k + 1] *= n; L[k + 2] *= n; L[k + 3] *= n; } f.R.multiplyScalar(1 - w); f.lift = 0; }
   /* extra rotation of a bone in its parent's frame */
   turn(f, b, x, y, z, a) { if (!a) return; axis(t4, x, y, z, a); qm(u4, t4, 0, f.L, 4 * b); f.L.set(u4, 4 * b); }
   bone(f, i) {

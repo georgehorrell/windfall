@@ -1,6 +1,6 @@
 // Turns what a person is doing (speed, seat, what each arm is up to, where they look) into bones. Clips first, then limbs are reached to their targets.
 import * as THREE from 'three';
-import { clamp, damp, wrapAngle } from '../core/geo.js';
+import { clamp, damp, wrapAngle, hyp } from '../core/geo.js';
 import { ARM, LEG, HEAD, NECK, SP1, SP2, SP3 } from './people_rig.js';
 const ID = new THREE.Quaternion(), hq = new THREE.Quaternion(), hq2 = new THREE.Quaternion(), pole = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), M = new THREE.Matrix4();
 /* Each arm pose: (S shoulder, k size, s +1 right / -1 left, person, time, figure, rig). Where: the wrist, or with hold the point of the hand given there (along the fingers, out of the palm, towards the thumb).
@@ -15,7 +15,7 @@ const about = (g, g2, over) => { T.g = g; T.g2 = g2; T.pin = -1; T.over = over; 
 const hold = (f, p, t) => { T.h[0] = f; T.h[1] = p; T.h[2] = t; T.hold = T.h; };
 /* the hand closes round something that runs along t (the way the thumb end of the fist points), square to the forearm as it comes from the elbow */
 const round = (S, k, s, tx, ty, tz) => {
-  const l = .265 * k / Math.hypot(T.e[0], T.e[1], T.e[2]); let x = T.x - S.x - T.e[0] * l, y = T.y - S.y - T.e[1] * l, z = T.z - S.z - T.e[2] * l; const c = x * tx + y * ty + z * tz, n = 1 / (Math.hypot(x - c * tx, y - c * ty, z - c * tz) || 1); x = (x - c * tx) * n; y = (y - c * ty) * n; z = (z - c * tz) * n; face(x, y, z, s * (ty * z - tz * y), s * (tz * x - tx * z), s * (tx * y - ty * x));
+  const l = .265 * k / hyp(T.e[0], T.e[1], T.e[2]); let x = T.x - S.x - T.e[0] * l, y = T.y - S.y - T.e[1] * l, z = T.z - S.z - T.e[2] * l; const c = x * tx + y * ty + z * tz, n = 1 / (hyp(x - c * tx, y - c * ty, z - c * tz) || 1); x = (x - c * tx) * n; y = (y - c * ty) * n; z = (z - c * tz) * n; face(x, y, z, s * (ty * z - tz * y), s * (tz * x - tx * z), s * (tx * y - ty * x));
 };
 const gp = [0, 0, 0, 1, 0], NEAR = [-.85, .5, 0];
 export const ARMS = {
@@ -27,7 +27,7 @@ export const ARMS = {
   tap: (S, k, s, p, t, f, rig) => {
     const q = p.target, N = p.targetN || NEAR, ph = p.props.length && p.props[p.props.length - 1].kind === 'phone'; at(q[0], q[1], q[2], -.25, -1, s * .30); const L = f.v.limb[0][s > 0 ? 1 : 0], K = L.k, up = clamp((q[1] - .09 * k - f.v.J[3 * L.i + 1] + .262 * k) / (.24 * k), -1, 1), g = clamp(.36 - Math.asin(up), -.06, .60) / 2; fist(g * 1.1, g * .9, .2, 1); rig.pad(f, s > 0 ? 1 : 0, g * 1.1, g * .9,          // the higher the reader, the straighter the fingers
       ph ? .032 - .095 / K : .018 - .0775 / K, .010, gp); hold(gp[0], gp[1], gp[2] - (ph ? .008 * K : 0));
-    let ux = -N[0] * N[1], uy = 1 - N[1] * N[1], uz = -N[2] * N[1], l = 1 / Math.hypot(ux, uy, uz), n0 = N[0], n1 = N[1], n2 = N[2]; ux *= l; uy *= l; uz *= l; n0 = n0 * .94 + ux * .34; n1 = n1 * .94 + uy * .34; n2 = n2 * .94 + uz * .34; ux = ux * .94 - N[0] * .34; uy = uy * .94 - N[1] * .34; uz = uz * .94 - N[2] * .34;          // twenty degrees short of flat: the fingers are behind the card
+    let ux = -N[0] * N[1], uy = 1 - N[1] * N[1], uz = -N[2] * N[1], l = 1 / hyp(ux, uy, uz), n0 = N[0], n1 = N[1], n2 = N[2]; ux *= l; uy *= l; uz *= l; n0 = n0 * .94 + ux * .34; n1 = n1 * .94 + uy * .34; n2 = n2 * .94 + uz * .34; ux = ux * .94 - N[0] * .34; uy = uy * .94 - N[1] * .34; uz = uz * .94 - N[2] * .34;          // twenty degrees short of flat: the fingers are behind the card
     const cx = uy * n2 - uz * n1, cy = uz * n0 - ux * n2, cz = ux * n1 - uy * n0, C = .72, D = .69 * (cz * s > 0 ? -1 : 1);      // up the reader's face, leaning in from the shoulder
     ux = ux * C + cx * D; uy = uy * C + cy * D; uz = uz * C + cz * D; const c = gp[3], n = gp[4]; face(ux * c - n0 * n, uy * c - n1 * n, uz * c - n2 * n, ux * n + n0 * c, uy * n + n1 * c, uz * n + n2 * c);
   },
@@ -45,7 +45,7 @@ export const ARMS = {
   oarup: (S, k, s) => { at(S.x + .24 * k, S.y - .12 * k, S.z + s * .08 * k, -.1, -1, s * .4); put(0, .05, -.15); fist(1.1, 1.05, .5, .5); },
   /* a hand laid on the thigh: LAP says for each figure how far the wrist is above the thigh bone, clothes and all, and how much the fingers point up or down from it */
   lap: (S, k, s, p, t, f) => {
-    const l = 3 * LEG[s > 0 ? 1 : 0], P = f.P, L = LAP[f.v.name] || LAP.any, u = L[2]; let x = P[l + 3] - P[l], y = P[l + 4] - P[l + 1]; const z = P[l + 5] - P[l + 2], n = 1 / (Math.hypot(x, y) || 1), h = L[0]; at(P[l] + x * u - y * n * h, P[l + 1] + y * u + x * n * h, P[l + 2] + z * u + s * L[3], -.6, -.75, s * .7);
+    const l = 3 * LEG[s > 0 ? 1 : 0], P = f.P, L = LAP[f.v.name] || LAP.any, u = L[2]; let x = P[l + 3] - P[l], y = P[l + 4] - P[l + 1]; const z = P[l + 5] - P[l + 2], n = 1 / (hyp(x, y) || 1), h = L[0]; at(P[l] + x * u - y * n * h, P[l + 1] + y * u + x * n * h, P[l + 2] + z * u + s * L[3], -.6, -.75, s * .7);
     x *= n; y *= n; const C = Math.cos(L[1]), D = Math.sin(L[1]), a = x * C - y * D, b = y * C + x * D; face(a, b, -s * .10, b, -a, 0); fist(.06, .12, .1, .1);
   },
   bag: (S, k, s) => { at(S.x + .10 * k, S.y - .02 * k, S.z - s * .035 * k, .1, -1, s * .35); put(.35, .12, .05); fist(1.1, 1.1, .4, .6); },
@@ -107,5 +107,5 @@ export function pose(rig, p, dt, time) {
 }
 /* the recorded waiting is by somebody restless; keep the rhythm, lose most of the lean */
 const CALM = [0, .75, 1, .7, 2, .7, 3, .7, 4, .55, 5, .5, 20, .6, 21, .5, 22, .6, 24, .6, 25, .5, 26, .6];
-function calm(f) { const L = f.L; f.R.x *= .4; f.R.z *= .4; for (let q = 0; q < CALM.length; q += 2) { const i = 4 * CALM[q], k = 1 - CALM[q + 1], w = L[i + 3] < 0 ? -1 : 1; let x = L[i] * w * k, y = L[i + 1] * w * k, z = L[i + 2] * w * k, u = L[i + 3] * w * k + CALM[q + 1]; const n = 1 / Math.hypot(x, y, z, u); L[i] = x * n; L[i + 1] = y * n; L[i + 2] = z * n; L[i + 3] = u * n; } }
+function calm(f) { const L = f.L; f.R.x *= .4; f.R.z *= .4; for (let q = 0; q < CALM.length; q += 2) { const i = 4 * CALM[q], k = 1 - CALM[q + 1], w = L[i + 3] < 0 ? -1 : 1; let x = L[i] * w * k, y = L[i + 1] * w * k, z = L[i + 2] * w * k, u = L[i + 3] * w * k + CALM[q + 1]; const n = 1 / hyp(x, y, z, u); L[i] = x * n; L[i + 1] = y * n; L[i + 2] = z * n; L[i + 3] = u * n; } }
 export const figureMatrix = (x, y, z, h, out = M) => { const C = Math.cos(h), S = Math.sin(h); return out.set(C, 0, S, x, 0, 1, 0, y, -S, 0, C, z, 0, 0, 0, 1); };       // three.js position, heading h

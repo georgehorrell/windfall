@@ -3,6 +3,10 @@ import { tex } from '../core/assets.js';
 /* Broad variation (weathering, moss, glass that is not quite flat) comes from the ground's noise sheet: tiles, four channels of mean .5; r is the finest (about 24 lumps across), then g (8), b (4), a (3).
    One read with mip levels costs less than one calculated noise and does not shimmer. */
 const noise = U => { if (!U.uN) { U.uN = { value: null }; tex('assets/ground/noise.png', { srgb: false }).then(t => { U.uN.value = t; }, e => console.warn('noise', e)); } return U; };
+/* Colour correction by layer, in linear light: stock brick and slate. Measured: each surface against the white paint beside it, in survey photographs and in the game. Stock came out too dark and too red, slate too
+   pale; red brick and stucco matched and are left alone. It multiplies the vertex tint, so it costs nothing per pixel. */
+const FIX = { 0: [1.28, 1.52, 1.5], 7: [.58, .58, .58] };
+const FIXES = `const vec3 LF[12] = vec3[12](${Array.from({ length: 12 }, (_, i) => `vec3(${(FIX[i] || [1, 1, 1]).map(v => (v ** (1 / 2.2)).toFixed(4))})`)});`;
 const VARY = `
 varying vec3 vT; varying vec3 vB; varying vec3 vW;`;
 const TANG = `
@@ -16,7 +20,7 @@ export function opaqueMaterial(U) {
   noise(U); const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 });
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aUv; attribute vec4 aC; attribute vec4 aD; varying vec2 vU; varying vec4 vC; flat varying vec4 vD;' + VARY).replace('#include <begin_vertex>', '#include <begin_vertex>\n vU = aUv; vC = aC; vD = aD;' + TANG);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aUv; attribute vec4 aC; attribute vec4 aD; varying vec2 vU; varying vec4 vC; flat varying vec4 vD;' + VARY + FIXES).replace('#include <begin_vertex>', '#include <begin_vertex>\n vU = aUv; vC = aC; vC.rgb *= LF[int(aD.x + .5)]; vD = aD;' + TANG);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 varying vec2 vU; varying vec4 vC; flat varying vec4 vD;${VARY}
 uniform sampler2DArray tA; uniform sampler2DArray tN; uniform sampler2D uN; uniform float uWet; uniform float uNight;${NOISE}
@@ -46,7 +50,7 @@ const float NS[12] = float[12](1.1, 1.0, 1.1, .9, .5, .8, 1.0, 1.0, 1.1, .7, .6,
  { vec2 nx = texture(tN, buv).rg * 2. - 1.; nx *= NS[bl] * (vD.w > 0. ? .25 : 1.); normal = normalize(normalize(vT) * nx.x * faceDirection + normalize(vB) * nx.y * faceDirection + normal * sqrt(max(.05, 1. - dot(nx, nx)))); }`)
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.indirectDiffuse *= .35 + .65 * vC.a; reflectedLight.indirectSpecular *= vC.a * vC.a;');
   };
-  m.customProgramCacheKey = () => 'bld-solid2'; return m;
+  m.customProgramCacheKey = () => 'bld-solid3'; return m;
 }
 const DETAIL = `
 varying vec2 vU; varying vec4 vC; flat varying vec4 vD; flat varying vec2 vS;${VARY}

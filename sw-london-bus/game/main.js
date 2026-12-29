@@ -41,6 +41,7 @@ const ctx = window.__bus = {
 async function boot() {
   const canvas = document.getElementById('gl');
   const renderer = ctx.renderer = new THREE.WebGLRenderer({ canvas, antialias: q.get('tier') === '0' || q.has('nopost'), powerPreference: 'high-performance', preserveDrawingBuffer: q.has('shot') });
+  renderer.debug.checkShaderErrors = q.has('shot') || q.has('debug');   // asking for the log makes the browser finish every shader on the spot
   initAssets(renderer); renderer.setPixelRatio(q.has('shot') ? 1 : Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight, false);
   ctx.scene = new THREE.Scene(); ctx.camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, .08, 2500); ctx.scene.add(ctx.camera);
   addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight, false); ctx.camera.aspect = innerWidth / innerHeight; ctx.camera.updateProjectionMatrix(); ctx.emit('resize'); });

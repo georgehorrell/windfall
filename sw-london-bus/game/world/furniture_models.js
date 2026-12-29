@@ -7,7 +7,7 @@ export const COL = { steel: '#8d9193', galv: '#9a9d9c', dark: '#2b2e30', black: 
 export class B {
   constructor() { this.p = []; this.n = []; this.c = []; this.f = []; this.i = []; this.set('steel'); }
   set(col, rough = .5, metal = 0, glow = 0, lift = 0) { this.col = lin(COL[col] || col); this.fin = [rough, metal, glow / 16, lift]; return this; }
-  v(x, y, z, nx, ny, nz, lift) { this.p.push(x, y, z); this.n.push(nx, ny, nz); this.c.push(...this.col); this.f.push(this.fin[0], this.fin[1], this.fin[2], lift ?? this.fin[3]); return this.p.length / 3 - 1; }
+  v(x, y, z, nx, ny, nz, lift) { const l = Math.hypot(nx, ny, nz); if (l > 1e-6) { nx /= l; ny /= l; nz /= l; } this.p.push(x, y, z); this.n.push(nx, ny, nz); this.c.push(...this.col); this.f.push(this.fin[0], this.fin[1], this.fin[2], lift ?? this.fin[3]); return this.p.length / 3 - 1; }
   quad(a, b, c, d, n) { const k = [a, b, c, d].map(q => this.v(...q, ...n)); this.i.push(k[0], k[1], k[2], k[0], k[2], k[3]); return this; }
   /* box by centre and size, long edges broken by a small chamfer so they catch the light */
   box(x, y, z, sx, sy, sz, ch = 0, yaw = 0) {
@@ -28,7 +28,7 @@ export class B {
   }
   tube(pts, r, sides = 6, lift) {
     const base = this.p.length / 3, V = pts.map(p => new THREE.Vector3(...p)), t = new THREE.Vector3(), u = new THREE.Vector3(), w = new THREE.Vector3(), n = new THREE.Vector3(); let ref = null;
-    V.forEach((p, k) => { t.subVectors(V[Math.min(V.length - 1, k + 1)], V[Math.max(0, k - 1)]).normalize(); if (!ref) ref = Math.abs(t.y) > .9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0); u.crossVectors(ref, t).normalize(); w.crossVectors(t, u); const R = Array.isArray(r) ? r[k] : r; for (let j = 0; j <= sides; j++) { const a = j / sides * Math.PI * 2; n.copy(u).multiplyScalar(Math.cos(a)).addScaledVector(w, Math.sin(a)); this.v(p.x + n.x * R, p.y + n.y * R, p.z + n.z * R, n.x, n.y, n.z, lift); } });
+    V.forEach((p, k) => { t.subVectors(V[Math.min(V.length - 1, k + 1)], V[Math.max(0, k - 1)]).normalize(); if (!ref) ref = Math.abs(t.y) > .9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0); w.crossVectors(ref, t); if (w.lengthSq() > 1e-3) u.copy(w).normalize(); else u.addScaledVector(t, -u.dot(t)).normalize(); /* bent in line with ref: carry the last direction on */ w.crossVectors(t, u); const R = Array.isArray(r) ? r[k] : r; for (let j = 0; j <= sides; j++) { const a = j / sides * Math.PI * 2; n.copy(u).multiplyScalar(Math.cos(a)).addScaledVector(w, Math.sin(a)); this.v(p.x + n.x * R, p.y + n.y * R, p.z + n.z * R, n.x, n.y, n.z, lift); } });
     for (let k = 0; k < V.length - 1; k++) for (let j = 0; j < sides; j++) { const a = base + k * (sides + 1) + j, b = a + sides + 1; this.i.push(a, a + 1, b + 1, a, b + 1, b); } return this;
   }
   disc(x, y, z, r, sides = 14, rows = 1, bulge = 0) { /* faces +X */ const o = this.v(x + bulge, y, z, 1, 0, 0); for (let j = 0; j <= sides; j++) { const t = j / sides * Math.PI * 2; this.v(x, y + Math.sin(t) * r, z - Math.cos(t) * r, .96, Math.sin(t) * .28, -Math.cos(t) * .28); } for (let j = 0; j < sides; j++) this.i.push(o, o + 1 + j, o + 1 + j + 1); return this; }

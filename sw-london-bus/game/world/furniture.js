@@ -17,9 +17,10 @@ const LAMP = { slim: [.13, .145, .14], dark: [.022, .045, .037], black: [.012, .
 export async function create(ctx) {
   const root = new THREE.Group(); root.name = 'furniture'; root.matrixAutoUpdate = false; ctx.scene.add(root); const sheet = await createSheet(ctx), works = await gzJson('assets/furniture/works.json.gz').catch(() => ({}));
   const U = { uGlow: { value: [0, 1, 2, 3, 4, 5].map(() => new THREE.Vector3()) }, uWetF: { value: 0 }, sheet: { value: sheet.tex }, uPlate: { value: .0 } };
-  const LIFT = 'attribute vec4 fin; attribute vec4 iS; attribute vec3 iC;\n', lift = '#include <begin_vertex>\ntransformed.y += fin.w * iS.w;\n';
+  /* per item, in the batch's colour table: rgb = paint, or how bright red, amber and green are; a = lift */
+  const LIFT = 'attribute vec4 fin;\n', lift = '#include <begin_vertex>\nvec4 item = getBatchingColor( getIndirectIndex( gl_DrawID ) ); transformed.y += fin.w * item.a;\n';
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5 }); mat.onBeforeCompile = s => { Object.assign(s.uniforms, U);
-    s.vertexShader = LIFT + 'varying vec4 vFin; varying vec4 vS; varying vec3 vIC, vL;\n' + s.vertexShader.replace('#include <begin_vertex>', lift + 'vFin = fin; vS = iS; vIC = iC; vL = position;');
+    s.vertexShader = LIFT + 'varying vec4 vFin; varying vec4 vS; varying vec3 vIC, vL;\n' + s.vertexShader.replace('#include <color_vertex>', 'vColor = vec4( color, 1. );').replace('#include <begin_vertex>', lift + 'vFin = fin; vS = item; vIC = item.rgb; vL = position;');
     s.fragmentShader = 'varying vec4 vFin; varying vec4 vS; varying vec3 vIC, vL; uniform vec3 uGlow[ 6 ]; uniform float uWetF;\nfloat h3( vec3 p ) { p = fract( p * .3183099 + .1 ); p *= 17.; return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) ); }\nfloat n3( vec3 x ) { vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3. - 2. * f ); return mix( mix( mix( h3( i ), h3( i + vec3( 1, 0, 0 ) ), f.x ), mix( h3( i + vec3( 0, 1, 0 ) ), h3( i + vec3( 1, 1, 0 ) ), f.x ), f.y ), mix( mix( h3( i + vec3( 0, 0, 1 ) ), h3( i + vec3( 1, 0, 1 ) ), f.x ), mix( h3( i + vec3( 0, 1, 1 ) ), h3( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z ); }\n' + s.fragmentShader
       .replace('#include <color_fragment>', /* paint, then rain streaks, splashed dirt near the ground, sun-bleached tops */`int ch = int( vFin.z * 16. + .5 ); vec3 base = ch == 6 ? vIC : vColor.rgb; float gr = n3( vec3( vL.x * 9., vL.y * 1.6, vL.z * 9. ) + vS.xyz * 0. ), g2 = n3( vL * 38. ), low = exp( - vL.y * 3.2 ); float dirt = clamp( low * .75 + ( gr - .55 ) * .5 + ( g2 - .5 ) * .16, 0., .8 ); diffuseColor.rgb = mix( base * ( .92 + .16 * gr ), vec3( .10, .088, .07 ), ch == 0 || ch == 6 ? dirt * .55 : 0. );`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp( vFin.x + ( ch == 0 || ch == 6 ? dirt * .35 + ( gr - .5 ) * .14 : 0. ) - uWetF * .18, .04, 1. );')
@@ -27,10 +28,14 @@ export async function create(ctx) {
       .replace('#include <emissivemap_fragment>', 'if ( ch > 0 && ch < 6 ) { float on = ch == 1 ? vS.x : ch == 2 ? vS.y : ch == 3 ? vS.z : 1.; vec2 lz = fract( vL.yz * 62. ) - .5; float led = ch < 4 ? mix( 1., .45 + 1.1 * smoothstep( .42, .2, length( lz ) ), 1. - smoothstep( .15, .5, fwidth( vL.y * 62. ) ) ) : 1.; totalEmissiveRadiance += uGlow[ ch ] * on * led; }'); };
   const dm = new THREE.MeshDepthMaterial(); dm.onBeforeCompile = s => { s.vertexShader = LIFT + s.vertexShader.replace('#include <begin_vertex>', lift); };
   const glass = new THREE.MeshStandardMaterial({ color: 0x9fb2ae, roughness: .05, metalness: 0, transparent: true, opacity: .17, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.6 });
-  const M = {}; let draws = 0;
-  const mkPool = (g, cap, far, name) => { const m = new THREE.InstancedMesh(g, mat, cap), s = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4), c = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3); g.setAttribute('iS', s); g.setAttribute('iC', c); for (const a of [m.instanceMatrix, s, c]) a.setUsage(THREE.DynamicDrawUsage); m.name = name; m.count = 0; m.visible = false; m.frustumCulled = false; m.matrixAutoUpdate = false; m.castShadow = m.receiveShadow = true; m.customDepthMaterial = dm; if (far) m.layers.enable(3); root.add(m); return { m, s, c, n: 0, cap, src: [] }; };
-  /* geometry is made the first time a kind is seen */
-  const pool = (k, far) => { const id = k + (far ? '~' : ''); return M[id] ||= mkPool(MODELS[k](far), SPEC[k][0], SPEC[k][3], id); };
+  /* all painted things are two draws: batches that skip whatever is out of view, one for what casts into the wide shadow cascade and one for the rest. Every model is made at the start, so nothing is built mid-drive */
+  const M = {}, mkBatch = (wide, cap) => {
+    const G = [], name = wide ? 'furniture tall' : 'furniture low'; let nv = 0, ni = 0; for (const k in SPEC) if (!!SPEC[k][3] === wide) for (const far of SPEC[k][2] ? [false, true] : [false]) { const g = MODELS[k](far); nv += g.attributes.position.count; ni += g.index.count; G.push([k, k + (far ? '~' : ''), g]); }
+    const m = new THREE.BatchedMesh(cap, nv, ni, mat); m.name = name; m.sortObjects = false; m.frustumCulled = false; m.matrixAutoUpdate = false; m.castShadow = m.receiveShadow = true; m.customDepthMaterial = dm; if (wide) m.layers.enable(3); const B = { m, n: 0, cap, was: 0 }, s = new THREE.Sphere();
+    for (const [k, id, g] of G) { const gid = m.addGeometry(g); m.getBoundingSphereAt(gid, s); if (/^lamp/.test(k)) { const q = m._geometryInfo[gid].boundingSphere; if (q) { q.center.y += 3.5; q.radius += 4; } } /* the shaft grows with the item */ M[id] = { b: B, gid, n: 0, cap: SPEC[k][0] }; }
+    const zero = new THREE.Vector4(); for (let i = 0; i < cap; i++) { m.addInstance(0); m.setColorAt(i, zero); m.setVisibleAt(i, false); } m.visible = false; root.add(m); return B;
+  }, batches = [mkBatch(true, 484), mkBatch(false, 1024)], lamps = [], item = new THREE.Vector4();
+  const pool = (k, far) => M[k + (far ? '~' : '')];
   const glassPool = {}; const gpool = k => glassPool[k] ||= (() => { const m = new THREE.InstancedMesh(MODELS[k](), glass, 14); m.count = 0; m.visible = false; m.frustumCulled = false; m.matrixAutoUpdate = false; m.renderOrder = 2; root.add(m); return { m, n: 0 }; })();
   /* plates: quads cut from the sign sheet, grey aluminium behind */
   const pg = new THREE.InstancedBufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, -.5, .5, 0, -.5, -.5, 0, .5, -.5, 0, .5, .5]), 3)); pg.setAttribute('normal', new THREE.BufferAttribute(new Float32Array([1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0]), 3)); pg.setIndex([0, 1, 2, 0, 2, 3]); pg.instanceCount = 0;
@@ -100,10 +105,10 @@ export async function create(ctx) {
     const s = u.st, f = u.from, a = u.h - f.h, c = Math.cos(a), q = Math.sin(a), rx = p.x - f.x, ry = p.y - f.y, k = u.h, e = Math.abs(s.dx * Math.cos(k) + s.dy * Math.sin(k)) * u.len / 2 + Math.abs(-s.dx * Math.sin(k) + s.dy * Math.cos(k)) * u.wid / 2;
     tl.setFromAxisAngle(ax.set(-s.dy, 0, -s.dx), s.th); v.set(rx * c - ry * q, height, -(rx * q + ry * c)).applyQuaternion(tl); const g = e * (1 - Math.cos(s.th)); v.x += u.x + s.dx * g; v.z -= u.y + s.dy * g; v.y += s.z + e * Math.sin(s.th); qt.setFromAxisAngle(YA, p.h + a).premultiply(tl); return s;
   }
-  function drawPart(p, o, i) { if (p.u?.st) pose(p, p.u, p.z - p.u.z); else { v.set(p.x, p.z, -p.y); qt.setFromAxisAngle(YA, p.h); } mtx.compose(v, qt, sc.set(1, p.sy || 1, p.sy || 1)); o.m.instanceMatrix.array.set(mtx.elements, i * 16); }
+  function drawPart(p, o, i) { if (p.u?.st) pose(p, p.u, p.z - p.u.z); else { v.set(p.x, p.z, -p.y); qt.setFromAxisAngle(YA, p.h); } mtx.compose(v, qt, sc.set(1, p.sy || 1, p.sy || 1)); o.b.m.setMatrixAt(i, mtx); }
   function drawPlate(s, i) { const [A, , , T] = pa.map(a => a.array); if (s.u?.st) { const t = pose(s, s.u, s.z - s.u.z); A[i] = v.x; A[i + 1] = v.y; A[i + 2] = v.z; A[i + 3] = s.h + s.u.h - s.u.from.h; T[i] = -t.dy * t.th; T[i + 1] = 0; T[i + 2] = -t.dx * t.th; } else { A[i] = s.x; A[i + 1] = s.z; A[i + 2] = -s.y; A[i + 3] = s.h; const t = s.lean || 0; T[i] = Math.sin(s.h) * t; T[i + 1] = 0; T[i + 2] = Math.cos(s.h) * t; } }
   /* only the struck thing's own slots are written again */
-  function draw(u) { if (dirty) return; for (const p of u.parts) if (p.n === round) { drawPart(p, p.o, p.i); const a = p.o.m.instanceMatrix; a.addUpdateRange(p.i * 16, 16); a.needsUpdate = true; } for (const s of u.plates) if (s.n === round) { drawPlate(s, s.i); for (const a of [pa[0], pa[3]]) { a.addUpdateRange(s.i, 4); a.needsUpdate = true; } } }
+  function draw(u) { if (dirty) return; for (const p of u.parts) if (p.n === round) drawPart(p, p.o, p.i); for (const s of u.plates) if (s.n === round) { drawPlate(s, s.i); for (const a of [pa[0], pa[3]]) { a.addUpdateRange(s.i, 4); a.needsUpdate = true; } } }
   let round = 0;
   async function load(cx, cy) {
     const N = ctx.mods.net; if (!N || !N.furniture) return; const k = cellKey(cx, cy); if (cells.has(k)) return; const rec = []; cells.set(k, rec); let list = [];
@@ -111,18 +116,21 @@ export async function create(ctx) {
   }
   const at = new THREE.Vector3(1e9, 0, 0), live = [], mtx = new THREE.Matrix4(), qt = new THREE.Quaternion(), YA = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), sc = new THREE.Vector3(); let dirty = true;
   function deal() {
-    round++; ctx.camera.getWorldPosition(at); for (const o of Object.values(M)) { o.n = 0; o.src.length = 0; } for (const o of Object.values(glassPool)) o.n = 0; live.length = 0; const pl = [];
+    round++; ctx.camera.getWorldPosition(at); for (const k in M) M[k].n = 0; for (const b of batches) b.n = 0; lamps.length = 0; for (const o of Object.values(glassPool)) o.n = 0; live.length = 0; const pl = [];
     for (const rec of cells.values()) for (const r of rec) { const d = Math.hypot(r.x - at.x, r.y + at.z); if (d > 430) continue; for (const p of r.P) { const sp = SPEC[p.m]; if (d < sp[1]) live.push({ p, d }); } if (d < 170) for (const s of r.S) pl.push({ s, d }); }
     live.sort((a, b) => a.d - b.d);
-    for (const { p, d } of live) { const sp = SPEC[p.m], o = pool(p.m, sp[2] && d > sp[2]); if (o.n >= o.cap) continue; const i = o.n++; drawPart(p, o, i); if (p.u) { p.o = o; p.i = i; p.n = round; } o.s.array[i * 4 + 3] = p.lift; if (p.c) o.c.array.set(p.c, i * 3); if (p.sig !== undefined || p.bel !== undefined) o.src.push([i, p]); if (p.glass && d < 120) { const g = gpool(p.glass); if (g.n < 14) g.m.instanceMatrix.array.set(mtx.elements, 16 * g.n++); } }
-    for (const o of Object.values(M)) { o.m.count = o.n; o.m.visible = o.n > 0; if (o.n) for (const [a, k] of [[o.m.instanceMatrix, 16], [o.s, 4], [o.c, 3]]) { a.clearUpdateRanges(); a.addUpdateRange(0, o.n * k); a.needsUpdate = true; } } for (const g of Object.values(glassPool)) { g.m.count = g.n; g.m.visible = g.n > 0; g.m.instanceMatrix.needsUpdate = true; }
+    for (const { p, d } of live) { const sp = SPEC[p.m], o = pool(p.m, sp[2] && d > sp[2]), B = o.b; if (o.n >= o.cap || B.n >= B.cap) continue; o.n++; const i = B.n++; B.m.setGeometryIdAt(i, o.gid); B.m.setVisibleAt(i, true); drawPart(p, o, i); if (p.u) { p.o = o; p.i = i; p.n = round; } const c = p.c; B.m.setColorAt(i, c ? item.set(c[0], c[1], c[2], p.lift) : item.set(0, 0, 0, p.lift)); if (p.sig !== undefined || p.bel !== undefined) { p.li = i; p.lb = B.m; p.ls = -1; lamps.push(p); } if (p.glass && d < 120) { const g = gpool(p.glass); if (g.n < 14) g.m.instanceMatrix.array.set(mtx.elements, 16 * g.n++); } }
+    for (const b of batches) { for (let i = b.n; i < b.was; i++) b.m.setVisibleAt(i, false); b.was = b.n; b.m.visible = b.n > 0; } for (const g of Object.values(glassPool)) { g.m.count = g.n; g.m.visible = g.n > 0; g.m.instanceMatrix.needsUpdate = true; }
     pl.sort((a, b) => a.d - b.d); sheet.age(); let n = 0; const [, B, C] = pa.map(a => a.array);
     for (const { s, d } of pl) { if (n >= PLATES) break; let r = s.rect; if (!r) { if (d > 130) continue; r = sheet.slot(s.slot, s.key, s.o, d); if (!r) continue; } const i = 4 * n++; drawPlate(s, i); s.i = i; s.n = round; B[i] = r[0]; B[i + 1] = r[1]; B[i + 2] = r[2]; B[i + 3] = r[3] * (s.vh || 1); C[i] = s.w; C[i + 1] = s.hh; C[i + 2] = s.lit || 0; }
     pg.instanceCount = n; plates.visible = n > 0; for (const a of pa) { a.clearUpdateRanges(); a.addUpdateRange(0, n * 4); a.needsUpdate = true; } dirty = false;
   }
   let tick = 1; const set = (i, r, g, b, k = 1) => U.uGlow.value[i].set(r * k, g * k, b * k);
   function states(time) {
-    const N = ctx.mods.net; for (const o of Object.values(M)) if (o.src.length) { for (const [i, p] of o.src) { let r = 0, a = 0, g = 0; if (p.bel !== undefined) a = (time * .75 + p.bel) % 1 < .5 ? 1 : .03; else { const s = N.signals[p.sig], q = s ? s.state(p.group) : 'r'; r = q === 'r' || q === 'ra' ? 1 : 0; a = q === 'a' || q === 'ra' ? 1 : 0; g = q === 'g' ? 1 : q === 'f' ? (p.group === 'p' && time * 1.4 % 1 < .5 ? 1 : 0) : 0; } const w = o.s.array; w[i * 4] = r; w[i * 4 + 1] = a; w[i * 4 + 2] = g; } o.s.clearUpdateRanges(); o.s.needsUpdate = true; }
+    const N = ctx.mods.net; for (const p of lamps) {
+      let r = 0, a = 0, g = 0; if (p.bel !== undefined) a = (time * .75 + p.bel) % 1 < .5 ? 1 : .03; else { const s = N.signals[p.sig], q = s ? s.state(p.group) : 'r'; r = q === 'r' || q === 'ra' ? 1 : 0; a = q === 'a' || q === 'ra' ? 1 : 0; g = q === 'g' ? 1 : q === 'f' ? (p.group === 'p' && time * 1.4 % 1 < .5 ? 1 : 0) : 0; }
+      const k = r + a * 2 + g * 4; if (k !== p.ls) { p.ls = k; p.lb.setColorAt(p.li, item.set(r, a, g, p.lift)); }
+    }
   }
   return {
     name: 'furniture', sheet, pools: M, plates, knock: K,
