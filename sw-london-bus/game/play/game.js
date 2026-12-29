@@ -30,6 +30,9 @@ export async function create(ctx) {
   function scene() { const p = FIRST.find(valid) || { route: Object.keys(ctx.data.routes)[0], from: 0 }, r = ctx.data.routes[p.route]; setEnv({ hour: 15.25, weather: 'clear' }); ctx.placeBus(r, r.stops[p.from].s + 14); }
   const within = (p, s) => Promise.race([Promise.resolve(p).catch(() => {}), new Promise(r => setTimeout(r, s * 1000))]);
 
+  /* ask for every shader the loaded scene needs, together, and give the graphics driver a moment to finish them in the background; asked for one by one while drawing, each would be waited for */
+  const shaders = async () => { try { if (ctx.ready) await within(ctx.ready(), 6); } catch (e) { ctx.warn('shaders', e); } };
+
   /* ---------- a shift ---------- */
   async function startShift(o) {
     const r = ctx.data.routes[o.route] || Object.values(ctx.data.routes)[0], n = r.stops.length - 1, from = clamp(o.from | 0, 0, n - 1), to = clamp(o.to ?? from + 7, from + 1, n);
@@ -41,7 +44,7 @@ export async function create(ctx) {
     if (o.s !== undefined && Math.abs(shift.stops[next].s - shift.door - s) > 1.5) { shift.phase = 'run'; shift.here = Math.max(from, next - 1); shift.pub.next = next; shift.t = Math.max(0, shift.time[next].arr - 40); } else shift.next0 = true;
     ctx.emit('shift:start', { shift: shift.pub }); ctx.emit('cam', { cam: b.cam });
     shift.spawn(shift.pub.next); shift.spawn(shift.pub.next + 1); if (shift.next0) shift.startAtStop();
-    if (!o.instant) { menu.veil(true, 'Bringing the bus round'); await within(ctx.stream.settle(b.x, b.y, b.h, () => {}, true), 25); }
+    if (!o.instant) { menu.veil(true, 'Bringing the bus round'); ctx.hold = true; await within(ctx.stream.settle(b.x, b.y, b.h, () => {}, true), 25); await shaders(); ctx.hold = false; }
     coach = S.tips && !store.get('coached', false) && !SHOT ? new Coach() : null; lull = 0;
     menu.hide(); setPhase('drive'); if (!o.instant) { await new Promise(r => setTimeout(r, 120)); menu.veil(false); say(`${e.hour < 12 ? 'Morning' : e.hour < 17 ? 'Afternoon' : 'Evening'}, ${r.route}. Control here. Leave when you're ready.`); }
     return shift;
@@ -130,7 +133,7 @@ export async function create(ctx) {
   ctx.on('ready', async () => {
     ctx.emit('settings', settingsOut(ctx)); document.body.dataset.phase = ctx.phase; if (SHOT) return;
     const L = loading(), b = ctx.state.bus, base = pending.done; const tick = p => { const a = pending.total > base ? (pending.done - base) / (pending.total - base) : 1; L.set(.45 + .55 * (.8 * p + .2 * a), p < .5 ? 'Laying out Teddington' : p < .85 ? 'Filling the high street' : 'Sweeping up the leaves'); };
-    await within(ctx.stream.settle(b.x, b.y, b.h, tick, true), 60); L.ready(); ctx.emit('loaded', {});
+    ctx.hold = true; await within(ctx.stream.settle(b.x, b.y, b.h, tick, true), 60); await shaders(); ctx.hold = false; ctx.emit('loaded', {}); L.ready(); offline(ctx);
     let went = false; function go() { if (went) return; went = true; input.captures.splice(input.captures.indexOf(any), 1); try { const s = sound(); if (s && s.unlock) s.unlock(); } catch (e) { ctx.warn('unlock', e); } awake(); L.gone(); menu.title(); window.__started = true; }
     const any = () => { go(); return true; }; input.captures.unshift(any); L.e.addEventListener('click', go);
     addEventListener('keydown', go, { once: true }); if (ctx.q.has('autostart')) go();
@@ -138,7 +141,6 @@ export async function create(ctx) {
   // Full screen and an awake screen, where the browser allows them. iPhones only do the second.
   let lock = null; const wake = async () => { try { if (!lock && navigator.wakeLock && !document.hidden) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => lock = null); } } catch {} };
   function awake() { wake(); document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); }); try { const d = document.documentElement; if (input.device === 'touch' && d.requestFullscreen && !matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches) d.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); } catch {} }
-  offline(ctx);
   return { startShift, update, pause, resume, rescue, menu, hud, get shift() { return shift; }, FULL_ROUTES: act.full };
 }
 

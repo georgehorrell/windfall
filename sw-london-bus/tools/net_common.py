@@ -13,8 +13,10 @@ def save(p,o):
     return os.path.getsize(p)
 def xy(f): return np.asarray(f,float).reshape(-1,2)/10
 def dm(v): return int(round(float(v)*10))
+def gaussian(a):
+    from scipy.ndimage import gaussian_filter1d; return gaussian_filter1d(a,2.5,axis=0,mode='nearest')
 class World:
-    def __init__(w):
+    def __init__(w,fit=True):
         r=load('data/roads.json.gz'); w.tags=r['tags']; w.links={l[0]:l for l in r['links']}
         w.routes={x['route']+'-'+x['dir']:x for x in load('data/routes.json.gz')}
         S=load('data/surface.json.gz')['polys']; w.spoly=[]; w.sgrade=[]; w.sband=[]
@@ -28,8 +30,29 @@ class World:
         # what photographs and surveys of the R68 add: parking bays, room round the refuges, the refuges themselves
         import net_kerbs; w.sv=net_kerbs.Survey(w.routes)
         for g in w.sv.strips: w.spoly.append(g); w.sgrade.append(0); w.sband.append(0)
+        if fit: w.fit()
         w.stree=STRtree(w.spoly)
         w._b=None
+    def fit(w):
+        """streets laid between the walls that line them: data/net_fit.json, made by net_fit.py"""
+        p=os.path.join(ROOT,'data/net_fit.json')
+        for z in json.load(open(p)) if os.path.exists(p) else []:
+            A,B=np.array(z['old']),np.array(z['line']); C=LineString(A); wd,w0=np.array(z['w']),np.array(z['w0']); u=np.linspace(0,C.length,len(A)); moved={}; ids=set(z['links'])
+            at=lambda v:np.array([np.interp(v,u,B[:,0]),np.interp(v,u,B[:,1])])
+            for i in z['links']:
+                l=w.links[i]; a=xy(l[4]); s0,s1=C.project(Point(a[0])),C.project(Point(a[-1])); q=np.array([at(v) for v in np.linspace(s0,s1,max(2,int(abs(s1-s0)/4)+1))]); moved[l[1]],moved[l[2]]=q[0],q[-1]
+                g=l[3]
+                if z['width']: g=len(w.tags); w.tags.append({**{k:v for k,v in w.tags[l[3]].items() if k not in('lanes:forward','lanes:backward','turn:lanes')},'lanes':str(z['lanes']),'width':str(z['width'])})
+                w.links[i]=[*l[:3],g,[dm(v) for c in q for v in c],*l[5:]]
+            keep=[]
+            for i,l in list(w.links.items()):
+                if i in ids or not(l[1] in moved or l[2] in moved): continue
+                a=xy(l[4]).copy(); a[0]=moved.get(l[1],a[0]); a[-1]=moved.get(l[2],a[-1]); w.links[i]=[*l[:4],[dm(v) for c in a for v in c],*l[5:]]; keep.append(LineString(a).buffer(width(w.tags[l[3]])/2,quad_segs=4))
+            t=np.gradient(gaussian(B),axis=0); t/=np.hypot(*t.T)[:,None]; N=np.c_[-t[:,1],t[:,0]]; band=Polygon(np.r_[B+N*wd[:,None]/2,(B-N*wd[:,None]/2)[::-1]]).buffer(0)
+            cut=C.buffer(w0.max()/2+1.5,cap_style=2).difference(shapely.union_all([band]+keep))
+            for k,g in enumerate(w.spoly):
+                if g.intersects(cut) and w.sgrade[k]==0: w.spoly[k]=g.difference(cut)
+            w.spoly.append(band); w.sgrade.append(0); w.sband.append(0)
     def tag(w,i): return w.tags[w.links[abs(i)][3]]
     def surface(w,b):
         """union of the carriageway inside a bounding box, hairline gaps closed"""

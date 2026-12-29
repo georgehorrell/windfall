@@ -41,4 +41,27 @@ for sd, a, b in sv.bays:
         R[r or 'added'] += 1
         if not r: out.append([round(x, 2), round(y, 2), round(h if (sd > 0) != (H(a, i, 5) < .12) else h + math.pi, 3), L])
     N += R; print(sd, a, b, dict(R))
-print(dict(N)); json.dump(out, open(os.path.join(ROOT, 'game/assets/cars/bays.json'), 'w'), separators=(',', ':'))
+# after s 6015: the bays in tools/survey/street_*.json, pushed up to the kerb of the road the game really has there
+import net_drives as ND; ND.junctions(W)
+def after():
+    for n in (6100, 6800, 7500, 8150):
+        for o in json.load(open(os.path.join(ROOT, f'tools/survey/street_{n}.json')))['features']:
+            if o['kind'] == 'parkingBay': yield o
+drive = LineString(xy(D['R68-in']['line'])); at = lambda s: (lambda p, q: (p.x, p.y, math.atan2(q.y - p.y, q.x - p.x)))(drive.interpolate(s), drive.interpolate(s + 1))
+for o in after():
+    sd = 1 if o.get('side', 'left' if o['off'] > 0 else 'right') == 'left' else -1; a, b = o.get('drive_s', o['s']); m = int((b - a) // 5.7); R = collections.Counter(); room = []
+    if 'line' in o:                                                   # the drawn line is surer than its s: find it on the drive line
+        a, b = sorted(drive.project(Point(p)) for p in (o['line'][0], o['line'][-1])); m = int((b - a) // 5.7)
+    x0, y0, _ = at((a + b) / 2); road = ND.road(W, (x0 - 90, y0 - 90, x0 + 90, y0 + 90)); shapely.prepare(road)
+    for i in range(m):
+        u = a + (b - a) * (i + .5) / m; x, y, h = at(u); nx, ny = -math.sin(h) * sd, math.cos(h) * sd; k = 0
+        while k < 14 and road.contains(Point(x + nx * k, y + ny * k)): k += .05
+        room.append(k); L = [4.2, 4.5, 4.4, 4.8, 4.3, 5.2][int(H(round(a), sd, i) * 6)]; r = None
+        for push in (1.08, .98, .9):
+            r = why(x + nx * (k - push), y + ny * (k - push), h, L)
+            if r != "bus's swept path": break
+        if k > 8.5: r = r or 'no kerb found'                           # an opening or forecourt, not the kerb
+        R[r or 'added'] += 1
+        if not r: out.append([round(x + nx * (k - push), 2), round(y + ny * (k - push), 2), round(h if (sd > 0) != (H(round(a), i, 5) < .12) else h + math.pi, 3), L])
+    N += R; print(sd, round(a), round(b), dict(R), 'line to kerb', round(min(room), 1), '-', round(max(room), 1), 'surveyed offset', o['off'])
+print(dict(N)); json.dump(out, open(os.environ.get('OUT', os.path.join(ROOT, 'game/assets/cars/bays.json')), 'w'), separators=(',', ':'))

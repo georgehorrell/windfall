@@ -1,7 +1,11 @@
 import { Line, CELL, cellKey, toCell, clamp } from './geo.js';
 const cache = new Map();
+const ahead = new Map();
+/* core/early.js: start the download now; the first gz(url) collects it */
+export const early = url => { const p = fetch(url); p.catch(() => {}); ahead.set(url, p); };
+export const uncollected = () => [...ahead.keys()];
 export async function gz(url) {
-  const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status);
+  const a = ahead.get(url); ahead.delete(url); const r = await (a ? a.catch(() => fetch(url)) : fetch(url)); if (!r.ok) throw new Error(url + ' ' + r.status);
   const b = new Uint8Array(await r.arrayBuffer());
   if (b[0] !== 0x1f || b[1] !== 0x8b) return b.buffer;            // the server already unpacked it
   return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();

@@ -29,6 +29,7 @@ SIGNALS=[(431,-139,34,'Ferry Road / Kingston Road'),(-662,-422,42,'Broad Street 
  (6320,5062,44,'Castelnau / Church Road'),(6414,4436,16,'Rocks Lane / Mill Hill Road'),(5996,3917,18,'Upper Richmond Road / Rocks Lane'),(5671,3894,18,'Upper Richmond Road / Priory Lane'),(4429,3863,22,'Sheen Lane'),(3736,3811,18,'Clifford Avenue'),(2899,3521,24,'Sheen Road / Manor Road'),
  (2655,-2139,40,'London Road / Cambridge Road'),(2805,-1999,16,'London Road / Coombe Road'),(3019,5869,18,'Kew Road / Mortlake Road')]
 RINGSIG=[(2110,3885,90,'Richmond Circus'),(2917,4184,60,'Manor Circus')]          # signalled roundabouts: each entry against the ring
+RINGOFF={'Manor Circus':[(2930,4182,0),(2919,4169,52),(2917,4200,4),(2900,4186,2)]}                                # seconds after the first, found by running traffic there
 CENTRES=[(100,1850,260,'heritage'),(1800,3380,420,'heritage'),(-480,-430,230,'town'),(2000,-2150,520,'town'),(4430,3870,300,'town'),(-1850,2560,260,'town'),(6320,5060,220,'town'),(2100,-4000,380,'town'),(-1750,4480,320,'town'),(3300,-5400,250,'town'),(1010,2560,230,'town'),(-2050,-1850,200,'heritage'),(-2050,-700,320,'town')]
 def centre(x,y):
     for a,b,r,k in CENTRES:
@@ -281,6 +282,7 @@ class Net:
         for S in N.sig:
             if S['off'] is None:
                 b=[(g.distance(Point(S['x'],S['y'])),g.project(Point(S['x'],S['y']))) for g in N.dr.values()]; b=[x for x in b if x[0]<40]; S['off']=round((b[0][1]/9)%88) if b else 0
+        N.ringwave()
         print('signals',nj,'junction +',len(N.sig)-nj,'crossing; zebras',sum(c['kind']=='zebra' for c in N.cross),'crossings',len(N.cross),'heads',sum(len(S['heads']) for S in N.sig))
         # along the routes
         N.rsig={};N.rcross={}
@@ -300,6 +302,41 @@ class Net:
                 for i in hits(c['x'],c['y'],c['h'],c['len']/2+.5,True): u=(c['x']-Q[i][0])*math.cos(h[i])+(c['y']-Q[i][1])*math.sin(h[i]); b.append([i*sc+u,c['id']])
             a.sort(); N.rsig[id]=[x for i,x in enumerate(a) if i==0 or x[0]-a[i-1][0]>4]; b.sort(); N.rcross[id]=b
             print(f'   {id}: signals {len(N.rsig[id])} crossings {len(b)}')
+    def ringwave(N):
+        """signalled roundabouts: the sets are timed one after another, so that what an arm lets in meets a green ring and the ring never fills"""
+        RA,AM,AR=2,3,2
+        for x,y,r,nm in RINGSIG:
+            Q=[S for S in N.sig if S['name']==nm and S['kind']=='junction']; Q.sort(key=lambda S:-math.atan2(S['y']-y,S['x']-x)); n=len(Q)      # clockwise, as traffic runs
+            if n<3: continue
+            rg=[next((g for (e,z),(i,g,_) in N.sigend.items() if i==S['id'] and N.E[e].ring),0) for S in Q]; T=[]
+            for S in Q:
+                G=list(S['green']); st=[0]; 
+                for g in G: st.append(st[-1]+RA+g+AM+AR)
+                k=max(0,88-st[-1]); G[0]+=k; T.append((G,[0,st[1]+k],max(88,st[-1])))
+            C=max(t[2] for t in T); c=np.array([[S['x'],S['y']] for S in Q]); tau=[float(np.hypot(*(c[(i+1)%n]-c[i])))*1.15/7+2 for i in range(n)]; t=np.arange(C)
+            on=[[(((t-T[i][1][g]-RA)%C)<T[i][0][g]).astype(float) for g in(0,1)] for i in range(n)]
+            def cost(o,show=False):
+                v=[0,0,0]
+                for i in range(n):
+                    j=(i+1)%n; k=(i+2)%n; red=1-on[j][rg[j]]; red2=1-on[k][rg[k]]; q=on[i][1-rg[i]]; m=on[i][rg[i]]; a=(t+o[i]+tau[i]-o[j]).round().astype(int)%C; b=(t+o[i]+tau[i]+tau[j]-o[k]).round().astype(int)%C
+                    v[0]+=(q*red[a]).sum(); v[1]+=(m*red[a]).sum(); v[2]+=(q*(1-red[a])*red2[b]).sum()
+                f=sum(on[i][1-rg[i]][(t-o[i]).astype(int)%C] for i in range(n)); return (v[0]+.4*v[1]+.5*v[2]) if not show else 'seconds of arm green that meet a red ring %d, ring green that does %d, most arms green at once %d for %d s'%(v[0],v[1],f.max(),(f==f.max()).sum())
+            print('  ',nm,'before:',cost([S['off'] for S in Q],True)); o=[S['off'] for S in Q]; fix=[next((d for a,b,d in RINGOFF.get(nm,[]) if math.hypot(S['x']-a,S['y']-b)<6),None) for S in Q]
+            if None not in fix: b=o[fix.index(0)]; o=[(b+d)%C for d in fix]
+            else:
+                best=(1e9,o)
+                for tr in range(24):
+                    z=[o[0]]+[int(H('ring',nm,tr,i)*C) for i in range(1,n)]; f=cost(z); go=True
+                    while go:
+                        go=False
+                        for i in range(1,n):
+                            for d in range(C):
+                                y2=z[:i]+[d]+z[i+1:]; g=cost(y2)
+                                if g<f-1e-6: f,z,go=g,y2,True
+                    if f<best[0]: best=(f,z)
+                o=best[1]
+            for S,v in zip(Q,o): S['off']=int(v)
+            print('  ',nm,'after: ',cost(o,True),[(round(S['x']),round(S['y']),S['off']) for S in Q])
     def kerbs(N,p,h,w):
         """middle and width of the road between its real kerbs, bays and all"""
         l=np.array([-math.sin(h),math.cos(h)]); u=w/2-.4+np.arange(0,4.4,.1); o=[]

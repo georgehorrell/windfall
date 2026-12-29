@@ -1,6 +1,7 @@
 import { initAssets } from './core/assets.js';
 import * as THREE from 'three';
 import { loadBase } from './core/data.js';
+import { askEarly } from './core/early.js';
 import { Streamer } from './core/stream.js';
 
 const q = new URLSearchParams(location.search), only = q.get('only') && q.get('only').split(','), skip = (q.get('skip') || '').split(',');
@@ -47,6 +48,7 @@ async function boot() {
   addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight, false); ctx.camera.aspect = innerWidth / innerHeight; ctx.camera.updateProjectionMatrix(); ctx.emit('resize'); });
   ctx.stream = new Streamer(ctx);
   ctx.data = await loadBase(p => ctx.emit('load', { what: 'map', p }));
+  if (!only) askEarly(ctx);
   const order = [];
   const got = await Promise.all(MODULES.map(async ([n, f]) => {
     if (only && !only.includes(n) || skip.includes(n)) return null;
@@ -64,6 +66,7 @@ async function boot() {
     const b = ctx.state.bus;
     for (const [n, m] of order) if (m.update) try { m.update(dt, ctx.time); } catch (e) { ctx.warn('update ' + n, e); }
     if (ctx.phase !== 'boot') ctx.stream.update(b.x, b.y, b.h);
+    if (ctx.hold) return;                                                 // behind the loading screen there is nothing to see: leave the processor to the loading
     const L = ctx.mods.light; if (L && L.render) L.render(dt); else renderer.render(ctx.scene, ctx.camera);
   };
   ctx.phase = 'title'; ctx.emit('ready');

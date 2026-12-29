@@ -40,14 +40,14 @@ class Sdf:
             gx[o]=c(G,0)-c(-G,0); gy[o]=c(0,G)-c(0,-G)
         n=np.hypot(gx,gy)+1e-6; return v,gx/n,gy/n
 # hand-drawn centrelines where the source is a tangle of service links: route -> points in order
-OVER={'285-in':[[(2150,-1983.8),(2122,-1984.6),(2090,-1984.8)],[(-3066,549.5),(-3080,551),(-3089,547),(-3094.5,539),(-3097.5,531),(-3103,525.5),(-3110,526),(-3114,532),(-3114,541),(-3112.5,551),(-3115,561),(-3123,570),(-3134,577)]]}
+OVER={'285-in':[[(2150,-1982.9),(2134,-1983.6),(2126,-1984.2),(2120,-1984.6),(2090,-1984.8)],[(-3066,549.5),(-3080,551),(-3089,547),(-3094.5,539),(-3097.5,531),(-3103,525.5),(-3110,526),(-3114,532),(-3114,541),(-3112.5,551),(-3115,561),(-3123,570),(-3134,577)]]}
 # outbound past the mini roundabout at s 5275: the mapped line goes round it on the wrong side
 # left out of King Street, swinging wide of the corner and then between the refuge and the kerb
 LEFT=[(57.0,1726.0),(50.6,1723.9),(45.8,1721.6),(42.7,1718.6),(41.3,1714.8),(41.3,1710.9),(42.0,1708.0),(42.7,1705.3),(43.1,1702.8),(43.2,1699.5),(42.9,1695.2),(42.1,1690.9),(41.4,1687.7)]
 PAST=[(-260.7,-381.6),(-266.4,-386.9),(-271.4,-391.4),(-276.4,-395.9),(-281.8,-400.9),(-286.3,-405.0),(-290.4,-408.1),(-294.6,-410.5),(-300.6,-412.2),(-306.4,-413.6),(-312.9,-414.7),(-317.9,-415.9),(-320.7,-417.0),(-323.6,-418.2),(-326.4,-419.4),(-328.9,-420.3)]
 def past(W):
     for k in('R68-out','281-in','285-in','33-in'): OVER.setdefault(k,[]).append(PAST)
-    OVER.setdefault('R68-out',[]).append(LEFT)
+    for k in('R68-out','33-in'): OVER.setdefault(k,[]).append(LEFT)
 def road(W,b):
     """drivable surface: carriageway, small islands filled, sharp junction corners eased"""
     s=W.surface((b[0]-12,b[1]-12,b[2]+12,b[3]+12)); out=[]
@@ -153,10 +153,13 @@ def bake(W,F,r,log=True,stopfix=True):
             v=v.reshape(-1,len(tt))<0; KD=np.where(v.any(1),tt[v.argmax(1)]-.1,12.)                 # metres from the line to the kerb that is really there, not to half the mapped width
             for j in range(max(i-34,(st[-1]+20 if st else 12)),min(i+35,n-4)):
                 q=KD[max(0,j-12-k0):j+4-k0]; c.append((1.8*abs(j-i)+45*max(0,np.ptp(q)-.35)+(300 if q.max()>9 else 0),j))
-            if c: b0=min(c); (print(f'      stop {len(st)} moved {b0[1]-i:+d} m, cost {b0[0]:.0f}') if log and abs(b0[1]-i)>8 else None); i=b0[1]; kd=float(np.median(KD[max(0,i-12-k0):i+4-k0]))
+            if (r['route']+'-'+r['dir'],len(st)) in STOPAT: z=STOPAT[r['route']+'-'+r['dir'],len(st)]; i=int(np.argmin(np.hypot(C[:,0]-z[0],C[:,1]-z[1]))); c=[(0,i)]
+            if c: b0=min(c); (print(f'      stop {len(st)} moved {b0[1]-i:+d} m, cost {b0[0]:.0f}') if log and abs(b0[1]-i)>8 else None); i=b0[1]; kd=float((np.min if (r['route']+'-'+r['dir'],len(st)) in STOPAT else np.median)(KD[max(0,i-12-k0):i+4-k0]))
             else: kd=wid[i]/2
         else: kd=wid[i]/2
         st.append(i)
+        if F and stopfix and (r['route']+'-'+r['dir'],len(st)-1) in STOPAT:      # a kerb that runs at an angle to the road, broken by side roads: a straight line along what there is of it
+            j=np.arange(max(k0,i-12),i+4); y=KD[j-k0]; m=y<y.min()+1.1; a,b=np.polyfit((j-i)[m],y[m],1) if m.sum()>3 else (0,y.min()); a=float(np.clip(a,-.12,.12)); kd=float(np.min(y[m]-a*(j-i)[m]))+a*np.clip(d-d[i],-16,6)
         e=kd-WID/2-.19                                     # offset that leaves 0.19 m, about 0.25 after smoothing to the kerb
         z=d-d[i]; q=np.clip(np.where(z<-13,(z+37)/24,np.where(z>3,1-(z-3)/20,1)),0,1); q=q*q*(3-2*q)*free; o=o*(1-q)+e*q; w=np.where((z>-13)&(z<4),w*3,w)
     T0=C+np.c_[-np.sin(h),np.cos(h)]*o[:,None]; sh=np.zeros_like(T0); P=smooth(T0,w,60.,400.)
@@ -167,7 +170,7 @@ def bake(W,F,r,log=True,stopfix=True):
     # room asked for beside the body: a hand's breadth in general, a good deal more beside a refuge and along the measured streets, not at a stop
     mg=np.full(n,.18); far=np.min([np.abs(d-d[i]) for i in st],axis=0) if st else np.full(n,99.); zs=np.clip((far-24)/14,0,1)
     for q in W.sv.isl: mg=np.where(np.hypot(C[:,0]-q['x'],C[:,1]-q['y'])<q['len']/2+16,.8,mg)
-    mg=np.where((shapely.distance(W.sv.ML,shapely.points(C))<4)|(np.min([np.hypot(C[:,0]-x,C[:,1]-y)-q for x,y,q in ROOM],axis=0)<0),np.maximum(mg,.18+.45*zs),mg); mg=gaussian_filter1d(mg,3)[:,None]
+    mg=np.where((shapely.distance(W.sv.ML,shapely.points(C))<4)|(np.min([np.hypot(C[:,0]-x,C[:,1]-y)-q for x,y,q,*z in ROOM if not z or r['route']+'-'+r['dir'] in z[0]],axis=0)<0),np.maximum(mg,.18+.45*zs),mg); mg=gaussian_filter1d(mg,3)[:,None]
     for it in range(260):
         ds=np.hypot(*np.diff(P,axis=0).T); H=sweep(P); X,Y,side=body(P,H); v,gx,gy=F(X.ravel(),Y.ravel()); v=v.reshape(X.shape); m=np.clip(mg-v,0,3)
         bad=(m>.2).sum(); hist.append(int(bad))
@@ -204,8 +207,9 @@ def cache(F,put=False):
 def swept(line,grow=0.):
     Q,_=resample(xy(line)); H=sweep(Q); X,Y,_=body(Q,H,grow); k=[0,6,13,7]
     return shapely.polygons(np.stack([X[:,k],Y[:,k]],2)),Q,H
-ROOM=[(3707,4352,26)]                               # corners with space to spare, where the bus should not hug the kerb: x, y, radius
-EASE=('R68-in','R68-out')
+STOPAT={('R68-out',25):(196.2,160.9),('R68-out',22):(-148.6,989.4)}                       # where the front of the bus stands, when the nearest straight kerb is not the real place
+ROOM=[(3707,4352,26),(1669,3268,16,('33-in','R68-out','371-in','65-in'))]                               # corners with space to spare, where the bus should not hug the kerb: x, y, radius
+EASE=('R68-in','R68-out','33-in','33-out')
 def patches(W,D):
     """slivers of extra carriageway where the tagged widths are too tight for a bus"""
     out=[]; rep=collections.Counter()

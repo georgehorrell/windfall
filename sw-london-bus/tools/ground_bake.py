@@ -30,6 +30,38 @@ def slot(cx,cy,q):
     """kerbside parking place from the net bake -> x, y; drives are not on the road"""
     try: return None if q[3]==2 else (q[0]/10,q[1]/10)
     except Exception: return None
+def jogs(ring,step=.05,win=1.,q=.1):
+    """places where a kerb line (closed ring) or painted line steps sideways: straight on before and after, moved over within a metre -> x, y, step"""
+    g=LineString(ring); n=int(g.length/q); closed=g.is_ring
+    if n<45: return []
+    c=shapely.get_coordinates(shapely.line_interpolate_point(g,np.arange(n)*g.length/n)); m=15; w=int(win/q)
+    I=np.arange(n) if closed else np.arange(m,n-m-w); at=lambda i:c[i%n]
+    a0,a1,b0,b1=at(I-m),at(I),at(I+w),at(I+w+m); u=a1-a0; v=b1-b0; lu,lv=np.hypot(*u.T),np.hypot(*v.T); ok=(lu>.985*m*q*g.length/n/q)&(lv>.985*m*q*g.length/n/q)
+    u/=np.maximum(lu,1e-6)[:,None]; v/=np.maximum(lv,1e-6)[:,None]; tn=u[:,0]*v[:,1]-u[:,1]*v[:,0]; f=u+v; f/=np.maximum(np.hypot(*f.T),1e-6)[:,None]
+    d=b0-a1; off=f[:,0]*d[:,1]-f[:,1]*d[:,0]; hit=ok&(np.abs(tn)<.12)&((u*v).sum(1)>0)&(np.abs(off)>step); ld=np.maximum(np.hypot(*d.T),1e-6); s1=(u[:,0]*d[:,1]-u[:,1]*d[:,0])/ld; s2=(d[:,0]*v[:,1]-d[:,1]*v[:,0])/ld; hit&=(s1*s2<0)&(np.minimum(np.abs(s1),np.abs(s2))>.04); far=lambda a,b,r:np.abs((lambda e:np.arctan2(r[:,0]*e[:,1]-r[:,1]*e[:,0],(r*e).sum(1)))(b-a))<.3
+    J=lambda i:i if closed else np.clip(i,0,n-1)
+    hit&=far(at(J(I-m-22)),at(J(I-m-7)),u)&far(at(J(I+w+m+7)),at(J(I+w+m+22)),v); o=[]     # not beside a street corner; out and back again, not the start of a bend
+    for i in np.where(hit)[0]:
+        p=(a1[i]+b0[i])/2
+        if o and math.hypot(p[0]-o[-1][0],p[1]-o[-1][1])<2.5:
+            if abs(off[i])>o[-1][2]: o[-1]=(p[0],p[1],abs(off[i]))
+        else: o.append((p[0],p[1],abs(off[i])))
+    return o
+def ease(S):
+    """the kerb line drawn as a long hand would: small steps and burrs averaged out over a couple of metres, real corners left as they are"""
+    from scipy.ndimage import gaussian_filter1d
+    def ring(r):
+        g=LineString(r); n=int(g.length/.2)
+        if n<60: return r
+        c=shapely.get_coordinates(shapely.line_interpolate_point(g,np.arange(n)*g.length/n)); z=gaussian_filter1d(c,min(10.,n/40),axis=0,mode='wrap'); wide=gaussian_filter1d(c,8.,axis=0,mode='wrap')
+        t=np.roll(wide,-8,0)-np.roll(wide,8,0); t=np.arctan2(t[:,1],t[:,0]); d=np.abs(np.angle(np.exp(1j*(np.roll(t,-10)-np.roll(t,10)))))     # turn within 4 m
+        k=np.clip((.42-d)/.2,0,1); k=gaussian_filter1d(np.minimum.reduce([np.roll(k,j) for j in(-9,-6,-3,0,3,6,9)]),4.,mode='wrap'); m=z-c; h=np.hypot(*m.T); m*=np.minimum(1,.3/np.maximum(h,1e-6))[:,None]
+        return c+m*k[:,None]
+    out=[]
+    for p in polys(S):
+        q=Polygon(ring(p.exterior.coords),[ring(h.coords) for h in p.interiors])
+        out.append(q if q.is_valid else q.buffer(0))
+    return shapely.union_all(out).simplify(.015)
 class Bake:
     def __init__(s):
         w=s.w=World(); w.buildings(); s.B=w._b; s.bt=w.btree
@@ -112,9 +144,9 @@ class Bake:
                 if q.distance(c)<130: a+=q.length*s.is_town(k); b+=q.length
             s.townm[i]=a/max(b,1e-3)
         return s.townm[i]
-    # ---- one cell
-    def cell(s,cx,cy):
-        x0,y0=cx*CELL,cy*CELL; b=(x0-32,y0-32,x0+CELL+32,y0+CELL+32); C=box(x0,y0,x0+CELL,y0+CELL); BB=box(*b)
+    def road(s,b):
+        """the carriageway in a box, its kerb line eased; the little painted roundabouts; the function that rounds inner corners"""
+        BB=box(*b)
         S=s.w.surface(b); P=[s.patch[i] for i in s.pt.query(BB)]
         if P: S=shapely.union_all([S,*P],grid_size=.01)
         minis=[]
@@ -129,13 +161,22 @@ class Bake:
                 if minis: S=S.union(shapely.union_all([q.buffer(.05) for q in minis]))
         # round the corners of junction mouths, keep every real island
         def close(g,r,amax):
-            add=[p for p in polys(g.buffer(r,quad_segs=5).buffer(-r,quad_segs=5).difference(g.buffer(.02))) if p.area<amax]
-            return shapely.union_all([g,*[p.buffer(.06) for p in add]],grid_size=.01) if add else g
+            Z=g.buffer(r,quad_segs=8).buffer(-r,quad_segs=8); add=[p for p in polys(Z.difference(g.buffer(.02))) if p.area<amax or p.area<14 and P and any(p.distance(q)<.05 for q in P)]
+            return shapely.union_all([g,*[p.buffer(.06).intersection(Z) for p in add]],grid_size=.01) if add else g      # never past the eased curve: a sliver that sticks out is a jog in the kerb
         if not S.is_empty:                                    # ease the little steps where one link is wider than the next
-            near6=S.buffer(.62); st=[p for p in polys(S.buffer(22,quad_segs=10).buffer(-22,quad_segs=10).difference(S.buffer(.01))) if p.area<9 and near6.contains(p)]
-            if st: S=shapely.union_all([S,*[p.buffer(.03) for p in st]],grid_size=.01)
+            near6=S.buffer(.62); Z=S.buffer(22,quad_segs=14).buffer(-22,quad_segs=14); st=[]
+            for p in polys(Z.difference(S.buffer(.01))):
+                if p.area<9 and near6.contains(p): st.append(p)
+                else: st+=[q for q in polys(p.intersection(near6).buffer(-.004).buffer(.004)) if q.area<9 and q.boundary.intersection(p.boundary).length>.96*q.length]
+            if st: S=shapely.union_all([S,*[p.buffer(.03).intersection(Z) for p in st]],grid_size=.01)
         S=close(S,3.2,5.); S=shapely.union_all(polys(S.buffer(.01))) if not S.is_empty else S
+        if not S.is_empty: S=ease(S)
         if S.intersects(s.w.sv.U): S=S.difference(s.w.sv.U)   # refuges
+        return S,minis,close
+    # ---- one cell
+    def cell(s,cx,cy):
+        x0,y0=cx*CELL,cy*CELL; b=(x0-32,y0-32,x0+CELL+32,y0+CELL+32); C=box(x0,y0,x0+CELL,y0+CELL); BB=box(*b)
+        S,minis,close=s.road(b)
         near=[int(i) for i in s.lt.query(BB)]
         svc=[s.links[i][2].buffer(width(s.links[i][1])/2) for i in near if s.hw[i] in('service','track')]
         named=[i for i in near if s.hw[i] not in('service','track')]

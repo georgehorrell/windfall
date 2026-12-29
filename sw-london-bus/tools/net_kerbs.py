@@ -31,6 +31,12 @@ def load(p):
     with gzip.open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),p)) as f: return json.load(f)
 # side streets: extra carriageway along a kerb (polygon) with the cars that stand there: first and last car, number
 SIDE=[([(443,-120.2),(447,-119.3),(475.5,-89.9),(477,-85.3)],(449.5,-116.0),(472.6,-92.4),6)]      # Ferry Road, south-east side
+# carriageway the air photo shows beyond the mapped width: the corner of Hill Street and Bridge Street; the refuge at Poulett Gardens ends at its north bollard
+MORE=[[(1672.6, 3277.4), (1673.6, 3271.7), (1675.1, 3266.7), (1676.1, 3259.6), (1677.6, 3251.7), (1676.9, 3244.5), (1674.7, 3251.7), (1672.6, 3261.7), (1671.1, 3266.7), (1671.3, 3271.7)],[(37.6,1693.6),(42.4,1693.6),(42.4,1711.2),(37.6,1711.2)]]
+# refuges longer than a pair of bollards needs, drawn from the air photo: middle line, half width
+LONG=[([(40.45,1696.9),(40.0,1704.0)],.62)]
+# pavement between the road and a forecourt, which the map runs together: Michelham Gardens stop, outbound; the corner house on Hill Street that stands forward
+FILL=[[(-153.95, 1000.5), (-145.35, 984.9), (-142.7, 986.4), (-151.3, 1001.9)],[(1665.9, 3262.4), (1667.55, 3258.5), (1669.45, 3254.7), (1670.05, 3251.0), (1670.45, 3247.3), (1670.9, 3243.2), (1666.1, 3243.2), (1665.1, 3255.3)]]
 class Survey:
     NOSIG,SIG,DEPTH=NOSIG,SIG,DEPTH
     def __init__(v,routes):
@@ -48,7 +54,8 @@ class Survey:
         v.side=[]
         for p,a,b,n in SIDE:
             v.strips.append(Polygon(p).buffer(0)); h=math.atan2(b[1]-a[1],b[0]-a[0]); v.side+=[(a[0]+(b[0]-a[0])*i/(n-1),a[1]+(b[1]-a[1])*i/(n-1),h) for i in range(n)]
-        v.quiet=shapely.union_all([Polygon(p).buffer(2.6) for p,*_ in SIDE]); v.U=shapely.union_all([i['poly'] for i in v.isl]); v.IT=shapely.STRtree([i['poly'] for i in v.isl])
+        v.strips+=[Polygon(p).buffer(0) for p in MORE]
+        v.quiet=shapely.union_all([Polygon(p).buffer(2.6) for p,*_ in SIDE]); v.U=shapely.union_all([i['poly'] for i in v.isl]+[LineString(a).buffer(r,quad_segs=5) for a,r in LONG]+[Polygon(p).buffer(0) for p in FILL]); v.IT=shapely.STRtree([i['poly'] for i in v.isl])
     def kerb(v,sd,s): return float(np.interp(s,*KERB[sd]))
     def mid(v,C,h,sgn=1):
         """how far the painted middle lies to the left of points C with headings h (0 off the R68 or across it)"""
