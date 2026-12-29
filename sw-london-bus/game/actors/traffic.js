@@ -26,7 +26,9 @@ export async function create(ctx) {
     const d = ctx.mods.bus && ctx.mods.bus.dims, L = busBox.len = d && d.length || 10.9, fo = L / 2 - (d ? (d.wheelbase || 5.8) / 2 + (d.frontOverhang || 2.6) : 5.4) ; busBox.wid = d && d.width || 2.55;
     const off = -fo; busBox.mid = off; busBox.rx = B.x; busBox.ry = B.y; busBox.s = B.s; busBox.lock = B.lock || 0; busBox.idle = busT; busBox.h = B.h; busBox.x = B.x + Math.cos(B.h) * off; busBox.y = B.y + Math.sin(B.h) * off; busBox.v = B.v;
     if ((B.x - idleX) ** 2 + (B.y - idleY) ** 2 > 2.25) { idleX = B.x; idleY = B.y; busT = 0; } else if (Math.abs(B.v) < .3) busT += dt;      // creeping does not count as getting anywhere
-    const nearStop = !route || !ctx.data.routes[route] || ctx.data.routes[route].stops.some(q => Math.abs(q.s - B.s) < 25); busBox.atStop = B.doors > .05 || (B.ind === 1 || B.handbrake) && nearStop;      // held up in the road is not at a stop: then the traffic must sort itself out busBox.pullOut = B.ind === -1 && B.v < 2.5 && B.doors < .5; busOb = busBox;
+    const nearStop = !route || !ctx.data.routes[route] || ctx.data.routes[route].stops.some(q => Math.abs(q.s - B.s) < 25); busBox.atStop = B.doors > .05 || (B.ind === 1 || B.handbrake) && nearStop;
+    // held up in the road is not at a stop: then the traffic must sort itself out
+    busBox.pullOut = B.ind === -1 && B.v < 2.5 && B.doors < .5; busOb = busBox;
   }
   const ahead = []; function busAhead() {                              // where the bus will be, for people judging gaps
     ahead.length = 0; const c = Math.cos(B.h), s = Math.sin(B.h); for (let u = -5; u <= 5.4; u += 2.4) ahead.push({ x: B.x + c * u, y: B.y + s * u, t: 0 }); const r = route && ctx.data.routes[route]; if (B.v < .6) return ahead;
@@ -61,10 +63,11 @@ export async function create(ctx) {
   const show = o => { if (o.gpu < 0 && kindOf[o.kind] !== undefined) o.gpu = fleet.alloc(kindOf[o.kind], o.paint, o.metal, o.plate, o.dirt); return o.gpu >= 0; };
   const hide = o => { if (o.gpu >= 0) { fleet.release(o.gpu); o.gpu = -1; o.lod = -1; } };
 
-  // ---- parked cars, by cell
+  // ---- parked cars, by cell; tools/cars_bays.py adds the surveyed bays that the net data leaves empty
+  let bayP = null; const bays = () => bayP ||= fetch('assets/cars/bays.json').then(r => r.ok ? r.json() : []).catch(() => []).then(a => { const m = new Map(); for (const [x, y, h, len] of a) { const k = Math.floor(x / 250) + '_' + Math.floor(y / 250); if (!m.has(k)) m.set(k, []); m.get(k).push({ x, y, h, len, kind: 'bay' }); } return m; });
   const obj = { name: 'traffic',
     async loadCell(cx, cy, lod) {
-      const N = net(); const g = new THREE.Object3D(); g.name = 'parked'; if (!N || !N.parking) return g; const slots = await N.parking(cx, cy), list = []; slots.forEach((p, i) => {
+      const N = net(); const g = new THREE.Object3D(); g.name = 'parked'; if (!N || !N.parking) return g; const slots = (await N.parking(cx, cy)).concat((await bays()).get(cx + '_' + cy) || []), list = []; slots.forEach((p, i) => {
         const r = rng(hash2(Math.round(p.x * 10), Math.round(p.y * 10)) + 11); const fill = p.kind === 'drive' ? .62 : p.kind === 'bay' ? .94 : .88; if (r() > fill) return;
         let t = r() * 99.1, kind = 'hatch'; for (const [k, w] of PARK) if ((t -= w) <= 0) { kind = k; break; } const room = (p.len || 5) - .35; if (dims[kind].len > room) kind = dims.hatch.len <= room ? 'hatch' : dims.supermini.len <= room ? 'supermini' : null; if (!kind) return;
         const D = dims[kind], flip = r() < (p.kind === 'drive' ? .3 : .26) ? Math.PI : 0, h = p.h + flip + (r() - .5) * .045, o = { id: 'p' + cx + '_' + cy + '_' + i, kind, x: p.x - Math.sin(p.h) * (r() - .5) * .14 + Math.cos(p.h) * (r() - .5) * Math.min(.5, room - D.len), y: p.y + Math.cos(p.h) * (r() - .5) * .14, h, len: D.len, wid: D.wid, v: 0, parked: true, steer: (r() - .5) * .5 * (r() < .3 ? 1 : .15) };

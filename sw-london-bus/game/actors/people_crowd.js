@@ -2,6 +2,7 @@
 import { Line, clamp, damp, wrapAngle, toCell, hyp } from '../core/geo.js';
 const G = 100, key = (a, b) => a * 4096 + b, RAD = { bench: .85, phone: .65, postbox: .42, cabinet: .6, bin: .4, wheelie: .5, cyclestand: .8, nameplate: .3, dirsign: .4 };
 const HOUR = [.06, .04, .03, .03, .04, .10, .28, .62, .95, .75, .72, .85, 1, .98, .88, 1, .98, 1, .95, .72, .55, .45, .36, .2, .06];
+const AT = {};
 export class Crowd {
   constructor(W, data, riders) {
     Object.assign(this, { W, riders, paths: [], cells: new Map(), ends: new Map(), furn: new Map(), cross: null, t: 0, lx: 1e9, ly: 1e9, near: [], want: 0, walkers: new Set(), busy: new Set() });
@@ -92,21 +93,24 @@ export class Crowd {
     } else if (!((p.dodging = (p.dodging || 0) - dt) > 0)) { p.lift = 0; p.leap = 0; if (v > 2.5 && u > 4 && u < 10 + v * 3 && g < 2.2 && p.role !== 'ride') { const a = wrapAngle(Math.atan2(-dy, -dx) - p.h); p.look = { x: Math.cos(a), z: -Math.sin(a) }; p.aware = .5; } return false; } else if (p.dodging < .4) p.sp = p.v = 0;
     if (p.leap > 0) { p.leap -= dt; p.lift = Math.max(0, Math.sin(Math.PI * clamp(p.leap / .42, 0, 1))) * .24; if (p.leap <= 0) { p.leap = -1; p.lift = 0; } } p.z = damp(p.z, this.W.z(p.x, p.y), 14, dt); if (p.L && p.role === 'walk') { const n = this.line(p.L).nearest(p.x, p.y, p.s, 12); p.s = n.s; p.lat = n.off; } return true;
   }
+  /* look where we are going */
+  ahead(p, l) {
+    const W = this.W;
+    p.tick = .22 + W.R() * .08; const fast = p.vt > 2, at = (d, lat) => { const q = l.at(clamp(p.s + p.dir * d, 0, l.length)); return [q.x - Math.sin(q.h) * lat, q.y + Math.cos(q.h) * lat]; }, base = p.bias; let best = null, bc = 1e9;
+    for (const o of [0, .35, -.35, .7, -.7, 1.05, -1.05, 1.5]) { const lat = base + o; let c = Math.abs(o) + Math.abs(lat - p.lat) * .25; if (c >= bc) continue; for (const d of fast ? [1.4, 3] : [.75, 1.6]) { const [x, y] = at(d, lat); if (this.hard(x, y)) { c += 9; break; } const f = this.folk(p, x, y, .56); if (f) c += f.role === 'walk' && f.dir === p.dir && Math.abs(f.v) > .3 ? .8 : 3; } if (c < bc) { bc = c; best = lat; } }
+    p.latW = best ?? p.latW; const [x, y] = at(.5, p.latW), f = this.folk(p, x, y, .46); p.vt = bc >= 9 ? 0 : f ? Math.min(p.pace, Math.max(0, f.dir === p.dir ? f.v * .95 : .25)) : p.pace * (p.mate && p.mate.lag ? .7 : 1); p.stuck = p.vt < .1 ? (p.stuck || 0) + .25 : 0; if (p.stuck > 2.6) { p.dir *= -1; p.bias = -p.bias; p.stuck = 0; p.latW = p.bias; }
+    if (p.xcool <= 0 && !p.jog && !p.dog) this.maybeCross(p);
+  }
   step(p, dt, b) {
     const W = this.W; if (p.scripted) return; if (this.dodge(p, dt, b)) return; if (p.gawk && p.gawk.stop && p.gawk.wait <= 0 && p.role === 'walk') { p.sp = p.v = damp(p.v || 0, 0, 7, dt); return; } if (p.aware <= 0 && p.look && p.role === 'walk') p.look = null;
     if (p.role === 'mate') return this.mate(p, dt); if (p.role === 'cross') return this.crossing(p, dt, b);
     if (p.role === 'leave') { p.leaveT += dt; p.alpha = clamp(1.6 - p.leaveT * .5, 0, 1); this.goTo(p, p.x + Math.cos(p.h) * 2, p.y + Math.sin(p.h) * 2, .8, dt); if (p.alpha <= 0) this.drop(p); return; }
     if (p.role === 'stand') { p.sp = p.v = 0; p.stay -= dt; if (p.stay < 0 && !p.mate) { W.take(p); W.setArm(p, 1, null); this.adopt(p); } else if (!p.mate && W.R() < dt * .12) p.look = W.R() < .5 ? null : { x: .6, z: W.R() - .5 }; return; }
     const l = this.line(p.L); p.tick -= dt; p.xcool -= dt;
-    if (p.tick <= 0) {                                                   // look where we are going
-      p.tick = .22 + W.R() * .08; const fast = p.vt > 2, at = (d, lat) => { const q = l.at(clamp(p.s + p.dir * d, 0, l.length)); return [q.x - Math.sin(q.h) * lat, q.y + Math.cos(q.h) * lat]; }, base = p.bias; let best = null, bc = 1e9;
-      for (const o of [0, .35, -.35, .7, -.7, 1.05, -1.05, 1.5]) { const lat = base + o; let c = Math.abs(o) + Math.abs(lat - p.lat) * .25; if (c >= bc) continue; for (const d of fast ? [1.4, 3] : [.75, 1.6]) { const [x, y] = at(d, lat); if (this.hard(x, y)) { c += 9; break; } const f = this.folk(p, x, y, .56); if (f) c += f.role === 'walk' && f.dir === p.dir && Math.abs(f.v) > .3 ? .8 : 3; } if (c < bc) { bc = c; best = lat; } }
-      p.latW = best ?? p.latW; const [x, y] = at(.5, p.latW), f = this.folk(p, x, y, .46); p.vt = bc >= 9 ? 0 : f ? Math.min(p.pace, Math.max(0, f.dir === p.dir ? f.v * .95 : .25)) : p.pace * (p.mate && p.mate.lag ? .7 : 1); p.stuck = p.vt < .1 ? (p.stuck || 0) + .25 : 0; if (p.stuck > 2.6) { p.dir *= -1; p.bias = -p.bias; p.stuck = 0; p.latW = p.bias; }
-      if (p.xcool <= 0 && !p.jog && !p.dog) this.maybeCross(p);
-    }
+    if (p.tick <= 0) this.ahead(p, l);
     p.v = damp(p.v, p.vt, 4, dt); p.sp = p.v; p.s += p.dir * p.v * dt; const dl = clamp(p.latW - p.lat, -1, 1); p.lat += clamp(dl * 2.2, -.75, .75) * dt * clamp(p.v, .3, 1);
     if (p.s < 0 || p.s > l.length) { const e = p.s < 0 ? 0 : 1; if (p.L.closed) p.s = (p.s + l.length) % l.length; else { const n = this.link(p.L, e); if (n) { const [M, f] = n, m = this.line(M); p.L = M; p.s = f ? m.length - .01 : .01; p.dir = f ? -1 : 1; p.bias = p.dir * Math.abs(p.bias); const q = m.at(p.s); p.lat = clamp((p.x - q.x) * -Math.sin(q.h) + (p.y - q.y) * Math.cos(q.h), -2, 2); } else { p.dir *= -1; p.bias = -p.bias; p.s = clamp(p.s, 0, l.length); p.latW = p.bias; } } }
-    const M = this.line(p.L), q = M.at(p.s), nx = q.x - Math.sin(q.h) * p.lat, ny = q.y + Math.cos(q.h) * p.lat, dx = nx - p.x, dy = ny - p.y, d = hyp(dx, dy), mx = (p.v * 1.6 + .5) * dt, k = d > mx ? mx / d : 1; p.x += dx * k; p.y += dy * k; if (d > .001 && p.v > .15) { p.mh = Math.atan2(dy, dx); p.h = wrapAngle(p.h + clamp(wrapAngle(p.mh - p.h) * Math.min(1, dt * 7), -5 * dt, 5 * dt)); } p.z = damp(p.z, W.z(p.x, p.y), 14, dt);
+    const M = this.line(p.L), q = M.at(p.s, AT), nx = q.x - Math.sin(q.h) * p.lat, ny = q.y + Math.cos(q.h) * p.lat, dx = nx - p.x, dy = ny - p.y, d = hyp(dx, dy), mx = (p.v * 1.6 + .5) * dt, k = d > mx ? mx / d : 1; p.x += dx * k; p.y += dy * k; if (d > .001 && p.v > .15) { p.mh = Math.atan2(dy, dx); p.h = wrapAngle(p.h + clamp(wrapAngle(p.mh - p.h) * Math.min(1, dt * 7), -5 * dt, 5 * dt)); } p.z = damp(p.z, W.z(p.x, p.y), 14, dt);
   }
   mate(p, dt) {
     const m = p.mate; if (!m || m.gone) { p.role = 'leave'; p.leaveT = 0; return; } if (m.role !== 'walk') { const s = p.side; p.lag = false; this.goTo(p, m.x - Math.sin(m.h) * s * .6 - Math.cos(m.h) * .15, m.y + Math.cos(m.h) * s * .6 - Math.sin(m.h) * .15, 1.4, dt, .25); if (!p.sp) p.h = damp(p.h, p.h + wrapAngle(m.h - p.h), 4, dt); return; }

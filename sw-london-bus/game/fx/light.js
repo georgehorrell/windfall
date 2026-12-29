@@ -30,7 +30,7 @@ import { createPost } from './post.js';
 import { createRain } from './rain.js';
 import { createPerf } from './perf.js';
 import { createQuality } from './quality.js';
-import { createPrimer, tidy, leanUniforms } from './lean.js';
+import { createPrimer, tidy } from './lean.js';
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, KEYS = ['ov', 'dark', 'ext', 'H', 'hide', 'wet', 'rain'];
 export async function create(ctx) {
   const { scene, renderer: r, state, q } = ctx, env = state.env, Q = ctx.quality; if (q.has('tier')) Q.tier = +q.get('tier'); Q.scale ??= 1;
@@ -100,7 +100,7 @@ export async function create(ctx) {
     rain.update(dt, time, st, w, L); snap = false;
   }
   function shadows() {
-    if ((scanT += ctx.dt || .016) > .5 || !primed) { scanT = 0; scan(); leanUniforms(r); if (primed && ctx.phase === 'drive' && !q.has('shot')) ctx.compile(scene); } const on = L.shadows && sm(0, .02, .7152 * st.sun[1] + .2126 * st.sun[0]) > 0; if (!on && primed) { dirty.near = dirty.far = true; return; }   // castShadow is never toggled, that would recompile every material mid-drive
+    if ((scanT += ctx.dt || .016) > .5 || !primed) { scanT = 0; scan(); if (primed && ctx.phase === 'drive' && !q.has('shot')) ctx.compile(scene); } const on = L.shadows && sm(0, .02, .7152 * st.sun[1] + .2126 * st.sun[0]) > 0; if (!on && primed) { dirty.near = dirty.far = true; return; }   // castShadow is never toggled, that would recompile every material mid-drive
     flagCells(); const b = state.bus, C = ctx.camera, cf = C.getWorldDirection(vx), fx = cf.x, fz = cf.z, fl = Math.hypot(fx, fz) || 1, e = C.matrixWorld.elements, dt = ctx.dt || .016; ce.set(e[12] + fx / fl * 24, b.z + 1, e[14] + fz / fl * 24); aim(moving, ce); moving.shadow.needsUpdate = true;
     const still = (k, l, move) => { age[k] += dt; if (primed && Math.hypot(ce.x - at[k].x, ce.z - at[k].z) < move && sunAt0[k].dot(sd) > .99999 && !(dirty[k] && age[k] > (k === 'near' ? .5 : 1.2))) return false; at[k].copy(ce); sunAt0[k].copy(sd); dirty[k] = false; age[k] = 0; aim(l, ce); l.shadow.needsUpdate = true; return true; };
     const did = still('near', near, 8); if (did && primed) return; const fk = Q.shadow ?? 1; if (far.userData.k !== fk) { far.userData.k = fk; const c = far.shadow.camera, half = far.userData.half = 185 * fk; c.left = c.bottom = -half; c.right = c.top = half; c.updateProjectionMatrix(); dirty.far = true; at.far.x = 1e9; } ce.set(b.x + Math.cos(b.h) * 95 * fk, b.z + 1, -(b.y + Math.sin(b.h) * 95 * fk)); still('far', far, 24); primed = true;      // never both in one frame, once going

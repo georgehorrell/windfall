@@ -29,13 +29,13 @@ export function createSlim(ctx) {
       const t0 = performance.now(); while (jobs.length && (all || performance.now() - t0 < budget)) { const e = jobs[0]; if (e.dead || e.job.next().done) { e.job = null; jobs.shift(); version++; } }
     },
     /* before a view: go coarser when the last one was over the cap, finer again when there is plenty of room */
-    begin(id) { const L = load[id] ||= { k: 1.5, n: 0 }; if (L.n > CAP) L.k = Math.min(12, L.k * 1.25); else if (L.n < CAP * .5 && L.k > 1) L.k = Math.max(1, L.k / 1.25); L.n = 0; }, load,
+    begin(id) { const L = load[id] ||= { k: 1.5, n: 0 }; if (L.fresh === false) { L.n = 0; return; } /* nothing chosen anew since: the count says nothing new */ L.fresh = false; if (L.n > CAP) L.k = Math.min(12, L.k * 1.25); else if (L.n < CAP * .5 && L.k > 1) L.k = Math.max(1, L.k / 1.25); L.n = 0; }, load,
     /* put the stand-ins for this view in place of cell object `obj`; returns false if the original is to be drawn as it is */
     cell(id, obj, cam, b, show, hide) {
       /* the tiles are chosen with room to spare, so the choice holds until the bus has moved or turned a little */
       const L0 = load[id], key = id + obj.uuid; let R = kept.get(key);
-      if (R && R.obj === obj && R.version === version && Math.abs(b.x - R.x) + Math.abs(b.y - R.y) < MOVE && Math.abs(b.h - R.h) < TURN && ++R.age < 40) { let ok = true; for (const o of R.from) if (!o.visible) ok = false; if (ok) { for (const o of R.from) hide(o); for (const G of R.on) { const s = G.side[id]; s.m.material = G.o.material; show(s.m); } L0.n += R.n; return; } }
-      if (!R) { if (kept.size > 60) kept.clear(); kept.set(key, R = { from: [], on: [] }); } R.obj = obj; R.version = version; R.x = b.x; R.y = b.y; R.h = b.h; R.age = 0; R.from.length = R.on.length = 0; const n0 = L0.n;
+      if (R && R.obj === obj && R.version === version && R.k === L0.k && Math.abs(b.x - R.x) + Math.abs(b.y - R.y) < MOVE && Math.abs(b.h - R.h) < TURN && ++R.age < 40) { let ok = true; for (const o of R.from) if (!o.visible) ok = false; if (ok) { for (const o of R.from) hide(o); for (const G of R.on) { const s = G.side[id]; s.m.material = G.o.material; show(s.m); } L0.n += R.n; return; } }
+      if (!R) { if (kept.size > 60) kept.clear(); kept.set(key, R = { from: [], on: [] }); } R.obj = obj; R.version = version; R.k = L0.k; L0.fresh = true; R.x = b.x; R.y = b.y; R.h = b.h; R.age = 0; R.from.length = R.on.length = 0; const n0 = L0.n;
       fr.setFromProjectionMatrix(M4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const act = new Set();
       obj.traverse(o => {
         if (!o.isMesh || !o.visible || !(o.layers.mask & 1)) return;   // shadow-only tiles live on their own layer
@@ -73,6 +73,7 @@ export function createSlim(ctx) {
         hide(o); if (s.userData.n) { s.material = o.material; s.matrixWorld.copy(o.matrixWorld); show(s); }
       }
     },
+    fresh() { kept.clear(); },   // for tests: choose again
     forget(id) { for (const [k, s] of own) if (k.startsWith(id)) { s.removeFromParent(); own.delete(k); } },
   };
 }

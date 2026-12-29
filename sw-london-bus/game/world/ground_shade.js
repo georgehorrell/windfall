@@ -21,6 +21,9 @@ const KINDS = [
   [1, 2.0, .55, .3, .28, .42, .36],        // 15 painted steel
 ];
 const T0 = KINDS.map(k => `vec4(${k.slice(0, 4).map(v => v.toFixed(3))})`).join(','), T1 = KINDS.map(k => `vec3(${k.slice(4).map(v => v.toFixed(3))})`).join(','), NK = KINDS.length;
+/* Contrast of the photographed texture, by kind, raised to what ground-level photographs of London roads and pavements show; the mean brightness is kept. [gain, mean and variance of the layer's green] */
+const GAIN = [.45, .45, 0, .95, .95, .6], MEAN = [[.1653, .18], [.1551, .078], [.2488, .048], [.2736, .038]];
+const T2 = KINDS.map((k, i) => { const c = GAIN[i] || 0, [m, v] = MEAN[k[0]] || [1, 0], n = 1 / (1 + c * v); return `vec2(${((1 - c) * n).toFixed(4)},${(c / m * n).toFixed(4)})`; }).join(',');
 const inject = (s, at, code, before) => s.replace(`#include <${at}>`, before ? code + `\n#include <${at}>` : `#include <${at}>\n` + code);
 
 export function shadeGround(m, U, field) {
@@ -29,15 +32,15 @@ export function shadeGround(m, U, field) {
     Object.assign(s.uniforms, U, { uField: F });
     s.vertexShader = inject(inject(s.vertexShader, 'common', `
 attribute vec4 gk; varying vec4 vG; varying vec3 vT; varying vec4 vUvw; varying vec2 vCell; varying vec3 vRot;
-const vec4 T0[${NK}] = vec4[${NK}](${T0}); const vec3 T1[${NK}] = vec3[${NK}](${T1});`), 'begin_vertex', `
+const vec4 T0[${NK}] = vec4[${NK}](${T0}); const vec3 T1[${NK}] = vec3[${NK}](${T1}); const vec2 T2[${NK}] = vec2[${NK}](${T2});`), 'begin_vertex', `
 int gi = int(gk.x + .5); vec4 t0 = T0[gi]; vT = T1[gi]; vec3 gw = (modelMatrix * vec4(position, 1.)).xyz; vec2 gp = vec2(gw.x, -gw.z);
 float ga = gk.y / 64. * 3.14159265; vec2 gr = vec2(cos(ga), sin(ga)); vRot = vec3(gr, gk.w);
 vec2 gq = vec2(dot(gp, gr), dot(gp, vec2(-gr.y, gr.x))); if (gk.w > .5) gq.y += gw.y;
-vUvw = vec4(gq, gp); vG = vec4(gk.x, gk.z / 255., t0.x, t0.w); vCell = vec2(position.x, -position.z) / 256. + .5; vRough0 = t0.z; vScale = 1. / t0.y;`);
-    s.vertexShader = s.vertexShader.replace('varying vec3 vRot;', 'varying vec3 vRot; varying float vRough0; varying float vScale;');
+vUvw = vec4(gq, gp); vG = vec4(gk.x, gk.z / 255., t0.x, t0.w); vCell = vec2(position.x, -position.z) / 256. + .5; vRough0 = t0.z; vScale = 1. / t0.y; vCon = T2[gi];`);
+    s.vertexShader = s.vertexShader.replace('varying vec3 vRot;', 'varying vec3 vRot; varying float vRough0; varying float vScale; varying vec2 vCon;');
     s.fragmentShader = inject(s.fragmentShader, 'common', `
 uniform highp sampler2DArray uAlb; uniform highp sampler2DArray uNrm; uniform sampler2D uNoise, uField; uniform float uWet, uRain, uTime, uNight;
-varying vec4 vG; varying vec3 vT; varying vec4 vUvw; varying vec2 vCell; varying vec3 vRot; varying float vRough0; varying float vScale;
+varying vec4 vG; varying vec3 vT; varying vec4 vUvw; varying vec2 vCell; varying vec3 vRot; varying float vRough0; varying float vScale; varying vec2 vCon;
 float gRough; vec3 gN; float gFlat;`)
       .replace('#include <map_fragment>', `
 { float k = floor(vG.x + .5), L = floor(vG.z + .5); vec2 w = vUvw.zw, uv = vUvw.xy * vScale; bool road = k < 1.5, grass = k > 7.5 && k < 10.5;
@@ -45,7 +48,7 @@ float gRough; vec3 gN; float gFlat;`)
   vec4 n1 = texture2D(uNoise, w * .0061), n2 = texture2D(uNoise, (road ? vUvw.xy * vec2(.018, .11) : w * .047) + .37);      // on a road, stains are drawn out along the lane
   vec3 a = texture(uAlb, vec3(uv, L)).rgb; vec3 nr = texture(uNrm, vec3(uv, L)).rgb;
   if (road || grass) { vec2 u2 = mat2(.8, .6, -.6, .8) * uv * .43 + .31; a = mix(a, texture(uAlb, vec3(u2, L)).rgb, smoothstep(.35, .65, n2.g) * .75); }
-  a *= vT; float ro = vRough0 * (.86 + .28 * nr.z), nk = vG.w;
+  a *= vT * (vCon.x + vCon.y * a.g); float ro = vRough0 * (.86 + .28 * nr.z), nk = vG.w;
   float m = (n1.b - .5) * .9 + (n2.r - .5) * .35;
   if (road) {
     a *= .715 + .45 * vG.y; a *= 1. + m * .34 + (n2.g - .5) * .5;                              // streets were resurfaced in different years
@@ -56,8 +59,8 @@ float gRough; vec3 gN; float gFlat;`)
     if (k > 8.5) a = mix(a, a * vec3(.75, .8, .7), (1. - smoothstep(.3, .5, n1.g)));
   } else {
     a *= 1. + m * .45; a *= .82 + .3 * vG.y;
-    if (k > 2.5 && k < 4.5 || k == 13.) { vec2 sl = floor(k < 3.5 ? uv * 4. : uv * vec2(3.2, 8.6)); float h = fract(sin(dot(sl, vec2(41.3, 289.1))) * 9173.7); a *= .86 + .24 * h * h + .06 * h; }
-    if (k < 5.5) { a = mix(a, a * vec3(.62, .62, .56), smoothstep(.52, .8, n2.g) * .55); }
+    if (k > 2.5 && k < 4.5 || k == 13.) { vec2 sl = floor(k < 3.5 ? uv * 4. : uv * vec2(3.2, 8.6)); float h = fract(sin(dot(sl, vec2(41.3, 289.1))) * 9173.7); a *= .74 + .48 * h * h + .14 * h; }
+    if (k < 5.5) { a = mix(a, a * vec3(.62, .62, .56), smoothstep(.52, .8, n2.g) * .75); }
   }
   if (abs(k - 2.) < .5) { float s = abs(fract(vUvw.x / .915) - .5); a *= mix(.35, 1., (1. - smoothstep(.485, .5, s))); float h = fract(sin(floor(vUvw.x / .915) * 12.98) * 437.5); a *= (.82 + .3 * h) * vec3(.97, 1., 1.04); if (vRot.z > .5) a *= .8; }
   // fallen leaves
@@ -76,7 +79,7 @@ float gRough; vec3 gN; float gFlat;`)
       .replace('#include <normal_fragment_maps>', 'normal = normalize(normal + (viewMatrix * vec4(gN, 0.)).xyz);');
     m.userData.shader = s;
   };
-  m.customProgramCacheKey = () => 'ground2'; return m;
+  m.customProgramCacheKey = () => 'ground3'; return m;
 }
 
 /* mode: 0 white, 1 yellow, 2 patch, 3 tar, 4 cover, 5 round cover, 6 gully, 7 buff blisters, 8 red blisters, 9 buff surfacing, 10 stud */

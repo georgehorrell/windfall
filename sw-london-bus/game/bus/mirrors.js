@@ -8,7 +8,8 @@ const VIEW = { L: { fov: 54, yaw: 7.5, pitch: -15, side: -1, far: 60 }, R: { fov
 export function createMirrors(ctx, drive) {
   const { THREE, renderer, scene } = ctx, b = ctx.state.bus, cam = new THREE.PerspectiveCamera(50, 1, .1, 80); cam.matrixAutoUpdate = false; const view = new THREE.Matrix4(), frustum = new THREE.Frustum(); let n = 0, turn = 0, set = null, tier = -1, own = null, was = '';
   const T = {}, dir = new THREE.Vector3(), up = new THREE.Vector3(), pos = new THREE.Vector3(), m = new THREE.Matrix4(), look = new THREE.Vector3(), hid = [], shown = [], hidLater = [], slim = createSlim(ctx); let skipped = 0, avg = 1 / 60, slow = 0, res = 1, boost = 15, warm = 0;
-  const hide = o => { if (o && o.visible) { o.visible = false; hid.push(o); } }, show = o => { o.visible = true; shown.push(o); };
+  let nHid = 0, nShown = 0;   // counted, not emptied: an emptied array gives its memory back and grows anew every picture
+  const hide = o => { if (o && o.visible) { o.visible = false; hid[nHid++] = o; } }, show = o => { o.visible = true; shown[nShown++] = o; };
   function build(bus) {
     tier = ctx.quality.tier; const k = ([.62, 1, 1.5][tier] || 1) * res; let g = bus.mirrors; if (!g) { if (!bus.anchors?.mirrorL) return; own ||= {}; g = own; for (const [id, a, w, h] of [['L', 'mirrorL', .22, .42], ['R', 'mirrorR', .22, .42], ['saloon', 'mirrorSaloon', .34, .16]]) if (!g[id] && bus.anchors[a]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, h)); q.position.set(...bus.anchors[a]); q.lookAt(...bus.anchors.eye); (bus.body || bus.root).add(q); g[id] = q; } }
     set = {}; for (const id in VIEW) {
@@ -39,7 +40,7 @@ export function createMirrors(ctx, drive) {
     const i0 = renderer.info.render, t0 = renderer.info.autoReset ? 0 : i0.triangles, c0 = renderer.info.autoReset ? 0 : i0.calls;
     try { renderer.setRenderTarget(s.rt); renderer.clear(); renderer.render(scene, cam); if (!s.ready) { if (s.old) { s.mesh.material.dispose(); s.old.dispose(); s.old = null; } s.mesh.material = s.mat; s.ready = true; }   // keep what was there until the first picture is in
       s.tris = i0.triangles - t0; s.calls = i0.calls - c0; } catch (e) { ctx.warn('mirror', e); }
-    if (id === 'L' || id === 'R') wheels(id, true); for (const o of hid) o.visible = true; hid.length = 0; for (const o of shown) o.visible = false; shown.length = 0; renderer.setRenderTarget(old); renderer.shadowMap.autoUpdate = au; renderer.shadowMap.needsUpdate = nu; scene.matrixWorldAutoUpdate = mw; renderer.toneMapping = tm; if (inside) bus.setView(b.cam); for (const k in set) set[k].mesh.visible = true; if (glass) glass.visible = gv;
+    if (id === 'L' || id === 'R') wheels(id, true); for (let i = 0; i < nHid; i++) hid[i].visible = true; for (let i = 0; i < nShown; i++) shown[i].visible = false; nHid = nShown = 0; renderer.setRenderTarget(old); renderer.shadowMap.autoUpdate = au; renderer.shadowMap.needsUpdate = nu; scene.matrixWorldAutoUpdate = mw; renderer.toneMapping = tm; if (inside) bus.setView(b.cam); for (const k in set) set[k].mesh.visible = true; if (glass) glass.visible = gv;
   }
 
   // ---- rain on the glass
