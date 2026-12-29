@@ -121,7 +121,9 @@ export class Sim {
   waitsOn(v) { return /^(claim|gap|exit|behind|courtesy)$/.test(v.reason) && v.blk || v.lead || (v.by && !v.by.dead ? v.by : null); }
   busWaits() {                                                         // the vehicle that keeps the bus standing, if one does
     if (this._bw !== undefined) return this._bw; const b = this.bus; this._bw = null; if (!b || b.atStop || !((b.idle || 0) > 3) || (this.env.busStop && b.s !== undefined && this.env.busStop(b.s) < 4)) return null;
-    let best = 16; const c = Math.cos(b.h), s = Math.sin(b.h); for (const o of this.hash.near(b.x + c * 9, b.y + s * 9, 12, [])) { const f = (o.x - b.x) * c + (o.y - b.y) * s, l = Math.abs(-(o.x - b.x) * s + (o.y - b.y) * c), a = Math.abs(Math.cos(o.h - b.h)), g = f - b.len / 2 - (a * o.len + (1 - a) * o.wid) / 2; if (f > 3 && l < 1.6 + (a * o.wid + (1 - a) * o.len) / 2 && g < best) { best = g; this._bw = o; } } return this._bw;
+    let best = 16; const c = Math.cos(b.h), s = Math.sin(b.h), D = b.s !== undefined && this.env.route; for (const o of this.hash.near(b.x + c * 9, b.y + s * 9, 12, [])) {
+      if (D) { const q = D.nearest(o.x, o.y, b.s + 9, 14), a = Math.abs(Math.cos(o.h - D.smoothHeading(q.s))), g = q.s - b.s - b.len / 2 - (a * o.len + (1 - a) * o.wid) / 2; if (q.s > b.s + 3 && Math.abs(q.off) < 1.5 + (a * o.wid + Math.sqrt(1 - a * a) * o.len) / 2 && g < best) { best = g; this._bw = o; } continue; }
+      const f = (o.x - b.x) * c + (o.y - b.y) * s, l = Math.abs(-(o.x - b.x) * s + (o.y - b.y) * c), a = Math.abs(Math.cos(o.h - b.h)), g = f - b.len / 2 - (a * o.len + (1 - a) * o.wid) / 2; if (f > 3 && l < 1.6 + (a * o.wid + (1 - a) * o.len) / 2 && g < best) { best = g; this._bw = o; } } return this._bw;
   }
   rootOf(v) {
     const seen = [], b = this.bus; let q = v; while (q && (q.lane || q === b) && !seen.includes(q)) { seen.push(q); if (q === b) { q = this.busWaits(); if (!q) return { end: b, ring: null, seen: seen.filter(o => o !== b) }; continue; }
@@ -133,7 +135,8 @@ export class Sim {
     for (const k of this.knots()) {
       if (!k.open) this.stats.knotMax = Math.max(this.stats.knotMax || 0, k.t); if (k.t < 5.5) continue; const R = k.ring;
       if (k.t > 9) { const h = R.find(q => !q.scripted && this.env.hidden(q)); if (h) { h.gone = true; this.stats.resolved++; continue; } }
-      if (R.some(q => q.pass > this.time)) continue; const q = R.slice().sort((a, b) => (a.passed || 0) - (b.passed || 0) || (b.lane.kind === 'turn') - (a.lane.kind === 'turn') || b.still - a.still)[0]; q.stay = 0; q.pass = this.time + 3; q.passed = (q.passed || 0) + 1; q.noClaim = 0; if ((q.passed > 2 || k.t > 11) && !q.ghost) { q.ghost = this.waitsOn(q); this.stats.ghosted++; q.gt = 0; if (q.ghost && q.ghost.id === 'bus') q.ghost = null; }
+      const p = R.find(q => q.byBus > this.time - 1); if (p) { if (k.t > 7) p.squeeze = this.time + 4; continue; }      // corner to corner with the standing bus: may brush past it
+      if (R.some(q => q.pass > this.time)) continue; const q = R.slice().sort((a, b) => (a.passed || 0) - (b.passed || 0) || (b.lane.kind === 'turn') - (a.lane.kind === 'turn') || b.still - a.still)[0]; q.stay = 0; q.pass = this.time + 3; q.passed = (q.passed || 0) + 1; q.noClaim = 0; if ((q.passed > 2 || k.t > 11) && !q.ghost) { q.ghost = this.waitsOn(q); if (q.ghost) this.stats.ghosted++; q.gt = 0; if (q.ghost && q.ghost.id === 'bus') q.ghost = null; }
     }
   }
   first(v, t, k) {                                                     // nobody between v and the line who has not got the junction yet
@@ -328,7 +331,7 @@ export class Sim {
   }
   backOff(v, most = 9, bus) { if (v.rev || !bus && v.lane.kind !== 'road' || !bus && v.s < 6 || v.revs > (bus ? 8 : 2)) return false; const free = this.behind(v, most); if (free < (bus ? 1.6 : 3)) return false; v.rev = free; v.revs = (v.revs || 0) + 1; v.still = 0; return true; }
   pinned(v) {                                                         // beside or across the nose of a bus that wants to go, and neither can
-    const b = this.bus; if (!b || v.rev || v.two === 1 || b.atStop || !((b.idle || 0) > 2) || !(v.lead === b || v.byBus > this.time - 1)) return false; if (Math.cos(b.h - v.h) > .7) return false;
+    const b = this.bus; if (!b || v.rev || v.two === 1 || b.atStop || !((b.idle || 0) > 2) || !(v.lead === b || v.byBus > this.time - 1)) return false; if (Math.cos(b.h - v.h) > .7 && !(v.byBus > this.time - 1)) return false;
     return (this._due ??= this.env.busStop ? this.env.busStop(b.s) : 1e9) > 4;
   }
   faces(v) {                                                          // standing nose to nose with a bus that is trying to get by
@@ -353,7 +356,7 @@ export class Sim {
   blocked(v, ds) {
     const c = Math.cos(v.h), s = Math.sin(v.h), dl = clamp(this.aim(v) - v.lat, -1, 1) * Math.min(.05, Math.abs(ds) * .5), g = ds + Math.sign(ds) * .1; PR.x = v.x + c * g - s * dl; PR.y = v.y + s * g + c * dl; PR.h = v.h + (v.steer || 0) * ds / v.wb; PR.len = v.len; PR.wid = v.wid;
     const try1 = (o, m) => { if (o === v || o === v.ghost || o.dead) return false; if (v.still > 3 && o !== this.bus && (o.two === 1 || v.two === 1) && (v.x - o.x) * c + (v.y - o.y) * s > 0 && Math.cos(o.h - v.h) > .6) return false; const d = sat(PR, o, SA).d; return d > -m && d > sat(v, o, SB).d + 1e-4; };
-    if (this.bus && try1(this.bus, Math.cos(this.bus.h - v.h) > .7 && (v.x - this.bus.x) * c + (v.y - this.bus.y) * s > 0 ? 0 : v.two === 1 ? .04 : this.bus.v < .5 ? .32 : .18)) { v.byBus = this.time; return true; } for (const o of this.hash.near(v.x, v.y, v.len / 2 + 1.2, _n2)) if (try1(o, v.still > 9 && this.env.hidden(v) ? -.4 : -.1)) { v.by = o; return true; } for (const o of this.env.blocks) if ((o.x - v.x) ** 2 + (o.y - v.y) ** 2 < 144 && try1(o, .04)) return true; return false;
+    if (this.bus && try1(this.bus, v.squeeze > this.time ? -.3 : Math.cos(this.bus.h - v.h) > .7 && (v.x - this.bus.x) * c + (v.y - this.bus.y) * s > 0 ? 0 : v.two === 1 ? .04 : this.bus.v < .5 ? .32 : .18)) { v.byBus = this.time; return true; } for (const o of this.hash.near(v.x, v.y, v.len / 2 + 1.2, _n2)) if (try1(o, v.still > 9 && this.env.hidden(v) ? -.4 : -.1)) { v.by = o; return true; } for (const o of this.env.blocks) if ((o.x - v.x) ** 2 + (o.y - v.y) ** 2 < 144 && try1(o, .04)) return true; return false;
   }
   move(v, ds, dt) {
     const b = this.bus, near = b && ds && (b.x - v.x) ** 2 + (b.y - v.y) ** 2 < 144, ox = v.x, oy = v.y, oh = v.h, os = v.s, ol = v.lat, or = v.latR, was = near ? sat(v, b, SB).d : 0, lane0 = v.lane;
@@ -366,7 +369,7 @@ export class Sim {
     l.line.at(s, V2); const fx = V2.x - Math.sin(V2.h) * v.lat, fy = V2.y + Math.cos(V2.h) * v.lat, fh = l.line.smoothHeading(s, 1.5); l = v.lane; s = v.s - v.wb / 2; k = 0; while (s < 0 && v.hist[k]) { l = v.hist[k++]; s += l._len; }
     let bx = 0, by = 0; if (s < 0) { bx = Math.cos(l.line.at(0, V2).h) * s; by = Math.sin(V2.h) * s; } l.line.at(s, V2); const lr = v.latR = damp(v.latR ?? v.lat, v.lat, Math.min(6, Math.abs(v.v) / v.wb), dt), gx = V2.x + bx - Math.sin(V2.h) * lr, gy = V2.y + by + Math.cos(V2.h) * lr, h = Math.atan2(fy - gy, fx - gx);
     v.steer = damp(v.steer, clamp(wrapAngle(fh - h) * 1.6, -.6, .6), 8, dt); v.turnIn = v.turnIn ? damp(v.turnIn, 0, Math.min(3, Math.abs(v.v) * .6), dt) : 0; v.h = h + v.turnIn; v.x = (fx + gx) / 2; v.y = (fy + gy) / 2; v.roll += ds / v.R;
-    if (near && v.lane === lane0) { const d = sat(v, b, SA).d; if (d > (v.two === 1 ? -.03 : Math.cos(b.h - v.h) > .7 && (v.x - b.x) * Math.cos(v.h) + (v.y - b.y) * Math.sin(v.h) > 0 ? 0 : -.25) && d > was + 1e-5) { v.x = ox; v.y = oy; v.h = oh; v.s = os; v.lat = ol; v.latR = or; v.v = 0; v.a = 0; v.byBus = this.time; } }      // whatever the path says, never a step closer to the bus than a hand's breadth
+    if (near && v.lane === lane0) { const d = sat(v, b, SA).d; if (d > (v.squeeze > this.time ? .3 : v.two === 1 ? -.03 : Math.cos(b.h - v.h) > .7 && (v.x - b.x) * Math.cos(v.h) + (v.y - b.y) * Math.sin(v.h) > 0 ? 0 : -.25) && d > was + 1e-5) { v.x = ox; v.y = oy; v.h = oh; v.s = os; v.lat = ol; v.latR = or; v.v = 0; v.a = 0; v.byBus = this.time; } }      // whatever the path says, never a step closer to the bus than a hand's breadth
   }
 }
 const _none = [], _near = [], _n2 = [], _pts = [];
