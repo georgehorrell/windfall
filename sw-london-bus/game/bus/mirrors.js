@@ -1,12 +1,12 @@
-/* Working mirrors (one small render every few frames, in turn) and rain on the windscreen. Cab view only.
+/* Working mirrors (one small render per frame, in turn) and rain on the windscreen. Cab view only.
    Sets state.bus.wipe = {a, b}: sweep position 0..1 of the wipers, so the model's blades and the cleared arcs agree. */
 import { clamp } from '../core/geo.js';
 const WIPE = [0, 3.1, 1.25], R = Math.PI / 180;                      // seconds per full cycle for each wiper setting
 /* Convex glass: the view is wider than a flat mirror. yaw is outwards from straight back, pitch down, degrees. */
-const VIEW = { L: { fov: 54, yaw: 7.5, pitch: -15, side: -1, far: 80 }, R: { fov: 48, yaw: 7.5, pitch: -9, side: 1, far: 100 }, saloon: { fov: 46, yaw: 0, pitch: -9, side: 0, far: 14 } };
+const VIEW = { L: { fov: 54, yaw: 7.5, pitch: -15, side: -1, far: 60 }, R: { fov: 48, yaw: 7.5, pitch: -9, side: 1, far: 75 }, saloon: { fov: 46, yaw: 0, pitch: -9, side: 0, far: 14 } };
 export function createMirrors(ctx, drive) {
-  const { THREE, renderer, scene } = ctx, b = ctx.state.bus, cam = new THREE.PerspectiveCamera(50, 1, .1, 80); cam.matrixAutoUpdate = false; let n = 0, turn = 0, set = null, tier = -1, own = null, was = '';
-  const T = {}, dir = new THREE.Vector3(), up = new THREE.Vector3(), pos = new THREE.Vector3(), m = new THREE.Matrix4(), look = new THREE.Vector3(), order = ['L', 'R', 'L', 'R', 'L', 'saloon'], hid = [];
+  const { THREE, renderer, scene } = ctx, b = ctx.state.bus, cam = new THREE.PerspectiveCamera(50, 1, .1, 80); cam.matrixAutoUpdate = false; const view = new THREE.Matrix4(), frustum = new THREE.Frustum(); let n = 0, turn = 0, set = null, tier = -1, own = null, was = '';
+  const T = {}, dir = new THREE.Vector3(), up = new THREE.Vector3(), pos = new THREE.Vector3(), m = new THREE.Matrix4(), look = new THREE.Vector3(), hid = [];
   function build(bus) {
     tier = ctx.quality.tier; const k = [.62, 1, 1.5][tier] || 1; let g = bus.mirrors; if (!g) { if (!bus.anchors?.mirrorL) return; own ||= {}; g = own; for (const [id, a, w, h] of [['L', 'mirrorL', .22, .42], ['R', 'mirrorR', .22, .42], ['saloon', 'mirrorSaloon', .34, .16]]) if (!g[id] && bus.anchors[a]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, h)); q.position.set(...bus.anchors[a]); q.lookAt(...bus.anchors.eye); (bus.body || bus.root).add(q); g[id] = q; } }
     set = {}; for (const id in VIEW) {
@@ -61,7 +61,12 @@ export function createMirrors(ctx, drive) {
     update(dt) {
       const bus = ctx.mods.bus; rain(dt, bus); if (set && b.cam !== was) { was = b.cam; for (const id in set) { const u = set[id].mesh.userData; if (u.size) { set[id].mesh.scale.copy(u.size); u.rim.visible = was === 'cab'; } } } if (!bus || b.cam !== 'cab' || ctx.phase === 'title' || ctx.phase === 'menu' || ctx.phase === 'paused' || ctx.q?.has?.('nomirrors')) return; if (!set || tier !== ctx.quality.tier) build(bus); if (!set) return;
       for (const id in set) { const M = set[id].mesh, z = M.userData.size; if (z) M.scale.copy(z).multiplyScalar(1.3); }   // a touch over life size: this has to work on a phone
-      if (++n % ([6, 4, 2][tier] || 3)) return; for (const id in set) if (!set[id].ready) return draw(id, bus); draw(order[turn++ % order.length], bus);
+      for (const id in set) if (!set[id].ready) return draw(id, bus);
+      // One small picture every frame, never none and never two: an even cost, so no hitching. The outside pair share the frames (30 Hz each); the saloon mirror moves little and gets one frame in twelve.
+      n++; view.multiplyMatrices(ctx.camera.projectionMatrix, ctx.camera.matrixWorldInverse); frustum.setFromProjectionMatrix(view);
+      const seen = id => set[id] && frustum.intersectsObject(set[id].mesh), out = ['L', 'R'].filter(seen);
+      if (n % 12 === 0 && seen('saloon')) return draw('saloon', bus);
+      if (out.length) draw(out[turn++ % out.length], bus);
     },
   };
 }

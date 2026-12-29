@@ -76,3 +76,10 @@ Wet roads and night: read `ctx.state.env` and expose the effect in your own mate
 - `buildings.blockedAt(x, y)` -> bool: cheap footprint test for near cells (collisions, cameras).
 - `obstaclesNear` items carry a stable `id`; `parked:true` on parked vehicles; kind starts 'person' for people; h rad, v m/s along h.
 - `drive`: `recover()`, `auto = true|false`, `gap()` = metres to the kerb, `setCam(name)`, `doorOffset`. During a shift game.js, not drive, emits redlight, offroute and overspeed.
+
+## Impacts (added after the player's feedback "collision physics are a bit meh")
+- Drive owns the contact solve. On contact it computes an impulse from masses and closing speed at the contact point, applies its share to the bus (speed, yaw, body jolt: never a snap to zero unless the object is immovable) and calls `obstacle.hit?.({ x, y, nx, ny, jx, jy, speed })` ONCE per impact: world contact point, unit normal pointing from the bus to the object, impulse on the object in kg m/s, closing speed m/s. While contact lasts, `obstacle.push?.(dx, dy, x, y)` moves it by the remaining overlap (metres) at that point and returns the overlap it could NOT take.
+- Obstacles carry `mass` in kg (missing or Infinity = immovable). Their owner moves them and must keep `x, y, h, v` in obstaclesNear true while they slide or fall.
+- `collision` keeps `{kind, speed, obstacle}` and gains `{x, y, z, nx, ny, impulse, scrape}`; `scrape {x, y, z, speed, on}` is emitted when rubbing starts and ends.
+- Traffic: cars, vans, bikes get mass, slide with tyre friction, yaw from off-centre hits, body-roll, then stop with hazards on; parked cars shunt and may set off an alarm. Nature/furniture: bins, cones, signs, bollards, bus-stop flags, hedges and small fences tip or bend and stay so for the shift; lamp posts, trees, walls, pillar boxes are immovable. People: jump or step clear in good time; anyone touched stumbles or sits down and gets up, never blood, ragdolls or injury.
+- Everything settles and recovers: no impact may leave the bus stuck, flying, overlapping or spinning.
