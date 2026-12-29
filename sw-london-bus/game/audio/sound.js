@@ -9,7 +9,7 @@ export async function create(ctx) {
     try { ac = new AC({ latencyHint: 'interactive' }); } catch { ac = new AC(); }
     bank = new Bank(ac); mix = createMix(ctx, ac, bank);
     const get = (u, n = 0) => bank.load(u).catch(e => n < 3 ? new Promise(r => setTimeout(r, 1500 * (n + 1))).then(() => get(u, n + 1)) : ctx.warn('sound pack', e));
-    get('assets/audio/bus.pack').then(() => get('assets/audio/impact.pack')).then(() => get('assets/audio/world.pack'));
+    const all = () => get('assets/audio/bus.pack').then(() => get('assets/audio/impact.pack')).then(() => get('assets/audio/world.pack')); if (ctx.ready) ctx.on('loaded', all); else all();   // 4 MB that nobody can hear behind the loading screen: the pictures go first
   } catch (e) { ctx.warn('audio', e); ac = mix = null; }
   const play = (n, o) => { try { return mix ? mix.play(n, o) : null; } catch (e) { ctx.warn('play', e); return null; } }, live = () => ctx.phase === 'drive';
 

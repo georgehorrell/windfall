@@ -3,7 +3,7 @@
    Ahead of it lies a corridor. Whatever stands in the corridor (vehicles, the bus, people, scripted blockers) is followed with the Intelligent Driver Model.
    At junctions a vehicle must hold a claim on its turn lane before it crosses the line. */
 import { sat } from './traffic_phys.js';
-import { clamp, wrapAngle, rng, hash2, damp } from '../core/geo.js';
+import { clamp, wrapAngle, rng, hash2, damp, hyp } from '../core/geo.js';
 
 export const KINDS = {                                                 // share on the road, wheelbase, power, name in cars.bin
   supermini: [15], hatch: [19], suvs: [15], suvl: [9], estate: [7], saloon: [8], evx: [9], taxi: [3.5], van: [6.5], delivery: [3], tipper: [1.4], lorry: [.9], moped: [2.6, 2], cyclist: [3.2, 1], cyclist2: [1.9, 1], bus: [.9],
@@ -39,7 +39,7 @@ function caps(l) {
 /* side roads with cars parked down them leave one running lane for both directions: whoever is in there first has it */
 function narrow(l, net) {
   if (l._opp !== undefined) return l._opp; l._opp = null; if (l.kind !== 'road' || l.oneway || l.line.length < 8) return null; const o1 = {}, L = l.line; let b = 2.3;
-  for (const u of [.25, .5, .75]) { const p = L.at(L.length * u, o1), h = L.smoothHeading(L.length * u, 3); for (const o of net.lanesNear(p.x, p.y, 4)) { if (o === l || o.kind !== 'road') continue; const q = o.line.nearest(p.x, p.y), d = Math.hypot(q.x - p.x, q.y - p.y); if (d < b && Math.cos(o.line.smoothHeading(q.s, 3) - h) < -.8) { b = d; l._opp = o; } } }
+  for (const u of [.25, .5, .75]) { const p = L.at(L.length * u, o1), h = L.smoothHeading(L.length * u, 3); for (const o of net.lanesNear(p.x, p.y, 4)) { if (o === l || o.kind !== 'road') continue; const q = o.line.nearest(p.x, p.y), d = hyp(q.x - p.x, q.y - p.y); if (d < b && Math.cos(o.line.smoothHeading(q.s, 3) - h) < -.8) { b = d; l._opp = o; } } }
   return l._opp;
 }
 
@@ -69,12 +69,7 @@ const inRect = (r, x, y, m) => { const dx = x - r.x, dy = y - r.y, c = r.c, s = 
 
 export class Sim {
   /* env: {net, bus() -> obstacle|null, busAhead() -> [{x,y,t}...], people(x,y,r) -> [], blocks: Set of static obstacles, emit(name, data)} dims: name -> {len, wid, wb, front} */
-  constructor(env, dims, seed = 7) { this.env = env; this.net = env.net; this.dims = dims; this.v = []; this.hash = new Hash(); this.R = rng(seed); this.time = 0; this.claims = new Map(); this.begs = new Map(); this.byLane = new Map(); this.nid = 1; this.tick = 0; this.stats = { spawned: 0, resolved: 0, red: 0, reversed: 0, ghosted: 0 }; this.names = Object.keys(KINDS).filter(k => dims[k]); this.sum = this.names.reduce((a, k) => a + KINDS[k][0], 0); this.stagger(); }
-  stagger() {                                                          // Manor Circus: its four sets of lights were timed alike, so three arms got green into a red ring; each arm now meets a green ring. Belongs in the baked signal data.
-    const Q = Object.values(this.net.signals || {}).filter(q => q && q.name === 'Manor Circus' && q.kind === 'junction'), near = (x, y) => Q.find(q => Math.abs(q.x - x) < 6 && Math.abs(q.y - y) < 6);
-    const east = near(2930, 4182), south = near(2919, 4169), north = near(2917, 4200), west = near(2900, 4186); if (Q.length !== 4 || !east || !south || !north || !west || east.staggered) return;
-    const o = east.offset; south.offset = o + 52; north.offset = o + 4; west.offset = o + 2; for (const q of Q) q.staggered = true;
-  }
+  constructor(env, dims, seed = 7) { this.env = env; this.net = env.net; this.dims = dims; this.v = []; this.hash = new Hash(); this.R = rng(seed); this.time = 0; this.claims = new Map(); this.begs = new Map(); this.byLane = new Map(); this.nid = 1; this.tick = 0; this.stats = { spawned: 0, resolved: 0, red: 0, reversed: 0, ghosted: 0 }; this.names = Object.keys(KINDS).filter(k => dims[k]); this.sum = this.names.reduce((a, k) => a + KINDS[k][0], 0); }
   pick(hour = 12, cls = 3) { for (let t = 0; t < 6; t++) { let r = this.R() * this.sum, k; for (k of this.names) if ((r -= KINDS[k][0]) <= 0) break; if (k === 'bus' && cls > 3) continue; if ((hour < 6.5 || hour > 21) && /tipper|lorry|cyclist2/.test(k)) continue; if (hour > 19 && k === 'tipper') continue; return k; } return 'hatch'; }
   nextLane(l, v) {                                                     // weighted choice at the end of a lane
     const N = this.net.lanes, opt = []; let sum = 0;
@@ -199,6 +194,7 @@ export class Sim {
     const c = Math.cos(v.h), s = Math.sin(v.h), nose = v.len / 2, bc = Math.cos(b.h), bs = Math.sin(b.h), fwd = -(bx * bc + by * bs), side = Math.abs(bx * bs - by * bc), same = Math.cos(v.h - b.h);
     if (same > .6 && fwd < -b.len / 2 + 1 && side < 6) return 1e9;                             // behind it: ordinary following
     if (same > -.3 && v.lane.kind === 'turn' && (b.idle || 0) > 1.5 && fwd > (b.len + v.len) / 2 - .6) return 1e9;      // already in the junction ahead of a standing bus: clear it
+    if (v.lane.route && bx * bx + by * by < 1200) { const q = v.lane.line.nearest(b.x, b.y); if (Math.abs(q.off) < 1.6 && q.s > .5 && q.s < v.s - 5) return 1e9; }      // the bus is following it along its own lane: drive on, however wide the bus swings
     let inNow = null; for (const r of sw) if ((r.x - v.x) ** 2 + (r.y - v.y) ** 2 < 90 && sat(v, r, SA).d > -.12) { inNow = r; v.deep = SA.d; break; }
     if (inNow) { const a = Math.cos(v.h - inNow.h); v.inWay = a < -.3 ? 2 : 1; const off = -(v.x - inNow.x) * inNow.q + (v.y - inNow.y) * inNow.c; if (a > .5) { if (same > .6 && side < 1.9 && fwd > (b.len + v.len) / 2 - .6 && b.v < 5) return 1e9; if (fwd > 1.5 && v.v > Math.max(.8, b.v - 1.5) && !(v.lead && v.lead !== b && v.gap < 4)) return 1e9; if (v.two === 1 && fwd > 0 || b.v < (Math.abs(off) < 1.25 ? 2 : .5) && fwd > (b.len + v.len) / 2 - .6) return 1e9; if (Math.abs(off) < 1.25 && (v.v > .3 || fwd > b.len / 2 + v.len / 2 + 4)) return 1e9; v.inWay = 0; return fwd > b.len / 2 + v.len / 2 + 14 && v.v > b.v ? 1e9 : 0; } if (a >= -.3) { const idle = b.v < .3 && (b.idle || 0) > 2.5, away = (v.x - inNow.x) * c + (v.y - inNow.y) * s > .5; if (idle || away || v.deep > .6 && v.v > .8 && inNow.t > 1 || v.deep > 1.4 && inNow.t > 2.5) return 1e9; v.inWay = 0; return 0; } }
     let q0 = -1, q1 = 0, tb = 1e9, along = 0; const m = v.wid / 2 + (v.two === 1 ? .55 : .38);
@@ -246,7 +242,7 @@ export class Sim {
         if (l.signals) for (const g of l.signals) { const D = d + g.s - this.setback(l, g) - nose; const Dr = d + g.s - nose; if (Dr < -.8 || D > look + 25) continue; const st = this.net.signals[g.id].state(g.group), T = D > -.5 ? D : Dr;
           if (st === 'g' && D > -.5 && D - T < .1 && g._bs != null && g._bk > 2 && this.busDue(g._bs)) { follow(Math.max(0, D) + .3, 0, .5, .8); why = why || 'forbus'; continue; }
           const bk = g._bk || 0, L0 = bk > 2 && v.lead;                 // keep the bus's swing clear: cross the held-back line only when there is room to go right through
-          if (st === 'g' && D > -.5 && L0 && L0.lane && L0.v < 2.5 && Math.cos(L0.h - v.h) > .3 && Math.hypot(L0.x - v.x, L0.y - v.y) < Dr + v.len / 2 + L0.len + 4) { follow(Math.max(0, D) + .3, 0, .5, .8); why = why || 'forbus'; continue; }
+          if (st === 'g' && D > -.5 && L0 && L0.lane && L0.v < 2.5 && Math.cos(L0.h - v.h) > .3 && hyp(L0.x - v.x, L0.y - v.y) < Dr + v.len / 2 + L0.len + 4) { follow(Math.max(0, D) + .3, 0, .5, .8); why = why || 'forbus'; continue; }
           if (bk > 2 && D < -.5 && Dr > 0 && st !== 'g' && v.go !== g) { if (st === 'a' && Dr / Math.max(v.v, 2.5) < 2.6 && !(L0 && L0.v < 2)) v.go = g; else { follow(.2, 0, .5, .8); why = why || 'red'; continue; } }
           if (st === 'a' && Dr <= v.v * v.v / 6.5) v.go = g; else if (st === 'g' || v.go === g && st === 'r' && (Dr > v.v * v.v / 9 + .15 || v.v < 1.5 && Dr > -.35)) v.go = null; if (st === 'r' && Dr < 0 && Dr > -.7 && v.v > .6 && v.ran !== g) { v.ran = g; this.stats.red++; if (this.env.onRed) this.env.onRed(v, g, Dr); }
           if ((st === 'r' || st === 'a') && v.go !== g || st === 'ra') { if (Dr > -.35) { if (st === 'ra' && v.v >= .5) continue; follow(T + .3, 0, .5, .8); why = why || 'red'; atRed = true; } } }

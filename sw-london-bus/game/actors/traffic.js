@@ -1,7 +1,7 @@
 /* Moving and parked vehicles. The driving is in traffic_sim.js, the models and materials in cars.js; this file spawns, streams, lights and draws them. */
 import * as THREE from 'three';
 import { gltf } from '../core/assets.js';
-import { CELL, clamp, damp, hash2, rng, wrapAngle } from '../core/geo.js';
+import { CELL, clamp, damp, hash2, hyp, rng, wrapAngle } from '../core/geo.js';
 import { createFleet, pickPaint, PLATES, INST } from './cars.js';
 import { Bodies } from './traffic_phys.js';
 import { Sim, Hash, overlap, KINDS, clearOfLanes } from './traffic_sim.js';
@@ -50,8 +50,8 @@ export async function create(ctx) {
     body.step(dt); for (const o of alarmed()) { o.alarmT -= dt; if (o.alarmT <= 0) { o.alarm = 0; alarmSet.delete(o); ctx.emit('alarm', { x: o.x, y: o.y, on: false, id: o.id }); } }
     if (!sim) return; for (const v of [...sim.v]) {
       if (v.honkAt && time > v.honkAt) { v.honkAt = 0; ctx.emit('honk', { x: v.x, y: v.y, id: v.id, angry: true }); ctx.emit('sfx', { name: 'honk', x: v.x, y: v.y }); }
-      if (!v.shunted || v.phys) continue; v.restT += dt; if (v.restT < v.waitFor) continue; const at = net().laneAt(v.x, v.y, v.h, 3), out = Math.hypot(v.x - B.x, v.y - B.y) > 45 && hidden(v);
-      if (at && at.lane.kind === 'road' && Math.abs(at.off) < 2 && Math.abs(wrapAngle(at.lane.line.smoothHeading(at.s) - v.h)) < (v.two ? .6 : .3) && at.lane.line.length - at.s > 6 && !(busOb && busOb.v > .5 && Math.hypot(v.x - B.x, v.y - B.y) < 30)) { Object.assign(v, { lane: at.lane, s: at.s, path: [], hist: [], lat: at.off, latR: at.off, latT: v.bias, claim: null, hold: false, shunted: 0, hz: false, ind: 0, still: 0, stuck: 0, turnIn: wrapAngle(v.h - at.lane.line.smoothHeading(at.s)), sev: 0 }); if (!v.two) v.lean = 0; at.lane._cap || 0; sim.extend(v); }
+      if (!v.shunted || v.phys) continue; v.restT += dt; if (v.restT < v.waitFor) continue; const at = net().laneAt(v.x, v.y, v.h, 3), out = hyp(v.x - B.x, v.y - B.y) > 45 && hidden(v);
+      if (at && at.lane.kind === 'road' && Math.abs(at.off) < 2 && Math.abs(wrapAngle(at.lane.line.smoothHeading(at.s) - v.h)) < (v.two ? .6 : .3) && at.lane.line.length - at.s > 6 && !(busOb && busOb.v > .5 && hyp(v.x - B.x, v.y - B.y) < 30)) { Object.assign(v, { lane: at.lane, s: at.s, path: [], hist: [], lat: at.off, latR: at.off, latT: v.bias, claim: null, hold: false, shunted: 0, hz: false, ind: 0, still: 0, stuck: 0, turnIn: wrapAngle(v.h - at.lane.line.smoothHeading(at.s)), sev: 0 }); if (!v.two) v.lean = 0; at.lane._cap || 0; sim.extend(v); }
       else if (out) { dropMesh(v); sim.remove(v); } else v.waitFor = v.restT + 3;
     }
   }
@@ -82,7 +82,7 @@ export async function create(ctx) {
   function poseParked(o) { const c = Math.cos(o.h) * 1.3, s = Math.sin(o.h) * 1.3, a = ground(o.x + c, o.y + s), b = ground(o.x - c, o.y - s); o.z = (a + b) / 2; _m[0] = o.x; _m[1] = o.y; _m[2] = o.h; _m[3] = a; _m[4] = b; _m[5] = 2.6; _m[6] = o.z; o.m = matrixAt().clone(); o.set = 0; }
 
   // ---- moving vehicles: the simulation and its surroundings
-  const cam = new THREE.Vector3(), hidden = v => { const dx = v.x - cam.x, dy = v.y + cam.z, d = Math.hypot(dx, dy); if (d > 260) return true; if (Math.hypot(v.x - B.x, v.y - B.y) < 40) return false; SP.center.set(v.x, (v.z || 0) + 1, -v.y); SP.radius = 4; const c = Math.cos(B.h), s = Math.sin(B.h), f = (v.x - B.x) * c + (v.y - B.y) * s, l = Math.abs(-(v.x - B.x) * s + (v.y - B.y) * c); if (f < 0 && f > -130 && l < 8 - f * .3) return false; return d > 60 && !FR.intersectsSphere(SP); };      // (the mirrors look back)
+  const cam = new THREE.Vector3(), hidden = v => { const dx = v.x - cam.x, dy = v.y + cam.z, d = hyp(dx, dy); if (d > 260) return true; if (hyp(v.x - B.x, v.y - B.y) < 40) return false; SP.center.set(v.x, (v.z || 0) + 1, -v.y); SP.radius = 4; const c = Math.cos(B.h), s = Math.sin(B.h), f = (v.x - B.x) * c + (v.y - B.y) * s, l = Math.abs(-(v.x - B.x) * s + (v.y - B.y) * c); if (f < 0 && f > -130 && l < 8 - f * .3) return false; return d > 60 && !FR.intersectsSphere(SP); };      // (the mirrors look back)
   const people = (x, y, r) => { const p = ctx.mods.people; if (!p || !p.obstaclesNear) return []; const a = p.obstaclesNear(x, y, r) || []; for (const o of a) { o.person = true; o.len ||= .5; o.wid ||= .5; } return a; };
   function start() { sim = new Sim({ net: net(), bus: () => busOb, busAhead, people, blocks, busBox, busStop: s => { const g = route && net().nextSignal && net().nextSignal(route, s + 3); return g && g.state !== 'g' && !(g.state === 'a' && B.v > 5) ? g.s - s - 6 : 1e9; }, parked: (x, y, r) => statics.near(x, y, r, _pk), emit: (n, d) => { ctx.emit(n, d); if (n === 'honk') ctx.emit('sfx', { name: 'honk', ...d }); }, take: v => { dropMesh(v); sim.remove(v); }, hidden, get route() { return route && ctx.data.routes[route].drive; } }, dims, +(ctx.q && ctx.q.get && ctx.q.get('tseed')) || 7); sim.onRemove = hide; obj.sim = sim; }
   const _pk = [], target = () => { const h = ctx.state.env.hour, i = Math.floor(h) % 24, f = h - Math.floor(h); return Math.round([36, 46, 56][tier()] * (1 + .7 * town) * (HOURS[i] * (1 - f) + HOURS[(i + 1) % 24] * f)); }; let town = 0;
@@ -90,7 +90,7 @@ export async function create(ctx) {
   function tryspawn(rMin, rMax, initial) {
     const N = net(), a = sim.R() * 7, r = rMin + sim.R() * (rMax - rMin), D = route && ctx.data.routes[route].drive, q0 = town && D && sim.R() < .85 * town && D.at(clamp(B.s + (sim.R() < .8 ? 1 : -1) * (initial ? rMin + (r - rMin) * .7 : r), 0, D.length - 1)), x = q0 ? q0.x : B.x + Math.cos(a) * r, y = q0 ? q0.y : B.y + Math.sin(a) * r, L = N.lanesNear(x, y, 30).filter(l => l.kind === 'road' && l.line.length > 14 && l.next.length); if (!L.length) return false;
     let sum = 0; const w = L.map(l => { const q = (l.route ? 6 : 1) * (l.cls <= 2 ? 3 : l.cls <= 4 ? 1.6 : .35) * (l.route && TOWN.test(l.name) ? Math.cos(l.line.smoothHeading(l.line.length / 2) - B.h) < 0 ? 3 : 1.3 : 1); sum += q; return q; }); let t = sim.R() * sum, l = L[0]; for (let i = 0; i < L.length; i++) if ((t -= w[i]) <= 0) { l = L[i]; break; }
-    const kind = l.route && TOWN.test(l.name) && sim.R() < .07 && !sim.v.some(o => o.kind === 'bus' && Math.hypot(o.x - x, o.y - y) < 70) ? 'bus' : sim.pick(ctx.state.env.hour, l.cls), s = sim.R() * (l.line.length - (initial && l.line.length > 40 ? 24 : 8)) + 4, p = l.line.at(s); if ((kind === 'lorry' || kind === 'bus') && !l.route) return false; const d = Math.hypot(p.x - B.x, p.y - B.y); if (d < (initial ? 24 : 70) || d > 420) return false;
+    const kind = l.route && TOWN.test(l.name) && sim.R() < .07 && !sim.v.some(o => o.kind === 'bus' && hyp(o.x - x, o.y - y) < 70) ? 'bus' : sim.pick(ctx.state.env.hour, l.cls), s = sim.R() * (l.line.length - (initial && l.line.length > 40 ? 24 : 8)) + 4, p = l.line.at(s); if ((kind === 'lorry' || kind === 'bus') && !l.route) return false; const d = hyp(p.x - B.x, p.y - B.y); if (d < (initial ? 24 : 70) || d > 420) return false;
     if (!initial && !(d > 235 || hidden({ x: p.x, y: p.y, z: B.z }) && d > 95)) return false; for (const o of sim.v) if ((o.x - p.x) ** 2 + (o.y - p.y) ** 2 < (o.len / 2 + dims[kind].len / 2 + 9) ** 2) return false; for (const o of statics.near(p.x, p.y, dims[kind].len / 2 + 1)) if (Math.abs(l.line.nearest(o.x, o.y, s, 15).off) < 1.6) return false;
     const v = sim.spawn(kind, l, s); if (!v) return false; dress(v, sim.R); body.adopt(v); if (kind === 'bus') v.paint = 0; v.z = ground(v.x, v.y); return true;
   }
@@ -131,7 +131,7 @@ export async function create(ctx) {
       remove() { const w = H.v; if (w !== v && sim && sim.v.includes(w)) sim.remove(w); blocks.delete(v); scripted.delete(v); hide(v); dropMesh(v); v.gone = true; if (prop) { ctx.scene.remove(prop.g); prop = null; } } };
     return H;
   };
-  obj.clearAround = (x, y, r = 20) => { if (sim) for (const v of [...sim.v]) if (Math.hypot(v.x - x, v.y - y) < r + v.len / 2) sim.remove(v); for (const l of cells.values()) for (let i = l.length - 1; i >= 0; i--) { const o = l[i]; if (Math.hypot(o.x - x, o.y - y) < 1.2 + o.len / 2) { hide(o); o.dead = true; statics.del(o, o.cell); l.splice(i, 1); } } };
+  obj.clearAround = (x, y, r = 20) => { if (sim) for (const v of [...sim.v]) if (hyp(v.x - x, v.y - y) < r + v.len / 2) sim.remove(v); for (const l of cells.values()) for (let i = l.length - 1; i >= 0; i--) { const o = l[i]; if (hyp(o.x - x, o.y - y) < 1.2 + o.len / 2) { hide(o); o.dead = true; statics.del(o, o.cell); l.splice(i, 1); } } };
   obj.obstaclesNear = (x, y, r, out = []) => { statics.near(x, y, r, _a); for (const o of _a) out.push(o); if (sim) for (const o of sim.v) if ((o.x - x) ** 2 + (o.y - y) ** 2 < (r + o.len / 2) ** 2) out.push(o); for (const o of blocks) if ((o.x - x) ** 2 + (o.y - y) ** 2 < (r + o.len / 2) ** 2) out.push(o); return out; }; const _a = [];
   obj.leadVehicle = (id, s, look = 60) => {
     const L = ctx.data.routes[id].drive; let best = null; const p = L.at(s + look / 2);

@@ -693,10 +693,11 @@ for o in bodies:
         if name == 'terrace' and f is not None and f.code >= 3: fronts.append([dm(f.a[0]), dm(f.a[1]), dm(f.b[0]), dm(f.b[1]), min(255, dm(f.kerb)), o.style, 0, dm(o.eaves), getattr(o, 'ov', {}).get('front', {}).get('boundary', '')])   # its gardens still need walls
         if o is not o0: continue
         cells[o.key].append([o.style, o.wall, o.roof, o.seed, int(z0 * 100), dm(min(gz) - z0 - .5), dm(o.base), dm(o.eaves), 1, 0, [v for x, y in o.ring for v in (dm(x - X), dm(y - Y))], [], [], [], name, 0, [X, Y]]); continue
-    W = []
+    W = []; fw = None
     for e in o.E:
         if e is f and hasattr(o, 'ov'): o.ov['fi'] = len(W)
         if e.code == 0 or e.l < .04: continue
+        if e is f: fw = len(W)
         if getattr(e, 'side', None): o.ov.setdefault('sides', {})[len(W)] = e.side
         prof = []
         if o.rp:
@@ -728,10 +729,22 @@ for o in bodies:
         elif f is not None and (o.nb or getattr(o, 'rim', 0)): # flat or butterfly: stack on the party wall
             pw = [e for e in o.E if e.code < (3 if getattr(o, 'rim', 0) else 2) and e.l > 4]
             if pw: e = pw[0]; ch.append([dm(e.m[0] - e.n[0] * .3 - X), dm(e.m[1] - e.n[1] * .3 - Y), dm((o.top if getattr(o, 'rim', 0) else o.eaves) + .3), round(math.degrees(math.atan2(e.b[1] - e.a[1], e.b[0] - e.a[0]))) % 180, 3 + o.seed % 4])
+    for c_ in list(ch):                                      # a stack over a slope or a lower part reaches down to the roof (6th value: dm further down); none where there is no roof at all
+        if not o.roofs: break
+        h_ = None
+        for g in o.roofs:
+            if len(g) < 3 or not Polygon([(v[0], v[1]) for v in g]).buffer(.6).contains(Point(c_[0] / 10 + X, c_[1] / 10 + Y)): continue
+            A = np.array([[v[0] - X, v[1] - Y, 1] for v in g]); q_ = np.linalg.lstsq(A, np.array([v[2] for v in g]), rcond=None)[0]; h1 = float(q_ @ [c_[0] / 10, c_[1] / 10, 1]); h_ = h1 if h_ is None else max(h_, h1)
+        if h_ is None: ch.remove(c_); stat['chimney without a roof'] += 1
+        elif c_[2] / 10 - 1.25 > h_ - .2: c_.append(dm(c_[2] / 10 - 1.25 - h_ + .5)); stat['chimney made longer'] += 1
     n = getattr(o, 'ov', {}).get('storeys') or (1 if o.eaves - o.base < 4.5 and not o.shop else 0) or max(1, round(o.eaves - o.base) and round((o.eaves - o.base) / {VIC: 3.0, EDW: 2.9, THIRTIES: 2.65, POSTWAR: 2.75, PARADE: 3.15, MODERN: 2.9, SHED: 2.8}.get(o.style, 2.9)))
     fl = (1 if o.shop else 0) | (2 if o.nb == 1 else 0) | (4 if o.nb >= 1 else 0) | (0 if o.rp or o.multi else 8) | (64 if o.multi else 0) | (16 if o.upper else 0) | (32 if o.rear else 0)
     flatring = [] if o.rp or o.multi else [[v for x, y in o.ring for v in (dm(x - X), dm(y - Y), dm(o.eaves))]]
-    cells[o.key].append([o.style, o.wall, o.roof, o.seed, int(round(z0 * 100)), dm(min(gz) - z0 - .5), dm(o.base), dm(o.eaves), n, fl, W, [[v for x, y, z in g for v in (dm(x - X), dm(y - Y), dm(z))] for g in o.roofs] or flatring, [[dm(p[0] - X), dm(p[1] - Y), dm(p[2]), dm(q[0] - X), dm(q[1] - Y), dm(q[2])] for p, q in rg], ch, o.gseed & 0xffff, getattr(o, 'sn', 0), getattr(o, 'ov', 0), plot(o, f, z0)] + ([[[dm(x - X), dm(y - Y)] for x, y in o.ring]] if o.multi else []))
+    pl = plot(o, f, z0) if fw is not None else 0
+    if pl:                                                   # the garden is measured from this wall: say so when the mesher would guess another one
+        g_ = max((w for w in W if w[4] >= 3), key=lambda w: math.hypot(w[2] - w[0], w[3] - w[1]) / 10 - w[6] * .02 + (2 if w[4] == 4 else 0), default=None)
+        if g_ is not W[fw]: o.ov = {**getattr(o, 'ov', {}), 'fi': fw}; stat['front told'] += 1
+    cells[o.key].append([o.style, o.wall, o.roof, o.seed, int(round(z0 * 100)), dm(min(gz) - z0 - .5), dm(o.base), dm(o.eaves), n, fl, W, [[v for x, y, z in g for v in (dm(x - X), dm(y - Y), dm(z))] for g in o.roofs] or flatring, [[dm(p[0] - X), dm(p[1] - Y), dm(p[2]), dm(q[0] - X), dm(q[1] - Y), dm(q[2])] for p, q in rg], ch, o.gseed & 0xffff, getattr(o, 'sn', 0), getattr(o, 'ov', 0), pl] + ([[[dm(x - X), dm(y - Y)] for x, y in o.ring]] if o.multi else []))
     if f is not None and o.q.area > 24: roster.append((o, z0))
 for f_ in os.listdir(OUT):
     if not QUICK and f_.endswith('.json.gz'): os.unlink(os.path.join(OUT, f_))

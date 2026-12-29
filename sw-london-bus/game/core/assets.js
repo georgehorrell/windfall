@@ -14,7 +14,7 @@ export function initAssets(renderer) {
 export const pending = { total: 0, done: 0 };
 const keep = (k, f) => { if (!cache.has(k)) { pending.total++; const p = f(); cache.set(k, p); p.then(() => pending.done++, () => { pending.done++; cache.delete(k); }); } return cache.get(k); };
 export const unasked = new Set();                                    // files core/early.js asked for that no module has collected yet
-const mark = (k, first) => first ? unasked.add(k) : unasked.delete(k);
+const mark = (k, first) => first ? cache.has(k) || unasked.add(k) : unasked.delete(k);
 export const gltf = (url, first) => (mark(url, first), keep(url, async () => { await list; return G.loadAsync(url); }));
 /* opts: srgb (colour maps true, data maps false), repeat, aniso, flipY (default false: author UVs with v = 0 at the image top, as glTF does), raw (true: never a compressed texture, for code that reads the image) */
 export function tex(url, { srgb = true, repeat = true, aniso = 4, flipY = false, raw = false } = {}, first) {
