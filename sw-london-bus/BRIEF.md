@@ -11,6 +11,19 @@ Status on 29 Dec 2026: map data is built and checked. No game code exists yet.
 - "Make a big effort. A really big effort. Swarm all over this, go absolutely ham." He is asking for parallel agents.
 - Polished, high-end visuals from the first draft. Not low-poly, not cartoonish.
 
+## First milestone: on his phone, soon
+George wants to play this on his phone soon, so ship a small playable stretch before anything else and grow it from there.
+
+1. **First playable:** R68, Teddington Lock to Twickenham, about ten stops. Drive, stop, open doors, load passengers, score, end screen. It must already look good, work with the Backbone, and work by touch alone.
+2. **Publish it straight away**, then republish after each solid step. Never leave the live copy broken.
+3. Then the full R68, the 33, encounters, weather, and the other routes.
+
+The repo's live site is https://georgehorrell.github.io/windfall/, which appears to be served from the `gh-pages` branch (Voxel Quarry lives there and not on `main`). Add the game to that branch as a new `bus/` folder and change nothing else in it, so it opens at `/windfall/bus/`. Follow the `quarry/` pattern: plain files, own manifest and icons for the Home Screen, a service worker for offline play. Bump the service worker's cache version on every publish so the phone does not keep an old copy.
+
+From the Quarry notes: a Home Screen copy only gets controller input and sound after the first touch, so open on a "tap to start" screen.
+
+Keep the first load small. Show progress, load the cells around the depot first, and stream the rest.
+
 ## What is in data/
 World frame: metres, x east, y north, flat projection. Origin and scale are in `terrain.json`. Integers are decimetres (divide by 10). All `.json.gz` files are plain gzip.
 
@@ -61,4 +74,4 @@ Parakeets boarding at Bushy Park. A stag holding the road with total entitlement
 Agree the module interfaces first, then: (1) world streaming and roads, (2) buildings and shopfronts, (3) bus model, cab and driving physics, (4) traffic, signals and pedestrians, (5) light, weather and performance, (6) sound, (7) encounters, passengers and script, (8) scoring, menus and controller. One integrator owns the running build and plays it end to end.
 
 ## Done means
-R68 and 33 can be driven end to end in both directions with only the Backbone; streets are recognisable in screenshots; frame rate holds on the phone; a full run has no stuck states; credits screen shows the lines in `SOURCES.md`.
+R68 and 33 can be driven end to end in both directions with only the Backbone; streets are recognisable in screenshots; frame rate holds on the phone, installed to the Home Screen from the live site; a full run has no stuck states; credits screen shows the lines in `SOURCES.md`.
