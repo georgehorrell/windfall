@@ -47,7 +47,7 @@ export async function create(ctx) {
     for (const d of again ? [16, 20, 25, 32, 40, 50, 0, -10, -20] : [0, 4, 8, -5, 13, -10, 18, 24, -16, 32, 40]) if (s + d > 1 && s + d < route.drive.length - 1 && clearAt(s + d)) { at = s + d; break; }
     const sv = auto.served, late = [doorWant, b.doors]; place(at); auto.served = sv; [doorWant, b.doors] = late; b.recovered = (b.recovered || 0) + 1; ctx.emit('recover', { s: at }); ctx.emit('toast', { text: 'Back in lane' });
   }
-  const posts = (x, y, r) => { const o = []; for (const m of ['furniture', 'nature']) { const l = ctx.mods[m]?.obstaclesNear?.(x, y, r); if (l) for (const e of l) if (!e.soft && !(e.mass < 60)) { e.post = true; o.push(e); } } return o; };
+  const posts = (x, y, r) => { const o = []; for (const m of ['furniture', 'nature']) { const l = ctx.mods[m]?.obstaclesNear?.(x, y, r); if (l) for (const e of l) if (!e.soft) { e.post = true; o.push(e); } } return o; };
   function query(x, y, r, moving) { const o = []; for (const m of moving ? ['traffic', 'people', 'script'] : ['traffic', 'people', 'script', 'buildings', 'furniture', 'nature']) { const f = ctx.mods[m]; if (f && f.obstaclesNear) try { const l = f.obstaclesNear(x, y, r); if (l) for (const e of l) o.push(e); } catch (e) { ctx.warn('drive obstacles ' + m, e); } } return o; }
 
   // ---- controls

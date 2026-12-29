@@ -87,7 +87,7 @@ export async function create(ctx) {
     env.sunDir.copy(st.dir); const sunL = .2126 * st.sun[0] + .7152 * st.sun[1] + .0722 * st.sun[2]; near.color.setRGB(st.sun[0], st.sun[1], st.sun[2]); near.intensity = 1; env.sunColor.copy(near.color);
     env.night = st.night; L.on = sm(.42, .62, st.night); L.windows = sm(.12, .75, st.night);
     /* luminances in cd/m2, squeezed so that night scenes keep colour in the lights */
-    glow.window = soft(nits(130), 1.6) * (.25 + .75 * L.windows); glow.shop = soft(nits(420), 2.6); glow.lamp = L.on * soft(nits(9000), 14); glow.head = soft(nits(30000), 26); glow.tail = soft(nits(900), 3); glow.brake = soft(nits(5200), 9); glow.signal = soft(nits(4200), 8); glow.sign = soft(nits(1900), 3.4); glow.dash = soft(nits(60 + 240 * (1 - L.on)), .6);
+    glow.window = soft(nits(130), 1.6) * (.25 + .75 * L.windows); glow.shop = soft(nits(260), 2.6); glow.lamp = L.on * soft(nits(9000), 14); glow.head = soft(nits(30000), 26); glow.tail = soft(nits(900), 3); glow.brake = soft(nits(5200), 9); glow.signal = soft(nits(4200), 8); glow.sign = soft(nits(1900), 3.4); glow.dash = soft(nits(60 + 240 * (1 - L.on)), .6);
     /* fog and streaming edge */
     const gz = b.z; U.fxFog.value.set(w.ext * (1 + .5 * env.rain), 1 / w.H, gz, 1); env.fog = w.ext; scene.fog.density = w.ext; U.fxEdge.value.set(b.x + Math.cos(b.h) * 120, -(b.y + Math.sin(b.h) * 120), 300, 432); if (st.dir) scene.fog.color.setRGB(st.sky[0] / 3.6, st.sky[1] / 3.6, st.sky[2] / 3.6);
     const D = ctx.mods.bus && ctx.mods.bus.dims, ch = Math.cos(b.h), shh = Math.sin(b.h), len = D ? D.length : 11, front = D && D.wheelbase ? D.wheelbase / 2 + (D.frontOverhang || 2.6) : len / 2, mid = front - len / 2;   // the state position is midway along the wheelbase

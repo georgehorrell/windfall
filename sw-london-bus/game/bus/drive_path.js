@@ -37,7 +37,18 @@ export class Track {
     let o = this.nudge(s) + this.wide(s); const k = this.dock;
     if (k && this.dockW > 0) o += (k.off - o) * this.dockW * smooth(k.a - k.inn, k.a, s) * (1 - smooth(k.b, k.b + 20, s));
     let m = 0; for (const q of this.avoid) { const w = smooth(q.a - 17, q.a - 6.5, s) * (1 - smooth(q.b + 6.5, q.b + 17, s)); m = q.off < 0 ? Math.min(m, q.off * w) : Math.max(m, q.off * w); }
-    return m ? (m < 0 ? Math.min(o, m) : m) : o;
+    if (m) o = m < 0 ? Math.min(o, m) : m; if (!this.edge?.length) return o;
+    const i = Math.floor(s), t = s - i, a = this.room(i), b = this.room(i + 1), lo = a[0] + (b[0] - a[0]) * t, hi = a[1] + (b[1] - a[1]) * t; return lo > hi ? (lo + hi) / 2 : clamp(o, lo, hi);
+  }
+  /* how far right and left the middle of the bus may be at s for its whole side to clear the posts: in a bend the body points where the back axle goes, so the nose runs wide */
+  room(s) {
+    let e = this.rooms.get(s); if (e) return e; e = [-9, 9]; this.rooms.set(s, e);
+    for (let d = 0; d <= 8; d++) { const q = this.beside(s + d); e[0] = Math.max(e[0], q[0] - .1 * d); e[1] = Math.min(e[1], q[1] + .1 * d); } return e;
+  }
+  beside(s) {
+    let e = this.sides.get(s); if (e) return e; e = [-9, 9]; this.sides.set(s, e); const L = this.line, at = clamp(s, 0, L.length), p = L.at(at), h = L.smoothHeading(Math.max(0, at - this.d.wheelbase / 2), 2), c = Math.cos(h), q = Math.sin(h), w = this.d.width / 2 + .22;
+    for (const g of this.edge) { const o = g.o, dx = o.x - p.x, dy = o.y - p.y, f = dx * c + dy * q, l = dy * c - dx * q, a = (o.h || 0) - h, ca = Math.abs(Math.cos(a)), sa = Math.abs(Math.sin(a)), len = o.len || .3, wid = o.wid || .3; if (Math.abs(f) > this.d.length / 2 + .3 + (len * ca + wid * sa) / 2) continue; const n = w + (len * sa + wid * ca) / 2; if (l > 0) e[1] = Math.min(e[1], l - n); else e[0] = Math.max(e[0], l + n); }
+    return e;
   }
   setDock(st, surf, front) {                                        // front = distance from the reference point to the front door
     let kl = 9; const at = st.s - front; for (let s = at - 4; s <= st.s + 1; s += 1) kl = Math.min(kl, this.kerbs(s, surf)[0]);
@@ -73,14 +84,15 @@ export class Track {
   }
   /* obstacles -> route coordinates; builds the list of parked things to pass */
   scan(list, s, now) {
-    const out = [], L = this.line, hw = this.d.width / 2; this.avoid.length = 0;
+    const out = [], L = this.line, hw = this.d.width / 2; this.avoid.length = 0; this.edge = []; this.rooms = new Map(); this.sides = new Map();
     for (const o of list) {
+      if (o.mode === 'loose') { this.edge.push({ o }); continue; }      // a bin gives way: go round it if there is room, never wait for it
       const n = L.nearest(o.x, o.y, s, 55), ds = n.s - s; if (Math.abs(n.off) > 11 || ds < -14) continue;
       if (n.s >= s + 54 || n.s <= 0) continue;
       const rel = (o.h || 0) - L.smoothHeading(n.s), c = Math.abs(Math.cos(rel)), q = Math.abs(Math.sin(rel)), person = isPerson(o.kind), len = o.len || .5, wid = o.wid || .5;
       const post = !!o.post, e = { o, post, s: n.s, off: n.off, hs: (len * c + wid * q) / 2, ho: (len * q + wid * c) / 2, v: (o.v || 0) * Math.cos(rel), person, still: Math.abs(o.v || 0) < .2 }; out.push(e);
       const fixed = !person && e.still && (post || o.parked || /^(parked|skip|barrier|cone|works)/.test(o.kind || '') || this.waits && this.waits.get(o.id ?? o) > 45);
-      e.fixed = fixed; if (!fixed) continue;
+      e.fixed = fixed; if (!fixed) continue; if (post) this.edge.push(e);
       const base = this.dockAt(n.s), need = hw + e.ho + (post ? .32 : .55);
       if (Math.abs(e.off - base) < need) { const right = e.off - need, left = e.off + need, kl = this.kerbs(n.s, null); if (right < 0 && (e.off > -1.2 || kl[1] < 9 && -right + hw > kl[1])) { if (right > -5.5) this.avoid.push({ a: e.s - e.hs, b: e.s + e.hs, off: right }); } else if (left > 0 && left < 3) this.avoid.push({ a: e.s - e.hs, b: e.s + e.hs, off: left }); }
     }
