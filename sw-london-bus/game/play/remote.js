@@ -3,7 +3,7 @@
 import { el, store } from './ui-kit.js';
 import { cleanCode, codeOk, newCode, showCode, secrets, loadLib, checkPad, makeLink, BUTTONS } from './remote-link.js';
 
-const STALE = 300, HOLD = 20000, PAUSE = 8000;            // ms without input: let go and brake; how long a silent phone keeps its place; pause the game
+const STALE = 300, HOLD = 20000, PAUSE = 2500;            // ms without input: let go and brake; how long a silent phone keeps its place; pause the game once stopped
 const BRAKE = .26, RAMP = 450;                            // trigger travel of the failsafe brake, and how long it takes to come on
 const CSS = `.phone{--g:calc(var(--u)*4)}.ph-body{display:grid;grid-template-columns:auto 1fr;gap:calc(var(--u)*7);align-items:start;flex:1;min-height:0}.ph-l{display:flex;flex-direction:column;gap:calc(var(--u)*2);width:calc(var(--u)*40)}
 .ph-qr{width:calc(var(--u)*40);height:calc(var(--u)*40);border-radius:calc(var(--u)*2);background:#fff;display:block}.ph-code{font-weight:700;font-size:calc(var(--u)*5.9);letter-spacing:.05em;line-height:1;text-align:center;white-space:nowrap}
@@ -15,7 +15,7 @@ export function create(ctx) {
   const now = () => performance.now(), root = document.getElementById('ui');
   let on = false, link = null, code = '', gen = 0, startedAt = 0, error = '', timer = 0, seq = 0, beaconAt = 0;
   let who = '', epoch = 0, lastQ = -1, lastC = -1, seen = -1e9, readAt = 0, stamp = 0, stampAt = 0, via = '', real = false, refusedAt = -1e9;
-  let bits = 0, mask = 0, queue = [], a = [0, 0, 0, 0], l = 0, r = 0, lost = true, ever = false, lostAt = 0, reads = 0, paused = false, held = 0, wasM = null, drops = 0;
+  let bits = 0, mask = 0, queue = [], a = [0, 0, 0, 0], l = 0, r = 0, lost = true, ever = false, lostAt = 0, reads = 0, paused = false, held = 0, was = -1, drops = 0;
   const pad = { index: 'phone', id: 'Phone', mapping: 'standard', connected: true, quiet: false, axes: [0, 0, 0, 0], buttons: Array.from({ length: BUTTONS }, () => ({ pressed: false, value: 0 })) };
   const forget = () => { who = ''; epoch = 0; lastQ = lastC = -1; };
   const letGo = () => { held |= bits | mask; a = [0, 0, 0, 0]; l = r = 0; bits = 0; queue = []; };
@@ -44,16 +44,18 @@ export function create(ctx) {
     if (!on || !ever) return null;
     const t = now(); if (t - readAt > 200 && !lost) seen = Math.max(seen, t - STALE * .6); readAt = t;       // the game itself stood still: messages are waiting, the phone is not gone
     if (!lost && t - seen > STALE) { lost = true; lostAt = t; reads = 0; letGo(); }
-    let brake = l;
+    let brake = l, fwd = r;
     if (lost) {
       const other = ctx.mods.input && ctx.mods.input.device !== 'pad', b = ctx.state.bus;
       if (++reads > 2 && (other || ctx.phase !== 'drive')) return null;                                         // someone took the keyboard, or there is nothing to stop
-      pad.quiet = true; brake = ctx.phase === 'drive' ? BRAKE * Math.min(1, (t - lostAt) / RAMP) : 0;
+      pad.quiet = true; brake = fwd = 0;
+      // Brake only while the bus moves: at a standstill the same pedal engages reverse. In reverse the pedals swap, so the other one slows it.
+      if (ctx.phase === 'drive' && Math.abs(b.v) > .25) { const f = BRAKE * Math.min(1, (t - lostAt) / RAMP); if (b.reversing) fwd = f; else brake = f; }
       if (!paused && ctx.phase === 'drive' && !other && t - lostAt > PAUSE && Math.abs(b.v) < .3) { paused = true; ctx.emit('pad:lost'); }
     } else if (queue.length) { const s = queue.shift(); mask &= s; bits = s & ~mask; }                          // one change a frame, so a quick tap is never lost
     for (let i = 0; i < 4; i++) pad.axes[i] = a[i];
     for (let i = 0; i < BUTTONS; i++) { const p = pad.buttons[i], v = bits >> i & 1; p.pressed = !!v; p.value = v; }
-    pad.buttons[6].value = Math.max(pad.buttons[6].value, brake); pad.buttons[7].value = Math.max(pad.buttons[7].value, r);
+    pad.buttons[6].value = Math.max(pad.buttons[6].value, brake); pad.buttons[7].value = Math.max(pad.buttons[7].value, fwd);
     return pad;
   }
 
@@ -83,14 +85,14 @@ export function create(ctx) {
   /* ---------- running ---------- */
   function tick() {
     if (!link) { drawView(); return; }
-    const t = now(), live = !lost && t - seen <= STALE * 2, m = !!(ctx.mods.input && ctx.mods.input.menuOpen);
+    const t = now(), live = !lost && t - seen <= STALE * 2, m = ctx.mods.input && ctx.mods.input.menuOpen ? 1 : 0, rv = ctx.state.bus.reversing ? 1 : 0, key = m + rv * 2;
     if (ever && t - seen > 700 && ctx.phase !== 'boot' && (lost || t - readAt > 1000)) { if (noteT !== Infinity && !paused && t - lostAt < 60000 && !(ctx.phase === 'drive' && ctx.mods.input.device !== 'pad')) note(ctx.phase === 'drive' ? 'Phone lost. Braking gently, reconnecting' : 'Phone lost. Reconnecting', true); if (t - lostAt > 60000 || ctx.phase === 'drive' && ctx.mods.input.device !== 'pad') noteT = 0; }
     if (noteEl && t > noteT) noteEl.className = noteEl.className.replace('on', '').trim();
     if (who && t - seen > HOLD) forget();
     const relayed = live && !link.directLive();
-    if (m !== wasM || t - beaconAt > 250) {
-      const due = m !== wasM || relayed ? (seq % 2 === 0 || m !== wasM) : seq % 8 === 0; wasM = m; beaconAt = t; seq++;
-      const base = { v: 1, k: 'h', q: seq, to: who, e: stamp, d: Math.round(t - stampAt), m: m ? 1 : 0 }, b = ctx.state.bus;
+    if (key !== was || t - beaconAt > 250) {
+      const due = key !== was || (relayed ? seq % 2 === 0 : seq % 8 === 0); was = key; beaconAt = t; seq++;
+      const base = { v: 1, k: 'h', q: seq, to: who, e: stamp, d: Math.round(t - stampAt), m, r: rv }, b = ctx.state.bus;
       if (due) link.send(base, { relay: true, fast: false });
       link.send({ ...base, i: b.ind, o: b.doors > .5 ? 1 : 0 });
     }

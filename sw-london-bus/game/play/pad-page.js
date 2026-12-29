@@ -16,7 +16,7 @@ function heard(m, via) {
   if (m.k !== 'h' || !Number.isSafeInteger(m.q)) return; if (m.q <= hostQ && t - hostAt < 1500) return;   // the slower copy; a restarted game counts from nought
   hostQ = m.q; hostAt = t; ever = true; busy = typeof m.to === 'string' && m.to !== '' && m.to !== me;
   if (m.to === me && Number.isFinite(m.e) && Number.isFinite(m.d) && m.e > 0) { const r = t - m.e - m.d; if (r >= 0 && r < 5000) rtt = rtt ? rtt * .7 + r * .3 : r; }
-  menu = m.m === 1; if ('i' in m) { light(4, m.i === 1 || m.i === 2); light(5, m.i === -1 || m.i === 2); light(0, m.o === 1); }
+  menu = m.m === 1; gear(m.r === 1); if ('i' in m) { light(4, m.i === 1 || m.i === 2); light(5, m.i === -1 || m.i === 2); light(0, m.o === 1); }
 }
 async function connect(c) {
   const g = ++gen; code = c; put('pad-code', c); $('code').textContent = showCode(c); try { history.replaceState(null, '', '#' + c); } catch {}
@@ -35,6 +35,9 @@ for (const [i, e] of els) {
   e.addEventListener('pointerdown', ev => { ev.preventDefault(); if (id !== null) return; id = ev.pointerId; try { e.setPointerCapture(id); } catch {} tBits.set(e, i); e.classList.add('on'); frame(); });
   for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) e.addEventListener(t, up);
 }
+
+let reversing = false;
+function gear(r) { if (r === reversing) return; reversing = r; body.classList.toggle('reversing', r); const [a, b] = document.querySelectorAll('.pedal span'); a.textContent = r ? 'Reverse' : 'Brake'; b.textContent = r ? 'Forward' : 'Go'; $('gear').hidden = !r; }
 
 /* ---------- touch steering and pedals ---------- */
 const T = { x: 0, l: 0, r: 0 }, zones = [];

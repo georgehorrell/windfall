@@ -5,7 +5,8 @@
 // relay traffic is sealed and a stranger watching the brokers can neither read, forge nor find the direct address.
 const PREFIX = 'riverside-bus-pad/1/';                     // this game's own: the hash input and the topic both start with it
 export const NET = () => ({
-  mqtt: ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'],
+  // the first is on the ordinary https port, which strict networks let through; its login is the published public one
+  mqtt: [['wss://public.cloud.shiftr.io', { username: 'public', password: 'public' }], 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'],
   peer: {},                                                // extra PeerJS options; false switches the direct path off
   ...(globalThis.BUS_NET || {}),                           // tests set this before the page loads
 });
@@ -77,8 +78,9 @@ export function makeLink(role, sec, { Peer, mqtt }, onMsg) {
     for (const x of [...conns]) shut(x); dialAt = t;
     try { const k = peer.connect(sec.peer, { reliable: true, serialization: 'raw', label: 'pad' }); k && adopt(k); } catch {}
   }
-  if (net.mqtt) for (const url of net.mqtt) {
-    let c; try { c = mqtt.connect(url, { clientId: 'rb' + randomId(), clean: true, connectTimeout: 8000, reconnectPeriod: 2500, keepalive: 20, queueQoSZero: false, timerVariant: 'native' }); } catch { continue; }
+  if (net.mqtt) for (const at of net.mqtt) {
+    const [url, login] = Array.isArray(at) ? at : [at];
+    let c; try { c = mqtt.connect(url, { ...login, clientId: 'rb' + randomId(), clean: true, connectTimeout: 8000, reconnectPeriod: 2500, keepalive: 20, queueQoSZero: false, timerVariant: 'native' }); } catch { continue; }
     c.on('connect', () => { try { c.subscribe(dn, { qos: 0 }); } catch {} }); c.on('error', () => {});
     c.on('message', async (t, d) => {
       if (dead || t !== dn || d.length < 29 || d.length > MAX + 28) return;
