@@ -178,7 +178,7 @@ def garden():
     """1024 x 1024, 256 px a metre, four 1 m bands that repeat in u: Victorian red brick, London stock brick, privet, laurel"""
     b = np.asarray(Image.open(OUT + '/../buildings/albedo.webp').convert('RGB')); out = np.zeros((1024, 1024, 3), np.uint8)
     for i, l in enumerate((1, 0)):
-        q = b[l * 512:l * 512 + 256]; q = np.concatenate([q, q], 1).astype(float); n = ndi.gaussian_filter(np.random.default_rng(i).normal(size=(256, 1024)), (22, 30), mode='wrap'); n /= n.std(); q *= (1 + .07 * n)[..., None]; out[i * 256:i * 256 + 256] = np.clip(q, 0, 255)
+        q = b[l * 512:l * 512 + 256]; q = np.concatenate([q, q], 1).astype(float); n = ndi.gaussian_filter(np.random.default_rng(i).normal(size=(256, 1024)), (22, 30), mode='wrap'); n /= n.std(); m = ndi.gaussian_filter1d(q.mean((1, 2)), 14, mode='wrap'); q *= (m.mean() / m)[:, None, None]; q *= (1 + .07 * n)[..., None]; out[i * 256:i * 256 + 256] = np.clip(q, 0, 255)
     out[512:768] = hedge(3, [tone(i, (1.12, 1.12, 1.0), .85) for i in box + gl], .085, (13, 17, 9), 5200); out[768:] = hedge(4, laur, .15, (12, 17, 8), 2100)
     Image.fromarray(out).resize((768, 768), Image.LANCZOS).save(OUT + '/garden.webp', quality=82, method=6)
 if __name__ == '__main__':
