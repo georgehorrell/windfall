@@ -115,7 +115,7 @@ export class Sim {
   }
   /* The turns from path[k] on up to the first lane long enough to wait on. A junction is taken as a whole or not at all: nobody stops half way holding a piece of it. */
   through(v, k) {
-    const T = [v.path[k]]; for (let j = k + 1; j < v.path.length && T.length < 7; j++) { const r = v.path[j]; if (r.kind === 'turn') { T.push(r); continue; } if (r._len >= v.len + 4) break; if (r.signals && r.signals.some(g => this.net.signals[g.id].state(g.group) === 'r')) break; } return T;
+    const T = [v.path[k]]; for (let j = k + 1; j < v.path.length && T.length < 12; j++) { const r = v.path[j]; if (j === v.path.length - 1 && j < 24) { const n = this.nextLane(r, v); if (n) { caps(n); v.path.push(n); } } if (r.kind === 'turn') { T.push(r); continue; } if (r._len >= v.len + 4) break; if (r.signals && r.signals.some(g => this.net.signals[g.id].state(g.group) === 'r')) break; } return T;
   }
   /* what is a standing vehicle waiting for? null: nothing we can name */
   waitsOn(v) { return /^(claim|gap|exit|behind|courtesy)$/.test(v.reason) && v.blk || v.lead || (v.by && !v.by.dead ? v.by : null); }
@@ -131,7 +131,12 @@ export class Sim {
     return { end: q, ring: q && (q.lane || q === b) ? seen.slice(seen.indexOf(q)).filter(o => o !== b) : null, seen: seen.filter(o => o !== b) };
   }
   knots() { const out = [], done = new Set(); for (const v of this.v) { if (v.still < 5 || done.has(v)) continue; const r = this.rootOf(v); for (const q of r.seen) done.add(q); if (r.ring && r.ring.length) out.push({ ring: r.ring, t: Math.min(...r.ring.map(q => q.still)) }); else if (!r.end && r.seen.length) out.push({ ring: [r.seen[r.seen.length - 1]], t: r.seen[r.seen.length - 1].still, open: true }); } return out; }
-  untangle() { this._bw = undefined;                                                       // the safety net: rings of waiting vehicles, and ones waiting for nothing
+  waveOn() {                                                           // the bus and one vehicle each wait for the other: the bus stands, so the vehicle goes
+    const b = this.bus, w = this.busWaits(); if (!w || !(b.idle > 9) || w.hold || w.phys || w.wave > this.time) return; const r = this.rootOf(w), e = r.end; if (e && e !== b && (e !== w || /^(red|zebra)$/.test(w.reason)) && !(e.rev && e.still < 1)) return;
+    const q = !r.ring || !r.ring.length || r.ring.includes(w) ? w : r.ring[0]; q.rev = 0; q.stay = q.noClaim = 0; q.wave = q.pass = q.squeeze = this.time + 7; if (b.idle > 24 && !q.ghost) { q.ghost = this.waitsOn(q); if (q.ghost === b) q.ghost = null; else if (q.ghost) this.stats.ghosted++; q.gt = 0; }
+    if (b.idle > 45 && !q.scripted) { this.stats.taken = (this.stats.taken || 0) + 1; this.stats.resolved++; if (this.env.take) this.env.take(q); else this.remove(q); }
+  }
+  untangle() { this._bw = undefined; if (this.bus) this.waveOn();                                                       // the safety net: rings of waiting vehicles, and ones waiting for nothing
     for (const k of this.knots()) {
       if (!k.open) this.stats.knotMax = Math.max(this.stats.knotMax || 0, k.t); if (k.t < 5.5) continue; const R = k.ring;
       if (k.t > 9) { const h = R.find(q => !q.scripted && this.env.hidden(q)); if (h) { h.gone = true; this.stats.resolved++; continue; } }
@@ -144,6 +149,7 @@ export class Sim {
   }
   exitClear(v, t) {                                                    // is there room beyond the junction?
     let need = v.len + 2.5, i = v.path.indexOf(t), l = v.path[i + 1]; if (!l) return true; const op = narrow(l, this.net); if (op && t.turn !== 'u' && v.sq !== op && this.held1(op, v)) { const w = this.byLane.get(op) || _none; if (v.wait > 5 && w.length && w.every(o => o.still > 5 && op._len - o.s < 40)) { v.sq = op; v.latT = v.bias + this.room(v, 1.15); return true; } if (v.wait > 3 && v.rep !== v.lane) { v.rep = v.lane; v.path.length = i; this.extend(v); } v.ex = 'narrow'; return false; } let d = 0;
+    { let used = 0, slow = false; for (const o of this.byLane.get(l) || _none) if (o !== v) { used += o.len + 2.2; if (o.v < 3) { slow = true; v.blk = o; } } for (const p of l.prev || _none) for (const o of this.claims.get(p) || _none) if (o !== v && o.lane !== l) { used += o.len + 2.2; if (o.v < 1.6 || l._len < 25) { slow = true; v.blk = o; } } if (slow && used + need > l._len + 1) { v.ex = 'full'; return false; } }      // room already spoken for
     for (let k = i + 1; k < v.path.length && d < need; k++) { l = v.path[k]; for (const o of this.byLane.get(l) || []) if (o !== v && d + o.s - o.len / 2 < need && o.v < 1.6) { v.ex = o.id; v.blk = o; return false; } d += l._len; } 
     for (const o of this.near) if (o.id === 'bus' && o.v < .6 && l) { const q = v.path[i + 1].line.nearest(o.x, o.y); if (Math.abs(q.off) < 2 && q.s - o.len / 2 < need && q.s > 0) { v.ex = 'bus'; return false; } }
     return true;
@@ -163,7 +169,7 @@ export class Sim {
   }
   /* how far along its path may v go before it is in the bus's way? 1e9 = all clear */
   yieldTo(v, pts, n) {
-    v.inWay = 0; const b = this.bus, sw = this.sweep; if (!b || !sw.length) return 1e9; const bx = b.x - v.x, by = b.y - v.y; if (bx * bx + by * by > 4900) return 1e9;
+    v.inWay = 0; const b = this.bus, sw = this.sweep; if (!b || !sw.length || v.wave > this.time) return 1e9; const bx = b.x - v.x, by = b.y - v.y; if (bx * bx + by * by > 4900) return 1e9;
     const c = Math.cos(v.h), s = Math.sin(v.h), nose = v.len / 2, bc = Math.cos(b.h), bs = Math.sin(b.h), fwd = -(bx * bc + by * bs), side = Math.abs(bx * bs - by * bc), same = Math.cos(v.h - b.h);
     if (same > .6 && fwd < -b.len / 2 + 1 && side < 6) return 1e9;                             // behind it: ordinary following
     if (same > -.3 && v.lane.kind === 'turn' && (b.idle || 0) > 1.5 && fwd > (b.len + v.len) / 2 - .6) return 1e9;      // already in the junction ahead of a standing bus: clear it
@@ -331,11 +337,11 @@ export class Sim {
   }
   backOff(v, most = 9, bus) { if (v.rev || !bus && v.lane.kind !== 'road' || !bus && v.s < 6 || v.revs > (bus ? 8 : 2)) return false; const free = this.behind(v, most); if (free < (bus ? 1.6 : 3)) return false; v.rev = free; v.revs = (v.revs || 0) + 1; v.still = 0; return true; }
   pinned(v) {                                                         // beside or across the nose of a bus that wants to go, and neither can
-    const b = this.bus; if (!b || v.rev || v.two === 1 || b.atStop || !((b.idle || 0) > 2) || !(v.lead === b || v.byBus > this.time - 1)) return false; if (Math.cos(b.h - v.h) > .7 && !(v.byBus > this.time - 1)) return false;
+    const b = this.bus; if (!b || v.rev || v.wave > this.time || v.two === 1 || b.atStop || !((b.idle || 0) > 2) || !(v.lead === b || v.byBus > this.time - 1)) return false; if (Math.cos(b.h - v.h) > .7 && !(v.byBus > this.time - 1)) return false;
     return (this._due ??= this.env.busStop ? this.env.busStop(b.s) : 1e9) > 4;
   }
   faces(v) {                                                          // standing nose to nose with a bus that is trying to get by
-    const b = this.bus; if (!b || v.rev || v.two === 1 || !((b.idle || 0) > 1.5 || b.v < 1.6 && b.s !== undefined) || b.atStop || b.idle > 40) return false; const dx = v.x - b.x, dy = v.y - b.y, c = Math.cos(b.h), s = Math.sin(b.h), f = dx * c + dy * s, l = -dx * s + dy * c;
+    const b = this.bus; if (!b || v.rev || v.wave > this.time || v.two === 1 || !((b.idle || 0) > 1.5 || b.v < 1.6 && b.s !== undefined) || b.atStop || b.idle > 40) return false; const dx = v.x - b.x, dy = v.y - b.y, c = Math.cos(b.h), s = Math.sin(b.h), f = dx * c + dy * s, l = -dx * s + dy * c;
     return f > 0 && f < (b.len + v.len) / 2 + 6 && Math.abs(l) < 3.2 && Math.cos(b.h - v.h) < -.3 && (this._due ??= this.env.busStop ? this.env.busStop(b.s) : 1e9) > 4;
   }
   makeWay(v) {                                                         // back away, the ones behind first
