@@ -42,9 +42,12 @@ class Sdf:
 # hand-drawn centrelines where the source is a tangle of service links: route -> points in order
 OVER={'285-in':[[(2150,-1983.8),(2122,-1984.6),(2090,-1984.8)],[(-3066,549.5),(-3080,551),(-3089,547),(-3094.5,539),(-3097.5,531),(-3103,525.5),(-3110,526),(-3114,532),(-3114,541),(-3112.5,551),(-3115,561),(-3123,570),(-3134,577)]]}
 # outbound past the mini roundabout at s 5275: the mapped line goes round it on the wrong side
+# left out of King Street, swinging wide of the corner and then between the refuge and the kerb
+LEFT=[(57.0,1726.0),(50.6,1723.9),(45.8,1721.6),(42.7,1718.6),(41.3,1714.8),(41.3,1710.9),(42.0,1708.0),(42.7,1705.3),(43.1,1702.8),(43.2,1699.5),(42.9,1695.2),(42.1,1690.9),(41.4,1687.7)]
 PAST=[(-260.7,-381.6),(-266.4,-386.9),(-271.4,-391.4),(-276.4,-395.9),(-281.8,-400.9),(-286.3,-405.0),(-290.4,-408.1),(-294.6,-410.5),(-300.6,-412.2),(-306.4,-413.6),(-312.9,-414.7),(-317.9,-415.9),(-320.7,-417.0),(-323.6,-418.2),(-326.4,-419.4),(-328.9,-420.3)]
 def past(W):
     for k in('R68-out','281-in','285-in','33-in'): OVER.setdefault(k,[]).append(PAST)
+    OVER.setdefault('R68-out',[]).append(LEFT)
 def road(W,b):
     """drivable surface: carriageway, small islands filled, sharp junction corners eased"""
     s=W.surface((b[0]-12,b[1]-12,b[2]+12,b[3]+12)); out=[]
@@ -140,19 +143,22 @@ def bake(W,F,r,log=True,stopfix=True):
     corner=gaussian_filter1d((np.roll(turn,-3)>.35).astype(float),4)*4; w=1/(1+TRUST*np.clip(corner,0,1))
     o=W.sv.steer(C,h,gaussian_filter1d(off,6))
     if (ov:=OVER.get(r['route']+'-'+r['dir'])): o=np.where(np.min([shapely.distance(LineString(q),shapely.points(C)) for q in ov],axis=0)<.6,0,o)
+    free=np.ones(n) if not ov else 1.-np.isin(np.arange(n),np.where(np.min([shapely.distance(LineString(q),shapely.points(C)) for q in ov],axis=0)<.05)[0])
     # ease in to the kerb at stops
     st=[]; cur=0
     for (_,_,x,y,s) in r['stops']:
         i=int(np.argmin(np.abs(d-s/10)))
         if F and stopfix and not any(LineString(q).distance(Point(C[i]))<.6 for q in OVER.get(r['route']+'-'+r['dir'],[])):                                        # a clear length of kerb: not across a side-road mouth, not back past the last stop
-            nx,ny=-np.sin(h),np.cos(h); c=[]
+            nx,ny=-np.sin(h),np.cos(h); c=[]; k0=max(0,i-48); k1=min(n,i+40); tt=np.arange(1.5,12,.2); v,_,_=F((C[k0:k1,0,None]+nx[k0:k1,None]*tt).ravel(),(C[k0:k1,1,None]+ny[k0:k1,None]*tt).ravel())
+            v=v.reshape(-1,len(tt))<0; KD=np.where(v.any(1),tt[v.argmax(1)]-.1,12.)                 # metres from the line to the kerb that is really there, not to half the mapped width
             for j in range(max(i-34,(st[-1]+20 if st else 12)),min(i+35,n-4)):
-                k=np.arange(max(0,j-11),j+4); a,_,_=F(C[k,0]+nx[k]*(wid[k]/2+.6),C[k,1]+ny[k]*(wid[k]/2+.6)); f,_,_=F(C[k,0]+nx[k]*(wid[k]/2-.6),C[k,1]+ny[k]*(wid[k]/2-.6))
-                c.append((abs(j-i)+30*((a>-.25).sum()+(f<.25).sum()),j))
-            if c: b0=min(c); (print(f'      stop {len(st)} moved {b0[1]-i:+d} m',b0[0]//30 or '') if log and abs(b0[1]-i)>8 else None); i=b0[1]
+                q=KD[max(0,j-12-k0):j+4-k0]; c.append((1.8*abs(j-i)+45*max(0,np.ptp(q)-.35)+(300 if q.max()>9 else 0),j))
+            if c: b0=min(c); (print(f'      stop {len(st)} moved {b0[1]-i:+d} m, cost {b0[0]:.0f}') if log and abs(b0[1]-i)>8 else None); i=b0[1]; kd=float(np.median(KD[max(0,i-12-k0):i+4-k0]))
+            else: kd=wid[i]/2
+        else: kd=wid[i]/2
         st.append(i)
-        e=wid[i]/2-WID/2-.19                                     # offset that leaves 0.19 m, about 0.25 after smoothing to the kerb
-        z=d-d[i]; q=np.clip(np.where(z<-12,(z+32)/20,np.where(z>3,1-(z-3)/16,1)),0,1); q=q*q*(3-2*q); o=o*(1-q)+e*q; w=np.where((z>-13)&(z<4),w*3,w)
+        e=kd-WID/2-.19                                     # offset that leaves 0.19 m, about 0.25 after smoothing to the kerb
+        z=d-d[i]; q=np.clip(np.where(z<-13,(z+37)/24,np.where(z>3,1-(z-3)/20,1)),0,1); q=q*q*(3-2*q)*free; o=o*(1-q)+e*q; w=np.where((z>-13)&(z<4),w*3,w)
     T0=C+np.c_[-np.sin(h),np.cos(h)]*o[:,None]; sh=np.zeros_like(T0); P=smooth(T0,w,60.,400.)
     g=np.ones(n); hist=[]; tight=0; cap=np.full(n,14.)
     for x,y,rr in HOLD: cap[np.hypot(C[:,0]-x,C[:,1]-y)<rr]=4.
@@ -161,7 +167,7 @@ def bake(W,F,r,log=True,stopfix=True):
     # room asked for beside the body: a hand's breadth in general, a good deal more beside a refuge and along the measured streets, not at a stop
     mg=np.full(n,.18); far=np.min([np.abs(d-d[i]) for i in st],axis=0) if st else np.full(n,99.); zs=np.clip((far-24)/14,0,1)
     for q in W.sv.isl: mg=np.where(np.hypot(C[:,0]-q['x'],C[:,1]-q['y'])<q['len']/2+16,.8,mg)
-    mg=np.where(shapely.distance(W.sv.ML,shapely.points(C))<4,np.maximum(mg,.18+.45*zs),mg); mg=gaussian_filter1d(mg,3)[:,None]
+    mg=np.where((shapely.distance(W.sv.ML,shapely.points(C))<4)|(np.min([np.hypot(C[:,0]-x,C[:,1]-y)-q for x,y,q in ROOM],axis=0)<0),np.maximum(mg,.18+.45*zs),mg); mg=gaussian_filter1d(mg,3)[:,None]
     for it in range(260):
         ds=np.hypot(*np.diff(P,axis=0).T); H=sweep(P); X,Y,side=body(P,H); v,gx,gy=F(X.ravel(),Y.ravel()); v=v.reshape(X.shape); m=np.clip(mg-v,0,3)
         bad=(m>.2).sum(); hist.append(int(bad))
@@ -198,13 +204,19 @@ def cache(F,put=False):
 def swept(line,grow=0.):
     Q,_=resample(xy(line)); H=sweep(Q); X,Y,_=body(Q,H,grow); k=[0,6,13,7]
     return shapely.polygons(np.stack([X[:,k],Y[:,k]],2)),Q,H
+ROOM=[(3707,4352,26)]                               # corners with space to spare, where the bus should not hug the kerb: x, y, radius
+EASE=('R68-in','R68-out')
 def patches(W,D):
     """slivers of extra carriageway where the tagged widths are too tight for a bus"""
     out=[]; rep=collections.Counter()
     for id,r in D.items():
-        S,Q,_=swept(r['line'],.06)
+        S,Q,H=swept(r['line'],.06); T,_,_=swept(r['line'],.7)
+        # where the bus turns hard the kerb is eased back a little further, or the least error of the driver puts a wheel on it; not beside a stop
+        k=np.abs(np.gradient(np.unwrap(gaussian_filter1d(head(Q),2)))); u=np.r_[0,np.cumsum(np.hypot(*np.diff(Q,axis=0).T))]; near=np.min([np.abs(u-q/10) for q in r['stops']],axis=0)
+        hard=np.interp(np.arange(len(Q)),np.arange(len(Q)),np.maximum.reduce([np.roll(k,j) for j in range(-6,14)]))>1/26
+        if id in EASE: S=np.where(hard&(near>20),T,S)
         for i in range(0,len(S),40):
-            u=shapely.union_all(S[i:i+44]); b=u.bounds; z=u.difference(road(W,b)).buffer(-.04).buffer(.16)
+            u=shapely.union_all(S[i:i+44]); b=u.bounds; z=u.difference(road(W,b)).difference(W.sv.U.buffer(.05)).buffer(-.04).buffer(.16)
             if z.area>.3: rep[id]+=round(z.area,1); out.append(z)
     u=shapely.union_all(out).simplify(.05) if out else Polygon(); g=[q for q in getattr(u,'geoms',[u]) if not q.is_empty]
     n=save('game/data/net/patch.json.gz',[[dm(c) for q in p.exterior.coords[:-1] for c in q] for p in g]); print('patches',len(g),'area',round(u.area),'m2',n,'bytes',dict(rep))

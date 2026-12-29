@@ -88,7 +88,7 @@ const NIGHT = /* glsl */`
 #ifdef STANDARD
     material.roughness = max( fxRo, .62 );
 #endif
-    reflectedLight.indirectDiffuse += vec3( 1.10, .97, .80 ) * fxB * .05 * fxLampAt.w * ( 1. - fxIn ) * ( .75 - .25 * inverseTransformDirection( geometryNormal, viewMatrix ).y ) * RECIPROCAL_PI * diffuseColor.rgb;
+    reflectedLight.indirectDiffuse += vec3( 1.10, .97, .80 ) * fxB * .05 * fxLampAt.w * ( 1. - fxIn ) * ( .75 - .25 * clamp( inverseTransformDirection( geometryNormal, viewMatrix ).y, -1., 1. ) ) * RECIPROCAL_PI * diffuseColor.rgb;
     if ( fxBeam.x > 0. && fxL.x > fxBeam.y ) {
       vec3 b = vec3( fxL.x - fxBeam.y + .05, fxL.y - fxBeam.z, fxL.z ); float a = b.z / b.x, e = b.y / b.x, cut = - .012 + .16 * clamp( - a - .02, 0., .16 );
       float I = ( exp( - a * a * 14. ) * exp( - pow2( ( e - cut + .035 ) * 13. ) ) + .20 * exp( - a * a * 2.2 ) * exp( - pow2( min( 0., e + .10 ) * 4. ) ) ) * ( 1. - smoothstep( cut - .006, cut + .014, e ) ) + .006 * exp( - a * a * 3. );

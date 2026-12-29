@@ -18,7 +18,8 @@ MID=tab("5035:0 5060:-.4 5140:-.6 5240:-.7 5262:0 5318:0 5332:.5 5341:.4 5349:0 
 BAYS=[(1,5012,5033),(1,5059,5077),(-1,5047,5077),(-1,5087,5112),(-1,5195,5226),(-1,5439,5470),(1,5447,5476),(1,5483,5496),(1,5539,5570),(-1,5539,5562),(-1,5577,5590),(1,5584,5598),(1,5622,5650),(-1,5609,5650),
  (-1,5779,5820),(1,5815,5901),(-1,5836,5900),(-1,5956,6015)]
 # s, off, length, width, lit bollards (0 none, 1 at the near end, 2 both), keep-left sign
-ISL=[(4641,0,5,1.4,2,1),(5152,-.85,5,1.2,1,0),(5189,-.95,5,1.2,2,0),(5250,-.9,8,1.3,2,1),(5284,-.5,3,1.1,2,1),(5312,-1.7,5,1.6,2,0),(5338,.35,3.6,1.2,2,1),(5386,-.8,5,1.4,2,1),(5519,.1,4,1.2,2,1),(5755,.5,4,1.2,2,1)]
+ISL=[(4641,0,5,1.4,2,1),(5152,-.85,5,1.2,1,0),(5189,-.95,5,1.2,2,0),(5250,-.9,8,1.3,2,1),(5284,-.5,3,1.1,2,1),(5312,-1.7,5,1.6,2,0),(5338,.35,3.6,1.2,2,1),(5386,-.8,5,1.4,2,1),(5519,.1,4,1.2,2,1),(5755,.5,4,1.2,2,1),
+ (6334,0,8,1.6,2,1),(6542,0,8,1.8,2,1),(6788,0,7,1.6,2,1),(7215,1.9,5,1.6,2,1),(7459,.1,8,1.8,2,1),(7483,2.1,12,1.8,2,1)]      # 6788 inferred from the map
 # side, from, to, metres from the line to the back of the paving, where it is wider than the usual footway
 PAVED=[(1,5136,5160,15.),(1,5168,5232,9.8),(1,5232,5292,9.),(1,5296,5352,10.),(-1,5168,5262,8.),(-1,5284,5345,9.3),(1,5384,5420,9.),(-1,5760,5930,8.5),(1,5760,5900,8.),(1,5985,6085,5.6)]
 # junctions the game had signals at and the street does not, and the reverse
@@ -95,5 +96,22 @@ def main():
                 if r[0] in('belisha','nameplate') or not Z.contains(p) or not R.contains(p) or W.sv.U.distance(p)<.6: continue
                 q=shapely.shortest_line(p,free).coords[1]; print('  back to the kerb:',r[0],r[1],r[2],round(p.distance(Point(q)),1)); r[1],r[2]=round(q[0],2),round(q[1],2); hit=True; n+=1
         if hit: save(f,d)
-    print(n,'moved')
+    poles(W); print(n,'moved')
+def poles(W):
+    """stop flags where a bus swings close: further back on the pavement, up to 1.3 m, until body and mirrors of every route pass with half a metre (the same sweep as nature_swept.py)"""
+    from net_common import load,save
+    from net_drives import swept,road,LEN,WID
+    M=.5; SW=[]
+    for r in load('game/data/drives.json.gz').values():
+        _,Q,H=swept(r['line']); k=np.abs(np.gradient(np.unwrap(H))); k=np.max([np.roll(k,i) for i in range(-6,7)],0); e=WID/2+M+np.minimum(.7,9*k); c,z=np.cos(H),np.sin(H)
+        P=[(-LEN/2,WID/2+M),(0,WID/2+M),(LEN/2-.4,e),(LEN/2+.5,np.maximum(e,WID/2+.58))]; P=P+[(a,-b) for a,b in P[::-1]]
+        SW+=list(shapely.polygons(np.stack([np.stack([Q[:,0]+c*a-z*b,Q[:,1]+z*a+c*b],1) for a,b in P],1)))
+    T=shapely.STRtree(SW); I=load('game/data/net/index.json.gz'); m=0
+    for p in I['poles']:
+        x,y,h=p[3],p[4],p[5]; lx,ly=-math.sin(h),math.cos(h); hit=lambda d:len(T.query(Point(p[6]+lx*d,p[7]+ly*d).buffer(.09),'intersects'))
+        if not hit(0): continue
+        R=road(W,(p[6]-6,p[7]-6,p[6]+6,p[7]+6)); ok=lambda d:not hit(d) and not W.btree.query(Point(p[6]+lx*d,p[7]+ly*d).buffer(.15),'intersects').size and not R.intersects(Point(p[6]+lx*d,p[7]+ly*d).buffer(.2))
+        d=next((d for d in np.arange(.05,1.35,.05) if ok(d)),None); m+=d is not None; print('  stop flag',p[1],p[2],'back %.2f m'%d if d else 'stays: no room')
+        if d: p[6],p[7]=round(p[6]+lx*d,2),round(p[7]+ly*d,2)
+    save('game/data/net/index.json.gz',I); print(m,'stop flags moved')
 if __name__=='__main__': main()
