@@ -103,7 +103,7 @@ export function wantSpeed(tr, sim, s, o) {
       if (side < (on ? .3 + clamp(to, 0, 1.4) * 1.1 : .02) && gap < cg) { cg = gap; block = e.o; } if (block === e.o) cap(gap - 2, 0, 'person'); continue;
     }
     if (e.v < -1 && side < .25 && tr.avoid.some(a => a.a > s - 4)) { const a = tr.avoid.find(a => a.a > s - 4); cap(a.a - s - front - 7, 0, 'oncoming'); continue; }
-    if (e.fixed && gap < 14 && gap > -1 && Math.abs(e.off - (o.off || 0)) - e.ho - hw < .15) cap(gap - 1.2, .9, 'blocked');   // not round it yet: ease up
+    if (e.fixed && gap < 32 && gap > -1 && Math.abs(e.off - (o.off || 0)) - e.ho - hw < .15) cap(gap - 1.2, gap < 5 ? .9 : 2.5, 'blocked');   // not round it yet: ease up
     if (side < .12 && !(e.fixed && tr.avoid.length && side > -.05)) cap(gap - 2.4 - (e.v > 1 ? .5 * e.v : 0), Math.max(0, e.v), e.v < .3 ? 'blocked' : 'follow');
   }
   return { v, why, a: slow ? -A : 0, person: why === 'person' ? block : null };

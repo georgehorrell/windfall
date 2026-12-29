@@ -1,0 +1,1000 @@
+{
+ "section": {
+  "route": "R68",
+  "dir": "in",
+  "s": [
+   3840,
+   4200
+  ],
+  "frame": "world metres, x east, y north; s = road line; side north = left of the inbound bus",
+  "source": "KartaView sequence of 41 frames, September 2019, CC BY-SA 4.0 (c) KartaView contributors; OSM (ODbL) where marked",
+  "accuracy": "building-based positions about 2 m; features placed by bearing from the car about 4 m along the road, worse where conf is low"
+ },
+ "carriageway": [
+  {
+   "s": [
+    3855,
+    3910
+   ],
+   "width": 10.5,
+   "lanes": 3,
+   "conf": "medium",
+   "note": "Eastbound lane plus two westbound lanes approaching the signals; hatched or arrowed centre, straight and turn arrows, cycle symbol in the advanced stop box by the junction."
+  },
+  {
+   "s": [
+    3910,
+    3935
+   ],
+   "note": "Narrows to two lanes; kerb build-out on both sides at about s 3905.",
+   "width": 9
+  },
+  {
+   "s": [
+    3935,
+    4200
+   ],
+   "width": 7.6,
+   "lanes": 2,
+   "conf": "medium",
+   "note": "Worn grey asphalt, long patches along the north side, broken white centre line."
+  }
+ ],
+ "markings": [
+  {
+   "kind": "double_yellow",
+   "side": "north",
+   "s": [
+    3860,
+    3925
+   ],
+   "conf": "high"
+  },
+  {
+   "kind": "double_yellow",
+   "side": "south",
+   "s": [
+    3865,
+    4045
+   ],
+   "conf": "high"
+  },
+  {
+   "kind": "double_yellow",
+   "side": "north",
+   "s": [
+    3992,
+    4055
+   ],
+   "conf": "high"
+  },
+  {
+   "kind": "keep_clear",
+   "s": 3962,
+   "side": "south lane",
+   "at": [
+    -1548,
+    -147
+   ],
+   "text": "KEEP CLEAR",
+   "note": "outside the gated entrance",
+   "conf": "high"
+  },
+  {
+   "kind": "keep_clear",
+   "s": 4048,
+   "side": "south lane",
+   "at": [
+    -1470,
+    -173
+   ],
+   "text": "KEEP CLEAR",
+   "note": "outside Laurel Road",
+   "conf": "high"
+  },
+  {
+   "kind": "bus_stop_cage",
+   "side": "north",
+   "s": [
+    4062,
+    4086
+   ],
+   "text": "BUS STOP in yellow, broken yellow box",
+   "conf": "high"
+  },
+  {
+   "kind": "zigzag_white",
+   "s": [
+    4092,
+    4150
+   ],
+   "both_sides": true,
+   "note": "either side of the signal crossing, running past the mouth of Kings Road",
+   "conf": "high"
+  },
+  {
+   "kind": "give_way",
+   "at": [
+    -1511,
+    -153
+   ],
+   "road": "Alpha Road",
+   "note": "double broken line plus double yellow round both corners",
+   "conf": "high"
+  },
+  {
+   "kind": "give_way",
+   "at": [
+    -1470,
+    -176
+   ],
+   "road": "Laurel Road",
+   "conf": "high"
+  },
+  {
+   "kind": "give_way",
+   "at": [
+    -1386,
+    -203
+   ],
+   "road": "Kings Road",
+   "conf": "high"
+  },
+  {
+   "kind": "give_way",
+   "at": [
+    -1391,
+    -209
+   ],
+   "road": "Laurel Road / south arm",
+   "conf": "high"
+  },
+  {
+   "kind": "centre_hatching",
+   "s": [
+    4185,
+    4240
+   ],
+   "note": "begins after Kings Road and leads to a refuge island at about s 4215 with a tall amber globe, keep-left sign and yellow bollard (just outside this section)",
+   "conf": "high"
+  },
+  {
+   "kind": "bus_stop_cage",
+   "side": "south",
+   "s": [
+    4172,
+    4192
+   ],
+   "conf": "medium"
+  }
+ ],
+ "signals": [
+  {
+   "kind": "junction",
+   "at": [
+    -1656.3,
+    -110.4
+   ],
+   "s": 3853,
+   "arms": 4,
+   "note": "OSM. Black poles and heads, separate pedestrian boxes with yellow button units, signal crossings on all four arms, tactile paving; the north-east corner carries a cluster of three poles in front of the turreted building.",
+   "poles": [
+    [
+     -1649,
+     -106
+    ],
+    [
+     -1647,
+     -108.5
+    ],
+    [
+     -1645,
+     -107.5
+    ]
+   ],
+   "conf": "poles medium, junction high"
+  },
+  {
+   "kind": "signal_crossing",
+   "at": [
+    -1402.6,
+    -199.7
+   ],
+   "s": 4122,
+   "note": "OSM position. Pelican or puffin type: grey posts, black head with one primary each side and yellow button box; studs, stop lines with zigzags; no island.",
+   "poles": [
+    [
+     -1404.5,
+     -195
+    ],
+    [
+     -1401,
+     -204
+    ]
+   ],
+   "conf": "high"
+  }
+ ],
+ "stops": [
+  {
+   "name": "Kings Road (inbound)",
+   "at": [
+    -1438,
+    -180.2
+   ],
+   "s": 4082,
+   "side": "north",
+   "shelter": false,
+   "flag": "flag and timetable frame on the lamp column or its own thin pole",
+   "bin": "black litter bin beside the pole",
+   "bench": false,
+   "conf": "high",
+   "note": "no shelter in the photo nor in OSM: the game currently draws a shelter here"
+  },
+  {
+   "name": "Oxford Road (outbound)",
+   "at": [
+    -1350.8,
+    -228
+   ],
+   "s": 4181,
+   "side": "south",
+   "shelter": false,
+   "bin": true,
+   "conf": "high"
+  },
+  {
+   "name": "Wellington Road (outbound)",
+   "at": [
+    -1613.4,
+    -130.5
+   ],
+   "s": 3900,
+   "side": "south",
+   "shelter": "unknown",
+   "conf": "OSM only, not seen"
+  }
+ ],
+ "lamps": {
+  "type": "plain tubular grey galvanised column, about 8 m, thicker base section, short straight horizontal bracket of about 1.2 m, slim flat oval grey lantern; the ones near the junction are painted dark green or black. No heritage columns.",
+  "conf": "high",
+  "columns": [
+   {
+    "at": [
+     -1635,
+     -111.5
+    ],
+    "side": "north",
+    "colour": "dark green"
+   },
+   {
+    "at": [
+     -1598,
+     -134
+    ],
+    "side": "south"
+   },
+   {
+    "at": [
+     -1584,
+     -126.5
+    ],
+    "side": "north",
+    "signs": "parking plate"
+   },
+   {
+    "at": [
+     -1545,
+     -152
+    ],
+    "side": "south",
+    "conf": "low"
+   },
+   {
+    "at": [
+     -1521.5,
+     -147
+    ],
+    "side": "north",
+    "signs": "20 roundel facing traffic, flats beside"
+   },
+   {
+    "at": [
+     -1491,
+     -168
+    ],
+    "side": "south",
+    "signs": "two small white plates",
+    "conf": "low"
+   },
+   {
+    "at": [
+     -1459,
+     -169.5
+    ],
+    "side": "north"
+   },
+   {
+    "at": [
+     -1436,
+     -179
+    ],
+    "side": "north",
+    "note": "bus stop flag beside it"
+   },
+   {
+    "at": [
+     -1406,
+     -193
+    ],
+    "side": "north"
+   },
+   {
+    "at": [
+     -1372,
+     -216
+    ],
+    "side": "south",
+    "conf": "low"
+   },
+   {
+    "at": [
+     -1312,
+     -233
+    ],
+    "side": "north"
+   }
+  ]
+ },
+ "paving": [
+  {
+   "side": "both",
+   "s": [
+    3850,
+    3930
+   ],
+   "material": "large pale-grey concrete slabs, wide footway (4 to 6 m on the north side, 3.5 m on the south); block-paved private strip in front of the single-storey shops, cars parked on it",
+   "kerb": "pale granite or concrete",
+   "conf": "high"
+  },
+  {
+   "side": "north",
+   "s": [
+    3930,
+    4000
+   ],
+   "material": "slabs with darker tarmac at crossovers, 2 to 2.5 m",
+   "conf": "high"
+  },
+  {
+   "side": "south",
+   "s": [
+    3935,
+    4045
+   ],
+   "material": "dark tarmac, narrow, 1.8 to 2 m",
+   "conf": "high"
+  },
+  {
+   "side": "north",
+   "s": [
+    4005,
+    4110
+   ],
+   "material": "dark tarmac, 2 m, pale kerb, double-height kerb at the stop",
+   "conf": "high"
+  },
+  {
+   "side": "north",
+   "s": [
+    4110,
+    4200
+   ],
+   "material": "tarmac and slab patches, brown leaf litter along the wall foot",
+   "conf": "high"
+  },
+  {
+   "side": "south",
+   "s": [
+    4110,
+    4200
+   ],
+   "material": "slabs",
+   "conf": "medium"
+  }
+ ],
+ "parking": [
+  {
+   "side": "north",
+   "s": [
+    3932,
+    3990
+   ],
+   "kind": "marked bays, part on the carriageway, white bay lines, plate on a thin white post at about s 3932",
+   "note": "always full in the frames; leaves one narrow lane for the bus against oncoming cars",
+   "conf": "high"
+  },
+  {
+   "side": "north",
+   "s": [
+    3880,
+    3900
+   ],
+   "kind": "private forecourt parking nose-in or parallel in front of the three small shops",
+   "conf": "high"
+  },
+  {
+   "side": "north",
+   "s": [
+    3912,
+    3930
+   ],
+   "kind": "single cars on open front gardens",
+   "conf": "high"
+  }
+ ],
+ "trees": [
+  {
+   "at": [
+    -1577,
+    -152
+   ],
+   "species": "large broad tree, bare in September (dead or early leaf-fall)",
+   "height": 14,
+   "side": "south",
+   "conf": "medium"
+  },
+  {
+   "at": [
+    -1569,
+    -147
+   ],
+   "species": "dense dark evergreen, holm oak or holly",
+   "height": 9,
+   "side": "south",
+   "conf": "medium",
+   "note": "with undergrowth, overhangs the wall to about s 3950"
+  },
+  {
+   "at": [
+    -1561,
+    -133
+   ],
+   "species": "cherry (guess)",
+   "height": 5.5,
+   "side": "north",
+   "conf": "medium",
+   "note": "in the front garden between the red row and the tile-hung terrace, overhangs the footway"
+  },
+  {
+   "at": [
+    -1525,
+    -146
+   ],
+   "species": "mixed shrubs and small trees, 4 to 5 m, autumn colour",
+   "height": 4.5,
+   "side": "north",
+   "conf": "high",
+   "note": "planted strip in front of the flats behind the railing"
+  },
+  {
+   "at": [
+    -1486,
+    -156
+   ],
+   "species": "tall lime or plane, trunk clad in ivy",
+   "height": 16,
+   "side": "north",
+   "conf": "high"
+  },
+  {
+   "at": [
+    -1474,
+    -160.5
+   ],
+   "species": "tall lime, upright, epicormic growth",
+   "height": 16,
+   "side": "north",
+   "conf": "high"
+  },
+  {
+   "at": [
+    -1453,
+    -168.5
+   ],
+   "species": "tall lime, ivy on trunk",
+   "height": 16,
+   "side": "north",
+   "conf": "high"
+  },
+  {
+   "at": [
+    -1449.5,
+    -170
+   ],
+   "species": "tall lime",
+   "height": 16,
+   "side": "north",
+   "conf": "high"
+  },
+  {
+   "at": [
+    -1442,
+    -173
+   ],
+   "species": "tall lime",
+   "height": 15,
+   "side": "north",
+   "conf": "medium",
+   "note": "the group forms one dark crown over the footway, a strong landmark from 100 m"
+  },
+  {
+   "at": [
+    -1431,
+    -176
+   ],
+   "species": "large weeping birch (could be willow)",
+   "height": 11,
+   "side": "north",
+   "conf": "high",
+   "note": "curtain of foliage nearly to the ground, right behind the bus stop"
+  },
+  {
+   "at": [
+    -1421,
+    -182
+   ],
+   "species": "broad-leaved, magnolia or lime, bright green",
+   "height": 7,
+   "side": "north",
+   "conf": "medium"
+  },
+  {
+   "at": [
+    -1394,
+    -194
+   ],
+   "species": "silver birch, several stems, white bark, thin crown",
+   "height": 11,
+   "side": "north",
+   "conf": "high"
+  },
+  {
+   "at": [
+    -1386.7,
+    -218.5
+   ],
+   "species": "lime, dense columnar crown (council data)",
+   "height": 14,
+   "side": "south",
+   "conf": "high"
+  },
+  {
+   "at": [
+    -1388,
+    -226.4
+   ],
+   "species": "lime, dense columnar crown (council data)",
+   "height": 14,
+   "side": "south",
+   "conf": "high"
+  },
+  {
+   "at": [
+    -1363,
+    -222
+   ],
+   "species": "alder, neat conical crown in the footway (council data)",
+   "height": 9,
+   "side": "south",
+   "conf": "high"
+  },
+  {
+   "at": [
+    -1365,
+    -205
+   ],
+   "species": "mature sycamore or horse chestnut",
+   "height": 14,
+   "side": "north",
+   "conf": "medium"
+  },
+  {
+   "at": [
+    -1352,
+    -210
+   ],
+   "species": "mature broad-leaved with one pine beside it",
+   "height": 15,
+   "side": "north",
+   "conf": "medium",
+   "note": "s 4150 to 4195 north side is a tunnel of overhanging crowns, turning brown and gold"
+  }
+ ],
+ "boundaries": [
+  {
+   "kind": "hedge over wall",
+   "side": "north",
+   "s": [
+    3893,
+    3904
+   ],
+   "height": 3.5,
+   "note": "wild variegated shrub mass over a low stock wall, trade boards fixed to its west end",
+   "conf": "high"
+  },
+  {
+   "kind": "picket fence",
+   "side": "north",
+   "s": [
+    3904,
+    3910
+   ],
+   "height": 1.1,
+   "colour": "weathered brown",
+   "conf": "high"
+  },
+  {
+   "kind": "wall with piers",
+   "side": "north",
+   "s": [
+    3922,
+    3934
+   ],
+   "height": 1.1,
+   "material": "brown brick, square piers 1.5 m with stone caps, shrubs behind",
+   "conf": "high"
+  },
+  {
+   "kind": "wall",
+   "side": "north",
+   "s": [
+    3936,
+    3955
+   ],
+   "height": 0.9,
+   "material": "stock brick with red-brick coping",
+   "conf": "high"
+  },
+  {
+   "kind": "clipped hedge",
+   "side": "north",
+   "s": [
+    3955,
+    3985
+   ],
+   "height": 1.5,
+   "species": "yew or privet, dense dark green, box-cut, gaps at paths",
+   "conf": "high"
+  },
+  {
+   "kind": "railing",
+   "side": "north",
+   "s": [
+    3985,
+    4003
+   ],
+   "height": 1,
+   "material": "grey vertical-bar railing in front of planting, low brick kerb at the corner",
+   "conf": "high"
+  },
+  {
+   "kind": "brick wall with piers and railings",
+   "side": "south",
+   "s": [
+    3918,
+    4000
+   ],
+   "height": 2,
+   "material": "dark brown stock wall 0.9 m, square piers every 3 m to 2 m, black vertical-bar railings between; ivy and trees behind; gated entrance with a sign at about s 3963 (position -1553,-155)",
+   "conf": "high"
+  },
+  {
+   "kind": "brick wall with ivy hedge on top",
+   "side": "south",
+   "s": [
+    4000,
+    4022
+   ],
+   "height": 2.6,
+   "material": "solid dark stock wall 1.6 m, ivy hedge above",
+   "conf": "high"
+  },
+  {
+   "kind": "brick wall with piers and railings",
+   "side": "north",
+   "s": [
+    4020,
+    4072
+   ],
+   "height": 2.2,
+   "material": "red-brown brick, 0.9 m wall, 2 m piers, black railings; ivy covers it at s 4030 to 4040; plain 1.1 m wall in front of the east wing",
+   "conf": "high"
+  },
+  {
+   "kind": "low rendered walls with gate openings",
+   "side": "south",
+   "s": [
+    4022,
+    4042
+   ],
+   "height": 1.1,
+   "material": "white, blue-grey and grey render",
+   "conf": "high"
+  },
+  {
+   "kind": "black iron railings",
+   "side": "south",
+   "s": [
+    4055,
+    4095
+   ],
+   "height": 1.1,
+   "note": "on the back of the footway, continuous along the terrace",
+   "conf": "high"
+  },
+  {
+   "kind": "low metal rail",
+   "side": "north",
+   "s": [
+    4068,
+    4094
+   ],
+   "height": 0.8,
+   "note": "black hoop-topped rail round lawns of the flats, partly bent",
+   "conf": "high"
+  },
+  {
+   "kind": "tall hedge",
+   "side": "north",
+   "s": [
+    4096,
+    4110
+   ],
+   "height": 3.2,
+   "species": "beech or hornbeam then conifer, flush with the footway",
+   "note": "short brown picket fence at its foot",
+   "conf": "high"
+  },
+  {
+   "kind": "wall with fence panels",
+   "side": "north",
+   "s": [
+    4110,
+    4133
+   ],
+   "height": 2,
+   "material": "stock-brick wall 0.9 m; red-stained larch-lap panels, then dark green panels towards Kings Road; brown timber gate at s 4110",
+   "conf": "high"
+  },
+  {
+   "kind": "board fence with brick corner piers",
+   "side": "north",
+   "s": [
+    4143,
+    4150
+   ],
+   "height": 1.8,
+   "material": "brown boards, red-brick piers, street name plate in front",
+   "conf": "high"
+  },
+  {
+   "kind": "concrete-post panel fence",
+   "side": "north",
+   "s": [
+    4150,
+    4178
+   ],
+   "height": 1.9,
+   "material": "grey-beige flat panels, one section painted cream; then brick wall with hedge",
+   "conf": "high"
+  },
+  {
+   "kind": "brick wall with hedge",
+   "side": "north",
+   "s": [
+    4178,
+    4197
+   ],
+   "height": 2.2,
+   "material": "buff brick 0.9 m, red coping and piers, dense hedge above",
+   "conf": "high"
+  },
+  {
+   "kind": "wall and hedge",
+   "side": "south",
+   "s": [
+    4095,
+    4128
+   ],
+   "height": 1.5,
+   "material": "low walls, white gateposts at the 1930s terrace, then hedge with yellow-green shrub",
+   "conf": "high"
+  },
+  {
+   "kind": "low brick walls with piers",
+   "side": "south",
+   "s": [
+    4143,
+    4200
+   ],
+   "height": 1,
+   "material": "red and brown brick, open drives",
+   "conf": "high"
+  }
+ ],
+ "furniture": [
+  {
+   "kind": "street_name_plate",
+   "at": [
+    -1645,
+    -107
+   ],
+   "text_road": "Hampton Road",
+   "note": "white plate on two black legs by the corner shop"
+  },
+  {
+   "kind": "street_name_plate",
+   "at": [
+    -1378,
+    -206
+   ],
+   "text_road": "Kings Road"
+  },
+  {
+   "kind": "telecom_cabinets",
+   "at": [
+    -1455.5,
+    -171.5
+   ],
+   "note": "two dark green-grey cabinets against the wall just before the flats",
+   "conf": "high"
+  },
+  {
+   "kind": "cabinet",
+   "at": [
+    -1575,
+    -141
+   ],
+   "side": "south",
+   "conf": "medium"
+  },
+  {
+   "kind": "litter_bin",
+   "at": [
+    -1440,
+    -179
+   ],
+   "colour": "black"
+  },
+  {
+   "kind": "wheelie_bins",
+   "note": "green council bins and blue boxes stand out on nearly every frontage on both sides",
+   "s": [
+    3905,
+    4200
+   ],
+   "conf": "high"
+  },
+  {
+   "kind": "speed_sign_20",
+   "at": [
+    -1521.5,
+    -147
+   ]
+  },
+  {
+   "kind": "estate_agent_boards",
+   "s": [
+    4030,
+    4060
+   ],
+   "side": "south",
+   "note": "several on the terraces; optional"
+  },
+  {
+   "kind": "pub_picture_sign",
+   "at": [
+    -1497,
+    -157
+   ],
+   "note": "hanging sign over the footway, with flower baskets at every window",
+   "conf": "high"
+  }
+ ],
+ "side_roads": [
+  {
+   "name": "service drive north",
+   "at": [
+    -1578,
+    -135
+   ],
+   "s": 3936,
+   "note": "tarmac crossover between the white house and the red row"
+  },
+  {
+   "name": "rear drive of the parade",
+   "at": [
+    -1589,
+    -134
+   ],
+   "s": 3927,
+   "side": "south",
+   "note": "slab build-out at its mouth"
+  },
+  {
+   "name": "gated entrance",
+   "at": [
+    -1551,
+    -146
+   ],
+   "s": 3964,
+   "side": "south"
+  },
+  {
+   "name": "Alpha Road",
+   "at": [
+    -1510,
+    -157
+   ],
+   "s": 4006,
+   "side": "north"
+  },
+  {
+   "name": "Laurel Road",
+   "at": [
+    -1468,
+    -172
+   ],
+   "s": 4053,
+   "side": "south"
+  },
+  {
+   "name": "flats drive",
+   "at": [
+    -1433,
+    -187
+   ],
+   "s": 4089,
+   "side": "north"
+  },
+  {
+   "name": "Kings Road (north) and Laurel Road (south)",
+   "at": [
+    -1389.5,
+    -205.5
+   ],
+   "s": 4136,
+   "side": "both"
+  }
+ ],
+ "local_landmarks": [
+  "Red-brick turret and weathervane at the junction, with the row of black-and-white gables",
+  "Coral-red pub at Alpha Road with its hanging baskets",
+  "Tile-hung red terrace opposite the walled grounds",
+  "Dark lime clump and weeping birch by the Kings Road stop",
+  "Three-colour terrace and quoined corner at Laurel Road"
+ ],
+ "game_comparison": [
+  {
+   "photo": "515596173",
+   "shot": "s=3858&eye=9,0,1.5,0,5"
+  },
+  {
+   "photo": "515596197",
+   "shot": "s=3908&eye=9,0,1.5,0,5"
+  },
+  {
+   "photo": "515596233",
+   "shot": "s=3991&eye=9,0,1.5,0,5"
+  },
+  {
+   "photo": "515596245",
+   "shot": "s=4023&eye=9,0,1.5,0,5"
+  },
+  {
+   "photo": "515596261",
+   "shot": "s=4052&eye=9,0,1.5,0,5"
+  }
+ ]
+}

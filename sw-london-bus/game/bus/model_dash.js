@@ -29,7 +29,7 @@ export function makeDisplays(ctx, M) {
   function row(k, parts) { const [x, y, w, h] = led.L[k], g = led.g; g.fillStyle = '#000'; g.fillRect(x, y, w, h); const keep = led.L[k]; for (const p of parts.flatMap(p => p.two ? lines(p, h) : [p])) { led.L[k] = [x + p.x, y + (p.y || 0), p.w, p.h || h]; ledText(k, p.s, { px: p.px, at: p.at, b: p.b }); led.L[k] = keep; } crisp(k); led.t.needsUpdate = true; }
   function setBlind(r, d) {
     route = String(r ?? ''); dest = String(d ?? ''); if (!led) return; const n = route.length > 2 ? 58 : 44;
-    row('front', [{ x: 10, w: 200 - n - 16, s: dest, px: 25, two: 1 }, { x: 200 - n - 2, w: n, s: route, px: 38, b: 800 }]); row('side', [{ x: 2, w: 50, s: route, px: 32, b: 800 }, { x: 58, w: 108, s: dest, px: 26, two: 1 }]); row('rear', [{ x: 1, w: 58, s: route, px: 33, b: 800 }]);
+    row('front', [{ x: 11, w: 200 - n - 25, s: dest, px: 25, two: 1 }, { x: 200 - n - 9, w: n, s: route, px: 36, b: 800 }]); row('side', [{ x: 2, w: 50, s: route, px: 32, b: 800 }, { x: 58, w: 108, s: dest, px: 26, two: 1 }]); row('rear', [{ x: 1, w: 58, s: route, px: 33, b: 800 }]);
   }
   function setSign(s) { if (s === sign || !led) return; sign = s; row('saloon', [{ x: 2, w: 156, s, px: 16 }]); }
   /* ---- instrument cluster: a backlit panel with two dials, redrawn when a needle has moved enough to see */

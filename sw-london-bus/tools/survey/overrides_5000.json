@@ -1,0 +1,2731 @@
+[
+ {
+  "id": "-555_-428",
+  "style": "parade",
+  "storeys": 3,
+  "eaves": 9.6,
+  "wall": "ashlar",
+  "wallColour": "#c2b08e",
+  "roof": "slate",
+  "windows": {
+   "type": "casement",
+   "colour": "#efece4",
+   "w": 1.15,
+   "h": 1.6,
+   "lintel": "none"
+  },
+  "floors": [
+   [],
+   2,
+   2
+  ],
+  "trim": "#cdbd9b",
+  "quoins": true,
+  "shopfront": [
+   {
+    "name": "Second Wind",
+    "kind": 5
+   }
+  ],
+  "note": "KV 518618453, 457: buff ashlar render, moulded cornice on brackets, raised quoins at the east end, stone sills; now a charity shop",
+  "survey": {
+   "confidence": 0.85,
+   "trade": "charity (sports shoes in 2019)",
+   "fascia": "#1d2748",
+   "stallRiser": "#1d2748 tiled, 0.6 m",
+   "door": "recessed, right of centre"
+  }
+ },
+ {
+  "at": [
+   -550,
+   -434
+  ],
+  "style": "parade",
+  "storeys": 1,
+  "eaves": 4.0,
+  "roofType": "flat",
+  "parapet": 0.3,
+  "wall": "render",
+  "wallColour": "#d8ccb0",
+  "shopfront": [
+   {
+    "name": "Curl Up & Dye",
+    "kind": 1
+   }
+  ],
+  "note": "KV 457: only the shop front stands on the street; low flat roof with a black iron railing (roof terrace), the pitched house is set back about 7 m",
+  "survey": {
+   "confidence": 0.8,
+   "trade": "hairdresser",
+   "fascia": "#e2d5b2",
+   "awning": "blue #1f4fa0 blind, full width"
+  }
+ },
+ {
+  "id": "-539_-421",
+  "style": "parade",
+  "storeys": 2,
+  "eaves": 7.4,
+  "wall": "orange",
+  "wallColour": "#a9492b",
+  "roofType": "flat",
+  "parapet": 0.5,
+  "windows": {
+   "type": "casement",
+   "colour": "#eceae4",
+   "w": 2.0,
+   "h": 1.1,
+   "lintel": "none",
+   "sill": 1.0
+  },
+  "floors": [
+   [],
+   3
+  ],
+  "shopfront": [
+   {
+    "name": "Teddington Tablets",
+    "kind": 11
+   }
+  ],
+  "note": "KV 457, 465: wide chemist front; bright orange-red brick upper floor behind, white-framed wide windows, stone coping, flat roof",
+  "survey": {
+   "confidence": 0.85,
+   "trade": "chemist",
+   "fascia": "#17181b",
+   "stallRiser": "none, full-height glazing in white frames",
+   "fasciaDepth": 1.3,
+   "projectingSign": true
+  }
+ },
+ {
+  "id": "-533_-432",
+  "floors": [
+   [],
+   2,
+   2
+  ],
+  "dormers": {
+   "front": 2,
+   "rear": 0,
+   "kind": "box"
+  },
+  "style": "postwar",
+  "storeys": 3,
+  "eaves": 11.0,
+  "roofType": "flat",
+  "parapet": 1.1,
+  "wall": "red",
+  "wallColour": "#74402f",
+  "trim": "#aaa79c",
+  "band": true,
+  "windows": {
+   "type": "modern",
+   "colour": "#eef0ee",
+   "w": 1.35,
+   "h": 2.1,
+   "lintel": "none",
+   "sill": 0.35
+  },
+  "shopfront": [
+   {
+    "name": "Granny's Attic Trust",
+    "kind": 5
+   }
+  ],
+  "note": "KV 465, 469: one 1960s block with -525: dark red-brown brick panels in a pale concrete frame, brick parapet, tall white windows with a white panel under each, small grey box dormers set back on the flat roof",
+  "survey": {
+   "confidence": 0.85,
+   "trade": "charity",
+   "fascia": "#1b2a5c",
+   "projectingSign": "oval, dark blue"
+  }
+ },
+ {
+  "id": "-525_-431",
+  "floors": [
+   [],
+   4,
+   4
+  ],
+  "dormers": {
+   "front": 3,
+   "rear": 0,
+   "kind": "box"
+  },
+  "style": "postwar",
+  "storeys": 3,
+  "eaves": 11.0,
+  "roofType": "flat",
+  "parapet": 1.1,
+  "wall": "red",
+  "wallColour": "#74402f",
+  "trim": "#aaa79c",
+  "band": true,
+  "windows": {
+   "type": "modern",
+   "colour": "#eef0ee",
+   "w": 1.35,
+   "h": 2.1,
+   "lintel": "none",
+   "sill": 0.35
+  },
+  "shopfront": [
+   {
+    "name": "Nuts, Bolts & Remorse",
+    "kind": 14
+   }
+  ],
+  "note": "KV 465, 469: east half of the same block, four window bays; goods stacked on the pavement outside",
+  "survey": {
+   "confidence": 0.9,
+   "trade": "household goods and hardware",
+   "fascia": "#141414",
+   "stallRiser": "0.3 m, black",
+   "goodsOutside": true
+  }
+ },
+ {
+  "id": "-511_-430",
+  "eaves": 7.2,
+  "floors": [
+   [],
+   [
+    [
+     0.35,
+     0.75,
+     1.5,
+     0.7
+    ]
+   ]
+  ],
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "box"
+  },
+  "chimneys": 1,
+  "pots": 6,
+  "roofType": "hip",
+  "style": "victorian",
+  "storeys": 2,
+  "wall": "stock",
+  "wallColour": "#a87a45",
+  "roof": "slate",
+  "ridge": "along",
+  "pitch": 35,
+  "trim": "#c6a877",
+  "joinery": "#ece7da",
+  "windows": {
+   "type": "sash11",
+   "colour": "#ece7da",
+   "w": 0.75,
+   "h": 1.5,
+   "lintel": "brick",
+   "sill": 0.7
+  },
+  "shopfront": [
+   {
+    "name": "Flat White Elephant",
+    "kind": 7
+   }
+  ],
+  "note": "KV 465, 469: corner of Church Lane. Yellow stock house, hipped west end, dentil brick eaves, round-headed windows, big chimney with a row of pots at the hip; single-storey corner shop wraps the front, 4 m high",
+  "survey": {
+   "confidence": 0.85,
+   "trade": "coffee shop",
+   "fascia": "#7fb0dc band over a white/grey glazed front",
+   "stallRiser": "none",
+   "awning": "white-grey canopy with dark lettering"
+  }
+ },
+ {
+  "id": "-504_-430",
+  "eaves": 7.2,
+  "floors": [
+   [],
+   1
+  ],
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "box"
+  },
+  "chimneys": 1,
+  "pots": 6,
+  "style": "victorian",
+  "storeys": 2,
+  "wall": "stock",
+  "wallColour": "#a87a45",
+  "roof": "slate",
+  "ridge": "along",
+  "pitch": 35,
+  "trim": "#c6a877",
+  "joinery": "#ece7da",
+  "windows": {
+   "type": "sash11",
+   "colour": "#ece7da",
+   "w": 0.75,
+   "h": 1.5,
+   "lintel": "brick",
+   "sill": 0.7
+  },
+  "shopfront": [
+   {
+    "name": "Oar Inspiring",
+    "kind": 10
+   }
+  ],
+  "note": "KV 469, 473: same yellow stock terrace; white dentilled cornice and consoles over the shop",
+  "survey": {
+   "confidence": 0.8,
+   "trade": "sports shop",
+   "fascia": "#2b2f36",
+   "stallRiser": "0.5 m red brick",
+   "awning": "grey folding blind"
+  }
+ },
+ {
+  "id": "-499_-430",
+  "eaves": 7.2,
+  "floors": [
+   [],
+   1
+  ],
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "box"
+  },
+  "style": "victorian",
+  "storeys": 2,
+  "wall": "stock",
+  "wallColour": "#a87a45",
+  "roof": "slate",
+  "ridge": "along",
+  "pitch": 35,
+  "trim": "#c6a877",
+  "joinery": "#ece7da",
+  "windows": {
+   "type": "sash11",
+   "colour": "#ece7da",
+   "w": 0.75,
+   "h": 1.5,
+   "lintel": "brick",
+   "sill": 0.7
+  },
+  "shopfront": [
+   {
+    "name": "Local & Late",
+    "kind": 8
+   }
+  ],
+  "note": "KV 473: green board between white pilasters; upper floor as neighbours",
+  "survey": {
+   "confidence": 0.75,
+   "trade": "health food",
+   "fascia": "#2f7a3c",
+   "stallRiser": "none, white frames"
+  }
+ },
+ {
+  "id": "-490_-430",
+  "eaves": 7.0,
+  "floors": [
+   [],
+   2
+  ],
+  "dormers": {
+   "front": 2,
+   "rear": 0,
+   "kind": "box"
+  },
+  "style": "victorian",
+  "storeys": 2,
+  "wall": "stock",
+  "wallColour": "#a87a45",
+  "roof": "slate",
+  "ridge": "along",
+  "pitch": 35,
+  "trim": "#c6a877",
+  "joinery": "#ece7da",
+  "windows": {
+   "type": "sash11",
+   "colour": "#ece7da",
+   "w": 0.75,
+   "h": 1.5,
+   "lintel": "brick",
+   "sill": 0.7
+  },
+  "shopfront": [
+   {
+    "name": "Nonna's Overdraft",
+    "kind": 7
+   }
+  ],
+  "note": "KV 473: restaurant with flower boxes on top of the fascia and a long retractable awning; upper floor half hidden, taken as the yellow stock terrace",
+  "survey": {
+   "confidence": 0.65,
+   "trade": "Italian restaurant",
+   "fascia": "#a8643c with dark brown surround",
+   "stallRiser": "dark",
+   "awning": "dark blind, full width",
+   "flowerBoxes": "red geraniums above fascia"
+  }
+ },
+ {
+  "id": "-483_-432",
+  "style": "parade",
+  "storeys": 1,
+  "eaves": 4.2,
+  "roofType": "flat",
+  "wall": "render",
+  "wallColour": "#e4e1d8",
+  "shopfront": [
+   {
+    "name": "Sole Mates",
+    "kind": 3
+   }
+  ],
+  "note": "KV 473: narrow white shopfront with a curved top beside the restaurant",
+  "survey": {
+   "confidence": 0.4,
+   "trade": "shoe repair",
+   "fascia": "#e8e6e0"
+  }
+ },
+ {
+  "id": "-474_-434",
+  "floors": [
+   [],
+   6,
+   6
+  ],
+  "style": "postwar",
+  "storeys": 3,
+  "eaves": 10.8,
+  "roofType": "flat",
+  "parapet": 0.15,
+  "wall": "brown",
+  "wallColour": "#8b5638",
+  "upperWall": {
+   "from": 2,
+   "wall": "concrete",
+   "wallColour": "#8e9498"
+  },
+  "trim": "#cfc8b6",
+  "windows": {
+   "type": "modern",
+   "colour": "#6d6a62",
+   "w": 1.15,
+   "h": 1.5,
+   "lintel": "none",
+   "sill": 0.9
+  },
+  "shopfront": [
+   {
+    "name": "Pope's Pills",
+    "kind": 11
+   },
+   {
+    "name": "Brewed Awakening",
+    "kind": 7
+   }
+  ],
+  "note": "KV 501, 509, 513: one late-1970s block from -482 to -427: shops, deep cream render band over them, one floor of orange-brown brick, then a steep standing-seam ZINC mansard (pale grey) with windows cut in and boxed-out zinc bays; first shop half hidden by a street tree",
+  "survey": {
+   "confidence": 0.75,
+   "trade": "pharmacy; cafe",
+   "fascia": "#5a1a1a dark red (cafe), other not seen"
+  }
+ },
+ {
+  "id": "-463_-434",
+  "floors": [
+   [],
+   3,
+   3
+  ],
+  "style": "postwar",
+  "storeys": 3,
+  "eaves": 10.8,
+  "roofType": "flat",
+  "parapet": 0.15,
+  "wall": "brown",
+  "wallColour": "#8b5638",
+  "upperWall": {
+   "from": 2,
+   "wall": "concrete",
+   "wallColour": "#8e9498"
+  },
+  "trim": "#cfc8b6",
+  "windows": {
+   "type": "modern",
+   "colour": "#6d6a62",
+   "w": 1.15,
+   "h": 1.5,
+   "lintel": "none",
+   "sill": 0.9
+  },
+  "shopfront": [
+   {
+    "name": "Lease of Life",
+    "kind": 15
+   }
+  ],
+  "note": "KV 501, 509, 513: one late-1970s block from -482 to -427: shops, deep cream render band over them, one floor of orange-brown brick, then a steep standing-seam ZINC mansard (pale grey) with windows cut in and boxed-out zinc bays",
+  "survey": {
+   "confidence": 0.8,
+   "trade": "optician or cafe",
+   "fascia": "#1d3594"
+  }
+ },
+ {
+  "id": "-455_-435",
+  "floors": [
+   [],
+   3,
+   3
+  ],
+  "style": "postwar",
+  "storeys": 3,
+  "eaves": 10.8,
+  "roofType": "flat",
+  "parapet": 0.15,
+  "wall": "brown",
+  "wallColour": "#8b5638",
+  "upperWall": {
+   "from": 2,
+   "wall": "concrete",
+   "wallColour": "#8e9498"
+  },
+  "trim": "#cfc8b6",
+  "windows": {
+   "type": "modern",
+   "colour": "#6d6a62",
+   "w": 1.15,
+   "h": 1.5,
+   "lintel": "none",
+   "sill": 0.9
+  },
+  "shopfront": [
+   {
+    "name": "Specs Appeal",
+    "kind": 11
+   }
+  ],
+  "note": "KV 501, 509, 513: one late-1970s block from -482 to -427: shops, deep cream render band over them, one floor of orange-brown brick, then a steep standing-seam ZINC mansard (pale grey) with windows cut in and boxed-out zinc bays",
+  "survey": {
+   "confidence": 0.8,
+   "trade": "optician",
+   "fascia": "#1d3594",
+   "stallRiser": "none",
+   "projectingSign": "square, blue"
+  }
+ },
+ {
+  "id": "-445_-434",
+  "floors": [
+   [],
+   4,
+   4
+  ],
+  "style": "postwar",
+  "storeys": 3,
+  "eaves": 10.8,
+  "roofType": "flat",
+  "parapet": 0.15,
+  "wall": "brown",
+  "wallColour": "#8b5638",
+  "upperWall": {
+   "from": 2,
+   "wall": "concrete",
+   "wallColour": "#8e9498"
+  },
+  "trim": "#cfc8b6",
+  "windows": {
+   "type": "modern",
+   "colour": "#6d6a62",
+   "w": 1.15,
+   "h": 1.5,
+   "lintel": "none",
+   "sill": 0.9
+  },
+  "shopfront": [
+   {
+    "name": "Olive & Regret",
+    "kind": 8
+   }
+  ],
+  "note": "KV 501, 509, 513: one late-1970s block from -482 to -427: shops, deep cream render band over them, one floor of orange-brown brick, then a steep standing-seam ZINC mansard (pale grey) with windows cut in and boxed-out zinc bays; zinc bay stands out at the east end",
+  "survey": {
+   "confidence": 0.85,
+   "trade": "health food",
+   "fascia": "#1f3a26"
+  }
+ },
+ {
+  "id": "-432_-431",
+  "floors": [
+   [],
+   5,
+   5
+  ],
+  "style": "postwar",
+  "storeys": 3,
+  "eaves": 10.8,
+  "roofType": "flat",
+  "parapet": 0.15,
+  "wall": "brown",
+  "wallColour": "#8b5638",
+  "upperWall": {
+   "from": 2,
+   "wall": "concrete",
+   "wallColour": "#8e9498"
+  },
+  "trim": "#cfc8b6",
+  "windows": {
+   "type": "modern",
+   "colour": "#6d6a62",
+   "w": 1.15,
+   "h": 1.5,
+   "lintel": "none",
+   "sill": 0.9
+  },
+  "shopfront": [
+   {
+    "name": "Curtain Call",
+    "kind": 14
+   }
+  ],
+  "note": "KV 501, 509, 513: one late-1970s block from -482 to -427: shops, deep cream render band over them, one floor of orange-brown brick, then a steep standing-seam ZINC mansard (pale grey) with windows cut in and boxed-out zinc bays; corner unit with a canted projecting end bay, concrete band stained",
+  "survey": {
+   "confidence": 0.9,
+   "trade": "carpet shop",
+   "fascia": "#26282c",
+   "stallRiser": "0.25 m, black",
+   "awning": "none",
+   "glazing": "full width, dark frames"
+  }
+ },
+ {
+  "id": "-392_-421",
+  "style": "modern",
+  "storeys": 1,
+  "eaves": 3.4,
+  "wall": "brown",
+  "wallColour": "#7d5540",
+  "roof": "slate",
+  "roofType": "hip",
+  "pitch": 30,
+  "trim": "#8b9093",
+  "floors": [
+   [
+    [
+     0.3,
+     2.6,
+     2.0,
+     0.8,
+     "modern"
+    ]
+   ]
+  ],
+  "front": {
+   "boundary": "fence"
+  },
+  "shopfront": false,
+  "note": "KV 521, 525, 529: 1960s-style modern church. NOT rag stone: low brown-red brick walls (about 3 m) under a fan of pale standing-seam zinc roofs that rise to two sharp fins (about 9 m) facing the junction; a tall panel of white vertical strips, a free-standing brick pylon with a white cross at the east end, green and blue banner, grey vertical-bar railings on the pavement edge",
+  "survey": {
+   "confidence": 0.9,
+   "landmark": true
+  }
+ },
+ {
+  "id": "-369_-419",
+  "style": "shed",
+  "storeys": 1,
+  "eaves": 4.0,
+  "roofType": "flat",
+  "wall": "render",
+  "wallColour": "#1d1e20",
+  "floors": [
+   0
+  ],
+  "shopfront": false,
+  "note": "KV 533, 537, 541: hoarding kiosk: black board wall about 4 m high carrying huge advertising panels with five or so black swan-neck lamps, gateway with black sign over it, yard behind. Laser height of 11 m is the horse chestnut, not a building",
+  "survey": {
+   "confidence": 0.7,
+   "trade": "yard / showroom (motorcycle shop in OpenStreetMap)"
+  }
+ },
+ {
+  "id": "-345_-411",
+  "style": "edwardian",
+  "storeys": 1,
+  "eaves": 4.6,
+  "roofType": "flat",
+  "parapet": 0.6,
+  "wall": "red",
+  "wallColour": "#7c4031",
+  "floors": [
+   [
+    [
+     0.62,
+     1.0,
+     2.6,
+     0.4,
+     "modern"
+    ],
+    [
+     0.72,
+     1.3,
+     2.8,
+     0.4,
+     "modern"
+    ],
+    [
+     0.89,
+     0.8,
+     2.6,
+     0.4,
+     "modern"
+    ],
+    [
+     0.96,
+     0.5,
+     1.9,
+     0.6,
+     "modern"
+    ]
+   ]
+  ],
+  "door": {
+   "at": 0.82,
+   "colour": "#15171b",
+   "porch": "none",
+   "type": "panel",
+   "steps": 0
+  },
+  "shopfront": false,
+  "note": "KV 537-549: west end is a white cube (white door, 3.5 m) then a dark brown brick wall 1.7 m high with frameless pale green glass 1.3 m above it; from about x -345 a one-storey red-brown brick studio front, parapet stepped up over the door and planted along the top, tall narrow plate windows, black panelled door with brick surround",
+  "survey": {
+   "confidence": 0.8,
+   "splitAt": "x -345"
+  }
+ },
+ {
+  "id": "-337_-377",
+  "style": "victorian",
+  "storeys": 2,
+  "eaves": 5.6,
+  "wall": "stock",
+  "wallColour": "#8a7150",
+  "roof": "slate",
+  "roofType": "gable",
+  "chimneys": 4,
+  "pots": 2,
+  "shopfront": false,
+  "note": "KV 553: the south end seen over the street wall is an old stock brick terrace in Church Lane: gabled slate roofs, tall stock chimneys with buff pots; data has it as a modern flat roof",
+  "survey": {
+   "confidence": 0.45
+  }
+ },
+ {
+  "id": "-288_-364",
+  "storeys": 2,
+  "eaves": 6.4,
+  "windows": {
+   "type": "modern",
+   "colour": "#8e1f38",
+   "w": 1.0,
+   "h": 1.3,
+   "lintel": "soldier",
+   "sill": 1.3
+  },
+  "floors": [
+   [
+    [
+     0.25,
+     2.6,
+     1.7,
+     0.6,
+     "modern"
+    ],
+    [
+     0.55,
+     2.4,
+     1.7,
+     0.6,
+     "modern"
+    ],
+    [
+     0.82,
+     1.4,
+     1.7,
+     0.6,
+     "modern"
+    ]
+   ],
+   12
+  ],
+  "front": {
+   "boundary": "wall"
+  },
+  "style": "modern",
+  "wall": "brown",
+  "wallColour": "#9a7044",
+  "roof": "clay",
+  "roofType": "hip",
+  "pitch": 28,
+  "trim": "#a8472f",
+  "joinery": "#8e1f38",
+  "shopfront": false,
+  "note": "KV 569, 573, 577, 581: 1980s office. Buff-brown brick with orange-red brick bands, unbroken strip of deep red-framed windows under wide dark eaves, brown pantile hipped roof with gablets, black timber balcony on red brackets round the south-west corner, raised brick planters along the pavement",
+  "survey": {
+   "confidence": 0.9,
+   "roofColour": "#74503a"
+  }
+ },
+ {
+  "id": "-271_-363",
+  "storeys": 3,
+  "eaves": 9.0,
+  "windows": {
+   "type": "modern",
+   "colour": "#2a2422",
+   "w": 2.4,
+   "h": 1.4,
+   "lintel": "soldier",
+   "sill": 1.0
+  },
+  "floors": [
+   4,
+   4,
+   4
+  ],
+  "front": {
+   "boundary": "wall"
+  },
+  "style": "modern",
+  "wall": "brown",
+  "wallColour": "#9a7044",
+  "roof": "clay",
+  "roofType": "hip",
+  "pitch": 28,
+  "trim": "#a8472f",
+  "joinery": "#8e1f38",
+  "shopfront": false,
+  "note": "KV 585, 589, 593: same office group (three floors in OpenStreetMap), set behind raised brick planters with cordylines and trees; dark ribbon windows, clay hipped roof, laser ridge about 13 m",
+  "survey": {
+   "confidence": 0.65,
+   "roofColour": "#74503a"
+  }
+ },
+ {
+  "id": "-248_-308",
+  "style": "postwar",
+  "storeys": 3,
+  "eaves": 11.0,
+  "roofType": "flat",
+  "parapet": 0.8,
+  "wall": "red",
+  "wallColour": "#6f4336",
+  "windows": {
+   "type": "sash66",
+   "colour": "#f2f1ec",
+   "w": 1.1,
+   "h": 1.7,
+   "lintel": "brick",
+   "sill": 0.8
+  },
+  "floors": [
+   [
+    [
+     0.1
+    ],
+    [
+     0.28
+    ],
+    [
+     0.72
+    ],
+    [
+     0.9
+    ]
+   ],
+   5,
+   5
+  ],
+  "door": {
+   "at": 0.5,
+   "colour": "#1c1c1e",
+   "porch": "hood",
+   "type": "panel"
+  },
+  "chimneys": 1,
+  "front": {
+   "boundary": "hedge"
+  },
+  "shopfront": false,
+  "note": "KV 593, 597, 601: neo-Georgian, seen across the grass between trees: brown-red brick, three floors, flat parapet, white 12-pane sashes, white doorcase in the middle with lamp boards each side, tall end chimney",
+  "survey": {
+   "confidence": 0.7
+  }
+ },
+ {
+  "id": "-549_-461",
+  "floors": [
+   [],
+   [
+    [
+     0.3,
+     0.75,
+     1.75,
+     0.75,
+     "sash11"
+    ],
+    [
+     0.5,
+     0.85,
+     1.75,
+     0.75,
+     "sash11"
+    ],
+    [
+     0.7,
+     0.75,
+     1.75,
+     0.75,
+     "sash11"
+    ]
+   ],
+   [
+    [
+     0.3,
+     0.75,
+     1.75,
+     0.75,
+     "sash11"
+    ],
+    [
+     0.5,
+     0.85,
+     1.75,
+     0.75,
+     "sash11"
+    ],
+    [
+     0.7,
+     0.75,
+     1.75,
+     0.75,
+     "sash11"
+    ]
+   ]
+  ],
+  "style": "victorian",
+  "storeys": 3,
+  "eaves": 10.0,
+  "parapet": 0.8,
+  "roofType": "flat",
+  "wall": "stock",
+  "wallColour": "#6e5138",
+  "trim": "#e2ddd0",
+  "joinery": "#e8e4da",
+  "shopfront": [
+   {
+    "name": "Peckish & Poor",
+    "kind": 8
+   }
+  ],
+  "note": "KV 453, 457: brown stock brick, three floors, brick parapet over a white moulded cornice; grouped white sashes, first floor under a white segmental arch, white sills, black downpipe between units",
+  "survey": {
+   "confidence": 0.85,
+   "trade": "newsagent (food shop in 2019)",
+   "fascia": "#7fa277 pale green board, set high",
+   "awning": "yellow-ochre #c98f2b Dutch blind"
+  }
+ },
+ {
+  "id": "-544_-471",
+  "floors": [
+   [],
+   [
+    [
+     0.3,
+     0.75,
+     1.75,
+     0.75,
+     "sash11"
+    ],
+    [
+     0.5,
+     0.85,
+     1.75,
+     0.75,
+     "sash11"
+    ],
+    [
+     0.7,
+     0.75,
+     1.75,
+     0.75,
+     "sash11"
+    ]
+   ],
+   [
+    [
+     0.3,
+     0.75,
+     1.75,
+     0.75,
+     "sash11"
+    ],
+    [
+     0.5,
+     0.85,
+     1.75,
+     0.75,
+     "sash11"
+    ],
+    [
+     0.7,
+     0.75,
+     1.75,
+     0.75,
+     "sash11"
+    ]
+   ]
+  ],
+  "style": "victorian",
+  "storeys": 3,
+  "eaves": 10.0,
+  "parapet": 0.8,
+  "roofType": "flat",
+  "wall": "stock",
+  "wallColour": "#6e5138",
+  "trim": "#e2ddd0",
+  "joinery": "#e8e4da",
+  "shopfront": [
+   {
+    "name": "Hair Today",
+    "kind": 1
+   }
+  ],
+  "note": "KV 453, 457: brown stock brick, three floors, brick parapet over a white moulded cornice; grouped white sashes, first floor under a white segmental arch, white sills, black downpipe between units",
+  "survey": {
+   "confidence": 0.85,
+   "trade": "hairdresser",
+   "fascia": "#3a3d40",
+   "stallRiser": "grey"
+  }
+ },
+ {
+  "id": "-540_-468",
+  "floors": [
+   [],
+   [
+    [
+     0.38,
+     0.75,
+     1.7,
+     0.75,
+     "sash11"
+    ],
+    [
+     0.62,
+     0.75,
+     1.7,
+     0.75,
+     "sash11"
+    ]
+   ],
+   [
+    [
+     0.38,
+     0.75,
+     1.7,
+     0.75,
+     "sash11"
+    ],
+    [
+     0.62,
+     0.75,
+     1.7,
+     0.75,
+     "sash11"
+    ]
+   ]
+  ],
+  "style": "victorian",
+  "storeys": 3,
+  "eaves": 10.0,
+  "parapet": 0.8,
+  "roofType": "flat",
+  "wall": "stock",
+  "wallColour": "#6e5138",
+  "trim": "#e2ddd0",
+  "joinery": "#e8e4da",
+  "shopfront": [
+   {
+    "name": "Turkish Delight Barbers",
+    "kind": 1
+   }
+  ],
+  "note": "KV 453, 457: brown stock brick, three floors, brick parapet over a white moulded cornice; grouped white sashes, first floor under a white segmental arch, white sills, black downpipe between units; corner with North Lane, narrower: a pair, not a triple",
+  "survey": {
+   "confidence": 0.85,
+   "trade": "barber in 2019, now charity",
+   "fascia": "#55585a",
+   "stallRiser": "dark grey, 0.5 m",
+   "barberPole": true
+  }
+ },
+ {
+  "id": "-525_-465",
+  "floors": [
+   [],
+   [
+    [
+     0.5,
+     2.1,
+     2.0,
+     0.6,
+     "edwardian"
+    ]
+   ]
+  ],
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "box"
+  },
+  "chimneys": 1,
+  "pots": 3,
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 6.9,
+  "parapet": 0.75,
+  "wall": "red",
+  "wallColour": "#8f3f28",
+  "roof": "slate",
+  "trim": "#ddd6c6",
+  "joinery": "#e8e4da",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 42,
+  "shopfront": [
+   {
+    "name": "Marlow Twigg",
+    "kind": 2
+   }
+  ],
+  "note": "KV 453, 457, 465: Edwardian terrace of four: red brick, cream rendered parapet running through with ball or cone finials on each pier, one wide white mullioned window (3 lights, small panes over) per unit, white-framed box dormer behind each parapet, red-brown party-wall chimneys; corner: flank wall to North Lane is plain BRIGHT orange-red brick with a big gable, shopfront returns round the corner",
+  "survey": {
+   "confidence": 0.9,
+   "trade": "estate agent",
+   "fascia": "#1c1d1f, wraps the corner",
+   "stallRiser": "white, 0.5 m",
+   "sideGable": "#b4512d"
+  }
+ },
+ {
+  "id": "-521_-465",
+  "floors": [
+   [],
+   [
+    [
+     0.5,
+     2.1,
+     2.0,
+     0.6,
+     "edwardian"
+    ]
+   ]
+  ],
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "box"
+  },
+  "chimneys": 1,
+  "pots": 2,
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 6.9,
+  "parapet": 0.75,
+  "wall": "red",
+  "wallColour": "#8f3f28",
+  "roof": "slate",
+  "trim": "#ddd6c6",
+  "joinery": "#e8e4da",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 42,
+  "shopfront": [
+   {
+    "name": "Fone Alone",
+    "kind": 12
+   }
+  ],
+  "note": "KV 453, 457, 465: Edwardian terrace of four: red brick, cream rendered parapet running through with ball or cone finials on each pier, one wide white mullioned window (3 lights, small panes over) per unit, white-framed box dormer behind each parapet, red-brown party-wall chimneys",
+  "survey": {
+   "confidence": 0.85,
+   "trade": "phones and vapes",
+   "fascia": "#8a8a86 with bright green #48b52c box sign"
+  }
+ },
+ {
+  "id": "-516_-463",
+  "floors": [
+   [],
+   [
+    [
+     0.5,
+     2.1,
+     2.0,
+     0.6,
+     "edwardian"
+    ]
+   ]
+  ],
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "box"
+  },
+  "chimneys": 1,
+  "pots": 2,
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 6.9,
+  "parapet": 0.75,
+  "wall": "red",
+  "wallColour": "#8f3f28",
+  "roof": "slate",
+  "trim": "#ddd6c6",
+  "joinery": "#e8e4da",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 42,
+  "shopfront": [
+   {
+    "name": "Bean There",
+    "kind": 7
+   }
+  ],
+  "note": "KV 453, 457, 465: Edwardian terrace of four: red brick, cream rendered parapet running through with ball or cone finials on each pier, one wide white mullioned window (3 lights, small panes over) per unit, white-framed box dormer behind each parapet, red-brown party-wall chimneys",
+  "survey": {
+   "confidence": 0.85,
+   "trade": "cafe (chicken-shop type red oval sign in 2019)",
+   "fascia": "#8d8a82 grey with red oval #c93020"
+  }
+ },
+ {
+  "id": "-510_-464",
+  "floors": [
+   [],
+   [
+    [
+     0.5,
+     2.1,
+     2.0,
+     0.6,
+     "edwardian"
+    ]
+   ]
+  ],
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "box"
+  },
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 6.9,
+  "parapet": 0.75,
+  "wall": "red",
+  "wallColour": "#8f3f28",
+  "roof": "slate",
+  "trim": "#ddd6c6",
+  "joinery": "#e8e4da",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 42,
+  "shopfront": [
+   {
+    "name": "Knead to Know",
+    "kind": 0
+   }
+  ],
+  "note": "KV 453, 457, 465: Edwardian terrace of four: red brick, cream rendered parapet running through with ball or cone finials on each pier, one wide white mullioned window (3 lights, small panes over) per unit, white-framed box dormer behind each parapet, red-brown party-wall chimneys",
+  "survey": {
+   "confidence": 0.85,
+   "trade": "bakery",
+   "fascia": "#a9a498 grey-cream",
+   "stallRiser": "grey panelled",
+   "aBoard": true
+  }
+ },
+ {
+  "id": "-501_-464",
+  "style": "victorian",
+  "storeys": 2,
+  "eaves": 6.9,
+  "wall": "render",
+  "wallColour": "#c8bbb0",
+  "roof": "slate",
+  "roofType": "hip",
+  "pitch": 32,
+  "joinery": "#2b2724",
+  "windows": {
+   "type": "sash11",
+   "colour": "#6b625a",
+   "w": 0.85,
+   "h": 1.9,
+   "lintel": "surround",
+   "sill": 0.6
+  },
+  "floors": [
+   [],
+   [
+    [
+     0.1
+    ],
+    [
+     0.36
+    ],
+    [
+     0.64
+    ],
+    [
+     0.9
+    ]
+   ]
+  ],
+  "shopfront": [
+   {
+    "name": "The Tide Table",
+    "kind": 4
+   }
+  ],
+  "note": "KV 465, 469, 473: corner pub/restaurant at Elleray Road: two floors, pinkish cream render, four tall sashes with moulded heads in two pairs either side of a black downpipe, deep dark bracketed eaves, slate hip; ground floor dark, hung with a full-width line of flower baskets (red and yellow) over a long black awning; fenced pavement tables",
+  "survey": {
+   "confidence": 0.85,
+   "trade": "restaurant (pub building)",
+   "fascia": "#6a1f1c behind flowers",
+   "stallRiser": "dark, panelled",
+   "awning": "black, full width",
+   "hangingBaskets": "continuous"
+  }
+ },
+ {
+  "id": "-479_-465",
+  "floors": [
+   [],
+   [
+    [
+     0.5,
+     2.1,
+     2.0,
+     0.6,
+     "edwardian"
+    ]
+   ]
+  ],
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "box"
+  },
+  "chimneys": 1,
+  "pots": 8,
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 6.9,
+  "parapet": 0.75,
+  "wall": "red",
+  "wallColour": "#8f3f28",
+  "roof": "slate",
+  "trim": "#ddd6c6",
+  "joinery": "#e8e4da",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 42,
+  "shopfront": [
+   {
+    "name": "The Daily Grind",
+    "kind": 7
+   }
+  ],
+  "note": "KV 469, 473: corner of Elleray Road, twin of the terrace before: cream parapet, white mullioned windows, box dormers; flank to Elleray Road is orange-red brick with a gable, a massive corbelled chimney stack with a row of pots and two small white-framed windows; cream board returns along the flank",
+  "survey": {
+   "confidence": 0.9,
+   "trade": "cafe",
+   "fascia": "#d9cfae cream",
+   "stallRiser": "red brick",
+   "sideGable": "#a9522d"
+  }
+ },
+ {
+  "id": "-474_-465",
+  "floors": [
+   [],
+   [
+    [
+     0.5,
+     2.1,
+     2.0,
+     0.6,
+     "edwardian"
+    ]
+   ]
+  ],
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "box"
+  },
+  "chimneys": 1,
+  "pots": 3,
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 6.9,
+  "parapet": 0.75,
+  "wall": "red",
+  "wallColour": "#8f3f28",
+  "roof": "slate",
+  "trim": "#ddd6c6",
+  "joinery": "#e8e4da",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 42,
+  "shopfront": [
+   {
+    "name": "Small Fortune",
+    "kind": 3
+   }
+  ],
+  "note": "KV 473: as -479; dormer cheeks red",
+  "survey": {
+   "confidence": 0.8,
+   "trade": "bags and gifts",
+   "fascia": "#c9c4b8 pale"
+  }
+ },
+ {
+  "id": "-469_-465",
+  "floors": [
+   [],
+   [
+    [
+     0.5,
+     2.1,
+     2.0,
+     0.6,
+     "edwardian"
+    ]
+   ]
+  ],
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "box"
+  },
+  "chimneys": 1,
+  "pots": 2,
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 6.9,
+  "parapet": 0.75,
+  "wall": "red",
+  "wallColour": "#8f3f28",
+  "roof": "slate",
+  "trim": "#ddd6c6",
+  "joinery": "#e8e4da",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 42,
+  "shopfront": [
+   {
+    "name": "Fetch!",
+    "kind": 3
+   }
+  ],
+  "note": "KV 473: as -479",
+  "survey": {
+   "confidence": 0.75,
+   "trade": "pet grooming",
+   "fascia": "not clear"
+  }
+ },
+ {
+  "id": "-462_-473",
+  "wall": "render",
+  "wallColour": "#e3ddcf",
+  "floors": [
+   [],
+   [
+    [
+     0.5,
+     2.1,
+     2.0,
+     0.6,
+     "edwardian"
+    ]
+   ]
+  ],
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 7.4,
+  "roof": "slate",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 55,
+  "trim": "#ddd6c6",
+  "joinery": "#e8e4da",
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "gable"
+  },
+  "shopfront": [
+   {
+    "name": "Mugs & Kisses",
+    "kind": 7
+   }
+  ],
+  "note": "KV 469, 473: two floors plus a tall MANSARD attic (black slate/tile, ridge about 12 m) with one large gable-fronted attic window per unit; front painted white, shaped gable over a 3-light window",
+  "survey": {
+   "confidence": 0.7,
+   "trade": "cafe",
+   "fascia": "not seen"
+  }
+ },
+ {
+  "id": "-459_-468",
+  "wall": "render",
+  "wallColour": "#e3ddcf",
+  "floors": [
+   [],
+   [
+    [
+     0.5,
+     2.1,
+     2.0,
+     0.6,
+     "edwardian"
+    ]
+   ]
+  ],
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 7.4,
+  "roof": "slate",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 55,
+  "trim": "#ddd6c6",
+  "joinery": "#e8e4da",
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "gable"
+  },
+  "shopfront": [
+   {
+    "name": "Corner Stores",
+    "kind": 8
+   }
+  ],
+  "note": "KV 469, 473: two floors plus a tall MANSARD attic (black slate/tile, ridge about 12 m) with one large gable-fronted attic window per unit; painted white, shaped gable, twin of -462",
+  "survey": {
+   "confidence": 0.7,
+   "trade": "convenience store",
+   "fascia": "not seen"
+  }
+ },
+ {
+  "id": "-453_-474",
+  "wall": "red",
+  "wallColour": "#7c2f22",
+  "floors": [
+   [],
+   [
+    [
+     0.5,
+     2.1,
+     2.0,
+     0.6,
+     "edwardian"
+    ]
+   ]
+  ],
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 7.4,
+  "roof": "slate",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 55,
+  "trim": "#ddd6c6",
+  "joinery": "#e8e4da",
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "gable"
+  },
+  "shopfront": [
+   {
+    "name": "Nearly New Hope",
+    "kind": 5
+   }
+  ],
+  "note": "KV 501: two floors plus a tall MANSARD attic (black slate/tile, ridge about 12 m) with one large gable-fronted attic window per unit; dark red brick, attic gable a white triangular pediment over two small-paned sashes, cream stone kneelers on the party walls",
+  "survey": {
+   "confidence": 0.75,
+   "trade": "charity",
+   "fascia": "not seen"
+  }
+ },
+ {
+  "id": "-447_-471",
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 6.3,
+  "wall": "red",
+  "wallColour": "#7a4535",
+  "roof": "clay",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 45,
+  "trim": "#d8c39a",
+  "joinery": "#e0d8c4",
+  "windows": {
+   "type": "edwardian",
+   "colour": "#e0d8c4",
+   "w": 1.0,
+   "h": 1.5,
+   "lintel": "stone"
+  },
+  "floors": [
+   [],
+   [
+    [
+     0.12
+    ],
+    [
+     0.35
+    ],
+    [
+     0.62
+    ],
+    [
+     0.88
+    ]
+   ]
+  ],
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "gable"
+  },
+  "shopfront": [
+   {
+    "name": "The King's Excuse",
+    "kind": 4
+   }
+  ],
+  "note": "KV 501: the pub: two low floors (much lower than the houses either side), red-brown brick, steep clay tiled roof with bracketed eaves, small shaped brick gablet with white scrolls, ground floor of buff terracotta arches, round gilt hanging sign on a big bracket, lamps at first floor",
+  "survey": {
+   "confidence": 0.8,
+   "trade": "pub",
+   "fascia": "buff terracotta arches, no plain fascia",
+   "stallRiser": "terracotta",
+   "hangingSign": "round, orange-gold, red name board above"
+  }
+ },
+ {
+  "id": "-438_-474",
+  "floors": [
+   [],
+   [
+    [
+     0.12,
+     0.6,
+     1.7,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.88,
+     0.6,
+     1.7,
+     0.7,
+     "edwardian"
+    ]
+   ],
+   [
+    [
+     0.12,
+     0.6,
+     1.7,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.88,
+     0.6,
+     1.7,
+     0.7,
+     "edwardian"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.5,
+    "w": 2.5,
+    "floors": 3,
+    "kind": "cant",
+    "gable": true
+   }
+  ],
+  "style": "edwardian",
+  "storeys": 3,
+  "eaves": 9.6,
+  "wall": "red",
+  "wallColour": "#8a3a28",
+  "roof": "clay",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 42,
+  "trim": "#e6e1d3",
+  "joinery": "#efebe0",
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "box"
+  },
+  "chimneys": 1,
+  "pots": 3,
+  "shopfront": [
+   {
+    "name": "Bun Intended",
+    "kind": 0
+   }
+  ],
+  "note": "KV 501, 509, 513, 517: the parade's signature: four identical gabled houses. White two-storey canted ORIEL from first floor up (starts above the shop), roughcast panels between, small-paned upper sashes, under a projecting white gable with bargeboards, brackets and finial; dark red brick with a narrow sash and white lintel on each side of it; white box dormers behind, corbelled party walls; the west flank rises as a tall plain bright orange brick gable above the low pub",
+  "survey": {
+   "confidence": 0.85,
+   "trade": "bakery",
+   "fascia": "not clear"
+  }
+ },
+ {
+  "id": "-432_-470",
+  "floors": [
+   [],
+   [
+    [
+     0.12,
+     0.6,
+     1.7,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.88,
+     0.6,
+     1.7,
+     0.7,
+     "edwardian"
+    ]
+   ],
+   [
+    [
+     0.12,
+     0.6,
+     1.7,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.88,
+     0.6,
+     1.7,
+     0.7,
+     "edwardian"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.5,
+    "w": 2.5,
+    "floors": 3,
+    "kind": "cant",
+    "gable": true
+   }
+  ],
+  "style": "edwardian",
+  "storeys": 3,
+  "eaves": 9.6,
+  "wall": "red",
+  "wallColour": "#8a3a28",
+  "roof": "clay",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 42,
+  "trim": "#e6e1d3",
+  "joinery": "#efebe0",
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "box"
+  },
+  "chimneys": 1,
+  "pots": 3,
+  "shopfront": [
+   {
+    "name": "Shear Panic",
+    "kind": 1
+   }
+  ],
+  "note": "KV 501, 509, 513, 517: the parade's signature: four identical gabled houses. White two-storey canted ORIEL from first floor up (starts above the shop), roughcast panels between, small-paned upper sashes, under a projecting white gable with bargeboards, brackets and finial; dark red brick with a narrow sash and white lintel on each side of it; white box dormers behind, corbelled party walls",
+  "survey": {
+   "confidence": 0.9,
+   "trade": "hairdresser",
+   "fascia": "black"
+  }
+ },
+ {
+  "id": "-426_-469",
+  "floors": [
+   [],
+   [
+    [
+     0.12,
+     0.6,
+     1.7,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.88,
+     0.6,
+     1.7,
+     0.7,
+     "edwardian"
+    ]
+   ],
+   [
+    [
+     0.12,
+     0.6,
+     1.7,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.88,
+     0.6,
+     1.7,
+     0.7,
+     "edwardian"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.5,
+    "w": 2.5,
+    "floors": 3,
+    "kind": "cant",
+    "gable": true
+   }
+  ],
+  "style": "edwardian",
+  "storeys": 3,
+  "eaves": 9.6,
+  "wall": "red",
+  "wallColour": "#8a3a28",
+  "roof": "clay",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 42,
+  "trim": "#e6e1d3",
+  "joinery": "#efebe0",
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "box"
+  },
+  "chimneys": 1,
+  "pots": 3,
+  "shopfront": [
+   {
+    "name": "Turn the Page",
+    "kind": 13
+   }
+  ],
+  "note": "KV 501, 509, 513, 517: the parade's signature: four identical gabled houses. White two-storey canted ORIEL from first floor up (starts above the shop), roughcast panels between, small-paned upper sashes, under a projecting white gable with bargeboards, brackets and finial; dark red brick with a narrow sash and white lintel on each side of it; white box dormers behind, corbelled party walls",
+  "survey": {
+   "confidence": 0.9,
+   "trade": "bookshop",
+   "fascia": "dark"
+  }
+ },
+ {
+  "id": "-419_-470",
+  "floors": [
+   [],
+   [
+    [
+     0.12,
+     0.6,
+     1.7,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.88,
+     0.6,
+     1.7,
+     0.7,
+     "edwardian"
+    ]
+   ],
+   [
+    [
+     0.12,
+     0.6,
+     1.7,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.88,
+     0.6,
+     1.7,
+     0.7,
+     "edwardian"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.5,
+    "w": 2.5,
+    "floors": 3,
+    "kind": "cant",
+    "gable": true
+   }
+  ],
+  "style": "edwardian",
+  "storeys": 3,
+  "eaves": 9.6,
+  "wall": "red",
+  "wallColour": "#8a3a28",
+  "roof": "clay",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 42,
+  "trim": "#e6e1d3",
+  "joinery": "#efebe0",
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "box"
+  },
+  "chimneys": 1,
+  "pots": 3,
+  "shopfront": [
+   {
+    "name": "Press Gang",
+    "kind": 15
+   }
+  ],
+  "note": "KV 501, 509, 513, 517: the parade's signature: four identical gabled houses. White two-storey canted ORIEL from first floor up (starts above the shop), roughcast panels between, small-paned upper sashes, under a projecting white gable with bargeboards, brackets and finial; dark red brick with a narrow sash and white lintel on each side of it; white box dormers behind, corbelled party walls",
+  "survey": {
+   "confidence": 0.9,
+   "trade": "newsagent and stationer in 2019, now hairdresser",
+   "fascia": "#26324d dark blue-grey"
+  }
+ },
+ {
+  "id": "-414_-467",
+  "floors": [
+   [],
+   [
+    [
+     0.5,
+     2.8,
+     2.0,
+     0.5,
+     "edwardian"
+    ]
+   ]
+  ],
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "box"
+  },
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 7.8,
+  "parapet": 0.8,
+  "wall": "red",
+  "wallColour": "#5e352b",
+  "roof": "clay",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 45,
+  "trim": "#e2ddcf",
+  "joinery": "#efebe0",
+  "shopfront": [
+   {
+    "name": "Fringe Benefits",
+    "kind": 1
+   }
+  ],
+  "note": "KV 509, 513, 517: dark red-brown brick, white bowed many-light window at first floor, plain brick parapet, long white strip dormer",
+  "survey": {
+   "confidence": 0.75,
+   "trade": "hairdresser",
+   "fascia": "not clear, red projecting sign"
+  }
+ },
+ {
+  "id": "-411_-462",
+  "floors": [
+   [],
+   [
+    [
+     0.5,
+     2.8,
+     2.0,
+     0.5,
+     "edwardian"
+    ]
+   ]
+  ],
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "box"
+  },
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 7.8,
+  "parapet": 0.8,
+  "wall": "red",
+  "wallColour": "#5e352b",
+  "roof": "clay",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 45,
+  "trim": "#e2ddcf",
+  "joinery": "#efebe0",
+  "shopfront": [
+   {
+    "name": "Nailed It",
+    "kind": 11
+   }
+  ],
+  "note": "KV 509, 517: as -414",
+  "survey": {
+   "confidence": 0.7,
+   "trade": "beauty",
+   "fascia": "not clear"
+  }
+ },
+ {
+  "id": "-402_-460",
+  "floors": [
+   [],
+   [
+    [
+     0.08
+    ],
+    [
+     0.2
+    ],
+    [
+     0.5,
+     2.4,
+     2.0,
+     0.5,
+     "edwardian"
+    ],
+    [
+     0.8
+    ],
+    [
+     0.92
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.14,
+    "w": 3.2,
+    "floors": 2,
+    "kind": "square",
+    "gable": true
+   },
+   {
+    "at": 0.86,
+    "w": 3.2,
+    "floors": 2,
+    "kind": "square",
+    "gable": true
+   }
+  ],
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 7.8,
+  "parapet": 0.8,
+  "wall": "red",
+  "wallColour": "#5e352b",
+  "roof": "clay",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 45,
+  "trim": "#e2ddcf",
+  "joinery": "#efebe0",
+  "shopfront": [
+   {
+    "name": "Ledger & Lament",
+    "kind": 15
+   }
+  ],
+  "note": "KV 509, 513, 517: dark brown-red brick with TWO stone-coped steep front gables, carved stone roundels and white date plaques, white bay windows between; stone string courses",
+  "survey": {
+   "confidence": 0.7,
+   "trade": "not clear",
+   "fascia": "pale cream #e2ddcf with green lettering"
+  }
+ },
+ {
+  "id": "-391_-470",
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 8.6,
+  "wall": "red",
+  "wallColour": "#6b3a2c",
+  "roof": "slate",
+  "note": "KV 521: only a glimpse behind the mount: brick gablets and parapet turning into The Causeway; laser about 9 to 11 m",
+  "survey": {
+   "confidence": 0.35
+  }
+ },
+ {
+  "id": "-370_-446",
+  "style": "victorian",
+  "storeys": 3,
+  "eaves": 11.0,
+  "parapet": 1.3,
+  "roofType": "flat",
+  "wall": "ashlar",
+  "wallColour": "#cdb488",
+  "trim": "#d6c096",
+  "band": true,
+  "quoins": false,
+  "chimneys": 3,
+  "pots": 4,
+  "windows": {
+   "type": "casement",
+   "colour": "#efece2",
+   "w": 0.95,
+   "h": 1.9,
+   "lintel": "surround",
+   "sill": 0.7
+  },
+  "floors": [
+   [
+    [
+     0.08,
+     1.0,
+     2.6,
+     0.5,
+     "modern"
+    ],
+    [
+     0.29,
+     1.0,
+     2.6,
+     0.5,
+     "modern"
+    ],
+    [
+     0.5,
+     1.0,
+     2.6,
+     0.5,
+     "modern"
+    ],
+    [
+     0.71,
+     1.0,
+     2.6,
+     0.5,
+     "modern"
+    ],
+    [
+     0.92,
+     1.0,
+     2.6,
+     0.5,
+     "modern"
+    ]
+   ],
+   [
+    [
+     0.12
+    ],
+    [
+     0.5
+    ],
+    [
+     0.88
+    ]
+   ],
+   [
+    [
+     0.1,
+     0.9,
+     1.3
+    ],
+    [
+     0.3,
+     0.9,
+     1.3
+    ],
+    [
+     0.5,
+     0.9,
+     1.3
+    ],
+    [
+     0.7,
+     0.9,
+     1.3
+    ],
+    [
+     0.9,
+     0.9,
+     1.3
+    ]
+   ]
+  ],
+  "shopfront": false,
+  "note": "KV 513-533: LANDMARK. Three-storey classical bank in warm Bath-type stone on the fork with The Causeway: chamfered corner with pedimented door, \"BANK\" cut in the solid parapet above it, modillion cornice, balustraded parapet elsewhere, three stone chimneys, rusticated ground floor with tall narrow openings; first floor windows alternately under triangular pediments, small square windows above. Not white render",
+  "survey": {
+   "confidence": 0.95,
+   "trade": "former bank, now gym in OpenStreetMap",
+   "sign": "none; carved lettering only",
+   "landmark": true
+  }
+ },
+ {
+  "id": "-353_-440",
+  "style": "postwar",
+  "storeys": 3,
+  "eaves": 11.2,
+  "roof": "slate",
+  "roofType": "flat",
+  "parapet": 0.3,
+  "wall": "brown",
+  "wallColour": "#6f4030",
+  "trim": "#7b5a48",
+  "rooflights": 5,
+  "windows": {
+   "type": "upvc",
+   "colour": "#e8e8e4",
+   "w": 2.0,
+   "h": 1.4,
+   "lintel": "none",
+   "sill": 1.0
+  },
+  "floors": [
+   [
+    [
+     0.15,
+     1.6,
+     1.6,
+     0.9
+    ],
+    [
+     0.4,
+     1.6,
+     1.6,
+     0.9
+    ],
+    [
+     0.65,
+     1.6,
+     1.6,
+     0.9
+    ]
+   ],
+   [
+    [
+     0.12
+    ],
+    [
+     0.38
+    ],
+    [
+     0.62
+    ]
+   ],
+   [
+    [
+     0.12
+    ],
+    [
+     0.38
+    ],
+    [
+     0.62
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.88,
+    "w": 3.0,
+    "floors": 3,
+    "kind": "square"
+   }
+  ],
+  "shopfront": false,
+  "note": "KV 525, 529, 533, 537: 1970s office: plain dark brown-red brick, three floors (first-floor sill about 4 m up), white-framed wide windows, a boxed two-storey corner window bay at the west end beside the bank, small arched/barred ground openings, steep dark tiled mansard with sloping skylights",
+  "survey": {
+   "confidence": 0.9
+  }
+ },
+ {
+  "id": "-339_-434",
+  "eaves": 10.4,
+  "floors": [
+   [],
+   [
+    [
+     0.15500000000000003,
+     0.8,
+     1.9,
+     0.6,
+     "sash11"
+    ],
+    [
+     0.245,
+     0.8,
+     1.9,
+     0.6,
+     "sash11"
+    ],
+    [
+     0.455,
+     0.8,
+     1.9,
+     0.6,
+     "sash11"
+    ],
+    [
+     0.545,
+     0.8,
+     1.9,
+     0.6,
+     "sash11"
+    ],
+    [
+     0.755,
+     0.8,
+     1.9,
+     0.6,
+     "sash11"
+    ],
+    [
+     0.8450000000000001,
+     0.8,
+     1.9,
+     0.6,
+     "sash11"
+    ]
+   ],
+   [
+    [
+     0.15500000000000003,
+     0.8,
+     1.9,
+     0.6,
+     "sash11"
+    ],
+    [
+     0.245,
+     0.8,
+     1.9,
+     0.6,
+     "sash11"
+    ],
+    [
+     0.455,
+     0.8,
+     1.9,
+     0.6,
+     "sash11"
+    ],
+    [
+     0.545,
+     0.8,
+     1.9,
+     0.6,
+     "sash11"
+    ],
+    [
+     0.755,
+     0.8,
+     1.9,
+     0.6,
+     "sash11"
+    ],
+    [
+     0.8450000000000001,
+     0.8,
+     1.9,
+     0.6,
+     "sash11"
+    ]
+   ]
+  ],
+  "chimneys": 1,
+  "pots": 5,
+  "roofType": "gable",
+  "ridge": "across",
+  "pitch": 30,
+  "style": "edwardian",
+  "storeys": 3,
+  "wall": "red",
+  "wallColour": "#8a4432",
+  "roof": "slate",
+  "trim": "#e5dcc6",
+  "joinery": "#efebe0",
+  "quoins": false,
+  "shopfront": [
+   {
+    "name": "Riverside Moves",
+    "kind": 2
+   }
+  ],
+  "note": "KV 537, 541, 545: Edwardian red brick with cream stone blocked window surrounds and bands; three pairs of tall sashes on each upper floor; ONE very wide shallow triangular gable (stone cornice, relief panels) across the whole front; big corbelled brick chimney with orange pots on the west flank",
+  "survey": {
+   "confidence": 0.9,
+   "trade": "estate agent",
+   "fascia": "#1f3157 dark blue",
+   "stallRiser": "stone",
+   "awning": "dark blue #1d2c4c blind"
+  }
+ },
+ {
+  "id": "-332_-430",
+  "chimneys": 1,
+  "pots": 4,
+  "eaves": 9.8,
+  "floors": [
+   [],
+   [
+    [
+     0.22,
+     0.8,
+     1.8,
+     0.6,
+     "sash66"
+    ],
+    [
+     0.5,
+     0.8,
+     1.8,
+     0.6,
+     "sash66"
+    ],
+    [
+     0.78,
+     0.8,
+     1.8,
+     0.6,
+     "sash66"
+    ]
+   ],
+   [
+    [
+     0.22,
+     0.8,
+     1.8,
+     0.6,
+     "sash66"
+    ],
+    [
+     0.5,
+     0.8,
+     1.8,
+     0.6,
+     "sash66"
+    ],
+    [
+     0.78,
+     0.8,
+     1.8,
+     0.6,
+     "sash66"
+    ]
+   ]
+  ],
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "gable"
+  },
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 42,
+  "style": "edwardian",
+  "storeys": 3,
+  "wall": "red",
+  "wallColour": "#8a4432",
+  "roof": "slate",
+  "trim": "#e5dcc6",
+  "joinery": "#efebe0",
+  "quoins": false,
+  "shopfront": [
+   {
+    "name": "Thames & Thread",
+    "kind": 3
+   }
+  ],
+  "note": "KV 541, 545, 549: narrow red-brick unit: on both upper floors a triple small-paned sash in one blocked stone surround, dark-roofed gabled dormer with white ribbon window, white gutter board; stone left cream",
+  "survey": {
+   "confidence": 0.9,
+   "trade": "tailor",
+   "fascia": "#4d4a40 with curved dark board",
+   "stallRiser": "stone"
+  }
+ },
+ {
+  "id": "-327_-428",
+  "chimneys": 1,
+  "pots": 5,
+  "eaves": 9.8,
+  "floors": [
+   [],
+   [
+    [
+     0.22,
+     0.8,
+     1.8,
+     0.6,
+     "sash66"
+    ],
+    [
+     0.5,
+     0.8,
+     1.8,
+     0.6,
+     "sash66"
+    ],
+    [
+     0.78,
+     0.8,
+     1.8,
+     0.6,
+     "sash66"
+    ]
+   ],
+   [
+    [
+     0.22,
+     0.8,
+     1.8,
+     0.6,
+     "sash66"
+    ],
+    [
+     0.5,
+     0.8,
+     1.8,
+     0.6,
+     "sash66"
+    ],
+    [
+     0.78,
+     0.8,
+     1.8,
+     0.6,
+     "sash66"
+    ]
+   ]
+  ],
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "gable"
+  },
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 42,
+  "style": "edwardian",
+  "storeys": 3,
+  "wall": "red",
+  "wallColour": "#8a4432",
+  "roof": "slate",
+  "trim": "#e5dcc6",
+  "joinery": "#efebe0",
+  "quoins": false,
+  "shopfront": [
+   {
+    "name": "Bark & Ride",
+    "kind": 3
+   }
+  ],
+  "note": "KV 541, 545, 549: narrow red-brick unit: on both upper floors a triple small-paned sash in one blocked stone surround, dark-roofed gabled dormer with white ribbon window, white gutter board; stone painted white",
+  "survey": {
+   "confidence": 0.9,
+   "trade": "cafe (small shop in 2019)",
+   "fascia": "#8f8868 olive-stone",
+   "stallRiser": "timber panelled, olive"
+  }
+ },
+ {
+  "id": "-322_-426",
+  "eaves": 9.8,
+  "floors": [
+   [],
+   [
+    [
+     0.22,
+     0.8,
+     1.8,
+     0.6,
+     "sash66"
+    ],
+    [
+     0.5,
+     0.8,
+     1.8,
+     0.6,
+     "sash66"
+    ],
+    [
+     0.78,
+     0.8,
+     1.8,
+     0.6,
+     "sash66"
+    ]
+   ],
+   [
+    [
+     0.22,
+     0.8,
+     1.8,
+     0.6,
+     "sash66"
+    ],
+    [
+     0.5,
+     0.8,
+     1.8,
+     0.6,
+     "sash66"
+    ],
+    [
+     0.78,
+     0.8,
+     1.8,
+     0.6,
+     "sash66"
+    ]
+   ]
+  ],
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "gable"
+  },
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 42,
+  "style": "edwardian",
+  "storeys": 3,
+  "wall": "red",
+  "wallColour": "#8a4432",
+  "roof": "slate",
+  "trim": "#e5dcc6",
+  "joinery": "#efebe0",
+  "quoins": false,
+  "shopfront": [
+   {
+    "name": "Rest Assured",
+    "kind": 15
+   }
+  ],
+  "note": "KV 541, 545, 549: narrow red-brick unit: on both upper floors a triple small-paned sash in one blocked stone surround, dark-roofed gabled dormer with white ribbon window, white gutter board; stone painted white; a big round black-rimmed clock on a bracket hangs at first floor",
+  "survey": {
+   "confidence": 0.9,
+   "trade": "therapist (jeweller-type clock kept)",
+   "fascia": "#a9c9d6 pale blue shopfront",
+   "stallRiser": "pale blue timber",
+   "clock": true
+  }
+ },
+ {
+  "id": "-316_-423",
+  "eaves": 10.6,
+  "floors": [
+   [],
+   2,
+   2
+  ],
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "gable"
+  },
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 42,
+  "bays": [
+   {
+    "at": 0.06,
+    "w": 2.2,
+    "floors": 3,
+    "kind": "round",
+    "gable": false
+   }
+  ],
+  "style": "edwardian",
+  "storeys": 3,
+  "wall": "red",
+  "wallColour": "#8a4432",
+  "roof": "slate",
+  "trim": "#e5dcc6",
+  "joinery": "#efebe0",
+  "quoins": false,
+  "shopfront": [
+   {
+    "name": "The Framing Incident",
+    "kind": 13
+   }
+  ],
+  "note": "KV 541, 545, 549, 553: corner with Park Road: red brick with buff stone surrounds and single windows, gabled dormer, rounded/canted corner under a slate-covered pointed TURRET with finial",
+  "survey": {
+   "confidence": 0.85,
+   "trade": "not clear",
+   "fascia": "#24305e dark blue",
+   "stallRiser": "dark blue"
+  }
+ }
+]

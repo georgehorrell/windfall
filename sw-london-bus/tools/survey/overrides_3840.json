@@ -1,0 +1,2628 @@
+[
+ {
+  "id": "-1634_-104",
+  "note": "kv 515596165,169,173,177; conf high. 1895 red-brick corner building: canted corner with a slate turret and weathervane over a terracotta date plaque; three half-timbered (white with dark blue-black timbers) gables over square oriels along Hampton Road; Park Road side has a big gable with a two-storey canted bay, white arched doorway, slate roof with terracotta ridge tiles, two tall chimneys, two flat dormers. Ground floor was boarded white in 2019 (refit); furniture shop since (OSM). Front windows below are for the Hampton Road face, left = corner.",
+  "style": "victorian",
+  "storeys": 2,
+  "eaves": 6.9,
+  "wall": "red",
+  "wallColour": "#a8603c",
+  "roof": "slate",
+  "windows": {
+   "type": "sash11",
+   "colour": "#f0eee8",
+   "w": 1.0,
+   "h": 1.9,
+   "lintel": "stone",
+   "sill": 0.85
+  },
+  "floors": [
+   [],
+   [
+    [
+     0.12,
+     1.0,
+     1.9,
+     0.8,
+     "sash11"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.42,
+    "w": 2.4,
+    "floors": 2,
+    "kind": "square",
+    "gable": true
+   },
+   {
+    "at": 0.66,
+    "w": 2.4,
+    "floors": 2,
+    "kind": "square",
+    "gable": true
+   },
+   {
+    "at": 0.9,
+    "w": 2.4,
+    "floors": 2,
+    "kind": "square",
+    "gable": true
+   }
+  ],
+  "joinery": "#262b36",
+  "trim": "#ece8de",
+  "dormers": {
+   "front": 1,
+   "rear": 1,
+   "kind": "box"
+  },
+  "chimneys": 2,
+  "pots": 6,
+  "shopfront": [
+   {
+    "kind": 3,
+    "trade": "furniture",
+    "fascia": "unknown (boarded in the photo)",
+    "stall": "none"
+   },
+   {
+    "kind": 3,
+    "trade": "furniture",
+    "fascia": "unknown (boarded in the photo)",
+    "stall": "none"
+   },
+   {
+    "kind": 3,
+    "trade": "furniture",
+    "fascia": "unknown (boarded in the photo)",
+    "stall": "none"
+   }
+  ],
+  "front": {
+   "boundary": "open",
+   "surface": "slab"
+  }
+ },
+ {
+  "id": "-1620_-109",
+  "note": "kv 173,177,181; conf high. One of three single-storey lock-up shops, one continuous sloping-topped parapet about 4.2 m high with classical stone pilasters and consoles. This one: grey surround and pilasters, white blank fascia, full-height glazing, vacant in 2019, now furniture (OSM).",
+  "style": "parade",
+  "storeys": 1,
+  "eaves": 3.7,
+  "roofType": "flat",
+  "parapet": 0.5,
+  "wall": "render",
+  "wallColour": "#8d918e",
+  "chimneys": 0,
+  "shopfront": [
+   {
+    "kind": 3,
+    "trade": "furniture",
+    "fascia": "#e9e7e0",
+    "surround": "#8d918e",
+    "stall": "low grey, 0.25 m"
+   }
+  ],
+  "front": {
+   "boundary": "open",
+   "surface": "slab"
+  }
+ },
+ {
+  "id": "-1617_-110",
+  "note": "kv 177,181; conf high. Single-storey takeaway: bright blue frame, blue-purple fascia deeper than its neighbours (about 1 m), projecting box sign on the parapet.",
+  "style": "parade",
+  "storeys": 1,
+  "eaves": 3.7,
+  "roofType": "flat",
+  "parapet": 0.5,
+  "wall": "render",
+  "wallColour": "#8d918e",
+  "chimneys": 0,
+  "shopfront": [
+   {
+    "kind": 6,
+    "trade": "kebab takeaway",
+    "fascia": "#2b3a9a",
+    "surround": "#22469e",
+    "stall": "blue, 0.5 m"
+   }
+  ],
+  "front": {
+   "boundary": "open",
+   "surface": "slab"
+  }
+ },
+ {
+  "id": "-1613_-111",
+  "note": "kv 181,185; conf high. Single-storey tailor: black timber front and pilasters, white fascia panel, scalloped white awning; black consoled end pilaster.",
+  "style": "parade",
+  "storeys": 1,
+  "eaves": 3.7,
+  "roofType": "flat",
+  "parapet": 0.5,
+  "wall": "render",
+  "wallColour": "#24221f",
+  "chimneys": 0,
+  "shopfront": [
+   {
+    "kind": 3,
+    "trade": "tailor and alterations",
+    "fascia": "#e6e6e2",
+    "surround": "#1c1a18",
+    "awning": "#dcdad2 scalloped",
+    "stall": "black, 0.4 m"
+   }
+  ],
+  "front": {
+   "boundary": "open",
+   "surface": "slab"
+  }
+ },
+ {
+  "id": "-1606_-107",
+  "note": "kv 185,189; conf medium (ground floor hidden by a 3.5 m wild hedge). Left half of the first semi. Yellow gault brick with two thin red-orange brick bands (first-floor sill, window head), white moulded surrounds, white canted bay with its own tile-brown hipped roof on the outer side, white arched door recess with keystone on the party-wall side, date plaque in red brick between the pair.",
+  "style": "victorian",
+  "storeys": 2,
+  "eaves": 5.9,
+  "wall": "stock",
+  "wallColour": "#b89f6f",
+  "roof": "slate",
+  "roofType": "keep",
+  "trim": "#f1efe8",
+  "joinery": "#26231f",
+  "band": false,
+  "chimneys": 1,
+  "pots": 4,
+  "quoins": false,
+  "windows": {
+   "type": "sash11",
+   "colour": "#f0eee8",
+   "w": 1.05,
+   "h": 1.75,
+   "lintel": "surround",
+   "sill": 0.75
+  },
+  "floors": [
+   [],
+   [
+    [
+     0.27,
+     1.05,
+     1.75,
+     0.75,
+     "sash11"
+    ],
+    [
+     0.76,
+     0.95,
+     1.75,
+     0.75,
+     "sash11"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.27,
+    "w": 2.7,
+    "floors": 1,
+    "kind": "cant"
+   }
+  ],
+  "door": {
+   "at": 0.82,
+   "colour": "#23262b",
+   "porch": "recess",
+   "type": "panel",
+   "steps": 2
+  },
+  "front": {
+   "boundary": "wallhedge",
+   "path": true,
+   "surface": "slab"
+  }
+ },
+ {
+  "id": "-1601_-109",
+  "note": "kv 185,189; conf high. Right half of the first semi; low picket fence and shrubs in front. Yellow gault brick with two thin red-orange brick bands (first-floor sill, window head), white moulded surrounds, white canted bay with its own tile-brown hipped roof on the outer side, white arched door recess with keystone on the party-wall side, date plaque in red brick between the pair.",
+  "style": "victorian",
+  "storeys": 2,
+  "eaves": 5.9,
+  "wall": "stock",
+  "wallColour": "#b89f6f",
+  "roof": "slate",
+  "roofType": "keep",
+  "trim": "#f1efe8",
+  "joinery": "#26231f",
+  "band": false,
+  "chimneys": 1,
+  "pots": 4,
+  "quoins": false,
+  "windows": {
+   "type": "sash11",
+   "colour": "#f0eee8",
+   "w": 1.05,
+   "h": 1.75,
+   "lintel": "surround",
+   "sill": 0.75
+  },
+  "floors": [
+   [],
+   [
+    [
+     0.73,
+     1.05,
+     1.75,
+     0.75,
+     "sash11"
+    ],
+    [
+     0.24,
+     0.95,
+     1.75,
+     0.75,
+     "sash11"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.73,
+    "w": 2.7,
+    "floors": 1,
+    "kind": "cant"
+   }
+  ],
+  "door": {
+   "at": 0.18,
+   "colour": "#23262b",
+   "porch": "recess",
+   "type": "panel",
+   "steps": 2
+  },
+  "front": {
+   "boundary": "fence",
+   "path": true,
+   "surface": "slab"
+  }
+ },
+ {
+  "id": "-1595_-110",
+  "note": "kv 189,193; conf high. Left half of the second semi; open forecourt with a parked-car space. Yellow gault brick with two thin red-orange brick bands (first-floor sill, window head), white moulded surrounds, white canted bay with its own tile-brown hipped roof on the outer side, white arched door recess with keystone on the party-wall side, date plaque in red brick between the pair.",
+  "style": "victorian",
+  "storeys": 2,
+  "eaves": 5.9,
+  "wall": "stock",
+  "wallColour": "#b89f6f",
+  "roof": "slate",
+  "roofType": "keep",
+  "trim": "#f1efe8",
+  "joinery": "#26231f",
+  "band": false,
+  "chimneys": 1,
+  "pots": 4,
+  "quoins": false,
+  "windows": {
+   "type": "sash11",
+   "colour": "#f0eee8",
+   "w": 1.05,
+   "h": 1.75,
+   "lintel": "surround",
+   "sill": 0.75
+  },
+  "floors": [
+   [],
+   [
+    [
+     0.27,
+     1.05,
+     1.75,
+     0.75,
+     "sash11"
+    ],
+    [
+     0.76,
+     0.95,
+     1.75,
+     0.75,
+     "sash11"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.27,
+    "w": 2.7,
+    "floors": 1,
+    "kind": "cant"
+   }
+  ],
+  "door": {
+   "at": 0.82,
+   "colour": "#23262b",
+   "porch": "recess",
+   "type": "panel",
+   "steps": 2
+  },
+  "front": {
+   "boundary": "open",
+   "drive": true,
+   "surface": "slab"
+  }
+ },
+ {
+  "id": "-1589_-112",
+  "note": "kv 189,193; conf high. Right half of the second semi; rounded clipped hedge mounds by the bay, creeper round the arch. Yellow gault brick with two thin red-orange brick bands (first-floor sill, window head), white moulded surrounds, white canted bay with its own tile-brown hipped roof on the outer side, white arched door recess with keystone on the party-wall side, date plaque in red brick between the pair.",
+  "style": "victorian",
+  "storeys": 2,
+  "eaves": 5.9,
+  "wall": "stock",
+  "wallColour": "#b89f6f",
+  "roof": "slate",
+  "roofType": "keep",
+  "trim": "#f1efe8",
+  "joinery": "#26231f",
+  "band": false,
+  "chimneys": 1,
+  "pots": 4,
+  "quoins": false,
+  "windows": {
+   "type": "sash11",
+   "colour": "#f0eee8",
+   "w": 1.05,
+   "h": 1.75,
+   "lintel": "surround",
+   "sill": 0.75
+  },
+  "floors": [
+   [],
+   [
+    [
+     0.73,
+     1.05,
+     1.75,
+     0.75,
+     "sash11"
+    ],
+    [
+     0.24,
+     0.95,
+     1.75,
+     0.75,
+     "sash11"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.73,
+    "w": 2.7,
+    "floors": 1,
+    "kind": "cant"
+   }
+  ],
+  "door": {
+   "at": 0.18,
+   "colour": "#23262b",
+   "porch": "recess",
+   "type": "panel",
+   "steps": 2
+  },
+  "front": {
+   "boundary": "hedge",
+   "drive": true,
+   "surface": "slab"
+  }
+ },
+ {
+  "id": "-1581_-116",
+  "note": "kv 189,193,197; conf high. Detached white-painted brick house: front gable on the left with white scalloped bargeboards and a terracotta-crested slate roof, recessed right wing with eaves to the street and a small white gabled porch in the angle. Edwardian small-pane top lights. Black plinth.",
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 5.5,
+  "wall": "render",
+  "wallColour": "#e4ddd2",
+  "roof": "slate",
+  "roofType": "keep",
+  "windows": {
+   "type": "edwardian",
+   "colour": "#f0eee8",
+   "w": 1.2,
+   "h": 1.55,
+   "lintel": "none",
+   "sill": 0.85
+  },
+  "floors": [
+   [
+    [
+     0.82,
+     1.0,
+     1.5,
+     0.9,
+     "edwardian"
+    ]
+   ],
+   [
+    [
+     0.3,
+     1.15,
+     1.6,
+     0.8,
+     "edwardian"
+    ],
+    [
+     0.82,
+     1.1,
+     1.4,
+     0.9,
+     "edwardian"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.3,
+    "w": 3.0,
+    "floors": 1,
+    "kind": "square"
+   }
+  ],
+  "door": {
+   "at": 0.62,
+   "colour": "#e8e6e0",
+   "porch": "hood",
+   "type": "panel",
+   "steps": 1
+  },
+  "joinery": "#f1efe8",
+  "trim": "#f1efe8",
+  "chimneys": 1,
+  "pots": 1,
+  "front": {
+   "boundary": "wall",
+   "drive": true,
+   "surface": "tarmac"
+  }
+ },
+ {
+  "id": "-1567_-119",
+  "note": "kv 193,197,201,205; conf high. Left end of a red-brick Edwardian row: footprint holds two narrow houses. Blank left flank is brown-yellow stock (#a9845a) with red-brick quoins and two small windows, facing a drive, and is the most visible wall. White timber square bays joined by one continuous lean-to tiled canopy with curved white brackets over the doors. Tall red ribbed chimney on the party wall.",
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 5.7,
+  "wall": "red",
+  "wallColour": "#a5573d",
+  "roof": "slate",
+  "roofType": "gable",
+  "ridge": "along",
+  "trim": "#efe9dc",
+  "joinery": "#f1eee6",
+  "chimneys": 1,
+  "pots": 4,
+  "windows": {
+   "type": "edwardian",
+   "colour": "#f0eee8",
+   "w": 1.1,
+   "h": 1.65,
+   "lintel": "stone",
+   "sill": 0.8
+  },
+  "floors": [
+   [],
+   [
+    [
+     0.17,
+     1.15,
+     1.7,
+     0.8,
+     "sash22"
+    ],
+    [
+     0.42,
+     0.6,
+     1.6,
+     0.85,
+     "sash11"
+    ],
+    [
+     0.58,
+     0.6,
+     1.6,
+     0.85,
+     "sash11"
+    ],
+    [
+     0.83,
+     1.15,
+     1.7,
+     0.8,
+     "sash22"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.2,
+    "w": 2.4,
+    "floors": 1,
+    "kind": "square"
+   },
+   {
+    "at": 0.8,
+    "w": 2.4,
+    "floors": 1,
+    "kind": "square"
+   }
+  ],
+  "door": {
+   "at": 0.5,
+   "colour": "#3a4440",
+   "porch": "canopy",
+   "type": "panel",
+   "steps": 1
+  },
+  "front": {
+   "boundary": "wall",
+   "path": true,
+   "surface": "slab"
+  }
+ },
+ {
+  "id": "-1559_-122",
+  "note": "kv 201,205; conf medium (car and shrubs hide the ground floor). Continues the same red-brick row, canopy and bays.",
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 5.7,
+  "wall": "red",
+  "wallColour": "#a5573d",
+  "roof": "slate",
+  "roofType": "gable",
+  "ridge": "along",
+  "trim": "#efe9dc",
+  "joinery": "#f1eee6",
+  "chimneys": 1,
+  "pots": 4,
+  "windows": {
+   "type": "edwardian",
+   "colour": "#f0eee8",
+   "w": 1.1,
+   "h": 1.65,
+   "lintel": "stone",
+   "sill": 0.8
+  },
+  "floors": [
+   [],
+   [
+    [
+     0.2,
+     1.15,
+     1.7,
+     0.8,
+     "sash22"
+    ],
+    [
+     0.5,
+     0.6,
+     1.6,
+     0.85,
+     "sash11"
+    ],
+    [
+     0.8,
+     1.15,
+     1.7,
+     0.8,
+     "sash22"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.24,
+    "w": 2.4,
+    "floors": 1,
+    "kind": "square"
+   },
+   {
+    "at": 0.76,
+    "w": 2.4,
+    "floors": 1,
+    "kind": "square"
+   }
+  ],
+  "door": {
+   "at": 0.5,
+   "colour": "#3a4440",
+   "porch": "canopy",
+   "type": "panel",
+   "steps": 1
+  },
+  "front": {
+   "boundary": "wall",
+   "path": true,
+   "surface": "slab"
+  }
+ },
+ {
+  "id": "-1551_-130",
+  "note": "kv 209,213,217,221; conf high. 1960s terrace of five: whole first floor hung with red scalloped (fish-scale) clay tile, ground floor white boarding or render, narrow yellow-brown brick piers projecting at every party wall, white uPVC windows (two per house upstairs), thin white fascia, low roof with barely visible slope, flat door canopies. West end house: its blank left flank is orange-brown brick with a white verge.",
+  "style": "postwar",
+  "storeys": 2,
+  "eaves": 5.0,
+  "wall": "render",
+  "wallColour": "#dedbd2",
+  "upperWall": {
+   "from": 1,
+   "wall": "tile",
+   "wallColour": "#8f3a2c"
+  },
+  "roof": "clay",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 17,
+  "windows": {
+   "type": "upvc",
+   "colour": "#f0eee8",
+   "w": 1.3,
+   "h": 1.15,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "floors": [
+   [
+    [
+     0.3,
+     2.1,
+     1.35,
+     0.8,
+     "upvc"
+    ]
+   ],
+   [
+    [
+     0.27,
+     1.35,
+     1.2,
+     0.95,
+     "upvc"
+    ],
+    [
+     0.74,
+     1.2,
+     1.2,
+     0.95,
+     "upvc"
+    ]
+   ]
+  ],
+  "bays": [],
+  "door": {
+   "at": 0.78,
+   "colour": "#5a4636",
+   "porch": "canopy",
+   "type": "modern",
+   "steps": 0
+  },
+  "joinery": "#efede6",
+  "chimneys": 1,
+  "pots": 1,
+  "front": {
+   "boundary": "hedge",
+   "path": true,
+   "surface": "slab"
+  }
+ },
+ {
+  "id": "-1546_-131",
+  "note": "kv 209,213,217,221; conf high. 1960s terrace of five: whole first floor hung with red scalloped (fish-scale) clay tile, ground floor white boarding or render, narrow yellow-brown brick piers projecting at every party wall, white uPVC windows (two per house upstairs), thin white fascia, low roof with barely visible slope, flat door canopies. ",
+  "style": "postwar",
+  "storeys": 2,
+  "eaves": 5.0,
+  "wall": "render",
+  "wallColour": "#dedbd2",
+  "upperWall": {
+   "from": 1,
+   "wall": "tile",
+   "wallColour": "#8f3a2c"
+  },
+  "roof": "clay",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 17,
+  "windows": {
+   "type": "upvc",
+   "colour": "#f0eee8",
+   "w": 1.3,
+   "h": 1.15,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "floors": [
+   [
+    [
+     0.3,
+     2.1,
+     1.35,
+     0.8,
+     "upvc"
+    ]
+   ],
+   [
+    [
+     0.27,
+     1.35,
+     1.2,
+     0.95,
+     "upvc"
+    ],
+    [
+     0.74,
+     1.2,
+     1.2,
+     0.95,
+     "upvc"
+    ]
+   ]
+  ],
+  "bays": [],
+  "door": {
+   "at": 0.78,
+   "colour": "#5a4636",
+   "porch": "canopy",
+   "type": "modern",
+   "steps": 0
+  },
+  "joinery": "#efede6",
+  "chimneys": 1,
+  "pots": 1,
+  "front": {
+   "boundary": "hedge",
+   "path": true,
+   "surface": "slab"
+  }
+ },
+ {
+  "id": "-1540_-133",
+  "note": "kv 209,213,217,221; conf high. 1960s terrace of five: whole first floor hung with red scalloped (fish-scale) clay tile, ground floor white boarding or render, narrow yellow-brown brick piers projecting at every party wall, white uPVC windows (two per house upstairs), thin white fascia, low roof with barely visible slope, flat door canopies. ",
+  "style": "postwar",
+  "storeys": 2,
+  "eaves": 5.0,
+  "wall": "render",
+  "wallColour": "#dedbd2",
+  "upperWall": {
+   "from": 1,
+   "wall": "tile",
+   "wallColour": "#8f3a2c"
+  },
+  "roof": "clay",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 17,
+  "windows": {
+   "type": "upvc",
+   "colour": "#f0eee8",
+   "w": 1.3,
+   "h": 1.15,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "floors": [
+   [
+    [
+     0.3,
+     2.1,
+     1.35,
+     0.8,
+     "upvc"
+    ]
+   ],
+   [
+    [
+     0.27,
+     1.35,
+     1.2,
+     0.95,
+     "upvc"
+    ],
+    [
+     0.74,
+     1.2,
+     1.2,
+     0.95,
+     "upvc"
+    ]
+   ]
+  ],
+  "bays": [],
+  "door": {
+   "at": 0.78,
+   "colour": "#5a4636",
+   "porch": "canopy",
+   "type": "modern",
+   "steps": 0
+  },
+  "joinery": "#efede6",
+  "chimneys": 1,
+  "pots": 1,
+  "front": {
+   "boundary": "hedge",
+   "path": true,
+   "surface": "slab"
+  }
+ },
+ {
+  "id": "-1536_-135",
+  "note": "kv 209,213,217,221; conf high. 1960s terrace of five: whole first floor hung with red scalloped (fish-scale) clay tile, ground floor white boarding or render, narrow yellow-brown brick piers projecting at every party wall, white uPVC windows (two per house upstairs), thin white fascia, low roof with barely visible slope, flat door canopies. ",
+  "style": "postwar",
+  "storeys": 2,
+  "eaves": 5.0,
+  "wall": "render",
+  "wallColour": "#dedbd2",
+  "upperWall": {
+   "from": 1,
+   "wall": "tile",
+   "wallColour": "#8f3a2c"
+  },
+  "roof": "clay",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 17,
+  "windows": {
+   "type": "upvc",
+   "colour": "#f0eee8",
+   "w": 1.3,
+   "h": 1.15,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "floors": [
+   [
+    [
+     0.3,
+     2.1,
+     1.35,
+     0.8,
+     "upvc"
+    ]
+   ],
+   [
+    [
+     0.27,
+     1.35,
+     1.2,
+     0.95,
+     "upvc"
+    ],
+    [
+     0.74,
+     1.2,
+     1.2,
+     0.95,
+     "upvc"
+    ]
+   ]
+  ],
+  "bays": [],
+  "door": {
+   "at": 0.78,
+   "colour": "#5a4636",
+   "porch": "canopy",
+   "type": "modern",
+   "steps": 0
+  },
+  "joinery": "#efede6",
+  "chimneys": 1,
+  "pots": 1,
+  "front": {
+   "boundary": "hedge",
+   "path": true,
+   "surface": "slab"
+  }
+ },
+ {
+  "id": "-1531_-136",
+  "note": "kv 209,213,217,221; conf high. 1960s terrace of five: whole first floor hung with red scalloped (fish-scale) clay tile, ground floor white boarding or render, narrow yellow-brown brick piers projecting at every party wall, white uPVC windows (two per house upstairs), thin white fascia, low roof with barely visible slope, flat door canopies. East end house, white verge.",
+  "style": "postwar",
+  "storeys": 2,
+  "eaves": 5.0,
+  "wall": "render",
+  "wallColour": "#dedbd2",
+  "upperWall": {
+   "from": 1,
+   "wall": "tile",
+   "wallColour": "#8f3a2c"
+  },
+  "roof": "clay",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 17,
+  "windows": {
+   "type": "upvc",
+   "colour": "#f0eee8",
+   "w": 1.3,
+   "h": 1.15,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "floors": [
+   [
+    [
+     0.3,
+     2.1,
+     1.35,
+     0.8,
+     "upvc"
+    ]
+   ],
+   [
+    [
+     0.27,
+     1.35,
+     1.2,
+     0.95,
+     "upvc"
+    ],
+    [
+     0.74,
+     1.2,
+     1.2,
+     0.95,
+     "upvc"
+    ]
+   ]
+  ],
+  "bays": [],
+  "door": {
+   "at": 0.78,
+   "colour": "#5a4636",
+   "porch": "canopy",
+   "type": "modern",
+   "steps": 0
+  },
+  "joinery": "#efede6",
+  "chimneys": 1,
+  "pots": 1,
+  "front": {
+   "boundary": "hedge",
+   "path": true,
+   "surface": "slab"
+  }
+ },
+ {
+  "id": "-1519_-141",
+  "note": "kv 213 to 229; conf high. Modern (about 2000s) block of flats on the Alpha Road corner: buff-yellow brick in strong horizontal courses, two brick storeys with a set-back third in dark weathered timber and lead-grey cladding; three-storey polygonal corner bay ending in a grey-capped timber lantern; projecting first-floor balcony with black rails on a round cream column; full-height grey-white windows with timber spandrels; dark slate slopes on the west part.",
+  "style": "modern",
+  "storeys": 3,
+  "eaves": 8.3,
+  "wall": "stock",
+  "wallColour": "#cdb283",
+  "upperWall": {
+   "from": 2,
+   "wall": "concrete",
+   "wallColour": "#7a6a5c"
+  },
+  "roofType": "flat",
+  "parapet": 0.3,
+  "windows": {
+   "type": "modern",
+   "colour": "#c9ccca",
+   "w": 1.5,
+   "h": 1.9,
+   "lintel": "none",
+   "sill": 0.5
+  },
+  "floors": [
+   [
+    [
+     0.25,
+     1.5,
+     1.9,
+     0.4,
+     "modern"
+    ],
+    [
+     0.6,
+     1.5,
+     1.9,
+     0.4,
+     "modern"
+    ]
+   ],
+   [
+    [
+     0.2,
+     1.5,
+     1.9,
+     0.4,
+     "modern"
+    ],
+    [
+     0.45,
+     1.5,
+     1.9,
+     0.4,
+     "modern"
+    ],
+    [
+     0.7,
+     1.3,
+     1.6,
+     0.6,
+     "modern"
+    ]
+   ],
+   [
+    [
+     0.3,
+     1.5,
+     1.4,
+     0.7,
+     "modern"
+    ],
+    [
+     0.7,
+     1.3,
+     1.4,
+     0.7,
+     "modern"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.88,
+    "w": 3.6,
+    "floors": 3,
+    "kind": "cant"
+   }
+  ],
+  "door": {
+   "at": 0.4,
+   "colour": "#5b4030",
+   "porch": "canopy",
+   "type": "modern",
+   "steps": 0
+  },
+  "chimneys": 0,
+  "front": {
+   "boundary": "fence",
+   "surface": "slab"
+  }
+ },
+ {
+  "id": "-1498_-148",
+  "note": "kv 225 to 241; conf high. Corner pub, the landmark of this section: all brick painted coral red over a black plinth, chamfered corner with teal double door between black pilasters, black fascia band on both streets and round the corner with gold lettering, black painted name panel up in the parapet, cream sash windows with lace half curtains, eight or so very large hanging baskets, projecting picture sign on an iron bracket, black menu board between first-floor windows. Unpainted stock-brick rear part on Alpha Road with a two-storey canted bay under a parapet.",
+  "style": "victorian",
+  "storeys": 2,
+  "eaves": 6.6,
+  "wall": "render",
+  "wallColour": "#d5503f",
+  "roofType": "flat",
+  "parapet": 0.6,
+  "windows": {
+   "type": "sash22",
+   "colour": "#efe0bd",
+   "w": 1.25,
+   "h": 1.75,
+   "lintel": "none",
+   "sill": 0.75
+  },
+  "floors": [
+   [
+    [
+     0.3,
+     1.4,
+     1.9,
+     0.75,
+     "sash22"
+    ],
+    [
+     0.72,
+     1.1,
+     1.9,
+     0.75,
+     "sash22"
+    ]
+   ],
+   [
+    [
+     0.3,
+     1.05,
+     1.6,
+     0.8,
+     "sash22"
+    ],
+    [
+     0.75,
+     1.05,
+     1.6,
+     0.8,
+     "sash22"
+    ]
+   ]
+  ],
+  "trim": "#1d1c1b",
+  "joinery": "#efe0bd",
+  "door": {
+   "at": 0.03,
+   "colour": "#4f9099",
+   "porch": "none",
+   "type": "panel",
+   "steps": 1
+  },
+  "chimneys": 1,
+  "pots": 2,
+  "shopfront": [
+   {
+    "kind": 4,
+    "trade": "pub",
+    "fascia": "#1f1f20 with gold letters",
+    "stall": "red wall to the plinth, no shop glazing"
+   }
+  ],
+  "front": {
+   "boundary": "open",
+   "surface": "slab"
+  }
+ },
+ {
+  "id": "-1469_-145",
+  "note": "kv 241 to 257; conf high. Neo-Georgian retirement flats round a courtyard open to the road. West wing: very dark red-brown brick (#5a3d2e); east wing, end-on to the road: orange-brown brick with red gauged-brick lintels and thin red bands, three storeys, three columns of white small-pane sashes on the end wall, low hipped slate roof. White-rendered top floor on the link at the back. Trade: none.",
+  "style": "postwar",
+  "storeys": 3,
+  "eaves": 8.6,
+  "wall": "orange",
+  "wallColour": "#a9754f",
+  "roof": "slate",
+  "roofType": "keep",
+  "windows": {
+   "type": "sash66",
+   "colour": "#f0eee8",
+   "w": 1.1,
+   "h": 1.6,
+   "lintel": "brick",
+   "sill": 0.8
+  },
+  "floors": [
+   [
+    [
+     0.12,
+     1.1,
+     1.6,
+     0.8,
+     "sash66"
+    ],
+    [
+     0.27,
+     1.1,
+     1.6,
+     0.8,
+     "sash66"
+    ],
+    [
+     0.73,
+     1.1,
+     1.6,
+     0.8,
+     "sash66"
+    ],
+    [
+     0.84,
+     1.1,
+     1.6,
+     0.8,
+     "sash66"
+    ],
+    [
+     0.95,
+     0.95,
+     1.6,
+     0.8,
+     "sash66"
+    ]
+   ],
+   [
+    [
+     0.12,
+     1.1,
+     1.6,
+     0.8,
+     "sash66"
+    ],
+    [
+     0.27,
+     1.1,
+     1.6,
+     0.8,
+     "sash66"
+    ],
+    [
+     0.73,
+     1.1,
+     1.6,
+     0.8,
+     "sash66"
+    ],
+    [
+     0.84,
+     1.1,
+     1.6,
+     0.8,
+     "sash66"
+    ],
+    [
+     0.95,
+     0.95,
+     1.6,
+     0.8,
+     "sash66"
+    ]
+   ],
+   [
+    [
+     0.12,
+     1.1,
+     1.6,
+     0.8,
+     "sash66"
+    ],
+    [
+     0.27,
+     1.1,
+     1.6,
+     0.8,
+     "sash66"
+    ],
+    [
+     0.73,
+     1.1,
+     1.6,
+     0.8,
+     "sash66"
+    ],
+    [
+     0.84,
+     1.1,
+     1.6,
+     0.8,
+     "sash66"
+    ],
+    [
+     0.95,
+     0.95,
+     1.6,
+     0.8,
+     "sash66"
+    ]
+   ]
+  ],
+  "band": true,
+  "bays": [],
+  "dormers": {
+   "front": 0,
+   "rear": 0,
+   "kind": "gable"
+  },
+  "chimneys": 0,
+  "front": {
+   "boundary": "wallrail",
+   "surface": "slab"
+  }
+ },
+ {
+  "id": "-1437_-164",
+  "note": "kv 253 to 265; conf high. Block of flats: two brick storeys of dark mixed red-brown brick under a steep grey slate mansard holding the third storey, with flat-topped white dormers set into the slope; two halves stepped in plan with a darker entrance bay and flat black porch between; white small-pane upvc casements, some three lights wide; thin red band at first floor. West gable end is lighter brick with a white verge and two small windows.",
+  "style": "postwar",
+  "storeys": 2,
+  "eaves": 5.4,
+  "wall": "brown",
+  "wallColour": "#7d5540",
+  "roof": "slate",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 45,
+  "windows": {
+   "type": "leaded",
+   "colour": "#f0eee8",
+   "w": 1.2,
+   "h": 1.2,
+   "lintel": "brick",
+   "sill": 0.9
+  },
+  "floors": [
+   [
+    [
+     0.1,
+     2.0,
+     1.25,
+     0.85,
+     "leaded"
+    ],
+    [
+     0.3,
+     0.8,
+     1.1,
+     1.0,
+     "leaded"
+    ],
+    [
+     0.55,
+     0.6,
+     1.1,
+     1.0,
+     "leaded"
+    ],
+    [
+     0.72,
+     1.2,
+     1.2,
+     0.9,
+     "leaded"
+    ],
+    [
+     0.92,
+     0.9,
+     1.1,
+     0.95,
+     "leaded"
+    ]
+   ],
+   [
+    [
+     0.1,
+     2.0,
+     1.25,
+     0.85,
+     "leaded"
+    ],
+    [
+     0.3,
+     0.8,
+     1.2,
+     0.95,
+     "leaded"
+    ],
+    [
+     0.42,
+     0.8,
+     1.2,
+     0.95,
+     "leaded"
+    ],
+    [
+     0.55,
+     0.6,
+     1.1,
+     1.0,
+     "leaded"
+    ],
+    [
+     0.72,
+     1.2,
+     1.2,
+     0.9,
+     "leaded"
+    ],
+    [
+     0.92,
+     0.9,
+     1.1,
+     0.95,
+     "leaded"
+    ]
+   ]
+  ],
+  "bays": [],
+  "door": {
+   "at": 0.42,
+   "colour": "#3a2a22",
+   "porch": "canopy",
+   "type": "modern",
+   "steps": 0
+  },
+  "dormers": {
+   "front": 5,
+   "rear": 5,
+   "kind": "box"
+  },
+  "joinery": "#efede8",
+  "band": true,
+  "chimneys": 0,
+  "front": {
+   "boundary": "fence",
+   "surface": "slab"
+  }
+ },
+ {
+  "id": "-1417_-171",
+  "note": "kv 265,269; conf medium (tree and board fence hide the lower half). Two-storey light orange-brown brick with dark low roof; the end towards the flats is nearly blank with one small white window.",
+  "style": "postwar",
+  "storeys": 2,
+  "eaves": 5.0,
+  "wall": "orange",
+  "wallColour": "#a87a4c",
+  "roof": "slate",
+  "windows": {
+   "type": "upvc",
+   "colour": "#f0eee8",
+   "w": 1.2,
+   "h": 1.1,
+   "lintel": "none",
+   "sill": 0.9
+  },
+  "chimneys": 0,
+  "front": {
+   "boundary": "hedge",
+   "surface": "gravel"
+  }
+ },
+ {
+  "id": "-1410_-170",
+  "note": "kv 269,273; conf low. Only the upper corner shows over a 3 m hedge: stock brick with two red-brick bands and a red-orange corbelled chimney, slate roof, white casement window.",
+  "style": "victorian",
+  "storeys": 2,
+  "eaves": 5.2,
+  "wall": "stock",
+  "wallColour": "#b0875a",
+  "roof": "slate",
+  "windows": {
+   "type": "casement",
+   "colour": "#f0eee8",
+   "w": 1.1,
+   "h": 1.3,
+   "lintel": "brick",
+   "sill": 0.9
+  },
+  "band": true,
+  "chimneys": 1,
+  "pots": 2,
+  "front": {
+   "boundary": "hedge",
+   "surface": "gravel"
+  }
+ },
+ {
+  "id": "-1403_-177",
+  "note": "kv 277,281; conf low. Glimpsed behind birch and hedge: brown-red brick upstairs, white windows.",
+  "style": "victorian",
+  "storeys": 2,
+  "wall": "brown",
+  "wallColour": "#875a41",
+  "roof": "slate",
+  "windows": {
+   "type": "casement",
+   "colour": "#f0eee8",
+   "w": 1.2,
+   "h": 1.2,
+   "lintel": "none",
+   "sill": 0.9
+  },
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true,
+   "surface": "gravel"
+  }
+ },
+ {
+  "id": "-1396_-180",
+  "note": "kv 277,281; conf low. Brown brick, dark overhanging eaves, a wide white window upstairs, seen above a red-stained panel fence on a stock-brick wall.",
+  "style": "victorian",
+  "storeys": 2,
+  "wall": "brown",
+  "wallColour": "#87603f",
+  "roof": "slate",
+  "windows": {
+   "type": "casement",
+   "colour": "#f0eee8",
+   "w": 1.6,
+   "h": 1.2,
+   "lintel": "none",
+   "sill": 0.9
+  },
+  "front": {
+   "boundary": "wall",
+   "surface": "slab"
+  }
+ },
+ {
+  "id": "-1372_-187",
+  "note": "kv 285; conf high for the Kings Road side, which is what the road sees. 1930s cream-rendered house with multi-hipped red-brown plain-tile roof, rooflights, white square bays under a white front gable, lean-to tiled ground-floor extension; cream and brick chimneys.",
+  "style": "thirties",
+  "storeys": 2,
+  "eaves": 5.2,
+  "wall": "render",
+  "wallColour": "#e6dcc6",
+  "roof": "clay",
+  "roofType": "keep",
+  "windows": {
+   "type": "upvc",
+   "colour": "#f0eee8",
+   "w": 1.2,
+   "h": 1.2,
+   "lintel": "none",
+   "sill": 0.9
+  },
+  "bays": [
+   {
+    "at": 0.75,
+    "w": 2.6,
+    "floors": 2,
+    "kind": "square",
+    "gable": true
+   }
+  ],
+  "joinery": "#f2f0ea",
+  "rooflights": 3,
+  "chimneys": 2,
+  "pots": 3,
+  "front": {
+   "boundary": "wallhedge",
+   "surface": "block"
+  }
+ },
+ {
+  "id": "-1355_-189",
+  "note": "kv 285,297; conf low. Only a brown roof and one white-verged gable show above the trees from the road; the plot is closed by a 2 m concrete-post fence.",
+  "style": "thirties",
+  "storeys": 2,
+  "roof": "clay",
+  "front": {
+   "boundary": "fence",
+   "surface": "slab"
+  }
+ },
+ {
+  "id": "-1338_-198",
+  "note": "kv 305; conf medium. Detached house behind a tall hedge at the Oxford Road corner: yellow stock brick, low hipped blue-grey slate roof with a rooflight, two tall ribbed stock-brick chimneys with red pots.",
+  "style": "victorian",
+  "storeys": 2,
+  "wall": "stock",
+  "wallColour": "#b98f5b",
+  "roof": "slate",
+  "roofType": "hip",
+  "pitch": 28,
+  "windows": {
+   "type": "sash11",
+   "colour": "#f0eee8",
+   "w": 1.0,
+   "h": 1.6,
+   "lintel": "none",
+   "sill": 0.8
+  },
+  "rooflights": 1,
+  "chimneys": 2,
+  "pots": 3,
+  "front": {
+   "boundary": "wallhedge",
+   "surface": "slab"
+  }
+ },
+ {
+  "id": "-1640_-127",
+  "note": "kv 165,169; conf medium. Funeral director: two-storey brown stock-brick shop house with small white-framed windows at the corner end, and a single-storey shop wing at the east end with cream tiled panels between dark red-brown framing and a maroon-brown fascia with cream letters.",
+  "style": "parade",
+  "storeys": 2,
+  "eaves": 5.9,
+  "wall": "stock",
+  "wallColour": "#6f6053",
+  "windows": {
+   "type": "sash11",
+   "colour": "#f0eee8",
+   "w": 0.95,
+   "h": 1.4,
+   "lintel": "none",
+   "sill": 0.9
+  },
+  "floors": [
+   [],
+   [
+    [
+     0.55,
+     0.95,
+     1.4,
+     0.9,
+     "sash11"
+    ],
+    [
+     0.72,
+     0.95,
+     1.4,
+     0.9,
+     "sash11"
+    ],
+    [
+     0.9,
+     0.95,
+     1.4,
+     0.9,
+     "sash11"
+    ]
+   ]
+  ],
+  "chimneys": 1,
+  "pots": 2,
+  "shopfront": [
+   {
+    "kind": 15,
+    "trade": "funeral director",
+    "fascia": "#4a2a26",
+    "panels": "#cfc6b6",
+    "stall": "red-brown brick, 0.5 m"
+   },
+   {
+    "kind": 15,
+    "trade": "funeral director",
+    "fascia": "#4a2a26",
+    "panels": "#cfc6b6",
+    "stall": "red-brown brick, 0.5 m"
+   }
+  ],
+  "front": {
+   "boundary": "open",
+   "surface": "slab"
+  }
+ },
+ {
+  "id": "-1622_-135",
+  "note": "kv 165 to 189; conf high (trade order from OSM). Unit of a six-shop 1930s to 50s two-storey parade: flat roof with a plain parapet and red-brick coping, stained grey pebbledash or render upstairs, thin party piers, one wide white three-light window and one narrow one per unit, separate fascias, wide slab footway. West end: orange-yellow stock flank with grey rendered quoins facing a gap.",
+  "style": "parade",
+  "storeys": 2,
+  "eaves": 6.0,
+  "roofType": "flat",
+  "parapet": 0.4,
+  "wall": "render",
+  "wallColour": "#746a64",
+  "windows": {
+   "type": "upvc",
+   "colour": "#f0eee8",
+   "w": 2.2,
+   "h": 1.3,
+   "lintel": "none",
+   "sill": 1.0
+  },
+  "floors": [
+   [],
+   [
+    [
+     0.35,
+     2.3,
+     1.35,
+     1.0,
+     "upvc"
+    ],
+    [
+     0.85,
+     0.75,
+     1.35,
+     1.0,
+     "upvc"
+    ]
+   ]
+  ],
+  "trim": "#8d4b3a",
+  "quoins": true,
+  "chimneys": 0,
+  "shopfront": [
+   {
+    "kind": 1,
+    "trade": "hairdresser",
+    "fascia": "#27407f",
+    "stall": "navy blue"
+   }
+  ],
+  "front": {
+   "boundary": "open",
+   "surface": "slab"
+  }
+ },
+ {
+  "id": "-1617_-137",
+  "note": "kv 165 to 189; conf high (trade order from OSM). Unit of a six-shop 1930s to 50s two-storey parade: flat roof with a plain parapet and red-brick coping, stained grey pebbledash or render upstairs, thin party piers, one wide white three-light window and one narrow one per unit, separate fascias, wide slab footway. Fascia pale cream-green with a yellow sign, dark small-pane front.",
+  "style": "parade",
+  "storeys": 2,
+  "eaves": 6.0,
+  "roofType": "flat",
+  "parapet": 0.4,
+  "wall": "render",
+  "wallColour": "#746a64",
+  "windows": {
+   "type": "upvc",
+   "colour": "#f0eee8",
+   "w": 2.2,
+   "h": 1.3,
+   "lintel": "none",
+   "sill": 1.0
+  },
+  "floors": [
+   [],
+   [
+    [
+     0.35,
+     2.3,
+     1.35,
+     1.0,
+     "upvc"
+    ],
+    [
+     0.85,
+     0.75,
+     1.35,
+     1.0,
+     "upvc"
+    ]
+   ]
+  ],
+  "trim": "#8d4b3a",
+  "quoins": false,
+  "chimneys": 0,
+  "shopfront": [
+   {
+    "kind": 14,
+    "trade": "glazier",
+    "fascia": "#d8d6c4",
+    "stall": "dark small-pane"
+   }
+  ],
+  "front": {
+   "boundary": "open",
+   "surface": "slab"
+  }
+ },
+ {
+  "id": "-1612_-138",
+  "note": "kv 165 to 189; conf high (trade order from OSM). Unit of a six-shop 1930s to 50s two-storey parade: flat roof with a plain parapet and red-brick coping, stained grey pebbledash or render upstairs, thin party piers, one wide white three-light window and one narrow one per unit, separate fascias, wide slab footway. Upper floor painted pale grey-white.",
+  "style": "parade",
+  "storeys": 2,
+  "eaves": 6.0,
+  "roofType": "flat",
+  "parapet": 0.4,
+  "wall": "render",
+  "wallColour": "#b9b7b3",
+  "windows": {
+   "type": "upvc",
+   "colour": "#f0eee8",
+   "w": 2.2,
+   "h": 1.3,
+   "lintel": "none",
+   "sill": 1.0
+  },
+  "floors": [
+   [],
+   [
+    [
+     0.35,
+     2.3,
+     1.35,
+     1.0,
+     "upvc"
+    ],
+    [
+     0.85,
+     0.75,
+     1.35,
+     1.0,
+     "upvc"
+    ]
+   ]
+  ],
+  "trim": "#8d4b3a",
+  "quoins": false,
+  "chimneys": 0,
+  "shopfront": [
+   {
+    "kind": 13,
+    "trade": "picture framer",
+    "fascia": "#ddd8c6",
+    "stall": "cream"
+   }
+  ],
+  "front": {
+   "boundary": "open",
+   "surface": "slab"
+  }
+ },
+ {
+  "id": "-1606_-140",
+  "note": "kv 165 to 189; conf high (trade order from OSM). Unit of a six-shop 1930s to 50s two-storey parade: flat roof with a plain parapet and red-brick coping, stained grey pebbledash or render upstairs, thin party piers, one wide white three-light window and one narrow one per unit, separate fascias, wide slab footway. Upper floor painted pale grey-white; grey fascia.",
+  "style": "parade",
+  "storeys": 2,
+  "eaves": 6.0,
+  "roofType": "flat",
+  "parapet": 0.4,
+  "wall": "render",
+  "wallColour": "#b9b7b3",
+  "windows": {
+   "type": "upvc",
+   "colour": "#f0eee8",
+   "w": 2.2,
+   "h": 1.3,
+   "lintel": "none",
+   "sill": 1.0
+  },
+  "floors": [
+   [],
+   [
+    [
+     0.35,
+     2.3,
+     1.35,
+     1.0,
+     "upvc"
+    ],
+    [
+     0.85,
+     0.75,
+     1.35,
+     1.0,
+     "upvc"
+    ]
+   ]
+  ],
+  "trim": "#8d4b3a",
+  "quoins": false,
+  "chimneys": 0,
+  "shopfront": [
+   {
+    "kind": 14,
+    "trade": "paint and decorating",
+    "fascia": "#6d7274",
+    "stall": "grey tiles, 0.5 m"
+   }
+  ],
+  "front": {
+   "boundary": "open",
+   "surface": "slab"
+  }
+ },
+ {
+  "id": "-1601_-142",
+  "note": "kv 165 to 189; conf high (trade order from OSM). Unit of a six-shop 1930s to 50s two-storey parade: flat roof with a plain parapet and red-brick coping, stained grey pebbledash or render upstairs, thin party piers, one wide white three-light window and one narrow one per unit, separate fascias, wide slab footway. Black fascia, white-grey framing, glazed to the ground.",
+  "style": "parade",
+  "storeys": 2,
+  "eaves": 6.0,
+  "roofType": "flat",
+  "parapet": 0.4,
+  "wall": "render",
+  "wallColour": "#7a736e",
+  "windows": {
+   "type": "upvc",
+   "colour": "#f0eee8",
+   "w": 2.2,
+   "h": 1.3,
+   "lintel": "none",
+   "sill": 1.0
+  },
+  "floors": [
+   [],
+   [
+    [
+     0.35,
+     2.3,
+     1.35,
+     1.0,
+     "upvc"
+    ],
+    [
+     0.85,
+     0.75,
+     1.35,
+     1.0,
+     "upvc"
+    ]
+   ]
+  ],
+  "trim": "#8d4b3a",
+  "quoins": false,
+  "chimneys": 0,
+  "shopfront": [
+   {
+    "kind": 3,
+    "trade": "clothes",
+    "fascia": "#1f2022",
+    "stall": "none"
+   }
+  ],
+  "front": {
+   "boundary": "open",
+   "surface": "slab"
+  }
+ },
+ {
+  "id": "-1596_-143",
+  "note": "kv 165 to 189; conf high (trade order from OSM). Unit of a six-shop 1930s to 50s two-storey parade: flat roof with a plain parapet and red-brick coping, stained grey pebbledash or render upstairs, thin party piers, one wide white three-light window and one narrow one per unit, separate fascias, wide slab footway. East end beside the drive: dark green front with brown-red doors.",
+  "style": "parade",
+  "storeys": 2,
+  "eaves": 6.0,
+  "roofType": "flat",
+  "parapet": 0.4,
+  "wall": "render",
+  "wallColour": "#7f7872",
+  "windows": {
+   "type": "upvc",
+   "colour": "#f0eee8",
+   "w": 2.2,
+   "h": 1.3,
+   "lintel": "none",
+   "sill": 1.0
+  },
+  "floors": [
+   [],
+   [
+    [
+     0.35,
+     2.3,
+     1.35,
+     1.0,
+     "upvc"
+    ],
+    [
+     0.85,
+     0.75,
+     1.35,
+     1.0,
+     "upvc"
+    ]
+   ]
+  ],
+  "trim": "#8d4b3a",
+  "quoins": false,
+  "chimneys": 0,
+  "shopfront": [
+   {
+    "kind": 7,
+    "trade": "oriental restaurant",
+    "fascia": "#1f5a45",
+    "stall": "green panel, 0.6 m"
+   }
+  ],
+  "front": {
+   "boundary": "open",
+   "surface": "slab"
+  }
+ },
+ {
+  "id": "-1586_-148",
+  "note": "kv 185,189,193; conf high. Small two-storey 1980s style house: orange-brown brick, slate-grey tiled gable roof with the ridge along the street, tiny windows, lean-to tiled porch and a brown board gate; blank gable end faces the drive; the street face is almost windowless.",
+  "style": "postwar",
+  "storeys": 2,
+  "eaves": 4.9,
+  "wall": "orange",
+  "wallColour": "#9a6438",
+  "roof": "slate",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 35,
+  "windows": {
+   "type": "casement",
+   "colour": "#d8d4ca",
+   "w": 0.6,
+   "h": 0.95,
+   "lintel": "none",
+   "sill": 1.1
+  },
+  "floors": [
+   [],
+   [
+    [
+     0.1,
+     0.6,
+     0.95,
+     1.1,
+     "casement"
+    ]
+   ]
+  ],
+  "door": {
+   "at": 0.6,
+   "colour": "#5a4634",
+   "porch": "canopy",
+   "type": "modern",
+   "steps": 0
+  },
+  "chimneys": 0,
+  "front": {
+   "boundary": "wall",
+   "surface": "tarmac"
+  }
+ },
+ {
+  "id": "-1501_-178",
+  "note": "kv 213 to 233; conf high. Low 1.5-storey mews or stable-like range: yellow-brown stock brick, big slate roof with a row of small hipped white-framed dormers (four along the road, two on the west end), short chimney; hidden to the eaves by a brick wall with ivy hedge on top.",
+  "style": "victorian",
+  "storeys": 1,
+  "eaves": 3.4,
+  "wall": "stock",
+  "wallColour": "#93744d",
+  "roof": "slate",
+  "roofType": "keep",
+  "pitch": 38,
+  "windows": {
+   "type": "sash22",
+   "colour": "#f0eee8",
+   "w": 1.0,
+   "h": 1.2,
+   "lintel": "none",
+   "sill": 0.9
+  },
+  "dormers": {
+   "front": 4,
+   "rear": 2,
+   "kind": "gable"
+  },
+  "chimneys": 1,
+  "pots": 2,
+  "front": {
+   "boundary": "wallhedge",
+   "surface": "slab"
+  }
+ },
+ {
+  "id": "-1483_-178",
+  "note": "kv 229 to 249; conf high. Three tall houses in one footprint, each a different colour, from the west: white-painted brick (#cfd1cd), blue-grey render (#77878f), pinkish-beige render (#a1958d). Colour here is the middle house. Three storeys, two windows wide each, stucco surrounds with keystones, dark eaves. Bare yellow-brown stock west gable (#9c7a52) with an outside chimney breast and four pots, very visible over the low neighbour. White-grey square bay and porch at the west house; low rendered garden walls.",
+  "style": "victorian",
+  "storeys": 3,
+  "eaves": 8.9,
+  "wall": "render",
+  "wallColour": "#77878f",
+  "roof": "slate",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 32,
+  "windows": {
+   "type": "sash11",
+   "colour": "#f0eee8",
+   "w": 0.95,
+   "h": 1.6,
+   "lintel": "surround",
+   "sill": 0.8
+  },
+  "floors": [
+   [
+    [
+     0.08,
+     0.95,
+     1.7,
+     0.8,
+     "sash11"
+    ],
+    [
+     0.42,
+     0.95,
+     1.7,
+     0.8,
+     "sash11"
+    ],
+    [
+     0.56,
+     0.95,
+     1.7,
+     0.8,
+     "sash11"
+    ]
+   ],
+   [
+    [
+     0.08,
+     0.95,
+     1.65,
+     0.75,
+     "sash11"
+    ],
+    [
+     0.25,
+     0.95,
+     1.65,
+     0.75,
+     "sash11"
+    ],
+    [
+     0.42,
+     0.95,
+     1.65,
+     0.75,
+     "sash11"
+    ],
+    [
+     0.58,
+     0.95,
+     1.65,
+     0.75,
+     "sash11"
+    ],
+    [
+     0.75,
+     0.95,
+     1.65,
+     0.75,
+     "sash11"
+    ],
+    [
+     0.92,
+     0.95,
+     1.65,
+     0.75,
+     "sash11"
+    ]
+   ],
+   [
+    [
+     0.08,
+     0.9,
+     1.25,
+     0.8,
+     "sash11"
+    ],
+    [
+     0.25,
+     0.9,
+     1.25,
+     0.8,
+     "sash11"
+    ],
+    [
+     0.42,
+     0.9,
+     1.25,
+     0.8,
+     "sash11"
+    ],
+    [
+     0.58,
+     0.9,
+     1.25,
+     0.8,
+     "sash11"
+    ],
+    [
+     0.75,
+     0.9,
+     1.25,
+     0.8,
+     "sash11"
+    ],
+    [
+     0.92,
+     0.9,
+     1.25,
+     0.8,
+     "sash11"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.88,
+    "w": 2.5,
+    "floors": 1,
+    "kind": "square"
+   }
+  ],
+  "trim": "#e3e4e0",
+  "door": {
+   "at": 0.73,
+   "colour": "#33383d",
+   "porch": "canopy",
+   "type": "panel",
+   "steps": 2
+  },
+  "chimneys": 2,
+  "pots": 4,
+  "front": {
+   "boundary": "wall",
+   "path": true,
+   "surface": "slab"
+  }
+ },
+ {
+  "id": "-1442_-197",
+  "note": "kv 245 to 269; conf high. This is a Victorian terrace of eight houses, not one block. From the west (Laurel Road corner): two three-storey houses with bold white quoins, two windows wide, with old shopfronts (dark blue-green fascia, black small-pane glazing; vacant or converted); then four plainer three-storey houses in dark weathered stock, one wide white-surround window per floor, painted ground-floor bays (black, grey-green, blue-grey, slate blue) with hoods and black iron railings on the footway line; then two lower two-storey shops at the east end (red doors and white small-pane windows; dark blue-black front). Side wall on Laurel Road: yellow stock above, cream-beige render below. Slate roofs.",
+  "style": "victorian",
+  "storeys": 3,
+  "eaves": 8.8,
+  "wall": "stock",
+  "wallColour": "#7d6850",
+  "roof": "slate",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 28,
+  "windows": {
+   "type": "sash11",
+   "colour": "#f0eee8",
+   "w": 1.0,
+   "h": 1.7,
+   "lintel": "surround",
+   "sill": 0.75
+  },
+  "floors": [
+   [
+    [
+     0.045,
+     2.2,
+     2.0,
+     0.5,
+     "steel"
+    ],
+    [
+     0.18,
+     2.2,
+     2.0,
+     0.5,
+     "steel"
+    ],
+    [
+     0.82,
+     3.6,
+     2.3,
+     0.3,
+     "steel"
+    ],
+    [
+     0.95,
+     3.6,
+     2.3,
+     0.3,
+     "steel"
+    ]
+   ],
+   [
+    [
+     0.035,
+     1.0,
+     1.75,
+     0.7,
+     "sash11"
+    ],
+    [
+     0.085,
+     1.0,
+     1.75,
+     0.7,
+     "sash11"
+    ],
+    [
+     0.16,
+     1.0,
+     1.75,
+     0.7,
+     "sash11"
+    ],
+    [
+     0.21,
+     1.0,
+     1.75,
+     0.7,
+     "sash11"
+    ],
+    [
+     0.29,
+     1.0,
+     1.75,
+     0.7,
+     "sash11"
+    ],
+    [
+     0.41,
+     1.0,
+     1.75,
+     0.7,
+     "sash11"
+    ],
+    [
+     0.535,
+     1.0,
+     1.75,
+     0.7,
+     "sash11"
+    ],
+    [
+     0.655,
+     1.0,
+     1.75,
+     0.7,
+     "sash11"
+    ],
+    [
+     0.755,
+     1.0,
+     1.75,
+     0.7,
+     "sash11"
+    ],
+    [
+     0.825,
+     1.0,
+     1.75,
+     0.7,
+     "sash11"
+    ],
+    [
+     0.895,
+     1.0,
+     1.75,
+     0.7,
+     "sash11"
+    ],
+    [
+     0.96,
+     1.0,
+     1.75,
+     0.7,
+     "sash11"
+    ]
+   ],
+   [
+    [
+     0.29,
+     0.95,
+     1.35,
+     0.75,
+     "sash11"
+    ],
+    [
+     0.41,
+     0.95,
+     1.35,
+     0.75,
+     "sash11"
+    ],
+    [
+     0.535,
+     0.95,
+     1.35,
+     0.75,
+     "sash11"
+    ],
+    [
+     0.655,
+     0.95,
+     1.35,
+     0.75,
+     "sash11"
+    ],
+    [
+     0.755,
+     0.95,
+     1.35,
+     0.75,
+     "sash11"
+    ],
+    [
+     0.825,
+     0.95,
+     1.35,
+     0.75,
+     "sash11"
+    ],
+    [
+     0.895,
+     0.95,
+     1.35,
+     0.75,
+     "sash11"
+    ],
+    [
+     0.96,
+     0.95,
+     1.35,
+     0.75,
+     "sash11"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.27,
+    "w": 2.2,
+    "floors": 1,
+    "kind": "square"
+   },
+   {
+    "at": 0.39,
+    "w": 2.2,
+    "floors": 1,
+    "kind": "square"
+   },
+   {
+    "at": 0.515,
+    "w": 2.2,
+    "floors": 1,
+    "kind": "square"
+   },
+   {
+    "at": 0.635,
+    "w": 2.2,
+    "floors": 1,
+    "kind": "square"
+   }
+  ],
+  "trim": "#eceae4",
+  "quoins": true,
+  "chimneys": 6,
+  "pots": 4,
+  "shopfront": false,
+  "front": {
+   "boundary": "wallrail",
+   "path": true,
+   "surface": "slab"
+  }
+ },
+ {
+  "id": "-1407_-213",
+  "note": "kv 265,269,273; conf high. 1930s terrace of three or four: white-rendered upper floor, two-storey square bays with bright red-brown tile hanging between the floors, each under a small white-faced gable jutting from the red clay-tile roof; brown-red brick ground floor, arched door openings, white casements.",
+  "style": "thirties",
+  "storeys": 2,
+  "eaves": 5.2,
+  "wall": "red",
+  "wallColour": "#7a4a38",
+  "upperWall": {
+   "from": 1,
+   "wall": "render",
+   "wallColour": "#e2e2de"
+  },
+  "roof": "clay",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 38,
+  "windows": {
+   "type": "upvc",
+   "colour": "#f0eee8",
+   "w": 1.0,
+   "h": 1.2,
+   "lintel": "none",
+   "sill": 0.9
+  },
+  "floors": [
+   [],
+   [
+    [
+     0.12,
+     0.6,
+     1.2,
+     0.9,
+     "upvc"
+    ],
+    [
+     0.38,
+     0.6,
+     1.2,
+     0.9,
+     "upvc"
+    ],
+    [
+     0.63,
+     0.6,
+     1.2,
+     0.9,
+     "upvc"
+    ],
+    [
+     0.88,
+     0.6,
+     1.2,
+     0.9,
+     "upvc"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.25,
+    "w": 2.7,
+    "floors": 2,
+    "kind": "square",
+    "gable": true
+   },
+   {
+    "at": 0.51,
+    "w": 2.7,
+    "floors": 2,
+    "kind": "square",
+    "gable": true
+   },
+   {
+    "at": 0.76,
+    "w": 2.7,
+    "floors": 2,
+    "kind": "square",
+    "gable": true
+   }
+  ],
+  "door": {
+   "at": 0.38,
+   "colour": "#eceae4",
+   "porch": "recess",
+   "type": "thirties",
+   "steps": 1
+  },
+  "joinery": "#f0eee8",
+  "chimneys": 2,
+  "pots": 2,
+  "front": {
+   "boundary": "wall",
+   "path": true,
+   "surface": "slab"
+  }
+ },
+ {
+  "id": "-1371_-234",
+  "note": "kv 281,285; conf medium. Mock-Tudor semi: black timbers on white render in vertical studs and diagonal braces upstairs, wide white leaded windows, red-brown tile roof, red-brick chimney; front garden parked with cars behind a low brick wall.",
+  "wall": "render",
+  "wallColour": "#e8e4da",
+  "bays": [
+   {
+    "at": 0.3,
+    "w": 2.8,
+    "floors": 2,
+    "kind": "square",
+    "gable": true
+   }
+  ],
+  "door": {
+   "at": 0.6,
+   "colour": "#3b2f28",
+   "porch": "canopy",
+   "type": "thirties",
+   "steps": 1
+  },
+  "front": {
+   "boundary": "wall",
+   "drive": true,
+   "surface": "block"
+  },
+  "style": "thirties",
+  "storeys": 2,
+  "eaves": 5.2,
+  "roof": "clay",
+  "roofType": "keep",
+  "windows": {
+   "type": "leaded",
+   "colour": "#f0eee8",
+   "w": 1.8,
+   "h": 1.3,
+   "lintel": "none",
+   "sill": 0.85
+  },
+  "joinery": "#1e1d1b",
+  "chimneys": 1,
+  "pots": 2
+ },
+ {
+  "id": "-1354_-242",
+  "note": "kv 285,293; conf medium. The next pair: beige roughcast with cream-white timbers in the gable, red tile roof with a tall two-pot chimney.",
+  "wall": "pebble",
+  "wallColour": "#b7a48c",
+  "bays": [
+   {
+    "at": 0.7,
+    "w": 2.8,
+    "floors": 2,
+    "kind": "square",
+    "gable": true
+   }
+  ],
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true,
+   "surface": "block"
+  },
+  "style": "thirties",
+  "storeys": 2,
+  "eaves": 5.2,
+  "roof": "clay",
+  "roofType": "keep",
+  "windows": {
+   "type": "leaded",
+   "colour": "#f0eee8",
+   "w": 1.8,
+   "h": 1.3,
+   "lintel": "none",
+   "sill": 0.85
+  },
+  "joinery": "#1e1d1b",
+  "chimneys": 1,
+  "pots": 2
+ }
+]

@@ -1,0 +1,1281 @@
+{
+ "section": [
+  5000,
+  5380
+ ],
+ "route": "R68-in",
+ "units": "world metres; s and off along the road line of data/routes.json.gz, off positive to the left; for things with \"to\", at and to are the two ends",
+ "source": "KartaView (CC BY-SA 4.0, © KartaView contributors) sequence 2030245, 2019-10-01, frames named KV with the last three digits of 518618nnn; positions of trees, crossings, stops, stands from OpenStreetMap contributors (ODbL); widths from Environment Agency aerial photographs 2007-08 and heights from laser survey 2022 (OGL v3)",
+ "badFrames": {
+  "ids": [
+   518618461,
+   518618477,
+   518618481,
+   518618485,
+   518618489,
+   518618493,
+   518618497,
+   518618505
+  ],
+  "note": "these files show a different, tree-lined road (another drive mixed into the upload); do not use them for Broad Street"
+ },
+ "carriageway": [
+  {
+   "s": [
+    5000,
+    5035
+   ],
+   "width": 10.5,
+   "confidence": 0.65,
+   "note": "includes a 2 m parking bay on the left; centre line about 1.5 m right of the data line"
+  },
+  {
+   "s": [
+    5035,
+    5080
+   ],
+   "width": 10,
+   "confidence": 0.65,
+   "note": "parking both sides"
+  },
+  {
+   "s": [
+    5080,
+    5130
+   ],
+   "width": 12,
+   "confidence": 0.65,
+   "note": "bus bay left, parking or bus stop right"
+  },
+  {
+   "s": [
+    5130,
+    5165
+   ],
+   "width": 10.5,
+   "confidence": 0.5,
+   "note": "approach to the signals, island"
+  },
+  {
+   "s": [
+    5185,
+    5240
+   ],
+   "width": 11,
+   "confidence": 0.65,
+   "note": "two lanes, parking on the right"
+  },
+  {
+   "s": [
+    5240,
+    5270
+   ],
+   "width": 10,
+   "confidence": 0.5,
+   "note": "splits round the island"
+  },
+  {
+   "s": [
+    5280,
+    5345
+   ],
+   "width": 10,
+   "confidence": 0.6,
+   "note": "bridge and zebra, with refuges"
+  },
+  {
+   "s": [
+    5350,
+    5380
+   ],
+   "width": 11,
+   "confidence": 0.5,
+   "note": "hatched, right-turn lane"
+  }
+ ],
+ "markings": [
+  {
+   "s": [
+    4985,
+    5020
+   ],
+   "what": "white zig-zags either side of the signal crossing, both kerbs and centre"
+  },
+  {
+   "s": [
+    5020,
+    5095
+   ],
+   "what": "broken white centre line, white parking-bay outlines both sides; no double yellow in the bays"
+  },
+  {
+   "s": [
+    5100,
+    5130
+   ],
+   "what": "yellow bus-stop box left and right"
+  },
+  {
+   "s": [
+    5150,
+    5190
+   ],
+   "what": "stop lines, square studs across each arm"
+  },
+  {
+   "s": [
+    5190,
+    5215
+   ],
+   "what": "double yellow left; broken centre line"
+  },
+  {
+   "s": [
+    5215,
+    5250
+   ],
+   "what": "white ladder hatching in the centre widening to the island; single white edge left"
+  },
+  {
+   "s": [
+    5262,
+    5268
+   ],
+   "what": "give-way dashes and triangle at the first mini-roundabout"
+  },
+  {
+   "s": [
+    5285,
+    5330
+   ],
+   "what": "zebra zig-zags"
+  },
+  {
+   "s": [
+    5355,
+    5380
+   ],
+   "what": "ahead and right-turn arrows, hatching, yellow bus-stop bay ahead on the left"
+  }
+ ],
+ "paving": [
+  {
+   "s": [
+    5000,
+    5165
+   ],
+   "side": "both",
+   "what": "small rectangular concrete slabs, warm buff-grey, stained, granite kerb"
+  },
+  {
+   "s": [
+    5170,
+    5230
+   ],
+   "side": "left",
+   "what": "grey-buff slabs in staggered courses, 3.5 m wide"
+  },
+  {
+   "s": [
+    5230,
+    5300
+   ],
+   "side": "left",
+   "what": "slabs next to the wall, block-paved cycle track at the kerb"
+  },
+  {
+   "s": [
+    5300,
+    5350
+   ],
+   "side": "left",
+   "what": "mixed buff slabs, very wide on the bend"
+  }
+ ],
+ "surface": "dark asphalt, smooth, no coloured surfacing seen",
+ "lampType": "dark green round steel column about 9 m with a short thin straight side arm to a flat oval black lantern; NOT a pale grey column. Flower baskets (red geranium balls) on about every second one from s 5000 to 5230. One modern black post-top type at the zebra (s 5310).",
+ "parking": [
+  {
+   "s": [
+    5010,
+    5035
+   ],
+   "side": "left",
+   "conf": 0.8
+  },
+  {
+   "s": [
+    5050,
+    5085
+   ],
+   "side": "left",
+   "conf": 0.75
+  },
+  {
+   "s": [
+    5045,
+    5075
+   ],
+   "side": "right",
+   "conf": 0.75
+  },
+  {
+   "s": [
+    5085,
+    5105
+   ],
+   "side": "right",
+   "conf": 0.6
+  },
+  {
+   "s": [
+    5190,
+    5225
+   ],
+   "side": "right",
+   "conf": 0.9
+  }
+ ],
+ "localWouldMiss": [
+  "the BANK corner building in honey stone",
+  "the zinc-finned church and its orange panelled wall",
+  "the horse chestnut over that wall",
+  "green steel railway bridge parapets",
+  "the four white-gabled oriel houses",
+  "the two mini-roundabouts with lit bollards",
+  "flower baskets on green lamp posts and across the corner pub",
+  "the projecting clock"
+ ],
+ "features": [
+  {
+   "kind": "sign",
+   "s": 4995,
+   "off": 5.0,
+   "at": [
+    -571,
+    -441.5
+   ],
+   "confidence": 0.85,
+   "note": "white direction sign: car park and town centre, right for North Lane"
+  },
+  {
+   "kind": "signal_crossing",
+   "s": 4999,
+   "off": -0.0,
+   "at": [
+    -567.4,
+    -446.8
+   ],
+   "confidence": 0.9,
+   "facesBothWays": true,
+   "note": "white-stud crossing outside the coffee shop: green posts, white-edged backing boards, yellow push-button boxes; zig-zags both sides"
+  },
+  {
+   "kind": "ticket_machine",
+   "s": 5000,
+   "off": 5.4,
+   "at": [
+    -566,
+    -441.5
+   ],
+   "confidence": 0.8,
+   "note": "black pay-and-display machine with blue P, left"
+  },
+  {
+   "kind": "cycle_stands",
+   "s": 5006,
+   "off": -6.2,
+   "at": [
+    -560,
+    -453.5
+   ],
+   "confidence": 0.85,
+   "count": 4,
+   "note": "row of hoops with bikes, right"
+  },
+  {
+   "kind": "bin",
+   "s": 5010,
+   "off": 5.8,
+   "at": [
+    -556,
+    -441.8
+   ],
+   "confidence": 0.8,
+   "note": "large square black litter bin"
+  },
+  {
+   "kind": "lamp",
+   "s": 5012,
+   "off": 6.2,
+   "at": [
+    -554,
+    -441.5
+   ],
+   "confidence": 0.6,
+   "note": "left kerb by the crossing (KV 445-449)"
+  },
+  {
+   "kind": "lamp",
+   "s": 5016,
+   "off": -8.6,
+   "at": [
+    -551,
+    -456.5
+   ],
+   "confidence": 0.6,
+   "note": "right side, arm reaches over the road (KV 453, 457); flower basket on it"
+  },
+  {
+   "kind": "bollards",
+   "s": 5034,
+   "off": -5.8,
+   "at": [
+    -532,
+    -455
+   ],
+   "confidence": 0.7,
+   "count": 4,
+   "note": "three or four black bollards round the North Lane corner"
+  },
+  {
+   "kind": "lamp",
+   "s": 5037,
+   "off": 6.4,
+   "at": [
+    -529,
+    -443
+   ],
+   "confidence": 0.65,
+   "note": "left, east of the 1960s block, with red geranium basket (KV 465, 469)"
+  },
+  {
+   "kind": "cycle_stands",
+   "s": 5038,
+   "off": 7.0,
+   "at": [
+    -528,
+    -442.4
+   ],
+   "confidence": 0.85,
+   "count": 6,
+   "note": "six rounded steel hoops"
+  },
+  {
+   "kind": "post_box",
+   "s": 5039,
+   "off": -11.2,
+   "at": [
+    -527.9,
+    -460.7
+   ],
+   "confidence": 0.7,
+   "note": "pillar box in North Lane, painted GOLD (OpenStreetMap; not visible in the frames)"
+  },
+  {
+   "kind": "lamp",
+   "s": 5057,
+   "off": -6.5,
+   "at": [
+    -509,
+    -457
+   ],
+   "confidence": 0.6,
+   "note": "right, in front of the pub (KV 465-473)"
+  },
+  {
+   "kind": "lamp",
+   "s": 5079,
+   "off": 8.1,
+   "at": [
+    -487,
+    -443.5
+   ],
+   "confidence": 0.45,
+   "note": "left (KV 473)"
+  },
+  {
+   "kind": "bus_shelter",
+   "s": 5105,
+   "off": -5.4,
+   "at": [
+    -461.2,
+    -457
+   ],
+   "confidence": 0.6,
+   "note": "right, outbound stop; glazed shelter and stop pole seen only partly (KV 501)"
+  },
+  {
+   "kind": "lamp",
+   "s": 5106,
+   "off": 8.1,
+   "at": [
+    -460,
+    -443.5
+   ],
+   "confidence": 0.7,
+   "note": "left kerb, dark green (KV 501)"
+  },
+  {
+   "kind": "tree",
+   "s": 5107,
+   "off": 7.8,
+   "at": [
+    -459.5,
+    -443.8
+   ],
+   "confidence": 0.75,
+   "species": "maple type (guess)",
+   "height": 8,
+   "crown": 6,
+   "note": "dense dark broad crown outside the zinc block, shrub bed at its foot (KV 501)"
+  },
+  {
+   "kind": "cycle_stands",
+   "s": 5108,
+   "off": 7.8,
+   "at": [
+    -458,
+    -443.8
+   ],
+   "confidence": 0.85,
+   "count": 4,
+   "note": "hoops with bikes"
+  },
+  {
+   "kind": "tree",
+   "s": 5116,
+   "off": 8.0,
+   "at": [
+    -450,
+    -443.6
+   ],
+   "confidence": 0.6,
+   "species": "unknown",
+   "height": 5,
+   "crown": 3,
+   "note": "small slim tree (KV 501)"
+  },
+  {
+   "kind": "phone_kiosk",
+   "s": 5117,
+   "off": 8.1,
+   "at": [
+    -449,
+    -443.5
+   ],
+   "confidence": 0.85,
+   "note": "slab-shaped digital advertising/wifi kiosk, black screens with grey sides, 2.9 m high (KV 513)"
+  },
+  {
+   "kind": "bus_shelter",
+   "s": 5121,
+   "off": 6.8,
+   "at": [
+    -445.1,
+    -444.6
+   ],
+   "confidence": 0.75,
+   "note": "left, inbound stop bay marked with a yellow line box; bus standing in it (KV 501, 509)"
+  },
+  {
+   "kind": "tree",
+   "s": 5130,
+   "off": 7.2,
+   "at": [
+    -437,
+    -443.7
+   ],
+   "confidence": 0.9,
+   "species": "Betula pendula",
+   "height": 8,
+   "crown": 4,
+   "note": "silver birch with white trunk outside the carpet shop, square tree pit (KV 513)"
+  },
+  {
+   "kind": "lamp",
+   "s": 5133,
+   "off": -6.3,
+   "at": [
+    -433,
+    -457
+   ],
+   "confidence": 0.55,
+   "note": "right (KV 509, 513)"
+  },
+  {
+   "kind": "bench",
+   "s": 5143,
+   "off": 7.9,
+   "at": [
+    -425,
+    -441.3
+   ],
+   "confidence": 0.85,
+   "note": "metal bench on the corner area"
+  },
+  {
+   "kind": "monument",
+   "s": 5143,
+   "off": 40.5,
+   "at": [
+    -430,
+    -409
+   ],
+   "confidence": 0.5,
+   "note": "slim stone column or cross in the Church Road setting, seen past the tree (KV 521)"
+  },
+  {
+   "kind": "raised_bed",
+   "s": 5144,
+   "off": 18.0,
+   "at": [
+    -425,
+    -431
+   ],
+   "confidence": 0.75,
+   "height": 0.6,
+   "note": "low dark brick planter on the corner area by the street cabinet"
+  },
+  {
+   "kind": "footway_corner",
+   "s": 5144,
+   "off": 10.9,
+   "at": [
+    -424,
+    -438
+   ],
+   "confidence": 0.9,
+   "size": [
+    14,
+    14
+   ],
+   "note": "wide paved corner in front of the carpet shop: small grey-buff slabs, tree, bench, planter, bollards"
+  },
+  {
+   "kind": "cycle_stands",
+   "s": 5146,
+   "off": 4.9,
+   "at": [
+    -421.5,
+    -443.7
+   ],
+   "confidence": 0.85,
+   "count": 2,
+   "note": "keyhole-shaped steel hoops with bikes"
+  },
+  {
+   "kind": "lamp",
+   "s": 5149,
+   "off": 12.2,
+   "at": [
+    -420,
+    -436
+   ],
+   "confidence": 0.55,
+   "note": "on the corner piazza (KV 517, 521)"
+  },
+  {
+   "kind": "tree",
+   "s": 5149,
+   "off": 12.7,
+   "at": [
+    -420,
+    -435.5
+   ],
+   "confidence": 0.9,
+   "species": "unknown",
+   "height": 6,
+   "crown": 5,
+   "note": "round sparse crown in the paved corner area, bark collar at base (KV 517, 521)"
+  },
+  {
+   "kind": "signal_crossing",
+   "s": 5152,
+   "off": -0.0,
+   "at": [
+    -414.5,
+    -447.3
+   ],
+   "confidence": 0.85,
+   "island": [
+    4,
+    1.6
+   ],
+   "note": "first arm of the junction with Church Road and The Causeway: stop line, stud crossing, refuge island in the middle with a signal post and a yellow lit keep-left bollard"
+  },
+  {
+   "kind": "bollards",
+   "s": 5157,
+   "off": 10.3,
+   "at": [
+    -412,
+    -436
+   ],
+   "confidence": 0.75,
+   "count": 4,
+   "note": "black bollards at the Church Road corner"
+  },
+  {
+   "kind": "railings",
+   "s": 5159,
+   "off": 14.9,
+   "at": [
+    -411,
+    -431
+   ],
+   "confidence": 0.9,
+   "to": [
+    -393,
+    -436
+   ],
+   "height": 1.1,
+   "note": "grey vertical-bar railings on a low wall in front of the church, banner boards on them"
+  },
+  {
+   "kind": "signal_crossing",
+   "s": 5163,
+   "off": 11.5,
+   "at": [
+    -406.4,
+    -433.3
+   ],
+   "confidence": 0.8,
+   "note": "Church Road arm: stud crossing, no island"
+  },
+  {
+   "kind": "lamp",
+   "s": 5173,
+   "off": -7.8,
+   "at": [
+    -392,
+    -449
+   ],
+   "confidence": 0.5,
+   "note": "right, on the bank corner (KV 517, 521)"
+  },
+  {
+   "kind": "notice_board",
+   "s": 5174,
+   "off": 8.7,
+   "at": [
+    -396,
+    -433
+   ],
+   "confidence": 0.9,
+   "note": "large green over blue banner board on two posts in front of the church roof; plain colours only, no real text"
+  },
+  {
+   "kind": "lamp",
+   "s": 5175,
+   "off": 6.1,
+   "at": [
+    -394,
+    -435
+   ],
+   "confidence": 0.75,
+   "note": "in front of the church (KV 525, 529)"
+  },
+  {
+   "kind": "bollards",
+   "s": 5177,
+   "off": -7.6,
+   "at": [
+    -388,
+    -447.5
+   ],
+   "confidence": 0.8,
+   "count": 5,
+   "note": "black bollards round the bank corner"
+  },
+  {
+   "kind": "signal_crossing",
+   "s": 5180,
+   "off": -15.0,
+   "at": [
+    -382.5,
+    -453.4
+   ],
+   "confidence": 0.7,
+   "note": "The Causeway arm: stud crossing"
+  },
+  {
+   "kind": "signal_crossing",
+   "s": 5186,
+   "off": -0.0,
+   "at": [
+    -382.1,
+    -437.5
+   ],
+   "confidence": 0.85,
+   "island": [
+    4,
+    1.6
+   ],
+   "note": "east arm of the junction, by the brick wall: signal post with yellow box on the left footway, refuge with two lit bollards"
+  },
+  {
+   "kind": "street_wall",
+   "s": 5187,
+   "off": 10.9,
+   "at": [
+    -385,
+    -427
+   ],
+   "confidence": 0.95,
+   "to": [
+    -372,
+    -422.5
+   ],
+   "height": 2.2,
+   "colour": "#a24d2b",
+   "note": "left, from the church to the kiosk: ORANGE-RED brick boundary wall 2.2 m high with sunken rectangular panels and a rounded blue-black brick coping; wooden gate near the east end"
+  },
+  {
+   "kind": "trees_big",
+   "s": 5199,
+   "off": 12.4,
+   "at": [
+    -374,
+    -421
+   ],
+   "confidence": 0.95,
+   "species": "Aesculus hippocastanum",
+   "height": 14,
+   "crown": 11,
+   "note": "LANDMARK horse chestnut behind the brick wall, brown autumn leaves in October; crown about 12 m wide, 14 m high, overhangs footway"
+  },
+  {
+   "kind": "gateway",
+   "s": 5212,
+   "off": 12.1,
+   "at": [
+    -362,
+    -416.5
+   ],
+   "confidence": 0.8,
+   "note": "yard entrance with tall stock brick pillars and small white plates, tarmac crossover"
+  },
+  {
+   "kind": "cycle_marking",
+   "s": 5220,
+   "off": 4.2,
+   "at": [
+    -352,
+    -421
+   ],
+   "confidence": 0.6,
+   "note": "white cycle symbols on the carriageway near the left kerb"
+  },
+  {
+   "kind": "lamp",
+   "s": 5221,
+   "off": 6.0,
+   "at": [
+    -352,
+    -419
+   ],
+   "confidence": 0.75,
+   "note": "left, with a red flower basket (KV 537-545)"
+  },
+  {
+   "kind": "cycle_track",
+   "s": 5239,
+   "off": 6.1,
+   "at": [
+    -335,
+    -412
+   ],
+   "confidence": 0.9,
+   "to": [
+    -280,
+    -390
+   ],
+   "width": 1.3,
+   "note": "left footway: segregated cycle track on the footway, edged by a white line with cycle symbols, block paved; starts by the studio and runs over the bridge"
+  },
+  {
+   "kind": "lamp",
+   "s": 5241,
+   "off": -4.1,
+   "at": [
+    -329,
+    -420.5
+   ],
+   "confidence": 0.6,
+   "note": "right (KV 545-553)"
+  },
+  {
+   "kind": "street_wall",
+   "s": 5245,
+   "off": 9.2,
+   "at": [
+    -331,
+    -407
+   ],
+   "confidence": 0.95,
+   "to": [
+    -304,
+    -398.5
+   ],
+   "height": 2.2,
+   "colour": "#5b4636",
+   "note": "left, from the studio to the bridge: long dark brown stock brick wall 2.2 m high with soldier/brick coping; ivy and red Virginia creeper spilling over its second half; trees behind; two street-name plates on posts at its east end"
+  },
+  {
+   "kind": "bollard",
+   "s": 5250,
+   "off": 4.6,
+   "at": [
+    -324,
+    -409
+   ],
+   "confidence": 0.9,
+   "note": "dark bollard with blue cycle disc on the shared footway"
+  },
+  {
+   "kind": "island",
+   "s": 5251,
+   "off": 0.0,
+   "at": [
+    -321.8,
+    -413.1
+   ],
+   "confidence": 0.9,
+   "size": [
+    9,
+    1.8
+   ],
+   "note": "long kerbed refuge before the first mini-roundabout, stone setts; tall black and white banded post with a white globe on top, yellow diversion board on it in 2019, lit keep-left bollard at each end; hatching leads into it"
+  },
+  {
+   "kind": "tree",
+   "s": 5262,
+   "off": 11.0,
+   "at": [
+    -312,
+    -400
+   ],
+   "confidence": 0.8,
+   "species": "sycamore/ash type",
+   "height": 9,
+   "crown": 8,
+   "note": "group behind the brown wall, dense, overhanging (KV 553-565)"
+  },
+  {
+   "kind": "mini_roundabout",
+   "s": 5270,
+   "off": -4.1,
+   "at": [
+    -300.5,
+    -410.5
+   ],
+   "confidence": 0.9,
+   "diameter": 4,
+   "note": "painted white disc (aerial: about 4 m), Park Road joins from the south; blue mini-roundabout sign on the left with a lamp hood"
+  },
+  {
+   "kind": "lamp",
+   "s": 5272,
+   "off": 6.0,
+   "at": [
+    -306,
+    -401.5
+   ],
+   "confidence": 0.7,
+   "note": "left, carries controlled-zone plate (KV 557-565)"
+  },
+  {
+   "kind": "lamp",
+   "s": 5282,
+   "off": -6.5,
+   "at": [
+    -292,
+    -413
+   ],
+   "confidence": 0.55,
+   "note": "right of the bridge (KV 565-573)"
+  },
+  {
+   "kind": "island",
+   "s": 5284,
+   "off": 0.7,
+   "at": [
+    -293,
+    -405
+   ],
+   "confidence": 0.75,
+   "size": [
+    8,
+    2
+   ],
+   "note": "splitter on the bridge approach: lit yellow and white bollards, tall keep-left sign; cobbled triangle beside Park Road"
+  },
+  {
+   "kind": "railway_bridge",
+   "s": 5294,
+   "off": 3.7,
+   "at": [
+    -287,
+    -396
+   ],
+   "confidence": 0.95,
+   "length": 22,
+   "colour": "#1f3a30",
+   "note": "road over the railway: solid riveted DARK GREEN steel plate parapets both sides, about 1.8 m high, ribbed by vertical stiffeners, ending in brown brick piers with stone caps; left footway very wide with a marked cycle track"
+  },
+  {
+   "kind": "bollard",
+   "s": 5301,
+   "off": 2.9,
+   "at": [
+    -281,
+    -392
+   ],
+   "confidence": 0.8,
+   "note": "the same, over the bridge"
+  },
+  {
+   "kind": "zebra",
+   "s": 5310,
+   "off": 0.0,
+   "at": [
+    -274.9,
+    -387.4
+   ],
+   "confidence": 0.9,
+   "island": [
+    6,
+    2.5
+   ],
+   "note": "zebra beyond the railway bridge with a wide refuge: black and white posts with yellow globes (four), a tall black modern lamp post doubles as the left beacon; zig-zags; black bollards and rails on the refuge"
+  },
+  {
+   "kind": "hoarding",
+   "s": 5312,
+   "off": -9.3,
+   "at": [
+    -268,
+    -394
+   ],
+   "confidence": 0.6,
+   "note": "right in 2019: black site hoarding and scaffolding where flats now stand (laser shows about 20 m); treat as finished flats"
+  },
+  {
+   "kind": "planters",
+   "s": 5317,
+   "off": 6.1,
+   "at": [
+    -272,
+    -378
+   ],
+   "confidence": 0.9,
+   "to": [
+    -260,
+    -366
+   ],
+   "height": 0.5,
+   "note": "raised orange-red brick planters along the office, 0.5 m, with shrubs, geraniums and spiky cordylines"
+  },
+  {
+   "kind": "sign",
+   "s": 5317,
+   "off": 5.2,
+   "at": [
+    -271,
+    -378.5
+   ],
+   "confidence": 0.7,
+   "note": "commercial letting board on the office wall in 2019; leave out"
+  },
+  {
+   "kind": "tree",
+   "s": 5328,
+   "off": 9.3,
+   "at": [
+    -266,
+    -371
+   ],
+   "confidence": 0.85,
+   "species": "unknown",
+   "height": 9,
+   "crown": 8,
+   "note": "large leafy trees in front of the office planters, over the footway (KV 577-589)"
+  },
+  {
+   "kind": "lamp",
+   "s": 5329,
+   "off": 4.4,
+   "at": [
+    -262,
+    -374
+   ],
+   "confidence": 0.6,
+   "note": "left, among trees (KV 577-585)"
+  },
+  {
+   "kind": "island",
+   "s": 5336,
+   "off": 3.0,
+   "at": [
+    -256,
+    -370
+   ],
+   "confidence": 0.8,
+   "size": [
+    4,
+    1.8
+   ],
+   "note": "refuge before the second mini-roundabout: lit bollards, tall blue roundabout sign with solar lamp hood"
+  },
+  {
+   "kind": "low_wall",
+   "s": 5336,
+   "off": -7.6,
+   "at": [
+    -248,
+    -377
+   ],
+   "confidence": 0.75,
+   "to": [
+    -232,
+    -366
+   ],
+   "note": "right: low brick wall with park railings or hedge, shrubs behind"
+  },
+  {
+   "kind": "bollards",
+   "s": 5338,
+   "off": 12.8,
+   "at": [
+    -262,
+    -362
+   ],
+   "confidence": 0.8,
+   "count": 8,
+   "note": "line of black bollards round the Waldegrave Road corner"
+  },
+  {
+   "kind": "tree",
+   "s": 5341,
+   "off": -10.3,
+   "at": [
+    -242.7,
+    -375
+   ],
+   "confidence": 0.85,
+   "species": "lime or hornbeam (guess)",
+   "height": 10,
+   "crown": 8,
+   "note": "full round crown on the right behind a low wall (KV 573-589)"
+  },
+  {
+   "kind": "sign",
+   "s": 5341,
+   "off": 11.6,
+   "at": [
+    -259.5,
+    -361
+   ],
+   "confidence": 0.8,
+   "note": "30 speed sign on a grey post, then blue roundabout sign with lamp hood"
+  },
+  {
+   "kind": "lamp",
+   "s": 5343,
+   "off": -8.1,
+   "at": [
+    -243,
+    -372
+   ],
+   "confidence": 0.5,
+   "note": "right (KV 585-593)"
+  },
+  {
+   "kind": "tree",
+   "s": 5343,
+   "off": -14.7,
+   "at": [
+    -238.3,
+    -376.6
+   ],
+   "confidence": 0.8,
+   "species": "Betula pendula",
+   "height": 9,
+   "crown": 5,
+   "note": "weeping birch beside it"
+  },
+  {
+   "kind": "lamp",
+   "s": 5347,
+   "off": 20.0,
+   "at": [
+    -262,
+    -351
+   ],
+   "confidence": 0.45,
+   "note": "left, Waldegrave Road corner, arm to the right (KV 593)"
+  },
+  {
+   "kind": "mini_roundabout",
+   "s": 5348,
+   "off": 1.8,
+   "at": [
+    -247,
+    -361.5
+   ],
+   "confidence": 0.9,
+   "diameter": 4,
+   "note": "painted white disc (aerial: about 4 m) at Waldegrave Road"
+  },
+  {
+   "kind": "island",
+   "s": 5351,
+   "off": 11.3,
+   "at": [
+    -251,
+    -352
+   ],
+   "confidence": 0.75,
+   "size": [
+    4,
+    2
+   ],
+   "note": "kerbed splitter in the mouth of Waldegrave Road: one lit bollard and a tall keep-left sign"
+  },
+  {
+   "kind": "zebra",
+   "s": 5353,
+   "off": 22.5,
+   "at": [
+    -254.8,
+    -341.0
+   ],
+   "confidence": 0.8,
+   "note": "zebra on Waldegrave Road with refuge, yellow globes, just visible from the bus"
+  },
+  {
+   "kind": "tree",
+   "s": 5359,
+   "off": 31.6,
+   "at": [
+    -255,
+    -330
+   ],
+   "confidence": 0.8,
+   "species": "hornbeam type (guess)",
+   "height": 7,
+   "crown": 5,
+   "note": "one of two small rounded trees on the grass, Waldegrave Road side (KV 597)"
+  },
+  {
+   "kind": "raised_bed",
+   "s": 5360,
+   "off": 10.8,
+   "at": [
+    -243,
+    -347
+   ],
+   "confidence": 0.9,
+   "to": [
+    -221,
+    -333
+   ],
+   "height": 0.4,
+   "note": "left after the second roundabout: long bed of clipped evergreen shrubs (0.9 m) behind a low kerb wall of three or four stepped grey stone courses following the curve; lawn, path and wooden finger-post behind"
+  },
+  {
+   "kind": "tree",
+   "s": 5361,
+   "off": 27.1,
+   "at": [
+    -250.8,
+    -332.6
+   ],
+   "confidence": 0.8,
+   "species": "hornbeam type (guess)",
+   "height": 7,
+   "crown": 5,
+   "note": "the second"
+  },
+  {
+   "kind": "tree",
+   "s": 5362,
+   "off": 14.5,
+   "at": [
+    -243,
+    -342.6
+   ],
+   "confidence": 0.85,
+   "species": "ash type (guess)",
+   "height": 12,
+   "crown": 9,
+   "note": "tall spreading trees in the raised bed (KV 593-605)"
+  },
+  {
+   "kind": "tree",
+   "s": 5364,
+   "off": -12.8,
+   "at": [
+    -226,
+    -364
+   ],
+   "confidence": 0.7,
+   "species": "birch/lime",
+   "height": 9,
+   "crown": 6,
+   "note": "right side group"
+  },
+  {
+   "kind": "island",
+   "s": 5366,
+   "off": -0.9,
+   "at": [
+    -231,
+    -353
+   ],
+   "confidence": 0.7,
+   "size": [
+    4,
+    1.6
+   ],
+   "note": "splitter on the exit of the roundabout, two bollards; hatched area and right-turn arrow after it"
+  },
+  {
+   "kind": "lamp",
+   "s": 5372,
+   "off": 4.5,
+   "at": [
+    -229,
+    -345
+   ],
+   "confidence": 0.5,
+   "note": "left behind the planted bed (KV 597-605)"
+  },
+  {
+   "kind": "tree",
+   "s": 5372,
+   "off": 13.6,
+   "at": [
+    -235,
+    -338
+   ],
+   "confidence": 0.8,
+   "species": "ash type (guess)",
+   "height": 12,
+   "crown": 9,
+   "note": "as above"
+  },
+  {
+   "kind": "fingerpost",
+   "s": 5375,
+   "off": 7.7,
+   "at": [
+    -229,
+    -341
+   ],
+   "confidence": 0.85,
+   "note": "multi-arm black and white pedestrian finger-post"
+  }
+ ]
+}

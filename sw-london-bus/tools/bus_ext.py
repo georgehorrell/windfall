@@ -44,7 +44,7 @@ def mir(p): return affinity.scale(p, -1, 1, origin=(0, 0))
 def fl(x0, x1, v0, v1, side, r=.06): a, b = sorted((float(X(x0, side)), float(X(x1, side)))); return rrect(a, v0, b, v1, r)
 
 # RED is deeper than the finished colour looks: the game's tone curve lifts sunlit paint, and a brighter or yellower red goes pink or orange there
-RED, SKIRT, BLACK, RUB = '#9c0812', '#131315', '#08090a', '#0d0d0e'; SKV = .405
+RED, SKIRT, BLACK, RUB = '#860206', '#131315', '#08090a', '#0d0d0e'; SKV = .405
 # ---- openings, all in (s, v)
 _low = lambda w, v0, k: [(q, v0 + k * abs(q) ** 2.6) for q in np.linspace(-w, w, 25)]
 WS = rpoly([*_low(1.44, 1.055, .072), (1.40, 2.44), (-1.40, 2.44)], .08)
