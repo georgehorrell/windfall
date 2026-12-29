@@ -5,7 +5,7 @@ import { clamp, wrapAngle } from '../core/geo.js';
 export const DIMS = { length: 10.4, width: 2.52, height: 4.35, wheelbase: 5.35, frontOverhang: 2.65, rearOverhang: 2.4, track: 2.1 };
 export const G = 9.81, MPH = .44704, H = 1 / 60;
 export const DMAX = .73;                                            // 42 degrees at the front axle: 21 m kerb to kerb circle
-const RATIO = [0, 700, 395, 262, 188, 139, 106], F0 = 27500, P0 = 178000, ALAT = 3.1;
+const RATIO = [0, 700, 395, 262, 188, 139, 106], F0 = 27500, P0 = 178000, ALAT = 3.1, REV = 5 * MPH;                         // 5 mph backwards
 export const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 /* what full stick asks for: grip- and comfort-limited at speed, full lock when crawling */
 export const lockAt = (v, L) => Math.min(DMAX, Math.atan(ALAT * L / Math.max(1, v * v)) * 1.05 + .012);
@@ -18,13 +18,14 @@ const tex = (x, y) => Math.sin(x * 2.9 + y * 1.7) * Math.sin(y * 3.3 - x * 1.1) 
 export class Sim {
   constructor(dims) { this.dims = { ...DIMS }; for (const k in dims || {}) if (typeof dims[k] === 'number' && dims[k] > 0) this.dims[k] = dims[k]; const d = this.dims; if (!dims || !dims.rearOverhang) d.rearOverhang = d.length - d.wheelbase - d.frontOverhang; this.load = 0; this.place(0, 0, 0, 0); }
   place(x, y, h, z) {
-    Object.assign(this, { x, y, h, z, v: 0, a: 0, ax: 0, ay: 0, yaw: 0, delta: 0, thr: 0, brk: 0, pitch: 0, roll: 0, vz: 0, vp: 0, vr: 0, gear: 1, shift: 0, rpm: 650, loadE: 0, air: 9.6, pump: false, hand: true, hold: true, odo: 0, drag: 0, kneel: 0, settle: 0, wz: null, kinds: ['road', 'road', 'road', 'road'], brkCmd: 0 });
+    Object.assign(this, { x, y, h, z, v: 0, a: 0, ax: 0, ay: 0, yaw: 0, delta: 0, thr: 0, brk: 0, pitch: 0, roll: 0, vz: 0, vp: 0, vr: 0, gear: 1, shift: 0, rpm: 650, loadE: 0, air: 9.6, pump: false, hand: true, hold: true, odo: 0, drag: 0, kneel: 0, settle: 0, wz: null, kinds: ['road', 'road', 'road', 'road'], brkCmd: 0, vs: 0, wk: 0, rev: false });
   }
   wheel(i, out = {}, inset = 0) { const d = this.dims, f = (i < 2 ? 1 : -1) * d.wheelbase / 2, l = (i & 1 ? -1 : 1) * (d.track / 2 - inset), c = Math.cos(this.h), s = Math.sin(this.h); out.x = this.x + c * f - s * l; out.y = this.y + s * f + c * l; return out; }   // FL FR RL RR
   local(f, l, out = {}) { const c = Math.cos(this.h), s = Math.sin(this.h); out.x = this.x + c * f - s * l; out.y = this.y + s * f + c * l; return out; }
-  /* i: {delta (wanted road-wheel angle), throttle, brake, lock (doors open: no drive, brakes on)}; surf(x, y) -> {z, kind}; full = also sample the ground this step */
+  /* vs, wk: sideways slide (m/s, + left) and extra spin (rad/s) after a knock; the tyres scrub both off. rev: drive backwards */
+  /* i: {delta (wanted road-wheel angle), throttle, brake, lock (doors open: no drive, brakes on), rev}; surf(x, y) -> {z, kind}; full = also sample the ground this step */
   step(i, surf, full = true) {
-    const d = this.dims, L = d.wheelbase, m = 12000 + 75 * this.load, v = this.v;
+    const d = this.dims, L = d.wheelbase, m = 12000 + 75 * this.load, v = this.v, dir = i.rev ? -1 : 1; this.rev = !!i.rev;
     // steering: road wheels chase the target at a rate that falls with speed
     const lim = lockAt(v, L), want = clamp(i.delta, -DMAX, DMAX), rate = .78 / (1 + Math.max(0, v - 2) * .16);
     const dd = clamp((want - this.delta) * 9, -rate, rate); this.delta += dd * H; this.lock = lim;
@@ -35,27 +36,29 @@ export class Sim {
     if (T > .22 && !i.lock && this.hand && !i.keepHand) this.hand = false;
     // gearbox
     const g0 = this.gear, up = 1330 + 620 * this.thr, dn = 880 + 220 * this.thr, av = Math.abs(v);
-    if (this.shift > 0) this.shift -= H; else { if (this.gear < 6 && av * RATIO[this.gear] > up) this.gear++; else if (this.gear > 1 && av * RATIO[this.gear] < dn) this.gear--; if (this.gear !== g0) this.shift = .32; }
+    if (this.shift > 0) this.shift -= H; else { if (this.gear < 6 && !i.rev && av * RATIO[this.gear] > up) this.gear++; else if (this.gear > 1 && av * RATIO[this.gear] < dn) this.gear--; if (this.gear !== g0) this.shift = .32; }
     const slip = 650 + this.thr * 620 * (1 - Math.min(1, av / 3)), rt = Math.max(650, slip, av * RATIO[this.gear]);
     this.rpm += (rt - this.rpm) * (1 - Math.exp(-H / .13));
     // forces
     const grade = this.wz ? clamp(((this.wz[0] + this.wz[1]) - (this.wz[2] + this.wz[3])) / 2 / L, -.15, .15) : 0;
-    const dip = this.shift > 0 ? .72 : 1, drive = Math.min(F0, P0 / Math.max(1, av)) * Math.pow(this.thr, 1.15) * dip;
+    const dip = this.shift > 0 ? .72 : 1, drive = Math.min(F0, P0 / Math.max(1, av)) * Math.pow(this.thr, 1.15) * dip * (i.rev ? .5 * clamp((REV * (.35 + .65 * this.thr) - av) / .5, 0, 1) : 1);
     const engine = this.thr < .06 ? .42 * smooth(1.2, 5, av) : 0;    // engine braking / retarder, m/s2
-    const roll = .075 + .0011 * av * av * 14000 / m * .35 + this.drag, soft = this.brk < .8 ? .5 + .5 * smooth(0, 1.4, av) : 1;
+    const roll = .075 + .0011 * av * av * 14000 / m * .35 + this.drag + (i.rev ? av > REV ? 1.2 : 0 : v < 0 ? 1.5 : 0), soft = this.brk < .8 ? .5 + .5 * smooth(0, 1.4, av) : 1;
     const brakes = brakeDecel(this.brk) * soft + (this.hand ? 2.6 : 0), slope = -G * Math.sin(Math.atan(grade));
-    const push = drive / m + slope;
+    const push = dir * drive / m + slope;
     let nv, res = roll + engine + brakes;
     if (av < .04 && T < .04 && B < .5) this.hold = true;             // halt brake: she stays where she stops, on any gradient
-    if (this.hold && T > .04 && !i.lock && push > roll) this.hold = false;
+    if (this.hold && T > .04 && !i.lock && push * dir > roll) this.hold = false;
     if (av < 1e-4 && (this.hold || Math.abs(push) <= res)) nv = 0;
     else { if (this.hold && av < .04) nv = 0; else { nv = v + push * H; const r = res * H; nv = Math.abs(nv) <= r ? 0 : nv - Math.sign(nv) * r; } }
     const a = (nv - v) / H; this.v = nv; this.a += (a - this.a) * (1 - Math.exp(-H / .06)); this.grade = grade;
     // bicycle about the rear axle, with a little understeer and yaw lag
     const yr = nv * Math.tan(this.delta) / (L * (1 + .0022 * nv * nv)); this.yaw += (yr - this.yaw) * (1 - Math.exp(-H * (3 + 14 / (1 + av * .25)))); if (av < .3) this.yaw = yr;
     const hm = this.h + this.yaw * H / 2, rx = this.x - Math.cos(this.h) * L / 2 + Math.cos(hm) * nv * H, ry = this.y - Math.sin(this.h) * L / 2 + Math.sin(hm) * nv * H;
-    this.h = wrapAngle(this.h + this.yaw * H); this.x = rx + Math.cos(this.h) * L / 2; this.y = ry + Math.sin(this.h) * L / 2; this.odo += nv * H;
-    this.ax += (a / G - this.ax) * (1 - Math.exp(-H / .12)); this.ay += (nv * this.yaw / G - this.ay) * (1 - Math.exp(-H / .12));
+    this.h = wrapAngle(this.h + this.yaw * H); this.x = rx + Math.cos(this.h) * L / 2; this.y = ry + Math.sin(this.h) * L / 2;
+    if (this.vs || this.wk) { this.x -= Math.sin(this.h) * this.vs * H; this.y += Math.cos(this.h) * this.vs * H; this.h = wrapAngle(this.h + this.wk * H); this.vs -= Math.sign(this.vs) * Math.min(Math.abs(this.vs), 6.5 * H); this.wk -= Math.sign(this.wk) * Math.min(Math.abs(this.wk), 2.2 * H); }
+    this.odo += nv * H;
+    this.ax += (clamp(a / G, -1.2, 1.2) - this.ax) * (1 - Math.exp(-H / .12)); this.ay += (nv * this.yaw / G - this.ay) * (1 - Math.exp(-H / .12));
     this.loadE += (this.thr * (this.shift > 0 ? .55 : 1) - this.loadE) * (1 - Math.exp(-H / .1));
     // air system
     this.air -= Math.max(0, this.brk - pb) * .32; if (this.air < 8.2) this.pump = true; if (this.pump) { this.air += H * .16 * this.rpm / 900; if (this.air > 10) { this.pump = false; this.purged = (this.purged || 0) + 1; } } this.air = Math.max(5, this.air);

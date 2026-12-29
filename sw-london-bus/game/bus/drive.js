@@ -3,31 +3,43 @@
    auto = {on, target: s to finish at or null, stops: call at stops, dwell: seconds, cruise: m/s or null}; it also drives in title and menu phases.
    state.bus: z is the road under the wheels, heave the body's height above rest, gpitch/groll the slope under the wheels, pitch/roll the body in the world.
    root takes (x, z, y, h, gpitch, groll), root.body takes heave and the difference; both are written here every frame, after bus.update.
+   Reverse: b.reversing (always a boolean), b.gear 'R', event reverse {on}; see gearLever. Impacts: drive_impact.js.
    state.bus extras: rpm, load 0..1, gearNo, air (bar), pump, purge (counter), latG (+ = turning left), lonG, lock (road-wheel angle, rad), help, auto, odo, stuck, onKerb, grade, docking 0..1.
    pitch > 0 nose up, roll > 0 leaning to the offside: root.rotation z and x. Both already include kneeling. */
 import { clamp, damp, wrapAngle, lerp } from '../core/geo.js';
 import { Sim, overlap, lockAt, smooth, H, MPH, DMAX, G } from './drive_sim.js';
+import { createImpact } from './drive_impact.js';
 import { Track, wantSpeed, pedals, isPerson } from './drive_path.js';
 
 export async function create(ctx) {
   const b = ctx.state.bus, model = () => ctx.mods.bus, sim = new Sim(model()?.dims), D = sim.dims, FRONT = D.wheelbase / 2 + D.frontOverhang, DOOR = D.wheelbase / 2 + D.frontOverhang * .55, MID = (D.frontOverhang - D.rearOverhang) / 2;
   const auto = { on: ctx.q?.has?.('auto') || false, target: null, stops: true, dwell: 5, cruise: null, why: '', served: -1 };
-  let route = null, track = null, acc = 0, prev = null, n = 0, help = 1, hd = 0, stick = 0, doorWant = 0, kneelWant = 0, bHold = 0, bDown = false, kerbT = 0, stuckT = 0, offT = 0, overT = 0, hitT = 0, dwellT = 0, block = null, sig = null, list = [], people = [], turned = 0, lastS = 0, noHint = false, hornBtn = false, manualAt = 0, still = new Map(), want = { v: 0, why: '' }, harshT = { brake: 0, accel: 0, corner: 0 }, touched = new Map(), recS = -99, jamT = 0, waitT = 0, toot = 0, waved = new Map(), lb = 0, hz = false, near = [], cams = null, mirrors = null;
+  let route = null, track = null, acc = 0, prev = null, n = 0, help = 1, hd = 0, stick = 0, doorWant = 0, kneelWant = 0, bHold = 0, bDown = false, kerbT = 0, stuckT = 0, offT = 0, overT = 0, hitT = 0, dwellT = 0, block = null, sig = null, list = [], people = [], turned = 0, lastS = 0, noHint = false, hornBtn = false, manualAt = 0, still = new Map(), want = { v: 0, why: '' }, harshT = { brake: 0, accel: 0, corner: 0 }, touched = new Map(), recS = -99, jamT = 0, waitT = 0, toot = 0, waved = new Map(), lb = 0, hz = false, near = [], relT = 0, revHold = 0, fwdHold = 0, holdDoors = 0, cams = null, mirrors = null;
   const flat = { z: 0, kind: '' }, scratch = {};      // raw -1 = that cell is not loaded yet
   const surf = (x, y) => { const g = ctx.mods.ground; if (g && g.surface) { const r = g.surface(x, y, scratch); if (r && r.raw !== -1) return r; } flat.z = ctx.data.height(x, y); flat.kind = ''; return flat; };
   const autoOn = () => auto.on || ctx.phase === 'title' || ctx.phase === 'menu';
   const stops = () => { const N = ctx.mods.net, r = N && N.stops && route ? N.stops(route.id) : null; return r && r.length ? r : route ? route.stops : []; };
   const rect = () => { const p = sim.local(MID, 0, {}); return { x: p.x, y: p.y, h: sim.h, len: D.length, wid: D.width }; };
 
+  const impact = createImpact({ sim, emit: (n, e) => ctx.emit(n, e), now: () => clock, person: o => isPerson(o.kind), width: D.width, length: D.length, mid: MID, front: FRONT }); let clock = 0; b.reversing = false;
+  /* Reverse: standing still, let go of the brake, then press it again and hold it. Holding the brake after stopping never does it. In reverse the brake
+     pedal drives backwards and the accelerator is the brake; once stopped, the accelerator selects drive again. */
+  const setRev = on => { on = !!on; relT = revHold = fwdHold = 0; if (b.reversing === on) return; b.reversing = on; if (on) sim.hand = false; ctx.emit('reverse', { on }); };
+  function gearLever(T, B) {
+    const still = Math.abs(sim.v) < .05, shut = !doorWant && b.doors < .02 && b.kneel < .02; if (!shut) { setRev(false); return; }
+    if (b.reversing) { fwdHold = still && T > .1 ? fwdHold + H : 0; if (fwdHold > .2) setRev(false); return; }
+    if (!still || T > .1) { relT = revHold = 0; return; } if (B < .1) { relT += H; revHold = 0; } else if (relT > .08 && B > .35) { revHold += H; if (revHold >= .4) setRev(true); } else if (relT <= .08) relT = revHold = 0;
+  }
+
   function placed(e) {
     const r = ctx.data.routes[e.route] || route; if (!route || r !== route || !track) { route = r; track = new Track(r, D); track.surf = surf; }
     sim.place(b.x, b.y, b.h, b.z); sim.z = surf(b.x, b.y).z; sim.wt = null; sim.sampled = false;
     Object.assign(track, { dock: null, dockW: 0, user: 0, d1: 0, d2: 0, avoid: [], seen: [], waits: still }); lastS = b.s = e.s; b.off = 0; b.v = 0; b.ind = 0;
-    hd = stick = acc = stuckT = offT = dwellT = 0; block = null; sig = null; noHint = false; if (b.offroute) { b.offroute = false; ctx.emit('offroute', { on: false }); } still.clear(); touched.clear(); waved.clear(); waitT = 0; auto.served = -1;
+    hd = stick = acc = stuckT = offT = dwellT = 0; block = null; sig = null; noHint = false; if (b.offroute) { b.offroute = false; ctx.emit('offroute', { on: false }); } still.clear(); touched.clear(); waved.clear(); waitT = 0; auto.served = -1; setRev(false); impact.reset(); holdDoors = 0;
     for (const st of stops()) if (st.s < e.s + 1) auto.served = st.i;
     for (let i = 0; i < 90; i++) sim.step({ delta: 0, throttle: 0, brake: 1, lock: true }, surf, false); sim.hand = ctx.phase === 'drive' && !auto.on; sim.air = 9.6; prev = snap(); write(1); cams && cams.cut();
   }
-  ctx.on('bus:placed', placed);
+  ctx.on('bus:placed', placed); ctx.on('collision', () => { hitT = 1.2; });
   const place = (s, id) => { const r = ctx.data.routes[id] || route; ctx.placeBus(r, clamp(s, 0, r.drive.length)); };
   function clearAt(s) { const p = route.drive.at(s), h = route.drive.smoothHeading(s), me = { x: p.x + Math.cos(h) * MID, y: p.y + Math.sin(h) * MID, h, len: D.length + 1, wid: D.width + .3 }; for (const o of query(p.x, p.y, 14)) if (!isPerson(o.kind) && overlap(me, { ...o, len: o.len || 1, wid: o.wid || 1 })) return false; return true; }
   function recover() {
@@ -35,7 +47,7 @@ export async function create(ctx) {
     for (const d of again ? [16, 20, 25, 32, 40, 50, 0, -10, -20] : [0, 4, 8, -5, 13, -10, 18, 24, -16, 32, 40]) if (s + d > 1 && s + d < route.drive.length - 1 && clearAt(s + d)) { at = s + d; break; }
     const sv = auto.served, late = [doorWant, b.doors]; place(at); auto.served = sv; [doorWant, b.doors] = late; b.recovered = (b.recovered || 0) + 1; ctx.emit('recover', { s: at }); ctx.emit('toast', { text: 'Back in lane' });
   }
-  function query(x, y, r) { const o = []; for (const m of ['traffic', 'people', 'script', 'buildings', 'furniture']) { const f = ctx.mods[m]; if (f && f.obstaclesNear) try { const l = f.obstaclesNear(x, y, r); if (l) for (const e of l) o.push(e); } catch (e) { ctx.warn('drive obstacles ' + m, e); } } return o; }
+  function query(x, y, r) { const o = []; for (const m of ['traffic', 'people', 'script', 'buildings', 'furniture', 'nature']) { const f = ctx.mods[m]; if (f && f.obstaclesNear) try { const l = f.obstaclesNear(x, y, r); if (l) for (const e of l) o.push(e); } catch (e) { ctx.warn('drive obstacles ' + m, e); } } return o; }
 
   // ---- controls
   const setDoors = o => { doorWant = o ? 1 : 0; if (!o) kneelWant = 0; };
@@ -57,7 +69,7 @@ export async function create(ctx) {
   // ---- lane help. w -> 1: the helper steers. It yields to the stick unless the player is turning the same way as the road.
   function steerFor(ax, dt) {
     const lock = lockAt(sim.v, D.wheelbase); stick = damp(stick, ax, 14, dt); const m = Math.abs(stick), ps = Math.sign(stick) * lock * (.6 * m + .4 * m * m);
-    if (!help || !track || Math.abs(b.off) > 9) { b.help = 0; return ps; }
+    if (!help || !track || b.reversing || Math.abs(b.off) > 9) { b.help = 0; return ps; }
     const herr = Math.abs(wrapAngle(sim.h - route.drive.smoothHeading(b.s))); if (herr > 1.2) { b.help = 0; return ps; }
     const bend = track.tightAhead(b.s) ? track.bendAt(b.s) : 0;      // in a sharp corner, a push the right way means 'round the corner', not 'out of the lane'
     const ratio = m < .02 ? 1 : Math.max(clamp(hd / (ps || 1e-6), 0, 1), bend * ps > 0 ? .85 : 0), base = (help === 2 ? .97 : .8) * smooth(9, 6, Math.abs(b.off)), w = base * lerp(1, ratio, smooth(.05, .25, m));
@@ -100,8 +112,8 @@ export async function create(ctx) {
     // and where the present lock is really taking us
     if (track.seen?.length && sim.v > .5) turn: { let h = sim.h, x = sim.x, y = sim.y; for (let d = .75; d <= 6; d += .75) { h += .75 * Math.tan(sim.delta) / D.wheelbase; x += Math.cos(h) * .75; y += Math.sin(h) * .75; const me = { x: x + Math.cos(h) * MID, y: y + Math.sin(h) * MID, h, len: D.length, wid: D.width + .15 }; for (const e of track.seen) if (!e.person && Math.abs(e.v) < 1 && e.s > s && Math.hypot(e.o.x - me.x, e.o.y - me.y) < 9 && overlap(me, { ...e.o, len: e.o.len || 1, wid: e.o.wid || 1 })) { const v = Math.max(.35, Math.sqrt(2.4 * Math.max(0, d - 1.2))); if (v < want.v) want = { v, why: 'squeeze', a: -1.2 }; break turn; } } }
     auto.why = want.why; jamT = sim.v < .1 && (want.why === 'blocked' || want.why === 'oncoming') && !(sig && sig.state !== 'g' && sig.s - s < 70) ? jamT + dt : 0; if (jamT > 25) { jamT = 0; recS = s; recover(); return { throttle: 0, brake: .5 }; }
-    if (dwellT > 0) { dwellT -= dt; if (dwellT < 1.9) setDoors(false); if (dwellT < 1.2) b.ind = -1; return { throttle: 0, brake: .5 }; }
-    if (to !== null && to - s < .7 && sim.v < .08) { auto.served = next.i; dwellT = auto.dwell + 2; setDoors(true); ctx.emit('auto:stop', { stop: next.i, s: b.s, gap: gapNow() }); return { throttle: 0, brake: .5 }; }
+    if (dwellT > 0) { const R = ctx.mods.people?.riders; if (dwellT < 2.2 && dwellT > 1.9 && holdDoors < 20 && R && (R.job && (R.job.now || R.job.list.length) || R.off?.length)) { holdDoors += dt; return { throttle: 0, brake: .5 }; } dwellT -= dt; if (dwellT < 1.9) setDoors(false); if (dwellT < 1.2) b.ind = -1; return { throttle: 0, brake: .5 }; }
+    if (to !== null && to - s < .7 && sim.v < .08) { auto.served = next.i; dwellT = auto.dwell + 2; holdDoors = 0; setDoors(true); ctx.emit('auto:stop', { stop: next.i, s: b.s, gap: gapNow() }); return { throttle: 0, brake: .5 }; }
     if (to !== null && to - s < 45) b.ind = 1; else if (b.ind === 1 && !turnSoon()) b.ind = 0; else if (b.ind === -1 && sim.v > 5 && !turnSoon()) b.ind = 0; const ts = turnSoon(); if (ts && !(to !== null && to - s < 45)) b.ind = ts;
     // last half metre: creep right up to the mark
     const w = to !== null && to - s < 3 && to - s > .4 ? Math.max(want.why === 'stop' ? .45 : 0, want.v) : want.v; return pedals(sim, w, dt, true, want.a);
@@ -112,50 +124,42 @@ export async function create(ctx) {
 
   // ---- contact
   const TESTS = [[FRONT, .5], [FRONT, 0], [FRONT, -.5], [FRONT - D.length, .5], [FRONT - D.length, -.5], [0, .5], [0, -.5], [D.length * .25, .5], [D.length * .25, -.5]];
-  function contacts(dt) {
-    hitT -= dt; block = null; const me = rect();
-    for (const o of near) {
-      if (o.soft) continue; const box = { x: o.x, y: o.y, h: o.h || 0, len: o.len || .5, wid: o.wid || .5 }; if (Math.hypot(box.x - me.x, box.y - me.y) > 8 + box.len) continue; const c = overlap(me, box); if (!c) continue;
-      const k = o.id ?? o;
-      if (isPerson(o.kind)) { if (sim.v > .8 && !(touched.get(k) > ctx.time)) { touched.set(k, ctx.time + 6); ctx.emit('collision', { kind: 'person', speed: sim.v, obstacle: o }); } if (sim.v > 0) sim.v = Math.max(0, sim.v - 7 * dt); continue; }
-      resolve(c.nx, c.ny, c.d, o, dt);
+  const W0 = [], wp = {}, wq = {};
+  function contacts() {
+    hitT -= H; W0.length = 0;
+    if (Math.abs(b.off) > 4.2 || ctx.mods.buildings?.blockedAt) {
+      const solid = (x, y) => { const f = ctx.mods.buildings?.blockedAt; if (f && f(x, y)) return true; if (Math.abs(b.off) < 4.2) return false; const k = surf(x, y).kind; return k === 'garden' || k === 'water' || k === 'building'; };
+      for (let i = 0; i < TESTS.length; i++) {
+        const [f, l] = TESTS[i], p = sim.local(f, l * D.width, wp); if (!solid(p.x, p.y)) continue; let nx = 0, ny = 0; for (let a = 0; a < 6.28; a += .785) if (!solid(p.x + Math.cos(a) * .7, p.y + Math.sin(a) * .7)) { nx += Math.cos(a); ny += Math.sin(a); } let q = Math.hypot(nx, ny); if (q < .1) { sim.local(MID, 0, wq); nx = wq.x - p.x; ny = wq.y - p.y; q = Math.hypot(nx, ny); }
+        nx /= q; ny /= q; let d = .06; while (d < 1.2 && solid(p.x + nx * d, p.y + ny * d)) d += .06; W0.push({ i, x: p.x, y: p.y, nx: -nx, ny: -ny, d });
+      }
     }
-    if (Math.abs(b.off) > 4.2 || ctx.mods.buildings?.blockedAt) { const p = {}, solid = (x, y) => { const f = ctx.mods.buildings?.blockedAt; if (f && f(x, y)) return true; if (Math.abs(b.off) < 4.2) return false; const k = surf(x, y).kind; return k === 'garden' || k === 'water' || k === 'building'; };
-      for (const [f, l] of TESTS) { sim.local(f, l * D.width, p); if (!solid(p.x, p.y)) continue; let nx = 0, ny = 0; for (let a = 0; a < 6.28; a += .785) if (!solid(p.x + Math.cos(a) * .7, p.y + Math.sin(a) * .7)) { nx += Math.cos(a); ny += Math.sin(a); } const q = Math.hypot(nx, ny); if (q < .1) { nx = sim.x - p.x; ny = sim.y - p.y; } const Q = Math.hypot(nx, ny); resolve(nx / Q, ny / Q, .12, { kind: 'wall', v: 0 }, dt, p); break; } }
-  }
-  function resolve(nx, ny, d, o, dt, at) {
-    const c = Math.cos(sim.h), s = Math.sin(sim.h), f = nx * c + ny * s, ov = (o.v || 0) * Math.cos((o.h || 0) - sim.h), rel = sim.v - (o.kind === 'wall' ? 0 : ov), into = f < -.35 ? rel : Math.abs(rel) * .35, sp = Math.abs(sim.v);
-    if (sp < .02 && Math.abs(f) < .9 && Math.abs(o.v || 0) > .1) return;                      // something brushed past while we stood still: its problem
-    // traffic that brushes along us while we hold our line is its own fault: no shove, no blame
-    if ((Math.abs(o.v || 0) > .3 || o.still < 1.5 && Math.abs(f) < .5) && o.kind !== 'wall') { const arm = Math.abs((o.x - sim.x) * c + (o.y - sim.y) * s), ours = Math.max(0, -sim.v * f) + Math.max(0, -(nx * -s + ny * c) * Math.sign((o.x - sim.x) * c + (o.y - sim.y) * s) * sim.yaw * Math.min(arm, 5)); if (ours < .3) return; }
-    const push = Math.min(d, (sp > .3 ? .05 : .012)); sim.x += nx * push; sim.y += ny * push;
-    const lat = nx * -s + ny * c; if (Math.abs(lat) > .3 && sp > .1) { const arm = at ? (at.x - sim.x) * c + (at.y - sim.y) * s : (o.x - sim.x) * c + (o.y - sim.y) * s; sim.h += clamp(lat * Math.sign(arm) * .004, -.004, .004); }
-    if (f < -.35 && sim.v > 0) { sim.v = Math.min(sim.v, Math.max(0, ov)); block = o; } else if (f > .35 && sim.v < 0) sim.v = 0; else sim.v *= 1 - 1.2 * dt;
-    if (hitT <= 0 && into > .25 && !(o.v > sp && f > .5)) { hitT = 1.2; sim.vp -= Math.min(.25, into * .05); ctx.emit('collision', { kind: o.kind || 'object', speed: into, obstacle: o }); } if (into > .25) hitT = Math.max(hitT, .5);
+    block = impact.step(near, W0);
   }
 
   function follow(dt) {                                              // where are we on the route
     const L = route.drive; let r = L.nearest(sim.x, sim.y, noHint ? null : b.s, noHint ? undefined : 22);
     if (Math.abs(r.off) > 14 && n % 30 === 0) { const g = L.nearest(sim.x, sim.y, b.s, 260); if (Math.abs(g.off) < Math.abs(r.off) - 4) r = g; }
     b.s = r.s; b.off = r.off; b.limit = route.limitAt(r.s); if (Math.abs(r.off) < 6) lastS = r.s;
-    const herr = Math.abs(wrapAngle(sim.h - L.smoothHeading(r.s))), bad = Math.abs(r.off) > 9 || herr > 2.2 && sim.v > 1; offT = bad ? offT + dt : 0; if (autoOn() && (offT > 3 || Math.abs(r.off) > 30)) return recover();
+    const herr = Math.abs(wrapAngle(sim.h - L.smoothHeading(r.s))), bad = Math.abs(r.off) > 9 || herr > 2.2 && sim.v > 1; offT = bad && !b.reversing ? offT + dt : 0; if (autoOn() && (offT > 3 || Math.abs(r.off) > 30)) return recover();
     const tell = (n, d) => { if (!ctx.state.shift) ctx.emit(n, d); };    // during a shift play/game.js announces and scores these itself
     if (!b.offroute && offT > 1.6) { b.offroute = true; tell('offroute', { on: true }); } else if (b.offroute && Math.abs(r.off) < 5 && herr < 1) { b.offroute = false; tell('offroute', { on: false }); }
   }
   function watch(dt) {                                               // events for scoring and sound
-    const g = { brake: -sim.ax, accel: sim.ax, corner: Math.abs(sim.ay) }, T = { brake: .27, accel: .23, corner: .24 };
-    for (const k in g) { const h = harshT[k]; if (h > 0 && g[k] < T[k] * .7) harshT[k] = Math.max(0, h - dt); else if (!(h > 0) && g[k] > T[k] && Math.abs(sim.v) + (k === 'brake' ? 1 : 0) > .7 && hitT <= 0) { harshT[k] = 1.5; ctx.emit('harsh', { type: k, g: g[k] }); } }
+    const sg = sim.v < 0 ? -1 : 1, g = { brake: -sim.ax * sg, accel: sim.ax * sg, corner: Math.abs(sim.ay) }, T = { brake: .27, accel: .23, corner: .24 };
+    for (const k in g) { const h = harshT[k]; if (h > 0 && g[k] < T[k] * .7) harshT[k] = Math.max(0, h - dt); else if (!(h > 0) && g[k] > T[k] && !b.reversing && Math.abs(sim.v) + (k === 'brake' ? 1 : 0) > .7 && hitT <= 0) { harshT[k] = 1.5; ctx.emit('harsh', { type: k, g: g[k] }); } }
     const by = sim.v / MPH - b.limit; overT = by > 2.5 ? overT + dt : 0; if (overT > 1.2) { overT = -.8; if (!ctx.state.shift) ctx.emit('overspeed', { by }); }
-    if (Math.abs(b.ind) === 1 && !autoOn()) { const y = sim.yaw * b.ind; if (y > .09) turned = 1; else if (turned && y < .025) { b.ind = 0; turned = 0; } }
-    const st = b.throttle > .3 && sim.v < .25 && !b.doors && !sim.hand && (block || !b.docking); stuckT = st && block ? stuckT + dt : Math.max(0, stuckT - dt * 2); b.stuck = stuckT > 1.5;
+    if (Math.abs(b.ind) === 1 && !autoOn() && !b.reversing) { const y = sim.yaw * b.ind; if (y > .09) turned = 1; else if (turned && y < .025) { b.ind = 0; turned = 0; } }
+    const st = b.throttle > .3 && Math.abs(sim.v) < .25 && !b.doors && !sim.hand && (block || !b.docking); stuckT = st && block ? stuckT + dt : Math.max(0, stuckT - dt * 2); b.stuck = stuckT > 1.5;
     const patience = block && block.v !== undefined && /car|van|bus|lorry|truck|taxi|moving/.test(block.kind || '') && !block.parked ? 12 : 4; if (stuckT > patience) recover();
     if (bDown) { bHold += dt; if (bHold > 1.3) { bDown = false; if (Math.abs(b.off) > 1.6 || stuckT > .5 || b.offroute || Math.abs(wrapAngle(sim.h - route.drive.smoothHeading(b.s))) > .35) recover(); } }
   }
   function fixed() {
     n++; const a = autoOn(), ax = ctx.mods.input?.axes || AX0; let u; const next = n % 3 === 0 ? (P.next = plan(3 * H)) : P.next;
+    clock += H; if (a && b.reversing) setRev(false);
     if (a) { u = n % 3 === 0 || !P.u ? (P.u = autopilot(next, 3 * H)) : P.u; b.throttle = u.throttle; b.brake = u.brake; sim.hand = dwellT > 1.2 || auto.target !== null && b.s > auto.target - .8 && sim.v < .1; u = { delta: hd, ...u }; }
-    else { b.throttle = clamp(ax.throttle || 0, 0, 1); b.brake = clamp(ax.brake || 0, 0, 1); u = { delta: steerFor(clamp(ax.steer || 0, -1, 1), H), throttle: b.throttle, brake: b.brake, keepHand: ctx.time - manualAt < .8 }; }
-    if (ctx.phase === 'report') u = { delta: sim.delta, throttle: 0, brake: .45 };
+    else { const T = clamp(ax.throttle || 0, 0, 1), B = clamp(ax.brake || 0, 0, 1); if (ctx.phase === 'drive') gearLever(T, B); else relT = revHold = 0; b.throttle = b.reversing ? B : T; b.brake = b.reversing ? T : B; u = { rev: b.reversing, delta: steerFor(clamp(ax.steer || 0, -1, 1), H), throttle: b.throttle, brake: b.brake, keepHand: ctx.time - manualAt < .8 }; }
+    if (ctx.phase === 'report') u = { rev: b.reversing, delta: sim.delta, throttle: 0, brake: .45 };
     // doors, kneeling
     const o = b.doors; if (doorWant && Math.abs(sim.v) < .25) b.doors = Math.min(1, o + H / 1.5); else if (!doorWant) b.doors = Math.max(0, o - H / 1.8);
     if (b.doors === 1 && o < 1) { sim.air -= .25; ctx.emit('doors:open'); } if (b.doors === 0 && o > 0) { sim.air -= .2; ctx.emit('doors:closed'); }
@@ -165,13 +169,13 @@ export async function create(ctx) {
     const kerb = sim.step(u, surf, n % 2 === 0); kerbT -= H;
     const up = sim.kinds.reduce((q, k) => q + (k === 'foot' || k === 'grass' || k === 'garden' || k === 'water' ? 1 : 0), 0); b.onKerb = up; sim.drag = up * .28;
     if (kerb && Math.abs(sim.v) > .25) { sim.vz += .12 * kerb; sim.vp += .03 * (kerb === 1 ? 1 : -1); sim.v *= .86; if (kerbT <= 0) { kerbT = .7; ctx.emit('kerb', { speed: Math.abs(sim.v) }); } }
-    if (n % 2 === 0) contacts(2 * H); follow(H); watch(H);
+    contacts(); follow(H); watch(H);
   }
   const P = { next: null, u: null }, AX0 = { steer: 0, throttle: 0, brake: 0, lookX: 0, lookY: 0 };
   const KEY = ['x', 'y', 'z', 'pitch', 'roll', 'v', 'delta'], snap = () => { const o = { h: sim.h, zg: sim.zg ?? sim.z, pg: sim.pg || 0, rg: sim.rg || 0 }; for (const k of KEY) o[k] = sim[k]; return o; };
   function write(t) {
     const p = prev || snap(); b.x = lerp(p.x, sim.x, t); b.y = lerp(p.y, sim.y, t); const zg = sim.zg ?? sim.z; b.z = lerp(p.zg, zg, t); b.heave = lerp(p.z, sim.z, t) - b.z; b.gpitch = lerp(p.pg, sim.pg || 0, t); b.groll = lerp(p.rg, sim.rg || 0, t); b.h = wrapAngle(p.h + wrapAngle(sim.h - p.h) * t); b.pitch = lerp(p.pitch, sim.pitch, t); b.roll = lerp(p.roll, sim.roll, t); b.v = lerp(p.v, sim.v, t);
-    b.lock = lerp(p.delta, sim.delta, t); b.steer = b.lock / DMAX; b.a = sim.a; b.handbrake = sim.hand; b.gear = sim.hand ? 'N' : 'D'; b.gearNo = sim.gear; b.rpm = sim.rpm; b.load = sim.loadE; b.air = sim.air; b.pump = sim.pump; b.purge = sim.purged || 0; b.latG = sim.ay; b.lonG = sim.ax; b.odo = sim.odo; b.grade = sim.grade || 0; b.hold = sim.hold; b.auto = autoOn(); b.horn = hornBtn || toot > ctx.time; b.braking = sim.brk > .04;
+    b.lock = lerp(p.delta, sim.delta, t); b.steer = b.lock / DMAX; b.a = sim.a; b.handbrake = sim.hand; b.gear = b.reversing ? 'R' : sim.hand ? 'N' : 'D'; b.gearNo = sim.gear; b.rpm = sim.rpm; b.load = sim.loadE; b.air = sim.air; b.pump = sim.pump; b.purge = sim.purged || 0; b.latG = sim.ay; b.lonG = sim.ax; b.odo = sim.odo; b.grade = sim.grade || 0; b.hold = sim.hold; b.auto = autoOn(); b.horn = hornBtn || toot > ctx.time; b.braking = sim.brk > .04;
   }
   function update(dt) {
     if (!route) { if (ctx.phase === 'title' && !ctx.q?.has?.('shot')) place((ctx.data.routes['R68-in'].stops[19]?.s || 200) + 60, 'R68-in'); else { cams && cams.update(dt); return; } }
@@ -181,7 +185,7 @@ export async function create(ctx) {
     const M = model(), r = M?.root; if (r) { r.position.set(b.x, b.z, -b.y); if (M.body) { r.rotation.set(b.groll, b.h, b.gpitch, 'YXZ'); M.body.position.y = b.heave; M.body.rotation.set(b.roll - b.groll, 0, b.pitch - b.gpitch); } else r.rotation.set(b.roll, b.h, b.pitch, 'YXZ'); r.updateMatrixWorld(true); }
     if (cams) cams.update(dt); if (mirrors) mirrors.update(dt);
   }
-  const api = { update, get auto() { return auto; }, set auto(v) { if (v && typeof v === 'object') Object.assign(auto, v); else { auto.on = !!v; auto.target = null; } }, sim, dims: D, front: FRONT, doorOffset: DOOR, reset: place, recover, setDoors, setHelp: v => { help = v; }, get help() { return help; }, setCam: c => cams && cams.set(c), cycleCam: d => cams && cams.cycle(d), obstacles: () => list, occupied: (r = 20) => query(sim.x, sim.y, r), gap: gapNow, get want() { return want; }, get signal() { return sig; }, get track() { return track; }, get route() { return route; }, get cams() { return cams; }, get mirrors() { return mirrors; } };
+  const api = { update, impact, reverse: on => { if (Math.abs(sim.v) < .05 || !on) setRev(on); }, get auto() { return auto; }, set auto(v) { if (v && typeof v === 'object') Object.assign(auto, v); else { auto.on = !!v; auto.target = null; } }, sim, dims: D, front: FRONT, doorOffset: DOOR, reset: place, recover, setDoors, setHelp: v => { help = v; }, get help() { return help; }, setCam: c => cams && cams.set(c), cycleCam: d => cams && cams.cycle(d), obstacles: () => list, occupied: (r = 20) => query(sim.x, sim.y, r), gap: gapNow, get want() { return want; }, get signal() { return sig; }, get track() { return track; }, get route() { return route; }, get cams() { return cams; }, get mirrors() { return mirrors; } };
   if (ctx.THREE) {
     try { cams = (await import('./cams.js')).createCams(ctx, api); } catch (e) { ctx.warn('cams', e); }
     try { mirrors = (await import('./mirrors.js')).createMirrors(ctx, api); } catch (e) { ctx.warn('mirrors', e); }
