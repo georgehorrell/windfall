@@ -12,11 +12,11 @@ vec3 windAt( vec3 w, float sway, float flutter, float ph ) {
 }
 `;
 const VTX = /* glsl */`
-attribute vec4 aux; attribute vec3 iE; attribute vec4 iT; varying vec2 vQ; varying vec4 vA; varying vec4 vT;
+attribute vec4 aux; attribute vec3 iE; attribute vec4 iT; varying vec2 vQ; varying vec4 vA; varying vec4 vT; varying float vUp;
 ` + WIND;
 /* branches never reach low over the carriageway: buses comb them back */
 const MOVE = /* glsl */`
-vQ = uv; vA = aux; vT = iT;
+vQ = uv; vA = aux; vT = iT; vUp = position.y;
 #ifdef USE_INSTANCING
 { vec3 o = instanceMatrix[ 3 ].xyz; vec3 w = ( instanceMatrix * vec4( transformed, 1. ) ).xyz, r = w - o; float k = length( iE.xy );
   if ( k > 0. ) { vec2 e = iE.xy / k; float q = dot( r.xz, e ), lim = k + .2 + max( 0., r.y - 4.4 ) * 2.2; if ( q > lim ) r.xz -= e * ( q - lim ) * .92; }
@@ -47,9 +47,11 @@ export function treeMaterial() {
   m.defines.THRU = '1.15'; m.onBeforeCompile = s => {
     Object.assign(s.uniforms, N);
     s.vertexShader = VTX + 'varying float vFade;\n' + after(s.vertexShader, 'begin_vertex', MOVE + '\nvFade = 1.;\n#ifdef USE_INSTANCING\nvFade = iE.z;\n#endif\n');
-    let f = 'varying vec2 vQ; varying vec4 vA, vT; varying float vFade; uniform sampler2D cards, bark, barkN; uniform float uWet;\n' + COVER + s.fragmentShader;
+    let f = 'varying vec2 vQ; varying vec4 vA, vT; varying float vFade, vUp; uniform sampler2D cards, bark, barkN; uniform float uWet;\n' + COVER + s.fragmentShader;
     f = swap(f, 'map_fragment', /* glsl */`
-      float isCard = step( .5, vA.x ), lodC = mipOf( vQ * 1280. ); vec4 tc = texture2D( cards, vQ ), tb = texture2D( bark, vQ ); vec3 nb = vec3( texture2D( barkN, vQ ).xy * 2. - 1., 0. ); nb.z = sqrt( max( 0., 1. - dot( nb.xy, nb.xy ) ) );
+      float isCard = step( .5, vA.x ), lodC = mipOf( vQ * 1280. ); float birch = step( .5, vQ.x ) * step( vQ.x, .6667 ) * ( 1. - isCard ), foot = birch * step( vUp, .75 + .45 * sin( vQ.x * 113. ) * sin( vQ.y * 9. + vQ.x * 40. ) + .25 * sin( vQ.y * 31. ) );      // an old birch is black and cracked at the foot: the oak strip, darkened
+      vec2 qb = vQ - vec2( foot * .33333, 0. ); vec4 tc = texture2D( cards, vQ ), tb = texture2D( bark, qb ); tb.rgb *= mix( vec3( 1. ), vec3( .5, .47, .45 ), foot ); tb.rgb = mix( tb.rgb, vec3( .085, .042, .03 ), birch * ( 1. - foot ) * smoothstep( .12, .3, vA.z ) * .85 );      // and red-brown in the thin twigs
+      vec3 nb = vec3( texture2D( barkN, qb ).xy * 2. - 1., 0. ); nb.z = sqrt( max( 0., 1. - dot( nb.xy, nb.xy ) ) );
       float ca = tc.a * ( 1. + lodC * .32 ), cw = max( fwidth( ca ) * .6, .02 ); ca = clamp( ( ca - .42 ) / cw + .5, 0., 1. );
       float n0 = ign( gl_FragCoord.xy ); if ( vFade < 0. ? n0 < - vFade : n0 > vFade ) discard;      // coming in: grows with the fade; going out: the same dots, taken away
       vec3 leaf = tc.rgb * vT.rgb; diffuseColor.rgb = mix( tb.rgb * mix( 1., .62, uWet ) * vT.w, leaf * mix( 1., .82, uWet ), isCard ); diffuseColor.a = mix( 1., ca, isCard ); if ( diffuseColor.a < .06 ) discard;`);
@@ -58,7 +60,7 @@ export function treeMaterial() {
       else { vec3 q0 = dFdx( - vViewPosition ), q1 = dFdy( - vViewPosition ); vec2 s0 = dFdx( vQ * vec2( 6., 1. ) ), s1 = dFdy( vQ * vec2( 6., 1. ) ); vec3 P = cross( q1, normal ), Q = cross( normal, q0 ), T = P * s0.x + Q * s1.x, B = P * s0.y + Q * s1.y; float dt = max( dot( T, T ), dot( B, B ) ); if ( dt > 0. ) { float k = inversesqrt( dt ); normal = normalize( T * k * nb.x * 1.2 - B * k * nb.y * 1.2 + normal * max( nb.z, .3 ) ); } }`);
     f = swap(f, 'aomap_fragment', 'float ao = vA.y; reflectedLight.indirectDiffuse *= ao; reflectedLight.indirectSpecular *= ao * ao * ( isCard > .5 ? .35 : .8 ); reflectedLight.directDiffuse *= mix( 1., ao, .35 ); reflectedLight.directSpecular *= mix( .6, .25, isCard );');
     s.fragmentShader = after(f, 'dithering_fragment', ALPHA_OUT);
-  }; m.customProgramCacheKey = () => 'tree2'; return m;
+  }; m.customProgramCacheKey = () => 'tree3'; return m;
 }
 export function treeDepth() {
   const m = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide }); m.onBeforeCompile = s => { Object.assign(s.uniforms, N);

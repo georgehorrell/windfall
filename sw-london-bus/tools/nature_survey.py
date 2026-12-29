@@ -13,6 +13,7 @@ WALL, WALLHEDGE, HEDGE, WALLRAIL, FENCE, LAUREL, PLATE, PANELLED = range(8)
 FIX_CLEAR = [(5160, 5193, 1), (5265, 5292, 1), (5809, 5831, 1)]                      # boundaries here are replaced by FIX_LINES: s0, s1, side
 FIX_LINES = [(5165, 5191, 5.3, PANELLED, 2.2, 0), (5265, 5285, 5.3, PLATE, 1.8, 0), (5285.5, 5288.5, 5.3, WALL, 1.9, 199), (5809, 5813, 5.6, WALL, .9, 199), (5818, 5830, 5.6, WALL, .9, 199)]      # s0, s1, off, type, height, seed
 FIX_TREES = [(5285, 5302, 3, 28), (5803, 5822, 3, 13)]                                # no trees between s0 and s1, off0 to off1: not in the photos
+RENDER = 8
 def btype(k, note):
     t = (k + ' ' + note).lower(); w = 'wall' in k.lower() or 'brick' in k.lower()
     if 'close-boarded' in t or 'picket' in k or 'fence' in k: return FENCE
@@ -120,9 +121,10 @@ class Survey:
                 for g in (1, -1): s.run(ss - 11, ss + 11, g, PLATE, 1.8, 0)
             elif k[0:1] == '#' or k in ('hedge', 'wall', 'fence', 'street_wall', 'low_wall', 'planters', 'raised_bed', 'railing', 'boundary'):
                 k = k.lstrip('#')
-                if 'open' in k: continue
+                if 'open' in k or 'guard rail' in low: continue                                    # guard rails are furniture
                 ty = btype(k, nt); h = o.get('height') or {WALL: .8, FENCE: 1.2, HEDGE: 1.5, LAUREL: 2}.get(ty, 1.1); red = not any(w in low + str(o.get('colour', '')) for w in ('stock', 'buff', 'yellow', '#5b46', '#a07c', '#7d66', 'render')); u = hsh(h * 7, (rng or (0,))[0], 5)
                 sd = seed(red, 1 if 'black' in low else 3 if 'dark' in low or 'weathered' in low else 5 if 'brown' in low or 'timber' in low else 2 if 'green' in low and ty == FENCE else None, ty in (WALL, WALLRAIL, WALLHEDGE), u)
+                if ty == WALL and 'render' in low and 'brick wall' not in low: ty = RENDER; sd = 2 if 'white' in low else 1 if 'tan' in low else 0
                 if rng: s.run(*rng, sg, ty, h, sd)
                 elif line and len(line) > 1:
                     a, b = pr(line[0]), pr(line[-1]); m = np.mean(np.array(line, float), 0); p, _, n = s.frame(pr(m)); o_ = float((m - p) @ n)

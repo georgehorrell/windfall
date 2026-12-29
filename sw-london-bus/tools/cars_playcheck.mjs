@@ -5,7 +5,7 @@ const { chromium } = createRequire('/')('playwright'); const a = process.argv, g
 const sv = await serve(0, g('dir', 'game')), b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const p = await b.newPage({ viewport: { width: 320, height: 148 } }), seen = new Set(), log = m => { if (!seen.has(m) && seen.size < 60) { seen.add(m); console.log('!', m.slice(0, 600)); } };
 p.on('console', m => m.type() === 'error' && log(m.text())); p.on('pageerror', e => log('PAGEERROR ' + e.message)); p.on('response', r => r.status() >= 400 && log(r.status() + ' ' + r.url()));
-await p.goto(`http://127.0.0.1:${sv.port}/index.html?shot&nearonly&route=${g('route', 'R68-in')}&from=${g('from', 19)}&to=${g('to', 26)}&hour=${g('hour', 15)}&weather=${g('weather', 'clear')}`);
+await p.goto(`http://127.0.0.1:${sv.port}/index.html?shot&nearonly&route=${g('route', 'R68-in')}&from=${g('from', 19)}&to=${g('to', 26)}&hour=${g('hour', 15)}&tseed=${g('seed', 7)}&weather=${g('weather', 'clear')}`);
 await p.waitForFunction(() => document.title === 'SHOT READY', null, { timeout: 240000, polling: 500 });
 await p.evaluate(() => {
   const c = window.__bus; c.renderer.render = () => {}; if (c.mods.light) c.mods.light.render = () => {}; if (c.mods.drive) c.mods.drive.auto = true;
@@ -27,5 +27,5 @@ for (; t < max;) {
 }
 const R = await p.evaluate(() => ({ hits: window.__hits, vv: [...window.__vv.values()], stat: window.__stat, sim: window.__bus.mods.traffic.sim && window.__bus.mods.traffic.sim.stats }));
 if (g('trace', 0) != 0) { for (const h of R.hits) { console.log('HIT', h.t, h.kind, h.speed ?? '', h.id ?? '', 'traffic', h.traffic, h.s ?? ''); if (h.trail) for (const r of [].concat(h.trail)) console.log('    ', JSON.stringify(r)); if (h.near) { console.log('    ', JSON.stringify(h.near.slice(0, 6))); for (const v of h.near[6]) if (Math.abs(v.rel[0]) < 26 && Math.abs(v.rel[1]) < 9) console.log('      ', JSON.stringify(v)); } } for (const h of R.vv) console.log('VV', JSON.stringify(h)); }
-console.log(JSON.stringify({ hour: g('hour', 15), t, busHits: R.hits.filter(h => h.traffic && h.kind !== 'recover').length, otherHits: R.hits.filter(h => !h.traffic).length, recovers: R.hits.filter(h => h.kind === 'recover').length, vehicleHits: R.vv.length, heldSeconds: Math.round(R.stat.held), sim: R.sim }));
+console.log(JSON.stringify({ hour: g('hour', 15), seed: g('seed', 7), t, busHits: R.hits.filter(h => h.traffic && h.kind !== 'recover').length, otherHits: R.hits.filter(h => !h.traffic).length, recovers: R.hits.filter(h => h.kind === 'recover').length, vehicleHits: R.vv.length, heldSeconds: Math.round(R.stat.held), sim: R.sim }));
 console.log('done', ((Date.now() - t0) / 1000).toFixed(0) + 's real'); await b.close(); sv.close(); process.exit(0);

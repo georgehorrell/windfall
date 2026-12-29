@@ -1,0 +1,11 @@
+/* The whole of a route at full density, in parts side by side: nothing may lock up.
+   node tools/cars_routecheck.mjs [routes=R68-in,R68-out,33-in,33-out] [n=78] [seed=1] [par=1]
+   Fails if the bus stands over 90 s for anything but a red light, a ring of vehicles waits for itself over 15 s, or the bus does not get to the end of its part. */
+import { execFile } from 'child_process'; import path from 'path'; import fs from 'fs'; import zlib from 'zlib'; import { fileURLToPath } from 'url';
+const T = path.dirname(fileURLToPath(import.meta.url)), g = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || k + '=' + d).slice(k.length + 1), all = JSON.parse(zlib.gunzipSync(fs.readFileSync(T + '/../game/data/routes.json.gz')));
+const jobs = []; for (const id of g('routes', 'R68-in,R68-out,33-in,33-out').split(',')) { const r = all.find(r => r.route + '-' + r.dir === id); if (!r) { console.log('no route', id); process.exitCode = 1; continue; } for (let a = 0; a < r.stops.length - 1; a += 6) jobs.push([id, a, Math.min(r.stops.length - 1, a + 6)]); }
+let bad = 0, done = 0; const one = ([id, a, b]) => new Promise(ok => execFile('node', [T + '/cars_simcheck.mjs', 'route=' + id, 'from=' + a, 'last=' + b, 'minutes=25', 'n=' + g('n', 78), 'seed=' + g('seed', 1)], { maxBuffer: 1e7 }, (e, out) => {
+  let r; try { r = JSON.parse(out.trim().split('\n').pop()); } catch { bad++; console.log('FAIL', id, a, b, 'crashed', String(e).slice(0, 300)); return ok(); }
+  const f = []; if (r.stood > 90) f.push(`stood ${r.stood} s at ${r.stoodAt}: ${r.stoodFor}`); if (r.ring > 15) f.push('rings: ' + r.rings.join(' || ')); if (r.busStops < b - a) f.push(`only ${r.busStops} of ${b - a} stops, s ${r.endS}`); if (f.length) bad++;
+  console.log(f.length ? 'FAIL' : 'ok  ', id, `stops ${a}-${b}`, r.simMin + ' min', 'stood', r.stood, 's, ring', r.ring, 's, hits', r.collisions, 'bus', r.busCollisions, 'red', r.redRun, 'resolved', r.resolved, 'ghosts', r.droveThrough, r.msPerFrame + ' ms', f.join('\n       ')); ok(); }));
+await Promise.all(Array.from({ length: +g('par', 1) }, async () => { while (jobs.length) { await one(jobs.shift()); done++; } })); if (!done) bad = 1; console.log(bad ? bad + ' of ' + done + ' parts failed' : 'all ' + done + ' parts ok'); process.exit(bad ? 1 : 0);

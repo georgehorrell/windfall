@@ -14,7 +14,7 @@ export async function world() {
 }
 /* ground.js needs a browser for its textures, so read the same kind raster it uses */
 async function bakedGround(ctx) {
-  let G; try { G = await import('../game/world/ground.js'); } catch (e) { console.error('ground: ' + e.message); return; } const zlib = await import('zlib'), dir = path.join(GAME, 'data/ground'), cells = new Map(); if (!fs.existsSync(dir) || !G.decode) return;
+  let G; try { G = await import('../game/world/ground_cell.js'); } catch (e) { console.error('ground: ' + e.message); return; } const zlib = await import('zlib'), dir = path.join(GAME, 'data/ground'), cells = new Map(); if (!fs.existsSync(dir) || !G.decode) throw new Error('no ground raster: kerbs would not be tested');
   const src = fs.readFileSync(path.join(GAME, 'world/ground.js'), 'utf8'), KIND = JSON.parse(src.match(/const KIND = (\[[^\]]*\])/)[1].replace(/'/g, '"'));
   const get = (cx, cy) => { const k = cx + '_' + cy; if (!cells.has(k)) { const f = path.join(dir, k + '.bin.gz'); let c = null; if (fs.existsSync(f)) try { const b = zlib.gunzipSync(fs.readFileSync(f)); c = G.decode(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); } catch {} cells.set(k, c); } return cells.get(k); };
   return { get, surface(x, y, o = {}) { const cx = Math.floor(x / 250), cy = Math.floor(y / 250), c = get(cx, cy), k = c ? c.ras[((y - cy * 250) * 2 | 0) * 500 + ((x - cx * 250) * 2 | 0)] : -1; o.kind = k === 20 ? 'water' : k < 0 ? 'grass' : KIND[k]; o.z = ctx.data.height(x, y) + (k < 0 || KIND[k] === 'road' ? 0 : .12); o.raw = k; return o; } };

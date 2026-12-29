@@ -95,7 +95,7 @@ class Place:
             m += s.tree(x, y, sp, min(1.8, max(.35, H / SH[sp]))); s.kn[int(x // 10), int(y // 10)].append((x, y))
         print('trees measured from the air', m, 'of', len(a))
         for ty, h, sd, P in s.sv.lines:
-            g = LineString(P).difference(shapely.union_all([s.rpoly[i].buffer(.4) for i in s.rd.query(LineString(P).buffer(1))] or [Polygon()]))
+            g = LineString(P).difference(shapely.union_all([s.rpoly[i].buffer(.4) for i in s.rd.query(LineString(P).buffer(1))] + [q.buffer(.3) for i in s.bt.query(LineString(P).buffer(1.6)) for q in getattr(LineString(P).intersection(s.B[i].buffer(1.5)), 'geoms', [LineString(P).intersection(s.B[i].buffer(1.5))]) if q.length > 3] or [Polygon()]))      # not where a building stands right behind: that is its own wall
             for l in getattr(g, 'geoms', [g]):
                 if l.geom_type != 'LineString' or l.length < .5: continue
                 for a in np.arange(0, l.length, 40):                       # short runs, so each lands in its own cell
@@ -217,12 +217,30 @@ class Place:
             if d > 4 and rr.random() < .3:
                 q = np.array(l.interpolate(rr.uniform(.2, .8) * L).coords[0]) - f * min(d - 1.8, rr.uniform(1, 3))
                 if BU.distance(Point(*q)) > 1.7: s.tree(*q, pick([('small', 3), ('cherry', 3), ('evergreen', 2), ('birch', 1), ('conifer', .7)], float(rr.random())), float(rr.uniform(.5, .82)), 3.)
+    def shops(s):
+        """nothing between a shopfront and the street: boundaries within 6 m of the glass go, and so do the stubs that leaves (data/shops.json from tools/furniture_shops.mjs)"""
+        f = ROOT + '/data/shops.json'; A = []
+        if not os.path.exists(f): return print('no data/shops.json: boundaries before shops stay')
+        for x, y, h, w, *_ in json.load(open(f))['s']:
+            c, q = math.cos(h), math.sin(h); A.append(Polygon([(x + c * o - q * t, y + q * o + c * t) for o, t in ((-.3, -w / 2 - .2), (6, -w / 2 - .2), (6, w / 2 + .2), (-.3, w / 2 + .2))]))
+        T = STRtree(A); n = 0
+        for k, o in s.out.items():
+            cx, cy = map(int, k.split('_')); F = []
+            for a in o['f']:
+                P = [(cx * 250 + a[i] / 10, cy * 250 + a[i + 1] / 10) for i in range(3, len(a) - 1, 2)]; g = LineString(P) if len(P) > 1 else None; hit = [A[i] for i in T.query(g, 'intersects')] if g else []
+                if not hit: F.append(a); continue
+                n += 1
+                for l in getattr(d := g.difference(shapely.union_all(hit)), 'geoms', [d]):
+                    if l.length > 1.5: F.append(a[:3] + [int(round((v - (cx if i % 2 == 0 else cy) * 250) * 10)) for i, v in enumerate(np.array(l.coords).ravel())])
+            o['f'] = F
+        print('boundaries cut back from shopfronts', n)
 def main():
     import shapely.ops
     s = Place(); s.known(); s.street(); s.parks_(); keys = sorted(load('data/buildings.json.gz')['cells'])
     for i, k in enumerate(keys): s.fronts(*map(int, k.split('_')))
     s.gardens(); out = os.path.join(ROOT, 'game/data/nature'); os.makedirs(out, exist_ok=True); n = 0
     for f in os.listdir(out): os.remove(os.path.join(out, f))
+    s.shops()
     for k, o in s.out.items():
         b = gzip.compress(json.dumps(o, separators=(',', ':')).encode(), 9, mtime=0); n += len(b); open(f'{out}/{k}.json.gz', 'wb').write(b)
     json.dump(sorted(s.out), open(out + '/index.json', 'w')); C = collections.Counter(t[2] for o in s.out.values() for t in o['t']); print({n: C[i] for n, i in SP.items()}, sum(C.values()), 'fronts', sum(len(o['f']) for o in s.out.values()), 'shrubs', sum(len(o['s']) for o in s.out.values()), len(s.out), 'cells', n, 'bytes')

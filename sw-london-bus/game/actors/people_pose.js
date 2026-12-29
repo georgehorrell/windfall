@@ -3,53 +3,77 @@ import * as THREE from 'three';
 import { clamp, damp, wrapAngle } from '../core/geo.js';
 import { ARM, LEG, HEAD, NECK, SP1, SP2, SP3 } from './people_rig.js';
 const ID = new THREE.Quaternion(), hq = new THREE.Quaternion(), hq2 = new THREE.Quaternion(), pole = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), M = new THREE.Matrix4();
-/* Each arm pose: (o, S shoulder, k size, s +1 right / -1 left, person, time) -> wrist x y z; e elbow direction; d finger direction; n palm direction; g finger curl; look = nod in radians */
-const T = { x: 0, y: 0, z: 0, e: [0, -1, 0], d: [1, 0, 0], n: [0, -1, 0], g: .5, th: .3, free: false };
-const put = (x, y, z, e, d, n, g = .5, th = .3) => { T.x = x; T.y = y; T.z = z; T.e = e; T.d = d; T.n = n; T.g = g; T.th = th; T.free = !d; };
+/* Each arm pose: (S shoulder, k size, s +1 right / -1 left, person, time, figure, rig). Where: the wrist, or with hold the point of the hand given there (along the fingers, out of the palm, towards the thumb).
+   e elbow direction. Hand: put() takes the wrist's own angles, so it is natural whatever the arm does: r roll of the forearm (0 thumb up, + palm up, - palm down), b bend towards the palm, t tilt towards the thumb.
+   face() takes a direction in space instead, fingers d and palm n, for things that stand still: the rig keeps it within what a wrist can do. fist(): g knuckles, g2 beyond them, th thumb across, pin thumb laid on what the fingers carry */
+const T = { x: 0, y: 0, z: 0, e: [0, -1, 0], a: [0, 0, 0], d: [1, 0, 0], n: [0, -1, 0], q: false, h: [0, 0, 0], hold: null, g: .3, g2: .3, th: .2, pin: 0 };
+const at = (x, y, z, ex, ey, ez) => { T.x = x; T.y = y; T.z = z; T.e[0] = ex; T.e[1] = ey; T.e[2] = ez; T.hold = null; T.q = false; };
+const put = (r, b, t) => { T.a[0] = r; T.a[1] = b; T.a[2] = t; };
+const face = (dx, dy, dz, nx, ny, nz) => { T.q = true; T.d[0] = dx; T.d[1] = dy; T.d[2] = dz; T.n[0] = nx; T.n[1] = ny; T.n[2] = nz; };
+const fist = (g, g2, th = .2, pin = 0) => { T.g = g; T.g2 = g2; T.th = th; T.pin = pin; };
+const hold = (f, p, t) => { T.h[0] = f; T.h[1] = p; T.h[2] = t; T.hold = T.h; };
+/* the hand closes round something that runs along t (the way the thumb end of the fist points), square to the forearm as it comes from the elbow */
+const round = (S, k, s, tx, ty, tz) => {
+  const l = .265 * k / Math.hypot(T.e[0], T.e[1], T.e[2]); let x = T.x - S.x - T.e[0] * l, y = T.y - S.y - T.e[1] * l, z = T.z - S.z - T.e[2] * l; const c = x * tx + y * ty + z * tz, n = 1 / (Math.hypot(x - c * tx, y - c * ty, z - c * tz) || 1); x = (x - c * tx) * n; y = (y - c * ty) * n; z = (z - c * tz) * n; face(x, y, z, s * (ty * z - tz * y), s * (tz * x - tx * z), s * (tx * y - ty * x));
+};
+const gp = [0, 0, 0, 1, 0], NEAR = [-.85, .5, 0];
 export const ARMS = {
-  phone: (S, k, s) => put(S.x + .25 * k, S.y - .20 * k, s * .045 * k, [-.25, -1, s * .28], [.30, .93, -s * .22], [-.92, .34, -s * .1], .75, .5),
-  call: (S, k, s, p, t, f) => put(f.P[15] + .025 * k, f.P[16] + .000 * k, f.P[17] + s * .125 * k, [.25, -1, s * .55], [-.10, .97, -s * .12], [.12, .1, -s], .95, .3),
-  hail: (S, k, s, p, t) => { const q = p.aim ?? s * .35, C = Math.cos(q), N = Math.sin(q); put(S.x + C * .50 * k, S.y + (.03 + .015 * Math.sin(t * 3)) * k, S.z + N * .50 * k, [0, -1, 0], [C, .12, N], [.1, -1, 0], .12, .1); },
-  wave: (S, k, s, p, t) => { const w = Math.sin(t * 9 + p.seed) * .11; put(S.x + .20 * k, S.y + .30 * k, S.z + s * (.14 + w) * k, [-.1, -1, s * .7], [0, 1, s * w * 3], [1, 0, 0], .12, .05); },
-  tap: (S, k, s, p) => { const q = p.target; put(q[0] - .13 * k, q[1] + .055, q[2], [-.1, -1, s * .5], [.93, -.32, 0], [-.3, -.95, 0], .45, .5); },
-  pole: (S, k, s, p) => { const q = p.target; put(q[0] - .055 * k, q[1], q[2] + s * .035, [0, -1, s * .4], [.75, .2, -s * .6], [.55, 0, -s * .82], 1.25, .6); },
-  strap: (S, k, s) => put(S.x + .06 * k, S.y + .47 * k, S.z + s * .02, [.4, -.3, s], [0, 1, 0], [.5, 0, -s], 1.3, .6),
-  pockets: (S, k, s, p, t, f) => put(f.P[0] + .055 * k, f.P[1] + .075 * k, f.P[2] + s * .165 * k, [-.75, -.4, s * .75], [.55, -.72, -s * .42], [-.2, -.3, -s], .4, .3),
-  umbrella: (S, k, s) => put(S.x + .20 * k, S.y - .26 * k, S.z - s * .06 * k, [-.3, -1, s * .25], [.75, .55, -s * .4], [.2, .1, -s], 1.35, .7),
-  stick: (S, k, s, p, t, f) => put(S.x + (.13 + .17 * Math.sin((f.ph || 0) * 2 * Math.PI + (s > 0 ? 2.4 : -.7)) * p.mv) * k, .885 * p.stickLen, S.z + s * .09 * k, [-.6, -1, s * .2], [.62, -.72, 0], [0, -.4, -s], 1.2, .6),
-  lead: (S, k, s) => put(S.x + .16 * k, S.y - .43 * k, S.z + s * .05 * k, [-.6, -1, s * .3], [.75, -.55, 0], [0, 0, -s], 1.3, .6),
-  carry: (S, k, s) => put(S.x + .19 * k, S.y - .29 * k, S.z - s * .02 * k, [-.35, -1, s * .3], [.93, .22, -s * .28], [0, .2, -s], .85, .5),
-  note: (S, k, s, p) => put(S.x + .42 * k, S.y - .16 * k, S.z - s * .10 * k, [0, -1, s * .4], [.93, .18, -s * .2], [0, -.5, -s], .5, .75),
-  card: (S, k, s) => put(S.x + .24 * k, S.y - .30 * k, S.z - s * .08 * k, [-.3, -1, s * .4], [.9, .15, -s * .4], [0, -1, 0], .55, .6),
-  oar: (S, k, s) => put(S.x + .19 * k, S.y - .02 * k, S.z + s * .01 * k, [.35, -1, s * .15], [.1, .95, -s * .3], [-.4, .1, -s * .9], 1.2, .6),
-  oarup: (S, k, s) => put(S.x + .24 * k, S.y - .10 * k, S.z + s * .10 * k, [-.1, -1, s * .4], [.6, .5, -s * .5], [.1, 0, -s], 1.3, .6),
-  lap: (S, k, s, p, t, f) => { const l = LEG[s > 0 ? 1 : 0], P = f.P, u = .60; put(P[3 * l] + (P[3 * l + 3] - P[3 * l]) * u, P[3 * l + 1] + (P[3 * l + 4] - P[3 * l + 1]) * u + .082 * k, P[3 * l + 2] * .72, [-.45, -.75, s * .8], [.88, -.12, -s * .45], [.1, -1, 0], .32, .25); },
-  bag: (S, k, s) => put(S.x + .10 * k, S.y - .02 * k, S.z - s * .035 * k, [.1, -1, s * .35], [-.4, .75, -s * .4], [-.75, -.3, 0], 1.2, .4),
-  sing: (S, k, s, p, t) => put(S.x + .10 * k, S.y + (.47 + .05 * Math.sin(t * 5.2 + p.seed)) * k, S.z + s * (.16 + .04 * Math.sin(t * 2.6 + p.seed)) * k, [0, -.4, s], [0, 1, s * .2], [1, 0, 0], 1.2, .5),
-  beckon: (S, k, s, p, t) => put(S.x + .34 * k, S.y + (-.10 + .03 * Math.sin(t * 1.3 + p.seed)) * k, S.z + s * .12 * k, [-.1, -1, s * .4], [.8, .5, s * .1], [-.2, .9, -s * .3], .25, .1),
-  wheel: (S, k, s, p) => { const q = p.grip[s > 0 ? 1 : 0]; put(q.x, q.y, q.z, [-.12, -1, s * .72], q.d, q.n, q.g, .4); },
+  phone: (S, k, s) => { at(S.x + .235 * k, S.y - .215 * k, S.z - s * .015 * k, -.25, -1, s * .32); put(1.05, .14, -.02); fist(.30, .36, .2, .75); },
+  call: (S, k, s, p, t, f) => { at(f.P[15] + .020 * k, f.P[16] + .005 * k, f.P[17] + s * .102 * k, .5, -1, s * .5); hold(.105 * k, .032 * k, 0); face(-.22, 1, -s * .06, .1, 0, -s); fist(.24, .34, .2, .5); },
+  hail: (S, k, s, p, t) => { const q = p.aim ?? s * .35, C = Math.cos(q), N = Math.sin(q); at(S.x + C * .47 * k, S.y + (.02 + .015 * Math.sin(t * 3)) * k, S.z + N * .47 * k, 0, -1, s * .35); put(-.75, -.16, 0); fist(.10, .10, .05); },
+  wave: (S, k, s, p, t) => { const w = Math.sin(t * 9 + p.seed) * .11; at(S.x + .20 * k, S.y + .27 * k, S.z + s * (.22 + w) * k, -.1, -1, s * .7); put(-.1, -.12, s * w * .8); fist(.10, .12, .05); },
+  /* a card or phone on the bent fingers with the thumb on it, laid against the reader (point p.target, which looks along p.targetN) */
+  tap: (S, k, s, p, t, f, rig) => {
+    const q = p.target, N = p.targetN || NEAR, ph = p.props.length && p.props[p.props.length - 1].kind === 'phone'; at(q[0], q[1], q[2], -.25, -1, s * .30); const L = f.v.limb[0][s > 0 ? 1 : 0], K = L.k, up = clamp((q[1] - .09 * k - f.v.J[3 * L.i + 1] + .262 * k) / (.24 * k), -1, 1), g = clamp(.36 - Math.asin(up), -.06, .60) / 2; fist(g * 1.1, g * .9, .2, 1); rig.pad(f, s > 0 ? 1 : 0, g * 1.1, g * .9,          // the higher the reader, the straighter the fingers
+      ph ? .032 - .095 / K : .018 - .0775 / K, .010, gp); hold(gp[0], gp[1], gp[2] - (ph ? .008 * K : 0));
+    let ux = -N[0] * N[1], uy = 1 - N[1] * N[1], uz = -N[2] * N[1], l = 1 / Math.hypot(ux, uy, uz), n0 = N[0], n1 = N[1], n2 = N[2]; ux *= l; uy *= l; uz *= l; n0 = n0 * .94 + ux * .34; n1 = n1 * .94 + uy * .34; n2 = n2 * .94 + uz * .34; ux = ux * .94 - N[0] * .34; uy = uy * .94 - N[1] * .34; uz = uz * .94 - N[2] * .34;          // twenty degrees short of flat: the fingers are behind the card
+    const cx = uy * n2 - uz * n1, cy = uz * n0 - ux * n2, cz = ux * n1 - uy * n0, C = .72, D = .69 * (cz * s > 0 ? -1 : 1);      // up the reader's face, leaning in from the shoulder
+    ux = ux * C + cx * D; uy = uy * C + cy * D; uz = uz * C + cz * D; const c = gp[3], n = gp[4]; face(ux * c - n0 * n, uy * c - n1 * n, uz * c - n2 * n, ux * n + n0 * c, uy * n + n1 * c, uz * n + n2 * c);
+  },
+  /* an upright pole, the ring of a ceiling loop: p.holds[side] is the spot, in the figure's space */
+  pole: (S, k, s, p) => { const q = p.holds && p.holds[s > 0 ? 1 : 0] || p.target; at(q[0], q[1], q[2], -.2, -1, s * .55); hold(.078 * k, .034 * k, 0); round(S, k, s, 0, 1, 0); fist(1.02, 1.0, .5, .55); },
+  strap: (S, k, s, p) => { const q = p.holds && p.holds[s > 0 ? 1 : 0]; if (q) at(q[0], q[1], q[2], .5, -.9, s * .55); else at(S.x + .20 * k, S.y + .30 * k, S.z + s * .10 * k, .5, -.9, s * .55); hold(.090 * k, .026 * k, 0); round(S, k, s, -1, 0, 0); fist(1.12, 1.1, .5, .8); },
+  pockets: (S, k, s, p, t, f) => { at(f.P[0] - .010 * k, f.P[1] + .085 * k, f.P[2] + s * .168 * k, -.8, -.5, s * .5); put(.10, .22, 0); fist(.45, .45, .1, .4); },
+  umbrella: (S, k, s) => { at(S.x + .20 * k, S.y - .26 * k, S.z - s * .05 * k, -.3, -1, s * .25); put(.05, .05, .10); fist(1.15, 1.15, .5, .6); },
+  stick: (S, k, s, p, t, f) => { at(S.x + (.13 + .17 * Math.sin((f.ph || 0) * 2 * Math.PI + (s > 0 ? 2.4 : -.7)) * p.mv) * k, .885 * p.stickLen, S.z + s * .09 * k, -.6, -1, s * .2); put(-.35, -.12, -.12); fist(1.0, 1.0, .4, .5); },
+  lead: (S, k, s) => { at(S.x + .15 * k, S.y - .42 * k, S.z + s * .05 * k, -.6, -1, s * .3); put(.05, .08, -.05); fist(1.15, 1.15, .5, .6); },
+  carry: (S, k, s) => { at(S.x + .20 * k, S.y - .29 * k, S.z - s * .01 * k, -.35, -1, s * .3); put(.10, .04, .03); fist(.50, .85, .3, .25); },
+  note: (S, k, s) => { at(S.x + .34 * k, S.y - .20 * k, S.z - s * .06 * k, -.2, -1, s * .3); put(.85, .10, .02); fist(.24, .14, .2, 1); },
+  card: (S, k, s) => { at(S.x + .22 * k, S.y - .27 * k, S.z - s * .02 * k, -.3, -1, s * .3); put(.80, .12, 0); fist(.24, .12, .2, 1); },
+  oar: (S, k, s) => { at(S.x + .19 * k, S.y - .02 * k, S.z + s * .01 * k, .35, -1, s * .15); put(.35, .05, .05); fist(.95, .95, .4, .5); },
+  oarup: (S, k, s) => { at(S.x + .24 * k, S.y - .12 * k, S.z + s * .08 * k, -.1, -1, s * .4); put(0, .05, -.15); fist(1.1, 1.05, .5, .5); },
+  lap: (S, k, s, p, t, f) => { const l = 3 * LEG[s > 0 ? 1 : 0], P = f.P, u = .50; at(P[l] + (P[l + 3] - P[l]) * u, P[l + 1] + (P[l + 4] - P[l + 1]) * u + .104 * k, P[l + 2] * 1.02 + s * .02 * k, -.5, -.75, s * .8); face(.98, -.05, -s * .14, -.05, -1, 0); fist(.16, .24, .1, .1); },
+  bag: (S, k, s) => { at(S.x + .10 * k, S.y - .02 * k, S.z - s * .035 * k, .1, -1, s * .35); put(.35, .12, .05); fist(1.1, 1.1, .4, .6); },
+  sing: (S, k, s, p, t) => { at(S.x + .10 * k, S.y + (.43 + .05 * Math.sin(t * 5.2 + p.seed)) * k, S.z + s * (.18 + .04 * Math.sin(t * 2.6 + p.seed)) * k, 0, -.4, s); put(0, .05, 0); fist(1.2, 1.2, .5, .7); },
+  beckon: (S, k, s, p, t) => { at(S.x + .33 * k, S.y + (-.12 + .03 * Math.sin(t * 1.3 + p.seed)) * k, S.z + s * .12 * k, -.1, -1, s * .4); put(1.0, .06 + .10 * Math.sin(t * 1.3 + p.seed), 0); fist(.20, .22, .1, .1); },
+  wheel: (S, k, s, p) => { const q = p.grip[s > 0 ? 1 : 0]; at(q.x + q.d[0] * .078 + q.n[0] * .028, q.y + q.d[1] * .078 + q.n[1] * .028, q.z + q.d[2] * .078 + q.n[2] * .028, -.12, -1, s * .72); hold(.078, .028, 0); face(q.d[0], q.d[1], q.d[2], q.n[0], q.n[1], q.n[2]); fist(q.g, q.g2 ?? q.g, q.th ?? .4, q.pin ?? 0); },
 };
 const NOD = { phone: -.42, note: 0, card: -.35, tap: -.25 };
 export function setArm(p, side, name) { p.arms[side].want = name ? ARMS[name] ? name : 'carry' : null; }
 /* props sit in the hand; returns a matrix in figure space */
+const X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), HX = new THREE.Vector3(1, 0, 0);
 export function propMatrix(rig, f, side, kind, out) {
-  const o = f.v.limb[0][side], i = 3 * ARM[side] + 9, G = f.G, q = hq2.set(G[4 * (ARM[side] + 3)], G[4 * (ARM[side] + 3) + 1], G[4 * (ARM[side] + 3) + 2], G[4 * (ARM[side] + 3) + 3]), d = a.copy(o.f).applyQuaternion(q), n = b.copy(o.p).applyQuaternion(q), k = f.v.h / 1.75, s = side ? 1 : -1;
-  const gx = f.P[i] + d.x * .085 * k + n.x * .028, gy = f.P[i + 1] + d.y * .085 * k + n.y * .028, gz = f.P[i + 2] + d.z * .085 * k + n.z * .028, X = c;
-  if (kind === 'phone') { X.copy(n).negate(); d.addScaledVector(X, -d.dot(X)).normalize(); const z = new THREE.Vector3().crossVectors(X, d); out.makeBasis(X, d, z); }
-  else if (kind === 'card') { n.addScaledVector(d, -n.dot(d)).normalize(); const z = new THREE.Vector3().crossVectors(d, n); out.makeBasis(d, n, z); }
-  else if (kind === 'oar') { X.set(-.94, .30, s * .10).normalize(); const y = new THREE.Vector3(0, 1, 0).addScaledVector(X, -X.y).normalize(); out.makeBasis(X, y, new THREE.Vector3().crossVectors(X, y)); }
-  else if (kind === 'oarup') { out.makeBasis(X.set(0, 1, 0), a.set(-1, 0, 0), b.set(0, 0, 1)); }
-  else if (kind === 'umbrella') { const y = new THREE.Vector3(-.10, 1, -s * .10).normalize(), z = new THREE.Vector3(1, 0, 0).cross(y).normalize(); out.makeBasis(X.crossVectors(y, z), y, z); }
-  else if (kind === 'stick') { const y = new THREE.Vector3(f.P[i] - f.P[9] > .2 ? .12 : -.1, 1, 0).normalize(); out.makeBasis(X.set(y.y, -y.x, 0), y, new THREE.Vector3(0, 0, 1)); }
-  else out.identity();
-  out.setPosition(gx, gy, gz); return out;
+  const o = f.v.limb[0][side], i = ARM[side] + 3, G = f.G, q = hq2.set(G[4 * i], G[4 * i + 1], G[4 * i + 2], G[4 * i + 3]), d = a.copy(o.f).applyQuaternion(q), n = b.copy(o.p).applyQuaternion(q), th = c.copy(o.th).applyQuaternion(q), k = o.k, s = side ? 1 : -1;
+  let u = .078 * k, v = .034 * k, w = 0;
+  if (kind === 'phone' || kind === 'card' || kind === 'note') {        // flat things lie along the last joints of the fingers, under the thumb
+    const F = f.bent, note = kind === 'note', ph = kind === 'phone'; rig.pad(f, side, F[2 * side], F[2 * side + 1], ph ? .032 : note ? -.048 : .018, ph ? .012 : .010, gp); u = gp[0]; v = gp[1]; w = gp[2] - (ph ? .008 * k : 0); X.copy(d).multiplyScalar(gp[3]).addScaledVector(n, gp[4]); Y.copy(n).multiplyScalar(gp[3]).addScaledVector(d, -gp[4]); 
+    if (ph) { Y.negate(); out.makeBasis(Y, X, Z.crossVectors(Y, X)); } else if (note) { out.makeBasis(Y, Z.crossVectors(X, Y), X); u -= .03 * -gp[4]; v -= .03 * gp[3]; } else out.makeBasis(X, Y, Z.crossVectors(X, Y));
+  }
+  else if (kind === 'oar') { X.set(-.94, .30, s * .10).normalize(); Y.set(0, 1, 0).addScaledVector(X, -X.y).normalize(); out.makeBasis(X, Y, Z.crossVectors(X, Y)); }
+  else if (kind === 'oarup') out.makeBasis(X.set(0, 1, 0), Y.set(-1, 0, 0), Z.set(0, 0, 1));
+  else if (kind === 'umbrella') { Y.set(-.10, 1, -s * .10).normalize(); Z.crossVectors(HX, Y).normalize(); out.makeBasis(X.crossVectors(Y, Z), Y, Z); }
+  else if (kind === 'stick') { Y.set(f.P[3 * i] - f.P[9] > .2 ? .12 : -.1, 1, 0).normalize(); out.makeBasis(X.set(Y.y, -Y.x, 0), Y, Z.set(0, 0, 1)); }
+  else { out.identity(); if (kind === 'cup') { u = .082 * k; v = .036 * k + .012; } }
+  return out.setPosition(f.P[3 * i] + d.x * u + n.x * v + th.x * w, f.P[3 * i + 1] + d.y * u + n.y * v + th.y * w, f.P[3 * i + 2] + d.z * u + n.z * v + th.z * w);
 }
 export function pose(rig, p, dt, time) {
-  const f = p.f, v = f.v, k = v.h / 1.75, sp = Math.abs(p.sp || 0);
+  const f = p.f, v = f.v, k = v.h / 1.75, sp = Math.abs(p.sp || 0), born = !f.born; f.born = true;
+  for (let s = 0; s < 2; s++) { const A = p.arms[s]; if (A.name !== A.want) { A.name = A.want; A.w = born ? 1 : 0; if (!born) { A.from ||= new Float32Array(24); const i = 4 * (ARM[s] + 1); for (let j = 0; j < 24; j++) A.from[j] = f.L[i + j]; } } else if (A.w < 1) A.w = Math.min(1, A.w + dt * (A.fast || 3)); }
   // legs: walk or run clip at the speed of travel, melting into an idle when they stop
   p.mv = damp(p.mv, sp > .12 ? 1 : 0, 9, dt); const run = p.runw = damp(p.runw || 0, sp > 2.25 ? 1 : 0, 6, dt), G = rig.clips[p.gait] || rig.clips.walk_a, R = rig.clips[p.jog ? 'jog' : 'run'] || G;
   const st = (G.stride * (1 - run) + R.stride * run) * v.leg * clamp(.72 + .28 * sp / (G.stride * v.leg / G.dur), .55, 1.25); f.ph = ((f.ph || 0) + (p.sp || 0) * dt / st + 1) % 1; p.it += dt;
-  const idle = rig.clips[p.idle] || rig.clips.idle_a || G; f.R.set(0, 0, 0); f.lift = 0; rig.sample(f, idle.name, p.it / idle.dur, 1); calm(f); if (p.mv > .004) { if (run < .99) rig.sample(f, G.name, f.ph, p.mv); if (run > .01) rig.sample(f, R.name, f.ph, p.mv * run); }
+  const idle = rig.clips[p.idle] || rig.clips.idle_a || G; f.R.set(0, 0, 0); f.lift = 0; rig.sample(f, idle.name, idle.name === 'idle_b' ? .98 - .275 * Math.cos(p.it * 3.9 / idle.dur) : p.it / idle.dur, 1);      // idle_b: to and fro over the part where he does not wipe his nose
+  calm(f); if (p.mv > .004) { if (run < .99) rig.sample(f, G.name, f.ph, p.mv); if (run > .01) rig.sample(f, R.name, f.ph, p.mv * run); }
   const sw = p.sit = damp(p.sit, p.seat ? 1 : 0, 4.5, dt), sit = sw * sw * (3 - 2 * sw); let nod = p.nod || 0; for (let s = 0; s < 2; s++) if (p.arms[s].name) nod += (NOD[p.arms[s].name] || 0) * p.arms[s].w;
   p.nodd = damp(p.nodd || 0, nod, 5, dt); const J = v.J;
   if (sit > .003) {
@@ -62,11 +86,14 @@ export function pose(rig, p, dt, time) {
   // head: glance towards the look target, eased
   const lk = p.look; let y = 0; if (lk) y = clamp(wrapAngle(Math.atan2(-(lk.z ?? 0), lk.x)), -1.25, 1.25); p.yaw = damp(p.yaw || 0, y, 4, dt); const W = lk || Math.abs(p.yaw) > .01 ? 1 : 0;
   if (W || p.nodd) { rig.turn(f, SP3, 0, 1, 0, p.yaw * .18); rig.turn(f, NECK, 0, 1, 0, p.yaw * .32); rig.turn(f, HEAD, 0, 1, 0, p.yaw * .5); rig.turn(f, NECK, 0, 0, 1, p.nodd * .5); rig.turn(f, HEAD, 0, 0, 1, p.nodd * .5); }
-  for (let s = 0; s < 2; s++) { const A = p.arms[s]; if (A.name !== A.want) { A.w -= dt * (A.fast || 4); if (A.w <= 0 || !A.name) { A.w = 0; A.name = A.want; } } else if (A.name) A.w = Math.min(1, A.w + dt * (A.fast || 3.2)); const e = A.name ? A.w * A.w * (3 - 2 * A.w) : 0; A.e = e; if (e > 0) { ARMS[A.name](a.set(0, 0, 0), k, s ? 1 : -1, p, time, f); rig.curl(f, s, .5 + (T.g - .5) * e, .5 + (T.g - .5) * e, .2 + (T.th - .2) * e); } else rig.curl(f, s, .48 + .25 * run, .62 + .3 * run, .3); }
+  for (let s = 0; s < 2; s++) { const A = p.arms[s]; if (A.name) { ARMS[A.name](a.set(0, 0, 0), k, s ? 1 : -1, p, time, f, rig); rig.curl(f, s, T.g, T.g2, T.th, T.pin); } else rig.curl(f, s, .30 + .3 * run, .34 + .35 * run, .16, .12 + .2 * run); }
   rig.fk(f); if (sit < 1) rig.ground(f, 1 - sit);
   if (sit > .003) { const Y = (p.seat ? p.seatY = p.seat.y : p.seatY || .45) + .095 * k, dy = (Y - f.P[1]) * sit, dx = (-J[0] - .03 - f.R.x) * sit; for (let i = 0; i < f.P.length; i += 3) { f.P[i] += dx; f.P[i + 1] += dy; } for (let s = 0; s < 2; s++) { const l = LEG[s], sd = s ? 1 : -1; rig.reach(f, 1, s, f.P[0] + (.45 + (p.feet || 0)) * k, J[3 * (l + 2) + 1], sd * .10 * k, sit, pole.set(.9, .8, sd * .12), ID); } }
   if (p.lift) for (let i = 1; i < f.P.length; i += 3) f.P[i] += p.lift;
-  for (let s = 0; s < 2; s++) { const A = p.arms[s]; if (!A.name || !(A.e > 0)) continue; const i = 3 * (ARM[s] + 1); a.set(f.P[i], f.P[i + 1], f.P[i + 2]); ARMS[A.name](a, k, s ? 1 : -1, p, time, f); rig.handQ(f, s, ...T.d, ...T.n, hq); rig.reach(f, 0, s, T.x, T.y, T.z, A.e, pole.set(...T.e), hq); }
+  for (let s = 0; s < 2; s++) {
+    const A = p.arms[s], i = ARM[s] + 1; if (A.name) { a.set(f.P[3 * i], f.P[3 * i + 1], f.P[3 * i + 2]); ARMS[A.name](a, k, s ? 1 : -1, p, time, f, rig); let w = T.a; if (T.q) { a.set(T.d[0], T.d[1], T.d[2]); b.set(T.n[0], T.n[1], T.n[2]); w = rig.handQ(f, s, a.x, a.y, a.z, b.x, b.y, b.z, hq); } rig.reach(f, 0, s, T.x, T.y, T.z, 1, pole.set(T.e[0], T.e[1], T.e[2]), w, T.hold); }
+    if (A.w < 1 && A.from) { rig.ease(f, i, A.from, A.w * A.w * (3 - 2 * A.w)); }                             // from whatever the arm was doing to what it does now, joint by joint
+  }
   rig.commit(f);
 }
 /* the recorded waiting is by somebody restless; keep the rhythm, lose most of the lean */

@@ -17,7 +17,7 @@ const KINDS = [
   [3, 2.9, .9, 1.0, .5, .5, .47],          // river wall
   [1, 3.1, .9, .6, 1.45, 1.42, 1.32],      // concrete
   [3, 3.0, .88, .8, 1.35, 1.3, 1.17],      // 13 ashlar
-  [8, 1.0, .92, 1.0, 1.0, 1.0, 1.0],       // 14 brick wall
+  [8, .75, .92, 1.0, 1.0, 1.0, 1.0],       // 14 brick wall, courses 75 mm
   [1, 2.0, .55, .3, .28, .42, .36],        // 15 painted steel
 ];
 const T0 = KINDS.map(k => `vec4(${k.slice(0, 4).map(v => v.toFixed(3))})`).join(','), T1 = KINDS.map(k => `vec3(${k.slice(4).map(v => v.toFixed(3))})`).join(','), NK = KINDS.length;
@@ -42,14 +42,14 @@ float gRough; vec3 gN; float gFlat;`)
       .replace('#include <map_fragment>', `
 { float k = floor(vG.x + .5), L = floor(vG.z + .5); vec2 w = vUvw.zw, uv = vUvw.xy * vScale; bool road = k < 1.5, grass = k > 7.5 && k < 10.5;
   vec4 f = texture2D(uField, vCell); float d = (f.r * 255. - 128.) / 16., wear = f.g * 2. - 1.; float leaf = f.b;
-  vec4 n1 = texture2D(uNoise, w * .0061), n2 = texture2D(uNoise, w * .047 + .37);
+  vec4 n1 = texture2D(uNoise, w * .0061), n2 = texture2D(uNoise, (road ? vUvw.xy * vec2(.018, .11) : w * .047) + .37);      // on a road, stains are drawn out along the lane
   vec3 a = texture(uAlb, vec3(uv, L)).rgb; vec3 nr = texture(uNrm, vec3(uv, L)).rgb;
   if (road || grass) { vec2 u2 = mat2(.8, .6, -.6, .8) * uv * .43 + .31; a = mix(a, texture(uAlb, vec3(u2, L)).rgb, smoothstep(.35, .65, n2.g) * .75); }
   a *= vT; float ro = vRough0 * (.86 + .28 * nr.z), nk = vG.w;
   float m = (n1.b - .5) * .9 + (n2.r - .5) * .35;
   if (road) {
-    a *= .84 + .2 * vG.y; a *= 1. + m * .32;                              // streets were resurfaced in different years
-    a *= 1. + wear * .26; ro -= max(wear, 0.) * .14;
+    a *= .715 + .45 * vG.y; a *= 1. + m * .34 + (n2.g - .5) * .5;                              // streets were resurfaced in different years
+    a *= 1. + wear * .45; ro -= max(wear, 0.) * .2;
     float g = (1. - smoothstep(.02, .55, d + (n2.b - .5) * .35)); a = mix(a, a * vec3(.42, .39, .34), g * .85);      // silt along the channel
   } else if (grass) {
     a = mix(a, a * vec3(1.25, 1.1, .85), smoothstep(.4, .9, n1.r + (n2.g - .5) * .5) * .6); a *= .78 + .5 * n2.b;
@@ -66,7 +66,7 @@ float gRough; vec3 gN; float gFlat;`)
   // rain: dark, glossy, then standing water where it cannot drain
   float por = road ? .5 : grass ? .72 : .55; a *= mix(1., por, uWet); ro = mix(ro, ro * (road ? .52 : grass ? .8 : .66), uWet);
   gFlat = 0.;
-  if (uWet > .01 && vRot.z < .5) { float low = (n2.r - .5) * 1.1 + (n1.a - .5) * .9 + (road ? (1. - smoothstep(.1, 1.3, d)) * .34 - wear * .3 : grass ? -1. : -.08) - (nr.x + nr.y - 1.) * .1;
+  if (uWet > .01 && vRot.z < .5) { float low = ((road ? n2.g : n2.r) - .5) * 1.1 + (n1.a - .5) * .9 + (road ? (1. - smoothstep(.1, 1.3, d)) * .34 - wear * .3 : grass ? -1. : -.08) - (nr.x + nr.y - 1.) * .1;
     float px = length(fwidth(w)), e = .05 + px * .35, q = low - .30 - (1. - uWet) * .55, p = smoothstep(-e, e, q) * (1. - smoothstep(.15, .7, px) * .6); p *= smoothstep(.25, .5, uWet); ro = mix(ro, ro * .6, smoothstep(-.35, 0., q) * uWet); gFlat = p; a *= 1. - .45 * p; ro = mix(ro, .055, p); }
   gRough = clamp(ro, .05, 1.); vec2 nx = (nr.xy * 2. - 1.) * nk * (1. - gFlat);
   float pr = 1. - smoothstep(.008, .035, length(fwidth(w))); if (uRain > .02 && gFlat > .05 && pr > .0) { vec2 r = w * 5.; vec2 c = floor(r); float h = fract(sin(dot(c, vec2(12.99, 78.23))) * 43758.5), t = fract(uTime * 1.3 + h); vec2 e = fract(r) - .5; float q = length(e); nx += e / max(q, .02) * sin((q - t * .5) * 45.) * (1. - smoothstep(.0, .09, abs(q - t * .5))) * (1. - t) * .35 * uRain * gFlat * pr; }
@@ -76,7 +76,7 @@ float gRough; vec3 gN; float gFlat;`)
       .replace('#include <normal_fragment_maps>', 'normal = normalize(normal + (viewMatrix * vec4(gN, 0.)).xyz);');
     m.userData.shader = s;
   };
-  m.customProgramCacheKey = () => 'ground1'; return m;
+  m.customProgramCacheKey = () => 'ground2'; return m;
 }
 
 /* mode: 0 white, 1 yellow, 2 patch, 3 tar, 4 cover, 5 round cover, 6 gully, 7 buff blisters, 8 red blisters, 9 buff surfacing, 10 stud */
@@ -91,9 +91,9 @@ uniform highp sampler2DArray uAlb, uNrm; uniform sampler2D uNoise, uIron; unifor
       .replace('#include <map_fragment>', `
 { float k = floor(vD.x + .5); vec4 n1 = texture2D(uNoise, vW * .11), n2 = texture2D(uNoise, vW * .9); vec3 a = vec3(1.), g = texture(uAlb, vec3(vW / 1.9, 0.)).rgb; float al = 1., ro = .7, r = vD.w;
   if (k < 1.5) {                                                         // thermoplastic: cracked, scuffed, thin over the stones
-    float lum = g.r / .16; a = k < .5 ? vec3(.62, .61, .57) : vec3(.60, .37, .045); a *= .72 + .28 * smoothstep(.2, .8, n1.r); a *= .9 + .12 * lum;
-    float w = .22 + (1. - r) * .3 + (n1.g - .5) * .5; al = smoothstep(w - .1, w + .1, n2.g * .55 + n1.b * .3 + .32 / max(lum, .5) * .55); ro = .62;
-  } else if (k < 2.5) { float h = fract(r * 5.3); a = texture(uAlb, vec3(vW / 1.6, h > .5 ? 1. : 0.)).rgb * (.36 + .3 * r) * mix(vec3(1.), vec3(.92, .96, 1.04), h); a *= .9 + .2 * n1.r; al = .94; ro = .9; }
+    float lum = g.r / .16; a = k < .5 ? vec3(.62, .61, .57) : mix(vec3(.56, .47, .17), vec3(.5, .39, .1), fract(r * 3.7) * .6 + n1.a * .4); a *= .72 + .28 * smoothstep(.2, .8, n1.r); a *= .9 + .12 * lum;
+    float w = .22 + (1. - r) * .3 + (n1.g - .5) * .5 + max(n1.b - .55, 0.) * .7; al = smoothstep(w - .1, w + .1, n2.g * .55 + n1.b * .3 + .32 / max(lum, .5) * .55); ro = .62;
+  } else if (k < 2.5) { float h = fract(r * 5.3); a = texture(uAlb, vec3(vW / 1.6, h > .5 ? 1. : 0.)).rgb * .545 * (.3 + .95 * r) * mix(vec3(1.), vec3(.92, .96, 1.04), h); a *= .9 + .2 * n1.r; al = .94; ro = .9; }
   else if (k < 3.5) { a = vec3(.017, .017, .018); al = smoothstep(.12, .3, n2.r * .7 + n1.g * .3) * .85; ro = .38; }
   else if (k < 8.5) { float t = k > 6.5 ? 3. : k - 4.; vec2 uv = vD.yz; if (k > 6.5) uv = fract(vD.yz * vec2(2., 2.)); uv = clamp(uv, .004, .996); vec4 q = textureGrad(uIron, (uv + vec2(mod(t, 2.), floor(t / 2.))) * .5, dFdx(vD.yz) * .5, dFdy(vD.yz) * .5); a = q.rgb; al = q.a; ro = .5;
     if (k > 6.5) { a *= k > 7.5 ? vec3(.5, .2, .16) : vec3(.95, .8, .5); a *= .75 + .4 * n1.r; ro = .85; al = 1.; } else { a = mix(a, a * vec3(1.35, .95, .65), smoothstep(.5, .8, n1.b)); a *= .8 + .4 * n1.g; } }
@@ -102,7 +102,7 @@ uniform highp sampler2DArray uAlb, uNrm; uniform sampler2D uNoise, uIron; unifor
   gRough = clamp(ro, .06, 1.); diffuseColor = vec4(a, al); }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gRough;');
   };
-  m.customProgramCacheKey = () => 'grounddecal1'; return m;
+  m.customProgramCacheKey = () => 'grounddecal2'; return m;
 }
 
 export function shadeWater(m, U) {

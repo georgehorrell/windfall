@@ -1,4 +1,8 @@
 import * as THREE from 'three';
+import { tex } from '../core/assets.js';
+/* Broad variation (weathering, moss, glass that is not quite flat) comes from the ground's noise sheet: tiles, four channels of mean .5; r is the finest (about 24 lumps across), then g (8), b (4), a (3).
+   One read with mip levels costs less than one calculated noise and does not shimmer. */
+const noise = U => { if (!U.uN) { U.uN = { value: null }; tex('assets/ground/noise.png', { srgb: false }).then(t => { U.uN.value = t; }, e => console.warn('noise', e)); } return U; };
 const VARY = `
 varying vec3 vT; varying vec3 vB; varying vec3 vW;`;
 const TANG = `
@@ -9,29 +13,31 @@ float h21(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345)
 float h11(float p) { p = fract(p * .1031); p *= p + 33.33; p *= p + p; return fract(p); }
 float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h21(i), h21(i + vec2(1., 0.)), f.x), mix(h21(i + vec2(0., 1.)), h21(i + vec2(1., 1.)), f.x), f.y); }`;
 export function opaqueMaterial(U) {
-  const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 });
+  noise(U); const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 });
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aUv; attribute vec4 aC; attribute vec4 aD; varying vec2 vU; varying vec4 vC; flat varying vec4 vD;' + VARY).replace('#include <begin_vertex>', '#include <begin_vertex>\n vU = aUv; vC = aC; vD = aD;' + TANG);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 varying vec2 vU; varying vec4 vC; flat varying vec4 vD;${VARY}
-uniform sampler2DArray tA; uniform sampler2DArray tN; uniform float uWet; uniform float uNight;${NOISE}
+uniform sampler2DArray tA; uniform sampler2DArray tN; uniform sampler2D uN; uniform float uWet; uniform float uNight;${NOISE}
 const float SC[12] = float[12](1.95, 2.25, 1.5, 1.2, 2.2, 1.0, 3.0, 5.2, 2.6, 2.0, 2.4, 2.1);
 const float NS[12] = float[12](1.1, 1.0, 1.1, .9, .5, .8, 1.0, 1.0, 1.1, .7, .6, 1.2);`)
       .replace('#include <map_fragment>', `
  int bl = int(vD.x + .5); float bs = vD.z; vec3 buv = vec3(vU / SC[bl], vD.x); buv.y = 1. - buv.y; vec4 bx = texture(tA, buv);
  vec3 btint = vC.rgb * 1.5; btint = pow(btint, vec3(2.2)); vec3 bc = bx.rgb * btint; float brough = vD.w > 0. ? vD.w / 255. : clamp(.35 + bx.a * .62, 0., 1.);
- if (vD.w > 0.) bc = mix(bc, btint * .604, .55); if (bl == 4) bc *= .84; if (bl < 4) { float bv = h21(floor(vec2(vU.x / .225 + .5 * mod(floor(vU.y / .075), 2.), vU.y / .075)) + bs); bc *= mix(1., .72 + .5 * bv, .55); }
- float m1 = vn(vU * .55 + bs), m2 = vn(vU * vec2(2.6, .42) + bs * 1.7), m3 = vn(vU * 7. + bs);
- bool wallish = bl < 7 || bl > 9; float hgt = vU.y;
+ if (vD.w > 0.) bc = mix(bc, btint * .604, .55); if (bl == 4) bc *= .84;
+ if (bl == 1 || bl == 2) bc = mix(vec3(dot(bc, vec3(.2126, .7152, .0722))), bc, .7);                                            // the photographed red is fresher than any London front
+ if (bl < 4) { float bv = h21(floor(vec2(vU.x / .225 + .5 * mod(floor(vU.y / .075), 2.), vU.y / .075)) + bs), px = fwidth(vU.y); bc *= mix(.97, .72 + .5 * bv, .55 * (1. - smoothstep(.02, .06, px))); }
+ bool roof = bl == 7 || bl == 8, wallish = bl < 7 || bl > 9; float hgt = vU.y;
+ vec4 n1 = texture(uN, vU * .05 + bs * vec2(.37, .61)), n2 = texture(uN, (roof ? vU * .3 : vU * vec2(.16, .03)) + bs * vec2(.23, .71));
  if (vD.y > 0.) {
-  float gk = vD.y / 255.; bc *= .8 + .3 * m1; bc *= 1. - gk * .42 * smoothstep(.42, .85, m2);                                  // streaks and patches
-  float damp = smoothstep(1.15 * (.55 + m1), .0, hgt); bc *= mix(vec3(1.), vec3(.62, .64, .56), damp * gk);                      // rising damp and splash by the pavement
-  bc = mix(bc, bc * vec3(.72, .84, .6), smoothstep(.45, .05, hgt) * smoothstep(.45, .75, m3) * gk);                              // algae
- } else if (bl == 7 || bl == 8) {
-  bc *= .82 + .34 * m1; float mo = smoothstep(.56, .8, vn(vU * 1.6 + bs * 3.) * .65 + m3 * .4); bc = mix(bc, vec3(.105, .115, .05), mo * .5);
+  float gk = vD.y / 255., stain = bl > 3 && bl != 6 ? .11 : .42; bc *= .8 + .3 * n1.g; bc *= 1. - gk * stain * smoothstep(.42, .85, n2.r);       // patches, and streaks: strong on brick, faint on render
+  float damp = 1. - smoothstep(0., 1.15 * (.55 + n1.g), hgt); bc *= mix(vec3(1.), vec3(.62, .64, .56), damp * gk);                // rising damp and splash by the pavement
+  bc = mix(bc, bc * vec3(.72, .84, .6), (1. - smoothstep(.05, .45, hgt)) * smoothstep(.45, .75, n1.r) * gk);                      // algae
+ } else if (roof) {
+  if (bl == 8) bc *= .7; bc *= .82 + .34 * n1.g; bc = mix(bc, vec3(.105, .115, .05), smoothstep(.56, .8, n1.r * .6 + n2.g * .45) * (bl == 8 ? .65 : .5));
   bc *= .9 + .2 * h21(floor(vU / vec2(.3, .22)) + bs);
- } else if (bl == 9) { bc *= .7 + .55 * m1; bc = mix(bc, bc * .55, smoothstep(.6, .72, vn(vU * .22 + bs * 2.))); }
+ } else if (bl == 9) { bc *= .7 + .55 * n1.g; bc = mix(bc, bc * .55, smoothstep(.6, .72, n1.b)); }
  bc *= mix(vec3(1.), vec3(vC.a), .92);
  float wetk = uWet * (bl == 7 || bl == 8 || bl == 9 ? 1. : .45 * smoothstep(3.5, 0., hgt) + .12); bc *= 1. - .38 * wetk; brough = mix(brough, bl > 6 && bl < 10 ? .28 : brough * .72, wetk);
  diffuseColor.rgb = bc;`)
@@ -40,11 +46,11 @@ const float NS[12] = float[12](1.1, 1.0, 1.1, .9, .5, .8, 1.0, 1.0, 1.1, .7, .6,
  { vec2 nx = texture(tN, buv).rg * 2. - 1.; nx *= NS[bl] * (vD.w > 0. ? .25 : 1.); normal = normalize(normalize(vT) * nx.x * faceDirection + normalize(vB) * nx.y * faceDirection + normal * sqrt(max(.05, 1. - dot(nx, nx)))); }`)
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.indirectDiffuse *= .35 + .65 * vC.a; reflectedLight.indirectSpecular *= vC.a * vC.a;');
   };
-  m.customProgramCacheKey = () => 'bld-solid'; return m;
+  m.customProgramCacheKey = () => 'bld-solid2'; return m;
 }
 const DETAIL = `
 varying vec2 vU; varying vec4 vC; flat varying vec4 vD; flat varying vec2 vS;${VARY}
-uniform sampler2D tS; uniform sampler2D tD; uniform float uWet, uNight, uLit, uShop, uTime, uGW, uGS, uOn;${NOISE}
+uniform sampler2D tS; uniform sampler2D tD; uniform sampler2D uN; uniform float uWet, uNight, uLit, uShop, uTime, uGW, uGS, uOn;${NOISE}
 float bar(float x, float n, float w, float t) { float c = w / n; float k = clamp(floor(x / c + .5), 1., n - 1.); return n < 1.5 ? 9. : abs(x - k * c) - t; }
 float box4(vec2 p, vec2 a, vec2 b) { vec2 q = min(p - a, b - p); return min(q.x, q.y); }
 /* distance into the glass: below zero is frame. lead = thin glazing lines drawn over the glass */
@@ -77,26 +83,27 @@ vec3 room(vec2 o, vec3 r, vec2 s, float sd, float D, bool office, out float lamp
  lamp = office ? 1. : .55 + .9 * exp(-1.6 * distance(q, vec3(W * .5, 2.2, -D * .5))); c *= mix(1., .32, dp); return c;
 }`;
 export function detailMaterial(U) {
-  const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, polygonOffset: true, polygonOffsetFactor: -.5, polygonOffsetUnits: -2 });
+  noise(U); const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, polygonOffset: true, polygonOffsetFactor: -.5, polygonOffsetUnits: -2 });
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aUv; attribute vec2 aS; attribute vec4 aC; attribute vec4 aD; varying vec2 vU; varying vec4 vC; flat varying vec4 vD; flat varying vec2 vS;' + VARY).replace('#include <begin_vertex>', '#include <begin_vertex>\n vU = aUv; vC = aC; vD = aD; vS = aS;' + TANG);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + DETAIL).replace('#include <map_fragment>', `
  int ty = int(vD.x + .5); float sd = vD.y; vec2 p = vU, sz = vS; vec3 col = pow(vC.rgb, vec3(2.2)); float rgh = .42, isGlass = 0.; vec3 emi = vec3(0.); vec2 fwp = fwidth(p); float fw = max(fwp.x, fwp.y); vec2 bev = vec2(0.);
+ vec4 gn = texture(uN, p * .2 + sd * vec2(.37, .61));
  vec3 Vn = normalize(vViewPosition), tT = normalize(vT), tB = normalize(vB), tN2 = normalize(cross(tT, tB)); vec3 vt = vec3(dot(Vn, tT), dot(Vn, tB), max(dot(Vn, tN2), .04)); vec3 ray = vec3(-vt.xy, -vt.z);
  vec3 letc = vec3(0.); if (ty == 16) { letc = mod(floor(vec3(sz.y / 65536., sz.y / 256., sz.y)), 256.) / 255.; sz.y = .62; }
  float gs = max(1., 8.7 * sz.y / sz.x); vec2 gu = clamp(vec2((p.x - sz.x * .5) / sz.y * 48. / 512. * gs + .5, .5 - (p.y / sz.y - .5) * gs), .004, .996); float idx = vD.z; vec2 suv = vec2((gu.x + floor(idx / 64.)) * .5, (mod(idx, 64.) + gu.y) / 64.); vec2 sdx = dFdx(suv), sdy = dFdy(suv);
  if (ty == 16) {
   vec2 k = textureGrad(tS, suv, sdx, sdy).rg; float sharp = clamp(.5 / max(fwidth(k.r), .004), 1., 40.); float a = clamp((k.r - .5) * sharp + .5, 0., 1.), b = clamp((k.g - .5) * clamp(.5 / max(fwidth(k.g), .004), 1., 40.) + .5, 0., 1.); int fin = int(vD.w + .5); float lum = dot(col, vec3(.3, .59, .11));
   vec3 L1 = pow(letc, vec3(2.2)); vec3 L2 = mix(L1, col, .25); vec2 sh = textureGrad(tS, suv + vec2(-.0016, -.0011), sdx, sdy).rg; float shade = clamp((sh.r - .5) * 6. + .5, 0., 1.) * (1. - a);
-  vec3 bd = col * (.9 + .12 * vn(p * vec2(1.5, 5.) + sd)); bd *= 1. - .3 * smoothstep(.1, 0., sz.y - p.y); if (fin == 1) bd *= 1. - .55 * shade; else if (fin == 3) bd *= 1. - .3 * shade;
+  vec3 bd = col * (.9 + .12 * gn.g); bd *= 1. - .3 * smoothstep(.1, 0., sz.y - p.y); if (fin == 1) bd *= 1. - .55 * shade; else if (fin == 3) bd *= 1. - .3 * shade;
   col = mix(mix(bd, L2, b), L1, a); rgh = fin == 2 ? .25 : fin == 3 ? mix(.3, .28, a) : .45; float on = step(h11(sd + 5.), uShop) * uOn * uGS;
   if (fin == 2) emi = col * 1.1 * on; else { float spot = .35 + .65 * exp(-pow((fract(p.x / 1.3) - .5) * 2.6, 2.)); emi = col * vec3(1., .82, .58) * on * .5 * spot * smoothstep(-.1, sz.y, p.y); if (fin == 1 && h11(sd + 8.) > .6) emi += L1 * a * on * .8; }
   if (fin == 3) col = mix(col, L1 * 1.15, a);
  } else if (ty == 17) {
   vec2 q = p / sz; float ic = vD.z; vec2 iu = vec2((q.x + mod(ic, 10.)) * 48. / 1024. + .5, (62. + floor(ic / 10.) + 1. - q.y) / 64.); float a = smoothstep(.44, .56, texture2D(tS, iu).r); float lum = dot(col, vec3(.3, .59, .11)); vec3 fg = lum > .3 ? vec3(.02) : vec3(.86, .74, .45); vec2 e = min(q, 1. - q); float bdv = min(e.x, e.y); col = mix(col, fg, max(a, smoothstep(.02, .03, bdv) * smoothstep(.055, .045, bdv))); rgh = .4; emi = col * uOn * uGS * .25;
  } else if (ty == 11) {
-  float n = 7.; float y = fract(p.y / .29), x = p.x / sz.x; vec2 q = vec2(fract(p.x / (sz.x / 4.)) * sz.x / 4., fract(p.y / (sz.y / 4.)) * sz.y / 4.); float hz = h11(sd) < .5 ? min(y, 1. - y) * .29 : min(box4(q, vec2(.06), vec2(sz.x, sz.y) / 4. - .06), .05); float ln = smoothstep(.0, .02, abs(hz)); col *= .72 + .28 * ln; bev.y = (1. - ln) * .5; col *= .9 + .14 * vn(p * 3. + sd); rgh = .5;
+  float n = 7.; float y = fract(p.y / .29), x = p.x / sz.x; vec2 q = vec2(fract(p.x / (sz.x / 4.)) * sz.x / 4., fract(p.y / (sz.y / 4.)) * sz.y / 4.); float hz = h11(sd) < .5 ? min(y, 1. - y) * .29 : min(box4(q, vec2(.06), vec2(sz.x, sz.y) / 4. - .06), .05); float ln = smoothstep(.0, .02, abs(hz)); col *= .72 + .28 * ln; bev.y = (1. - ln) * .5; col *= .9 + .14 * gn.g; rgh = .5;
  } else if (ty == 8 || ty == 9) {
   // panelled front doors with glass above, letter box and knocker
   float fan = vD.z / 100., dh = sz.y - fan; vec2 q = p; col *= .93 + .1 * vn(p * vec2(30., 2.)); rgh = .28; float g = -1.;
@@ -112,14 +119,15 @@ export function detailMaterial(U) {
  } else if (ty == 13) { isGlass = 1.; col = vec3(.1, .125, .125) * (1.2 - .5 * p.y); rgh = .08; }
  else {
   float lead, dp; float g = pane(p, sz, ty, sd, lead, dp); float a = clamp(g / max(fw, 1e-4) + .5, 0., 1.);
-  vec3 fc = col * (.93 + .09 * vn(p * 9. + sd)); fc *= 1. - .34 * smoothstep(.02, 0., abs(g)) * step(fw, .03); if (dp > .5) fc *= .88;
+  vec3 fc = col * (.93 + .09 * gn.r); fc *= 1. - .34 * smoothstep(.02, 0., abs(g)) * step(fw, .03); if (dp > .5) fc *= .88;
   // behind the glass
   vec2 e = p; float bright = 0.; vec3 inn; float lamp = 1.; bool shop = ty == 7 || ty == 10; float cs = h11(sd * 1.37 + .5), cs2 = h11(sd * 2.11 + 1.); float lit = 0.;
   if (shop) {
    float kind = vD.z; bool shut = vD.w > .5; float ds = .55; vec2 q = p + ray.xy / -ray.z * ds; float cw = 4.2, x = q.x / cw + h11(sd) * 3.; x = abs(fract(x * .5) * 2. - 1.); float y = clamp((q.y + (ty == 7 && sz.y < .9 ? 1.85 : 0.)) / 2.25, .01, .99); vec2 du = vec2((clamp(x, .008, .992) + mod(kind, 2.)) * .5, (floor(kind / 2.) + 1. - y) / 8.); vec2 dd = p / cw * .5; vec3 im = textureGrad(tD, du, vec2(dFdx(dd.x), 0.), vec2(0., dFdy(dd.y) * .46)).rgb; im *= im;
-   inn = im; lit = shut ? 0. : step(h11(sd + 5.), uShop); if (shut) inn = mix(vec3(.55, .54, .5), vec3(.35), vn(p * vec2(2., 5.) + sd)) * .5; bright = lit; float px = h11(floor(p.x / .9) + sd); vec2 pq = vec2(fract(p.x / .9) * .9, p.y); if (kind == 2. && ty == 7 && sz.y > .9) { vec2 cq = vec2(mod(p.x, .32), mod(p.y - .25, .34)); if (p.y > .25 && p.y < 1.6 && box4(cq, vec2(.03), vec2(.29, .3)) > 0.) { inn = mix(vec3(.85), mix(vec3(.35, .45, .55), vec3(.55, .4, .3), vn(cq * 14. + floor(p.x / .32) * 7.)), step(.13, cq.y)); } }
-   else if (px < .22 && ty == 7 && sz.y > .9 && box4(pq, vec2(.2, .3), vec2(.62, .9)) > 0.) inn = mix(vec3(.75), mix(vec3(.42, .4, .36), vec3(h11(px * 91.), h11(px * 17.), h11(px * 53.)) * .6, .4), step(.35, vn(pq * vec2(6., 14.) + px * 90.)));
-   emi = min(inn, .55) * vec3(1., .82, .58) * lit * .85 * uGS; inn *= .24;
+   inn = im; float unit = h11(sd + 9.) < .33 ? .2 : 1.; unit *= mix(.35, 1., 1. - smoothstep(.2, .95, y)) * mix(.45, 1., smoothstep(.1, .7, vt.z));   // by day the back of a shop is dark: more so up by the ceiling and seen aslant, and one unit in three has next to nothing on
+   lit = shut ? 0. : step(h11(sd + 5.), uShop); if (shut) inn = mix(vec3(.55, .54, .5), vec3(.35), vn(p * vec2(2., 5.) + sd)) * .5; bright = lit; float px = h11(floor(p.x / .9) + sd); vec2 pq = vec2(fract(p.x / .9) * .9, p.y); if (kind == 2. && ty == 7 && sz.y > .9) { vec2 cq = vec2(mod(p.x, .32), mod(p.y - .25, .34)); if (p.y > .25 && p.y < 1.6 && box4(cq, vec2(.03), vec2(.29, .3)) > 0.) { inn = mix(vec3(.85), mix(vec3(.35, .45, .55), vec3(.55, .4, .3), vn(cq * 14. + floor(p.x / .32) * 7.)), step(.13, cq.y)); } }
+   else if (px < .22 && ty == 7 && sz.y > .9 && box4(pq, vec2(.2, .3), vec2(.62, .9)) > 0.) { vec2 u = (pq - vec2(.2, .3)) / vec2(.42, .6); vec3 ink = mix(vec3(.42, .4, .36), vec3(h11(px * 91.), h11(px * 17.), h11(px * 53.)) * .6, .4); inn = mix(vec3(.75), ink, max(step(.42, u.y) * step(.07, box4(u, vec2(0.), vec2(1.))), step(.12, u.y) * step(u.y, .34) * step(.5, fract(u.y * 14.)) * step(.12, u.x) * step(u.x, .6 + .3 * h11(floor(u.y * 14.) + px)))); }
+   emi = min(inn, .55) * vec3(1., .82, .58) * lit * .85 * uGS * mix(.3 * unit, 1., uNight); inn *= .12 * unit;
   } else {
    bool office = vD.w > .5; float D = 2.8 + 1.6 * cs2; vec2 o = p + ray.xy / -ray.z * .1; inn = room(p, ray, sz, sd, D, office, lamp); lit = step(h11(sd * 5.3 + 2.), uLit); vec3 lc = cs2 < .14 ? vec3(.75, .88, 1.) : mix(vec3(1., .66, .34), vec3(1., .8, .56), cs); vec3 em = inn * lamp; float cur = 0.; vec3 cc = vec3(0.);
    if (!office && ty != 14 && ty != 15) {
@@ -139,14 +147,14 @@ export function detailMaterial(U) {
  float gRough = rgh; diffuseColor.rgb = col;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gRough;')
       .replace('#include <normal_fragment_maps>', `
- { vec2 w = bev; if (isGlass > .5) { float pid = floor(vU.x * 1.7) + floor(vU.y * 1.3) * 7. + sd; w += (vec2(h11(pid), h11(pid + 5.)) - .5) * .022 + (vec2(vn(vU * 2.3 + sd), vn(vU * 2.3 + sd + 40.)) - .5) * (ty < 4 ? .035 : .008); } normal = normalize(normal + (tT * w.x + tB * w.y) * faceDirection); }`)
+ { vec2 w = bev; if (isGlass > .5) { float pid = floor(vU.x * 1.7) + floor(vU.y * 1.3) * 7. + sd; w += (vec2(h11(pid), h11(pid + 5.)) - .5) * .022 + (gn.gb - .5) * (ty < 4 ? .035 : .008); } normal = normalize(normal + (tT * w.x + tB * w.y) * faceDirection); }`)
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += emi;')
       .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
 #if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )
- if (isGlass > .3) { // the street opposite, mirrored: a dark skyline below the sky
-  vec3 R = inverseTransformDirection(reflect(-geometryViewDir, normal), viewMatrix); float az = atan(R.z, R.x) * 9. + dot(vW.xz, vec2(.045)); float sk = .2 + .16 * vn(vec2(az, 1.)) + .06 * step(.5, fract(az * .7)); float o = smoothstep(sk + .02, sk - .02, R.y);
-  vec3 opp = irradiance * .3183 * mix(vec3(.3, .24, .2), vec3(.42, .4, .36), step(.5, h11(floor(az * .7)))); float win = step(.45, fract(az * 1.9)) * step(.4, fract(R.y * 16.)); opp *= 1. - .6 * win; radiance = mix(radiance, opp, o * .92) * 2.; }
+ if (isGlass > .3) { // the street opposite, mirrored: a soft dark skyline below the sky
+  vec3 R = inverseTransformDirection(reflect(-geometryViewDir, normal), viewMatrix); vec4 sn = textureLod(uN, vec2(atan(R.z, R.x) * .3 + dot(vW.xz, vec2(.0015)), .37), 1.); float sk = .13 + .28 * sn.g, o = 1. - smoothstep(sk - .12, sk + .12, R.y);
+  radiance = mix(radiance, irradiance * .3183 * mix(vec3(.27, .22, .185), vec3(.42, .4, .36), smoothstep(.4, .6, sn.b)), o * .92) * 1.3; }
 #endif`);
   };
-  m.customProgramCacheKey = () => 'bld-detail'; return m;
+  m.customProgramCacheKey = () => 'bld-detail2'; return m;
 }

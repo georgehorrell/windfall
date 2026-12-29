@@ -47,6 +47,10 @@ LIST = '--list' in sys.argv; QUICK = '--r68' in sys.argv; sys.argv = [a for a in
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 rd = lambda p: json.load(gzip.open(os.path.join(ROOT, p)))
 B = rd('data/buildings.json.gz'); R = rd('data/roads.json.gz'); SF = rd('data/surface.json.gz'); RT = rd('data/routes.json.gz')
+# footprints that OpenStreetMap has and the source lacks, measured by tools/buildings_lidar.py; put after the others, so the source's places in a cell stay as they are
+_f = os.path.join(ROOT, 'tools/survey/lidar.json.gz'); LASER = json.load(gzip.open(_f)) if os.path.exists(_f) else {'missing': [], 'slopes': {}}; ADDED = set()
+for _b in LASER['missing']: _c = B['cells'].setdefault(_b['cell'], []); ADDED.add((_b['cell'], len(_c))); _c.append(_b['parts'])
+print('added from OpenStreetMap', len(ADDED))
 # buildings another module draws instead (tools/survey/riverside_hide.json): [x, y], a world point inside each one. An index would not do: places in the baked cells move with every bake
 _hide = os.path.join(ROOT, 'tools/survey/riverside_hide.json'); HIDE = json.load(open(_hide)) if os.path.exists(_hide) else []; _n = []
 _bad = [q for q in HIDE if isinstance(q, str)]
@@ -174,7 +178,7 @@ def set_wings(o, pitch):
     o.multi = True; o.top = o.eaves + h; o.kind = 'hipped'; return True
 bid = 0
 for key, bs in B['cells'].items():
-    for b in bs:
+    for nth, b in enumerate(bs):
         bid += 1; mine = []
         flats = [p for p in b if RO[p[2]] != 'skillion' or p[0] == 0]; pieces = [p for p in b if RO[p[2]] == 'skillion' and p[0] > 0]
         for p in sorted(flats, key=lambda p: p[0]):
@@ -186,7 +190,7 @@ for key, bs in B['cells'].items():
                 if hq is not None and hq.area > 12: q = q.difference(hq)
             if isinstance(q, MultiPolygon): q = max(q.geoms, key=lambda g: g.area)
             if q.area < 3: continue
-            o = Body(); o.bid = bid; o.q = q; o.ring = orient(q); o.holes = [list(h.coords)[:-1] for h in q.interiors]; o.base = p[0] / 10; o.top = p[1] / 10; o.kind = RO[p[2]]; o.rise = p[3] / 10; o.ang = p[4]; o.fin = F[p[5]].split(':')[1]; o.cov = C[p[6]].split(':')[1]
+            o = Body(); o.bid = bid; o.src = (key, nth); o.q = q; o.ring = orient(q); o.holes = [list(h.coords)[:-1] for h in q.interiors]; o.base = p[0] / 10; o.top = p[1] / 10; o.kind = RO[p[2]]; o.rise = p[3] / 10; o.ang = p[4]; o.fin = F[p[5]].split(':')[1]; o.cov = C[p[6]].split(':')[1]
             o.lone = False; o.multi = False; o.rg = None; o.front = None; o.storey = p[7] / 10; o.roofs = []; o.key = key; o.eaves = o.top; o.rear = False; o.upper = p[0] > 0
             if o.kind in ('gabled', 'saltbox', 'half_hipped', 'gambrel') and o.rise > .3: o.eaves = o.top - o.rise; o.roofs = gable(o.ring, o.ang, o.eaves, o.rise)
             elif o.kind in ('hipped', 'pyramidal', 'mansard') and o.rise > .3: o.eaves = o.top - o.rise; o.roofs = hip(o.ring, o.eaves, o.rise) or gable(o.ring, o.ang, o.eaves, o.rise)
@@ -434,7 +438,9 @@ def rim1(o, d, h, flank, tol):                                 # slopes rising d
 def retop(o, ov):
     rt_ = ov.get('roofType', 'keep'); had = bool(o.roofs)
     if 'eaves' in ov or 'storeys' in ov:
-        e = ov.get('eaves') or ov['storeys'] * FLOOR[o.style] + (.25 if o.style in (VIC, EDW) else .1); d = e - o.eaves; o.roofs = [[(x, y, z + d) for x, y, z in g] for g in o.roofs]; o.rg = [tuple((x, y, z + d) for x, y, z in s) for s in o.rg] if o.rg else o.rg; o.eaves = e; o.top += d
+        e = ov.get('eaves') or ov['storeys'] * FLOOR[o.style] + (.25 if o.style in (VIC, EDW) else .1); lz = getattr(o, 'laser', None)
+        if lz and 'eaves' not in ov and 2.35 * ov['storeys'] < lz < 3.6 * ov['storeys'] + .6: e = lz                       # counted floors, measured height
+        d = e - o.eaves; o.roofs = [[(x, y, z + d) for x, y, z in g] for g in o.roofs]; o.rg = [tuple((x, y, z + d) for x, y, z in s) for s in o.rg] if o.rg else o.rg; o.eaves = e; o.top += d
     if ov.get('mansard'): M = ov['mansard']; o.ov['rim'] = 1; return rim(o, M.get('in', 1.1), M.get('h', 3), M.get('flank', False)) or print('mansard failed', bido(o))
     if rt_ == 'keep' and 'pitch' not in ov: return
     p = ov.get('pitch', 35); f = o.front; a = math.atan2(f.b[1] - f.a[1], f.b[0] - f.a[0]) if f is not None else o.ang
@@ -450,6 +456,53 @@ def retop(o, ov):
     else: o.roofs = gable(o.ring, a, o.eaves, rise); o.kind = 'gabled'; o.top = o.eaves + rise; o.ang = a
 for o in bodies:                                             # two floors need more height than the source gives many small houses
     if not o.upper and not o.rear and not o.shop and o.bid not in stacked and o.style in (VIC, EDW, THIRTIES) and 3.7 < o.eaves < 5.1 and o.q.area > 42 and o.front is not None and near110.contains(o.q.centroid): retop(o, dict(eaves=5.2 if o.style == THIRTIES else 5.6))
+# ---- roofs as the laser survey measured them (data/survey/roofs.json.gz, read with data/survey/CORRECTIONS.md): eaves, ridge, form
+LF = {}; byb = collections.defaultdict(list); lst = collections.Counter(); PITCHED = ('gabled', 'hipped', 'skillion', 'half_hip_or_cross', 'multi_gable', 'valley')
+for r_ in rd('data/survey/roofs.json.gz')['buildings']:
+    if r_.get('conf', 0) >= .5 and 'ridge' in r_ and r_.get('open_share', 0) < .3: LF[r_['cell'], r_['i']] = r_
+for o in bodies: byb[o.bid].append(o)
+def laser(o):                                                # the record for this body, if it can be trusted for it
+    r = LF.get(o.src)
+    if r is None or o.upper or o.rear or o.q.area < 26 or getattr(o, 'cutpiece', False) or getattr(o, 'split', False) or o.bid in stacked or o.q.area < .6 * sum(w.q.area for w in byb[o.bid]): return None
+    sl = LASER['slopes'].get('%s:%d' % o.src); f = r['form']
+    if f == 'flat': return (r, 'flat') if sl is not None and sl < .22 and r['ridge'] > 2.2 else None                   # many "flat" roofs in the survey are really pitched
+    if f not in PITCHED or not 1.0 < r['ridge'] - r['eaves'] < 7 or r['eaves'] < 2 or sl is not None and sl < .25: return None
+    return r, f
+for g in G.values():
+    g = [o for o in g if not o.upper and not o.rear]; L_ = [(o, laser(o)) for o in g]; got = [(o, m) for o, m in L_ if m]; pit = [(o, r) for o, m in got for r, f in [m] if f != 'flat']
+    if not got: continue
+    ev = float(np.median([r['eaves'] for o, r in pit])) if len(pit) > 1 else None; ri = float(np.median([r['ridge'] - r['eaves'] for o, r in pit])) if len(pit) > 1 else None; vote = collections.Counter(r['form'] for o, r in pit)
+    for o, m in L_:
+        if not m:                                            # no good reading of its own: take the row's height when it is one of the row
+            if ev is not None and len(pit) >= max(2, len(L_) * .5) and o.roofs and .15 < abs(o.eaves - ev) < 1.6 and o.src not in ADDED and not getattr(o, 'split', False) and o.bid not in stacked and not getattr(o, 'cutpiece', False): retop(o, dict(eaves=max(ev, 4.9) if 3.9 < ev < 4.9 and o.q.area > 42 else ev)); lst['from the row'] += 1
+            continue
+        r, f = m
+        if o.src in ADDED: continue
+        if f == 'flat':
+            if o.roofs and (not o.fixed or r['conf'] < .7): lst['flat, kept pitched'] += 1; continue
+            o.roofs = []; o.rg = None; o.multi = False; o.kind = 'flat'; o.top = o.eaves = r['ridge']; lst['flat'] += 1; continue
+        e, h = r['eaves'], r['ridge'] - r['eaves']
+        if ev is not None and abs(e - ev) < .8 and abs(h - ri) < 1.2: e, h = ev, ri
+        if 3.9 < e < 4.9 and o.q.area > 42: h = max(1., h - (4.9 - e)); e = 4.9                                           # two floors: the survey reads the drooping edge of the tiles
+        want = 'gabled' if f in ('gabled', 'skillion') else 'hipped'
+        if len(pit) >= 3 and vote['gabled'] > len(pit) * .5: want = 'gabled'
+        a = o.ang; ax = r.get('ridge_dir')
+        if ax is not None:                                   # the measured ridge, squared to the walls
+            w = max((x for x in o.E if x.l > 2.5), key=lambda x: x.l, default=None)
+            if w is not None: b0 = math.atan2(w.b[1] - w.a[1], w.b[0] - w.a[0]); ax = b0 + round((ax - b0) / (math.pi / 2)) * math.pi / 2
+        turned = ax is not None and f == 'gabled' and o.kind == 'gabled' and abs(math.sin(ax - a)) > .7 and r['conf'] > .7
+        if o.roofs and not turned and (o.kind == want or o.kind == 'pieces' or o.multi or f in ('skillion', 'half_hip_or_cross', 'multi_gable', 'valley') or r['conf'] < .7 and not o.fixed):      # right shape: stretch it to the measured heights
+            z1 = max(z for g_ in o.roofs for x, y, z in g_); k_ = h / max(z1 - o.eaves, .4) if z1 - o.eaves > .4 else 1; k_ = min(max(k_, .4), 2.2); z_ = lambda z: e + (z - o.eaves) * k_
+            o.roofs = [[(x, y, z_(z)) for x, y, z in g_] for g_ in o.roofs]; o.rg = [tuple((x, y, z_(z)) for x, y, z in s) for s in o.rg] if o.rg else o.rg; o.eaves = e; o.top = max(z for g_ in o.roofs for x, y, z in g_); lst['heights'] += 1; continue
+        old = o.roofs, o.eaves, o.top, o.kind, o.multi, o.rg; o.eaves = e; o.multi = False; o.rg = None; fl_ = quadlike(o.q)
+        if want == 'hipped': g_ = hip(o.ring, e, h) if fl_ else None
+        else: g_ = gable(o.ring, ax if ax is not None else a, e, h) if fl_ or o.q.area < 90 else None
+        if g_: o.roofs = g_; o.kind = want; o.top = e + h; o.ang = ax if ax is not None and want == 'gabled' else a
+        elif not set_wings(o, r.get('pitch') if 20 < (r.get('pitch') or 0) < 55 else 34): o.roofs, o.eaves, o.top, o.kind, o.multi, o.rg = old; lst['shape not built'] += 1; continue
+        if o.cov == 'flat': o.cov = 'slate'
+        o.laserpitch = r.get('pitch'); lst['new ' + want if old[0] else 'flat to ' + want] += 1
+    for o, m in got: o.laser = o.eaves
+print('laser roofs', dict(lst))
 HEX = re.compile('#[0-9a-fA-F]{6}'); NAMED = dict(black='#1c1c1e', white='#efeeea', cream='#e8dfc6', grey='#8c8f92', navy='#1f2a4c', blue='#2b57a0', green='#2c5a3e', red='#a8302a', yellow='#dcb43c', turquoise='#5fb7b4', brown='#5a4030', maroon='#5c2226', striped=None)
 def colour(t):
     m = HEX.search(str(t or ''))

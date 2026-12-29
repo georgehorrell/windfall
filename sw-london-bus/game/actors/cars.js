@@ -18,7 +18,8 @@ export async function loadModels(url = 'assets/cars/cars.bin.gz') {
     g.setAttribute('uv', new THREE.BufferAttribute(new Uint16Array(b, base + ou, N * 2), 2, false)); g.setAttribute('aAxle', new THREE.BufferAttribute(a, 3));
     g.setIndex(new THREE.BufferAttribute(new Uint16Array(b, base + oi, e.i), 1)); g.computeBoundingBox(); g.computeBoundingSphere(); return g;
   };
-  for (const m of head.models) for (const l of m.lods) { l.body = geo(l.body); if (l.glass) l.glass = geo(l.glass); }
+  const lampsOf = g => { const p = g.attributes.position, a = g.attributes.aMat, L = {}; for (const [n, ch] of [['head', 2], ['tail', 3], ['ampL', 5], ['ampR', 6]]) for (const end of n === 'head' ? [1] : n === 'tail' ? [-1] : [1, -1]) { let c = 0, x = 0, y = 0, z = 0; for (let i = 0; i < p.count; i++) { if (Math.round(a.getW(i)) !== ch || p.getX(i) * end < .3 || (ch < 5 && p.getZ(i) > .02)) continue; c++; x += p.getX(i); y += p.getY(i); z += p.getZ(i); } if (c) L[n + (n[0] === 'a' ? end > 0 ? 'F' : 'B' : '')] = [x / c, y / c, -z / c]; } return L; };
+  for (const m of head.models) for (const l of m.lods) { l.body = geo(l.body); m.lamps ||= lampsOf(l.body); if (l.glass) l.glass = geo(l.glass); }
   return head.models;
 }
 
@@ -131,10 +132,15 @@ export class Fleet {
     const mg = new THREE.MeshStandardMaterial({ color: 0, transparent: true, depthWrite: false, premultipliedAlpha: true }); mg.blending = THREE.CustomBlending; mg.blendSrc = THREE.OneFactor; mg.blendDst = THREE.OneMinusSrcAlphaFactor; patch(mg, this.U, true, 0);
     const B = this.body = new THREE.BatchedMesh(max, v, i, mb), G = this.glass = new THREE.BatchedMesh(max, gv, gi, mg);
     B.castShadow = B.receiveShadow = true; B.frustumCulled = G.frustumCulled = false; G.sortObjects = true; B.sortObjects = true; B.name = 'cars'; G.name = 'cars-glass'; G.renderOrder = 3;
+    /* shadows come from the far models: this batch draws nothing in the picture, only in the shadow pass */
+    let cv = 0, ci = 0; const last = m => m.lods[m.lods.length - 1].body; for (const m of models) { cv += last(m).attributes.position.count; ci += last(m).index.count; }
+    const C = this.cast = new THREE.BatchedMesh(max, cv, ci, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); C.castShadow = true; C.receiveShadow = C.frustumCulled = C.sortObjects = false; C.name = 'cars-shadow'; B.castShadow = false;
+    const cull = C.onBeforeRender; C.onBeforeRender = function (r, scene, ...a) { if (scene) this._multiDrawCount = 0; else cull.call(this, r, scene, ...a); };
+    this.cid = models.map(m => { const g = new THREE.BufferGeometry(); g.setAttribute('position', last(m).attributes.position); g.setIndex(last(m).index); return C.addGeometry(g); });
     this.gid = models.map(m => m.lods.map(l => ({ body: B.addGeometry(l.body), glass: l.glass ? G.addGeometry(l.glass) : -1 })));
     this.free = []; this.items = [];
-    for (let k = 0; k < max; k++) { B.addInstance(this.gid[0][0].body); G.addInstance(this.gid[0][0].glass); B.setVisibleAt(k, false); G.setVisibleAt(k, false); this.free.push(max - 1 - k); }
-    this.group = new THREE.Group(); this.group.add(B, G); this.extras();
+    for (let k = 0; k < max; k++) { B.addInstance(this.gid[0][0].body); G.addInstance(this.gid[0][0].glass); C.addInstance(this.cid[0]); C.setVisibleAt(k, false); B.setVisibleAt(k, false); G.setVisibleAt(k, false); this.free.push(max - 1 - k); }
+    this.group = new THREE.Group(); this.group.add(B, G, C); this.extras();
     for (const m of models) for (const l of m.lods) { l.tris = l.body.index.count / 3; l.body = l.glass = null; }
   }
   extras() {
@@ -159,9 +165,10 @@ export class Fleet {
   }
   alloc(kind, paint, metallic, plate, dirt) {
     const id = this.free.pop(); if (id === undefined) return -1; const o = id * INST * 4; this.inst.fill(0, o, o + INST * 4); this.inst[o + 12] = dirt; this.inst[o + 13] = plate % PLATES; this.inst[o + 15] = metallic;
-    this.body.setColorAt(id, _c.setHex(paint)); this.items[id] = { kind, lod: -1 }; return id;
+    this.body.setColorAt(id, _c.setHex(paint)); this.items[id] = { kind, lod: -1, cast: false }; this.cast.setGeometryIdAt(id, this.cid[kind]); return id;
   }
-  release(id) { if (id < 0 || !this.items[id]) return; this.items[id] = null; this.body.setVisibleAt(id, false); this.glass.setVisibleAt(id, false); this.free.push(id); }
+  release(id) { if (id < 0 || !this.items[id]) return; this.items[id] = null; this.body.setVisibleAt(id, false); this.glass.setVisibleAt(id, false); this.cast.setVisibleAt(id, false); this.free.push(id); }
+  setCast(id, on, m) { const it = this.items[id]; if (on !== it.cast) { it.cast = on; this.cast.setVisibleAt(id, on); } if (on && m) this.cast.setMatrixAt(id, SHR.multiplyMatrices(m, IN)); }
   setMatrix(id, m) { this.body.setMatrixAt(id, m); this.glass.setMatrixAt(id, m); }
   setLod(id, lod) {
     const it = this.items[id]; if (it.lod === lod) return; it.lod = lod; if (lod < 0) { this.body.setVisibleAt(id, false); this.glass.setVisibleAt(id, false); return; }
@@ -169,5 +176,5 @@ export class Fleet {
   }
   flush() { this.tex.needsUpdate = true; }
 }
-const _c = new THREE.Color();
+const _c = new THREE.Color(), SHR = new THREE.Matrix4(), IN = new THREE.Matrix4().makeScale(.96, .97, .94);
 export async function createFleet(ctx, max) { const [m, p] = await Promise.all([loadModels(), tex('assets/cars/plates.webp', { repeat: false, aniso: 8 })]); return new Fleet(ctx, m, p, max); }

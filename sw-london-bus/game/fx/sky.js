@@ -10,7 +10,7 @@ export function sunAt(hour) {
 /* ov: overcast amount, dark: how thick the deck is, vis: extinction per metre, H: fog scale height, hide: how far fog hides the sky */
 export const WEATHER = {
   clear: { ov: 0, dark: 1, ext: .00026, H: 400, hide: 0, wet: .04, rain: 0 },
-  overcast: { ov: 1, dark: 1, ext: .00045, H: 400, hide: 0, wet: .12, rain: 0 },
+  overcast: { ov: 1, dark: 1, ext: .00024, H: 400, hide: 0, wet: .12, rain: 0 },
   drizzle: { ov: 1, dark: .72, ext: .0009, H: 500, hide: .25, wet: .72, rain: .3 },
   rain: { ov: 1, dark: .5, ext: .0010, H: 600, hide: .4, wet: 1, rain: 1 },
   fog: { ov: 1, dark: .8, ext: .0135, H: 60, hide: 1, wet: .35, rain: 0 },
@@ -39,7 +39,7 @@ export async function createSky(ctx) {
       ${envPass ? '' : 'float sd = dot( d, sunDir ), g = smoothstep( .999985, .999991, sd );'}
       if ( mixv.x < 1. ) { float A = row( 5., az, v ) * ${S[5]}, T = row( 6., az, v ), s = mix( row( rows.x, az, v ) * rows.z, row( rows.y, az, v ) * rows.w, mixv.y ); T = mix( 1., T, low ); vec3 cl = s * mix( sTint, hTint, smoothstep( .1, .5, T ) ) + A * aTint;
         ${envPass ? '' : 'fair += disc * g + night.w * star( d ) * smoothstep( .05, .4, d.y );'} fair = fair * T + cl * low; }
-      if ( mixv.x > 0. ) { float A = row( 7., az, v ) * ${S[7]}, T = row( 8., az, v ); float lump = mix( ${(.355).toFixed(3)}, A + T * .16, mixv.z ); vec3 deck = oTint * lump * ( .72 + .5 * up ) / .355; dull = mix( L, deck, low ); }
+      if ( mixv.x > 0. ) { float A = row( 7., az, v ) * ${S[7]}, T = row( 8., az, v ); float lump = mix( ${(.355).toFixed(3)}, A + T * .16, mixv.z ); ${envPass ? '' : 'lump = max( .12, .355 + ( lump - .355 ) * 1.8 );'} vec3 deck = oTint * lump * ( ${envPass ? '.72 + .5' : '.62 + .7'} * up ) / .355; dull = mix( L, deck, low ); }
       L = mix( fair, dull, mixv.x ); L *= 1. - fxSun.w * smoothstep( .004, - .02, d.y );
       ${envPass ? 'L = mix( ground, L, smoothstep( -.02, .02, d.y ) ); L = mix( L, vec3( dot( L, vec3( .2126, .7152, .0722 ) ) ) * vec3( 1.06, 1., .90 ), envMix );' : ''}
       gl_FragColor = vec4( L, 20000. );

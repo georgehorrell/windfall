@@ -27,9 +27,14 @@ export class Track {
     for (let d = -6; d <= 6; d++) { let m = 0; for (let j = -3; j <= 3; j++) { const u = near(k + d + j); if (Math.abs(u) > Math.abs(m)) m = u; } const g = 7 - Math.abs(d); sum += m * g; w += g; }
     v = clamp(sum / w, -1.1, 1.1); if (sure) this.nc.set(k, v); return v;
   }
+  /* swing out for a tight corner so that the back wheels clear the inside kerb, as far as there is road on the outside */
+  wide(s) {
+    if (!this.surf) return 0; const k = Math.round(s); let v = (this.wc ||= new Map()).get(k); if (v !== undefined) return v; let m = 0, w = 0; for (let d = -8; d <= 8; d++) { const g = 9 - Math.abs(d); m += g * this.curv(k + d); w += g; } const q = m / w * 13; v = Math.abs(q) < .25 ? 0 : -.4 * clamp(q, -1, 1);
+    if (v) { let room = 9; for (let d = 0; d <= 10; d += 2) { room = Math.min(room, this.kerbs(k + d, this.surf)[v < 0 ? 1 : 0] - 1.72); if (!this.kerb.has(clamp(k + d, 0, Math.round(this.line.length)))) return 0; } v = Math.sign(v) * clamp(room, 0, Math.abs(v)); } this.wc.set(k, v); return v;
+  }
   /* lateral shift wanted at s, before the player's own offset */
   shift(s) {
-    let o = this.nudge(s); const k = this.dock;
+    let o = this.nudge(s) + this.wide(s); const k = this.dock;
     if (k && this.dockW > 0) o += (k.off - o) * this.dockW * smooth(k.a - k.inn, k.a, s) * (1 - smooth(k.b, k.b + 20, s));
     let m = 0; for (const q of this.avoid) { const w = smooth(q.a - 17, q.a - 6.5, s) * (1 - smooth(q.b + 6.5, q.b + 17, s)); m = q.off < 0 ? Math.min(m, q.off * w) : Math.max(m, q.off * w); }
     return m ? (m < 0 ? Math.min(o, m) : m) : o;
@@ -42,12 +47,12 @@ export class Track {
   }
   /* Best road-wheel angle now. Two-step plan (this half, next half) over the next few metres, improved from last time's answer. */
   steer(sim, s, surf, v = Math.max(1.5, sim.v)) {
-    const ds = v > 9 ? 1.5 : 1, tight = this.tightAhead(s), N = tight ? 10 : clamp(Math.round((6.5 + v * 1.05) / ds), 8, 18), n = N * ds + 9 | 0, L = this.line, D = this.d, s0 = s - 4, X = this.X ||= new Float64Array(80), Y = this.Y ||= new Float64Array(80), KL = this.KL ||= new Float64Array(80), KR = this.KR ||= new Float64Array(80), HX = this.HX ||= new Float64Array(80), HY = this.HY ||= new Float64Array(80), p = {};
+    const ds = v > 9 ? 1.5 : 1, tight = this.tightAhead(s), N = tight ? 8 : clamp(Math.round((6.5 + v * 1.05) / ds), 8, 18), n = N * ds + 9 | 0, L = this.line, D = this.d, s0 = s - 4, X = this.X ||= new Float64Array(80), Y = this.Y ||= new Float64Array(80), KL = this.KL ||= new Float64Array(80), KR = this.KR ||= new Float64Array(80), HX = this.HX ||= new Float64Array(80), HY = this.HY ||= new Float64Array(80), p = {};
     for (let i = 0; i <= n; i++) {
       const q = s0 + i, h = L.smoothHeading(q, 2), k = this.kerbs(q, surf), o = clamp(this.shift(q) + this.user, -7, 7); L.at(q, p); const over = q < 0 ? q : q > L.length ? q - L.length : 0;
       HX[i] = Math.cos(h); HY[i] = Math.sin(h); X[i] = p.x - HY[i] * o + HX[i] * over; Y[i] = p.y + HX[i] * o + HY[i] * over; KL[i] = k[0] - o; KR[i] = k[1] + o;
     }
-    if (tight) for (const e of this.seen || []) if (!e.person && e.still && Math.abs(e.off - this.shift(e.s)) - e.ho > .9 && e.s > s - 6 && e.s < s0 + n + 4) { const mid = this.shift(e.s); for (let i = Math.max(0, Math.floor(e.s - e.hs - s0 - 1)); i <= Math.min(n, Math.ceil(e.s + e.hs - s0 + 1)); i++) { if (e.off < mid) KR[i] = Math.min(KR[i], -(e.off + e.ho) - .3 + mid + this.user); else KL[i] = Math.min(KL[i], e.off - e.ho - .3 - mid - this.user); } }   // in a tight corner, whoever is waiting for us counts as a kerb
+    if (tight) for (const e of this.seen || []) if (!e.person && e.still && Math.abs(e.off - this.shift(e.s)) - e.ho > .9 && e.s > s - 6 && e.s < s0 + n + 4) { const mg = e.post ? .08 : .3, mid = this.shift(e.s); for (let i = Math.max(0, Math.floor(e.s - e.hs - s0 - 1)); i <= Math.min(n, Math.ceil(e.s + e.hs - s0 + 1)); i++) { if (e.off < mid) KR[i] = Math.min(KR[i], -(e.off + e.ho) - mg + mid + this.user); else KL[i] = Math.min(KL[i], e.off - e.ho - mg - mid - this.user); } }   // in a tight corner, whoever is waiting for us counts as a kerb
     const wb = D.wheelbase, lock = lockAt(v, wb), rate = .7 / (1 + Math.max(0, v - 2) * .16) * ds / v, hw = D.track / 2 + .18;
     const lat = (i, x, y) => (x - X[i]) * -HY[i] + (y - Y[i]) * HX[i], walk = (i, x, y) => { while (i < n && (x - X[i]) * HX[i] + (y - Y[i]) * HY[i] > .5) i++; return i; };
     const run = (a, b, lim = 1e18) => {
@@ -56,7 +61,7 @@ export class Track {
         d += clamp((k < N / 2 ? a : b) - d, -rate, rate); const dh = ds * Math.tan(d) / (wb * (1 + .0022 * v * v)); x += Math.cos(h + dh / 2) * ds; y += Math.sin(h + dh / 2) * ds; h += dh;
         const C = Math.cos(h), S = Math.sin(h), mx = x + C * wb / 2, my = y + S * wb / 2; im = walk(im, mx, my); ir = walk(ir, x, y); iF = walk(iF, x + C * wb, y + S * wb);
         const e = lat(im, mx, my), he = HX[im] * S - HY[im] * C, w = k > N * .7 ? 1.4 : 1; c += w * (e * e + 1.5 * he * he) + .12 * w * e ** 4;
-        if (tight && surf) for (const l of LAT) { const q = l * hw; if (off_(surf(x - S * q, y + C * q).kind)) c += Math.abs(l) > 1.1 ? 1.5 : 5; const X2 = x + C * wb - S * q, Y2 = y + S * wb + C * q; if (off_(surf(X2, Y2).kind)) c += Math.abs(l) > 1.1 ? 1 : 4; }
+        if (tight && surf) for (const l of LAT) { const q = l * hw; if (off_(surf(x - S * q, y + C * q).kind)) c += Math.abs(l) > 1.1 ? 4.5 : 15; const X2 = x + C * wb - S * q, Y2 = y + S * wb + C * q; if (off_(surf(X2, Y2).kind)) c += Math.abs(l) > 1.1 ? 3 : 12; }
         const r = lat(ir, x, y), f = lat(iF, x + C * wb, y + S * wb);   // keep every wheel off the kerbs, rear nearside above all
         let t = r + hw + .27 - KL[ir]; if (t > 0) c += 24 * t * t; t = -r + hw + .27 - KR[ir]; if (t > 0) c += 24 * t * t; t = f + hw + .27 - KL[iF]; if (t > 0) c += 24 * t * t; t = -f + hw + .27 - KR[iF]; if (t > 0) c += 24 * t * t;
       }
@@ -72,11 +77,11 @@ export class Track {
     for (const o of list) {
       const n = L.nearest(o.x, o.y, s, 55), ds = n.s - s; if (Math.abs(n.off) > 11 || ds < -14) continue;
       if (n.s >= s + 54 || n.s <= 0) continue;
-      const rel = o.h - L.smoothHeading(n.s), c = Math.abs(Math.cos(rel)), q = Math.abs(Math.sin(rel)), person = isPerson(o.kind), len = o.len || .5, wid = o.wid || .5;
-      const e = { o, s: n.s, off: n.off, hs: (len * c + wid * q) / 2, ho: (len * q + wid * c) / 2, v: (o.v || 0) * Math.cos(rel), person, still: Math.abs(o.v || 0) < .2 }; out.push(e);
-      const fixed = !person && e.still && (o.parked || /^(parked|skip|barrier|cone|works)/.test(o.kind || '') || this.waits && this.waits.get(o.id ?? o) > 45);
+      const rel = (o.h || 0) - L.smoothHeading(n.s), c = Math.abs(Math.cos(rel)), q = Math.abs(Math.sin(rel)), person = isPerson(o.kind), len = o.len || .5, wid = o.wid || .5;
+      const post = !!o.post, e = { o, post, s: n.s, off: n.off, hs: (len * c + wid * q) / 2, ho: (len * q + wid * c) / 2, v: (o.v || 0) * Math.cos(rel), person, still: Math.abs(o.v || 0) < .2 }; out.push(e);
+      const fixed = !person && e.still && (post || o.parked || /^(parked|skip|barrier|cone|works)/.test(o.kind || '') || this.waits && this.waits.get(o.id ?? o) > 45);
       e.fixed = fixed; if (!fixed) continue;
-      const base = this.dockAt(n.s), need = hw + e.ho + .55;
+      const base = this.dockAt(n.s), need = hw + e.ho + (post ? .32 : .55);
       if (Math.abs(e.off - base) < need) { const right = e.off - need, left = e.off + need, kl = this.kerbs(n.s, null); if (right < 0 && (e.off > -1.2 || kl[1] < 9 && -right + hw > kl[1])) { if (right > -5.5) this.avoid.push({ a: e.s - e.hs, b: e.s + e.hs, off: right }); } else if (left > 0 && left < 3) this.avoid.push({ a: e.s - e.hs, b: e.s + e.hs, off: left }); }
     }
     return this.seen = out;
@@ -93,7 +98,7 @@ export function wantSpeed(tr, sim, s, o) {
   for (let d = 0; d < 60; d += 2) { const k = Math.max(Math.abs(tr.curv(s + d)), Math.abs(tr.curv(s + d + 2.5)) * .9); if (k > .004) cap(d - 1, Math.max(1.9, Math.sqrt((k > .06 ? .95 : 1.35) / k)), 'bend'); }
   for (const [d, m] of o.limits || []) cap(d, m * MPH, 'limit');
   if (o.stopAt !== null && o.stopAt !== undefined) cap(o.stopAt - s, 0, 'stop');
-  if (o.signal && o.signal.dist - front > -1.5 && o.signal.state !== 'g') { const d = o.signal.dist - front - 1.2; if (o.signal.state !== 'a' || d > sim.v * sim.v / 2 / 2.4) cap(d, 0, 'signal'); }
+  if (o.signal && o.signal.dist - front > -1.5 && o.signal.state !== 'g') { const d = o.signal.dist - front - 2; if (o.signal.state !== 'a' || d > sim.v * sim.v / 2 / 2.4) cap(d, 0, 'signal'); }
   if (o.crossing) cap(o.crossing - front - 1.6, 0, 'crossing');
   const hw = tr.d.width / 2; let block = null, cg = 1e9;
   for (const e of tr.seen || []) {
@@ -103,14 +108,14 @@ export function wantSpeed(tr, sim, s, o) {
       if (side < (on ? .3 + clamp(to, 0, 1.4) * 1.1 : .02) && gap < cg) { cg = gap; block = e.o; } if (block === e.o) cap(gap - 2, 0, 'person'); continue;
     }
     if (e.v < -1 && side < .25 && tr.avoid.some(a => a.a > s - 4)) { const a = tr.avoid.find(a => a.a > s - 4); cap(a.a - s - front - 7, 0, 'oncoming'); continue; }
-    if (e.fixed && gap < 32 && gap > -1 && Math.abs(e.off - (o.off || 0)) - e.ho - hw < .15) cap(gap - 1.2, gap < 5 ? .9 : 2.5, 'blocked');   // not round it yet: ease up
-    if (side < .12 && !(e.fixed && tr.avoid.length && side > -.05)) cap(gap - 2.4 - (e.v > 1 ? .5 * e.v : 0), Math.max(0, e.v), e.v < .3 ? 'blocked' : 'follow');
+    if (e.fixed && gap < 32 && gap > -1 && Math.abs(e.off - (o.off || 0)) - e.ho - hw < (e.post ? .02 : .15)) cap(gap - 1.2, gap < 5 ? .9 : 2.5, 'blocked');   // not round it yet: ease up
+    if (side < (e.post ? 0 : /cycl|moped/.test(e.o.kind || '') ? e.v > .4 ? .45 : .22 : .12) && !(e.fixed && tr.avoid.length && side > -.05)) cap(gap - 2.4 - (e.v > 1 ? .5 * e.v : 0), Math.max(0, e.v), e.v < .3 ? 'blocked' : 'follow');
   }
   return { v, why, a: slow ? -A : 0, person: why === 'person' ? block : null };
 }
 /* pedals for an acceleration demand */
 export function pedals(sim, want, dt, hold, ff = 0) {
-  const e = want - sim.v; let a = clamp(e * 1.25 + ff * clamp(1 - e / .8, 0, 1), -4.5, 1.6); if (want < .25 && sim.v < .6) return { throttle: 0, brake: hold ? .45 : .35 };
+  const e = want - sim.v; let a = clamp(e * 1.25 + ff * clamp(1 - e / .8, 0, 1), e < -2.8 ? -4.5 : -2.3, 1.6); if (want < .25 && sim.v < .6) return { throttle: 0, brake: hold ? .45 : .35 };
   const g = -(sim.grade || 0) * G, need = a - g + .1;
   if (a > -.25 && need > 0) return { throttle: clamp(Math.pow(need * (12000 + 75 * sim.load) / Math.min(27500, 178000 / Math.max(1, sim.v)), .87), 0, 1), brake: 0 };
   return { throttle: 0, brake: a < -.3 ? brakePedal(Math.max(0, -a + g - .45)) : 0 };

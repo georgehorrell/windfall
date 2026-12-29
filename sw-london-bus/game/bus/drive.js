@@ -47,7 +47,8 @@ export async function create(ctx) {
     for (const d of again ? [16, 20, 25, 32, 40, 50, 0, -10, -20] : [0, 4, 8, -5, 13, -10, 18, 24, -16, 32, 40]) if (s + d > 1 && s + d < route.drive.length - 1 && clearAt(s + d)) { at = s + d; break; }
     const sv = auto.served, late = [doorWant, b.doors]; place(at); auto.served = sv; [doorWant, b.doors] = late; b.recovered = (b.recovered || 0) + 1; ctx.emit('recover', { s: at }); ctx.emit('toast', { text: 'Back in lane' });
   }
-  function query(x, y, r) { const o = []; for (const m of ['traffic', 'people', 'script', 'buildings', 'furniture', 'nature']) { const f = ctx.mods[m]; if (f && f.obstaclesNear) try { const l = f.obstaclesNear(x, y, r); if (l) for (const e of l) o.push(e); } catch (e) { ctx.warn('drive obstacles ' + m, e); } } return o; }
+  const posts = (x, y, r) => { const o = []; for (const m of ['furniture', 'nature']) { const l = ctx.mods[m]?.obstaclesNear?.(x, y, r); if (l) for (const e of l) if (!e.soft && !(e.mass < 60)) { e.post = true; o.push(e); } } return o; };
+  function query(x, y, r, moving) { const o = []; for (const m of moving ? ['traffic', 'people', 'script'] : ['traffic', 'people', 'script', 'buildings', 'furniture', 'nature']) { const f = ctx.mods[m]; if (f && f.obstaclesNear) try { const l = f.obstaclesNear(x, y, r); if (l) for (const e of l) o.push(e); } catch (e) { ctx.warn('drive obstacles ' + m, e); } } return o; }
 
   // ---- controls
   const setDoors = o => { doorWant = o ? 1 : 0; if (!o) kneelWant = 0; };
@@ -91,7 +92,7 @@ export async function create(ctx) {
     track.dockW = clamp(track.dockW + (docked ? .7 : -.35) * dt, 0, 1); if (a && docked) track.dockW = Math.max(track.dockW, .99); if (!track.dockW && track.dock && !docked) track.dock = null;
     b.docking = track.dockW;
     if (n % 6 === 0) {
-      list = query(sim.x + Math.cos(sim.h) * 18, sim.y + Math.sin(sim.h) * 18, 42); const keep = new Set();
+      list = query(sim.x + Math.cos(sim.h) * 18, sim.y + Math.sin(sim.h) * 18, 42, true).concat(posts(sim.x + Math.cos(sim.h) * 11, sim.y + Math.sin(sim.h) * 11, 16)); const keep = new Set();
       for (const o of list) { const k = o.id ?? o; keep.add(k); if (Math.abs(o.v || 0) < .2) still.set(k, (still.get(k) || 0) + .1); else still.delete(k); } for (const k of still.keys()) if (!keep.has(k)) still.delete(k);
       if (sig && sig.state === 'r') for (const [k, t] of still) if (t > 2) still.set(k, 2);
       track.scan(list, b.s, ctx.time);
@@ -111,7 +112,8 @@ export async function create(ctx) {
     if (track.seen?.length) scan: for (let d = 1.5; d < 13; d += 1.5) { const at = Math.min(s + d, route.drive.length), p = route.drive.at(at), h = route.drive.smoothHeading(at), o = track.shift(at), c = Math.cos(h), q = Math.sin(h), me = { x: p.x - q * o + c * MID, y: p.y + c * o + q * MID, h, len: D.length, wid: D.width + .2 }, wide = { ...me, wid: D.width + 1.1 }; for (const e of track.seen) if (!e.person && !(e.v > 1) && e.s > s && Math.hypot(e.o.x - me.x, e.o.y - me.y) < 9) { const z = overlap(me, { ...e.o, len: e.o.len || 1, wid: e.o.wid || 1 }); if (!z && d > 2 && Math.abs(track.curv(at)) > .035 && want.v > 1.8 && overlap(wide, { ...e.o, len: e.o.len || 1, wid: e.o.wid || 1 })) want = { v: Math.max(1.6, Math.sqrt(2.5 + 1.8 * (d - 2))), why: 'squeeze', a: 0 }; if (z && z.d > .06) { const v = Math.sqrt(2 * .9 * Math.max(0, d - 2.2)); if (v < want.v) want = { v, why: 'blocked', a: -.9 }; break scan; } } }
     // and where the present lock is really taking us
     if (track.seen?.length && sim.v > .5) turn: { let h = sim.h, x = sim.x, y = sim.y; for (let d = .75; d <= 6; d += .75) { h += .75 * Math.tan(sim.delta) / D.wheelbase; x += Math.cos(h) * .75; y += Math.sin(h) * .75; const me = { x: x + Math.cos(h) * MID, y: y + Math.sin(h) * MID, h, len: D.length, wid: D.width + .15 }; for (const e of track.seen) if (!e.person && Math.abs(e.v) < 1 && e.s > s && Math.hypot(e.o.x - me.x, e.o.y - me.y) < 9 && overlap(me, { ...e.o, len: e.o.len || 1, wid: e.o.wid || 1 })) { const v = Math.max(.35, Math.sqrt(2.4 * Math.max(0, d - 1.2))); if (v < want.v) want = { v, why: 'squeeze', a: -1.2 }; break turn; } } }
-    auto.why = want.why; jamT = sim.v < .1 && (want.why === 'blocked' || want.why === 'oncoming') && !(sig && sig.state !== 'g' && sig.s - s < 70) ? jamT + dt : 0; if (jamT > 25) { jamT = 0; recS = s; recover(); return { throttle: 0, brake: .5 }; }
+    auto.why = want.why; if (sim.v > .4) jamT = 0; else if ((want.why === 'blocked' || want.why === 'oncoming') && !(sig && sig.state !== 'g' && sig.s - s < 70)) jamT += dt;   // a red light ahead stops the clock, it does not reset it
+    const ahead = track.seen?.find(e => e.s > s && e.s < s + 14 && Math.abs(e.off - track.shift(e.s)) < e.ho + D.width / 2), queue = ahead && !ahead.fixed && !ahead.o.parked && !ahead.post && ahead.o.hit; if (jamT > (queue ? 100 : 25)) { jamT = 0; recS = s; recover(); return { throttle: 0, brake: .5 }; }
     if (dwellT > 0) { const R = ctx.mods.people?.riders; if (dwellT < 2.2 && dwellT > 1.9 && holdDoors < 20 && R && (R.job && (R.job.now || R.job.list.length) || R.off?.length)) { holdDoors += dt; return { throttle: 0, brake: .5 }; } dwellT -= dt; if (dwellT < 1.9) setDoors(false); if (dwellT < 1.2) b.ind = -1; return { throttle: 0, brake: .5 }; }
     if (to !== null && to - s < .7 && sim.v < .08) { auto.served = next.i; dwellT = auto.dwell + 2; holdDoors = 0; setDoors(true); ctx.emit('auto:stop', { stop: next.i, s: b.s, gap: gapNow() }); return { throttle: 0, brake: .5 }; }
     if (to !== null && to - s < 45) b.ind = 1; else if (b.ind === 1 && !turnSoon()) b.ind = 0; else if (b.ind === -1 && sim.v > 5 && !turnSoon()) b.ind = 0; const ts = turnSoon(); if (ts && !(to !== null && to - s < 45)) b.ind = ts;

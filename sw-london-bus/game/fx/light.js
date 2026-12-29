@@ -82,7 +82,7 @@ export async function create(ctx) {
     weather(dt); sinceSky += dt; sinceEnv += dt;
     if (snap || sinceSky > .5 || Math.abs(env.hour - last.h) > .02) { st = sky.update(env.hour, w); sinceSky = 0; last.h = env.hour; }
     if (snap || (sinceEnv > 2.5 && (Math.abs(st.el - envEl) > .35 || Math.abs(w.ov - envOv) > .06))) { sky.bakeEnv(); envEl = st.el; envOv = w.ov; sinceEnv = 0; }
-    scene.environmentIntensity = clamp(st.lumSky / sky.baked.lumE, .5, 2) * 1.05;
+    scene.environmentIntensity = clamp(st.lumSky / sky.baked.lumE, .5, 2) * (1.05 - .43 * w.ov);
     sd.copy(st.dir); if (sd.y < .035) { sd.y = .035; sd.normalize(); }
     env.sunDir.copy(st.dir); const sunL = .2126 * st.sun[0] + .7152 * st.sun[1] + .0722 * st.sun[2]; near.color.setRGB(st.sun[0], st.sun[1], st.sun[2]); near.intensity = 1; env.sunColor.copy(near.color);
     env.night = st.night; L.on = sm(.42, .62, st.night); L.windows = sm(.12, .75, st.night);
@@ -95,7 +95,7 @@ export async function create(ctx) {
     U.fxBeam.value.set(b.headlights && ctx.mods.bus ? 13000 * st.unit * sm(.05, .5, st.night) : 0, U.fxBusDim.value.x + .05, .78, 0);
     lamps.update(Math.max(L.on, st.night > .05 ? .02 : 0), st.unit);
     /* exposure: known light, not a meter, so a dark cab never burns out the road. The eye gives a little when it looks into a low sun. */
-    ctx.camera.getWorldDirection(ce); const into = Math.max(0, ce.dot(st.dir)) ** 6 * sm(0, .5, sunL), goal = 1.08 * (1 + .3 * st.night) * (1 - .22 * into); tiltE += (goal - tiltE) * (snap ? 1 : 1 - Math.exp(-dt * 1.6)); L.exposure = exposure = tiltE; post.P.sat = 1 - .14 * st.night;
+    ctx.camera.getWorldDirection(ce); const into = Math.max(0, ce.dot(st.dir)) ** 6 * sm(0, .5, sunL), goal = 1.08 * (1.3 + .45 * w.ov * (1 - st.night)) * (1 - .22 * into); tiltE += (goal - tiltE) * (snap ? 1 : 1 - Math.exp(-dt * 1.6)); L.exposure = exposure = tiltE; post.P.sat = 1 - .14 * st.night; const n = st.night, mx = (a, b, c) => (a + (b - a) * w.ov) * (1 - n) + c * n; post.P.grade.set(mx(.03, .045, .014), mx(1.24, 1.34, 1.15), 1.05); post.P.bloom = .012 + .018 * n;
     rain.update(dt, time, st, w, L); snap = false;
   }
   function shadows() {

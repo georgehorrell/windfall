@@ -141,17 +141,17 @@ C.lights_fragment_maps += /* glsl */`
 
 /* ---- one tone curve for the direct path (tier 0) and the post chain ---- */
 export const TONE = /* glsl */`
-vec3 fxTone( vec3 c ) {
+vec3 fxTone( vec3 c, vec3 g ) {
   const mat3 A = mat3( .842479062253094, .0423282422610123, .0423756549057051, .0784335999999992, .878468636469772, .0784336, .0792237451477643, .0791661274605434, .879142973793104 );
   const mat3 B = mat3( 1.19687900512017, - .0528968517574562, - .0529716355144438, - .0980208811401368, 1.15190312990417, - .0980434501171241, - .0990297440797205, - .0989611768448433, 1.15107367264116 );
   c = A * max( c, vec3( 0. ) ); c = clamp( ( log2( max( c, vec3( 1e-10 ) ) ) + 12.47393 ) / 16.5, 0., 1. );
   vec3 x2 = c * c, x4 = x2 * x2; c = 15.5 * x4 * x2 - 40.14 * x4 * c + 31.96 * x4 - 6.868 * x2 * c + .4298 * x2 + .1191 * c - .00232;
-  /* natural grade: a little more contrast and colour than plain AgX, shadows a touch cool, highlights a touch warm */
-  float l = dot( c, vec3( .2126, .7152, .0722 ) ); c = pow( max( c, vec3( 0. ) ), vec3( 1.11, 1.105, 1.09 ) ) * vec3( 1.035, 1.025, 1.01 ); c = mix( vec3( dot( c, vec3( .2126, .7152, .0722 ) ) ), c, 1.17 );
+  /* natural grade on top of plain AgX. g = toe, contrast, colour: the toe takes away the grey veil and eases to black instead of cutting off, so dark things keep their shape */
+  c = max( c, vec3( 0. ) ); c = ( c - g.x * ( 1. - exp( - c / max( g.x, 1e-4 ) ) ) ) / ( 1. - g.x ); c = pow( max( c, vec3( 0. ) ), vec3( g.y, g.y, g.y - .01 ) ) * vec3( 1.088, 1.09, 1.092 ); c = mix( vec3( dot( c, vec3( .2126, .7152, .0722 ) ) ), c, g.z );
   c = B * c; return pow( clamp( c, 0., 1. ), vec3( 2.2 ) );
 }
 `;
-C.tonemapping_pars_fragment = C.tonemapping_pars_fragment.replace(/vec3 CustomToneMapping\(\s*vec3 color\s*\)\s*\{[^}]*\}/, TONE + 'vec3 CustomToneMapping( vec3 color ) { return fxTone( color * toneMappingExposure ); }');
+C.tonemapping_pars_fragment = C.tonemapping_pars_fragment.replace(/vec3 CustomToneMapping\(\s*vec3 color\s*\)\s*\{[^}]*\}/, TONE + 'vec3 CustomToneMapping( vec3 color ) { return fxTone( color * toneMappingExposure, vec3( .035, 1.27, 1.05 ) ); }');
 if (!C.tonemapping_pars_fragment.includes('fxTone( color')) console.error('[light] tone mapping chunk changed in three.js');
 
 /* every built-in material instance clones its uniforms: hand it the shared objects instead */

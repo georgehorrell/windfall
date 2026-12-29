@@ -41,6 +41,10 @@ class Sdf:
         n=np.hypot(gx,gy)+1e-6; return v,gx/n,gy/n
 # hand-drawn centrelines where the source is a tangle of service links: route -> points in order
 OVER={'285-in':[[(2150,-1983.8),(2122,-1984.6),(2090,-1984.8)],[(-3066,549.5),(-3080,551),(-3089,547),(-3094.5,539),(-3097.5,531),(-3103,525.5),(-3110,526),(-3114,532),(-3114,541),(-3112.5,551),(-3115,561),(-3123,570),(-3134,577)]]}
+# outbound past the mini roundabout at s 5275: the mapped line goes round it on the wrong side
+PAST=[(-260.7,-381.6),(-266.4,-386.9),(-271.4,-391.4),(-276.4,-395.9),(-281.8,-400.9),(-286.3,-405.0),(-290.4,-408.1),(-294.6,-410.5),(-300.6,-412.2),(-306.4,-413.6),(-312.9,-414.7),(-317.9,-415.9),(-320.7,-417.0),(-323.6,-418.2),(-326.4,-419.4),(-328.9,-420.3)]
+def past(W):
+    for k in('R68-out','281-in','285-in','33-in'): OVER.setdefault(k,[]).append(PAST)
 def road(W,b):
     """drivable surface: carriageway, small islands filled, sharp junction corners eased"""
     s=W.surface((b[0]-12,b[1]-12,b[2]+12,b[3]+12)); out=[]
@@ -135,6 +139,7 @@ def bake(W,F,r,log=True,stopfix=True):
     CS=smooth(C,np.ones(n),30.,30.); h=head(CS,2); hr=head(C,3); turn=np.abs(np.angle(np.exp(1j*(hr-np.roll(hr,6)))));turn[:6]=0
     corner=gaussian_filter1d((np.roll(turn,-3)>.35).astype(float),4)*4; w=1/(1+TRUST*np.clip(corner,0,1))
     o=W.sv.steer(C,h,gaussian_filter1d(off,6))
+    if (ov:=OVER.get(r['route']+'-'+r['dir'])): o=np.where(np.min([shapely.distance(LineString(q),shapely.points(C)) for q in ov],axis=0)<.6,0,o)
     # ease in to the kerb at stops
     st=[]; cur=0
     for (_,_,x,y,s) in r['stops']:
@@ -153,8 +158,12 @@ def bake(W,F,r,log=True,stopfix=True):
     for x,y,rr in HOLD: cap[np.hypot(C[:,0]-x,C[:,1]-y)<rr]=4.
     ov=OVER.get(r['route']+'-'+r['dir'])
     if ov: z=np.min([shapely.distance(LineString(o),shapely.points(C)) for o in ov],axis=0)<.6; w=np.where(z,2.,w); cap[z]=0.
+    # room asked for beside the body: a hand's breadth in general, a good deal more beside a refuge and along the measured streets, not at a stop
+    mg=np.full(n,.18); far=np.min([np.abs(d-d[i]) for i in st],axis=0) if st else np.full(n,99.); zs=np.clip((far-24)/14,0,1)
+    for q in W.sv.isl: mg=np.where(np.hypot(C[:,0]-q['x'],C[:,1]-q['y'])<q['len']/2+16,.8,mg)
+    mg=np.where(shapely.distance(W.sv.ML,shapely.points(C))<4,np.maximum(mg,.18+.45*zs),mg); mg=gaussian_filter1d(mg,3)[:,None]
     for it in range(260):
-        ds=np.hypot(*np.diff(P,axis=0).T); H=sweep(P); X,Y,side=body(P,H); v,gx,gy=F(X.ravel(),Y.ravel()); m=np.clip(.18-v,0,3).reshape(X.shape)
+        ds=np.hypot(*np.diff(P,axis=0).T); H=sweep(P); X,Y,side=body(P,H); v,gx,gy=F(X.ravel(),Y.ravel()); v=v.reshape(X.shape); m=np.clip(mg-v,0,3)
         bad=(m>.2).sum(); hist.append(int(bad))
         gx=gx.reshape(X.shape); gy=gy.reshape(X.shape); k=np.argmax(m,axis=1); ii=np.arange(n)
         pu=np.zeros_like(T0)
@@ -200,7 +209,7 @@ def patches(W,D):
     u=shapely.union_all(out).simplify(.05) if out else Polygon(); g=[q for q in getattr(u,'geoms',[u]) if not q.is_empty]
     n=save('game/data/net/patch.json.gz',[[dm(c) for q in p.exterior.coords[:-1] for c in q] for p in g]); print('patches',len(g),'area',round(u.area),'m2',n,'bytes',dict(rep))
 def main(ids=None):
-    W=World(); junctions(W); F=Sdf(W); cache(F); out={}; p=os.path.join(ROOT,'game/data/drives.json.gz')
+    W=World(); junctions(W); past(W); F=Sdf(W); cache(F); out={}; p=os.path.join(ROOT,'game/data/drives.json.gz')
     if ids==['patch']: patches(W,load('game/data/drives.json.gz')); return
     if os.path.exists(p): out=load('game/data/drives.json.gz')
     for id in ids or W.routes:

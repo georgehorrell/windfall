@@ -18,13 +18,13 @@ export function createPost(ctx) {
       float R = .55 + d * .012, s = R / ( -p.z * tanv.y * 2. ), phi = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( .06711056, .00583715 ) ) ) ) * 6.2832, o = 0.; s = min( s, .16 );
       for ( int i = 0; i < 8; i ++ ) { float f = ( float( i ) + .5 ) / 8., g = phi + float( i ) * 2.399963; vec3 v = P( q + vec2( cos( g ) * tanv.y / tanv.x, sin( g ) ) * sqrt( f ) * s ) - p; float l = dot( v, v ), h = dot( v, n ) - .012 * d * .25 - .012; o += max( 0., h ) / ( sqrt( l ) + .02 ) * max( 0., 1. - l / ( R * R * 1.8 ) ); }
       gl_FragColor = vec4( clamp( 1. - o / 8. * 2.1, 0., 1. ) ); gl_FragColor.rgb = vec3( mix( gl_FragColor.r, 1., smoothstep( 60., 110., d ) ) ); }`);
-  const fin = M({ t: { value: null }, b: { value: null }, ao: { value: null }, aoOn: { value: 0 }, px: { value: new THREE.Vector2() }, apx: { value: new THREE.Vector2() }, exp: { value: 1 }, bloom: { value: .05 }, sharp: { value: .12 }, time: { value: 0 }, vig: { value: .22 }, asp: { value: 2 }, grain: { value: 1 }, sat: { value: 1 } }, TONE + `
-    uniform sampler2D t, b, ao; uniform vec2 px, apx; uniform float exp, bloom, sharp, time, vig, asp, aoOn, grain, sat;
+  const fin = M({ t: { value: null }, b: { value: null }, ao: { value: null }, aoOn: { value: 0 }, px: { value: new THREE.Vector2() }, apx: { value: new THREE.Vector2() }, exp: { value: 1 }, bloom: { value: .05 }, sharp: { value: .12 }, time: { value: 0 }, vig: { value: .22 }, asp: { value: 2 }, grain: { value: 1 }, sat: { value: 1 }, grade: { value: new THREE.Vector3(.035, 1.27, 1.05) } }, TONE + `
+    uniform sampler2D t, b, ao; uniform vec2 px, apx; uniform float exp, bloom, sharp, time, vig, asp, aoOn, grain, sat; uniform vec3 grade;
     void main() { vec4 c0 = texture2D( t, q ); vec3 c = c0.rgb;
       if ( sharp > 0. ) { vec3 n = texture2D( t, q + vec2( px.x, 0. ) ).rgb + texture2D( t, q - vec2( px.x, 0. ) ).rgb + texture2D( t, q + vec2( 0., px.y ) ).rgb + texture2D( t, q - vec2( 0., px.y ) ).rgb, hi = c; c = max( c * .5, c + ( c - n * .25 ) * sharp * 2. / ( 1. + 4. * max( c.g, n.g * .25 ) ) ); c = min( c, hi * 1.6 ); }
       if ( aoOn > 0. ) { float a = ( texture2D( ao, q + apx * vec2( 1., .5 ) ).r + texture2D( ao, q + apx * vec2( -.5, 1. ) ).r + texture2D( ao, q + apx * vec2( -1., -.5 ) ).r + texture2D( ao, q + apx * vec2( .5, -1. ) ).r ) * .25; c *= mix( vec3( 1. ), vec3( a ), aoOn ); }
       c = mix( c, texture2D( b, q ).rgb, bloom ); vec2 v = ( q - .5 ) * vec2( min( asp, 1.9 ) / 1.9, 1. ); c *= exp * ( 1. - vig * smoothstep( .12, .75, dot( v, v ) * 1.7 ) );
-      c = max( mix( vec3( dot( c, vec3( .2126, .7152, .0722 ) ) ), c, sat ), vec3( 0. ) ); c = fxTone( c ); c = mix( c * 12.92, 1.055 * pow( max( c, vec3( .0031308 ) ), vec3( 1. / 2.4 ) ) - .055, step( .0031308, c ) );
+      c = max( mix( vec3( dot( c, vec3( .2126, .7152, .0722 ) ) ), c, sat ), vec3( 0. ) ); c = fxTone( c, grade ); c = mix( c * 12.92, 1.055 * pow( max( c, vec3( .0031308 ) ), vec3( 1. / 2.4 ) ) - .055, step( .0031308, c ) );
       vec3 h = fract( vec3( gl_FragCoord.xyx + time * 61.7 ) * vec3( .1031, .1030, .0973 ) ); h += dot( h, h.yxz + 33.33 ); vec3 g = fract( ( h.xxy + h.yxx ) * h.zyx ) - .5; float lu = dot( c, vec3( .3, .6, .1 ) );
       c += g / 255. * 1.6 + g.x * grain * .018 * ( 1. - lu ) * smoothstep( 0., .15, lu ); gl_FragColor = vec4( c, 1. ); }`);
   let main = null, hist = null, aoT = null, chain = [], key = '';
@@ -37,7 +37,7 @@ export function createPost(ctx) {
     for (let i = 0, a = w >> 2, b = h >> 2; i < 5 && b > 6; i++, a >>= 1, b >>= 1) chain.push(RT(a, b));
   }
   const pass = (m, t, clear) => { tri.material = m; r.setRenderTarget(t); r.render(tri, cam); };
-  const P = { sat: 1, bloom: .045, vig: .2, grain: 1, ao: .85, sharp: .1, enabled: true };
+  const P = { sat: 1, grade: new THREE.Vector3(.035, 1.27, 1.05), bloom: .012, vig: .2, grain: 1, ao: .85, sharp: .1, enabled: true };
   function render(exposure, scale, tier, time) {
     const S = ctx.scene, C = ctx.camera; r.toneMappingExposure = exposure;
     if (!P.enabled) { R.fxHistEye.value.w = 0; r.toneMapping = THREE.CustomToneMapping; r.setRenderTarget(null); r.render(S, C); return; }
@@ -46,7 +46,7 @@ export function createPost(ctx) {
     if (P.ao > .01) { aoM.uniforms.t.value = hist.texture; const p = C.projectionMatrix.elements; aoM.uniforms.tanv.value.set(1 / p[0], 1 / p[5]); aoM.uniforms.px.value.set(1 / hist.width, 1 / hist.height); pass(aoM, aoT); }
     for (let i = 0; i < chain.length; i++) { const s = i ? chain[i - 1] : hist; down.uniforms.t.value = s.texture; down.uniforms.first.value = i ? 0 : 1; down.uniforms.px.value.set(1 / s.width, 1 / s.height); pass(down, chain[i]); }
     for (let i = chain.length - 1; i > 0; i--) { up.uniforms.t.value = chain[i].texture; up.uniforms.px.value.set(1 / chain[i].width, 1 / chain[i].height); up.uniforms.k.value = .85; pass(up, chain[i - 1]); } } else R.fxHistEye.value.w = 0;
-    const u = fin.uniforms; u.t.value = main.texture; u.b.value = tier ? chain[0].texture : null; u.ao.value = tier ? aoT.texture : null; u.aoOn.value = tier && P.ao > .01 ? P.ao : 0; if (tier) u.apx.value.set(1 / aoT.width, 1 / aoT.height); u.px.value.set(1 / main.width, 1 / main.height); u.exp.value = exposure; u.bloom.value = tier ? P.bloom : 0; u.sharp.value = P.sharp + Math.min(.3, (1 - scale) * .3); u.time.value = time % 7; u.vig.value = P.vig; u.asp.value = main.width / main.height; u.grain.value = P.grain; u.sat.value = P.sat;
+    const u = fin.uniforms; u.t.value = main.texture; u.b.value = tier ? chain[0].texture : null; u.ao.value = tier ? aoT.texture : null; u.aoOn.value = tier && P.ao > .01 ? P.ao : 0; if (tier) u.apx.value.set(1 / aoT.width, 1 / aoT.height); u.px.value.set(1 / main.width, 1 / main.height); u.exp.value = exposure; u.bloom.value = tier ? P.bloom : 0; u.sharp.value = P.sharp + Math.min(.3, (1 - scale) * .3); u.time.value = time % 7; u.vig.value = P.vig; u.asp.value = main.width / main.height; u.grain.value = P.grain; u.sat.value = P.sat; u.grade.value.copy(P.grade);
     up.uniforms.k.value = 1; pass(fin, null); r.autoClear = ac; r.shadowMap.autoUpdate = sm;
   }
   return { render, P, bytes, get main() { return main; }, get hist() { return hist; }, get aoT() { return aoT; }, get chain() { return chain; } };

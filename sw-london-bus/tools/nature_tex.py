@@ -154,10 +154,10 @@ def main():
             c = (np.array([.40, .39, .30]) * (1 - t) + np.array([.70, .67, .53]) * t); c = c * (1 - f1) + f1 * np.array([.44, .43, .34]) * (.75 + .5 * t); c = c * (1 - f2) + f2 * np.array([.40, .35, .29]) * (.8 + .4 * t)
             c *= (1 + .05 * bl(1.2, 3))[..., None]
         elif i == 3:  # birch: white with black lenticels and dark diamonds
-            c = np.array([.78, .76, .72]) * (.86 + .28 * (c.mean(2, keepdims=True) / c.mean())); im = Image.fromarray((np.clip(c, 0, 1) * 255).astype(np.uint8)); d = ImageDraw.Draw(im)
-            for _ in range(170): x, y, q = r.uniform(0, w), r.uniform(0, h), r.uniform(4, 34); d.line((x, y, x + q, y + r.uniform(-1, 1)), fill=(104, 96, 90), width=int(r.integers(1, 3)))
+            c = np.array([.60, .56, .49]) * (.86 + .28 * (c.mean(2, keepdims=True) / c.mean())); im = Image.fromarray((np.clip(c, 0, 1) * 255).astype(np.uint8)); d = ImageDraw.Draw(im)
+            for _ in range(170): x, y, q = r.uniform(0, w), r.uniform(0, h), r.uniform(4, 34); d.line((x, y, x + q, y + r.uniform(-1, 1)), fill=(78, 68, 60), width=int(r.integers(1, 3)))
             for _ in range(5):
-                x, y, q = r.uniform(20, w - 20), r.uniform(20, h - 30), r.uniform(9, 20); d.polygon([(x - q, y), (x, y - q * .8), (x + q, y), (x, y + q * .5)], fill=(74, 66, 62))
+                x, y, q = r.uniform(20, w - 20), r.uniform(20, h - 30), r.uniform(9, 20); d.polygon([(x - q, y), (x, y - q * .8), (x + q, y), (x, y + q * .5)], fill=(48, 41, 37))
             c = np.asarray(im.filter(ImageFilter.GaussianBlur(1.1))).astype(np.float32) / 255
         else: g = c.mean(2, keepdims=True); c = (g + (c - g) * sat) * np.array(mul)
         c = np.clip(c, 0, 1); x = i * 256; idx = np.arange(-G, w + G) % w; col[:, x:x + 256] = c[:, idx]; nor[:, x:x + 256] = n[:, idx]
@@ -178,7 +178,7 @@ def garden():
     """1024 x 1024, 256 px a metre, four 1 m bands that repeat in u: Victorian red brick, London stock brick, privet, laurel"""
     b = np.asarray(Image.open(OUT + '/../buildings/albedo.webp').convert('RGB')); out = np.zeros((1024, 1024, 3), np.uint8)
     for i, l in enumerate((1, 0)):
-        q = b[l * 512:l * 512 + 256]; q = np.concatenate([q, q], 1).astype(float); n = ndi.gaussian_filter(np.random.default_rng(i).normal(size=(256, 1024)), (22, 30), mode='wrap'); n /= n.std(); green = np.linspace(0, 1, 256)[:, None] ** 3; q *= (1 + .07 * n)[..., None]; q = q * (1 - .3 * green[..., None]) + np.array([52, 58, 34]) * .3 * green[..., None]; out[i * 256:i * 256 + 256] = np.clip(q, 0, 255)
+        q = b[l * 512:l * 512 + 256]; q = np.concatenate([q, q], 1).astype(float); n = ndi.gaussian_filter(np.random.default_rng(i).normal(size=(256, 1024)), (22, 30), mode='wrap'); n /= n.std(); q *= (1 + .07 * n)[..., None]; out[i * 256:i * 256 + 256] = np.clip(q, 0, 255)
     out[512:768] = hedge(3, [tone(i, (1.12, 1.12, 1.0), .85) for i in box + gl], .085, (13, 17, 9), 5200); out[768:] = hedge(4, laur, .15, (12, 17, 8), 2100)
     Image.fromarray(out).resize((768, 768), Image.LANCZOS).save(OUT + '/garden.webp', quality=82, method=6)
 if __name__ == '__main__':

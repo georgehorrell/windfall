@@ -1,8 +1,10 @@
 // Landmarks modelled by hand. special(house, body, lod): house carries the streams and helpers of buildings.worker.js; body[10] is the footprint.
+import { TOWN } from './buildings.town.js';
 import { L, W, Frame, mat, paint, plane3, quad3, beam } from './buildings.mesh.js';
 export function special(h, b, lod) {
   const q = b[10], P = []; for (let i = 0; i < q.length; i += 2) P.push([q[i] / 10 - 125, -(q[i + 1] / 10 - 125)]); h.poly = [q.map(v => v / 10)]; h.z0 = b[4] / 100;
-if (b[14] === 'bank') return bank(h, P, lod); if (b[14] === 'zinc') return zinc(h, P, lod);
+  if (TOWN[b[14]]) { h.bottom = b[5] / 10; return TOWN[b[14]](h, b, lod); }
+  if (b[14] === 'bank') return bank(h, P, lod); if (b[14] === 'zinc') return zinc(h, P, lod);
   const F = axes(h, P); (b[14] === 'stalbans' ? stAlbans : stMary)(h, F, lod);
 }
 /* a frame whose u axis runs along the longest direction of the footprint; F.lu, F.ld give the half sizes, centred */
@@ -66,15 +68,16 @@ function bank(h, P, lod) {
 }
 /* The modern church by the junction: low brick walls, a fan of standing-seam zinc and a steep nave roof between two sharp fins */
 function zinc(h, P, lod) {
-  const br = mat(L.BROWN, 142, 132, 128, 130, 0, 9), zn = paint([112, 118, 120], 130, 60, 3), zd = paint([90, 97, 99], 135, 60, 3), rb = paint([136, 142, 144], 120), wh = [240, 240, 236], n = P.length, E = 3.3, R = 3.85, hi = !lod, y = v => h.z0 + v, area = P.reduce((s, p, i) => { const q = P[(i + 1) % n]; return s + p[0] * q[1] - q[0] * p[1]; }, 0);
+  const br = mat(L.BROWN, 116, 110, 110, 130, 0, 9), zn = paint([112, 118, 120], 130, 60, 3), zd = paint([90, 97, 99], 135, 60, 3), rb = paint([136, 142, 144], 120), wh = [240, 240, 236], n = P.length, E = 3.3, R = 3.85, hi = !lod, y = v => h.z0 + v, area = P.reduce((s, p, i) => { const q = P[(i + 1) % n]; return s + p[0] * q[1] - q[0] * p[1]; }, 0);
   let fi = 0, wi = 0, bl = 0, bw = 0; for (let e = 0; e < n; e++) { const F = edgeF(h, P[e], P[(e + 1) % n]); if (F.len > bl) { bl = F.len; fi = e; } } for (let e = 0; e < n; e++) { const F = edgeF(h, P[e], P[(e + 1) % n]); if (F.nx < -.5 && F.len > bw) { bw = F.len; wi = e; } }
   const S = edgeF(h, P[wi], P[(wi + 1) % n]), Q = edgeF(h, P[fi], P[(fi + 1) % n]), u1 = S.len * .38, u2 = S.len - .35, C1 = S.at(u1, 6, -8), C2 = S.at(u2 - 1.5, 5.6, -8); 
+  const drop = p => { const u = (p[0] - S.x) * S.ux + (p[1] - S.z) * S.uz - S.len - .6; return Math.max(0, Math.min(1.75, u * .5)); };      // the eaves sink behind the garden wall past the pylon
   const seam = (a, b, c) => { plane3(h.o, [a, b, c], zn); if (!hi) return; const l = Math.hypot(b[0] - a[0], b[2] - a[2]), k = Math.round(l / .75); for (let i = 1; i < k; i++) { const t = i / k, p = a.map((v, j) => v + (b[j] - v) * t); beam(h.o, p, p.map((v, j) => v + (c[j] - v) * .93), .035, .05, rb); } };
   for (let e = 0; e < n; e++) {
-    const F = edgeF(h, P[e], P[(e + 1) % n]), l = F.len; if (l < .2) continue; F.rect(0, l, -1.4, E, 0, br, 255, 225); F.box(-.05, l + .05, E, R, -.1, .22, zd, 'FTB');
+    const F = edgeF(h, P[e], P[(e + 1) % n]), l = F.len; if (l < .2) continue; const r0 = drop(P[e]), r1 = drop(P[(e + 1) % n]); if (r0 + r1 < .01) { F.rect(0, l, -1.4, E, 0, br, 255, 225); F.box(-.05, l + .05, E, R, -.1, .22, zd, 'FTB'); } else { F.poly([0, -1.4, l, -1.4, l, E - r1, 0, E - r0], 0, br); beam(h.o, F.at(-.05, E - r0, .06), F.at(l + .05, E - r1, .06), .32, .3, zd); }
     if (e === wi) for (let k = 0; k < 8; k++) { const u = .25 + k * .5; F.glass(u, u + .26, .9, E - .05, .02, W.MODERN, wh, k * 9); F.box(u + .26, u + .5, .9, E, 0, .06, paint(wh, 120), 'FLR'); }
     if (e === (wi + n - 1) % n && l > 3) { F.box(.8, 3.2, 2.35, 2.95, 0, 1.0, zd, 'FLRTB'); F.glass(1.1, 2.9, .05, 2.35, .02, W.DOORMOD, [92, 48, 38], 3); }
-    const m = F.at(l / 2, 0, 0), du = (m[0] - S.x) * S.ux + (m[2] - S.z) * S.uz, A = F.at(-.02, R, .1), B = F.at(l + .02, R, .1), one = du < (u1 + u2) / 2;
+    const m = F.at(l / 2, 0, 0), du = (m[0] - S.x) * S.ux + (m[2] - S.z) * S.uz, A = F.at(-.02, R - r0 - (r0 > 0 ? .25 : 0), .1), B = F.at(l + .02, R - r1 - (r1 > 0 ? .25 : 0), .1), one = du < (u1 + u2) / 2;
     if (e === wi) { seam(A, F.at(u1, R, .1), C1); seam(F.at(u2, R, .1), B, C2); } else { seam(A, B, one ? C1 : C2); const r = edgeF(h, P[(e + 1) % n], P[(e + 2) % n]), t = r.at(r.len / 2, 0, 0), nx = (t[0] - S.x) * S.ux + (t[2] - S.z) * S.uz < (u1 + u2) / 2; if ((e + 1) % n !== wi && nx !== one) plane3(h.o, one ? [B, C2, C1] : [B, C1, C2], zn); }
   }
   // nave roof and the two fins

@@ -55,6 +55,8 @@ def parking(N):
             L=[4.2,4.5,4.4,4.8,4.3,5.2][int(H('bay',a,sd,i)*6)]; u=a+(b-a)*(i+.5)/m; x,y,h=sv.at(u,sd*(sv.kerb(sd,u)-1.08)); hd=h if (sd>0)!=(H('brev',a,sd,i)<.12) else h+math.pi; g=Point(x,y).buffer(2.5)
             if any(arms[k].intersects(g) for k in at.query(g)): continue
             if H('bfree',a,sd,i)<.9 and clear(x,y,hd,L,N,st,stz,lines,ct,cr): T[int(x//CELL),int(y//CELL)].append([x,y,hd+(H('bs',a,i)-.5)*.03,1,L]); used.add(x,y); nb+=1
+    for i,(x,y,h) in enumerate(sv.side):
+        if H('side',x,i)<.85: L=4.3+.5*H('sl',x,i); T[int(x//CELL),int(y//CELL)].append([x,y,h+(math.pi if H('sr',x,i)<.7 else 0),1,L]); used.add(x,y); N.slots.add(x,y,LineString([(x-math.cos(h)*L/2,y-math.sin(h)*L/2),(x+math.cos(h)*L/2,y+math.sin(h)*L/2)]).buffer(.92,cap_style='flat')); nb+=1
     print('parking bays',nb)
     for e in e0:
         if not near.intersects(LineString(e.C)): e.sd=None; continue
@@ -95,7 +97,7 @@ def inb(N,x,y,h,L):
 def clear(x,y,h,L,N,st,stz,lines,ct,cr):
     c,s=math.cos(h)*L/2,math.sin(h)*L/2; g=LineString([(x-c,y-s),(x+c,y+s)]).buffer(.92,cap_style='flat')
     if len(N.W.btree.query(g,'intersects')) or any(q.intersects(g) for _,q in N.slots.near(x,y,8)): return False
-    if any(N.sw[i].intersects(g) for i in N.swt.query(g)): return False
+    if any(N.sw[i].intersects(g) for i in N.swt.query(g)) or g.intersects(N.W.sv.quiet): return False
     if any(stz[i].intersects(g) for i in st.query(g)): return False
     return (not len(ct.query(g.buffer(11))) and not len(lines.query(g.buffer(9))) and (N.slots.add(x,y,g) or True))
 from net_bake import H,centre,RK,ang
@@ -220,7 +222,7 @@ def furniture(N):
         for z,n in((0,e.a),(1,e.b)):
             for j,y in N.arms[n]:
                 g=N.E[j]
-                if g is e or g.lim==e.lim or e.L<45 or (not e.route and not g.route) or g.ring: continue
+                if g is e or g.lim==e.lim or e.L<45 or not g.route or g.ring or (not e.route and e.lim>=g.lim): continue      # along the route, or into a slower side road; most side roads have only a default limit in the map
                 d=1 if z==0 else -1                                # traffic entering e at this end
                 if (e.nf if d>0 else e.nb)==0: continue
                 for sd in(1,-1):
