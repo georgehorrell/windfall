@@ -1,3 +1,5 @@
+**Read CORRECTIONS.md first: some street_photos.json matches and roof forms are wrong.**
+
 # Survey: what the real R68 streets contain
 
 | File | What it is |
