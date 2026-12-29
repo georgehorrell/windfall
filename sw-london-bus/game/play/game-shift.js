@@ -143,7 +143,7 @@ export class Shift {
     this.stopT += dt; const open = b.doors > .85; if (this.stopT < 1) { const m = this.measure(this.here); this.at = m; }
     if (open && !this.doorsWere) { this.doorsWere = true; } if (open && !this.ex) this.exchange();
     if (this.ex && b.doors > .5) this.stepExchange(dt); else if (this.ex && b.doors < .2 && !this.ready) { this.waiting[this.here] = this.ex.on; this.ex = null; }
-    if (this.here === this.to) { if (this.ready || this.stopT > 60) { this.finT = (this.finT || 0) + dt; if (this.finT > 3) this.finish(); } return; }
+    if (this.here === this.to) { const gone = Math.abs(this.measure(this.here).along - this.at.along) > 6 && v > .5; if (gone && this.stopT > 2) return this.finish(); if (this.ready || this.stopT > 60) { this.finT = (this.finT || 0) + dt; if (this.finT > 3) this.finish(); } return; }
     if (b.doors < .1 && !this.ready && this.doorsWere === false && !(this.wantOff || this.waiting[this.here])) this.ready = true;
     const past = this.measure(this.here).along - this.at.along; if (v > .8 && past > 4 || past > 9) this.depart();
   }
