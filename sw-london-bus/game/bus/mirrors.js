@@ -1,0 +1,66 @@
+/* Working mirrors (one small render every few frames, in turn) and rain on the windscreen. Cab view only.
+   Sets state.bus.wipe = {a, b}: sweep position 0..1 of the wipers, so the model's blades and the cleared arcs agree. */
+import { clamp } from '../core/geo.js';
+const WIPE = [0, 3.1, 1.25], R = Math.PI / 180;                      // seconds per full cycle for each wiper setting
+/* Convex glass: the view is wider than a flat mirror. yaw is outwards from straight back, pitch down, degrees. */
+const VIEW = { L: { fov: 54, yaw: 7.5, pitch: -15, side: -1, far: 80 }, R: { fov: 48, yaw: 7.5, pitch: -9, side: 1, far: 100 }, saloon: { fov: 46, yaw: 0, pitch: -9, side: 0, far: 14 } };
+export function createMirrors(ctx, drive) {
+  const { THREE, renderer, scene } = ctx, b = ctx.state.bus, cam = new THREE.PerspectiveCamera(50, 1, .1, 80); cam.matrixAutoUpdate = false; let n = 0, turn = 0, set = null, tier = -1, own = null, was = '';
+  const T = {}, dir = new THREE.Vector3(), up = new THREE.Vector3(), pos = new THREE.Vector3(), m = new THREE.Matrix4(), look = new THREE.Vector3(), order = ['L', 'R', 'L', 'R', 'L', 'saloon'], hid = [];
+  function build(bus) {
+    tier = ctx.quality.tier; const k = [.62, 1, 1.5][tier] || 1; let g = bus.mirrors; if (!g) { if (!bus.anchors?.mirrorL) return; own ||= {}; g = own; for (const [id, a, w, h] of [['L', 'mirrorL', .22, .42], ['R', 'mirrorR', .22, .42], ['saloon', 'mirrorSaloon', .34, .16]]) if (!g[id] && bus.anchors[a]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, h)); q.position.set(...bus.anchors[a]); q.lookAt(...bus.anchors.eye); (bus.body || bus.root).add(q); g[id] = q; } }
+    set = {}; for (const id in VIEW) {
+      const mesh = g[id]; if (!mesh) continue; T[id]?.dispose(); mesh.geometry.computeBoundingBox(); const s = mesh.geometry.boundingBox.getSize(new THREE.Vector3()), d = [s.x, s.y, s.z].sort((a, b) => b - a), asp = mesh.userData.aspect || (id === 'saloon' ? Math.max(d[0], d[1]) / Math.min(d[0], d[1]) : Math.min(d[0], d[1]) / Math.max(d[0], d[1])), H = Math.round((id === 'saloon' ? 128 : 320) * k), W = Math.round(H * asp);
+      const rt = T[id] = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, generateMipmaps: false, minFilter: THREE.LinearFilter, samples: tier > 1 ? 2 : 0 }); rt.texture.wrapS = THREE.RepeatWrapping; rt.texture.repeat.set(-1, 1); rt.texture.offset.set(1, 0);
+      mesh.material = new THREE.MeshBasicMaterial({ map: rt.texture, color: 0xe4e8ea, fog: false }); set[id] = { rt, mesh, asp, ready: false };
+      if (id !== 'saloon' && !mesh.userData.rim) { const c = mesh.geometry.boundingBox.getCenter(new THREE.Vector3()), rim = mesh.userData.rim = new THREE.Mesh(mesh.geometry, new THREE.MeshStandardMaterial({ color: 0x101214, roughness: .6, side: THREE.DoubleSide })); rim.scale.set(1.13, 1.07, 1); rim.position.set(-c.x * .13, -c.y * .07, -.006); mesh.add(rim); mesh.userData.size = mesh.scale.clone(); }
+    }
+  }
+  /* leave out what this mirror cannot show: whole cells away from the strip of road behind, and everything outside for the saloon mirror */
+  function trim(id) {
+    const cells = ctx.stream?.cells, c = Math.cos(b.h), s = Math.sin(b.h), hide = o => { if (o && o.visible) { o.visible = false; hid.push(o); } }; if (id === 'saloon') for (const o of scene.children) if (/^(cars|traffic|parked|nature|furniture|garden)/.test(o.name)) hide(o);
+    if (id !== 'saloon' && tier < 2) for (const o of scene.children) if (/^(nature|furniture|garden)/.test(o.name)) hide(o);   // trees cost more than the rest of the street and are specks at this size
+    if (cells) for (const e of cells.values()) { let far = id === 'saloon'; if (!far) { far = true; for (let d = 0; d <= 75 && far; d += 15) { const l = VIEW[id].side * -d * .22, x = b.x - c * d - s * l, y = b.y - s * d + c * l, dx = Math.max(0, Math.abs(x - (e.cx + .5) * 250) - 125), dy = Math.max(0, Math.abs(y - (e.cy + .5) * 250) - 125); if (dx * dx + dy * dy < 144) far = false; } } if (far) for (const p of e.parts.values()) hide(p.obj); }
+  }
+  function draw(id, bus) {
+    const s = set[id], v = VIEW[id]; if (!s) return; const M = (bus.body || bus.root).matrixWorld, a = bus.anchors[{ L: 'mirrorL', R: 'mirrorR', saloon: 'mirrorSaloon' }[id]];
+    pos.set(a[0] - (id === 'saloon' ? .06 : .02), a[1], a[2] + v.side * .04); const y = v.yaw * R, p = v.pitch * R; dir.set(-Math.cos(y) * Math.cos(p), Math.sin(p), v.side * Math.sin(y) * Math.cos(p)); look.copy(pos).add(dir); up.set(0, 1, 0);
+    m.lookAt(pos, look, up).setPosition(pos); cam.matrix.multiplyMatrices(M, m); cam.matrixWorld.copy(cam.matrix); cam.matrixWorldInverse.copy(cam.matrixWorld).invert(); cam.matrixWorldNeedsUpdate = false; cam.fov = v.fov; cam.aspect = s.asp; cam.far = v.far; cam.near = id === 'saloon' ? .05 : .12; cam.updateProjectionMatrix();
+    const old = renderer.getRenderTarget(), au = renderer.shadowMap.autoUpdate, nu = renderer.shadowMap.needsUpdate, mw = scene.matrixWorldAutoUpdate, tm = renderer.toneMapping, inside = bus.setView; for (const k in set) set[k].mesh.visible = false; const gv = glass && glass.visible; if (glass) glass.visible = false;
+    if (inside) bus.setView(id === 'saloon' ? 'saloon' : 'mirror'); renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = false; scene.matrixWorldAutoUpdate = false; renderer.toneMapping = THREE.NoToneMapping;
+    trim(id); const i0 = renderer.info.render, t0 = renderer.info.autoReset ? 0 : i0.triangles, c0 = renderer.info.autoReset ? 0 : i0.calls;
+    try { renderer.setRenderTarget(s.rt); renderer.clear(); renderer.render(scene, cam); s.ready = true; s.tris = i0.triangles - t0; s.calls = i0.calls - c0; } catch (e) { ctx.warn('mirror', e); }
+    for (const o of hid) o.visible = true; hid.length = 0; renderer.setRenderTarget(old); renderer.shadowMap.autoUpdate = au; renderer.shadowMap.needsUpdate = nu; scene.matrixWorldAutoUpdate = mw; renderer.toneMapping = tm; if (inside) bus.setView(b.cam); for (const k in set) set[k].mesh.visible = true; if (glass) glass.visible = gv;
+  }
+
+  // ---- rain on the glass
+  let glass = null, phase = 0, dry = 99, wetness = 0, running = 0; const U = { uT: { value: 0 }, uRain: { value: 0 }, uPhase: { value: 0 }, uPeriod: { value: 0 }, uDry: { value: 99 }, uSpeed: { value: 0 }, uLight: { value: new THREE.Color(.6, .65, .7) }, uPiv: { value: [new THREE.Vector2(-.5, 1), new THREE.Vector2(.55, 1)] }, uFlow: { value: 0 } };
+  const mat = () => new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: `varying vec2 p; uniform vec2 uPiv[2]; void main(){ p = vec2(position.z, position.y); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`, fragmentShader: `
+    precision highp float; varying vec2 p; uniform float uT, uRain, uPhase, uPeriod, uDry, uSpeed, uFlow; uniform vec3 uLight; uniform vec2 uPiv[2];
+    vec3 h3(vec2 q){ vec3 a = fract(vec3(q.xyx) * vec3(.1031, .1030, .0973)); a += dot(a, a.yxz + 33.33); return fract((a.xxy + a.yzz) * a.zyx); }
+    float since(){ float best = uDry; if (uPeriod <= 0.) return best;                       // seconds since a blade last went over this point
+      for (int i = 0; i < 2; i++) { vec2 d = p - uPiv[i]; float r = length(d); if (r < .16 || r > .98) continue; float a = atan(d.y, -d.x) / 1.92 - .02; if (a < 0. || a > 1.) continue; float T = uPeriod, u = a * T * .5, w = T - u, q = uPhase * T; float s1 = mod(q - u, T), s2 = mod(q - w, T); best = min(best, min(s1, s2)); } return best; }
+    vec4 drops(vec2 q, float size, float sn, float seed){ vec2 c = floor(q / size), f = fract(q / size) - .5; vec4 o = vec4(0.); vec3 r = h3(c + seed); r = h3(c + seed + floor(uT * .11 + r.y) * 7.); float life = sn * (.12 + uRain * .55); if (r.z > min(.62, life * (.25 + r.x * .9)) * min(1., uRain * 1.6 + .12)) return o; float rad = (.12 + .26 * r.y * r.y) * min(1., .5 + sn * .4); vec2 e = f - (r.xy - .5) * .5; e.y *= .82; float d = length(e) / rad; if (d > 1.) return o; float k = smoothstep(1., .72, d); return vec4(e / rad, k, r.x); }
+    void main(){ float sn = since(), T = uT; vec2 q = p; vec3 col = vec3(0.); float al = 0.;
+      for (int i = 0; i < 3; i++) { float s = i == 0 ? .030 : i == 1 ? .017 : .009; vec4 d = drops(q + float(i) * 3.7, s, sn, float(i) * 17.); if (d.z > 0.) { float lens = -d.y * .5 + .5; float rim = smoothstep(.45, 1., length(d.xy)); vec3 c = uLight * mix(.32, 1.25, lens * lens) * (1. - rim * .45) + smoothstep(.35, .0, length(d.xy - vec2(-.35, .4))) * uLight * .5; col = mix(col, c, d.z); al = max(al, d.z * (i == 2 ? .34 : .55)); } }
+      vec2 g = vec2(q.x / .034, 0.); float cx = floor(g.x); vec3 r = h3(vec2(cx, 5.)); float y = q.y * .8 + uFlow * (.35 + r.x) + r.y * 9., cy = floor(y); vec3 r2 = h3(vec2(cx, cy)); float run = step(r2.x, uRain * .5) * step(.35, sn); float wx = (fract(g.x) - .5 - sin(q.y * 23. + r.z * 40.) * .16) * 2.6, fy = fract(y); float tr = exp(-wx * wx * 9.) * smoothstep(0., .05, fy) * smoothstep(1., .15, fy) * run; if (tr > .03) { col = mix(col, uLight * (.55 + .5 * wx), tr * .8); al = max(al, tr * .38); }
+      float film = smoothstep(.0, .5, sn) * uRain * .05, smear = exp(-sn * 9.) * .10 * min(1., uRain * 3.); col = mix(uLight * .9, col, step(.01, al)); al = max(al, film + smear); if (al < .004) discard; gl_FragColor = vec4(col, al);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }` });
+  function rain(dt, bus) {
+    const e = ctx.state.env, set = b.wipers | 0; if (set || phase > 0) { const P = WIPE[set] || WIPE[1]; running = P; phase += dt / P; if (phase >= 1) phase = set ? phase % 1 : 0; dry = .5; } else { dry += dt; running = 0; }
+    b.wipe = phase < .5 ? phase * 2 : 2 - phase * 2; b.wipePhase = phase; wetness += clamp((e.rain || 0) - wetness, -dt * .05, dt * .4); const on = b.cam === 'cab' && wetness > .01 && ctx.phase !== 'title' && ctx.phase !== 'menu'; if (glass) glass.visible = on; if (!on) return;
+    if (!glass) { const parent = bus?.body || bus?.root; if (!parent) return; const w = bus.anchors?.wipers; if (w) w.forEach((a, i) => U.uPiv.value[i]?.set(a[2], a[1])); const src = bus.windscreen; let geo; if (src && src.geometry) geo = src.geometry; else { const x = (w ? w[0][0] : 5.44) - .17; geo = new THREE.PlaneGeometry(2.36, 1.62, 1, 1).rotateY(Math.PI / 2).translate(x, 1.86, 0); } glass = new THREE.Mesh(geo, mat()); if (src && src.geometry) { glass.position.copy(src.position); glass.quaternion.copy(src.quaternion); } glass.renderOrder = 20; glass.frustumCulled = false; parent.add(glass); }
+    U.uT.value = (U.uT.value + dt) % 7200; U.uFlow.value = (U.uFlow.value + dt * (.12 + Math.max(0, .5 - Math.abs(b.v) * .03))) % 997; U.uRain.value = wetness; U.uPhase.value = phase; U.uPeriod.value = running; U.uDry.value = Math.min(12, dry); U.uSpeed.value = b.v;
+    const f = scene.fog?.color, c = U.uLight.value; if (f) c.copy(f).multiplyScalar(1.05); else c.setRGB(.55, .6, .66); c.multiplyScalar(1 - .55 * (e.night || 0)); c.r += .02; c.g += .02; c.b += .02;
+  }
+  return {
+    get targets() { return T; }, views: VIEW, get set() { return set; }, refresh() { const u = ctx.mods.bus; if (!u) return; if (!set) build(u); for (const id in set || {}) draw(id, u); },
+    update(dt) {
+      const bus = ctx.mods.bus; rain(dt, bus); if (set && b.cam !== was) { was = b.cam; for (const id in set) { const u = set[id].mesh.userData; if (u.size) { set[id].mesh.scale.copy(u.size); u.rim.visible = was === 'cab'; } } } if (!bus || b.cam !== 'cab' || ctx.phase === 'title' || ctx.phase === 'menu' || ctx.phase === 'paused' || ctx.q?.has?.('nomirrors')) return; if (!set || tier !== ctx.quality.tier) build(bus); if (!set) return;
+      for (const id in set) { const M = set[id].mesh, z = M.userData.size; if (z) M.scale.copy(z).multiplyScalar(1.3); }   // a touch over life size: this has to work on a phone
+      if (++n % ([6, 4, 2][tier] || 3)) return; for (const id in set) if (!set[id].ready) return draw(id, bus); draw(order[turn++ % order.length], bus);
+    },
+  };
+}

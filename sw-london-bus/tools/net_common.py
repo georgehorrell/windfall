@@ -1,0 +1,99 @@
+"""Shared loading, geometry and plotting for the net bake (tools/net_bake.py, tools/net_plot.py)."""
+import json,gzip,math,os,collections
+import numpy as np, shapely
+from shapely.geometry import LineString,Point,Polygon,box
+from shapely.strtree import STRtree
+from PIL import Image,ImageDraw,ImageFont
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+def load(p): return json.load(gzip.open(os.path.join(ROOT,p)))
+def save(p,o):
+    p=os.path.join(ROOT,p); os.makedirs(os.path.dirname(p),exist_ok=True)
+    b=json.dumps(o,separators=(',',':'),ensure_ascii=False).encode()
+    with gzip.GzipFile(p,'wb',9,mtime=0) as f: f.write(b)
+    return os.path.getsize(p)
+def xy(f): return np.asarray(f,float).reshape(-1,2)/10
+def dm(v): return int(round(float(v)*10))
+class World:
+    def __init__(w):
+        r=load('data/roads.json.gz'); w.tags=r['tags']; w.links={l[0]:l for l in r['links']}
+        w.routes={x['route']+'-'+x['dir']:x for x in load('data/routes.json.gz')}
+        S=load('data/surface.json.gz')['polys']; w.spoly=[]; w.sgrade=[]; w.sband=[]
+        for p in S:
+            q=Polygon(xy(p[2]),[xy(h) for h in p[3:] if len(h)>=6])
+            if not q.is_valid: q=q.buffer(0)
+            w.spoly.append(q); w.sgrade.append(p[0]); w.sband.append(p[1])
+        # the extract has no surface south of the river: give the synthetic links one
+        for l in w.links.values():
+            if w.tags[l[3]].get('synthetic'): w.spoly.append(LineString(xy(l[4])).buffer(4.6 if 'Bridge' in w.tags[l[3]]['name'] else 4.2)); w.sgrade.append(0); w.sband.append(0)
+        w.stree=STRtree(w.spoly)
+        w._b=None
+    def tag(w,i): return w.tags[w.links[abs(i)][3]]
+    def surface(w,b):
+        """union of the carriageway inside a bounding box, hairline gaps closed"""
+        bb=box(*b); g=[w.spoly[i] for i in w.stree.query(bb)]
+        g=[shapely.clip_by_rect(x,*b) for x in g if x.intersects(bb)]
+        return shapely.union_all([x if x.is_valid else x.buffer(0) for x in g],grid_size=.01).buffer(.12,quad_segs=2).buffer(-.12,quad_segs=2) if g else Polygon()
+    def buildings(w):
+        if w._b is None:
+            w._b=[]
+            for c in load('data/buildings.json.gz')['cells'].values():
+                for h in c:
+                    for p in h:
+                        if len(p)>9 and len(p[9])>=6 and p[0]<25:
+                            q=Polygon(xy(p[9])); w._b.append(q if q.is_valid else q.buffer(0))
+            w.btree=STRtree(w._b)
+        return w._b
+class Plot:
+    """top-down picture, y up"""
+    def __init__(p,x0,y0,x1,y1,px=1600):
+        p.s=px/(x1-x0); p.b=(x0,y0,x1,y1); p.im=Image.new('RGB',(px,int((y1-y0)*p.s)),(222,226,214)); p.d=ImageDraw.Draw(p.im,'RGBA')
+    def t(p,a): a=np.asarray(a,float).reshape(-1,2); return [((x-p.b[0])*p.s,(p.b[3]-y)*p.s) for x,y in a]
+    def poly(p,g,fill,hole=(222,226,214)):
+        for q in getattr(g,'geoms',[g]):
+            if q.geom_type!='Polygon' or q.is_empty: continue
+            p.d.polygon(p.t(q.exterior.coords),fill=fill)
+            for h in q.interiors: p.d.polygon(p.t(h.coords),fill=hole)
+    def line(p,a,c,w=1): p.d.line(p.t(a),fill=c,width=w)
+    def dot(p,x,y,c,r=3):
+        (u,v),=p.t([x,y]); p.d.ellipse((u-r,v-r,u+r,v+r),fill=c)
+    def text(p,x,y,s,c=(0,0,0),sz=12):
+        (u,v),=p.t([x,y]); p.d.text((u+4,v-6),str(s),fill=c,font=ImageFont.load_default(sz))
+    def arrow(p,x,y,h,c,L=4):
+        a=np.array([x,y]); f=np.array([math.cos(h),math.sin(h)]); n=np.array([-f[1],f[0]]); e=a+f*L
+        p.line([a,e],c,2); p.line([e-f*L*.35+n*L*.2,e,e-f*L*.35-n*L*.2],c,2)
+
+# ---- road cross-sections. The polygons in surface.json are the centrelines widened by these amounts.
+LANEW={1:3.7,2:6.8,3:10.0,4:13.1,5:16.2,6:19.3}
+DEFW={'primary':8.0,'trunk':8.0,'secondary':7.1,'tertiary':6.4,'unclassified':5.6,'residential':5.8,'living_street':4.8,'service':3.3,'pedestrian':4.0,'track':2.8,'primary_link':3.7,'trunk_link':3.7,'secondary_link':3.7,'tertiary_link':3.7}
+def num(v):
+    try: return float(str(v).split()[0])
+    except Exception: return None
+def width(t):
+    w=num(t.get('width'))
+    if w and 2.5<w<20: return w
+    n=num(t.get('lanes'))
+    if t.get('synthetic'): return 9.2 if 'Bridge' in t['name'] else 8.4
+    if n: return LANEW.get(int(n),6.8)
+    w=DEFW.get(t.get('highway'),5.6)
+    if t.get('highway')=='living_street': w=4.0
+    return max(2.8,w*.68) if oneway(t) and not t['highway'].endswith('link') else w
+def oneway(t):
+    """1 along the points, -1 against, 0 both"""
+    if t.get('oneway')=='-1': return -1
+    return 1 if t.get('oneway') in('yes','1','true') or t.get('junction') in('roundabout','circular') else 0
+def split(t,d):
+    """(lanes in direction d, lane width, lanes against): how the carriageway is shared out"""
+    o=oneway(t); w=width(t); n=int(num(t.get('lanes')) or 0)
+    if o: n=n or 1; return (n,w/n,0) if o==d else (0,0,n)
+    f,b=int(num(t.get('lanes:forward')) or 0),int(num(t.get('lanes:backward')) or 0)
+    if f and b: a,c=(f,b) if d>0 else (b,f); return a,w/(a+c),c
+    n=n or 2
+    if n<=1: return 1,w,1
+    k=max(1,n//2); return k,min(3.6,w/n),k
+def laneoff(t,d,k=0):
+    """offset to the left of the centreline (looking in direction d) of lane k, 0 = nearside"""
+    n,lw,_=split(t,d); w=width(t)
+    if n==0: return 0.
+    if not oneway(t) and num(t.get('lanes'))==1: return min(.5,w/2-1.5) if w>3.7 else 0.
+    if n==1 and not oneway(t) and w<9: return min(w/2,3.6)/2          # keep to the crown of a wide road; the rest is kerbside space
+    return w/2-lw*(k+.5)

@@ -1,0 +1,7 @@
+// ?figs=puffer_m,coat_w&clip=walk&arm=phone&gap=.9&yaw=180 : a line-up in front of the free camera, for looking at people closely. Not used by the game.
+export function lineup(W, q) {
+  const g = k => q.get(k), names = g('figs') === 'all' ? Object.keys(W.rig.variants).filter(n => !n.startsWith('prop_') && n !== 'driver' && !W.rig.variants[n].meta.animal).slice(+(g('from') || 0), +(g('upto') || 99)) : g('figs').split(','), gap = +(g('gap') || .9), arms = (g('arm') || '').split(','), L = [];
+  const place = p => { const b = W.ctx.state.bus, i = p.slot - (names.length - 1) / 2, f = +(g('fwd') || 0); p.x = b.x + Math.cos(b.h) * f - Math.sin(b.h) * -i * gap; p.y = b.y + Math.sin(b.h) * f + Math.cos(b.h) * -i * gap; p.z = b.z; p.h = b.h + (+(g('yaw') || 180)) * Math.PI / 180; };
+  names.forEach((n, i) => { const p = W.make(n); if (!p) return; p.slot = i; p.role = 'debug'; const a = arms[i % arms.length]; if (a) for (const x of a.split('~')) { const s = x.startsWith('L') ? 0 : 1, k = x.replace(/^[LR]:/, ''); if (['phone', 'umbrella', 'note', 'card', 'oar', 'oarup', 'cup', 'stick'].includes(k)) W.give(p, k, s, k === 'cup' ? 'carry' : k); else W.setArm(p, s, k); } if (g('walk')) p.sp = +g('walk') || p.pace; if (g('sit')) p.seat = { y: .44 }; if (q.has('lod')) p.lod = +g('lod'); p.target = [.45, 1.25, .1]; L.push(p); });
+  W.debug = () => L.forEach(place); const u = W.rig.begin.bind(W.rig); W.rig.begin = () => { W.debug(); u(); };
+}

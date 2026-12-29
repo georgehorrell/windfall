@@ -1,0 +1,520 @@
+"""Turns data/buildings.json.gz into per-cell files the phone can mesh quickly.
+usage: python3 tools/buildings_data.py [repo sw-london-bus dir]     (needs shapely, numpy; rerun after game/data/terrain.* changes)
+Works out: bodies (stacked and stepped parts), roof planes with real heights, wall tops under gables, party walls, which walls face which
+street, shops, era and finish shared along a terrace, chimneys, ground level. Output: game/data/buildings/<cx>_<cy>.json.gz and fronts.json.gz.
+
+Cell file: {b:[body...]}; lengths in dm, x and y from the cell's south-west corner, z above the body's ground level z0.
+body = [style, wall, roof, seed, z0_cm, bottom, base, eaves, storeys, flags, walls, roofs, ridges, chimneys, group seed or landmark name, shop number]
+ walls = [x0,y0,x1,y1,code,from,kerb,profile...] ring order, outside on the right-hand side; code 1 blank, 2 back or side, 3 street, 4 street on a bus route
+         (hidden party walls are left out); profile = [t0..100,z,...] only when the top is not level
+ roofs = [x,y,z,...] per plane; ridges = [x0,y0,z0,x1,y1,z1]; chimneys = [x,y,z,heading_deg,pots]
+ flags: 1 shop, 2 end of terrace or semi, 4 in a terrace, 8 flat roof, 16 upper part of another body, 32 rear part, 64 roof made of overlapping wings
+ two more items: overrides for the mesher (or 0), and the plot in front [metres from the front wall to the back of the footway x 10, height of the footway above z0 in cm, start and end of the gap in the garden wall along the front wall (-1, -1: there is no wall yet)]; flag 64 adds the outline [[x,y]...]
+
+OVERRIDES  tools/buildings_overrides.json : a list of facts read from photographs. Every field is optional except "at" (or "id").
+ at        [x, y] any point inside the footprint, world metres.   id  "x_y", the id printed by  tools/buildings_data.py --list  (tools/buildings_r68.json)
+ to        [x, y] a second point: the entry applies to every building whose centre is within 9 m of the line from at to to (a terrace)
+ note      free text, e.g. which photo it came from
+ style     victorian | edwardian | thirties | postwar | parade | modern | shed | plain
+ storeys   number of full floors;  eaves  height of the eaves in metres (default from storeys);  floor  height of the ground floor above the path, metres
+ wall      stock | red | orange | brown | render | pebble | rag | concrete | ashlar;   wallColour "#rrggbb" as it looks in daylight
+ upperWall {"from": 1, "wall": "render", "wallColour": "#e8e2d0"} another finish from that floor up ("tile" = hung clay tile)
+ roof      slate | clay | felt;  roofType gable | hip | flat | keep;  ridge along | across (the street);  pitch degrees;  parapet metres (0 = none)
+ windows   {"type": sash11|sash22|sash66|edwardian|casement|upvc|modern|steel|leaded, "colour": "#..", "w": m, "h": m, "lintel": none|stone|brick|surround|soldier, "sill": m above the floor}
+ floors    [[...], ...] one list per floor from the ground up: a number (evenly spaced) or windows [at 0..1 from the left seen from the street, width m, height m, sill m, type]
+ bays      [{"at": 0..1, "w": m, "floors": n, "kind": "cant|square|round", "gable": true}]
+ door      {"at": 0..1, "colour": "#..", "porch": "recess|hood|canopy|none", "type": "panel|thirties|modern", "steps": n}
+ trim      "#.." stonework or painted dressings;  joinery "#.." frames, bargeboards;  quoins true;  band true (string course)
+ dormers   {"front": n, "rear": n, "kind": "gable|box"};  rooflights n;  chimneys n (0 = none);  pots n
+ shopfront false | [{"name": "...from signs.json", "kind": n}, ...] one per unit left to right
+ front     {"boundary": "wall|wallhedge|hedge|wallrail|fence|laurel|open", "drive": true, "path": true, "surface": "block|gravel|tarmac|slab"}   (boundary is passed on in fronts.json.gz)"""
+import sys, os, json, gzip, math, collections, zlib, numpy as np
+from shapely.geometry import Polygon, LineString, Point, MultiPolygon
+from shapely.ops import unary_union
+from shapely.strtree import STRtree
+from shapely import set_precision
+LIST = '--list' in sys.argv; QUICK = '--r68' in sys.argv; sys.argv = [a for a in sys.argv if a[:2] != '--']   # --r68 rebakes only the cells along the R68 from Teddington to Twickenham
+ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+rd = lambda p: json.load(gzip.open(os.path.join(ROOT, p)))
+B = rd('data/buildings.json.gz'); R = rd('data/roads.json.gz'); SF = rd('data/surface.json.gz'); RT = rd('data/routes.json.gz')
+if QUICK:
+    _l = rd('game/data/drives.json.gz')['R68-in']['line']; _g = LineString([(_l[i] / 10, _l[i + 1] / 10) for i in range(0, len(_l), 2)]); _p = [_g.interpolate(s_) for s_ in range(4900, 9000, 20)]
+    KEEP = {'%d_%d' % ((p.x + a) // 250, (p.y + b) // 250) for p in _p for a in (-90, 0, 90) for b in (-90, 0, 90)}; near = {'%d_%d' % (int(k.split('_')[0]) + i, int(k.split('_')[1]) + j) for k in KEEP for i in (-1, 0, 1) for j in (-1, 0, 1)}; B['cells'] = {k: v for k, v in B['cells'].items() if k in near}
+OUT = os.path.join(ROOT, 'game/data/buildings'); os.makedirs(OUT, exist_ok=True)
+tj = json.load(open(os.path.join(ROOT, 'game/data/terrain.json'))); T = np.frombuffer(gzip.open(os.path.join(ROOT, 'game/data/terrain.i16.gz')).read(), '<i2').reshape(tj['height'], tj['width'])
+def height(x, y):
+    u = min(max((x - tj['x0']) / tj['step'], 0), tj['width'] - 1.001); v = min(max((tj['y1'] - y) / tj['step'], 0), tj['height'] - 1.001); i, j = int(u), int(v); a, b = u - i, v - j
+    return ((T[j, i] * (1 - a) + T[j, i + 1] * a) * (1 - b) + (T[j + 1, i] * (1 - a) + T[j + 1, i + 1] * a) * b) * tj['scale']
+pts = lambda r: [(r[i] / 10, r[i + 1] / 10) for i in range(0, len(r), 2)]
+VIC, EDW, THIRTIES, POSTWAR, PARADE, MODERN, SHED, PLAIN = range(8)
+STOCK, RED, ORANGE, BROWN, RENDER, PEBBLE, RAG, SLATE, CLAY, FELT, CONC, ASHLAR = range(12)
+
+# ---- streets
+RL = []; RN = []; RC = []
+for l in R['links']:
+    t = R['tags'][l[3]]; hw = t.get('highway')
+    if hw in ('footway', 'track', 'path', 'cycleway', 'steps') or len(l[4]) < 4: continue
+    RL.append(LineString(pts(l[4]))); RN.append(t.get('name', '')); RC.append(hw)
+rt = STRtree(RL)
+RLINE = unary_union([LineString(pts(r['line'])) for r in RT]); near110 = RLINE.buffer(48)
+SP = []
+for p in SF['polys']:
+    q = Polygon(pts(p[2]))
+    if q.is_valid and q.area > 5: SP.append(q)
+st = STRtree(SP)
+def kerb(P, r=30):
+    i = st.query(P.buffer(r)); return min((SP[k].distance(P) for k in i), default=99)
+# streets lined with shops; a box keeps a common name to the right town
+SHOPS = {'Broad Street': None, 'High Street': None, 'Church Street': (0, 1700, 400, 2050), 'King Street': None, 'York Street': None, 'London Road': (-100, 1700, 260, 2500), 'Heath Road': (-700, 1500, 200, 2000),
+ 'George Street': None, 'Hill Street': None, 'The Quadrant': None, 'Hill Rise': None, 'Sheen Road': (1700, 3500, 2300, 4100), 'Kew Road': (1850, 3600, 2500, 4300), 'Upper Richmond Road West': (3300, 3900, 5600, 4700),
+ 'Clarence Street': None, 'Eden Street': None, 'Fife Road': None, 'Castle Street': None, 'Thames Street': None, 'Market Place': None, 'Stanley Road': None, 'Crown Road': None, 'Causeway': None, 'The Causeway': None, 'Waldegrave Road': (-700, -700, -300, -250),
+ 'Church Road': (-1100, -700, -500, -300), 'White Hart Lane': None, 'Station Road': None, 'Red Lion Street': None, 'Duke Street': None, 'The Green': (1500, 3300, 1900, 3600), 'Wood Street': None, 'Brook Street': None, 'Old London Road': None, 'Water Lane': None,
+ 'Priory Road': None, 'Milton Road': None, 'Ashley Road': None, 'Richmond Road': (300, 1950, 1300, 2700), 'St Margarets Road': (900, 2400, 1700, 3000), 'Saint Margarets Road': (900, 2400, 1700, 3000), 'Sandycombe Road': None, 'Church Lane': None, 'Lower Richmond Road': None, 'Castelnau': None, 'Barnes High Street': None}
+MAIN = {'Broad Street', 'High Street', 'King Street', 'York Street', 'London Road', 'Heath Road', 'George Street', 'Hill Street', 'The Quadrant', 'Clarence Street', 'Eden Street', 'Upper Richmond Road West', 'Church Street', 'Church Road', 'Thames Street', 'Sheen Road', 'Kew Road'}
+# landmarks: name, a point inside the footprint, whether everything touching it goes too
+SPECIAL = [('stalbans', 410, -207), ('stmary', 352, -170)]
+
+# ---- bodies
+class Body: pass
+bodies = []; F = B['finish']; C = B['cover']; RO = B['roof']
+def ringof(p): r = p[9]; return pts(r)
+def poly(ps):
+    if len(ps) < 3: return None
+    q = Polygon(ps)
+    if not q.is_valid: q = q.buffer(0)
+    if isinstance(q, MultiPolygon): q = max(q.geoms, key=lambda g: g.area)
+    return q if q.area > 1 else None
+def orient(q): r = list(q.exterior.coords)[:-1]; return r if q.exterior.is_ccw else r[::-1]
+def plane_piece(p):                                          # source: angle runs along the ridge, the plane falls to its right
+    ps = ringof(p); a = p[4]; d = (math.sin(a), -math.cos(a)); s = [x * d[0] + y * d[1] for x, y in ps]; lo, hi = min(s), max(s); H = (p[1] - p[0]) / 10
+    return [(x, y, p[0] / 10 + H * (1 - (v - lo) / max(hi - lo, .1))) for (x, y), v in zip(ps, s)]
+def clip_half(ps, a, b, c):                                  # keep a x + b y <= c, for a polygon with heights or without
+    o = []; n = len(ps)
+    for i in range(n):
+        p, q = ps[i], ps[(i + 1) % n]; u, v = a * p[0] + b * p[1] - c, a * q[0] + b * q[1] - c
+        if u <= 0: o.append(p)
+        if u * v < 0: t = u / (u - v); o.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
+    return o
+def area(ps): return .5 * sum(ps[i][0] * ps[(i + 1) % len(ps)][1] - ps[(i + 1) % len(ps)][0] * ps[i][1] for i in range(len(ps)))
+def gable(ps, a, ev, H):
+    c = (-math.sin(a), math.cos(a)); s = [x * c[0] + y * c[1] for x, y in ps]; lo, hi = min(s), max(s); m = (lo + hi) / 2; w = (hi - lo) / 2; z = lambda x, y: ev + H * (1 - abs(x * c[0] + y * c[1] - m) / w); o = []
+    for g in (clip_half(ps, c[0], c[1], m), clip_half(ps, -c[0], -c[1], -m)):
+        if len(g) > 2 and abs(area(g)) > .5: o.append([(x, y, z(x, y)) for x, y in g])
+    return o
+def hip(ps, ev, H):                                          # planes from every side of a convex outline
+    q = Polygon(ps); h = q.convex_hull
+    if h.area > q.area * 1.12: return None
+    E = orient(h.simplify(.25)); n = len(E)
+    if n > 9: return None
+    L = []
+    for i in range(n):
+        (x0, y0), (x1, y1) = E[i], E[(i + 1) % n]; l = math.hypot(x1 - x0, y1 - y0); a, b = (y1 - y0) / l, -(x1 - x0) / l; L.append((a, b, a * x0 + b * y0))      # outward normal
+    o = []; mx = .1; base = orient(q)
+    for i, (a, b, c) in enumerate(L):
+        f = [(x, y) for x, y in E]
+        for j, (d, e, k) in enumerate(L):
+            if j != i and len(f) > 2: f = clip_half(f, d - a, e - b, k - c) if False else clip_half(f, -(a - d), -(b - e), -(c - k))
+        if len(f) > 2 and abs(area(f)) > .2: g = [(x, y, c - a * x - b * y) for x, y in f]; mx = max(mx, max(v[2] for v in g)); o.append(g)
+    return [[(x, y, ev + H * max(0, d) / mx) for x, y, d in g] for g in o]
+def wings(q, ang, limit=4):                                  # biggest upright rectangles (in the building's own axes) that cover the outline
+    from shapely.affinity import rotate
+    p = rotate(q, -math.degrees(ang), origin=(0, 0)).simplify(.3); P = p.buffer(.12); X = sorted({round(x, 1) for x, y in p.exterior.coords}); Y = sorted({round(y, 1) for x, y in p.exterior.coords})
+    if len(X) > 15 or len(Y) > 15: return []
+    from shapely.prepared import prep as pp; from shapely.geometry import box as bx; R_ = []; pr = pp(P)
+    for i in range(len(X)):
+        for j in range(i + 1, len(X)):
+            if X[j] - X[i] < 2.4: continue
+            for k in range(len(Y)):
+                for l in range(k + 1, len(Y)):
+                    if Y[l] - Y[k] < 2.4: continue
+                    b = bx(X[i], Y[k], X[j], Y[l])
+                    if pr.contains(b): R_.append(b)
+    left = p; out = []
+    while R_ and len(out) < limit:
+        b = max(R_, key=lambda b: b.intersection(left).area * 1. + b.area * .15); g = b.intersection(left).area
+        if g < 5: break
+        out.append(b); left = left.difference(b)
+        if left.area < p.area * .05: break
+    cov = 1 - left.area / p.area
+    return [[(x * math.cos(ang) - y * math.sin(ang), x * math.sin(ang) + y * math.cos(ang)) for x, y in list(b.exterior.coords)[:4]] for b in out] if cov > .8 else []
+def rect_roof(ps, ev, pitch):                                # hipped roof over one rectangle, with its ridge and hips
+    if area(ps) < 0: ps = ps[::-1]
+    if math.dist(ps[0], ps[1]) < math.dist(ps[1], ps[2]): ps = ps[1:] + ps[:1]
+    a, b, c, d = ps; L_, w = math.dist(a, b), math.dist(b, c); u = ((b[0] - a[0]) / L_, (b[1] - a[1]) / L_); v = ((d[0] - a[0]) / w, (d[1] - a[1]) / w); H = math.tan(math.radians(pitch)) * w / 2; k = min(w / 2, L_ / 2)
+    P = lambda s, t, z: (a[0] + u[0] * s + v[0] * t, a[1] + u[1] * s + v[1] * t, ev + z); r0, r1 = P(k, w / 2, H), P(L_ - k, w / 2, H); A, B_, C_, D_ = P(0, 0, 0), P(L_, 0, 0), P(L_, w, 0), P(0, w, 0)
+    f = [[A, B_, r1, r0], [B_, C_, r1], [C_, D_, r0, r1], [D_, A, r0]]; 
+    if L_ - 2 * k < .3: f[0] = [A, B_, r0]; f[2] = [C_, D_, r0]
+    return f, ([(r0, r1)] if L_ - 2 * k > .3 else []) + [(A, r0), (B_, r1), (C_, r1), (D_, r0)], H
+def set_wings(o, pitch):
+    f = o.front; a = math.atan2(f.b[1] - f.a[1], f.b[0] - f.a[0]) if getattr(o, 'front', None) is not None else o.ang; W_ = wings(o.q, a)
+    if not W_: return False
+    o.roofs = []; o.rg = []; h = 0
+    for r in W_:
+        fs, rg, H = rect_roof(r, o.eaves, pitch); o.roofs += fs; o.rg += rg; h = max(h, H)
+    o.multi = True; o.top = o.eaves + h; o.kind = 'hipped'; return True
+bid = 0
+for key, bs in B['cells'].items():
+    for b in bs:
+        bid += 1; mine = []
+        flats = [p for p in b if RO[p[2]] != 'skillion' or p[0] == 0]; pieces = [p for p in b if RO[p[2]] == 'skillion' and p[0] > 0]
+        for p in sorted(flats, key=lambda p: p[0]):
+            q = poly(ringof(p))
+            if q is None: continue
+            q = q.simplify(.12)
+            for h in p[10:]:
+                hq = poly(pts(h))
+                if hq is not None and hq.area > 12: q = q.difference(hq)
+            if isinstance(q, MultiPolygon): q = max(q.geoms, key=lambda g: g.area)
+            if q.area < 3: continue
+            o = Body(); o.bid = bid; o.q = q; o.ring = orient(q); o.holes = [list(h.coords)[:-1] for h in q.interiors]; o.base = p[0] / 10; o.top = p[1] / 10; o.kind = RO[p[2]]; o.rise = p[3] / 10; o.ang = p[4]; o.fin = F[p[5]].split(':')[1]; o.cov = C[p[6]].split(':')[1]
+            o.lone = False; o.multi = False; o.rg = None; o.front = None; o.storey = p[7] / 10; o.roofs = []; o.key = key; o.eaves = o.top; o.rear = False; o.upper = p[0] > 0
+            if o.kind in ('gabled', 'saltbox', 'half_hipped', 'gambrel') and o.rise > .3: o.eaves = o.top - o.rise; o.roofs = gable(o.ring, o.ang, o.eaves, o.rise)
+            elif o.kind in ('hipped', 'pyramidal', 'mansard') and o.rise > .3: o.eaves = o.top - o.rise; o.roofs = hip(o.ring, o.eaves, o.rise) or gable(o.ring, o.ang, o.eaves, o.rise)
+            elif o.kind == 'skillion': o.kind = 'flat'
+            mine.append(o)
+        for p in pieces:
+            pp = poly(ringof(p))
+            if pp is None: continue
+            c = pp.representative_point(); best = min(mine, key=lambda o: (0 if o.q.buffer(.1).contains(c) else 5) + abs(o.top - p[0] / 10), default=None)
+            if best is None: continue
+            g = plane_piece(p); g = g if area(g) > 0 else g[::-1]; best.roofs.append(g); best.kind = 'pieces'; best.cov = C[p[6]].split(':')[1]
+        for o in mine:
+            if len(o.roofs) == 1 and o.kind == 'pieces' and o.q.area > 40 and o.base < 1 and abs(area(o.roofs[0])) > .8 * o.q.area and max(v[2] for v in o.roofs[0]) - min(v[2] for v in o.roofs[0]) > .8: o.eaves = min(v[2] for v in o.roofs[0]); o.top = o.eaves; o.roofs = []; o.kind = 'flat'; o.lone = True; o.cov = 'slate' if o.cov == 'flat' else o.cov
+        mine.sort(key=lambda o: o.base)                         # storeys drawn one on another with the same outline are one body
+        for u in list(mine):
+            if not u.upper: continue
+            for w in mine:
+                if w is u or w.kind != 'flat' or w.roofs or abs(w.top - u.base) > .7 or w.base >= u.base: continue
+                x = w.q.intersection(u.q).area
+                if x > .72 * w.q.area and x > .72 * u.q.area:
+                    if u.roofs: w.q, w.ring, w.holes = u.q, u.ring, u.holes
+                    w.top, w.eaves, w.roofs, w.kind, w.cov, w.rise, w.ang = u.top, u.eaves, u.roofs, u.kind, u.cov, u.rise, u.ang; mine.remove(u); break
+        bodies += mine
+print('bodies', len(bodies))
+# drop bodies buried in another one, or drawn twice
+tr = STRtree([o.q for o in bodies]); dead = set()
+for i, o in enumerate(bodies):
+    for j in tr.query(o.q):
+        w = bodies[j]
+        if i == j or i in dead or j in dead or abs(w.base - o.base) > .5 and not (w.base <= o.base and w.top >= o.top): continue
+        x = o.q.intersection(w.q).area
+        if x < .5 * o.q.area or o.q.area > w.q.area * 1.05: continue
+        if x > .85 * o.q.area and o.top <= w.top + .4: dead.add(i)
+        elif x > .85 * w.q.area and w.top <= o.top + .4: dead.add(j)
+        elif x > .3 * o.q.area and o.top <= w.top:                       # partly under a taller one: keep what sticks out
+            d = o.q.difference(w.q); d = max(d.geoms, key=lambda g: g.area) if isinstance(d, MultiPolygon) else d
+            if d.is_empty or d.area < 6 or o.roofs: dead.add(i)
+            else: o.q = d; o.ring = orient(d); o.holes = []
+print('duplicates dropped', len(dead)); bodies = [o for i, o in enumerate(bodies) if i not in dead]; tr = STRtree([o.q for o in bodies])
+
+# ---- low-rise flat-roofed houses are nearly always wrong in the source: give them a roof
+def quadlike(q): m = q.minimum_rotated_rectangle; return q.area / max(m.area, .1) > .86
+fixed = 0
+
+# ---- street-facing edges
+def edges(o): r = o.ring; return [(r[i], r[(i + 1) % len(r)]) for i in range(len(r))]
+def analyse(o):
+    o.E = []
+    for a, b in edges(o):
+        l = math.dist(a, b); m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); n = ((b[1] - a[1]) / max(l, .01), -(b[0] - a[0]) / max(l, .01)); e = Body(); e.a, e.b, e.l, e.m, e.n = a, b, l, m, n; e.code = 2; e.low = 0; e.street = ''; e.kerb = 99; e.dist = 99; o.E.append(e)
+        if l < .25: continue
+        cov = []; k = max(3, min(12, int(l / 1.2)))
+        for i in range(k):
+            t = (i + .5) / k; P = Point(a[0] + (b[0] - a[0]) * t + n[0] * .3, a[1] + (b[1] - a[1]) * t + n[1] * .3); z = 0
+            for j in tr.query(P):
+                w = bodies[j]
+                if w is not o and w.q.intersects(P) and w.base < .5 and w.eaves > o.base + 1.2 or (w is not o and w.upper and abs(w.base - o.base) < 1 and w.q.intersects(P)): z = max(z, w.eaves)
+            cov.append(z)
+        c = sum(z > 0 for z in cov) / k; e.cov = c
+        if c >= .75: e.low = min(z for z in cov if z > 0); e.code = 1 if o.top > e.low + .25 else 0
+        elif c > .15: e.code = 1; e.part = True
+        hid = e.code == 1 and l > 2.4 and o.top - max(e.low, o.base) > 2.2
+        if e.code != 2 and not hid or l < 1.2: continue
+        P = Point(m); bd = None
+        for j in rt.query(P.buffer(42)):
+            g = RL[j]; q = g.interpolate(g.project(P)); d = P.distance(q)
+            if d < .5: continue
+            dot = ((q.x - m[0]) * n[0] + (q.y - m[1]) * n[1]) / d
+            if dot < .55: continue
+            s = d * (1.8 if RC[j] == 'service' else 1) + (1 - dot) * 12
+            if bd is None or s < bd[0]: bd = (s, d, RN[j], RC[j], q)
+        if bd:
+            ray = LineString([(m[0] + n[0] * .4, m[1] + n[1] * .4), (bd[4].x, bd[4].y)])
+            if hid:
+                if RC[0] and bd[3] != 'service' and not any(bodies[j] is not o and bodies[j].top > o.top - 2 and bodies[j].q.intersects(ray) for j in tr.query(ray)): e.over = True
+            elif not any(bodies[j] is not o and bodies[j].top > 2.4 and bodies[j].q.intersects(ray) for j in tr.query(ray)):
+                e.dist = bd[1]; e.street = bd[2]; e.kerb = kerb(P); e.code = 3 if bd[3] != 'service' else 2
+                if e.code == 3 and near110.contains(P): e.code = 4
+for o in bodies: analyse(o)
+def front(o): f = [e for e in o.E if e.code >= 3]; return max(f, key=lambda e: e.l - e.kerb * .15 + (2 if e.code == 4 else 0)) if f else None
+def in_box(n, x, y): b = SHOPS.get(n, 0); return b is None or (b and b[0] < x < b[2] and b[1] < y < b[3])
+nshop = 0; nsplit = 0; new = []
+for o in bodies:
+    o.front = front(o); o.shop = False; f = o.front; o.area = o.q.area
+    if o.upper or not f: continue
+    fe = [e for e in o.E if e.code >= 3 and e.kerb < 7.5 and e.l > 2.2 and in_box(e.street, *e.m)]
+    if fe and o.top > 2.7 and o.area > 24 and o.fin not in ('ragstone',):
+        e = max(fe, key=lambda e: e.l - e.kerb * .3); 
+        joined = any(x.code in (0, 1) for x in o.E)
+        if e.street in MAIN and e.kerb < 7 or joined and e.kerb < 5.5 or e.street in ('Castelnau',) and joined and e.kerb < 5: o.shop = True; o.front = e; nshop += 1
+stacked = {o.bid for o in bodies if o.upper}
+# deep single-storey shop blocks in the centres: the front range really stands two or three floors high
+for o in list(bodies):
+    if not (o.shop and o.kind == 'flat' and o.top < 6.6 and o.front.street in MAIN and o.area < 1400 and o.bid not in stacked): continue
+    rnd = zlib.crc32(('%s%d' % (o.front.street, int(o.front.m[0] // 28 + o.front.m[1] // 28))).encode()) % 100
+    if rnd < 18: continue
+    e = o.front; dep = 10.5; lvl = 2 if rnd < 45 else 3; h = lvl * 3.1 + .5
+    c = -(e.n[0] * e.a[0] + e.n[1] * e.a[1]) + dep; fr = clip_half(o.ring, -e.n[0], -e.n[1], c); bk = clip_half(o.ring, e.n[0], e.n[1], -c)
+    qf, qb = poly(fr) if len(fr) > 2 else None, poly(bk) if len(bk) > 2 else None
+    if qf is None or qf.area < 20: continue
+    if qb is not None and qb.area > 12:
+        n = Body(); n.__dict__.update(o.__dict__); n.q = qb; n.ring = orient(qb); n.shop = False; n.rear = True; n.holes = []; n.roofs = []; new.append(n)
+    o.q = qf; o.ring = orient(qf); o.holes = []; o.top = o.eaves = h; o.split = True; nsplit += 1
+bodies += new
+for o in bodies:
+    o.fixed = False
+    if o.kind == 'flat' and o.bid not in stacked and not o.upper and not o.rear and 32 < o.q.area < 210 and (2.4 if o.lone else 4.6) < o.top < 11.5 and quadlike(o.q) and (not o.shop or hash(str(o.q.centroid.x)) % 1 == 0 and len(o.ring) <= 6) and getattr(o, 'front', None) is not None:
+        E = [(math.dist(a, b), a, b) for a, b in edges(o)]; f = o.front; a = math.atan2(f.b[1] - f.a[1], f.b[0] - f.a[0]); c = (-math.sin(a), math.cos(a)); s = [x * c[0] + y * c[1] for x, y in o.ring]; run = (max(s) - min(s)) / 2
+        rise = min(run * math.tan(math.radians(34)), 3.6); joined = any(e.code in (0, 1) and e.l > 3 for e in o.E)
+        if 1.2 < rise:
+            if o.top > 6.8 and not o.lone: o.eaves = o.top - min(1.0, rise * .3)
+            o.top = o.eaves + rise; o.rise = rise; o.ang = a; g = None if joined or o.shop else hip(o.ring, o.eaves, rise); o.kind = 'hipped' if g else 'gabled'; o.roofs = g or gable(o.ring, a, o.eaves, rise); o.fixed = True; fixed += 1
+            if o.cov == 'flat': o.cov = 'slate'
+    elif o.kind == 'flat' and o.bid not in stacked and not o.upper and not o.rear and (o.lone or not o.shop) and 40 < o.q.area < 620 and (2.6 if o.lone else 4.4) < o.top < 12.6 and o.front is not None and near110.contains(o.q.centroid):
+        if o.top > 6.8 and not o.lone: o.eaves = o.top - .5
+        if set_wings(o, 33): o.fixed = True; fixed += 1; o.cov = 'slate' if o.cov == 'flat' else o.cov
+        else: o.eaves = o.top
+print('shops', nshop, 'front ranges raised', nsplit, 'roofs added', fixed, 'rear parts', len(new))
+tr = STRtree([o.q for o in bodies])
+for o in bodies: s, f = o.shop, o.front if hasattr(o, 'front') else None; analyse(o); o.front = front(o); o.shop = s
+for o in bodies:
+    if o.shop:
+        fe = [e for e in o.E if e.code >= 3 and e.l > 2.2]
+        if fe: o.front = max(fe, key=lambda e: e.l - e.kerb * .5)
+        else: o.shop = False
+
+# ---- rows of joined buildings share a builder
+par = list(range(len(bodies)))
+def find(i):
+    while par[i] != i: par[i] = par[par[i]]; i = par[i]
+    return i
+for i, o in enumerate(bodies): o.nb = 0
+for i, o in enumerate(bodies):
+    if o.upper or o.rear or o.q.area < 28: continue
+    for j in tr.query(o.q.buffer(.3)):
+        w = bodies[j]
+        if j == i or w.upper or w.rear or w.q.area < 28: continue
+        inter = o.q.buffer(.25).intersection(w.q.buffer(.25)).area
+        if inter > 1.2 * .5:
+            if o.bid != w.bid: o.nb += 1
+            if (o.bid == w.bid or abs(o.eaves - w.eaves) < 1.1 and max(o.q.area, w.q.area) / min(o.q.area, w.q.area) < 2.6 and o.shop == w.shop): par[find(i)] = find(j)
+G = collections.defaultdict(list)
+for i, o in enumerate(bodies): G[find(i)].append(o)
+FM = dict(london_stock=STOCK, red_brick=RED, stucco=RENDER, portland_stone=RENDER, ragstone=RAG, metal_clad=CONC, modern_clad=BROWN, concrete=CONC, timber=BROWN, glass=CONC)
+cnt = collections.Counter(); 
+for g in G.values():
+    seed = zlib.crc32(('%.0f %.0f' % min((o.q.centroid.x, o.q.centroid.y) for o in g)).encode()); r = lambda k: ((seed >> k) % 101) / 100
+    big = sum(o.q.area for o in g); n = len({o.bid for o in g}); fin = collections.Counter()
+    for o in g: fin[o.fin] += o.q.area
+    fin = fin.most_common(1)[0][0]; pitched = sum(o.q.area for o in g if o.roofs) > big * .5; ev = max(o.eaves for o in g); hipd = any(o.kind == 'hipped' for o in g) or any(len(o.roofs) > 2 for o in g)
+    shop = any(o.shop for o in g); a = big / n; mainr = any(o.front is not None for o in g); street = next((o.front.street for o in g if o.front is not None), '')
+    wall = FM.get(fin, STOCK); roof = CLAY if any(o.cov == 'clay' for o in g) else SLATE
+    if a < 30 and ev < 4.2 or not mainr and a < 60 and ev < 3.6: s = SHED
+    elif shop: s = PARADE
+    elif a > 330 or a > 210 and not pitched: s = POSTWAR if (pitched or fin in ('red_brick', 'london_stock') and r(0) < .72) else MODERN
+    elif not pitched and 45 < a < 460 and ev < 12.5 and fin in ('london_stock', 'red_brick') and any(o.front is not None and near110.contains(o.q.centroid) for o in g): s = VIC if r(1) < .6 else POSTWAR
+    elif not pitched and a > 45: s = MODERN if r(1) < .5 else POSTWAR
+    elif n >= 3: s = VIC if fin != 'red_brick' or r(2) < .35 else EDW
+    elif n == 2: s = THIRTIES if (hipd and ev < 6.6) or ev < 5.6 and r(2) < .6 else EDW if fin == 'red_brick' else VIC
+    else: s = THIRTIES if hipd and ev < 5.8 else VIC if ev > 6.8 or fin == 'london_stock' else EDW if fin == 'red_brick' else THIRTIES
+    if s == EDW: wall = ORANGE if r(3) < .55 else RED; roof = CLAY if r(4) < .45 else roof
+    if s == VIC and fin == 'red_brick': wall = RED
+    if s == VIC: roof = SLATE if r(4) < .85 else CLAY
+    if s == THIRTIES: wall = PEBBLE if r(3) < .42 else RENDER if r(3) < .55 else ORANGE; roof = CLAY if r(4) < .92 else SLATE
+    if s == POSTWAR: wall = BROWN if fin == 'red_brick' and r(3) < .6 else ORANGE if fin == 'red_brick' else STOCK if fin == 'london_stock' and r(3) < .6 else BROWN
+    if s == MODERN: wall = STOCK if r(3) < .45 else BROWN if r(3) < .7 else RENDER
+    if s == SHED: wall = RED if fin == 'red_brick' else BROWN
+    if s == PARADE: wall = {'stucco': RENDER, 'portland_stone': ASHLAR if r(3) < .25 else RENDER, 'london_stock': STOCK, 'red_brick': RED if r(3) < .5 else ORANGE}.get(fin, RED)
+    if fin == 'ragstone': wall = RAG
+    for o in g: o.style, o.wall, o.roof, o.gseed, o.n = s, wall, roof, seed, n; cnt[s] += 1
+low = {}
+for o in sorted(bodies, key=lambda o: (o.shop, o.q.area)):
+    if not o.upper: low[o.bid] = o
+for o in bodies:
+    w = low.get(o.bid)
+    if o.upper and w is not None: o.style, o.wall, o.roof, o.gseed, o.shop = w.style if w.style != SHED else MODERN, w.wall, w.roof, w.gseed, False
+print('styles', dict(cnt))
+
+# ---- facts from photographs
+OV = os.path.join(ROOT, 'tools/buildings_overrides.json'); OV = json.load(open(OV)) if os.path.exists(OV) else []
+STYLES = dict(victorian=VIC, edwardian=EDW, thirties=THIRTIES, postwar=POSTWAR, parade=PARADE, modern=MODERN, shed=SHED, plain=PLAIN); WALLS = dict(stock=STOCK, red=RED, orange=ORANGE, brown=BROWN, render=RENDER, pebble=PEBBLE, rag=RAG, concrete=CONC, ashlar=ASHLAR, tile=CLAY)
+FLOOR = {VIC: 3.0, EDW: 2.9, THIRTIES: 2.65, POSTWAR: 2.7, PARADE: 3.2, MODERN: 2.9, SHED: 2.6, PLAIN: 3.0}
+bido = lambda o: '%d_%d' % (round(o.q.centroid.x), round(o.q.centroid.y)); tr = STRtree([o.q for o in bodies]); idx = {bido(o): o for o in bodies}; used = 0
+SIGNN = [v[0] for v in json.load(open(os.path.join(ROOT, 'game/assets/buildings/signs.json')))]
+def retop(o, ov):
+    rt_ = ov.get('roofType', 'keep'); had = bool(o.roofs)
+    if 'eaves' in ov or 'storeys' in ov:
+        e = ov.get('eaves') or ov['storeys'] * FLOOR[o.style] + (.25 if o.style in (VIC, EDW) else .1); d = e - o.eaves; o.roofs = [[(x, y, z + d) for x, y, z in g] for g in o.roofs]; o.rg = [tuple((x, y, z + d) for x, y, z in s) for s in o.rg] if o.rg else o.rg; o.eaves = e; o.top += d
+    if rt_ == 'keep' and 'pitch' not in ov: return
+    p = ov.get('pitch', 35); f = o.front; a = math.atan2(f.b[1] - f.a[1], f.b[0] - f.a[0]) if f is not None else o.ang
+    if ov.get('ridge') == 'across': a += math.pi / 2
+    if rt_ == 'flat': o.roofs = []; o.multi = False; o.kind = 'flat'; o.top = o.eaves; return
+    c = (-math.sin(a), math.cos(a)); s = [x * c[0] + y * c[1] for x, y in o.ring]; rise = (max(s) - min(s)) / 2 * math.tan(math.radians(p)); o.multi = False
+    if rt_ == 'hip' or rt_ == 'keep' and o.kind == 'hipped':
+        g = hip(o.ring, o.eaves, min(rise, 6))
+        if g: o.roofs = g; o.kind = 'hipped'; o.top = o.eaves + rise
+        else: set_wings(o, p)
+    else: o.roofs = gable(o.ring, a, o.eaves, rise); o.kind = 'gabled'; o.top = o.eaves + rise; o.ang = a
+for o in bodies:                                             # two floors need more height than the source gives many small houses
+    if not o.upper and not o.rear and not o.shop and o.bid not in stacked and o.style in (VIC, EDW, THIRTIES) and 3.7 < o.eaves < 5.1 and o.q.area > 42 and o.front is not None and near110.contains(o.q.centroid): retop(o, dict(eaves=5.2 if o.style == THIRTIES else 5.6))
+for ov in OV:
+    if 'to' in ov: ln = LineString([ov['at'], ov['to']]); hit = [bodies[j] for j in tr.query(ln.buffer(9)) if bodies[j].q.centroid.distance(ln) < 9]
+    elif 'at' in ov: hit = [bodies[j] for j in tr.query(Point(ov['at'])) if bodies[j].q.distance(Point(ov['at'])) < .6]
+    else: hit = [idx[ov['id']]] if ov.get('id') in idx else []
+    hit = [o for o in hit if o.q.area > 24 or 'to' not in ov]
+    if not hit: print('override matches nothing', ov.get('at', ov.get('id')), ov.get('note', '')); continue
+    used += 1
+    for o in hit:
+        o.ov = {**getattr(o, 'ov', {}), **{k: v for k, v in ov.items() if k not in ('at', 'to', 'id', 'note')}}
+        if 'style' in ov: o.style = STYLES[ov['style']]
+        if 'wall' in ov: o.wall = WALLS[ov['wall']]
+        if 'roof' in ov: o.roof = dict(slate=SLATE, clay=CLAY, felt=FELT)[ov['roof']]
+        if 'shopfront' in ov: o.shop = bool(ov['shopfront'])
+        if 'shopfront' in ov and ov['shopfront']: o.ov['shops'] = [SIGNN.index(u['name']) if u.get('name') in SIGNN else -1 for u in ov['shopfront']]
+        if not o.upper: retop(o, ov)
+print('overrides', len(OV), 'used', used)
+# ---- write
+def roofz(o, x, y):
+    P = Point(x, y); best = None
+    for f in o.rp:
+        d = f[0].distance(P)
+        if best is None or d < best[0]: best = (d, f)
+    a, b, c = best[1][1]; return a * x + b * y + c
+def prep(o):
+    o.rp = []; keep = []
+    if o.multi: o.rp = None; return
+    for f in o.roofs:
+        q = Polygon([(x, y) for x, y, z in f])
+        if q.area < .15: continue
+        if not q.is_valid: q = q.buffer(0)
+        M = np.array([[x, y, 1] for x, y, z in f]); s = np.linalg.lstsq(M - [f[0][0], f[0][1], 0], np.array([z for *_, z in f]), rcond=None)[0]; o.rp.append((q, (s[0], s[1], s[2] - s[0] * f[0][0] - s[1] * f[0][1]))); keep.append(f)
+    o.roofs = keep
+def ridges(o):
+    out = []; seen = set(); bd = o.q.exterior
+    for f in o.roofs:
+        n = len(f)
+        for i in range(n):
+            p, q = f[i], f[(i + 1) % n]; l = math.dist(p[:2], q[:2])
+            if l < .8: continue
+            m = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
+            if bd.distance(Point(m)) < .2: continue
+            k = (round(m[0] / .5), round(m[1] / .5))
+            if any((k[0] + a, k[1] + b) in seen for a in (-1, 0, 1) for b in (-1, 0, 1)): continue
+            u = ((q[1] - p[1]) / l * .4, -(q[0] - p[0]) / l * .4); mz = (p[2] + q[2]) / 2
+            if roofz(o, m[0] + u[0], m[1] + u[1]) + roofz(o, m[0] - u[0], m[1] - u[1]) < 2 * mz - .06: seen.add(k); out.append((p, q))
+    return out
+FR = []                                                      # garden walls and hedges already placed by tools/nature_place.py
+for k_ in {o.key for o in bodies}:
+    p_ = os.path.join(ROOT, 'game/data/nature', k_ + '.json.gz')
+    if os.path.exists(p_):
+        cx_, cy_ = map(int, k_.split('_'))
+        for f_ in json.load(gzip.open(p_)).get('f', []): FR.append(LineString([(cx_ * 250 + f_[i] / 10, cy_ * 250 + f_[i + 1] / 10) for i in range(3, len(f_), 2)]))
+ft = STRtree(FR)
+roster = []; MAINHW = ('trunk', 'primary', 'secondary', 'tertiary')
+def plot(o, f, z0):                                          # what lies between the front wall and the footway
+    if f is None or o.upper or o.shop: return 0
+    d = f.kerb - 2.4
+    if d < .8 or d > 26: return 0
+    u = ((f.b[0] - f.a[0]) / f.l, (f.b[1] - f.a[1]) / f.l); P = LineString([(f.a[0] + f.n[0] * d, f.a[1] + f.n[1] * d), (f.b[0] + f.n[0] * d, f.b[1] + f.n[1] * d)]); iv = []; far = []
+    for j in ft.query(P.buffer(2.5)):
+        g = FR[j]; c = list(g.coords); a, b = c[0], c[-1]; l = math.dist(a, b)
+        if l < .3 or abs(((b[0] - a[0]) * u[0] + (b[1] - a[1]) * u[1]) / l) < .8: continue
+        t = [(q[0] - f.a[0]) * u[0] + (q[1] - f.a[1]) * u[1] for q in c]; iv.append((min(t), max(t))); far += [(q[0] - f.a[0]) * f.n[0] + (q[1] - f.a[1]) * f.n[1] for q in c]
+    z = int(round((height(f.m[0] + f.n[0] * d, f.m[1] + f.n[1] * d) + .1 - z0) * 100)); iv.sort()
+    if not iv: return [dm(d), z, -1, -1]
+    if min(far) > 1: d = sum(far) / len(far) + .15
+    gaps = []; e = -1.5
+    for a, b in iv + [(f.l + 1.5, 0)]:
+        if a - e > .8: gaps.append((max(e, -1.5), a))
+        e = max(e, b)
+    gaps = [g for g in gaps if g[0] < f.l - .5 and g[1] > .5] or [(f.l / 2 - .5, f.l / 2 + .5)]; g = max(gaps, key=lambda g: min(g[1], f.l) - max(g[0], 0)); return [dm(d), z, dm(g[0]), dm(g[1])]
+cells = collections.defaultdict(list); fronts = []; dm = lambda v: int(round(v * 10)); stat = collections.Counter()
+special = []
+for name, x, y in SPECIAL:
+    P = Point(x, y); hit = [o for o in bodies if o.q.distance(P) < .5]
+    if hit: b = {o.bid for o in hit}; o0 = max(hit, key=lambda o: o.q.area); special.append((name, o0, b)); print('special', name, 'area', round(o0.q.area), 'top', o0.top)
+    else: print('special', name, 'NOT FOUND')
+gone = {}
+base0 = {}
+for o in sorted(bodies, key=lambda o: o.q.area):
+    if o.front is not None and not o.upper: base0[o.bid] = height(*o.front.m) + (.12 if o.front.kerb < 6 else 0)
+# a running shop number per street, so no name comes back within 100 doors
+shops = sorted((o for o in bodies if o.shop), key=lambda o: (o.front.street, int(o.q.centroid.x // 400), o.q.centroid.x + o.q.centroid.y)); k = 0
+for o in shops: o.sn = k % 65000; k += max(1, sum(max(1, round(e.l / 5.6)) for e in o.E if e.code >= 3 and e.kerb < 9 and e.l > 2.4))
+print('shop units', k)
+for name, o0, b in special:
+    for i in b: gone[i] = (name, o0)
+for o in bodies:
+    c = o.q.centroid if o.bid is None else o.q.centroid; cx, cy = [int(v) for v in o.key.split('_')]; X, Y = cx * 250, cy * 250
+    o.seed = zlib.crc32(('%.1f %.1f' % (c.x, c.y)).encode()) & 0xffff
+    prep(o); f = o.front; gz = [height(x, y) for x, y in o.ring]; z0 = height(*f.m) if f is not None else sum(gz) / len(gz)
+    if f is not None and f.kerb < 6: z0 += .12
+    if o.upper or o.rear or f is None: z0 = base0.get(o.bid, z0)
+    zlo = min(gz) - z0 - .5
+    if o.bid in gone:
+        name, o0 = gone[o.bid]
+        if o is not o0: continue
+        cells[o.key].append([o.style, o.wall, o.roof, o.seed, int(z0 * 100), dm(min(gz) - z0 - .5), dm(o.base), dm(o.eaves), 1, 0, [v for x, y in o.ring for v in (dm(x - X), dm(y - Y))], [], [], [], name]); continue
+    W = []
+    for e in o.E:
+        if e.code == 0 or e.l < .04: continue
+        prof = []
+        if o.rp:
+            ts = {0., 1.}
+            for g in o.roofs:
+                for x, y, z in g:
+                    t = ((x - e.a[0]) * (e.b[0] - e.a[0]) + (y - e.a[1]) * (e.b[1] - e.a[1])) / (e.l * e.l)
+                    if .02 < t < .98 and abs((x - e.m[0]) * e.n[0] + (y - e.m[1]) * e.n[1]) < .25: ts.add(round(t, 2))
+            P_ = [(t, roofz(o, e.a[0] + (e.b[0] - e.a[0]) * t - e.n[0] * .02, e.a[1] + (e.b[1] - e.a[1]) * t - e.n[1] * .02)) for t in sorted(ts)]
+            if any(abs(z - o.eaves) > .25 for t, z in P_): prof = [v for t, z in P_ for v in (round(t * 100), dm(max(z, o.eaves if o.kind != 'pieces' else min(o.eaves, z))))]
+        W.append([dm(e.a[0] - X), dm(e.a[1] - Y), dm(e.b[0] - X), dm(e.b[1] - Y), e.code, dm(e.low if e.code == 1 and not getattr(e, 'part', False) else o.base), min(255, dm(e.kerb)) if e.code >= 3 else int(getattr(e, 'over', False))] + prof); stat[e.code] += 1
+        if e.code >= 3 and e is f and not o.upper and o.style != SHED: fronts.append([dm(e.a[0]), dm(e.a[1]), dm(e.b[0]), dm(e.b[1]), min(255, dm(e.kerb)), o.style, int(o.shop), dm(o.eaves)])
+    for h in o.holes:
+        h = h if not Polygon(h).exterior.is_ccw else h[::-1]
+        for i in range(len(h)): a, b = h[i], h[(i + 1) % len(h)]; W.append([dm(a[0] - X), dm(a[1] - Y), dm(b[0] - X), dm(b[1] - Y), 2, dm(o.base), 0])
+    rg = o.rg if o.multi else ridges(o) if o.rp else []; ch = []
+    if o.style in (VIC, EDW, THIRTIES, PARADE) and not o.upper and not o.rear and o.q.area > 34 and o.eaves > 4.4:
+        lv = [(p, q) for p, q in rg if abs(p[2] - q[2]) < .3 and max(p[2], q[2]) > o.top - .5]
+        if lv:
+            p, q = max(lv, key=lambda s: math.dist(s[0][:2], s[1][:2])); l = math.dist(p[:2], q[:2]); d = ((q[0] - p[0]) / l, (q[1] - p[1]) / l)
+            if d[0] * .8 + d[1] < 0: p, q, d = q, p, (-d[0], -d[1])
+            ends = [(p, d)] + ([(q, (-d[0], -d[1]))] if (o.nb == 0 or l > 9) and o.style != PARADE else [])
+            for e_, u in ends: k = .35 if l > 2 else 0; ch.append([dm(e_[0] + u[0] * k - X), dm(e_[1] + u[1] * k - Y), dm(e_[2]), round(math.degrees(math.atan2(u[0], -u[1]))) % 180, 2 + o.seed % 5 if o.style != THIRTIES else 1 + o.seed % 3])
+        elif f is not None and o.nb: # flat or butterfly: stack on the party wall
+            pw = [e for e in o.E if e.code < 2 and e.l > 4]
+            if pw: e = pw[0]; ch.append([dm(e.m[0] - e.n[0] * .3 - X), dm(e.m[1] - e.n[1] * .3 - Y), dm(o.eaves + .3), round(math.degrees(math.atan2(e.b[1] - e.a[1], e.b[0] - e.a[0]))) % 180, 3 + o.seed % 4])
+    n = getattr(o, 'ov', {}).get('storeys') or (1 if o.eaves - o.base < 4.5 and not o.shop else 0) or max(1, round(o.eaves - o.base) and round((o.eaves - o.base) / {VIC: 3.0, EDW: 2.9, THIRTIES: 2.65, POSTWAR: 2.75, PARADE: 3.15, MODERN: 2.9, SHED: 2.8}.get(o.style, 2.9)))
+    fl = (1 if o.shop else 0) | (2 if o.nb == 1 else 0) | (4 if o.nb >= 1 else 0) | (0 if o.rp or o.multi else 8) | (64 if o.multi else 0) | (16 if o.upper else 0) | (32 if o.rear else 0)
+    flatring = [] if o.rp or o.multi else [[v for x, y in o.ring for v in (dm(x - X), dm(y - Y), dm(o.eaves))]]
+    cells[o.key].append([o.style, o.wall, o.roof, o.seed, int(round(z0 * 100)), dm(min(gz) - z0 - .5), dm(o.base), dm(o.eaves), n, fl, W, [[v for x, y, z in g for v in (dm(x - X), dm(y - Y), dm(z))] for g in o.roofs] or flatring, [[dm(p[0] - X), dm(p[1] - Y), dm(p[2]), dm(q[0] - X), dm(q[1] - Y), dm(q[2])] for p, q in rg], ch, o.gseed & 0xffff, getattr(o, 'sn', 0), getattr(o, 'ov', 0), plot(o, f, z0)] + ([[[dm(x - X), dm(y - Y)] for x, y in o.ring]] if o.multi else []))
+    if f is not None and o.q.area > 24: roster.append((o, z0))
+for f_ in os.listdir(OUT):
+    if not QUICK and f_.endswith('.json.gz'): os.unlink(os.path.join(OUT, f_))
+tot = 0; mx = (0, '')
+def save(name, obj):
+    global tot, mx
+    b = gzip.compress(json.dumps(obj, separators=(',', ':')).encode(), 9, mtime=0); open(os.path.join(OUT, name + '.json.gz'), 'wb').write(b); tot += len(b); mx = max(mx, (len(b), name))
+for k, v in cells.items():
+    if not QUICK or k in KEEP: save(k, {'b': v})
+if not QUICK: json.dump(sorted(cells), open(os.path.join(OUT, 'index.json'), 'w'), separators=(',', ':'))
+print('cells', len(cells), 'KB', tot // 1024, 'largest', mx, 'walls', dict(stat))
+if not QUICK: save('fronts', dict(units='dm', cols=['x0', 'y0', 'x1', 'y1', 'to_kerb', 'style', 'shop', 'eaves'], fronts=fronts))
+
+if LIST:                                                     # every building on the R68 between Teddington and Twickenham, in driving order
+    g = LineString([(a / 10, b / 10) for a, b in zip(*[iter(rd('game/data/drives.json.gz')['R68-in']['line'])] * 2)]); out = []; N = {v: k for k, v in STYLES.items()}; M = {v: k for k, v in WALLS.items()}
+    for o, z0 in roster:
+        c = o.q.centroid; s_ = g.project(c); q = g.interpolate(s_); d = c.distance(q)
+        if d > 60 or o.front.code != 4 or not 5000 < s_ < 8900: continue
+        t = g.interpolate(s_ + 1); side = 'left' if (t.x - q.x) * (c.y - q.y) - (t.y - q.y) * (c.x - q.x) > 0 else 'right'
+        out.append(dict(id=bido(o), s=round(s_), side=side, street=o.front.street, at=[round(c.x, 1), round(c.y, 1)], frontage=round(o.front.l, 1), setback=round(o.front.kerb, 1), style=N[o.style], wall=M.get(o.wall), eaves=round(o.eaves, 1), roof=o.kind, shop=o.shop, joined=o.nb, area=round(o.q.area)))
+    out.sort(key=lambda r: r['s']); open(os.path.join(ROOT, 'tools/buildings_r68.json'), 'w').write('[\n' + ',\n'.join(json.dumps(r) for r in out) + '\n]\n'); print('listed', len(out))

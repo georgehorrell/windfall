@@ -1,0 +1,47 @@
+// Scripted figures for encounters, and animals. actor(kind, {route, stop, s, x, y, h, board}) -> {p, setPos, play, walkTo, release, remove, dispose}
+import { clamp, damp, wrapAngle } from '../core/geo.js';
+const CAST = {                                                           // variant (or null = anyone), prop in the right hand, extras
+  fifty: [['suit_m', 'note']], commuter: [['suit_m', 'phone']], man: [[null, null, 'm']], woman: [[null, null, 'f']], pair: [['old_m', 'stick'], ['old_w']], couple: [['suit_m'], ['coat_w']], groom: [['suit_m', 'phone']], parent: [['coat_w'], ['kid']], toddler: [['field_m'], ['kid']], tourist: [['rain_w', 'phone'], ['gilet_m']],
+  rower: [['rower_m', 'oarup']], rowers: [['rower_m', 'oarup'], ['rower_m', 'oarup'], ['rower_m']], rugbyfans: [['fan_m'], ['fan_w'], ['fan_m'], ['fan_w'], ['fan_m']], fan: [['fan_m']], ghost: [['ghost']], henry: [['ghost'], ['ghost']], spotter: [['old_m', 'phone']], scientist: [['gilet_m']], artist: [['hoodie_w', 'cup']], baker: [['knit_m']], gardener: [['field_m']], birders: [['rain_w'], ['old_m']], boy: [['pupil_b']], kids: [['pupil_b'], ['pupil_g']], schoolkids: [['pupil_g'], ['pupil_b'], ['pupil_g']],
+  chips: [['hoodie_m'], ['parka_w']], choir: [['old_w'], ['suit_m'], ['office_w'], ['old_m']], filmcrew: [['parka_m'], ['hoodie_m', 'phone'], ['puffer_w']], goths: [['coat_w'], ['parka_w']], movers: [['hivis_m'], ['hoodie_m']], mudlark: [['rain_w']], paddleboarder: [['puffer_m', 'oarup']], pantohorse: [['hoodie_m']], photographers: [['puffer_m', 'phone'], ['parka_w', 'phone']], swimmers: [['puffer_w'], ['parka_w']], tree: [['field_m']], dog: [['coat_w', null, null, 'dog']],
+};
+const COL = { goths: { top: 0x0c0c0e, bot: 0x0c0c0e, hair: 0x080808, acc: 0x2a0c12 }, ghost: { acc: 0x8f949c } };
+export const ANIMAL = new Set(['parakeets', 'parakeet', 'stag', 'deer', 'swan', 'dog', 'fox', 'pigeons', 'pigeon']);
+export class Actors {
+  constructor(W, riders) { this.W = W; this.R = riders; this.list = new Set(); this.beasts = new Set(); }
+  place(o) { const W = this.W, b = W.ctx.state.bus; if (Number.isFinite(o.x)) return { x: o.x, y: o.y, h: o.h || 0 }; if (o.s !== undefined) { const r = W.ctx.data.routes[o.route || W.ctx.q.get('route') || 'R68-in']; if (r) { const p = r.drive.at(o.s), h = r.drive.smoothHeading(o.s), k = o.off || 0; return { x: p.x - Math.sin(h) * k, y: p.y + Math.cos(h) * k, h }; } } if (o.stop !== undefined) { const s = this.R.stop(o.stop, o.route); if (s) { const a = s.waitArea; return { x: a.x + Math.cos(a.h) * (a.len || 4) * .4, y: a.y + Math.sin(a.h) * (a.len || 4) * .4, h: a.h - Math.PI / 2, st: s }; } } return { x: b.x + Math.cos(b.h) * 9 - Math.sin(b.h) * 3.4, y: b.y + Math.sin(b.h) * 9 + Math.cos(b.h) * 3.4, h: b.h - Math.PI / 2 }; }
+  make(kind, o = {}) {
+    const W = this.W, at = this.place(o), g = { kind, ps: [], birds: [], blocks: false }; const api = this.api(g, at, o);
+    if (ANIMAL.has(kind) && kind !== 'dog' || kind === 'dog' && !o.board) { this.animals(kind, at, g, o); this.list.add(g); return api; }
+    const cast = CAST[kind] || [[null]]; cast.forEach(([v, prop, sex, pet], i) => {
+      let n = v; if (!n || !W.rig.variants[n]) n = W.pick(W.ADULT.filter(q => !sex || (W.rig.variants[q] || { meta: {} }).meta.sex === sex)); const p = W.make(n, { cols: COL[kind] }); if (!p) return; const a = i * .72, C = Math.cos(at.h + Math.PI / 2), S = Math.sin(at.h + Math.PI / 2); p.x = p.hx = at.x + C * a; p.y = p.hy = at.y + S * a; p.z = W.z(p.x, p.y); p.h = p.hh = at.h; p.scripted = true; p.role = 'actor'; p.actor = kind; if (prop) W.give(p, prop, 1, { note: 'carry' }[prop] || prop); if (kind === 'ghost' || kind === 'henry') { p.glow = kind === 'ghost' ? .10 : 0; p.alpha = kind === 'ghost' ? .62 : 1; p.ghostly = kind === 'ghost'; } if (kind === 'rugbyfans' && i) W.setArm(p, 0, i % 2 ? 'sing' : null); if (pet) W.actors.dogFor(p); g.ps.push(p);
+    });
+    if (o.board && g.ps.length) { g.board = true; g.ps[0].talk = true; g.open = false; } this.list.add(g); return api;
+  }
+  api(g, at, o) {
+    const W = this.W, self = this, each = f => { for (const p of [...g.ps]) if (!p.gone) f(p); };
+    return { g, get p() { return g.ps[0]; }, get person() { return g.ps[0]; }, setPos(x, y, h) { const p0 = g.ps[0], dx = p0 ? x - p0.x : 0, dy = p0 ? y - p0.y : 0; each(p => { p.x += dx; p.y += dy; p.hx = p.x; p.hy = p.y; if (h !== undefined) p.h = p.hh = h; p.z = W.z(p.x, p.y); p.to = null; }); }, play(a, side = 0) { each(p => W.setArm(p, side, a === 'idle' || !a ? null : a)); },
+      walkTo(x, y, v) { return new Promise(res => { const p0 = g.ps[0]; if (!p0) return res(false); each(p => { p.to = { x: x + p.x - p0.x, y: y + p.y - p0.y, v: v || p.pace, t: 0, res: p === p0 ? res : null }; }); }); },
+      release() { if (g.released) return; g.released = true; if (g.board) { each(p => { p.released = true; if (p.talk && p.role === 'actor') p.talk = false; }); g.freeT = 0; } else { each(p => { p.scripted = false; if (p.animal) p.fly = true; else W.crowd.adopt(p); }); g.freeT = 0; } }, remove() { each(p => { self.R.drop(p); W.remove(p); }); for (const b of g.birds) W.remove(b); self.list.delete(g); }, dispose() { this.remove(); } };
+  }
+  animals(kind, at, g, o) {
+    const W = this.W, V = W.rig.variants, add = (n, dx = 0, dy = 0) => { if (!V[n]) return null; const p = W.make(n); if (!p) return null; const C = Math.cos(at.h), S = Math.sin(at.h); p.kind = n; p.role = 'beast'; p.scripted = true; p.x = p.hx = at.x + C * dx - S * dy; p.y = p.hy = at.y + S * dx + C * dy; p.z = W.z(p.x, p.y, n === 'swan'); p.h = p.hh = at.h; p.pace = p.animal.pace; g.ps.push(p); this.beasts.add(p); return p; };
+    if (kind === 'parakeets' || kind === 'parakeet') { const n = kind === 'parakeet' ? 1 : 7; for (let i = 0; i < n; i++) { const p = add('parakeet', (W.R() - .5) * 5, (W.R() - .5) * 3); if (!p) break; p.air = i > 2; p.orbit = { r: 3 + W.R() * 6, h: 3.5 + W.R() * 3, a: W.R() * 6.3, w: (1.0 + W.R() * .6) * (W.R() < .8 ? 1 : -1) }; if (!p.air) { p.perch = true; p.h = at.h + (W.R() - .5) * 2; } } }
+    else if (kind === 'pigeons') for (let i = 0; i < 6; i++) add('pigeon', (W.R() - .5) * 3, (W.R() - .5) * 2.4); else if (kind === 'deer') { add('deer'); } else { const p = add(kind); if (p && (kind === 'stag' || kind === 'swan')) p.h = p.hh = at.h + (o.h === undefined ? Math.PI * .42 : 0); }
+  }
+  dogFor(p) { const W = this.W; if (!W.rig.variants.dog) return null; const d = W.make('dog', { scale: p.actor ? 1.12 : .62 + W.R() * .5 }); if (!d) return null; d.kind = 'dog'; d.owner = p; d.role = 'beast'; d.scripted = true; d.x = p.x; d.y = p.y; d.z = p.z; d.h = p.h; p.dog = d; d.alpha = p.alpha; W.rig.colour(d.f, { top: W.pick([[.32, .22, .13], [.05, .045, .04], [.62, .55, .44], [.42, .20, .08], [.30, .30, .31]]) }); W.setArm(p, 0, 'lead'); const q = W.give(p, 'lead', 0, null); if (q) q.pose = (m, o, l) => lead(m, o, d, W.rig); this.beasts.add(d); const g = p.onGone; p.onGone = () => { g && g(); W.remove(d); }; return d; }
+  update(dt, time) {
+    const W = this.W, b = W.ctx.state.bus;
+    for (const g of [...this.list]) {
+      g.ps = g.ps.filter(p => !p.gone); if (!g.ps.length) { this.list.delete(g); continue; }
+      if (g.freeT !== undefined && (g.freeT += dt) > 40 && !g.board) { for (const p of g.ps) if (p.animal && Math.hypot(p.x - b.x, p.y - b.y) > 60) W.remove(p); }
+      if (g.board && !g.sent) { if ((b.doors || 0) > .7 && Math.abs(b.v) < .3 && Math.hypot(g.ps[0].x - b.x, g.ps[0].y - b.y) < 16) { g.sent = true; for (const p of g.ps) { p.scripted = false; p.talk = p === g.ps[0] && !g.released; if (p.actor === 'fifty') W.setArm(p, 1, 'note'); this.R.boardActor(p); } this.list.delete(g); } else if (Math.hypot(g.ps[0].x - b.x, g.ps[0].y - b.y) > 190) { for (const p of g.ps) W.remove(p); } }
+      for (const p of g.ps) { if (p.animal || g.sent) continue; if (W.crowd.dodge(p, dt, b)) continue; if (p.to) { p.to.t += dt; if (W.crowd.goTo(p, p.to.x, p.to.y, p.to.v, dt) || p.to.t > 60) { const r = p.to.res; p.to = null; p.hx = p.x; p.hy = p.y; p.hh = p.h; if (r) r(true); } } else { p.sp = p.v = 0; const d = Math.hypot(b.x - p.x, b.y - p.y), a = wrapAngle(Math.atan2(b.y - p.y, b.x - p.x) - p.h); p.look = d < 60 ? { x: Math.cos(a), z: -Math.sin(a) } : null; if (p.actor !== 'ghost' && d < 45 && d > 10 && Math.abs(b.v) > 1.5 && p === g.ps[0]) { p.aim = clamp(-a, -.9, .9) * .5; W.setArm(p, 0, 'hail'); } else if (p.arms[0].want === 'hail') W.setArm(p, 0, null); } }
+    }
+    for (const p of [...this.beasts]) { if (p.gone) { this.beasts.delete(p); continue; } p.animal.step(W, p, dt, time, b); }
+  }
+}
+function lead(m, o, d, rig) {                                            // from the owner's hand to the dog's collar, in world space
+  const f = o.f, i = 3 * 9, C = Math.cos(o.h), S = Math.sin(o.h), k = o.scale, x = f.P[i] * k, y = f.P[i + 1] * k - .06, z = f.P[i + 2] * k, ax = o.x + C * x + S * z, ay = o.z + y, az = -o.y - S * x + C * z, c = d.animal.collar, D = Math.cos(d.h), E = Math.sin(d.h), s = d.scale, bx = d.x + D * c[0] * s, by = d.z + c[1] * s, bz = -d.y - E * c[0] * s; if (o.inside || d.inside) return false;
+  const dx = bx - ax, dy = by - ay, dz = bz - az, l = Math.hypot(dx, dy, dz); if (l < .05 || l > 6) return false; const h = Math.hypot(dx, dz) || 1e-3, zx = -dz / h, zz = dx / h, ux = -dy * zz / l, uy = (dx * zz - dz * zx) / l, uz = dy * zx / l, sg = uy < 0 ? -1 : 1, q = clamp(2.2 - l, .15, 1.4); m.set(dx, ux * sg * q, zx, ax, dy, uy * sg * q, 0, ay, dz, uz * sg * q, zz, az, 0, 0, 0, 1); return true;
+}

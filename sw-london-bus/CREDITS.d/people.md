@@ -1,0 +1,5 @@
+- People and animals: figures built by tools/people_model.py for this game.
+- MakeHuman base mesh, morph targets, skins, hair, eyes and garments, MakeHuman team (makehumancommunity.org), CC0 1.0. Morphed, re-dressed, repainted, thinned and combined. Older copies of these core assets carry AGPL labels; the team released the core assets as CC0 in September 2020 and that release is the one relied on. No MakeHuman program code is used.
+- MPFB2 skeleton weights (game_engine), MakeHuman team, CC0 1.0. Reduced to 28 bones.
+- Walking, running and standing motion: CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu, created with funding from NSF EIA-0196217, free for any use; BVH conversion by Bruce Hahne. Retargeted, cut into loops.
+- Coats, hats, scarves, bags, props, cloth textures and all animals: own work. Lammas Park School and its badge are invented.

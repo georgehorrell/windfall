@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Bus controller</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bus controller">
+<meta name="theme-color" content="#0a211b">
+<meta name="referrer" content="no-referrer">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="stylesheet" href="play/pad.css">
+</head>
+<body class="menu">
+<header><div id="state" role="status">Starting</div><button id="code" type="button" aria-label="Change the code"></button></header>
+<main>
+  <div class="z steer" id="steer" aria-label="Steering"><div class="track"><i class="mid"></i><i class="knob"></i></div><span>Steer</span></div>
+  <div class="keys drive">
+    <button data-b="4" aria-label="Indicate left"><svg viewBox="0 0 24 24"><path d="M11 5 4 12l7 7v-4.2h9V9.2h-9z"/></svg></button>
+    <button data-b="0" class="big">Doors<small>A</small></button>
+    <button data-b="5" aria-label="Indicate right"><svg viewBox="0 0 24 24"><path d="m13 5 7 7-7 7v-4.2H4V9.2h9z"/></svg></button>
+    <button data-b="3">Horn<small>Y</small></button>
+    <button data-b="1">Handbrake<small>B</small></button>
+    <button data-b="2">Kneel<small>X</small></button>
+    <button data-b="15">Camera</button>
+    <button data-b="12">Wipers</button>
+    <button data-b="13">Lights</button>
+    <button data-b="8">Rescue</button>
+    <button data-b="9" class="two">Pause</button>
+  </div>
+  <div class="keys nav">
+    <button data-b="1" class="back">Back<small>B</small></button><button data-b="12" class="u" aria-label="Up">↑</button><button data-b="9" class="pz">Menu</button>
+    <button data-b="14" class="l" aria-label="Left">←</button><button data-b="0" class="ok">Choose</button><button data-b="15" class="r" aria-label="Right">→</button>
+    <button data-b="13" class="d" aria-label="Down">↓</button>
+  </div>
+  <div class="z pedals" id="pedals"><div class="pedal b"><i></i><span>Brake</span></div><div class="pedal g"><i></i><span>Go</span></div></div>
+  <section class="real"><h1>Controller connected</h1><p>Look at the big screen and drive. Keep this page open.</p>
+    <div class="bars"><i id="mB"></i><i id="mS"></i><i id="mG"></i></div><button id="useTouch" type="button">Use touch controls</button></section>
+</main>
+<div id="start"><div><h1>Bus controller</h1><p id="startText">Clip on the Backbone if you have one.</p><b>Tap to start</b></div></div>
+<div id="entry" hidden><form autocomplete="off"><h1>Type the code</h1><p>On the Mac, open the menu and choose “Use phone as controller”.</p>
+  <input id="codeIn" type="text" maxlength="9" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Code" placeholder="0000 0000"><div id="err" role="alert"></div><button type="submit">Connect</button><button type="button" id="cancel">Cancel</button></form></div>
+<script type="module" src="play/pad-page.js"></script>
+</body>
+</html>

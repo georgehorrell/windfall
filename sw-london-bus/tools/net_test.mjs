@@ -1,0 +1,30 @@
+/* node tools/net_test.mjs : runs world/net.js without a browser, checks the lane graph, signals and queries. */
+import fs from 'fs'; import path from 'path'; import { fileURLToPath, pathToFileURL } from 'url';
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'game');
+globalThis.fetch = async u => { const f = path.join(root, u); if (!fs.existsSync(f)) return { ok: false, status: 404 }; const b = fs.readFileSync(f); return { ok: true, json: async () => JSON.parse(b), arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }; };
+const { loadBase } = await import(pathToFileURL(path.join(root, 'core/data.js'))), { create } = await import(pathToFileURL(path.join(root, 'world/net.js')));
+const data = await loadBase(() => {}), ctx = { data, q: new URLSearchParams(), state: { bus: { x: 400, y: -150, h: 0 } }, warn: (w, e) => console.error('WARN', w, e) };
+const t0 = performance.now(), net = await create(ctx); console.log('create', (performance.now() - t0).toFixed(0), 'ms'); let fail = 0; const ok = (c, m) => { if (!c) { fail++; console.log('FAIL', m); } };
+const t1 = performance.now(); await net.ensure(400, 500, 700); console.log('tiles', (performance.now() - t1).toFixed(0), 'ms', net.lanes.size, 'lanes');
+await net.ensure(1500, 0, 9000); const L = [...net.lanes.values()]; console.log('all lanes', L.length, 'road', L.filter(l => l.kind === 'road').length);
+let dead = 0, kink = 0, far = 0; const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+for (const l of L) {
+  if (!l.next.length) dead++;
+  for (const n of l.next) { const m = net.lanes.get(n), e = l.line.at(l.line.length), s = m.line.at(0); if (Math.hypot(e.x - s.x, e.y - s.y) > .15) far++; if (Math.abs(wrap(l.line.smoothHeading(l.line.length, .6) - m.line.smoothHeading(0, .6))) > .7) kink++; }
+}
+console.log('lanes that end', dead, 'gaps', far, 'joints over 40 deg', kink); ok(far === 0, 'gaps between lanes');
+for (const id of Object.keys(data.routes)) {
+  const r = data.routes[id], st = net.stops(id); ok(st.length === r.stops.length, id + ' stop count'); let side = 0, back = 0, un = 0, n = 0, d = 0, run = 0;
+  st.forEach((s, i) => { const p = r.drive.nearest(s.x, s.y, s.s, 20); if (p.off < 1.3 || p.off > 2.6) { side++; } if (i && s.s <= st[i - 1].s) back++; d = Math.max(d, p.off); });
+  for (let s = 10; s < r.drive.length - 10; s += 5) { n++; const p = r.drive.at(s), h = r.drive.smoothHeading(s, 3), a = net.laneAt(p.x, p.y, h, 5); if (!a || Math.abs(a.off) > 1.5) { un++; run += 5; } }
+  console.log(id.padEnd(8), 'stops', st.length, 'odd kerb distance', side, 'max', d.toFixed(2), 'out of order', back, '| drive more than 1.5 m from any lane', (100 * un / n).toFixed(1) + '%', '| signals', net.routeSignals(id).length, 'crossings', net.routeCrossings(id).length); ok(!back, id + ' order');
+}
+/* no two conflicting stages green together; every group gets a green */
+for (const s of net.signals) { const seen = new Set(); let clash = 0; for (let t = 0; t < 400; t += .5) { s.tick(t, .5, t % 100 < 1); const g = []; for (let i = 0; i < s.n; i++) if (s.state(i) !== 'r') { g.push(i); if (s.state(i) === 'g') seen.add(i); } if (g.length > 1 || g.length && s.state('p') !== 'r') clash++; if (s.state('p') === 'g') seen.add('p'); } ok(!clash, 'clash at ' + s.name); ok(seen.size === s.n + (s.ped ? 1 : 0), 'no green at ' + s.name + ' ' + [...seen]); }
+console.log('cycles', [...new Set(net.signals.filter(s => s.cycle).map(s => s.cycle))].sort((a, b) => a - b).join(' '));
+let F = {}, P = 0; for (let i = -16; i < 32; i++) for (let j = -26; j < 30; j++) { for (const f of await net.furniture(i, j)) F[f.kind] = (F[f.kind] || 0) + 1; P += (await net.parking(i, j)).length; } console.log('furniture', JSON.stringify(F), 'parking', P);
+const c0 = performance.now(); let c = 0; for (const l of L.slice(0, 4000)) c += l.conflicts.length; console.log('conflicts', c, (performance.now() - c0).toFixed(0), 'ms for 4000 lanes'); const u0 = performance.now(); for (let i = 0; i < 1000; i++) net.update(1 / 60, i / 60); console.log('update', ((performance.now() - u0)).toFixed(0), 'us each');
+console.log(net.nextSignal('R68-in', 6040), net.nextCrossing('R68-in', 6040)?.dist);
+/* a random journey must never get stuck */
+let stuck = 0; for (let k = 0; k < 300; k++) { let l = L[(k * 7919) % L.length]; for (let i = 0; i < 40; i++) { if (!l.next.length) { stuck++; break; } l = net.lanes.get(l.next[(k * 31 + i * 17) % l.next.length]); } } console.log('random journeys that ran out of road', stuck, '/ 300');
+console.log(fail ? fail + ' FAILED' : 'all checks passed'); process.exit(fail ? 1 : 0);

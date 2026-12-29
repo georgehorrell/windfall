@@ -1,0 +1,183 @@
+"""Where everything that grows goes, and what fences the front gardens. python3 tools/nature_place.py [-j n]
+Reads data/{trees,buildings,surface,roads,routes}.json.gz, tools/ground_river.json, tools/ground_places.py (park outlines) and the rules of tools/ground_bake.py for footways and front plots, so walls sit on the back edge of the baked footway.
+Writes game/data/nature/<cx>_<cy>.json.gz and index.json. Cell file (dm, relative to the cell's south-west corner unless noted):
+  t: [x, y, species, height % , seed, road bearing 0..255 or -1, distance to the kerb dm] ... trees
+  f: [type, height dm, seed, x0, y0, x1, y1, ...] boundary runs (types in FT), polyline left to right seen from the road
+  s: [x, y, kind, size dm, seed] shrubs"""
+import sys, os, json, gzip, math, collections, numpy as np, shapely
+from shapely.geometry import Polygon, LineString, Point, box
+from shapely.strtree import STRtree
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from net_common import World, load, xy, width, ROOT
+import ground_places as GP
+from ground_bake import polys, hsh, MAINHW
+SP = {n: i for i, n in enumerate('plane pollard lime maple birch cherry oak ash chestnut willow conifer evergreen small hornbeam'.split())}
+FT = ['wall', 'wallhedge', 'hedge', 'wallrail', 'fence', 'laurel']
+MAP = {'Maple': [('maple', 7), ('hornbeam', 2)], 'Plane': [('plane', 6), ('pollard', 5)], 'Cypress': [('conifer', 1)], 'Chestnut/ Sweet Chestnut': [('chestnut', 1)], 'Other': [('small', 4), ('cherry', 3), ('maple', 2), ('ash', 1)], 'Apple': [('cherry', 1), ('small', 1)], 'Cherry': [('cherry', 4), ('small', 1)], 'Birch': [('birch', 1)],
+  'Lime': [('lime', 6), ('pollard', 3)], 'Willow': [('willow', 1)], 'Hornbeam': [('hornbeam', 1)], 'Pine': [('conifer', 1)], 'Whitebeam': [('small', 1)], 'Hawthorn': [('small', 1)], 'Ash': [('ash', 1)], 'Oak': [('oak', 1)], 'Beech': [('oak', 1), ('lime', 1)], 'Black Locust': [('ash', 2), ('lime', 1)], 'Poplar': [('hornbeam', 1)], 'Hazel': [('small', 1)], 'Elm': [('lime', 1)], 'Alder': [('hornbeam', 2), ('birch', 1)], 'Pear': [('small', 2), ('cherry', 1)]}
+RAD = dict(plane=.42, pollard=.32, lime=.3, maple=.25, birch=.17, cherry=.17, oak=.4, ash=.3, chestnut=.42, willow=.4, conifer=.6, evergreen=.6, small=.15, hornbeam=.24)
+def pick(w, u):
+    t = sum(q for _, q in w) * u
+    for n, q in w:
+        t -= q
+        if t <= 0: return n
+    return w[-1][0]
+class Place:
+    def __init__(s):
+        w = s.w = World(); w.buildings(); s.B = w._b; s.bt = w.btree; s.links = [(w.tags[l[3]], LineString(xy(l[4]))) for l in w.links.values()]; s.lt = STRtree([g for _, g in s.links])
+        try: s.patch = [Polygon(xy(p)).buffer(0) for p in load('game/data/net/patch.json.gz')]
+        except Exception: s.patch = []
+        s.rd = STRtree(w.spoly + s.patch); s.rpoly = w.spoly + s.patch
+        s.routes = shapely.union_all([LineString(xy(r['line'])).simplify(1) for r in w.routes.values()])
+        r = json.load(open(os.path.join(ROOT, 'tools/ground_river.json'))); s.river = shapely.union_all([Polygon(xy(p[0]), [xy(h) for h in p[1:]]).buffer(0) for p in r['polys']]); shapely.prepare(s.river)
+        s.parks = {n: (k, Polygon(GP.xy(o)).buffer(0)) for n, (k, o) in GP.PARKS.items()}; t = load('data/trees.json.gz'); s.raw = [(a / 10, b / 10, t['kinds'][k]) for a, b, k in t['trees']]
+        s.out = collections.defaultdict(lambda: dict(t=[], f=[], s=[])); s.pts = collections.defaultdict(list)
+    # ---- queries
+    def road(s, x, y, r=12):
+        """(distance to the carriageway, direction to it); negative inside"""
+        p = Point(x, y); b = None
+        for i in s.rd.query(p.buffer(r)):
+            g = s.rpoly[i]
+            if g.contains(p): q = shapely.shortest_line(p, g.exterior); d = -q.length
+            else: q = shapely.shortest_line(p, g); d = q.length
+            if b is None or d < b[0]: b = (d, q.coords[1][0] - x, q.coords[1][1] - y)
+        return b
+    def foot(s, x, y):
+        """metres outside the back edge of the footway (negative on it)"""
+        p = Point(x, y); m = 99
+        for i in s.lt.query(p.buffer(14)):
+            t, g = s.links[i]; hw = t.get('highway')
+            if hw in ('service', 'track'): continue
+            m = min(m, g.distance(p) - width(t) / 2 - (1.6 if hw == 'living_street' else 2.7 if hw in MAINHW else 2.1))
+        return m
+    def bdist(s, x, y, r=8):
+        p = Point(x, y); m = r
+        for i in s.bt.query(p.buffer(r)): m = min(m, s.B[i].distance(p))
+        return m
+    def near(s, x, y, r):
+        cx, cy = int(x // 10), int(y // 10); return any((a - x) ** 2 + (b - y) ** 2 < r * r for i in range(-1, 2) for j in range(-1, 2) for a, b in s.pts[cx + i, cy + j])
+    def tree(s, x, y, sp, size, gap=0.):
+        if gap and s.near(x, y, gap): return False
+        q = s.road(x, y, 9); brg, kd = -1, 0
+        if q and q[0] > 0: brg = int(round((math.atan2(q[2], q[1]) % (2 * math.pi)) / (2 * math.pi) * 256)) % 256; kd = int(round(q[0] * 10))
+        s.pts[int(x // 10), int(y // 10)].append((x, y)); cx, cy = math.floor(x / 250), math.floor(y / 250); s.out[f'{cx}_{cy}']['t'].append([round((x - cx * 250) * 10), round((y - cy * 250) * 10), SP[sp], int(size * 100), int(hsh(x * 10, y * 10) * 256), brg, kd]); return True
+    # ---- the borough survey, nudged clear of traffic, doors and walls
+    def street(s):
+        n = lost = 0
+        for x, y, k in s.raw:
+            if s.routes.distance(Point(x, y)) > 420: continue
+            blk = hsh(x // 160, y // 160, 3); sp = pick(MAP[k], blk if k in ('Plane', 'Lime') else hsh(x * 10, y * 10, 5)); r = RAD[sp]
+            q = s.road(x, y); clear = r + .42
+            for _ in range(3):
+                if not q or q[0] >= clear or (abs(q[1]) + abs(q[2])) < 1e-6: break
+                l = math.hypot(q[1], q[2]); sg = -1 if q[0] > 0 else 1; m = clear - q[0] + .02; x += sg * q[1] / l * m; y += sg * q[2] / l * m; q = s.road(x, y)
+            if q and q[0] < clear - .1: lost += 1; continue
+            bd = s.bdist(x, y)
+            if bd < .5 + r: lost += 1; continue
+            if sp in ('conifer', 'evergreen') and s.foot(x, y) < 1.2: sp = 'small'
+            f = hsh(x * 7, y * 3); size = .74 + .36 * f
+            if bd < 3.5 and sp in ('plane', 'oak', 'chestnut'): sp = 'pollard' if sp == 'plane' else 'maple'
+            if sp in ('plane', 'oak', 'chestnut', 'lime', 'ash') and bd < 6: size *= .8
+            n += s.tree(x, y, sp, size, 1.6)
+        print('street trees', n, 'dropped', lost)
+    def scatter(s, g, per, kinds, gap, seed, size=(.8, 1.15), fmin=1.5, bmin=4.):
+        """per = m2 a tree"""
+        r = np.random.default_rng(seed); x0, y0, x1, y1 = g.bounds; n = int((x1 - x0) * (y1 - y0) / per); X = r.uniform(x0, x1, n); Y = r.uniform(y0, y1, n); ok = shapely.contains_xy(g, X, Y); k = 0
+        for x, y in zip(X[ok], Y[ok]):
+            if s.routes.distance(Point(x, y)) > 420 or s.river.contains(Point(x, y)) or s.foot(x, y) < fmin or s.bdist(x, y) < bmin: continue
+            q = s.road(x, y)
+            if q and q[0] < 2: continue
+            k += s.tree(x, y, pick(kinds, float(r.random())), float(r.uniform(*size)), gap)
+        return k
+    def row(s, line, off, step, sp, size, seed):
+        r = np.random.default_rng(seed); k = 0; g = line.parallel_offset(abs(off), 'left' if off > 0 else 'right') if off else line
+        for g in getattr(g, 'geoms', [g]):
+            for d in np.arange(step / 2, g.length, step):
+                p = g.interpolate(d); x, y = p.x + r.normal(0, .25), p.y + r.normal(0, .25)
+                if s.routes.distance(Point(x, y)) > 420 or s.foot(x, y) < .7 or s.bdist(x, y) < 3 or s.river.contains(Point(x, y)): continue
+                q = s.road(x, y)
+                if q and q[0] < 1.2: continue
+                k += s.tree(x, y, sp, float(r.uniform(*size)), 4)
+        return k
+    def parks_(s):
+        LL = lambda *p: LineString(GP.xy(p)); n = 0
+        # Chestnut Avenue, Bushy Park: the drive from Teddington Gate down to the Diana fountain and Hampton Court Gate, four rows either side in Wren's plan, here three
+        av = LL((-.3352, 51.4215), (-.3357, 51.4100), (-.3360, 51.4062))
+        for o in (11, 24, 37): n += s.row(av, o, 12.5, 'chestnut' if o < 30 else 'lime', (.95, 1.15), o) + s.row(av, -o, 12.5, 'chestnut' if o < 30 else 'lime', (.95, 1.15), -o + 99)
+        big = [('oak', 4), ('lime', 2), ('chestnut', 2), ('plane', 1), ('ash', 1), ('birch', .6)]; green = [('plane', 3), ('lime', 3), ('chestnut', 2), ('maple', 2), ('oak', 1)]
+        for i, (nme, (k, g)) in enumerate(s.parks.items()):
+            edge = g.difference(g.buffer(-14)); c = s.scatter(edge, 95 if k == 'park' else 120, big if k == 'park' else green, 7, 100 + i, (.85, 1.2)) + s.scatter(g.buffer(-14), 620 if k == 'park' else 1900, big if k == 'park' else green, 11, 200 + i, (.9, 1.25)); print('  ', nme, c); n += c
+        # the riverside: willows and planes on both banks
+        bank = s.river.buffer(11).difference(s.river.buffer(2.5)); n += s.scatter(bank, 130, [('willow', 4), ('plane', 2), ('ash', 2), ('maple', 1), ('small', 1)], 8, 7, (.75, 1.1), 1.5, 5); print('parks and river', n)
+    def gardens(s):
+        """back gardens: whatever ground lies behind houses, seen over and between the roofs"""
+        r = np.random.default_rng(11); n = 0; inpark = shapely.union_all([g for _, g in s.parks.values()]); shapely.prepare(inpark); cells = load('data/buildings.json.gz')['cells']
+        for key in sorted(cells):
+            cx, cy = map(int, key.split('_')); 
+            for x, y in np.column_stack([cx * 250 + r.uniform(0, 250, 330), cy * 250 + r.uniform(0, 250, 330)]):
+                if inpark.contains(Point(x, y)) or s.river.contains(Point(x, y)) or s.foot(x, y) < 2.5: continue
+                b = s.bdist(x, y, 24)
+                if b < 2.6 or b > 22: continue
+                q = s.road(x, y)
+                if q and q[0] < 2.5: continue
+                big = b > 6; k = pick([('birch', 2), ('small', 3), ('cherry', 2), ('evergreen', 2.5), ('conifer', 2), ('maple', 1.5), ('ash', 1.5 * big), ('oak', .7 * big), ('lime', .8 * big), ('willow', .15 * big)], float(r.random())); n += s.tree(x, y, k, float(r.uniform(.6, 1.05)), 5.5)
+        print('garden trees', n)
+    # ---- front boundaries, same plots as ground_bake.Bake.cell
+    def fronts(s, cx, cy):
+        b = (cx * 250 - 32, cy * 250 - 32, cx * 250 + 282, cy * 250 + 282); BB = box(*b); S = s.w.surface(b); P = [p for p in s.patch if p.intersects(BB)]; S = shapely.union_all([S, *P], grid_size=.01) if P else S
+        near = [s.links[i] for i in s.lt.query(BB) if s.links[i][0].get('highway') not in ('service', 'track')]; SK = S.buffer(.15)
+        if not near: return
+        F = shapely.union_all([g.buffer(width(t) / 2 + (1.6 if t.get('highway') == 'living_street' else 2.7 if t.get('highway') in MAINHW else 2.1), quad_segs=6) for t, g in near]); bi = [s.B[i] for i in s.bt.query(BB)]
+        if not bi: return
+        SV = shapely.union_all([g.buffer(width(t) / 2 + .3) for t, g in (s.links[i] for i in s.lt.query(BB)) if t.get('highway') in ('service', 'track')] or [Polygon()]); block = shapely.union_all([SK, SV]); shapely.prepare(block); BU = shapely.union_all(bi); shapely.prepare(BU)
+        main = [(t, g) for t, g in near if t.get('highway') in MAINHW]; Z = shapely.union_all([g.buffer(width(t) / 2 + 4.6) for t, g in main]) if main else Polygon()
+        if main: T = shapely.union_all([F, BU]).buffer(3, quad_segs=2).buffer(-3.05, quad_segs=2).intersection(Z); F = shapely.union_all([F, *[p for p in polys(T.buffer(-.2).buffer(.2)) if p.area > 3]])
+        FE = F.boundary; used = F.union(SK); shapely.prepare(F); o = s.out[f'{cx}_{cy}']; rel = lambda p: [round((p[0] - cx * 250) * 10), round((p[1] - cy * 250) * 10)]
+        for g in sorted(bi, key=lambda g: (round(g.centroid.x, 1), round(g.centroid.y, 1))):
+            if g.area < 38 or g.area > 900: continue
+            c = g.centroid; d = g.distance(F)
+            if not .4 < d < 15: continue
+            mr = np.array(g.minimum_rotated_rectangle.exterior.coords)[:4]; q = shapely.shortest_line(c, FE); e = np.array(q.coords[1]) - np.array([c.x, c.y]); e /= np.hypot(*e) + 1e-9
+            m = [(mr[k] + mr[(k + 1) % 4]) / 2 - [c.x, c.y] for k in range(4)]; k = max(range(4), key=lambda k: m[k] @ e / np.hypot(*m[k])); a, bb = mr[k], mr[(k + 1) % 4]; f = m[k] / np.hypot(*m[k])
+            st = [p for p in polys(Polygon([a - f, bb - f, bb + f * (d + 4), a + f * (d + 4)]).difference(used)) if p.area > 4 and p.distance(g) < .3]
+            if not st: continue
+            p = st[0].simplify(.05); used = used.union(p); h = hsh(c.x * 10, c.y * 10); ctr = p.centroid
+            if not (cx * 250 <= ctr.x < cx * 250 + 250 and cy * 250 <= ctr.y < cy * 250 + 250) or d < 1.5: continue
+            drive = (h < .46) if g.area <= 300 else h < .5; edge = p.exterior.intersection(F.buffer(.12)); edge = shapely.line_merge(edge) if edge.geom_type == 'MultiLineString' else edge
+            runs = [l for l in getattr(edge, 'geoms', [edge]) if l.geom_type == 'LineString' and l.length > 1.6]
+            if not runs: continue
+            l = max(runs, key=lambda l: l.length); t = np.array([-f[1], f[0]]); v = np.array(l.coords)[-1] - np.array(l.coords)[0]
+            if v @ t > 0: l = l.reverse()                                  # left to right seen from the road, which is along -t
+            # neighbours share a style more often than not
+            ns = hsh(c.x // 45, c.y // 45, 9); u = ns if hsh(c.x, 5) < .55 else hsh(c.x * 3, c.y); ty = 0 if u < .38 else 1 if u < .56 else 2 if u < .68 else 3 if u < .83 else 4 if u < .91 else 5; seed = int(hsh(c.x, c.y, 2) * 256); ht = [6 + seed % 4, 6 + seed % 3, 12 + seed % 7, 5 + seed % 2, 9 + seed % 3, 14 + seed % 6][ty]
+            L = l.length; gap = min(3.1, L * .55) if drive else 1.05; at = (L - gap - .25 if h * 37 % 1 < .5 else .25) if drive else (.35 if h * 91 % 1 < .5 else L - gap - .35)
+            inset = lambda q: np.array(q) - f * .17
+            for s0, s1 in ((0, at), (at + gap, L)):
+                if s1 - s0 < .45: continue
+                z = shapely.ops.substring(l, s0 + .02, s1 - .02).simplify(.06); pts = [inset(q) for q in z.coords]
+                if any(block.contains(Point(*q)) for q in pts): continue
+                o['f'].append([ty, ht, seed] + [v for q in pts for v in rel(q)])
+            # side boundary towards the neighbour, one per house
+            e0 = np.array(l.coords)[-1] - f * .17; b1 = e0 - f * max(0, d - .5)
+            if d > 2.2 and L > 3 and not block.contains(Point(*b1)) and BU.distance(Point(*b1)) < 2 and not F.contains(Point(*(e0 - f * .3))): o['f'].append([[0, 2, 2, 4, 4, 5][ty], [6, 11, 11, 10, 10, 14][ty], seed ^ 85] + rel(b1) + rel(e0))
+            # planting: against the wall, under the bay, a small tree now and then
+            rr = np.random.default_rng(seed + int(c.x * 10) % 9999)
+            for _ in range(int(rr.integers(1, 4 if drive else 6))):
+                w = rr.uniform(.08, .92); dd = rr.uniform(.5, min(d, 6) - .5) if rr.random() < .4 and not drive else (.55 if rr.random() < .6 else d - .35); q = np.array(l.interpolate(w * L).coords[0]) - f * max(.45, dd)
+                if drive and dd > .6 and dd < d - .5: continue
+                if drive and at - .4 < w * L < at + gap + .4: continue
+                if BU.distance(Point(*q)) < .25 or not p.contains(Point(*q)): continue
+                o['s'].append(rel(q) + [int(rr.integers(0, 5)), int(rr.uniform(5, 13)), int(rr.integers(0, 256))])
+            if d > 4 and rr.random() < .3:
+                q = np.array(l.interpolate(rr.uniform(.2, .8) * L).coords[0]) - f * min(d - 1.8, rr.uniform(1, 3))
+                if BU.distance(Point(*q)) > 1.7: s.tree(*q, pick([('small', 3), ('cherry', 3), ('evergreen', 2), ('birch', 1), ('conifer', .7)], float(rr.random())), float(rr.uniform(.5, .82)), 3.)
+def main():
+    import shapely.ops
+    s = Place(); s.street(); s.parks_(); keys = sorted(load('data/buildings.json.gz')['cells'])
+    for i, k in enumerate(keys): s.fronts(*map(int, k.split('_')))
+    s.gardens(); out = os.path.join(ROOT, 'game/data/nature'); os.makedirs(out, exist_ok=True); n = 0
+    for f in os.listdir(out): os.remove(os.path.join(out, f))
+    for k, o in s.out.items():
+        b = gzip.compress(json.dumps(o, separators=(',', ':')).encode(), 9, mtime=0); n += len(b); open(f'{out}/{k}.json.gz', 'wb').write(b)
+    json.dump(sorted(s.out), open(out + '/index.json', 'w')); C = collections.Counter(t[2] for o in s.out.values() for t in o['t']); print({n: C[i] for n, i in SP.items()}, sum(C.values()), 'fronts', sum(len(o['f']) for o in s.out.values()), 'shrubs', sum(len(o['s']) for o in s.out.values()), len(s.out), 'cells', n, 'bytes')
+if __name__ == '__main__': main()

@@ -1,0 +1,370 @@
+"""Bakes the ground: one gzipped binary per 250 m cell in game/data/ground/.
+usage: python3 tools/ground_bake.py [all | first | cx_cy ...] [-j procs]
+Layout, see decode() in game/world/ground.js. Header: 11 x u32 (magic, counts of land vertices, land indices, kerb and bank indices, water vertices, water indices,
+  decal vertices, decal indices, webp bytes, 0), 2 x f32 (water levels). Then arrays with no padding, 16-bit ones split into low and high byte planes:
+  land x, y (delta, zigzag; 1/256 m from the cell centre), kind, up (cm above height()), ang (64ths of pi), tint; indices (next unused index minus index); kerb and bank edges as
+  pairs of land vertices; water x, y, level, indices; decals x, y, mode, u, v, up + rnd, indices; u8 raster 500x500 of kinds at 0.5 m, south to north;
+  webp 512x512 at 0.5 m (R kerb distance, G wear, B leaves)"""
+import glob,sys,os,io,json,gzip,math,struct,collections,time
+import numpy as np, shapely
+from shapely.geometry import Polygon,LineString,MultiLineString,Point,box,MultiPolygon
+from shapely.strtree import STRtree
+from scipy import ndimage as nd
+from scipy.spatial import cKDTree
+from PIL import Image,ImageDraw
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from net_common import World,load,xy,width,oneway,split,laneoff,ROOT
+import ground_places as GP, ground_paint as GPA
+OUT=os.path.join(ROOT,'game/data/ground')
+ROAD,SERVICE,KERB,FLAGS,TOWN,TARMAC,BRICK,GRAVEL,LAWN,ROUGH,SOIL,BANK,CONC=range(13)
+MAINHW={'primary','secondary','trunk','tertiary','primary_link','trunk_link','secondary_link','tertiary_link'}
+CELL=250; TILE=12.5; Q=256
+def polys(g):
+    if g is None or g.is_empty: return []
+    return [p for p in shapely.get_parts(g) if p.geom_type=='Polygon' and p.area>1e-4] if g.geom_type!='Polygon' else [g]
+def hsh(*a):
+    h=2166136261
+    for v in a: h=((h^(int(v)&0xffffffff))*16777619)&0xffffffff; h^=h>>13
+    return (h*2654435761&0xffffffff)/4294967296
+def slot(cx,cy,q):
+    """kerbside parking place from the net bake -> x, y; drives are not on the road"""
+    try: return None if q[3]==2 else (q[0]/10,q[1]/10)
+    except Exception: return None
+class Bake:
+    def __init__(s):
+        w=s.w=World(); w.buildings(); s.B=w._b; s.bt=w.btree
+        s.links=[]; 
+        for l in w.links.values():
+            t=w.tags[l[3]]; s.links.append((l[0],t,LineString(xy(l[4])),l[1],l[2]))
+        s.lt=STRtree([l[2] for l in s.links]); s.node=collections.defaultdict(list)
+        for i,l in enumerate(s.links): s.node[l[3]].append((i,0)); s.node[l[4]].append((i,1))
+        try: s.patch=[Polygon(xy(p)).buffer(0) for p in load('game/data/net/patch.json.gz')]
+        except Exception: s.patch=[]
+        s.pt=STRtree(s.patch)
+        s.hw=[t.get('highway') for _,t,*_ in s.links]
+        s.parks=[(k,Polygon(o).buffer(0)) for k,o in GP.PARKS.values()]
+        r=json.load(open(os.path.join(ROOT,'tools/ground_river.json')))
+        s.river=[Polygon(xy(p[0]),[xy(h) for h in p[1:]]).buffer(0) for p in r['polys']]; s.rc=cKDTree(np.array(r['centre'])/10); s.rl=np.array(r['level'])
+        s.routes=[LineString(xy(x['line'])) for x in w.routes.values()]; s.corr=shapely.union_all([g.simplify(2) for g in s.routes])
+        t=load('data/trees.json.gz'); s.trees=np.array([q[:2] for q in t['trees']])/10; s.trk=cKDTree(s.trees)
+        s.town={}; s.townm={}; s.mouths=s.find_mouths()
+        s.mt=STRtree([Point(m['x'],m['y']) for m in s.mouths])
+        try: s.netix=load('game/data/net/index.json.gz')
+        except Exception: s.netix=dict(poles=[],signals=[],crossings=[]); print('no net data yet')
+        s.slots=[]
+        for f in glob.glob(os.path.join(ROOT,'game/data/net/t_*.json.gz')):
+            for px,py,it in json.load(gzip.open(f)).get('park',[]):
+                for q in it: s.slots.append(slot(px,py,q))
+        s.slots=np.array([q for q in s.slots if q],float).reshape(-1,2)
+        s.names=collections.defaultdict(list)
+        for i,l in enumerate(s.links):
+            if l[1].get('name'): s.names[l[1]['name']].append(i)
+    def find_mouths(s):
+        """where a lesser road runs into a greater one: the give-way line, and the dropped kerbs beside it"""
+        out=[]; rank=lambda i:{'trunk':6,'primary':6,'secondary':5,'tertiary':4,'unclassified':3,'residential':3,'living_street':2,'pedestrian':1,'service':1,'track':0}.get((s.hw[i] or '').replace('_link',''),2)
+        for nd_,ls in s.node.items():
+            if len(ls)<3: continue
+            r=sorted((rank(i) for i,_ in ls),reverse=True)
+            if len(set(r))==1:                              # equal rank: the straightest pair is the through road
+                if r[0]<2 or len(ls)!=3: continue
+                best=None
+                for a in range(3):
+                    for b in range(a):
+                        ha,hb=s.dir(*ls[a]),s.dir(*ls[b]); c=math.cos(ha-hb)
+                        if best is None or c<best[0]: best=(c,a,b)
+                major=[ls[best[1]],ls[best[2]]]
+            else: major=[q for q in ls if rank(q[0])==r[0]]
+            if len(major)<1: continue
+            M=shapely.union_all([s.links[i][2].buffer(width(s.links[i][1])/2) for i,_ in major])
+            for i,e in ls:
+                if (i,e) in major: continue
+                id_,t,g,*_=s.links[i]; g=g if e==0 else g.reverse(); wd=width(t); u=0
+                while u<min(g.length-1,25) and M.distance(g.interpolate(u))<.35+(.0): u+=.25
+                if u>=g.length-1: continue
+                p=g.interpolate(u); q=g.interpolate(min(g.length,u+4)); h=math.atan2(q.y-p.y,q.x-p.x)   # h points away from the main road
+                mrank=r[0]
+                out.append(dict(x=p.x,y=p.y,h=h,w=wd,link=i,end=e,ow=oneway(t)*(1 if e==0 else -1),rank=rank(i),mrank=mrank,name=t.get('name'),mw=max(width(s.links[k][1]) for k,_ in major)))
+        return out
+    def dir(s,i,e):
+        g=s.links[i][2]; g=g if e==0 else g.reverse(); p=g.interpolate(0); q=g.interpolate(min(g.length,12)); return math.atan2(q.y-p.y,q.x-p.x)
+    def is_town(s,i):
+        if i not in s.town:
+            _,t,g,*_=s.links[i]; w=width(t)/2; n=hit=0
+            if s.hw[i] in MAINHW or s.hw[i] in('pedestrian','unclassified','residential'):
+                for u in np.arange(6,max(7,g.length),12):
+                    p=g.interpolate(u); n+=1; k=s.bt.query(p.buffer(w+4.6)); c=[s.B[a] for a in k if s.B[a].area>45 and s.B[a].distance(p)<w+4.6]; hit+=len(c)>=1 and sum(x.area for x in c)>90
+            s.town[i]=hit/max(n,1)
+        return s.town[i]
+    def town_at(s,i):
+        """the same street, averaged over 130 m, so that paving does not change every few houses"""
+        if i not in s.townm:
+            g=s.links[i][2]; c=g.interpolate(.5,normalized=True); a=b=0
+            for k in s.names.get(s.links[i][1].get('name'),[i]):
+                q=s.links[k][2]
+                if q.distance(c)<130: a+=q.length*s.is_town(k); b+=q.length
+            s.townm[i]=a/max(b,1e-3)
+        return s.townm[i]
+    # ---- one cell
+    def cell(s,cx,cy):
+        x0,y0=cx*CELL,cy*CELL; b=(x0-32,y0-32,x0+CELL+32,y0+CELL+32); C=box(x0,y0,x0+CELL,y0+CELL); BB=box(*b)
+        S=s.w.surface(b); P=[s.patch[i] for i in s.pt.query(BB)]
+        if P: S=shapely.union_all([S,*P],grid_size=.01)
+        minis=[]
+        if not S.is_empty:
+            ring=[s.links[int(i)][2] for i in s.lt.query(BB) if s.links[int(i)][1].get('junction') in('roundabout','circular')]
+            if ring:
+                RU=shapely.union_all(ring)
+                for p in polys(S):
+                    for hh in p.interiors:
+                        q=Polygon(hh)
+                        if q.area<70 and q.distance(RU)<9 and q.buffer(5).contains(q) and RU.intersection(q.buffer(6)).length>q.length*.8: minis.append(q)
+                if minis: S=S.union(shapely.union_all([q.buffer(.05) for q in minis]))
+        # round the corners of junction mouths, keep every real island
+        def close(g,r,amax):
+            add=[p for p in polys(g.buffer(r,quad_segs=5).buffer(-r,quad_segs=5).difference(g.buffer(.02))) if p.area<amax]
+            return shapely.union_all([g,*[p.buffer(.06) for p in add]],grid_size=.01) if add else g
+        if not S.is_empty:                                    # ease the little steps where one link is wider than the next
+            near6=S.buffer(.62); st=[p for p in polys(S.buffer(22,quad_segs=10).buffer(-22,quad_segs=10).difference(S.buffer(.01))) if p.area<9 and near6.contains(p)]
+            if st: S=shapely.union_all([S,*[p.buffer(.03) for p in st]],grid_size=.01)
+        S=close(S,3.2,5.); S=shapely.union_all(polys(S.buffer(.01))) if not S.is_empty else S
+        near=[int(i) for i in s.lt.query(BB)]
+        svc=[s.links[i][2].buffer(width(s.links[i][1])/2) for i in near if s.hw[i] in('service','track')]
+        named=[i for i in near if s.hw[i] not in('service','track')]
+        NM=shapely.union_all([s.links[i][2].buffer(width(s.links[i][1])/2,cap_style='flat',quad_segs=4) for i in named]) if named else Polygon()
+        SV=shapely.union_all(svc).difference(NM) if svc else Polygon()
+        S=S.simplify(.03)
+        K=S.buffer(.15,join_style='mitre',mitre_limit=2).difference(S)
+        SK=S.union(K)
+        fw=[]
+        for i in named:
+            hw=s.hw[i]; g=s.links[i][2]; w=width(s.links[i][1])/2; e=2.7 if hw in MAINHW else 2.1
+            if hw=='living_street': e=1.6
+            fw.append(g.buffer(w+e,quad_segs=6))
+        F=shapely.union_all(fw) if fw else Polygon()
+        F=close(F,2.5,14.); 
+        bi=[s.B[i] for i in s.bt.query(BB)]
+        main=[i for i in named if s.hw[i] in MAINHW or s.town_at(i)>.45]
+        T=Polygon()
+        if main and bi:                                      # paving runs up to the shopfronts where buildings stand close
+            Z=shapely.union_all([s.links[i][2].buffer(width(s.links[i][1])/2+(8.5 if s.town_at(i)>.45 else 4.6)) for i in main])
+            U=F.union(shapely.union_all(bi)); T=U.buffer(3,quad_segs=2).buffer(-3.05,quad_segs=2).intersection(Z)
+            T=shapely.union_all([p for p in polys(T.buffer(-.2).buffer(.2)) if p.area>3])
+        F=F.union(T).simplify(.05)
+        R=shapely.union_all([p for p in s.river if p.intersects(BB)]).intersection(BB) if any(p.intersects(BB) for p in s.river) else Polygon()
+        deck=SK.union(F); W=R.difference(deck.buffer(.3)); wet=not W.is_empty
+        parks=[(k,p.intersection(BB)) for k,p in s.parks if p.intersects(BB)]
+        # private ground in front of houses, one patch per plot
+        FE=F.boundary if not F.is_empty else None; plots=[]; used=deck
+        BU=shapely.union_all(bi) if bi else Polygon()
+        if FE is not None:
+            for g in sorted(bi,key=lambda g:(round(g.centroid.x,1),round(g.centroid.y,1))):
+                if g.area<38 or g.area>900 or not g.intersects(BB): continue
+                c=g.centroid; d=g.distance(F)
+                if not .4<d<15: continue
+                mr=np.array(g.minimum_rotated_rectangle.exterior.coords)[:4]; q=shapely.shortest_line(c,FE); e=np.array(q.coords[1])-np.array([c.x,c.y]); e/=np.hypot(*e)+1e-9
+                m=[(mr[k]+mr[(k+1)%4])/2-[c.x,c.y] for k in range(4)]; k=max(range(4),key=lambda k:m[k]@e/np.hypot(*m[k])); a,bb_=mr[k],mr[(k+1)%4]; f=m[k]/np.hypot(*m[k])
+                st=Polygon([a-f*1.,bb_-f*1.,bb_+f*(d+4),a+f*(d+4)]).difference(used)
+                st=[p for p in polys(st) if p.area>4 and p.distance(g)<.3]
+                if not st: continue
+                h=hsh(c.x*10,c.y*10); big=g.area>300
+                kind=(TARMAC if h<.5 else FLAGS if h<.75 else LAWN) if big else (BRICK if h<.36 else GRAVEL if h<.46 else FLAGS if h<.62 else LAWN if h<.86 else CONC if h<.93 else SOIL)
+                ang=math.atan2(f[1],f[0]); p=st[0].simplify(.05); plots.append((kind,p,ang,int(hsh(c.x,7)*255))); used=used.union(p)
+        NB=BU.buffer(16) if bi else Polygon()
+        # ---- the arrangement: every boundary plus the tile grid, noded once, so neighbours share vertices
+        dr=s.drops(cx,cy,S)
+        L=[]
+        def ln(g):
+            if g is not None and not g.is_empty: L.append(g if g.geom_type.endswith('LineString') else g.boundary)
+        ln(shapely.segmentize(S,6.)); ln(shapely.segmentize(SK,6.)); ln(F); ln(W); ln(SV)
+        for _,p in parks: ln(p.simplify(.2))
+        for _,p,_,_ in plots: ln(p)
+        if not NB.is_empty: ln(NB.simplify(.8).difference(deck))
+        walk=deck.difference(S)
+        for x,y,r in dr:
+            for q in(r,r+.9): L.append(Point(x,y).buffer(q,quad_segs=2).boundary.intersection(walk))
+        for i in range(21): L.append(LineString([(x0+i*TILE,y0),(x0+i*TILE,y0+CELL)])); L.append(LineString([(x0,y0+i*TILE),(x0+CELL,y0+i*TILE)]))
+        parts=[p for g in L for p in shapely.get_parts(shapely.intersection(g,C)) if p.geom_type in('LineString','LinearRing')]
+        N=shapely.union_all(shapely.set_precision(np.array(parts,object),1/Q),grid_size=1/Q)
+        faces=[f for f in shapely.get_parts(shapely.polygonize([N])) if f.area>2e-3]
+        rp=shapely.point_on_surface(np.array(faces,object)); rx,ry=shapely.get_x(rp),shapely.get_y(rp); n=len(faces)
+        inside=lambda g:shapely.contains_xy(g,rx,ry) if not g.is_empty else np.zeros(n,bool)
+        kind=np.full(n,ROUGH); ang=np.zeros(n); tint=np.full(n,128)
+        inb=inside(NB); kind[inb]=LAWN
+        for k,p in parks: kind[inside(p)&~inb]=ROUGH if k=='park' else LAWN
+        for k,p,a,t in plots: i=inside(p); kind[i]=k; ang[i]=a; tint[i]=t
+        IF=inside(F); 
+        ll=[i for i in named] or []
+        if ll:
+            tr=STRtree([s.links[i][2] for i in ll]); q=tr.nearest(shapely.points(rx,ry))
+            for f in np.where(IF)[0]:
+                i=ll[q[f]]; g=s.links[i][2]; u=g.project(Point(rx[f],ry[f])); a=g.interpolate(max(0,u-5)); c=g.interpolate(min(g.length,u+5)); ang[f]=math.atan2(c.y-a.y,c.x-a.x)
+                nm=sum(map(ord,s.links[i][1].get('name','x'))); tw=s.town_at(i)>.45
+                kind[f]=TOWN if tw else TARMAC if hsh(nm)<.42 and s.hw[i] not in MAINHW else FLAGS; tint[f]=int(hsh(nm,3)*255)
+        kind[inside(K)]=KERB; IS=inside(S); kind[IS]=ROAD; kind[IS&inside(SV)]=SERVICE
+        if ll:
+            for f in np.where(IS)[0]: tint[f]=int(hsh(s.links[ll[q[f]]][0]*0+sum(map(ord,s.links[ll[q[f]]][1].get('name','x'))),5)*255)
+        dead=inside(W); 
+        deckf=inside(R)&~dead
+        M=s.mesh(faces,kind,ang,tint,dead,deckf,dr,x0,y0,C)
+        ras=s.raster(faces,kind,dead,x0,y0)
+        fld=s.fields(S,near,bi,x0,y0,SV)
+        wat=s.water(W.intersection(C) if wet else None,R.intersection(C),x0,y0)
+        dec=GPA.paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis)
+        return M,wat,dec,ras,fld
+    def drops(s,cx,cy,S):
+        x0,y0=cx*CELL-8,cy*CELL-8; out=[]
+        for i in s.mt.query(box(x0,y0,x0+266,y0+266)):
+            m=s.mouths[i]
+            if m['w']<2.2: continue
+            sv=m['rank']<=1; bk=.9 if sv else 1.6; fx,fy=math.cos(m['h']),math.sin(m['h'])
+            for sg in(1,-1):
+                r=S.boundary; px,py=m['x']+fx*bk,m['y']+fy*bk
+                ray=LineString([(px,py),(px-fy*sg*(m['w']/2+5),py+fx*sg*(m['w']/2+5))]).intersection(r)
+                if ray.is_empty: continue
+                k=min((g for g in shapely.get_parts(ray)),key=lambda g:g.distance(Point(px,py))).representative_point(); out.append((k.x,k.y,2.2 if sv else 1.1))
+        for c in s.cross(cx,cy,8):
+            nx,ny=-math.sin(c['h']),math.cos(c['h'])
+            for sg in(1,-1): out.append((c['x']+nx*sg*c['len']/2,c['y']+ny*sg*c['len']/2,c['width']/2+.1))
+        return out
+    def cross(s,cx,cy,m=0):
+        x0,y0=cx*CELL-m,cy*CELL-m; return [dict(x=c[0],y=c[1],h=c[2],width=c[3],len=c[4]) for c in s.netix['crossings'] if x0<=c[0]<x0+CELL+2*m and y0<=c[1]<y0+CELL+2*m]
+    def mesh(s,faces,kind,ang,tint,dead,deckf,dr,x0,y0,C):
+        cen=shapely.point_on_surface(np.array(faces,object)); live=[i for i in np.lexsort((np.floor((shapely.get_x(cen)-x0)/TILE)*((-1)**np.floor((shapely.get_y(cen)-y0)/TILE)),np.floor((shapely.get_y(cen)-y0)/TILE))) if not dead[i]]
+        tri=[];own=[]
+        for i in live:
+            f=faces[i]; c=np.array(f.exterior.coords)[:-1]
+            if len(c)==4 and not f.interiors and f.convex_hull.area-f.area<1e-6 and len(f.interiors)==0:
+                ok=True; tri+=[c[[0,1,2]],c[[0,2,3]]]; own+=[i,i]; continue
+            for t in shapely.get_parts(shapely.constrained_delaunay_triangles(f)):
+                tri.append(np.array(t.exterior.coords)[:3]); own.append(i)
+        T=np.round((np.array(tri)-[x0+125,y0+125])*Q).astype(int); own=np.array(own)
+        ar=(T[:,1,0]-T[:,0,0])*(T[:,2,1]-T[:,0,1])-(T[:,1,1]-T[:,0,1])*(T[:,2,0]-T[:,0,0]); k=ar!=0; T,own,ar=T[k],own[k],ar[k]; T[ar<0]=T[ar<0][:,::-1]
+        kd=kind[own]; walk=np.isin(kd,(KERB,FLAGS,TOWN,TARMAC)); road=kd<=SERVICE
+        up=np.where(road,0,12)[:,None].repeat(3,1)
+        if dr:
+            D=np.array(dr); P=T/Q+[x0+125,y0+125]; d=np.hypot(P[:,:,None,0]-D[:,0],P[:,:,None,1]-D[:,1])-D[:,2]; e=np.clip(d/.9,0,1).min(2)
+            up=np.where(road[:,None],0,np.round(2+10*e)).astype(int)
+        ai=(np.round(np.mod(ang[own],math.pi)/math.pi*64).astype(int)%64)
+        V={};vs=[];idx=[]
+        def vid(k):
+            if k not in V: V[k]=len(vs); vs.append(k)
+            return V[k]
+        for t in range(len(T)):
+            for j in range(3): idx.append(vid((int(T[t,j,0]),int(T[t,j,1]),int(kd[t]),int(up[t,j]),int(ai[t]),int(tint[own[t]]))))
+        # vertical faces: kerb upstands and river banks
+        E=collections.defaultdict(list)
+        for t in range(len(T)):
+            for j in range(3): a,b=tuple(T[t,j]),tuple(T[t,(j+1)%3]); E[(min(a,b),max(a,b))].append((t,j))
+        kerb=[]; bank=[]; lim=125*Q-1                              # pairs of land vertices; the walls are raised at load time
+        for (a,b),ts in E.items():
+            if len(ts)==2:
+                (t,j),(u,k)=ts
+                if road[t]==road[u]: continue
+                if road[t]: t,j=u,k                             # t is the raised side; its edge runs a->b anticlockwise, the road is on the right
+                if up[t,j]+up[t,(j+1)%3]>0: kerb+=[idx[3*t+j],idx[3*t+(j+1)%3]]
+            elif len(ts)==1:
+                t,j=ts[0]; a,b=T[t,j],T[t,(j+1)%3]
+                if (abs(a[0])>=lim and a[0]==b[0]) or (abs(a[1])>=lim and a[1]==b[1]) or deckf[own[t]]: continue
+                bank+=[idx[3*t+j],idx[3*t+(j+1)%3]]
+        return np.array(vs,int),np.array(idx,int),np.array(kerb,int),np.array(bank,int)
+    def raster(s,faces,kind,dead,x0,y0):
+        im=Image.new('L',(500,500),ROUGH); d=ImageDraw.Draw(im)
+        for i in np.argsort(-shapely.area(np.array(faces,object))):
+            f=faces[i]; k=20 if dead[i] else int(kind[i]); d.polygon([((x-x0)*2-.5,(y-y0)*2-.5) for x,y in f.exterior.coords],fill=k)
+        return np.array(im,np.uint8)
+    def fields(s,S,near,bi,x0,y0,SV):
+        X,Y=x0-3,y0-3; n=1024
+        def mask(g,n=n):
+            im=Image.new('L',(n,n)); d=ImageDraw.Draw(im); k=n/256
+            for p in polys(g):
+                d.polygon([((x-X)*k-.5,(y-Y)*k-.5) for x,y in p.exterior.coords],fill=255)
+                for h in p.interiors: d.polygon([((x-X)*k-.5,(y-Y)*k-.5) for x,y in h.coords],fill=0)
+            return np.array(im)>127
+        m=mask(S); sd=np.where(m,nd.distance_transform_edt(m)-.5,-(nd.distance_transform_edt(~m)-.5))/4 if m.any() and not m.all() else np.where(m,9,-9.)
+        dn=lambda a:a.reshape(512,2,512,2).mean((1,3))
+        Rr=np.clip(128+dn(sd)*16,0,255)
+        # wheel tracks (lighter, polished) and the oil line between them (darker)
+        tr=Image.new('L',(n,n)); oi=Image.new('L',(n,n)); dt,do=ImageDraw.Draw(tr),ImageDraw.Draw(oi)
+        for i in near:
+            t=s.links[i][1]; g=s.links[i][2]; hw=s.hw[i]; w=255 if hw in MAINHW else 130 if hw!='service' else 60
+            for d in(1,-1):
+                k,lw,_=split(t,d)
+                for a in range(k):
+                    o=laneoff(t,d,a)*d
+                    for q,dd,v in((o-.9,dt,w),(o+.9,dt,w),(o,do,w)):
+                        try: L=g.offset_curve(q,join_style='round') if abs(q)>.02 else g
+                        except Exception: continue
+                        for l in shapely.get_parts(L):
+                            if len(l.coords)>1: dd.line([((x-X)*4,(y-Y)*4) for x,y in l.coords],fill=int(v),width=2 if dd is dt else 3,joint='curve')
+        bl=lambda im,q:nd.gaussian_filter(np.array(im,float),q)
+        a=np.clip(bl(tr,1.4)*1.7,0,255)/255; o=np.clip(bl(oi,2.)*1.6,0,255)/255
+        Gg=np.clip(128+dn(a)*80-dn(o)*40,0,255)
+        # leaves gather under trees and against edges; ground beside walls is darker
+        tz=np.zeros((512,512)); k=s.trk.query_ball_point([x0+125,y0+125],190)
+        for q in s.trees[k]:
+            u,v=int((q[0]-X)*2),int((q[1]-Y)*2)
+            if 0<=u<512 and 0<=v<512: tz[v,u]+=1
+        yy,xx=np.mgrid[0:512,0:512]*.5; gx,gy=xx+X,yy+Y; wob=np.sin(gx*.71+1.3*np.sin(gy*.37))*np.sin(gy*.63+1.1*np.sin(gx*.29))+.5*np.sin(gx*1.9+gy*.8)*np.sin(gy*1.7-gx*.6)
+        L=np.clip((nd.gaussian_filter(tz,6)*120+nd.gaussian_filter(tz,13)*330)*(1+.45*wob),0,1)
+        Bb=np.clip(L*140,0,255)
+        Rr=np.clip(Rr,0,255); im=np.stack([Rr,Gg,Bb],2).astype('u1'); f=io.BytesIO(); Image.fromarray(im).save(f,'WEBP',quality=86,method=6,use_sharp_yuv=True); return f.getvalue()
+    def water(s,W,R,x0,y0):
+        if R is None or R.is_empty or R.area<1: return np.zeros((0,3),int),np.zeros(0,int),(0.,0.)
+        V={};vs=[];ix=[]; tiles=[box(x0+i*50,y0+j*50,x0+i*50+50,y0+j*50+50) for i in range(5) for j in range(5)]
+        lv=sorted({round(float(v),2) for v in s.rl[s.rc.query(np.array([[x0+a,y0+b] for a in(0,125,250) for b in(0,125,250)]))[1]]}); lo,hi=lv[0],lv[-1]
+        for t in tiles:
+            for p in polys(R.simplify(.3).intersection(t)):
+                for q in shapely.get_parts(shapely.constrained_delaunay_triangles(p)):
+                    c=np.round((np.array(q.exterior.coords)[:3]-[x0+125,y0+125])*Q).astype(int)
+                    if (c[1,0]-c[0,0])*(c[2,1]-c[0,1])-(c[1,1]-c[0,1])*(c[2,0]-c[0,0])<0: c=c[::-1]
+                    for a in c:
+                        l=s.rl[s.rc.query([a[0]/Q+x0+125,a[1]/Q+y0+125])[1]]; k=(int(a[0]),int(a[1]),int(hi>lo and l>(lo+hi)/2))
+                        if k not in V: V[k]=len(vs); vs.append(k)
+                        ix.append(V[k])
+        return np.array(vs,int).reshape(-1,3),np.array(ix,int),(lo,hi)
+def planes(a): a=np.asarray(a).astype('<u2').tobytes(); return a[0::2]+a[1::2]
+def d16(a): q=np.diff(np.r_[0,np.clip(a,-32768,32767).astype(int)]); q=(q+32768)%65536-32768; return planes(((q<<1)^(q>>31))&0xffff)
+def hw(ix):
+    m=0;o=[]                                                # m = the next index not used yet; 0 means that one
+    for i in np.asarray(ix,int).tolist(): assert i<=m; o.append(m-i); m+=i==m
+    return planes(o)
+def pack(r):
+    (v,li,ki,bi),(wv,wi,(la,lb)),(dv,di),ras,web=r
+    assert len(v)<65536 and len(dv)<65536
+    h=struct.pack('<11I2f',0x32444E47,len(v),len(li),len(ki),len(bi),len(wv),len(wi),len(dv),len(di),len(web),0,la,lb)
+    v=v.reshape(-1,6); wv=wv.reshape(-1,3); dv=np.asarray(dv).reshape(-1,8); u1=lambda a:np.clip(a,0,255).astype('u1').tobytes()
+    return b''.join([h,d16(v[:,0]),d16(v[:,1]),*[u1(v[:,k]) for k in(2,3,4,5)],hw(li),d16(ki),d16(bi),d16(wv[:,0]),d16(wv[:,1]),u1(wv[:,2]),hw(wi),d16(dv[:,0]),d16(dv[:,1]),*[u1(dv[:,k]) for k in(2,3,4,5)],hw(di),ras.tobytes(),web])
+_b=None
+def work(k):
+    global _b
+    if _b is None: _b=Bake()
+    t=time.time()
+    try: r=_b.cell(*k); b=pack(r)
+    except Exception as e:
+        import traceback; traceback.print_exc(); return k,None,str(e)
+    with gzip.GzipFile(os.path.join(OUT,'%d_%d.bin.gz'%k),'wb',9,mtime=0) as f: f.write(b)
+    return k,os.path.getsize(os.path.join(OUT,'%d_%d.bin.gz'%k)),dict(v=len(r[0][0]),land=len(r[0][1])//3,kerb=len(r[0][2]),dec=len(r[2][1])//3,web=len(r[4]),t=round(time.time()-t,1))
+if __name__=='__main__':
+    a=sys.argv[1:]; j=2
+    if '-j' in a: i=a.index('-j'); j=int(a[i+1]); del a[i:i+2]
+    os.makedirs(OUT,exist_ok=True); w=load('data/routes.json.gz')
+    rl={x['route']+'-'+x['dir']:LineString(xy(x['line'])) for x in w}
+    def near(g,d): 
+        g=g.buffer(d); X0,Y0,X1,Y1=g.bounds; P=shapely.prepared.prep(g); return [(i,k) for i in range(math.floor(X0/250),math.floor(X1/250)+1) for k in range(math.floor(Y0/250),math.floor(Y1/250)+1) if P.intersects(box(i*250,k*250,i*250+250,k*250+250))]
+    from shapely.ops import substring
+    first=near(substring(rl['R68-in'],5900,8600),260)
+    if not a or a[0]=='all':
+        ks=list(dict.fromkeys(first+near(shapely.union_all([rl['R68-in'].simplify(3),rl['R68-out'].simplify(3)]),280)+near(shapely.union_all([rl['33-in'].simplify(3),rl['33-out'].simplify(3)]),280)+near(shapely.union_all([x.simplify(3) for x in rl.values()]),280)))
+    elif a[0]=='first': ks=first
+    elif a[0].startswith('+'): ks=near(substring(rl[a[0][1:]],float(a[1]),float(a[2])),200)
+    else: ks=[tuple(map(int,k.split('_'))) for k in a]
+    print(len(ks),'cells'); tot=0
+    if j<2: it=map(work,ks)
+    else:
+        import multiprocessing as mp; pool=mp.Pool(j); it=pool.imap_unordered(work,ks)
+    def index(): json.dump(sorted(f[:-7] for f in os.listdir(OUT) if f.endswith('.bin.gz')),open(os.path.join(OUT,'index.json'),'w'),separators=(',',':'))
+    for q,(k,n,i) in enumerate(it):
+        tot+=n or 0; print(k,n,i,flush=True)
+        if q%25==24: index()
+    print('total',tot)
+    index()

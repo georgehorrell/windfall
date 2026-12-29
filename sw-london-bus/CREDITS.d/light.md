@@ -1,0 +1,3 @@
+- Sky, clouds, twilight and stars: computed for this game by tools/light_sky.c (no downloaded images). Scattering method after S. Hillaire, "A Scalable and Production Ready Sky and Atmosphere Rendering Technique" (2020); cloud shaping after A. Schneider, "Real-time Volumetric Cloudscapes" (2015).
+- Tone curve: AgX by Troy Sobotka, polynomial fit by Benjamin Wrensch (MIT).
+- GPU texture compression: Basis Universal (Binomial LLC, Apache 2.0) through ktx2-encoder (MIT); transcoder shipped with three.js.
