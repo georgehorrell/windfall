@@ -268,10 +268,15 @@ class Bake:
                 bank+=[idx[3*t+j],idx[3*t+(j+1)%3]]
         return np.array(vs,int),np.array(idx,int),np.array(kerb,int),np.array(bank,int)
     def raster(s,faces,kind,dead,x0,y0):
-        im=Image.new('L',(500,500),ROUGH); d=ImageDraw.Draw(im)
+        im=Image.new('L',(2000,2000),ROUGH); d=ImageDraw.Draw(im)          # drawn four times finer: outlines are a pixel fat, and kerbs must not swallow the gutter
         for i in np.argsort(-shapely.area(np.array(faces,object))):
-            f=faces[i]; k=20 if dead[i] else int(kind[i]); d.polygon([((x-x0)*2-.5,(y-y0)*2-.5) for x,y in f.exterior.coords],fill=k)
-        return np.array(im,np.uint8)
+            f=faces[i]; k=20 if dead[i] else int(kind[i]); d.polygon([((x-x0)*8-.5,(y-y0)*8-.5) for x,y in f.exterior.coords],fill=k)
+        a=np.array(im,np.uint8)[2::4,2::4]
+        j,i=np.nonzero(a==KERB); px,py=x0+(i+.5)/2,y0+(j+.5)/2             # a cell whose centre is on the carriageway is carriageway
+        for k in(SERVICE,ROAD):
+            g=[f for q,f in enumerate(faces) if not dead[q] and kind[q]==k]
+            if g and len(i): U=shapely.union_all(g); shapely.prepare(U); m=shapely.contains_xy(U,px,py); a[j[m],i[m]]=k
+        return a
     def fields(s,S,near,bi,x0,y0,SV):
         X,Y=x0-3,y0-3; n=1024
         def mask(g,n=n):

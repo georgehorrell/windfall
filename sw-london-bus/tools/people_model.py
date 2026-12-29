@@ -231,7 +231,7 @@ def build(name):
     AV = np.concatenate([p.V for p in parts]); AF = np.concatenate([p.F + o for p, o in zip(parts, np.cumsum([0] + [len(p.V) for p in parts]))]); tree = bvh(AV, AF); out = []
     for p in parts:                                                    # drop what can never be seen, then thin to budget
         if not isp and p.name not in ('eye',) and p.slot != HAIR and len(p.F) > 200:
-            c = p.V[p.F].mean(1); n = np.cross(p.V[p.F[:, 1]] - p.V[p.F[:, 0]], p.V[p.F[:, 2]] - p.V[p.F[:, 0]]); n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12; vis = occlude(c, n, tree, .6) > .015; q = p.keep(vis) if vis.sum() > 8 else None
+            c = p.V[p.F].mean(1); n = np.cross(p.V[p.F[:, 1]] - p.V[p.F[:, 0]], p.V[p.F[:, 2]] - p.V[p.F[:, 0]]); n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12; vis = occlude(c, n, tree, .6) > .015; vis = vis | (c[:, 1] < c[:, 1].min() + .06) if p.name in ('coat', 'skirt') else vis; q = p.keep(vis) if vis.sum() > 8 else None
             if q is None: continue
             q.tris = p.tris if p.name in ('head', 'hands', 'coat') else max(12, int(p.tris * min(1, vis.mean() * 1.25))); p = q
         V, F, uv, _ = decimate(p.V, p.F, p.uv, p.tris); d, i = cKDTree(p.V).query(V); out.append((V, F, uv, p.N[i], p.W[i], np.full(len(F), p.slot), p.tile, p))

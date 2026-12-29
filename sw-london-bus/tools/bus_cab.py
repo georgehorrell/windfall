@@ -8,8 +8,8 @@ BLK, GRY, MID, SOFT = '#2a2c2d', '#454a4d', '#2b2f32', '#24272a'
 EYEV = A(*EYE)
 class Cab:
     def __init__(s): 
-        for n in 'cabtex cab cabdecal cablamps cabglass cluster etm steer pedal bird'.split(): setattr(s, n, Part(n, n))
-        s.parts = [getattr(s, n) for n in 'cabtex cab cabdecal cablamps cabglass cluster etm steer pedal bird'.split()]; s.LY = D.layout()
+        for n in 'cabtex cab cabdecal cablamps cabglass cluster etm steer pedal bird cabroof'.split(): setattr(s, n, Part(n, n))
+        s.parts = [getattr(s, n) for n in 'cabtex cab cabdecal cablamps cabglass cluster etm steer pedal bird cabroof'.split()]; s.LY = D.layout()
     def g(s, V, T, col=BLK, rough=.62, deg=38):
         """grained moulding with box-projected uv"""
         p = s.cabtex; p.add(V, T, col, rough, deg=deg); P, N = p.P[-1], p.N[-1].mean(1); a = np.abs(N).argmax(1); I = np.array([[2, 1], [0, 2], [0, 1]])[a]; p.U[-1] = np.take_along_axis(P, np.repeat(I[:, None], 3, 1), 2) / .12
@@ -100,8 +100,9 @@ def furniture(c, ctx):
     us, vs = np.linspace(-.24, .27, 9), np.linspace(-.25, .25, 9); P = np.array([[(u, -.02 + .05 * abs(v / .25) ** 3 - .05 * max(0, (u - .17) / .1) ** 2 + (.03 if u < -.2 else 0), v) for v in vs] for u in us]); V, T = grid(P); c.g(V, T[:, ::-1], se, .9, deg=80); c.g(*rbox((.50, .10, .48), .04, 2, (.01, -.065, 0)), se, .9)
     ts = np.linspace(0, 1, 12); P = np.array([[(-.23 - .12 * q - .03 * math.sin(q * 3.1) + .055 * abs(v / .25) ** 2.5, .0 + .66 * q, v * (1 - .22 * max(0, (q - .7) / .3) ** 2)) for v in vs] for q in ts]); V, T = grid(P); c.g(V, T, se, .9, deg=80); c.g(V + A(-.09, 0, 0), T[:, ::-1], '#1b1d1f', .6, deg=80); c.g(*rbox((.10, .20, .28), .045, 3, (-.40, .78, 0)), se, .9)
     c.cab.add(*tube([(0, -.10, 0), (0, -.45, 0)], .10, 12), '#17191a', .6); [c.g(*rbox((.30, .05, .06), .022, 2, (-.03, .20, q)), se, .85) for q in (-.29,)]; c.cab.add(*tube(bez([(-.26, .55, .27), (-.10, .35, .27), (.06, .02, .29)], 6), .012, 5), '#0f1011', .8); c.pop()
-    t = Part('t', 't'); cab_ceiling(t)
+    t = Part('t', 't'); cab_ceiling(t); keep, c.cabtex = c.cabtex, c.cabroof       # own mesh: the saloon mirror needs it without the rest of the cab
     for P, C in zip(t.P, t.C): c.g(P.reshape(-1, 3), np.arange(len(P) * 3).reshape(-1, 3), C[0, 0, :3], .65)
+    c.cabtex = keep
     # overhead: header lining, blind roller with the sheet a hand's width down, dome light, fan
     P0 = np.array([S(s, v, -.055 - k)[0] for v, k in ((2.425, 0), (2.425, .03), (2.425, .07), (2.425, .20)) for s in np.linspace(-1.35, 1.35, 25)]).reshape(4, 25, 3); P0[3, :, 1] = 2.392; P0[2, :, 1] = 2.40; P0[1, :, 1] = 2.403; V, T = grid(P0); c.g(V, T, '#33383b', .6, deg=60); c.g(V, T[:, ::-1], '#33383b', .6, deg=60)
     zz = np.linspace(.08, 1.12, 9); s = ZF(zz); a, _ = S(s, np.full(9, 2.395), -.085); b, _ = S(s, np.full(9, 2.345), -.075); c.cab.add(*tube(a, .016, 10), '#1a1c1d', .5); V, T = grid(np.stack([a, b])); c.g(V, T, '#4a4f52', .8, deg=80); c.g(V, T[:, ::-1], '#4a4f52', .8, deg=80); c.cab.add(*tube(b, .006, 6), '#8d9294', .35, 1); m = b[4]; c.cab.add(*tube([m, m + A(-.004, -.05, 0)], .0015, 4), '#c9c4b4', .8); V, T = lathe([(0, -.012), (.007, -.008), (.007, .006), (0, .010)], 10, axis='y'); c.cab.add(V + m + A(-.004, -.055, 0), T, '#c9c4b4', .5)
@@ -159,5 +160,5 @@ def build(pack):
     ctr = A(5.03, 2.27, .02); n = unit(unit(EYEV - ctr) + unit(A(-1, -.12, -.05))); M = frame(ctr, np.cross(A(0, 1, 0), n), A(0, 1, 0)); c.push(M); V, T = plate(rrect(-.190, -.092, .190, .092, .045, 6), .030, .008, seg=3); c.cab.add(V - A(0, 0, .028), T, '#121415', .42); c.cab.add(*tube([(0, .05, -.02), (.0, .11, -.05), (0, .15, -.03)], .010, 8), '#121415', .45); c.pop()
     c.cab.extras = dict(steer=EXTRA['steer'], bird=EXTRA['bird'], mirrors=dict(saloon=dict(m=M.T.reshape(-1).round(6).tolist(), w=.362, h=.166)))
     ex, tr, lo, cl, la = [Part(k, 'x') for k in 'vwxyz']; E.body(ex, tr)
-    for p in (c.cabtex, c.cab): p.aod = (.45, 40)
+    for p in (c.cabtex, c.cab, c.cabroof): p.aod = (.45, 40)
     pack('cab', c.parts, [c.cabtex, c.cab, ex], flat=('cabdecal', 'cablamps', 'cabglass', 'cluster', 'etm', 'steer', 'pedal', 'bird'), floor=.10)

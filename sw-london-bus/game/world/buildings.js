@@ -23,7 +23,7 @@ export async function create(ctx) {
   const [tA, tN] = arrays(alb, nrm, n, m);
   const rg = new Uint8Array(1024 * 3072 * 2); for (let i = 0, j = 0; j < rg.length; i += 4, j += 2) { rg[j] = sg[i]; rg[j + 1] = sg[i + 1]; }
   const tS = new THREE.DataTexture(rg, 1024, 3072, THREE.RGFormat); const p5 = new Uint16Array(1024 * 2048); for (let i = 0, j = 0; j < p5.length; i += 4, j++) { const t = ((j & 1) ^ (j >> 10 & 1)) * 3; p5[j] = Math.min(255, dp[i] + t) >> 3 << 11 | Math.min(255, dp[i + 1] + (t >> 1)) >> 2 << 5 | Math.min(255, dp[i + 2] + t) >> 3; }
-  const tD = new THREE.DataTexture(p5, 1024, 2048, THREE.RGBFormat, THREE.UnsignedShort565Type ?? 33635 /* UNSIGNED_SHORT_5_6_5 */);
+  const tD = new THREE.DataTexture(p5, 1024, 2048, THREE.RGBFormat, 'UNSIGNED_SHORT_5_6_5'); tD.internalFormat = 'RGB565'; // three has no name for this type, but looks unknown ones up on the context
   for (const t of [tS, tD]) { t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; }
   const U = { tA: { value: tA }, tN: { value: tN }, tS: { value: tS }, tD: { value: tD }, uWet: { value: 0 }, uNight: { value: 0 }, uLit: { value: 0 }, uShop: { value: 1 }, uTime: { value: 0 }, uGW: { value: .05 }, uGS: { value: .1 }, uOn: { value: 0 } };
   const solid = opaqueMaterial(U), detail = detailMaterial(U);

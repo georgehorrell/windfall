@@ -350,7 +350,7 @@ OV = os.path.join(ROOT, 'tools/buildings_overrides.json'); OV = json.load(open(O
 STYLES = dict(victorian=VIC, edwardian=EDW, thirties=THIRTIES, postwar=POSTWAR, parade=PARADE, modern=MODERN, shed=SHED, plain=PLAIN); WALLS = dict(stock=STOCK, red=RED, orange=ORANGE, brown=BROWN, render=RENDER, pebble=PEBBLE, rag=RAG, concrete=CONC, ashlar=ASHLAR, tile=CLAY)
 FLOOR = {VIC: 3.0, EDW: 2.9, THIRTIES: 2.65, POSTWAR: 2.7, PARADE: 3.2, MODERN: 2.9, SHED: 2.6, PLAIN: 3.0}
 bido = lambda o: '%d_%d' % (round(o.q.centroid.x), round(o.q.centroid.y)); tr = STRtree([o.q for o in bodies]); idx = {bido(o): o for o in bodies}; used = 0
-SIGNN = [v[0] for v in json.load(open(os.path.join(ROOT, 'game/assets/buildings/signs.json')))]
+SIGNK = [v[1] for v in json.load(open(os.path.join(ROOT, 'game/assets/buildings/signs.json')))]; SIGNN = [v[0] for v in json.load(open(os.path.join(ROOT, 'game/assets/buildings/signs.json')))]
 def retop(o, ov):
     rt_ = ov.get('roofType', 'keep'); had = bool(o.roofs)
     if 'eaves' in ov or 'storeys' in ov:
@@ -380,7 +380,7 @@ for ov in OV:
         if 'wall' in ov: o.wall = WALLS[ov['wall']]
         if 'roof' in ov: o.roof = dict(slate=SLATE, clay=CLAY, felt=FELT)[ov['roof']]
         if 'shopfront' in ov: o.shop = bool(ov['shopfront'])
-        if 'shopfront' in ov and ov['shopfront']: o.ov['shops'] = [SIGNN.index(u['name']) if u.get('name') in SIGNN else -1 for u in ov['shopfront']]
+        if 'shopfront' in ov and ov['shopfront']: o.ov['shops'] = [SIGNN.index(u['name']) if u.get('name') in SIGNN else ([i for i, k in enumerate(SIGNK) if k == u.get('kind')] or [-1])[(int(o.q.centroid.x) + n_) % max(1, SIGNK.count(u.get('kind')))] for n_, u in enumerate(ov['shopfront'])]
         if not o.upper: retop(o, ov)
 print('overrides', len(OV), 'used', used)
 # ---- write
@@ -478,7 +478,7 @@ for o in bodies:
             P_ = [(t, roofz(o, e.a[0] + (e.b[0] - e.a[0]) * t - e.n[0] * .02, e.a[1] + (e.b[1] - e.a[1]) * t - e.n[1] * .02)) for t in sorted(ts)]
             if any(abs(z - o.eaves) > .25 for t, z in P_): prof = [v for t, z in P_ for v in (round(t * 100), dm(max(z, o.eaves if o.kind != 'pieces' else min(o.eaves, z))))]
         W.append([dm(e.a[0] - X), dm(e.a[1] - Y), dm(e.b[0] - X), dm(e.b[1] - Y), e.code, dm(e.low if e.code == 1 and not getattr(e, 'part', False) else o.base), min(255, dm(e.kerb)) if e.code >= 3 else int(getattr(e, 'over', False))] + prof); stat[e.code] += 1
-        if e.code >= 3 and e is f and not o.upper and o.style != SHED: fronts.append([dm(e.a[0]), dm(e.a[1]), dm(e.b[0]), dm(e.b[1]), min(255, dm(e.kerb)), o.style, int(o.shop), dm(o.eaves)])
+        if e.code >= 3 and e is f and not o.upper and o.style != SHED: fronts.append([dm(e.a[0]), dm(e.a[1]), dm(e.b[0]), dm(e.b[1]), min(255, dm(e.kerb)), o.style, int(o.shop), dm(o.eaves), getattr(o, 'ov', {}).get('front', {}).get('boundary', '')])
     for h in o.holes:
         h = h if not Polygon(h).exterior.is_ccw else h[::-1]
         for i in range(len(h)): a, b = h[i], h[(i + 1) % len(h)]; W.append([dm(a[0] - X), dm(a[1] - Y), dm(b[0] - X), dm(b[1] - Y), 2, dm(o.base), 0])
@@ -508,7 +508,7 @@ for k, v in cells.items():
     if not QUICK or k in KEEP: save(k, {'b': v})
 if not QUICK: json.dump(sorted(cells), open(os.path.join(OUT, 'index.json'), 'w'), separators=(',', ':'))
 print('cells', len(cells), 'KB', tot // 1024, 'largest', mx, 'walls', dict(stat))
-if not QUICK: save('fronts', dict(units='dm', cols=['x0', 'y0', 'x1', 'y1', 'to_kerb', 'style', 'shop', 'eaves'], fronts=fronts))
+if not QUICK: save('fronts', dict(units='dm', cols=['x0', 'y0', 'x1', 'y1', 'to_kerb', 'style', 'shop', 'eaves', 'boundary'], fronts=fronts))
 
 if LIST:                                                     # every building on the R68 between Teddington and Twickenham, in driving order
     g = LineString([(a / 10, b / 10) for a, b in zip(*[iter(rd('game/data/drives.json.gz')['R68-in']['line'])] * 2)]); out = []; N = {v: k for k, v in STYLES.items()}; M = {v: k for k, v in WALLS.items()}

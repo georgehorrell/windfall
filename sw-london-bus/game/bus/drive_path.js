@@ -94,14 +94,17 @@ export function wantSpeed(tr, sim, s, o) {
   if (o.stopAt !== null && o.stopAt !== undefined) cap(o.stopAt - s, 0, 'stop');
   if (o.signal && o.signal.dist - front > -1.5 && o.signal.state !== 'g') { const d = o.signal.dist - front - 1.2; if (o.signal.state !== 'a' || d > sim.v * sim.v / 2 / 2.4) cap(d, 0, 'signal'); }
   if (o.crossing) cap(o.crossing - front - 1.6, 0, 'crossing');
-  const hw = tr.d.width / 2;
+  const hw = tr.d.width / 2; let block = null, cg = 1e9;
   for (const e of tr.seen || []) {
     const lane = tr.shift(e.s) + tr.user, gap = e.s - e.hs - s - front, side = Math.abs(e.off - lane) - e.ho - hw; if (e.s < s - 1 || gap < -front) continue;
-    if (e.person) { if (side < .55 && gap < 30) cap(gap - 2.2, 0, 'person'); continue; }
+    if (e.person) {                                                  // only someone ahead, in the road and in the way of the body, or walking into it
+      if (gap < -.4 || gap > 30 || o.ignore && o.ignore(e.o)) continue; const k = o.surf ? o.surf(e.o.x, e.o.y).kind : '', on = !k || k === 'road' || k === 'deck', to = (e.o.v || 0) * Math.sin(e.o.h - tr.line.smoothHeading(e.s)) * (e.off > lane ? -1 : 1);
+      if (side < (on ? .3 + clamp(to, 0, 1.4) * 1.1 : .02) && gap < cg) { cg = gap; block = e.o; } if (block === e.o) cap(gap - 2, 0, 'person'); continue;
+    }
     if (e.v < -1 && side < .25 && tr.avoid.some(a => a.a > s - 4)) { const a = tr.avoid.find(a => a.a > s - 4); cap(a.a - s - front - 7, 0, 'oncoming'); continue; }
     if (side < .12 && !(e.fixed && tr.avoid.length && side > -.05)) cap(gap - 2.4 - (e.v > 1 ? .5 * e.v : 0), Math.max(0, e.v), e.v < .3 ? 'blocked' : 'follow');
   }
-  return { v, why, a: slow ? -A : 0 };
+  return { v, why, a: slow ? -A : 0, person: why === 'person' ? block : null };
 }
 /* pedals for an acceleration demand */
 export function pedals(sim, want, dt, hold, ff = 0) {

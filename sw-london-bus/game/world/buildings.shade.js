@@ -106,7 +106,7 @@ export function detailMaterial(U) {
   vec2 lb = abs(p - vec2(sz.x * .5, dh * .5 - .08)) - vec2(.13, .028); if (max(lb.x, lb.y) < 0. && p.y < dh) { col = vec3(.62, .47, .2); rgh = .25; } if (length(p - vec2(sz.x * .86, dh * .48)) < .03) { col = vec3(.62, .47, .2); rgh = .2; }
   if (g > 0.) { isGlass = 1.; float lit = step(h11(sd * 3.1), uLit * 1.1); vec3 st = ty == 9 || h11(sd + 6.) < .4 ? mix(vec3(.5, .6, .45), vec3(.7, .35, .2), step(.5, vn(floor(p / .09) * 3.3 + sd))) : vec3(.42, .45, .46); col = st * .16; emi = st * vec3(1., .72, .42) * lit * 1.3 * uGW; rgh = .18; }
  } else if (ty == 20) { // pointed church window with tracery in a stone surround
-  float w = sz.x, x = p.x - w * .5, sp = sz.y - w * .8, m = .13; float r = w - m; float od = p.y < sp ? min(p.x, w - p.x) - m : w * .92 - m - length(vec2(abs(x) + w * .42, (p.y - sp) * 1.02)); od = min(od, p.y - .12); float g = od; float nl = w > 1.5 ? 2. : 1.; float hw = w / nl, lx = nl > 1. ? abs(abs(x) - hw * .5) : abs(x);
+  float w = sz.x, x = p.x - w * .5, sp = sz.y - w * .8, m = .13; float r = w - m; float od = p.y < sp ? min(p.x, w - p.x) - m : w * .92 - m - length(vec2(abs(x) + w * .42, (p.y - sp) * 1.02)); od = min(od, p.y - .12); if (od < -.13) discard; float g = od; float nl = w > 1.5 ? 2. : 1.; float hw = w / nl, lx = nl > 1. ? abs(abs(x) - hw * .5) : abs(x);
   if (nl > 1.) { float sub = p.y < sp ? hw * .5 - lx : hw * .92 - length(vec2(lx + hw * .42, p.y - sp)); float c = length(vec2(x, p.y - sp - w * .42)) - w * .17; g = min(g, max(sub - .05, max(-c - .02, 0.) > 0. ? -c - .05 : -9.)); }
   float a = clamp(g / max(fw, 1e-4) + .5, 0., 1.); vec2 q = vec2(p.x + p.y * .6, p.x - p.y * .6) / .2; float ld = min(abs(fract(q.x) - .5), abs(fract(q.y) - .5)); vec3 gl = mix(vec3(.05, .06, .07), vec3(.09, .1, .1), h21(floor(q + .5))) * mix(.35, 1., smoothstep(.0, .06, ld)); vec3 st = col * (.82 + .25 * vn(p * 5.)) * (1. - .45 * smoothstep(.12, 0., abs(od)) * step(od, 0.)); col = mix(st, gl, a); isGlass = a * .9; rgh = mix(.9, .22, a); emi = vec3(1., .7, .4) * a * uLit * uGW * .5;
  } else if (ty == 13) { isGlass = 1.; col = vec3(.1, .125, .125) * (1.2 - .5 * p.y); rgh = .08; }
@@ -119,7 +119,7 @@ export function detailMaterial(U) {
    float kind = vD.z; bool shut = vD.w > .5; float ds = .55; vec2 q = p + ray.xy / -ray.z * ds; float cw = 4.2, x = q.x / cw + h11(sd) * 3.; x = abs(fract(x * .5) * 2. - 1.); float y = clamp((q.y + (ty == 7 && sz.y < .9 ? 1.85 : 0.)) / 2.25, .01, .99); vec2 du = vec2((clamp(x, .008, .992) + mod(kind, 2.)) * .5, (floor(kind / 2.) + 1. - y) / 8.); vec2 dd = p / cw * .5; vec3 im = textureGrad(tD, du, vec2(dFdx(dd.x), 0.), vec2(0., dFdy(dd.y) * .46)).rgb; im *= im;
    inn = im; lit = shut ? 0. : step(h11(sd + 5.), uShop); if (shut) inn = mix(vec3(.55, .54, .5), vec3(.35), vn(p * vec2(2., 5.) + sd)) * .5; bright = lit; float px = h11(floor(p.x / .9) + sd); vec2 pq = vec2(fract(p.x / .9) * .9, p.y); if (kind == 2. && ty == 7 && sz.y > .9) { vec2 cq = vec2(mod(p.x, .32), mod(p.y - .25, .34)); if (p.y > .25 && p.y < 1.6 && box4(cq, vec2(.03), vec2(.29, .3)) > 0.) { inn = mix(vec3(.85), mix(vec3(.35, .45, .55), vec3(.55, .4, .3), vn(cq * 14. + floor(p.x / .32) * 7.)), step(.13, cq.y)); } }
    else if (px < .22 && ty == 7 && sz.y > .9 && box4(pq, vec2(.2, .3), vec2(.62, .9)) > 0.) inn = mix(vec3(.75), mix(vec3(.42, .4, .36), vec3(h11(px * 91.), h11(px * 17.), h11(px * 53.)) * .6, .4), step(.35, vn(pq * vec2(6., 14.) + px * 90.)));
-   emi = inn * vec3(1., .86, .66) * lit * 1.7 * uGS; inn *= .35;
+   emi = min(inn, .55) * vec3(1., .82, .58) * lit * .85 * uGS; inn *= .24;
   } else {
    bool office = vD.w > .5; float D = 2.8 + 1.6 * cs2; vec2 o = p + ray.xy / -ray.z * .1; inn = room(p, ray, sz, sd, D, office, lamp); lit = step(h11(sd * 5.3 + 2.), uLit); vec3 lc = cs2 < .14 ? vec3(.75, .88, 1.) : mix(vec3(1., .66, .34), vec3(1., .8, .56), cs); vec3 em = inn * lamp; float cur = 0.; vec3 cc = vec3(0.);
    if (!office && ty != 14 && ty != 15) {
@@ -129,7 +129,7 @@ export function detailMaterial(U) {
     else if (cs >= .9) { if (sz.y - o.y < sz.y * (.2 + .5 * h11(sd + 13.))) { cc = vec3(.76, .73, .65); cur = 1.; } }
     if (cur < .5 && cs > .3 && cs < .55 && o.y < sz.y * .52) { cc = vec3(.8, .8, .78) * (.82 + .18 * sin(o.x * 60. + sin(o.y * 3.) * .6)); cur = .62; }
    }
-   inn = mix(inn * .2, cc * .44, cur); em = mix(em * .62, cc * .34 * (.7 + .5 * smoothstep(0., sz.y, o.y)), cur); emi = em * lc * lit * 1.5 * uGW;
+   inn = mix(inn * .2, cc * .44, cur); em = mix(em * .62, cc * .34 * (.7 + .5 * smoothstep(0., sz.y, o.y)), cur); emi = em * lc * lc * lit * 1.35 * uGW;
    if (ty == 14) { inn = vec3(.03); emi *= .8; }
   }
   float edge = smoothstep(0., .055, g), tp = smoothstep(.0, .16, sz.y - p.y); inn *= .45 + .55 * edge * tp;

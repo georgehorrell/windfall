@@ -52,7 +52,7 @@ export async function create(ctx) {
     vz.copy(sd); vx.crossVectors(UP, vz).normalize(); vy.crossVectors(vz, vx); const t = l.userData.half * 2 / l.shadow.mapSize.x, a = Math.round(c.dot(vx) / t) * t, b = Math.round(c.dot(vy) / t) * t, d = c.dot(vz);
     l.target.position.set(0, 0, 0).addScaledVector(vx, a).addScaledVector(vy, b).addScaledVector(vz, d); l.position.copy(l.target.position).addScaledVector(vz, l.userData.dist); l.updateMatrix(); l.updateMatrixWorld(true); l.target.updateMatrix(); l.target.updateMatrixWorld(true);
   };
-  const flagged = new WeakSet(); let farAt = new THREE.Vector3(1e9, 0, 0), farSun = new THREE.Vector3(), farDirty = true, farAge = 0, cellCount = '';
+  const flagged = new WeakSet(); let primed = false, farAt = new THREE.Vector3(1e9, 0, 0), farSun = new THREE.Vector3(), farDirty = true, farAge = 0, cellCount = '';
   const flagCells = () => { let sig = 0; for (const c of ctx.stream.cells.values()) for (const e of c.parts.values()) if (e.obj) { sig++; if (!flagged.has(e.obj)) { flagged.add(e.obj); e.obj.traverse(m => { if (m.castShadow) m.layers.enable(3); }); farDirty = true; } } if (sig !== cellCount) { cellCount = sig; farDirty = true; } };
 
   const w = {}, tgt = {}; let snap = true, sinceEnv = 1e9, envEl = 99, envOv = -1, st = null, sinceSky = 1e9, last = { h: -1 }, exposure = 1, tiltE = 1; const lampOn = { v: 0 };
@@ -93,7 +93,7 @@ export async function create(ctx) {
     rain.update(dt, time, st, w, L); snap = false;
   }
   function shadows() {
-    const on = L.shadows && sm(0, .02, .7152 * st.sun[1] + .2126 * st.sun[0]) > 0; if (!on) { farDirty = true; return; }   // never toggle castShadow: that would recompile every material mid-drive
+    const on = L.shadows && sm(0, .02, .7152 * st.sun[1] + .2126 * st.sun[0]) > 0; if (!on && primed) { farDirty = true; return; } primed = true;   // drawn once even at night (unused maps make every lit draw fail); castShadow is never toggled, that would recompile every material mid-drive
     flagCells(); const b = state.bus, C = ctx.camera; ce.set(b.x, b.z + 1, -b.y); const cf = C.getWorldDirection(vx), fx = cf.x, fz = cf.z, fl = Math.hypot(fx, fz) || 1, e = C.matrixWorld.elements; ce.set(e[12] + fx / fl * 24, b.z + 1, e[14] + fz / fl * 24); aim(near, ce); near.shadow.needsUpdate = true;
     farAge += ctx.dt || .016; ce.set(b.x + Math.cos(b.h) * 95, b.z + 1, -(b.y + Math.sin(b.h) * 95)); const mv = Math.hypot(ce.x - farAt.x, ce.z - farAt.z);
     if (mv > 22 || farSun.dot(sd) < .99999 || (farDirty && farAge > .4)) { farAt.copy(ce); farSun.copy(sd); farDirty = false; farAge = 0; aim(far, ce); far.shadow.needsUpdate = true; }

@@ -36,7 +36,7 @@ export async function create(ctx) {
   const D = spec.dims, AN = spec.anchors, root = new THREE.Group(); root.name = 'bus'; root.rotation.order = 'YXZ'; ctx.scene.add(root); const body = new THREE.Group(); body.name = 'busBody'; root.add(body);
   const M = await makeMaterials(ctx), disp = makeDisplays(ctx, M), lampU = M.lampU, find = (g, n) => g && g.scene.getObjectByName(n);
   const put = (g, n, mat, o = {}) => { const m = find(g, n); if (!m) return null; m.updateWorldMatrix(true, false); const q = new THREE.Mesh(m.geometry, mat); q.name = n; q.applyMatrix4(m.matrixWorld); q.castShadow = !!o.cast; q.receiveShadow = o.recv !== false; if (o.order) q.renderOrder = o.order; body.add(q); return q; };
-  const sets = { ext: [], cab: [], low: [], up: [], glass: [], mir: [], shell: [], dash: [] }, put2 = (set, ...a) => { const m = put(...a); if (m) sets[set].push(m); return m; };
+  const sets = { ext: [], cab: [], low: [], up: [], glass: [], mir: [], shell: [], roof: [], dash: [] }, put2 = (set, ...a) => { const m = put(...a); if (m) sets[set].push(m); return m; };
 
   // ---- outside
   put2('ext', G, 'paint', M.paint); put2('ext', G, 'trim', M.uber); put2('ext', G, 'lamps', M.lamp, { recv: false });
@@ -58,7 +58,7 @@ export async function create(ctx) {
   for (const [set, n, mat] of [['low', 'lower', M.inside], ['up', 'upper', M.insideUp], ['low', 'seatsL', M.cloth], ['up', 'seatsU', M.clothUp], ['low', 'lampsIn', M.lampIn], ['up', 'lampsUp', M.lampIn]]) put2(set, GI, n, mat, { recv: true });
   put2('low', GI, 'ledIn', disp.ledMat, { recv: false });
   for (const [n, mat] of [['cab', M.cab], ['cabdecal', M.cabDecal], ['cablamps', M.lampIn]]) put2('cab', GC, n, mat);
-  put2('dash', GC, 'cabtex', M.cabTex);
+  put2('dash', GC, 'cabtex', M.cabTex); put2('roof', GC, 'cabroof', M.cabTex);
   if (disp.clusterMat) { put2('cab', GC, 'cluster', disp.clusterMat, { recv: false }); put2('cab', GC, 'etm', disp.etmMat, { recv: false }); }
   put2('cab', GC, 'cabglass', M.screen, { recv: false, order: 8 });
   for (const m of dm) { body.add(m.mesh); sets[m.set].push(m.mesh); }
@@ -72,7 +72,7 @@ export async function create(ctx) {
   function setView(c) {
     if (c === view) return; view = c; const cab = c === 'cab', out = c === 'chase' || c === 'road' || c === 'mirror', sal = c === 'saloon';
     const on = (k, v) => { for (const m of sets[k]) m.visible = v; };
-    on('ext', out); on('cab', cab); on('low', c !== 'mirror'); on('up', c === 'chase' || c === 'road' || c === 'upper'); on('dash', cab || c === 'chase' || c === 'road'); on('shell', c === 'chase' || c === 'road'); on('mir', cab || c === 'chase' || c === 'road'); on('glass', !sal && c !== 'mirror'); movG.mesh.visible = true; mov.mesh.visible = c !== 'mirror';
+    on('ext', out); on('cab', cab); on('low', c !== 'mirror'); on('up', c === 'chase' || c === 'road' || c === 'upper'); on('roof', cab || sal || c === 'chase' || c === 'road'); on('dash', cab || c === 'chase' || c === 'road'); on('shell', c === 'chase' || c === 'road'); on('mir', cab || c === 'chase' || c === 'road'); on('glass', !sal && c !== 'mirror'); movG.mesh.visible = true; mov.mesh.visible = c !== 'mirror';
     for (const k in mirrors) mirrors[k].visible = k === 'saloon' ? cab : cab || c === 'chase' || c === 'road'; M.setView(c);
   }
   // ---- motion

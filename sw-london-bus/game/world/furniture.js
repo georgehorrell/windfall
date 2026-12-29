@@ -1,13 +1,14 @@
 // Street furniture: real models, instanced around the camera. Placement comes from net.furniture() and net.poles(); this file turns kinds into parts, deals them out by distance and drives lamps, signals and beacons.
 import * as THREE from 'three';
 import { cellKey, CELL, hash2 } from '../core/geo.js';
+import { gzJson } from '../core/data.js';
 import { MODELS, COL } from './furniture_models.js';
 import { createSheet, dirH } from './furniture_signs.js';
 /* model: [capacity, visible to (m), detailed to (m, 0 = one level), casts into the wide shadow cascade] */
-const SPEC = { lampLed: [150, 420, 55, 1], lampOld: [100, 420, 55, 1], lampHeritage: [60, 420, 45, 1], signal: [60, 380, 60, 1], ped: [50, 200, 50, 0], button: [50, 60, 0, 0], belisha: [24, 380, 50, 1], bollard: [60, 130, 0, 0], bollardHeritage: [60, 130, 0, 0], bollardWood: [60, 130, 0, 0], rail: [80, 170, 0, 0], bin: [40, 150, 0, 0], cabinet: [40, 170, 0, 0], postbox: [16, 260, 0, 1], phone: [8, 300, 0, 1], bench: [30, 130, 0, 0], legs: [30, 60, 0, 0], post: [130, 170, 40, 0], wheelie: [90, 100, 0, 0], cycle: [70, 110, 0, 0], stop: [24, 260, 45, 1], shelter: [14, 320, 0, 1], cone: [30, 120, 0, 0], barrier: [12, 160, 0, 0] }, PLATES = 260;
+const SPEC = { lampLed: [150, 420, 55, 1], lampOld: [100, 420, 55, 1], lampHeritage: [60, 420, 45, 1], signal: [60, 380, 60, 1], ped: [50, 200, 50, 0], button: [50, 60, 0, 0], belisha: [24, 380, 50, 1], bollard: [60, 130, 0, 0], bollardHeritage: [60, 130, 0, 0], bollardWood: [60, 130, 0, 0], rail: [80, 170, 0, 0], bin: [40, 150, 0, 0], cabinet: [40, 170, 0, 0], postbox: [16, 260, 0, 1], phone: [8, 300, 0, 1], bench: [30, 130, 0, 0], legs: [30, 60, 0, 0], post: [130, 170, 40, 0], wheelie: [90, 100, 0, 0], cycle: [70, 110, 0, 0], stop: [24, 260, 45, 1], shelter: [14, 320, 0, 1], cone: [30, 120, 0, 0], barrier: [18, 160, 0, 0], scaffold: [12, 330, 45, 1], ladder: [3, 120, 0, 0], spoil: [3, 120, 0, 0] }, PLATES = 260;
 const PAINT = { black: [.012, .013, .014], blue: [.02, .07, .2], green: [.02, .1, .04], brown: [.09, .045, .02], grey: [.12, .12, .125] };
 export async function create(ctx) {
-  const root = new THREE.Group(); root.name = 'furniture'; root.matrixAutoUpdate = false; ctx.scene.add(root); const sheet = await createSheet(ctx);
+  const root = new THREE.Group(); root.name = 'furniture'; root.matrixAutoUpdate = false; ctx.scene.add(root); const sheet = await createSheet(ctx), works = await gzJson('assets/furniture/works.json.gz').catch(() => ({}));
   const U = { uGlow: { value: [0, 1, 2, 3, 4, 5].map(() => new THREE.Vector3()) }, uWetF: { value: 0 }, sheet: { value: sheet.tex }, uPlate: { value: .0 } };
   const LIFT = 'attribute vec4 fin; attribute vec4 iS; attribute vec3 iC;\n', lift = '#include <begin_vertex>\ntransformed.y += fin.w * iS.w;\n';
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5 }); mat.onBeforeCompile = s => { Object.assign(s.uniforms, U);
@@ -29,7 +30,7 @@ export async function create(ctx) {
   const pa = ['iP', 'iR', 'iW'].map(k => { const a = new THREE.InstancedBufferAttribute(new Float32Array(PLATES * 4), 4); a.setUsage(THREE.DynamicDrawUsage); pg.setAttribute(k, a); return a; });
   const pm = new THREE.MeshStandardMaterial({ roughness: .42, side: THREE.DoubleSide }); pm.onBeforeCompile = s => { Object.assign(s.uniforms, U);
     s.vertexShader = 'attribute vec4 iP, iR, iW; varying vec2 vUvP; varying float vLit;\n' + s.vertexShader.replace('#include <beginnormal_vertex>', 'float pc = cos( iP.w ), ps = sin( iP.w ); vec3 objectNormal = vec3( pc, 0., - ps );').replace('#include <begin_vertex>', 'vec3 q = vec3( 0., position.y * iW.y, position.z * iW.x ); vec3 transformed = iP.xyz + vec3( q.z * ps, q.y, q.z * pc ); vUvP = iR.xy + vec2( .5 - position.z, .5 - position.y ) * iR.zw; vLit = iW.z;');
-    s.fragmentShader = 'varying vec2 vUvP; varying float vLit; uniform sampler2D sheet; uniform vec3 uGlow[ 6 ];\n' + s.fragmentShader.replace('#include <map_fragment>', 'vec4 tp = texture2D( sheet, vUvP ); if ( tp.a < .5 ) discard; diffuseColor.rgb = gl_FrontFacing ? tp.rgb : vec3( .33, .34, .34 );').replace('#include <emissivemap_fragment>', 'if ( gl_FrontFacing ) totalEmissiveRadiance += tp.rgb * uGlow[ 5 ] * vLit;'); };
+    s.fragmentShader = 'varying vec2 vUvP; varying float vLit; uniform sampler2D sheet; uniform vec3 uGlow[ 6 ];\n' + s.fragmentShader.replace('#include <map_fragment>', 'vec4 tp = texture2D( sheet, vUvP ); if ( tp.a < .5 ) discard; diffuseColor.rgb = gl_FrontFacing ? tp.rgb : vec3( .15, .155, .155 );').replace('#include <emissivemap_fragment>', 'if ( gl_FrontFacing ) totalEmissiveRadiance += tp.rgb * uGlow[ 5 ] * vLit;'); };
   const plates = new THREE.Mesh(pg, pm); plates.name = 'sign plates'; plates.frustumCulled = false; plates.matrixAutoUpdate = false; plates.receiveShadow = true; root.add(plates);
 
   /* ---- records: one item -> parts [{model, x, y, z, h, lift, c, glass}] and plates [{x, y, z, h, w, hh, rect | slot}] */
@@ -53,6 +54,8 @@ export async function create(ctx) {
       case 'parksign': post(2.35, front(-.045)); s(2.12, .4, .4, /permit/i.test(o.text || 'permit') && !/\d/.test(o.text || '') ? { rect: R.bay } : { slot: 'small', key: 's' + o.text, o }); break;
       case 'wheelie': { const n = o.n || 1; for (let i = 0; i < n; i++) p('wheelie', { ...front((seed >> i & 3) * .03, (i - (n - 1) / 2) * .66), h: h + ((seed >> i * 2 & 7) - 3.5) * .035, c: PAINT[(o.cols || [])[i]] || PAINT[['black', 'blue', 'green'][i % 3]] }); break; }
       case 'cyclestand': for (let i = 0; i < (o.n || 3); i++) p('cycle', front(0, (i - ((o.n || 3) - 1) / 2) * .9)); break;
+      case 'scaffold': for (let i = 0; i < o.bays; i++) p('scaffold', { ...front(0, (i - (o.bays - 1) / 2) * 2.1), z: z - .04, lift: Math.max(0, o.eaves - 4.5) }); p('ladder', { ...front(0, (o.bays - 1) * 1.05 * (seed & 1 ? 1 : -1)), z: z - .04 }); break;
+      case 'dig': { p('spoil'); for (const l of [-.97, .97]) { p('barrier', front(1.02, l)); p('barrier', { ...front(-1.02, l), h: h + Math.PI }); } for (const s of [1, -1]) p('barrier', { ...front(0, s * 1.98), h: h + s * Q }); p('cone', front(1.4, 2.35)); p('cone', front(1.35, -2.4)); post(1.55, front(-.045 + 1.25, 2.9)); s(1.3, .6, .6, { rect: R.works }, front(1.25, 2.9)); break; }
       case 'cone': p('cone'); break; case 'barrier': p('barrier'); break;
       case 'pole': { // bus stop: flag towards oncoming drivers, case beneath, shelter behind
         const a = h + Math.PI, f = { h: a }; p('stop', f); const L = (d, l) => ({ x: o.x + Math.cos(a) * d + Math.sin(a) * l, y: o.y + Math.sin(a) * d - Math.cos(a) * l }), k = { slot: 'flag', key: 'f' + o.key, o };
@@ -65,7 +68,7 @@ export async function create(ctx) {
   }
   async function load(cx, cy) {
     const N = ctx.mods.net; if (!N || !N.furniture) return; const k = cellKey(cx, cy); if (cells.has(k)) return; const rec = []; cells.set(k, rec); let list = [];
-    try { list = await N.furniture(cx, cy) || []; } catch (e) { ctx.warn('furniture', e); } for (const o of list) rec.push(expand(o)); if (N.poles) for (const p of await N.poles(cx, cy) || []) rec.push(expand({ kind: 'pole', ...p, x: p.flag ? p.flag.x : p.x, y: p.flag ? p.flag.y : p.y, routes: (p.routes || []).map(r => typeof r === 'string' ? r.replace(/-(in|out)$/, '') : r.route || r).filter((r, i, a) => a.indexOf(r) === i) })); dirty = true;
+    try { list = await N.furniture(cx, cy) || []; } catch (e) { ctx.warn('furniture', e); } for (const o of list) rec.push(expand(o)); for (const [kind, x, y, h, a, b] of works[k] || []) rec.push(expand({ kind, x, y, h, bays: a, eaves: b })); if (N.poles) for (const p of await N.poles(cx, cy) || []) rec.push(expand({ kind: 'pole', ...p, x: p.flag ? p.flag.x : p.x, y: p.flag ? p.flag.y : p.y, routes: (p.routes || []).map(r => typeof r === 'string' ? r.replace(/-(in|out)$/, '') : r.route || r).filter((r, i, a) => a.indexOf(r) === i) })); dirty = true;
   }
   const at = new THREE.Vector3(1e9, 0, 0), live = [], mtx = new THREE.Matrix4(), qt = new THREE.Quaternion(), YA = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), sc = new THREE.Vector3(); let dirty = true;
   function deal() {

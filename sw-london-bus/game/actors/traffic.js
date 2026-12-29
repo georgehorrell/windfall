@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { gltf } from '../core/assets.js';
 import { CELL, clamp, damp, hash2, rng, wrapAngle } from '../core/geo.js';
 import { createFleet, pickPaint, PLATES } from './cars.js';
-import { Sim, Hash, overlap, KINDS } from './traffic_sim.js';
+import { Sim, Hash, overlap, KINDS, clearOfLanes } from './traffic_sim.js';
 
 const HOURS = [.10, .07, .06, .06, .09, .22, .5, .85, 1, .85, .75, .75, .8, .8, .85, 1, 1, 1, .95, .75, .55, .42, .32, .2];     // demand by hour
 const PARK = [['hatch', 21], ['supermini', 19], ['suvs', 16], ['suvl', 11], ['estate', 8], ['saloon', 7], ['evx', 10], ['van', 5], ['taxi', 1.2], ['tipper', .9]];
@@ -45,7 +45,7 @@ export async function create(ctx) {
         const r = rng(hash2(Math.round(p.x * 10), Math.round(p.y * 10)) + 11); const fill = p.kind === 'drive' ? .62 : p.kind === 'bay' ? .8 : .78; if (r() > fill) return;
         let t = r() * 99.1, kind = 'hatch'; for (const [k, w] of PARK) if ((t -= w) <= 0) { kind = k; break; } const room = (p.len || 5) - .35; if (dims[kind].len > room) kind = dims.hatch.len <= room ? 'hatch' : dims.supermini.len <= room ? 'supermini' : null; if (!kind) return;
         const D = dims[kind], flip = r() < (p.kind === 'drive' ? .3 : .26) ? Math.PI : 0, h = p.h + flip + (r() - .5) * .045, o = { id: 'p' + cx + '_' + cy + '_' + i, kind, x: p.x - Math.sin(p.h) * (r() - .5) * .14 + Math.cos(p.h) * (r() - .5) * Math.min(.5, room - D.len), y: p.y + Math.cos(p.h) * (r() - .5) * .14, h, len: D.len, wid: D.wid, v: 0, parked: true, steer: (r() - .5) * .5 * (r() < .3 ? 1 : .15) };
-        dress(o, r); if (list.some(q => overlap(q, o, .1))) return; if (busOb && overlap(busOb, o, 1)) return; list.push(o);
+        dress(o, r); if (list.some(q => overlap(q, o, .1))) return; if (busOb && overlap(busOb, o, 1) || p.kind !== 'drive' && !clearOfLanes(N, o)) return; list.push(o);
       });
       g.userData.list = list; g.visible = false; const old = cells.get(cx + '_' + cy); if (old) drop(old); cells.set(cx + '_' + cy, list); for (const o of list) { statics.add(o); poseParked(o); } return g;
     },
@@ -58,8 +58,8 @@ export async function create(ctx) {
   // ---- moving vehicles: the simulation and its surroundings
   const cam = new THREE.Vector3(), hidden = v => { const dx = v.x - cam.x, dy = v.y + cam.z, d = Math.hypot(dx, dy); if (d > 260) return true; if (Math.hypot(v.x - B.x, v.y - B.y) < 40) return false; SP.center.set(v.x, (v.z || 0) + 1, -v.y); SP.radius = 4; return d > 60 && !FR.intersectsSphere(SP); };
   const people = (x, y, r) => { const p = ctx.mods.people; if (!p || !p.obstaclesNear) return []; const a = p.obstaclesNear(x, y, r) || []; for (const o of a) { o.person = true; o.len ||= .5; o.wid ||= .5; } return a; };
-  function start() { sim = new Sim({ net: net(), bus: () => busOb, busAhead, people, blocks, emit: (n, d) => { ctx.emit(n, d); if (n === 'honk') ctx.emit('sfx', { name: 'honk', ...d }); }, hidden, get route() { return route && ctx.data.routes[route].drive; } }, dims); sim.onRemove = hide; obj.sim = sim; }
-  const target = () => { const h = ctx.state.env.hour, i = Math.floor(h) % 24, f = h - Math.floor(h); return Math.round([24, 34, 44][tier()] * (HOURS[i] * (1 - f) + HOURS[(i + 1) % 24] * f)); };
+  function start() { sim = new Sim({ net: net(), bus: () => busOb, busAhead, people, blocks, parked: (x, y, r) => statics.near(x, y, r, _pk), emit: (n, d) => { ctx.emit(n, d); if (n === 'honk') ctx.emit('sfx', { name: 'honk', ...d }); }, hidden, get route() { return route && ctx.data.routes[route].drive; } }, dims); sim.onRemove = hide; obj.sim = sim; }
+  const _pk = [], target = () => { const h = ctx.state.env.hour, i = Math.floor(h) % 24, f = h - Math.floor(h); return Math.round([24, 34, 44][tier()] * (HOURS[i] * (1 - f) + HOURS[(i + 1) % 24] * f)); };
   function tryspawn(rMin, rMax, initial) {
     const N = net(), a = sim.R() * 7, r = rMin + sim.R() * (rMax - rMin), x = B.x + Math.cos(a) * r, y = B.y + Math.sin(a) * r, L = N.lanesNear(x, y, 30).filter(l => l.kind === 'road' && l.line.length > 14 && l.next.length); if (!L.length) return false;
     let sum = 0; const w = L.map(l => { const q = (l.route ? 6 : 1) * (l.cls <= 2 ? 3 : l.cls <= 4 ? 1.6 : .35); sum += q; return q; }); let t = sim.R() * sum, l = L[0]; for (let i = 0; i < L.length; i++) if ((t -= w[i]) <= 0) { l = L[i]; break; }

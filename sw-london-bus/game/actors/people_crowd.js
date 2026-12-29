@@ -71,9 +71,9 @@ export class Crowd {
   }
   /* stay out of the way of the bus. Returns true while it takes over the figure */
   dodge(p, dt, b) {
-    const C = Math.cos(b.h), S = Math.sin(b.h), dx = p.x - b.x, dy = p.y - b.y, u = dx * C + dy * S, w = -dx * S + dy * C, g = Math.abs(w) - 1.275, v = Math.abs(b.v); p.aware = Math.max(0, (p.aware || 0) - dt);
-    if (u > -7 && u < 7.5 + v * 1.3 && g < 1.05 && (v > .6 || g < .22 && u < 5.7 && u > -5.6)) {
-      const hot = g < .42 || p.role === 'cross' && p.cross && p.cross.on, sg = w >= 0 ? 1 : -1; let vo = hot ? 3.4 : 1.15, nx = -S * sg, ny = C * sg; if (this.W.blocked(p.x + nx * .4, p.y + ny * .4)) { vo = hot && g < 0 ? 3.4 : 0; } p.x += nx * vo * dt; p.y += ny * vo * dt; if (g < .05 && u < 5.6 && u > -5.6) { p.x += nx * (.05 - g) * Math.min(1, dt * 14); p.y += ny * (.05 - g) * Math.min(1, dt * 14); }
+    const C = Math.cos(b.h), S = Math.sin(b.h), dx = p.x - b.x, dy = p.y - b.y, u = dx * C + dy * S, w = -dx * S + dy * C, g = Math.abs(w) - 1.275, v = Math.abs(b.v); p.aware = Math.max(0, (p.aware || 0) - dt); const shut = Math.max(b.doors || 0, b.doorRear || 0) < .3;   // doors shut: about to pull away, so keep well back
+    if (u > -7 && u < 7.5 + v * 1.3 && g < 1.05 && (v > .6 || g < (shut ? .95 : .22) && u < (shut ? 8 : 5.7) && u > -6.2)) {
+      const hot = g < .42 && v > .6 || g < .05 || p.role === 'cross' && p.cross && p.cross.on, sg = w >= 0 ? 1 : -1; let vo = hot ? 3.4 : 1.15, nx = -S * sg, ny = C * sg; if (this.W.blocked(p.x + nx * .4, p.y + ny * .4)) { vo = hot && g < 0 ? 3.4 : 0; } p.x += nx * vo * dt; p.y += ny * vo * dt; if (g < .05 && u < 5.6 && u > -5.6) { p.x += nx * (.05 - g) * Math.min(1, dt * 14); p.y += ny * (.05 - g) * Math.min(1, dt * 14); }
       const face = hot ? Math.atan2(ny, nx) : Math.atan2(-ny, -nx); p.h = wrapAngle(p.h + clamp(wrapAngle(face - p.h), -9 * dt, 9 * dt)); p.sp = hot ? 3 : vo ? -1.1 : 0; p.v = 0; p.dodging = .55; if (hot && !p.leap && g < .3) p.leap = .42; p.look = { x: 1, z: 0 }; p.aware = 1.6;
     } else if (!((p.dodging = (p.dodging || 0) - dt) > 0)) { p.lift = 0; p.leap = 0; return false; } else if (p.dodging < .4) p.sp = p.v = 0;
     if (p.leap > 0) { p.leap -= dt; p.lift = Math.max(0, Math.sin(Math.PI * clamp(p.leap / .42, 0, 1))) * .24; if (p.leap <= 0) { p.leap = -1; p.lift = 0; } } p.z = damp(p.z, this.W.z(p.x, p.y), 14, dt); if (p.L && p.role === 'walk') { const n = this.line(p.L).nearest(p.x, p.y, p.s, 12); p.s = n.s; p.lat = n.off; } return true;
@@ -103,7 +103,7 @@ export class Crowd {
   maybeCross(p) {
     const W = this.W, net = W.ctx.mods.net; p.xcool = .9; if (!net || !net.crossings) return; if (!this.cross) { this.cross = new Map(); for (const c of net.crossings) { const X = -Math.sin(c.h) * c.len / 2, Y = Math.cos(c.h) * c.len / 2; for (const s of [1, -1]) { const k = key(Math.floor((c.x + X * s) / 8) + 9000 & 4095, Math.floor((c.y + Y * s) / 8) + 9000 & 4095); (this.cross.get(k) || this.cross.set(k, []).get(k)).push([c, s, c.x + X * s, c.y + Y * s]); } } }
     const a = Math.floor(p.x / 8) + 9000, b = Math.floor(p.y / 8) + 9000; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const [c, s, x, y] of this.cross.get(key(a + i & 4095, b + j & 4095)) || []) if (Math.hypot(x - p.x, y - p.y) < 3) {
-      p.xcool = 14; if (W.R() > .42) return; const f = (W.R() - .5) * (c.width - .9), ux = -Math.sin(c.h) * s, uy = Math.cos(c.h) * s, ox = Math.cos(c.h) * f, oy = Math.sin(c.h) * f; p.role = 'cross'; p.cross = { c, ax: x + ux * .55 + ox, ay: y + uy * .55 + oy, bx: c.x - ux * (c.len / 2 + 1.1) + ox, by: c.y - uy * (c.len / 2 + 1.1) + oy, on: false, t: 0, at: false }; return;
+      p.xcool = 14; if (W.R() > .42) return; const f = (W.R() - .5) * (c.width - .9), ux = -Math.sin(c.h) * s, uy = Math.cos(c.h) * s, ox = Math.cos(c.h) * f, oy = Math.sin(c.h) * f; p.role = 'cross'; p.cross = { c, ax: x + ux * .95 + ox, ay: y + uy * .95 + oy, bx: c.x - ux * (c.len / 2 + 1.1) + ox, by: c.y - uy * (c.len / 2 + 1.1) + oy, on: false, t: 0, at: false }; return;
     }
   }
   clear(c, b) {                                                          // nothing bearing down on the crossing

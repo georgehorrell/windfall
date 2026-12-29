@@ -46,7 +46,7 @@ export function createCams(ctx, drive) {
     return best;
   }
   function roadside(dt) {
-    if (road) { const d = Math.hypot(road.x - b.x, road.y - b.y), c = Math.cos(b.h) * (road.x - b.x) + Math.sin(b.h) * (road.y - b.y); if (c < -13 || d > 75) road = null; }
+    if (road) { const d = Math.hypot(road.x - b.x, road.y - b.y), c = Math.cos(b.h) * (road.x - b.x) + Math.sin(b.h) * (road.y - b.y); if (c < 7.5 || d > 75) road = null; }
     if (!road) { road = pick(clamp(20 + b.v * 2.2, 20, 42)); cutNow = true; } if (!road) return chase(dt);
     const d = Math.hypot(road.x - b.x, road.y - b.y), f = clamp((d - 6) / 25, 0, 1), [ax, ay, az] = world(lerp(1.5, 3.5, f), 0, 1.75); const sway = Math.sin(t * .9) * .012; eye.set(road.x + sway, road.z + road.up + Math.sin(t * 1.3) * .01, -road.y); aim.set(ax, az, -ay); if (cutNow) look.copy(aim); else look.lerp(aim, 1 - Math.exp(-dt * 7));
     cam.position.copy(eye); cam.up.set(0, 1, 0); cam.lookAt(look); setFov(clamp(vf(lerp(78, 34, sm(d / 42))), 16, 60), dt, .15);
