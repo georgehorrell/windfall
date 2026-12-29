@@ -46,16 +46,17 @@ const FOG = /* glsl */`
 C.opaque_fragment = C.opaque_fragment + '\n' + FOG + '#if defined( OPAQUE ) && defined( USE_FOG ) && ! defined( TONE_MAPPING )\n gl_FragColor.a = length( fxVw );\n#endif\n';
 C.fog_fragment = FOG;
 
-/* ---- sun: two cascades from two directional lights that share one direction; the second adds no light of its own ---- */
+/* ---- sun: three maps (still and near, still and far, moving) from three directional lights that share one direction; only the first adds light ---- */
 const DIR0 = C.lights_fragment_begin.indexOf('#if ( NUM_DIR_LIGHTS > 0 )'), DIR1 = C.lights_fragment_begin.indexOf('#if ( NUM_RECT_AREA_LIGHTS > 0 )');
 const SUN = /* glsl */`
 #if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )
   directLight.color = directionalLights[ 0 ].color; directLight.direction = directionalLights[ 0 ].direction; directLight.visible = true;
-  #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS == 2
+  #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS == 3
   if ( receiveShadow && directLight.color.r > 1e-4 && dot( geometryNormal, directLight.direction ) > 0. ) {
     vec2 fxA = abs( vDirectionalShadowCoord[ 0 ].xy - .5 ), fxB = abs( vDirectionalShadowCoord[ 1 ].xy - .5 ); float fxN = 1. - smoothstep( .44, .49, max( fxA.x, fxA.y ) ), fxF = 1. - smoothstep( .42, .49, max( fxB.x, fxB.y ) ), fxS = 1.;
     if ( fxN < 1. && fxF > 0. ) fxS = mix( 1., getShadow( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ].shadowMapSize, 1., directionalLightShadows[ 1 ].shadowBias, directionalLightShadows[ 1 ].shadowRadius, vDirectionalShadowCoord[ 1 ] ), fxF );
     if ( fxN > 0. ) fxS = mix( fxS, getShadow( directionalShadowMap[ 0 ], directionalLightShadows[ 0 ].shadowMapSize, 1., directionalLightShadows[ 0 ].shadowBias, directionalLightShadows[ 0 ].shadowRadius, vDirectionalShadowCoord[ 0 ] ), fxN );
+    vec2 fxC = abs( vDirectionalShadowCoord[ 2 ].xy - .5 ); if ( fxS > .01 && max( fxC.x, fxC.y ) < .495 ) fxS *= getShadow( directionalShadowMap[ 2 ], directionalLightShadows[ 2 ].shadowMapSize, 1., directionalLightShadows[ 2 ].shadowBias, directionalLightShadows[ 2 ].shadowRadius, vDirectionalShadowCoord[ 2 ] );   /* bus, cars, people */
     directLight.color *= fxS;
   }
   #elif defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS == 1

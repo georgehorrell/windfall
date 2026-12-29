@@ -29,7 +29,7 @@ import { createLamps } from './lamps.js';
 import { createPost } from './post.js';
 import { createRain } from './rain.js';
 import { createPerf } from './perf.js';
-import { tile, NEAR_LAYER } from './tiles.js';
+import { createQuality } from './quality.js';
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, KEYS = ['ov', 'dark', 'ext', 'H', 'hide', 'wet', 'rain'];
 export async function create(ctx) {
   const { scene, renderer: r, state, q } = ctx, env = state.env, Q = ctx.quality; if (q.has('tier')) Q.tier = +q.get('tier'); Q.scale ??= 1;
@@ -38,7 +38,7 @@ export async function create(ctx) {
   /* the target's alpha channel is a distance, so blended surfaces must leave it alone */
   const gl = r.getContext(), bfs = gl.blendFuncSeparate.bind(gl); gl.blendFuncSeparate = (a, b, c, d) => a === gl.SRC_ALPHA || b === gl.ONE_MINUS_SRC_ALPHA ? bfs(a, b, gl.ZERO, gl.ONE) : bfs(a, b, c, d);
   if (q.has('shot') || q.has('perf')) { const add = scene.add; scene.add = function (...o) { const m = /(?:world|bus|actors|fx|play|audio)\/([a-z]+)[^\n]*/.exec(new Error().stack.replace(/fx\/light\.js:[^\n]*scene\.add[^\n]*/i, '').split('\n').filter(l => !/Object\.add|Scene\.add|scene\.add/.test(l)).join('\n')); if (m) for (const x of o) x.userData.mod ??= m[1]; return add.apply(this, o); }; }   // lets tools/light_perf.mjs attribute cost
-  const sky = await createSky(ctx), lamps = createLamps(ctx), post = createPost(ctx), rain = createRain(ctx), perf = createPerf(ctx);
+  const sky = await createSky(ctx), lamps = createLamps(ctx), post = createPost(ctx), rain = createRain(ctx), perf = createPerf(ctx); ctx.quality.control = createQuality(ctx, post, () => ctx.mods.light, perf);
   if (q.has('nopost')) post.P.enabled = false; if (q.has('noao')) post.P.ao = 0;
 
   /* two shadow cascades; light 1 adds nothing itself (see chunks.js) */
@@ -47,24 +47,29 @@ export async function create(ctx) {
     s.map = new THREE.WebGLRenderTarget(size, size, { format: THREE.RedFormat, generateMipmaps: false }); const d = s.map.depthTexture = new THREE.DepthTexture(size, size, THREE.UnsignedShortType); d.format = THREE.DepthFormat; d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter;
     c.updateProjectionMatrix(); l.matrixAutoUpdate = l.target.matrixAutoUpdate = false; l.userData.half = half; l.userData.dist = far * .55; scene.add(l, l.target); return l;
   };
-  const near = mk(Q.tier ? 2048 : 1024, 34, 420, -.0004, .045, 2.0), far = mk(Q.tier > 1 ? 2048 : 1536, 185, 900, -.0006, .28, 1.3); near.name = 'sun'; far.name = 'sunFar'; far.shadow.camera.layers.set(3); near.shadow.camera.layers.enable(NEAR_LAYER); far.color.set(0);
+  /* near: everything that stands still within 44 m, sharp, drawn again only every few metres. far: the same out to 185 m. moving: bus, cars and people, every frame. */
+  const near = mk(Q.tier ? 2048 : 1024, 44, 420, -.0004, .05, 1.7), far = mk(Q.tier > 1 ? 2048 : 1536, 185, 900, -.0006, .28, 1.3), moving = mk(Q.tier > 1 ? 2048 : 1024, 34, 420, -.0006, .06, 1.2); near.name = 'sun'; far.name = 'sunFar'; moving.name = 'sunMoving';
+  near.shadow.camera.layers.set(5); far.shadow.camera.layers.set(3); moving.shadow.camera.layers.set(6); far.color.set(0); moving.color.set(0);
   const vx = new THREE.Vector3(), vy = new THREE.Vector3(), vz = new THREE.Vector3(), ce = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), sd = new THREE.Vector3(0, 1, 0);
   const aim = (l, c) => {                                                                                                // centre snapped to whole shadow texels so edges do not crawl
     vz.copy(sd); vx.crossVectors(UP, vz).normalize(); vy.crossVectors(vz, vx); const t = l.userData.half * 2 / l.shadow.mapSize.x, a = Math.round(c.dot(vx) / t) * t, b = Math.round(c.dot(vy) / t) * t, d = c.dot(vz);
     l.target.position.set(0, 0, 0).addScaledVector(vx, a).addScaledVector(vy, b).addScaledVector(vz, d); l.position.copy(l.target.position).addScaledVector(vz, l.userData.dist); l.updateMatrix(); l.updateMatrixWorld(true); l.target.updateMatrix(); l.target.updateMatrixWorld(true);
   };
-  const flagged = new WeakSet(); let primed = false, farAt = new THREE.Vector3(1e9, 0, 0), farSun = new THREE.Vector3(), farDirty = true, farAge = 0, cellCount = '';
-  const flagCells = () => { let sig = 0; for (const c of ctx.stream.cells.values()) for (const e of c.parts.values()) if (e.obj) { sig++; if (!flagged.has(e.obj)) { flagged.add(e.obj); const big = []; e.obj.traverse(m => { if (m.castShadow) { m.layers.enable(3); if (m.isMesh && !m.isInstancedMesh && !m.isBatchedMesh) big.push(m); } }); if (!q.has('notiles')) for (const m of big) tile(m, c => c === near.shadow.camera); farDirty = true; } } if (sig !== cellCount) { cellCount = sig; farDirty = true; } };
+  const flagged = new WeakSet(), at = { near: new THREE.Vector3(1e9, 0, 0), far: new THREE.Vector3(1e9, 0, 0) }, sunAt0 = { near: new THREE.Vector3(), far: new THREE.Vector3() }, dirty = { near: true, far: true }, age = { near: 0, far: 0 }; let primed = false, cellCount = '', scanT = 0;
+  const flagCells = () => { let sig = 0; for (const c of ctx.stream.cells.values()) for (const e of c.parts.values()) if (e.obj) { sig++; if (!flagged.has(e.obj)) { flagged.add(e.obj); e.obj.traverse(m => { if (m.castShadow) { m.layers.enable(3); if (m.layers.mask & 1) m.layers.enable(5); } }); dirty.near = dirty.far = true; } } if (sig !== cellCount) { cellCount = sig; dirty.near = dirty.far = true; } };
+  /* twice a second: whatever stands outside the streamed cells is either street furniture and trees (still) or it moves. Also: three draws see-through two-sided things twice and rebuilds their shader key every time, for no visible gain. */
+  const scan = () => { const cells = new Set(); for (const c of ctx.stream.cells.values()) for (const e of c.parts.values()) if (e.obj) cells.add(e.obj);
+    for (const o of scene.children) { const still = cells.has(o) || /^(nature|trees|tree |furniture|garden|refuge|buildings|ground)/.test(o.name || '') || /^(nature|furniture)/.test(o.userData.mod || ''); o.traverse(m => { if (m.castShadow && (m.layers.mask & 1)) m.layers.enable(still ? 5 : 6); const M = m.material; if (M) for (const x of Array.isArray(M) ? M : [M]) if (x.transparent && x.side === THREE.DoubleSide) x.forceSinglePass = true; }); } };
 
   const w = {}, tgt = {}; let snap = true, sinceEnv = 1e9, envEl = 99, envOv = -1, st = null, sinceSky = 1e9, last = { h: -1 }, exposure = 1, tiltE = 1; const lampOn = { v: 0 };
   const glow = {}, nits = cd => cd * (st ? st.unit : 1e-4), soft = (x, m) => x / (1 + x / m);
   const L = {
-    env, glow, nits, post, sky, lamps, perf, rain, on: 0, windows: 0, exposure: 1, uniforms: U, WEATHER, sunAt, setLights: lamps.setLights, sun: near, sunFar: far, shadows: true,
+    env, glow, nits, post, sky, lamps, perf, rain, on: 0, windows: 0, exposure: 1, uniforms: U, WEATHER, sunAt, setLights: lamps.setLights, sun: near, sunFar: far, sunMoving: moving, shadows: true,
     reflection: { get texture() { return R.fxHist.value; }, glsl: REFLECT, uniforms: R }, envTexture: () => scene.environment,
     set(o) { if (o.hour !== undefined) env.hour = o.hour; if (o.weather) env.weather = o.weather; if (o.snap !== false) snap = true; },
-    setTier(n) { Q.tier = n; const s = n ? 2048 : 1024; if (near.shadow.mapSize.x !== s) { near.shadow.mapSize.set(s, s); near.shadow.needsUpdate = true; } },
+    setTier(n) { if (n === Q.tier) return; Q.tier = n; },
   };
-  ctx.on('bus:placed', () => { snap = true; }); ctx.on('shift:start', () => { snap = true; }); ctx.on('settings', s => { if (s && s.tier !== undefined) L.setTier(+s.tier); });
+  ctx.on('bus:placed', () => { snap = true; }); ctx.on('shift:start', () => { snap = true; }); ctx.on('settings', s => { Q.control.settings(s); });
   const rate = +(q.get('rate') ?? 1);
 
   function weather(dt) {
@@ -94,13 +99,13 @@ export async function create(ctx) {
     rain.update(dt, time, st, w, L); snap = false;
   }
   function shadows() {
-    const on = L.shadows && sm(0, .02, .7152 * st.sun[1] + .2126 * st.sun[0]) > 0; if (!on && primed) { farDirty = true; return; } primed = true;   // drawn once even at night (unused maps make every lit draw fail); castShadow is never toggled, that would recompile every material mid-drive
-    flagCells(); const b = state.bus, C = ctx.camera; ce.set(b.x, b.z + 1, -b.y); const cf = C.getWorldDirection(vx), fx = cf.x, fz = cf.z, fl = Math.hypot(fx, fz) || 1, e = C.matrixWorld.elements; ce.set(e[12] + fx / fl * 24, b.z + 1, e[14] + fz / fl * 24); aim(near, ce); near.shadow.needsUpdate = true;
-    farAge += ctx.dt || .016; ce.set(b.x + Math.cos(b.h) * 95, b.z + 1, -(b.y + Math.sin(b.h) * 95)); const mv = Math.hypot(ce.x - farAt.x, ce.z - farAt.z);
-    if (mv > 22 || farSun.dot(sd) < .99999 || (farDirty && farAge > .4)) { farAt.copy(ce); farSun.copy(sd); farDirty = false; farAge = 0; aim(far, ce); far.shadow.needsUpdate = true; }
+    if ((scanT += ctx.dt || .016) > .5 || !primed) { scanT = 0; scan(); } const on = L.shadows && sm(0, .02, .7152 * st.sun[1] + .2126 * st.sun[0]) > 0; if (!on && primed) { dirty.near = dirty.far = true; return; }   // castShadow is never toggled, that would recompile every material mid-drive
+    flagCells(); const b = state.bus, C = ctx.camera, cf = C.getWorldDirection(vx), fx = cf.x, fz = cf.z, fl = Math.hypot(fx, fz) || 1, e = C.matrixWorld.elements, dt = ctx.dt || .016; ce.set(e[12] + fx / fl * 24, b.z + 1, e[14] + fz / fl * 24); aim(moving, ce); moving.shadow.needsUpdate = true;
+    const still = (k, l, move) => { age[k] += dt; if (primed && Math.hypot(ce.x - at[k].x, ce.z - at[k].z) < move && sunAt0[k].dot(sd) > .99999 && !(dirty[k] && age[k] > (k === 'near' ? .5 : 1.2))) return false; at[k].copy(ce); sunAt0[k].copy(sd); dirty[k] = false; age[k] = 0; aim(l, ce); l.shadow.needsUpdate = true; return true; };
+    const did = still('near', near, 8); if (did && primed) return; ce.set(b.x + Math.cos(b.h) * 95, b.z + 1, -(b.y + Math.sin(b.h) * 95)); still('far', far, 24); primed = true;      // never both in one frame, once going
   }
   function render(dt) {
     if (!st) update(0, 0); r.info.reset(); perf.begin(); ctx.camera.updateMatrixWorld(); shadows(); post.render(exposure, Q.scale, Q.tier, ctx.time); perf.end(dt);
   }
-  weather(0); st = sky.update(env.hour, w); sky.bakeEnv(); envEl = st.el; envOv = w.ov; return Object.assign(L, { update, render, get state() { return st; }, weatherNow: w });
+  weather(0); st = sky.update(env.hour, w); sky.bakeEnv(); envEl = st.el; envOv = w.ov; return Object.assign(L, { update, render, renderOnly(all) { ctx.camera.updateMatrixWorld(); if (all) { primed = false; shadows(); } else if (!primed) shadows(); post.render(exposure, Q.scale, Q.tier, ctx.time); }, get state() { return st; }, weatherNow: w });
 }

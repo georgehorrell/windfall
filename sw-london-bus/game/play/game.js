@@ -130,10 +130,10 @@ export async function create(ctx) {
   ctx.on('ready', async () => {
     ctx.emit('settings', settingsOut(ctx)); document.body.dataset.phase = ctx.phase; if (SHOT) return;
     const L = loading(), b = ctx.state.bus, base = pending.done; const tick = p => { const a = pending.total > base ? (pending.done - base) / (pending.total - base) : 1; L.set(.45 + .55 * (.8 * p + .2 * a), p < .5 ? 'Laying out Teddington' : p < .85 ? 'Filling the high street' : 'Sweeping up the leaves'); };
-    await within(ctx.stream.settle(b.x, b.y, b.h, tick, true), 60); L.ready(); ctx.emit('loaded', {}); if (ctx.q.has('autostart')) return go();
+    await within(ctx.stream.settle(b.x, b.y, b.h, tick, true), 60); L.ready(); ctx.emit('loaded', {});
     let went = false; function go() { if (went) return; went = true; input.captures.splice(input.captures.indexOf(any), 1); try { const s = sound(); if (s && s.unlock) s.unlock(); } catch (e) { ctx.warn('unlock', e); } awake(); L.gone(); menu.title(); window.__started = true; }
     const any = () => { go(); return true; }; input.captures.unshift(any); L.e.addEventListener('click', go);
-    addEventListener('keydown', go, { once: true });
+    addEventListener('keydown', go, { once: true }); if (ctx.q.has('autostart')) go();
   });
   // Full screen and an awake screen, where the browser allows them. iPhones only do the second.
   let lock = null; const wake = async () => { try { if (!lock && navigator.wakeLock && !document.hidden) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => lock = null); } } catch {} };

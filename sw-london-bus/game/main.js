@@ -66,7 +66,7 @@ async function boot() {
   ctx.phase = 'title'; ctx.emit('ready');
   if (q.has('shot')) { await shotSetup(); return; }
   let last = performance.now();
-  renderer.setAnimationLoop(now => { const dt = Math.min(.05, Math.max(.001, (now - last) / 1000)); last = now; frame(dt); });
+  renderer.setAnimationLoop(now => { if (ctx.quality.control?.skip(now)) return; const dt = Math.min(.05, Math.max(.001, (now - last) / 1000)); last = now; frame(dt); });
 }
 /* ?shot&route=R68-in&s=5150&cam=chase&hour=15&weather=drizzle : a still scene with no menus, stepped by hand with __bus.step(dt). s is along the drive line. */
 async function shotSetup() {

@@ -1,4 +1,4 @@
-/* Frame output. Tier 0 draws straight to the canvas with the same tone curve. Tier 1 and 2: half-float MSAA target, half-size history (reflections, contact shading, bloom source), small bloom chain, one final pass. */
+/* Frame output. Tier 0: one plain half-float target and the final pass. Tier 1 and 2: half-float MSAA target, half-size history (reflections, contact shading, bloom source), small bloom chain, one final pass. */
 import * as THREE from 'three';
 import { R, TONE } from './chunks.js';
 const VS = 'varying vec2 q; void main() { q = position.xy * .5 + .5; gl_Position = vec4( position.xy, 0., 1. ); }', HF = THREE.HalfFloatType;
@@ -28,11 +28,11 @@ export function createPost(ctx) {
       vec3 h = fract( vec3( gl_FragCoord.xyx + time * 61.7 ) * vec3( .1031, .1030, .0973 ) ); h += dot( h, h.yxz + 33.33 ); vec3 g = fract( ( h.xxy + h.yxx ) * h.zyx ) - .5; float lu = dot( c, vec3( .3, .6, .1 ) );
       c += g / 255. * 1.6 + g.x * grain * .018 * ( 1. - lu ) * smoothstep( 0., .15, lu ); gl_FragColor = vec4( c, 1. ); }`);
   let main = null, hist = null, aoT = null, chain = [], key = '';
-  const bytes = () => { let n = 0; if (main) { n += main.width * main.height * (8 + (main.samples || 0) * 12); n += hist.width * hist.height * 8 * 1.33; if (aoT) n += aoT.width * aoT.height * 4; for (const c of chain) n += c.width * c.height * 8; } return n; };
+  const bytes = () => { let n = 0; if (main) { n += main.width * main.height * (8 + (main.samples || 0) * 12); if (hist) n += hist.width * hist.height * 8 * 1.33; if (aoT) n += aoT.width * aoT.height * 4; for (const c of chain) n += c.width * c.height * 8; } return n; };
   function size(scale, tier) {
     r.getDrawingBufferSize(sz); const w = Math.max(64, Math.round(sz.x * scale / 2) * 2), h = Math.max(64, Math.round(sz.y * scale / 2) * 2), k = w + 'x' + h + 't' + tier; if (k === key) return; key = k;
-    for (const t of [main, hist, aoT, ...chain]) if (t) t.dispose(); main = hist = aoT = null; chain = []; if (tier < 1) return;
-    main = RT(w, h, { depthBuffer: true, samples: 4 }); main.texture.name = 'main';
+    for (const t of [main, hist, aoT, ...chain]) if (t) t.dispose(); main = hist = aoT = null; chain = [];
+    main = RT(w, h, { depthBuffer: true, resolveDepthBuffer: false, samples: tier ? 4 : 0 }); main.texture.name = 'main'; if (tier < 1) return;
     hist = RT(w >> 1, h >> 1, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); aoT = RT(w >> 1, h >> 1, { type: THREE.UnsignedByteType, format: THREE.RedFormat });
     for (let i = 0, a = w >> 2, b = h >> 2; i < 5 && b > 6; i++, a >>= 1, b >>= 1) chain.push(RT(a, b));
   }
@@ -40,13 +40,13 @@ export function createPost(ctx) {
   const P = { sat: 1, bloom: .045, vig: .2, grain: 1, ao: .85, sharp: .1, enabled: true };
   function render(exposure, scale, tier, time) {
     const S = ctx.scene, C = ctx.camera; r.toneMappingExposure = exposure;
-    if (tier < 1 || !P.enabled) { size(1, 0); R.fxHistEye.value.w = 0; r.toneMapping = THREE.CustomToneMapping; r.setRenderTarget(null); r.render(S, C); return; }
-    size(scale, tier); r.toneMapping = THREE.NoToneMapping; r.setRenderTarget(main); r.render(S, C); const ac = r.autoClear, sm = r.shadowMap.autoUpdate; r.autoClear = false; r.shadowMap.autoUpdate = false;
+    if (!P.enabled) { R.fxHistEye.value.w = 0; r.toneMapping = THREE.CustomToneMapping; r.setRenderTarget(null); r.render(S, C); return; }
+    size(scale, tier); r.toneMapping = THREE.NoToneMapping; r.setRenderTarget(main); r.render(S, C); const ac = r.autoClear, sm = r.shadowMap.autoUpdate; r.autoClear = false; r.shadowMap.autoUpdate = false; if (tier > 0) {
     copy.uniforms.t.value = main.texture; copy.uniforms.px.value.set(1 / main.width, 1 / main.height); pass(copy, hist); R.fxHist.value = hist.texture; R.fxHistVP.value.multiplyMatrices(C.projectionMatrix, C.matrixWorldInverse); const e = C.matrixWorld.elements; R.fxHistEye.value.set(e[12], e[13], e[14], 4.5)   /* w: brightest reflection let through, 0 = no history */;
-    if (P.ao > 0) { aoM.uniforms.t.value = hist.texture; const p = C.projectionMatrix.elements; aoM.uniforms.tanv.value.set(1 / p[0], 1 / p[5]); aoM.uniforms.px.value.set(1 / hist.width, 1 / hist.height); pass(aoM, aoT); }
+    if (P.ao > .01) { aoM.uniforms.t.value = hist.texture; const p = C.projectionMatrix.elements; aoM.uniforms.tanv.value.set(1 / p[0], 1 / p[5]); aoM.uniforms.px.value.set(1 / hist.width, 1 / hist.height); pass(aoM, aoT); }
     for (let i = 0; i < chain.length; i++) { const s = i ? chain[i - 1] : hist; down.uniforms.t.value = s.texture; down.uniforms.first.value = i ? 0 : 1; down.uniforms.px.value.set(1 / s.width, 1 / s.height); pass(down, chain[i]); }
-    for (let i = chain.length - 1; i > 0; i--) { up.uniforms.t.value = chain[i].texture; up.uniforms.px.value.set(1 / chain[i].width, 1 / chain[i].height); up.uniforms.k.value = .85; pass(up, chain[i - 1]); }
-    const u = fin.uniforms; u.t.value = main.texture; u.b.value = chain[0].texture; u.ao.value = aoT.texture; u.aoOn.value = P.ao; u.apx.value.set(1 / aoT.width, 1 / aoT.height); u.px.value.set(1 / main.width, 1 / main.height); u.exp.value = exposure; u.bloom.value = P.bloom; u.sharp.value = P.sharp + (1 - scale) * .35; u.time.value = time % 7; u.vig.value = P.vig; u.asp.value = main.width / main.height; u.grain.value = P.grain; u.sat.value = P.sat;
+    for (let i = chain.length - 1; i > 0; i--) { up.uniforms.t.value = chain[i].texture; up.uniforms.px.value.set(1 / chain[i].width, 1 / chain[i].height); up.uniforms.k.value = .85; pass(up, chain[i - 1]); } } else R.fxHistEye.value.w = 0;
+    const u = fin.uniforms; u.t.value = main.texture; u.b.value = tier ? chain[0].texture : null; u.ao.value = tier ? aoT.texture : null; u.aoOn.value = tier && P.ao > .01 ? P.ao : 0; if (tier) u.apx.value.set(1 / aoT.width, 1 / aoT.height); u.px.value.set(1 / main.width, 1 / main.height); u.exp.value = exposure; u.bloom.value = tier ? P.bloom : 0; u.sharp.value = P.sharp + Math.min(.3, (1 - scale) * .3); u.time.value = time % 7; u.vig.value = P.vig; u.asp.value = main.width / main.height; u.grain.value = P.grain; u.sat.value = P.sat;
     up.uniforms.k.value = 1; pass(fin, null); r.autoClear = ac; r.shadowMap.autoUpdate = sm;
   }
   return { render, P, bytes, get main() { return main; }, get hist() { return hist; }, get aoT() { return aoT; }, get chain() { return chain; } };
