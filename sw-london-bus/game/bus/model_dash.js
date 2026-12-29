@@ -66,14 +66,14 @@ export function makeDisplays(ctx, M) {
     else { T(g, route || '\u2013', 14, 82, 46, '#ffd23c', 800, 'left'); g.font = `600 24px ${FONT}`; name(g, dest || 'Not in service', 118, 83, 232, 24, 20, '#e8eef0', 22); g.fillStyle = '#1b3a5c'; g.fillRect(14, 116, 332, 2); T(g, 'Boarded', 14, 140, 17, '#8fa9c0', 500, 'left'); T(g, String(scans), 14, 176, 36, '#e8eef0', 700, 'left'); T(g, 'On board', 130, 140, 17, '#8fa9c0', 500, 'left'); T(g, String(sh ? sh.aboard ?? 0 : 0), 130, 176, 36, '#e8eef0', 700, 'left'); g.fillStyle = '#ffd23c'; g.beginPath(); g.roundRect(246, 134, 100, 58, 8); g.fill(); T(g, 'READY', 296, 164, 21, '#14202c', 800); }
     k.t.needsUpdate = true;
   }
-  live.cluster = panel(CW, CH); live.etm = panel(360, 210); live.face = face(); dash.canvas = live.cluster.c; dash.texture = live.cluster.t; let tick = 0;
+  live.cluster = panel(CW, CH); live.etm = panel(360, 210); live.face = face(); dash.canvas = live.cluster.c; dash.texture = live.cluster.t; let tick = 1;
   function build(spec, ex, GC, find) {
     const out = []; if (ex.led) { ledSetup(ex.led); setBlind(route || 'R68', dest || 'Not in service'); setSign('Riverside Buses'); }
     dash.led = led; return out;
   }
   function update(dt, time, view) {
     const n = ctx.state.env.night || 0; gain.value = 2.2 - .7 * n; live.cluster.m.color.setScalar(1.15 - .55 * n); live.etm.m.color.setScalar(1 - .5 * n); tick += dt;
-    if (view === 'cab' && (tick > .07 || dt < 1e-3 || dt > .03)) { const b = ctx.state.bus; cluster(b.ind && M.lampU.value[b.ind === 1 ? 2 : 3] > 6 ? 1 : 0); etm(tick || dt); tick = 0; }
+    if (view === 'cab' && (tick > .095 || dt < 1e-3)) { const b = ctx.state.bus; cluster(b.ind && M.lampU.value[b.ind === 1 ? 2 : 3] > 6 ? 1 : 0); etm(tick || dt); tick = 0; }
     const sh = ctx.state.shift; if (led && time > nextSign) { nextSign = time + .25; const st = sh && ctx.data?.routes?.[sh.route]?.stops?.[sh.next]; const s = st ? st.name : route && dest ? route + ' to ' + dest : 'Riverside Buses', pg = wide(led.g, s, 16) > 215 ? halves(led.g, s) : [s]; if (sh && sh.bell) pg.unshift('Bus stopping'); setSign(pg[Math.floor(time / 2.5) % pg.length]); }
   }
   return { build, update, setBlind, setSign, dash, clusterMat: live.cluster.m, etmMat: live.etm.m, get ledMat() { return led && led.m; } };

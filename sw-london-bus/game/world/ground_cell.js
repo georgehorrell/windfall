@@ -13,6 +13,37 @@ export function decode(buf) {
 }
 
 
+/* The ground in three levels of detail over one set of vertices: whole quarters (125 m) near the bus; quarters with everything within 0.4 m drawn together, kerb faces
+   closed up; and the whole cell at 1 m. Vertices on the edges of a quarter stay, so that levels meet without a gap. index parts are [first, count]. */
+function detail(d, g, n, nb) {
+  const { P, N, K, I } = g, nl = d.land.length, H = CELL / 2, idx = [], full = [[], [], [], []], mid = [[], [], [], []], far = [], px = [], pn = [], pk = []; let top = P.length / 3;
+  const quad = (a, b, c) => (P[3 * a] + P[3 * b] + P[3 * c] >= 0 ? 1 : 0) + (P[3 * a + 2] + P[3 * b + 2] + P[3 * c + 2] >= 0 ? 2 : 0);
+  for (let i = 0; i < I.length; i += 3) full[quad(I[i], I[i + 1], I[i + 2])].push(I[i], I[i + 1], I[i + 2]);
+  const coarse = (G, put) => {
+    const rep = new Int32Array(n), seen = new Map(), made = new Map(), order = [];
+    for (let i = 0; i < n; i++) if (d.kind[i] === 2) order.push(i); for (let i = 0; i < n; i++) if (d.kind[i] !== 2) order.push(i);      // the line of the kerb leads
+    for (const i of order) {
+      const x = P[3 * i], z = P[3 * i + 2], edge = Math.abs(x) < .01 || Math.abs(z) < .01 || Math.abs(x) > H - .01 || Math.abs(z) > H - .01, k = edge ? 'e' + d.x[i] + ',' + d.y[i] : Math.floor((x + H) / G) * 8192 + Math.floor((z + H) / G);
+      const r = seen.get(k); if (r === undefined) seen.set(k, rep[i] = i); else rep[i] = r;
+    }
+    const vert = (i) => {                                          // vertex i carried to the place of its group
+      const r = rep[i]; if (r === i) return i; const k = r * 16777216 + (K[4 * i] << 16 | K[4 * i + 1] << 8 | K[4 * i + 2]); let v = made.get(k);
+      if (v === undefined) { v = top++; made.set(k, v); px.push(P[3 * r], P[3 * r + 1], P[3 * r + 2]); pn.push(N[4 * r], N[4 * r + 1], N[4 * r + 2], N[4 * r + 3]); pk.push(K[4 * i], K[4 * i + 1], K[4 * i + 2], K[4 * i + 3]); } return v;
+    };
+    for (let i = 0; i < nl; i += 3) {
+      const a = I[i], b = I[i + 1], c = I[i + 2], ra = rep[a], rb = rep[b], rc = rep[c]; if (ra === rb || rb === rc || ra === rc) continue;
+      if ((P[3 * rb] - P[3 * ra]) * (P[3 * rc + 2] - P[3 * ra + 2]) - (P[3 * rb + 2] - P[3 * ra + 2]) * (P[3 * rc] - P[3 * ra]) >= -1e-4) continue;      // folded over
+      put(vert(a), vert(b), vert(c));
+    }
+    for (let i = nl; i < nl + 3 * nb; i += 3) put(I[i], I[i + 1], I[i + 2]);
+  };
+  coarse(.4, (a, b, c) => mid[quadAt(a, b, c)].push(a, b, c)); coarse(1, (a, b, c) => far.push(a, b, c));
+  function quadAt(a, b, c) { const X = v => v * 3 < P.length ? P[3 * v] : px[3 * v - P.length], Z = v => v * 3 < P.length ? P[3 * v + 2] : px[3 * v - P.length + 2]; return (X(a) + X(b) + X(c) >= 0 ? 1 : 0) + (Z(a) + Z(b) + Z(c) >= 0 ? 2 : 0); }
+  const cat = (T, a, b) => { const o = new T(a.length + b.length); o.set(a); o.set(b, a.length); return o; }, parts = { full: [], mid: [], far: null }, lay = a => { const r = [idx.length, a.length]; for (const v of a) idx.push(v); return r; };
+  for (let q = 0; q < 4; q++) parts.full.push(lay(full[q])); for (let q = 0; q < 4; q++) parts.mid.push(lay(mid[q])); parts.far = lay(far);
+  const ball = [0, 1, 2, 3].map(q => { let a = 1e9, b = -1e9; for (const v of full[q]) { const y = P[3 * v + 1]; if (y < a) a = y; if (y > b) b = y; } if (a > b) a = b = 0; return [q & 1 ? H / 2 : -H / 2, (a + b) / 2, q & 2 ? H / 2 : -H / 2, Math.hypot(H / 2, H / 2, (b - a) / 2) + 8]; });
+  return { P: cat(Float32Array, P, px), N: cat(Int8Array, N, pn), K: cat(Uint8Array, K, pk), I: new (top > 65535 ? Uint32Array : Uint16Array)(idx), parts, ball };
+}
 export function build(d, cx, cy, height) {
   const X0 = (cx + .5) * CELL, Y0 = (cy + .5) * CELL, n = d.x.length, nk = d.kerb.length, nb = d.bank.length, T = n + 2 * (nk + nb), P = new Float32Array(3 * T), N = new Int8Array(4 * T), K = new Uint8Array(4 * T);
   const z0 = height(X0, Y0), I = new (T > 65535 ? Uint32Array : Uint16Array)(d.land.length + 3 * (nk + nb)); I.set(d.land);
@@ -31,7 +62,7 @@ export function build(d, cx, cy, height) {
     }
   };
   wall(d.bank, nb, 11, () => d.level[0] - .6 - z0); wall(d.kerb, nk, 2, s => P[3 * s + 1] - d.up[s] * .01);
-const out = { z0, level: d.level, ras: d.ras.slice(), web: d.web.slice(), ground: { P, N, K, I } };
+  const out = { z0, level: d.level, ras: d.ras.slice(), web: d.web.slice(), ground: detail(d, { P, N, K, I }, n, nb) };
   let m = d.dx.length;
   if (m) {
     const P = new Float32Array(3 * m), N = new Int8Array(4 * m), K = new Uint8Array(4 * m);

@@ -30,6 +30,7 @@ import { createPost } from './post.js';
 import { createRain } from './rain.js';
 import { createPerf } from './perf.js';
 import { createQuality } from './quality.js';
+import { createPrimer } from './lean.js';
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, KEYS = ['ov', 'dark', 'ext', 'H', 'hide', 'wet', 'rain'];
 export async function create(ctx) {
   const { scene, renderer: r, state, q } = ctx, env = state.env, Q = ctx.quality; if (q.has('tier')) Q.tier = +q.get('tier'); Q.scale ??= 1;
@@ -70,7 +71,7 @@ export async function create(ctx) {
     setTier(n) { if (n === Q.tier) return; Q.tier = n; },
   };
   ctx.on('bus:placed', () => { snap = true; }); ctx.on('shift:start', () => { snap = true; }); ctx.on('settings', s => { Q.control.settings(s); });
-  const rate = +(q.get('rate') ?? 1);
+  const rate = +(q.get('rate') ?? 1), prime = createPrimer(ctx);
 
   function weather(dt) {
     const W = WEATHER[env.weather] || WEATHER.clear; if (snap) { for (const k of KEYS) w[k] = W[k]; env.wet = w.wet; }
@@ -79,7 +80,7 @@ export async function create(ctx) {
   }
   function update(dt, time) {
     const b = state.bus; if (ctx.phase === 'drive') env.hour = (env.hour + dt / 3600 * rate) % 24;
-    weather(dt); sinceSky += dt; sinceEnv += dt;
+    prime(); weather(dt); sinceSky += dt; sinceEnv += dt;
     if (snap || sinceSky > .5 || Math.abs(env.hour - last.h) > .02) { st = sky.update(env.hour, w); sinceSky = 0; last.h = env.hour; }
     if (snap || (sinceEnv > 2.5 && (Math.abs(st.el - envEl) > .35 || Math.abs(w.ov - envOv) > .06))) { sky.bakeEnv(); envEl = st.el; envOv = w.ov; sinceEnv = 0; }
     scene.environmentIntensity = clamp(st.lumSky / sky.baked.lumE, .5, 2) * (1.05 - .43 * w.ov);

@@ -42,13 +42,14 @@ export async function create(ctx) {
     for (const t of meshes) { if (t.L < 2) put(t.L, t, t.k); if (t.k < 1 && t.P < 2) put(t.P, t, -t.k - .002); }
     sets.forEach((S, l) => S.forEach((o, i) => { const n = (l ? n1 : n0)[i]; o.m.count = n; o.m.visible = n > 0; if (n) for (const [a, k] of [[o.m.instanceMatrix, 16], [o.e, 3], [o.t, 4]]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * k); a.needsUpdate = true; } }));
   }
+  let reach = 1;                                                                                                         // fx/quality.js draws modelled trees less far on a struggling machine
   const alpha = t => t.L === 2 ? t.k : 1 - t.k;
   function fade(dt) {
     const T = farM.at[2]; let lo = 1e9, hi = -1; for (const t of moving) { t.k = Math.min(1, t.k + dt / FADE); if (t.fi >= 0) { T.array[t.fi * 4 + 3] = alpha(t); lo = Math.min(lo, t.fi); hi = Math.max(hi, t.fi); } }
     pack(); if (hi >= 0) { T.clearUpdateRanges(); T.addUpdateRange(lo * 4, (hi - lo + 1) * 4); T.needsUpdate = true; } moving = moving.filter(t => t.k < 1);
   }
   function deal() {
-    const c = ctx.camera, ox = at.x, oz = at.z, p = c.getWorldPosition(at), snap = Math.hypot(p.x - ox, p.z - oz) > 25; c.getWorldDirection(dir); was.copy(dir); const near = [], b = ctx.state.bus, cone = Math.cos(Math.min(1.45, Math.atan(Math.tan(c.fov * .00873) * c.aspect) + .3)), [A, B] = RANGE[tier] || RANGE[1], [na, nb, nk, most] = NEAR[tier] || NEAR[1]; pool.length = 0;
+    const c = ctx.camera, ox = at.x, oz = at.z, p = c.getWorldPosition(at), snap = Math.hypot(p.x - ox, p.z - oz) > 25; c.getWorldDirection(dir); was.copy(dir); const near = [], b = ctx.state.bus, cone = Math.cos(Math.min(1.45, Math.atan(Math.tan(c.fov * .00873) * c.aspect) + .3)), [A, B] = (RANGE[tier] || RANGE[1]).map(v => v * reach), [na, nb, nk, most] = NEAR[tier] || NEAR[1]; pool.length = 0;
     for (const L of cells.values()) for (const t of L) { const dx = t.x - p.x, dz = t.y - p.z; t.d = Math.sqrt(dx * dx + dz * dz + (t.z + 3 - p.y) ** 2); if (t.d > 440) { t.L = -1; continue; } pool.push(t); if (t.d < B + 6) { const f = dx * dir.x + dz * dir.z, g = Math.sqrt(dx * dx + dz * dz), R = t.w * t.sc + 2; t.o = g > R && f < g * cone - R; near.push(t); } else to(t, 2, snap); }
     near.sort((a, q) => a.d - q.d); let i = 0, back = 0, sum = 0;
     for (const t of near) { if (t.o) { to(t, t.d < 36 && back++ < nk ? 1 : 2, snap || t.wo); t.wo = true; if (t.L < 2) sum += cost(1, t); continue; } t.wo = false; const L = t.L, room = sum < most * (L >= 0 && L < 2 ? 1.06 : 1) || t.d < 14; to(t, i < na + (L === 0) && t.d < A + (L === 0) * 3 ? 0 : room && i < nb + (L >= 0 && L < 2) * 3 && t.d < B + (L === 1) * 5 ? 1 : 2, snap); if (t.L < 2) sum += cost(t.L, t); i++; }
@@ -71,7 +72,7 @@ export async function create(ctx) {
     update(dt, time) {
       const e = ctx.state.env; N.uTime.value = time; N.uWet.value = e.wet; N.uSun.value.copy(e.sunDir); const w = e.weather === 'rain' ? 1.5 : e.weather === 'fog' ? .25 : e.weather === 'drizzle' ? .8 : .7; N.uWind.value.z += (w - N.uWind.value.z) * Math.min(1, dt);
       for (const k of cells.keys()) if (!ctx.stream.cells.has(k)) { cells.delete(k); groups.delete(k); solid.drop(k); dirty = true; }
-      if (tier !== ctx.quality.tier) { tier = ctx.quality.tier; dirty = true; } const c = ctx.camera.matrixWorld.elements; if (dirty || (c[12] - at.x) ** 2 + (c[14] - at.z) ** 2 > 4 || -c[8] * was.x - c[10] * was.z < .985 * Math.hypot(c[8], c[10]) * Math.hypot(was.x, was.z)) deal(); if (moving.length) fade(dt); if (garden) garden.update(dt, time); solid.update(dt);
+      if (tier !== ctx.quality.tier || reach !== (ctx.quality.reach ?? 1)) { tier = ctx.quality.tier; reach = ctx.quality.reach ?? 1; dirty = true; } const c = ctx.camera.matrixWorld.elements; if (dirty || (c[12] - at.x) ** 2 + (c[14] - at.z) ** 2 > 4 || -c[8] * was.x - c[10] * was.z < .985 * Math.hypot(c[8], c[10]) * Math.hypot(was.x, was.z)) deal(); if (moving.length) fade(dt); if (garden) garden.update(dt, time); solid.update(dt);
     },
     trees: cells, species: sp, sets, farM,
   };

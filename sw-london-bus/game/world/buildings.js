@@ -54,7 +54,7 @@ export async function create(ctx) {
     },
     unloadCell(cx, cy) { if (!ctx.stream.cells.has(cellKey(cx, cy))) feet.delete(cellKey(cx, cy)); },
     /* true when (x, y) is inside a building footprint; only cells that are loaded answer */
-    blockedAt(x, y) {
+    blockedAt(x, y) { for (const m of ['riverside_ferry', 'riverside_river']) if (ctx.mods[m]?.blockedAt?.(x, y)) return true;
       const c = toCell(x), d = toCell(y);
       for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) {
         const px = x - (c + i) * 250, py = y - (d + j) * 250; if (px < -60 || py < -60 || px > 310 || py > 310) continue; const F = feet.get(cellKey(c + i, d + j)); if (!F) continue;

@@ -50,7 +50,7 @@ export class Track {
   }
   beside(s) {
     let e = this.sides.get(s); if (e) return e; e = [-9, 9]; this.sides.set(s, e); const L = this.line, at = clamp(s, 0, L.length), p = L.at(at), h = L.smoothHeading(Math.max(0, at - this.d.wheelbase / 2), 2), c = Math.cos(h), q = Math.sin(h), w = this.d.width / 2 + .22 + Math.min(.25, 1.6 * Math.abs(this.curv(at)));
-    for (const g of this.edge) { const o = g.o, dx = o.x - p.x, dy = o.y - p.y, f = dx * c + dy * q, l = dy * c - dx * q, a = (o.h || 0) - h, ca = Math.abs(Math.cos(a)), sa = Math.abs(Math.sin(a)), len = o.len || .3, wid = o.wid || .3; if (Math.abs(f) > this.d.length / 2 + .5 + (len * ca + wid * sa) / 2) continue; const n = w + (o.hgt > 1.9 ? .14 : 0) + (len * sa + wid * ca) / 2; if (l > 0) e[1] = Math.min(e[1], l - n); else e[0] = Math.max(e[0], l + n); }
+    for (const g of this.edge) { const o = g.o, dx = o.x - p.x, dy = o.y - p.y, f = dx * c + dy * q, l = dy * c - dx * q, a = (o.h || 0) - h, ca = Math.abs(Math.cos(a)), sa = Math.abs(Math.sin(a)), len = o.len || .3, wid = o.wid || .3; if (Math.abs(f) > this.d.length / 2 + .5 + (len * ca + wid * sa) / 2) continue; const n = w + (len * sa + wid * ca) / 2; if (l > 0) e[1] = Math.min(e[1], l - n); else e[0] = Math.max(e[0], l + n); }
     return e;
   }
   setDock(st, surf, front) {                                        // front = distance from the reference point to the front door

@@ -44,6 +44,7 @@ class House {
   sd() { return (this.seed * 31 + this.winSeed++ * 67) & 255; }
   build() {
     if (this.ov.yard) return this.yard();
+    if (this.hi === 2 && this.walls.length && !this.walls.some(w => w[4] >= 3)) this.hi = 0;                     // faces no street at all: outline, flat windows and roof are enough
     if (this.hi === 2 && !this.walls.some(w => w[4] === 4)) this.hi = 1;          // nothing of it faces a bus route: flat windows, plain chimneys
     const { hi } = this; let front = null, best = -1e9;
     for (const w of this.walls) { w.len = Math.hypot(w[2] - w[0], w[3] - w[1]) / 10; if (w[4] >= 3) { const s = w.len - w[6] * .02 + (w[4] === 4 ? 2 : 0); if (s > best) { best = s; front = w; } } }

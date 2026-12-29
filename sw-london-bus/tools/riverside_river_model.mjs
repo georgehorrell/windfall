@@ -64,8 +64,8 @@ const SB = new Axis(572.75, -18, Math.atan2(1, .358)), T2 = 47.3, END = 74.4, zd
     // blue pylon where the cable comes to ground on the island
     bar(S.at(END - .4, s * 1.75, 5.2), S.at(END - .4, s * 1.75, 8.7), .16, .16, BLUE, { side: S.dir, caps: true });
     // backstays: twin rope to a clamp in the lawn, a flatter rod behind, ties between
-    const top = S.at(0, s * 1.46, 12.75), f1 = S.at(-12.4, s * 2.7, 5.35), f2 = S.at(-25.5, s * 4.1, 5.3); for (const e of [-.09, .09]) bar(add(top, S.left, e), add(mix(top, f1, .93), S.left, e), .05, .05, GOLD); const cl = mix(top, f1, .93); bar(add(cl, S.left, -.28), add(cl, S.left, .28), .12, .12, GOLD, { caps: true }); for (const e of [-.18, 0, .18]) bar(add(cl, S.left, e), add(add(f1, S.left, e), [0, 0, -.4]), .03, .03, GOLD);
-    bar(top, add(f2, [0, 0, -.3]), .05, .05, GOLD); lod(1, () => { for (const t of [.3, .52, .74]) bar(mix(top, f1, t), mix(top, f2, t * .93), .02, .02, GOLD, { caps: true }); for (const t of [.2, .42, .64, .84]) { const c = mix(top, f2, t), d = nrm(sub(f2, top)); bar(add(c, d, -.16), add(c, d, .16), .085, .085, GOLD); } });
+    const top = S.at(0, s * 1.46, 12.75), f1 = S.at(-12.4, s * 2.7, 5.35), f2 = S.at(-25.5, s * 4.1, 5); for (const e of [-.09, .09]) bar(add(top, S.left, e), add(mix(top, f1, .93), S.left, e), .05, .05, GOLD); const cl = mix(top, f1, .93); bar(add(cl, S.left, -.28), add(cl, S.left, .28), .12, .12, GOLD, { caps: true }); for (const e of [-.18, 0, .18]) bar(add(cl, S.left, e), add(add(f1, S.left, e), [0, 0, -.4]), .03, .03, GOLD);
+    bar(top, f2, .05, .05, GOLD); lod(1, () => { for (const t of [.3, .52, .74]) bar(mix(top, f1, t), mix(top, f2, t * .93), .02, .02, GOLD, { caps: true }); for (const t of [.2, .42, .64, .84]) { const c = mix(top, f2, t), d = nrm(sub(f2, top)); bar(add(c, d, -.16), add(c, d, .16), .085, .085, GOLD); } });
   }
   // towers: tapering white columns that lean together, cross-beams with an X, ball and spike
   for (const u of [0, T2]) {

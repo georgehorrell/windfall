@@ -1,0 +1,10 @@
+#!/bin/bash
+# Everything nature and street furniture place, in the right order. usage: tools/nature_bake.sh [net]     about 6 minutes
+# After a buildings bake: no argument. After net_bake.py: "net" (lays the surveyed furniture on the fresh tiles first). Stops at the first thing that fails.
+set -euo pipefail; cd "$(dirname "$0")/.."
+if [ "${1:-}" = net ]; then nice python3 tools/net_survey.py | grep '^lamps'; nice python3 tools/net_kerbs.py | tail -1; fi
+nice node tools/furniture_shops.mjs > data/shops.json.new; mv data/shops.json.new data/shops.json
+nice python3 tools/nature_place.py | tail -2; nice python3 tools/furniture_works.py | tail -1; nice python3 tools/furniture_wares.py
+for i in 1 2; do nice node tools/nature_check.mjs --fix | tail -1; done      # what a cut leaves behind is looked at again
+python3 tools/riverside_ferry_hide.py --nature      # last: what still stands where the Ferry Road module builds
+nice node tools/nature_check.mjs | tail -1; nice node tools/net_test.mjs | tail -1

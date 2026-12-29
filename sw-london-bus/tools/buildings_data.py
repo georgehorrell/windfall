@@ -3,6 +3,8 @@ usage: python3 tools/buildings_data.py [repo sw-london-bus dir]     (needs shape
 Works out: bodies (stacked and stepped parts), roof planes with real heights, wall tops under gables, party walls, which walls face which
 street, shops, era and finish shared along a terrace, chimneys, ground level. Output: game/data/buildings/<cx>_<cy>.json.gz and fronts.json.gz.
 
+Also reads tools/survey/lidar.json.gz (tools/buildings_lidar.py: footprints the source lacks, slope test) and data/survey/roofs.json.gz (measured eaves, ridge and form along the R68).
+
 Cell file: {b:[body...]}; lengths in dm, x and y from the cell's south-west corner, z above the body's ground level z0.
 body = [style, wall, roof, seed, z0_cm, bottom, base, eaves, storeys, flags, walls, roofs, ridges, chimneys, group seed or landmark name, shop number]
  walls = [x0,y0,x1,y1,code,from,kerb,profile...] ring order, outside on the right-hand side; code 1 blank, 2 back or side, 3 street, 4 street on a bus route

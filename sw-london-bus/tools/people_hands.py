@@ -193,6 +193,7 @@ navy = np.array([.034, .039, .053]); shirt = np.array([.50, .57, .66]); parts.ap
 xc = [.012, .0045, .0025, .0045, .014, .030]; rc = [.0305, .0318, .0330, .0346, .0350, .0340]; parts.append(tube([J[3] - fd * x for x in xc], rc, [weights(x) for x in xc], shirt, 3, 20, [(1.0, .82)] * 6, None))
 # ---- write
 cat = [np.concatenate([p[i] for p in parts]) for i in range(6)]; off = np.cumsum([0] + [len(p[0]) for p in parts]); T = np.concatenate([p[6] + o for p, o in zip(parts, off)]); Pp, Nn, Ww, Uu, Mm, Cc = cat
+for i in np.where(np.linalg.norm(Nn, axis=1) < .5)[0]: q = np.unique(T[(T == i).any(1)]); Nn[i] = unit(Nn[q[q != i]].sum(0))          # where a normal cancels out, take the neighbours': without one the shader makes invalid pixels
 si = np.argsort(-Ww, 1)[:, :4]; sw = np.take_along_axis(Ww, si, 1); sw /= sw.sum(1, keepdims=True); sw = np.round(sw * 255); sw[:, 0] += 255 - sw.sum(1); si[sw == 0] = 0
 blobs = dict(p=np.round(Pp * 40000).astype('<i2'), n=np.round(Nn * 127).astype('i1'), uv=np.round(np.clip(Uu, 0, 1) * 65535).astype('<u2'), si=si.astype('u1'), sw=sw.astype('u1'), m=Mm.astype('u1'), c=np.round(np.sqrt(np.clip(Cc, 0, 1)) * 255).astype('u1'), ix=T.astype('<u2'))
 H_ = dict(bones=BONES, par=PARENT, J=J.round(5).tolist(), tip=TIP.round(5).tolist(), hinge=HINGE.round(4).tolist(), nail=np.array(NAILN).round(4).tolist(), d=d0.round(5).tolist(), l=l0.round(5).tolist(), p=p0.round(5).tolist(), nv=len(Pp), ni=T.size, skin=int(off[1]), at={}); o = 0; out = []

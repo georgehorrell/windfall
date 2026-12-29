@@ -207,9 +207,9 @@ TOWN.white51 = function (h, b, lod) {
 
 /* Seven tall stock-brick houses with white stucco on Twickenham Road: window bays standing forward, doors in pairs between them, a white attic of pedimented dormers */
 TOWN.terrace = function (h, b, lod) {
-  const K = kit(h, b, lod), { hi, at } = K, br = h.tint('stock', '#8a7656'), wm = paint([234, 230, 219], 130, 70, 3), sl = mat(L.SLATE, 146, 150, 160, 0, 0, 5), sc = [240, 238, 230], ink = paint([30, 30, 32], 110), F = K.line(at(241.1, 27.7), at(220.2, 83.5)), len = F.len, N = 7, p = len / N, D = 11.9, lo = h.bottom - 1, H = 10.5, B = .45, R = 2.9;
+  const K = kit(h, b, lod), { hi, at } = K, br = h.tint('stock', '#a08a64'), wm = paint([234, 230, 219], 130, 70, 3), sl = mat(L.SLATE, 146, 150, 160, 0, 0, 5), sc = [240, 238, 230], ink = paint([30, 30, 32], 110), F = K.line(at(241.1, 27.7), at(220.2, 83.5)), len = F.len, N = 7, p = len / N, D = 11.9, lo = h.bottom - 1, H = 10.5, B = .45, R = 2.9;
   for (let i = 0; i < N; i++) {
-    const s = i & 1, u0 = i * p, dw = 2.7, a = u0 + (s ? .12 : dw), z = u0 + (s ? p - dw : p - .12), dc = s ? z + dw / 2 : u0 + dw / 2, A = F.span(a, B, z, B), l = A.len, carved = i === 0 || i === 3 || i === 5, holes = [], dh = [], G = F.span(s ? z : u0, 0, s ? u0 + p : a, 0), g = dw / 2; A.uo = u0; G.uo = u0 + 3;
+    const s = i & 1, u0 = i * p, dw = 2.7, a = u0 + (s ? 0 : dw), z = u0 + (s ? p - dw : p), dc = s ? z + dw / 2 : u0 + dw / 2, A = F.span(a, B, z, B), l = A.len, carved = i === 0 || i === 3 || i === 5, holes = [], dh = [], G = F.span(s ? z : u0, 0, s ? u0 + p : a, 0), g = dw / 2; A.uo = u0; G.uo = u0 + 3;
     for (const c of [l * .25, l * .75]) {
       if (hi) K.win(A, holes, c, 1.0, .1, 1.25, W.SASH11, sc, wm);                                        // half-basement
       const t = K.arch(A, holes, c, 1.12, 2.5, 4.3, W.SASH11, sc, wm, null, .15);                          // ground floor: round heads between pilasters under one flat hood
@@ -217,8 +217,8 @@ TOWN.terrace = function (h, b, lod) {
       K.win(A, holes, c, 1.12, 6.55, 8.6, W.SASH22, sc, wm); for (const e of [c - .8, c + .56]) A.box(e, e + .24, 6.35, carved ? 8.75 : 9.55, 0, .07, wm, 'FLR'); A.box(c - .84, c + .84, 6.3, 6.48, 0, .16, wm, 'FLRTB');
       if (carved) { A.box(c - .92, c + .92, 8.75, 8.93, 0, .24, wm, 'FLRTB'); A.poly([c - .92, 8.93, c + .92, 8.93, c + .55, 9.18, c + .2, 9.28, c - .2, 9.28, c - .55, 9.18], .2, wm); if (hi) A.box(c - .92, c + .92, 8.93, 8.94, 0, .2, wm, 'T'); } else A.rect(c - .56, c + .56, 8.6, 9.55, .05, wm);
     }
-    A.box(.15, l - .15, 5.16, 5.42, 0, .22, wm, 'FLRTB'); A.rect(0, l, lo, 1.7, .02, wm); A.box(0, l, 1.7, 1.92, 0, .1, wm, 'FLRTB'); A.box(0, l, 5.88, 6.08, 0, .08, wm, 'FLRTB'); A.wall(0, l, 1.7, H, br, holes, .1);
-    for (const [q, r, e] of [[a, 1, u0 + 1], [z, 0, u0 + 5]]) { const C = r ? F.span(q, 0, q, B) : F.span(q, B, q, 0); C.uo = e; C.rect(0, C.len, 1.7, H, 0, br, 190); C.rect(0, C.len, lo, 1.7, 0, wm); }
+    A.box(.15, l - .15, 5.16, 5.42, 0, .22, wm, 'FLRTB'); A.wall(0, l, lo, 1.7, wm, holes); A.box(0, l, 1.7, 1.92, 0, .1, wm, 'FLRTB'); A.box(0, l, 5.88, 6.08, 0, .08, wm, 'FLRTB'); A.wall(0, l, 1.7, H, br, holes, .1);
+    for (const [q, r, e] of [[a, 1, u0 + 1], [z, 0, u0 + 5]]) { if ((r ? s : !s) && !(r ? i === 0 : i === N - 1)) continue; const C = r ? F.span(q, 0, q, B) : F.span(q, B, q, 0); C.uo = e; C.rect(0, C.len, 1.7, H, 0, br, 190); C.rect(0, C.len, lo, 1.7, 0, wm); }
     // the door bay
     const dt = K.arch(G, dh, g, 1.25, 1.9, 4.05, undefined, sc, wm, null, .5); G.glass(g - .62, g + .62, 1.95, 4.0, hi ? -.45 : .02, W.DOORVIC, i === 3 ? [132, 26, 30] : [38, 42, 46], i * 7 + 2); G.glass(g - .62, g + .62, 4.0, dt, hi ? -.45 : .02, W.MODERN, sc, 5); for (const e of [g - .98, g + .72]) G.box(e, e + .26, 1.9, 4.7, 0, .16, wm, 'FLR'); G.box(g - 1.1, g + 1.1, 4.7, 5.0, 0, .34, wm, 'FLRTB');
     K.win(G, dh, g, 1.0, 6.55, 8.6, W.SASH22, sc, wm, wm, wm); G.rect(0, dw, lo, 1.7, .02, wm); G.box(0, dw, 5.88, 6.08, 0, .07, wm, 'FTB'); G.wall(0, dw, 1.7, H, br, dh, .1); F.box(s ? z + .1 : a - .22, s ? z + .22 : a - .1, lo, H - .9, 0, .12, wm, 'FLR');
@@ -239,7 +239,7 @@ TOWN.terrace = function (h, b, lod) {
 /* The Edwardian public house on York Street: orange brick and cream stone, a gable with a round window over a stone oriel, three flat arches with black timber fronts */
 TOWN.oriel = function (h, b, lod) {
   const K = kit(h, b, lod), { hi, at } = K, br = h.tint('orange', '#b8602f'), st = paint([217, 201, 156], 150, 80, 4), sd = paint([178, 166, 136], 180, 80, 5), dk = paint([48, 47, 46], 130, 40), bl = paint([26, 28, 30], 110, 30), sl = mat(L.SLATE, 146, 150, 160, 0, 0, 5), cp = paint([143, 138, 128], 170, 70), sc = [242, 240, 234], F = K.line(at(214.4, 1923.5), at(203.8, 1914.4)), len = F.len, lo = h.bottom - .2, H = 10.2, c0 = 6.75, holes = [];
-  h.ov = { sf: [0, 1, 2].map(i => ['#1f2224', '#f2f2ec', '#1f2224', '#1f2224', i === 1 ? 0 : '#1d1d1f', 0]), shops: [PUB, PUB, PUB] };
+  h.ov = { sf: [0, 1, 2].map(i => ['#1f2224', '#f2f2ec', '#1f2224', '#1f2224', i === 1 ? 0 : '#1d1d1f', 0]), shops: [PUB, PUB, PUB] }; h.wall = bl;
   const O = [[.6, 3.65], [4.1, 9.3], [9.75, 13.05]], G0 = 3.1, G1 = 4.1; let u = 0;
   O.forEach(([a, z], i) => {
     const c = (a + z) / 2, r = (z - a) / 2, rise = .82, n = hi ? 7 : 4, q = k => { const t = Math.PI * k / (2 * n); return [Math.cos(t) * r, G0 + Math.sin(t) * rise]; };

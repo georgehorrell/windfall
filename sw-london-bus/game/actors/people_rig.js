@@ -145,9 +145,10 @@ export class Rig {
   pos(f, i) { const p = (f.v.par || PAR)[i], J = f.v.J; va.set(J[3 * i] - J[3 * p], J[3 * i + 1] - J[3 * p + 1], J[3 * i + 2] - J[3 * p + 2]).applyQuaternion(qc.set(f.G[4 * p], f.G[4 * p + 1], f.G[4 * p + 2], f.G[4 * p + 3])); f.P[3 * i] = f.P[3 * p] + va.x; f.P[3 * i + 1] = f.P[3 * p + 1] + va.y; f.P[3 * i + 2] = f.P[3 * p + 2] + va.z; }
   /* global hand rotation that points the fingers along d with the palm facing n */
   handQ(f, side, dx, dy, dz, nx, ny, nz, out = Q()) { const o = f.v.limb[0][side]; return basisQ(out, vd.set(dx, dy, dz), va.set(nx, ny, nz)).multiply(o.qh); }
-  /* fingers: a at the knuckles, b beyond them, th thumb across the palm; pinch 0..1 lays the thumb on what the fingertips carry */
-  curl(f, side, a, b = a, th = .3, pinch = 0) {
+  /* fingers: a at the knuckles, b beyond them, th thumb across the palm; pinch 0..1 lays the thumb on what the fingertips carry, below 0 it reaches round to the point `over` of the hand [along, palm, thumb] */
+  curl(f, side, a, b = a, th = .3, pinch = 0, over = null) {
     const o = f.v.limb[0][side], i = o.i + 3, F = f.bent ||= new Float32Array(4); F[2 * side] = a; F[2 * side + 1] = b; for (let k = 0; k < 3; k++) { axis(t4, o.ax.x, o.ax.y, o.ax.z, k ? k > 1 ? th : b : a); f.L.set(t4, 4 * (i + k)); }
+    if (pinch < 0 && o.thumb) { const k = o.k; vd.copy(o.f).multiplyScalar(over[0] * k - o.tj[0]).addScaledVector(o.p, over[1] * k - o.tj[1]).addScaledVector(o.th, over[2] * k - o.tj[2]).normalize(); qa.setFromUnitVectors(o.thumb, vd).toArray(f.L, 4 * i + 8); }
     if (pinch > 0 && o.thumb) {                                        // the thumb's tip on that line, as far along as it reaches
       this.pad(f, side, a, b, 0, .014, PD); const x = PD[0] - o.tj[0], y = PD[1] - o.tj[1], z = PD[2] - o.tj[2], B = x * PD[3] + y * PD[4], C = x * x + y * y + z * z - o.tl * o.tl, u = C > 0 ? Math.max(0, B - Math.sqrt(Math.max(0, B * B - C))) : 0;
       vd.copy(o.f).multiplyScalar(x - PD[3] * u).addScaledVector(o.p, y - PD[4] * u).addScaledVector(o.th, z).normalize(); qa.setFromUnitVectors(o.thumb, vd); qb.fromArray(t4).slerp(qa, pinch).toArray(f.L, 4 * i + 8);
@@ -175,7 +176,7 @@ export class Rig {
     for (const o of v.limb[0]) {
       const i = o.i, wr = new THREE.Vector3(J[3 * i + 6], J[3 * i + 7], J[3 * i + 8]), el = new THREE.Vector3(J[3 * i + 3], J[3 * i + 4], J[3 * i + 5]), ax = wr.clone().sub(el), len = ax.length(); ax.multiplyScalar(1 / len); o.kn = at(o, i + 3, wr); o.md = at(o, i + 4, wr); o.tj = at(o, i + 5, wr); const f = o.f, p = o.p, th = o.th, e0 = el.dot(ax), plain = v.name === 'driver', k = o.k = o.kn[0] / .11, tip = [0, 0, 0, 0], tb = [0, 0, 0, 0];
       for (const g of geos) {
-        const P = g.position.array, N = g.normal.array, I = g.aSi.array, S = g.aSw.array, M = g.aMisc.array, first = g === geos[0], n = P.length / 3; if (first) { tip.fill(0); tb.fill(0); }
+        const P = g.position.array, N = g.normal.array, I = g.aSi.array, S = g.aSw.array, M = g.aMisc.array, first = g === geos[0], n = P.length / 3; if (first) { tip.fill(0); tb.fill(0); } ENDS.length = 0; const far = [0, 0, 0, 0];
         for (let c = touched(I, S, n, i + 1, i + 5), at = 0; at < c; at++) {
           const q = LIST[at]; let lo = -1, free = -1, fw = 0, tw = 0; for (let s = 0; s < 4; s++) { const b = I[4 * q + s], c = S[4 * q + s]; if (!c) free = s; else if (b === i + 1) lo = s; else if (b === i + 3 || b === i + 4) fw += c; else if (b === i + 5) tw += c; }
           let X = P[3 * q], Y = P[3 * q + 1], Z = P[3 * q + 2];
@@ -185,12 +186,16 @@ export class Rig {
             X -= wr.x; Y -= wr.y; Z -= wr.z; let x = X * f.x + Y * f.y + Z * f.z, y = X * p.x + Y * p.y + Z * p.z, z = X * th.x + Y * th.y + Z * th.z; const u = fw / 255;
             if (fw && !plain) {                                        // which finger: they leave the knuckles as four lines
               let b = 0, bd = 9; for (let s = 0; s < 4; s++) { const e = Math.abs(z - k * (FING[s][0] + FING[s][1] * Math.max(0, x / k - .105))); if (e < bd) { bd = e; b = s; } } const F = FING[b], t = u * clamp((x / k - .095) / .02, 0, 1), a = -Math.atan(F[1]) * .82 * t, c = F[2] * t, dx = x - .1 * k, dz = z - F[0] * k, C = Math.cos(a), D = Math.sin(a), cc = Math.cos(c), cs = Math.sin(c), ex = dx * C - dz * D;
-              x = .1 * k + ex * cc - y * cs; y = ex * cs + y * cc; z = F[0] * k * (1 - .06 * t) + dx * D + dz * C; P[3 * q] = f.x * x + p.x * y + th.x * z + wr.x; P[3 * q + 1] = f.y * x + p.y * y + th.y * z + wr.y; P[3 * q + 2] = f.z * x + p.z * y + th.z * z + wr.z;
+              x = .1 * k + ex * cc - y * cs; y = ex * cs + y * cc; z = F[0] * k * (1 - .06 * t) + dx * D + dz * C; if (u > .9 && x > .14 * k) { ENDS.push(q, b, x, y, z); far[b] = Math.max(far[b], x); } P[3 * q] = f.x * x + p.x * y + th.x * z + wr.x; P[3 * q + 1] = f.y * x + p.y * y + th.y * z + wr.y; P[3 * q + 2] = f.z * x + p.z * y + th.z * z + wr.z;
               const X1 = N[4 * q], Y1 = N[4 * q + 1], Z1 = N[4 * q + 2], n0 = X1 * f.x + Y1 * f.y + Z1 * f.z, n1 = X1 * p.x + Y1 * p.y + Z1 * p.z, n2 = X1 * th.x + Y1 * th.y + Z1 * th.z, m0 = n0 * C - n2 * D, nx = m0 * cc - n1 * cs, ny = m0 * cs + n1 * cc, nz = n0 * D + n2 * C;
               N[4 * q] = clamp(f.x * nx + p.x * ny + th.x * nz, -127, 127); N[4 * q + 1] = clamp(f.y * nx + p.y * ny + th.y * nz, -127, 127); N[4 * q + 2] = clamp(f.z * nx + p.z * ny + th.z * nz, -127, 127);
             }
             if (first && u > .8 && z > -.006 * k && x > .165 * k) { const e = x * x * x * x * x * x * x * x; tip[0] += x * e; tip[1] += y * e; tip[2] += z * e; tip[3] += e; } if (first && tw > 200) { const e = (x + y + z) ** 12; tb[0] += x * e; tb[1] += y * e; tb[2] += z * e; tb[3] += e; }
           }
+        }
+        for (let b = 0; b < 4; b++) {                                    // the scanned fingers end as if sawn off: draw the last centimetre in to a rounded tip
+          let y = 0, z = 0, n = 0; const l = .011 * k; for (let a = 0; a < ENDS.length; a += 5) if (ENDS[a + 1] === b && ENDS[a + 2] > far[b] - l) { y += ENDS[a + 3]; z += ENDS[a + 4]; n++; } if (n < 4) continue; y /= n; z /= n;
+          for (let a = 0; a < ENDS.length; a += 5) { const c = (ENDS[a + 2] - far[b]) / l + 1; if (ENDS[a + 1] !== b || c <= 0) continue; const q = 3 * ENDS[a], w = .5 * c * c, dy = (y - ENDS[a + 3]) * w, dz = (z - ENDS[a + 4]) * w; P[q] += p.x * dy + th.x * dz; P[q + 1] += p.y * dy + th.y * dz; P[q + 2] += p.z * dy + th.z * dz; }
         }
       }
       o.tip = tip[3] ? tip.map(q => q / tip[3]) : [.19 * k, .033 * k, .03 * k]; const T = tb[3] ? tb.map(q => q / tb[3]) : [.1 * k, .05 * k, .087 * k]; vb.copy(o.f).multiplyScalar(T[0] - o.tj[0]).addScaledVector(o.p, T[1] - o.tj[1]).addScaledVector(o.th, T[2] - o.tj[2]); o.tl = vb.length(); o.thumb = vb.clone().normalize();
@@ -206,11 +211,11 @@ export class Rig {
   begin() { const bus = this.ctx.mods.bus, b = bus && (bus.body || bus.root && bus.root.body); if (b && this.inside.parent !== b) b.add(this.inside); const c = this.ctx.camera; c.updateWorldMatrix(true, false); this.origin.setFromMatrixPosition(c.matrixWorld).round(); this.mesh.position.copy(this.origin); this.mesh.updateMatrixWorld(); const s = this.stat; s.near = s.mid = s.far = s.tris = 0; }
   end() { if (this.dirty) { this.tex.needsUpdate = true; this.dirty = false; } }
 }
-const PD = [0, 0, 0, 1, 0], LIST = new Uint16Array(65536);
+const ENDS = [], PD = [0, 0, 0, 1, 0], LIST = new Uint16Array(65536);
 /* the vertices that hang on bones a to b */
 function touched(I, S, n, a, b) { let c = 0; for (let q = 0; q < n; q++) for (let j = 4 * q, e = j + 4; j < e; j++) if (I[j] >= a && I[j] <= b && S[j] > 0) { LIST[c++] = q; break; } return c; }
 const ID = new THREE.Quaternion(), SWING = 9 * DEG, WR = { r: 0, b: 0, t: 0 };
-const FING = [[.031, .26, -.02], [.0085, .06, 0], [-.012, -.17, .05], [-.031, -.36, .06]];        // index to little finger in a hand of standard size: sideways place at the knuckle, slope outwards, extra bend
+const FING = [[.031, .26, -.02], [.0085, .06, 0], [-.012, -.17, .05], [-.031, -.36, -.12]];        // index to little finger in a hand of standard size: sideways place at the knuckle, slope outwards, extra bend
 /* past a, ease towards the limit m */
 const soft = (x, a, m) => { const u = Math.abs(x); return u <= a ? x : Math.sign(x) * (a + (m - a) * (1 - Math.exp((a - u) / (m - a)))); };
 /* two bones to the offset sD (shortened if out of reach); the joint points along pole, swung by psi about the line to the target. Gives sE, sK (first and second bone) and sN (hinge) */

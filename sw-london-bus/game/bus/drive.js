@@ -48,7 +48,7 @@ export async function create(ctx) {
     const sv = auto.served, late = [doorWant, b.doors]; place(at); auto.served = sv; [doorWant, b.doors] = late; b.recovered = (b.recovered || 0) + 1; ctx.emit('recover', { s: at }); ctx.emit('toast', { text: 'Back in lane' });
   }
   const posts = (x, y, r) => { const o = []; for (const m of ['furniture', 'nature']) { const l = ctx.mods[m]?.obstaclesNear?.(x, y, r); if (l) for (const e of l) if (!e.soft) { e.post = true; o.push(e); } } return o; };
-  function query(x, y, r, moving) { const o = []; for (const m of moving ? ['traffic', 'people', 'script'] : ['traffic', 'people', 'script', 'buildings', 'furniture', 'nature']) { const f = ctx.mods[m]; if (f && f.obstaclesNear) try { const l = f.obstaclesNear(x, y, r); if (l) for (const e of l) o.push(e); } catch (e) { ctx.warn('drive obstacles ' + m, e); } } return o; }
+  function query(x, y, r, moving) { const o = []; for (const m of moving ? ['traffic', 'people', 'script'] : ['traffic', 'people', 'script', 'buildings', 'riverside_ferry', 'riverside_river', 'furniture', 'nature']) { const f = ctx.mods[m]; if (f && f.obstaclesNear) try { const l = f.obstaclesNear(x, y, r); if (l) for (const e of l) o.push(e); } catch (e) { ctx.warn('drive obstacles ' + m, e); } } return o; }
 
   // ---- controls
   const setDoors = o => { doorWant = o ? 1 : 0; if (!o) kneelWant = 0; };

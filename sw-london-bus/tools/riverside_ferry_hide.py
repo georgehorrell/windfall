@@ -10,6 +10,7 @@ P = [Polygon([(q[i], q[i + 1]) for i in range(0, len(q), 2)]).buffer(0) for c in
 OLD = [[(431.5,-108),(446.5,-94.9),(435.1,-81.7),(420.1,-93.6)],[(447.9,-94.4),(457.5,-86.1),(448.7,-75.8),(439.5,-83.9)],[(459.4,-84.3),(468.7,-75.8),(459.7,-66),(450.5,-74)],[(470.4,-73.8),(479.8,-65.6),(467.5,-50.4),(458.6,-61)],[(480.7,-65.4),(492.8,-54.2),(479.1,-39.5),(467.3,-50.2)],
  [(500.3,-78.4),(497.3,-81.3),(510.7,-94.9),(513.7,-92),(513.1,-84.1),(504.7,-74.7)],[(512.3,-67),(505.3,-74),(523.5,-93.1),(528.2,-88.2),(529,-80.6),(518,-72.6)],[(512.3,-67),(518,-72.6),(530.2,-63),(523.8,-56.1)]]
 U = unary_union(P + [Polygon(o).buffer(.4) for o in OLD]); HF = R + '/tools/survey/riverside_hide.json'; pts = [p for p in (json.load(open(HF)) if os.path.exists(HF) else []) if not isinstance(p, str)]; had = len(pts); nat = {}
+GHOST = [Point(p).buffer(2.5) for p in [(542.7, -28.1), (534.3, -51.2), (562.6, -37.3)]]      # trees the map has here and no laser flight since 2012 does; the first stood in front of the bridge
 for c in ['1_-1', '2_-1', '1_0', '2_0']:
     X, Y = [int(v) * 250 for v in c.split('_')]; f = f'{R}/game/data/buildings/{c}.json.gz'
     if os.path.exists(f):
@@ -23,7 +24,8 @@ for c in ['1_-1', '2_-1', '1_0', '2_0']:
     f = f'{R}/game/data/nature/{c}.json.gz'
     if os.path.exists(f):
         d = json.load(gzip.open(f)); N = nat.setdefault(c, {}); clear = unary_union([p.buffer(.8) for p in P] + [Polygon([(500, -80.5), (497, -78), (504, -66), (526, -48), (533, -60), (524, -94), (513, -101), (497, -84)])])
-        N['t'] = [i for i, t in enumerate(d['t']) if clear.contains(Point(X + t[0] / 10, Y + t[1] / 10))]
+        clear_t = unary_union([clear] + GHOST)
+        N['t'] = [i for i, t in enumerate(d['t']) if clear_t.contains(Point(X + t[0] / 10, Y + t[1] / 10))]
         front = clear.union(Polygon([(500, -70), (504, -64), (510, -58), (526, -48), (512, -70)])); N['f'] = [i for i, t in enumerate(d['f']) if front.intersects(LineString([(X + t[k] / 10, Y + t[k + 1] / 10) for k in range(3, len(t) - 1, 2)]).interpolate(.5, normalized=True))]
         N['s'] = [i for i, t in enumerate(d['s']) if front.contains(Point(X + t[0] / 10, Y + t[1] / 10))]
         if '--nature' in sys.argv and any(N.values()):

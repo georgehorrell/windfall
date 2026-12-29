@@ -37,12 +37,12 @@ export function createPost(ctx) {
     for (let i = 0, a = w >> 2, b = h >> 2; i < 5 && b > 6; i++, a >>= 1, b >>= 1) chain.push(RT(a, b));
   }
   const pass = (m, t) => { tri.material = m; r.setRenderTarget(t); r.render(tri, cam); };
-  const P = { sat: 1, grade: new THREE.Vector3(.035, 1.27, 1.05), bloom: .012, vig: .2, grain: 1, ao: .85, sharp: .1, enabled: true };
+  const P = { sat: 1, grade: new THREE.Vector3(.035, 1.27, 1.05), bloom: .012, vig: .2, grain: 1, ao: .85, sharp: .1, enabled: true, refl: 1 };
   function render(exposure, scale, tier, time) {
     const S = ctx.scene, C = ctx.camera; r.toneMappingExposure = exposure;
     if (!P.enabled) { R.fxHistEye.value.w = 0; r.toneMapping = THREE.CustomToneMapping; r.setRenderTarget(null); r.render(S, C); return; }
     size(scale, tier); r.toneMapping = THREE.NoToneMapping; r.setRenderTarget(main); r.render(S, C); const ac = r.autoClear, sm = r.shadowMap.autoUpdate; r.autoClear = false; r.shadowMap.autoUpdate = false; if (tier > 0) {
-    copy.uniforms.t.value = main.texture; copy.uniforms.px.value.set(1 / main.width, 1 / main.height); pass(copy, hist); R.fxHist.value = hist.texture; R.fxHistVP.value.multiplyMatrices(C.projectionMatrix, C.matrixWorldInverse); const e = C.matrixWorld.elements; R.fxHistEye.value.set(e[12], e[13], e[14], 4.5)   /* w: brightest reflection let through, 0 = no history */;
+    copy.uniforms.t.value = main.texture; copy.uniforms.px.value.set(1 / main.width, 1 / main.height); pass(copy, hist); R.fxHist.value = hist.texture; R.fxHistVP.value.multiplyMatrices(C.projectionMatrix, C.matrixWorldInverse); const e = C.matrixWorld.elements; R.fxHistEye.value.set(e[12], e[13], e[14], 4.5 * P.refl)   /* w: brightest reflection let through, 0 = no history */;
     if (P.ao > .01) { aoM.uniforms.t.value = hist.texture; const p = C.projectionMatrix.elements; aoM.uniforms.tanv.value.set(1 / p[0], 1 / p[5]); aoM.uniforms.px.value.set(1 / hist.width, 1 / hist.height); pass(aoM, aoT); }
     for (let i = 0; i < chain.length; i++) { const s = i ? chain[i - 1] : hist; down.uniforms.t.value = s.texture; down.uniforms.first.value = i ? 0 : 1; down.uniforms.px.value.set(1 / s.width, 1 / s.height); pass(down, chain[i]); }
     for (let i = chain.length - 1; i > 0; i--) { up.uniforms.t.value = chain[i].texture; up.uniforms.px.value.set(1 / chain[i].width, 1 / chain[i].height); up.uniforms.k.value = .85; pass(up, chain[i - 1]); } } else R.fxHistEye.value.w = 0;

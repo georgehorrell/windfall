@@ -25,9 +25,15 @@ def pick(w, u):
         t -= q
         if t <= 0: return n
     return w[-1][0]
+XR = (427, -129)                                                        # the crossroads in Teddington, s 6085
 class Place:
     def __init__(s):
-        w = s.w = World(); w.buildings(); s.B = w._b; s.bt = w.btree; s.links = [(w.tags[l[3]], LineString(xy(l[4]))) for l in w.links.values()]; s.lt = STRtree([g for _, g in s.links])
+        w = s.w = World(); s.B = list(w.buildings())
+        for m in load('tools/survey/lidar.json.gz')['missing']:                                     # the ones OpenStreetMap has and the source lacks
+            for p in m['parts']:
+                if len(p) > 9 and len(p[9]) >= 6: q = Polygon(xy(p[9])); s.B.append(q if q.is_valid else q.buffer(0))
+        for c in json.load(open(ROOT + '/game/assets/riverside_ferry/footprints.json')).values(): s.B += [q for q in (Polygon(xy(np.array(e['q']) * 10)).buffer(0) for e in c if e['h'] > 1.5) if q.area]
+        s.bt = STRtree(s.B); s.links = [(w.tags[l[3]], LineString(xy(l[4]))) for l in w.links.values()]; s.lt = STRtree([g for _, g in s.links])
         try: s.patch = [Polygon(xy(p)).buffer(0) for p in load('game/data/net/patch.json.gz')]
         except Exception: s.patch = []
         s.rd = STRtree(w.spoly + s.patch); s.rpoly = w.spoly + s.patch
@@ -86,6 +92,7 @@ class Place:
             if H < 3.6 or t['conf'] < .6 or s.isknown(x, y, min(6, max(2.6, w * .8))): continue
             u = hsh(x * 10, y * 10, 5); k = t.get('street_tree'); fat = w / H
             sp = pick(MAP[k], hsh(x // 160, y // 160, 3) if k in ('Plane', 'Lime') else u) if k in MAP else pick([('conifer', 3), ('birch', 1.5), ('small', 1), ('evergreen', 1)], u) if fat < .17 else pick([('small', 3), ('cherry', 3), ('evergreen', 3), ('birch', 1)], u) if H < 7 else pick([('maple', 3), ('ash', 2), ('lime', 2), ('birch', 2), ('hornbeam', 1.5), ('evergreen', 1), ('conifer', .8)], u) if H < 13 else pick([('ash', 3), ('lime', 3), ('plane', 2), ('oak', 2), ('chestnut', 1.5), ('maple', 1)], u)
+            if H >= 12 and k not in MAP and math.hypot(x - XR[0], y - XR[1]) < 72: sp = pick([('plane', 5), ('lime', 3), ('conifer', 1.2)], u)      # the crossroads: churchyard planes, limes and cedars (Commons 110246645, 141413837, 141438165)
             q = s.road(x, y); clear = RAD[sp] + .4
             if q and q[0] < clear:
                 if abs(q[1]) + abs(q[2]) < 1e-6 or q[0] < -4: continue      # only a crown over the road; its trunk is somebody else's
@@ -93,7 +100,13 @@ class Place:
                 if q and q[0] < clear - .1: continue
             if s.bdist(x, y) < .4 + RAD[sp]: continue
             m += s.tree(x, y, sp, min(1.8, max(.35, H / SH[sp]))); s.kn[int(x // 10), int(y // 10)].append((x, y))
-        print('trees measured from the air', m, 'of', len(a))
+        print('trees measured from the air', m, 'of', len(a)); n = 0
+        for i in range(-26, 27):                                          # and what the laser saw as one canopy: yew and holly under them, behind the hedges of the churchyard and the arts centre
+            for j in range(-26, 27):
+                x, y = XR[0] + i * 2.6 + hsh(i, j, 61) * 1.8, XR[1] + j * 2.6 + hsh(i, j, 62) * 1.8; q = s.road(x, y, 16)
+                if not (x < 414 and y > -152 or 412 < x < 456 and y < -144) or math.hypot(x - XR[0], y - XR[1]) > 58 or not q or not 4 < q[0] < 15 or s.foot(x, y) < 1.1 or s.bdist(x, y) < 3 or hsh(i, j, 63) > .5: continue
+                n += s.tree(x, y, pick([('evergreen', 6), ('small', 2), ('conifer', 1)], hsh(i, j, 64)), .5 + .4 * hsh(i, j, 65), 2.3); s.kn[int(x // 10), int(y // 10)].append((x, y))
+        print('undergrowth at the crossroads', n)
         for ty, h, sd, P in s.sv.lines:
             g = LineString(P).difference(shapely.union_all([s.rpoly[i].buffer(.4) for i in s.rd.query(LineString(P).buffer(1))] + [q.buffer(.3) for i in s.bt.query(LineString(P).buffer(1.6)) for q in getattr(LineString(P).intersection(s.B[i].buffer(1.5)), 'geoms', [LineString(P).intersection(s.B[i].buffer(1.5))]) if q.length > 3] or [Polygon()]))      # not where a building stands right behind: that is its own wall
             for l in getattr(g, 'geoms', [g]):
@@ -152,9 +165,10 @@ class Place:
             edge = g.difference(g.buffer(-14)); c = s.scatter(edge, 95 if k == 'park' else 120, big if k == 'park' else green, 7, 100 + i, (.85, 1.2)) + s.scatter(g.buffer(-14), 620 if k == 'park' else 1900, big if k == 'park' else green, 11, 200 + i, (.9, 1.25)); print('  ', nme, c); n += c
         # the riverside: willows and planes on both banks
         bank = s.river.buffer(11).difference(s.river.buffer(2.5)); n += s.scatter(bank, 130, [('willow', 4), ('plane', 2), ('ash', 2), ('maple', 1), ('small', 1)], 8, 7, (.75, 1.1), 1.5, 5); print('parks and river', n)
+    def keys(s): return set(load('data/buildings.json.gz')['cells']) | {m['cell'] for m in load('tools/survey/lidar.json.gz')['missing']}
     def gardens(s):
         """back gardens: whatever ground lies behind houses, seen over and between the roofs"""
-        r = np.random.default_rng(11); n = 0; inpark = shapely.union_all([g for _, g in s.parks.values()]); shapely.prepare(inpark); cells = load('data/buildings.json.gz')['cells']
+        r = np.random.default_rng(11); n = 0; inpark = shapely.union_all([g for _, g in s.parks.values()]); shapely.prepare(inpark); cells = s.keys()
         for key in sorted(cells):
             cx, cy = map(int, key.split('_')); 
             for x, y in np.column_stack([cx * 250 + r.uniform(0, 250, 330), cy * 250 + r.uniform(0, 250, 330)]):
@@ -236,7 +250,7 @@ class Place:
         print('boundaries cut back from shopfronts', n)
 def main():
     import shapely.ops
-    s = Place(); s.known(); s.street(); s.parks_(); keys = sorted(load('data/buildings.json.gz')['cells'])
+    s = Place(); s.known(); s.street(); s.parks_(); keys = sorted(s.keys())
     for i, k in enumerate(keys): s.fronts(*map(int, k.split('_')))
     s.gardens(); out = os.path.join(ROOT, 'game/data/nature'); os.makedirs(out, exist_ok=True); n = 0
     for f in os.listdir(out): os.remove(os.path.join(out, f))

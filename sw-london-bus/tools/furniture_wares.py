@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from net_common import load, ROOT
 from ground_bake import hsh
 from nature_place import Place
-S = Place(); F = ROOT + '/game/assets/furniture/works.json.gz'; W = json.load(gzip.open(F)); NEW = ('aboard', 'table', 'rack', 'planter'); cnt = collections.Counter(); R = S.routes; shapely.prepare(R)
+S = Place(); F = ROOT + '/game/assets/furniture/works.json.gz'; W = json.load(gzip.open(F)); NEW = ('lampplate', 'aboard', 'table', 'rack', 'planter'); cnt = collections.Counter(); R = S.routes; shapely.prepare(R)
 W = {k: [r for r in L if r[0] not in NEW] for k, L in W.items()}
 near = collections.defaultdict(list)
 def mark(x, y, r): near[int(x // 10), int(y // 10)].append((x, y, r))
@@ -40,4 +40,12 @@ for x, y, h, w, door, kind, idx, closed, code in json.load(open(ROOT + '/data/sh
         for k in range(1 + (g(3) < .5)): put('rack', .38, door + side * (1.45 + 1.5 * k), .7, .4, 1 if kind == FLORIST else 2 if kind == HARD else 0)
     if g(4) < PLANT.get(kind, 0): [put('planter', .26, door + s * .82, .18, .3) for s in (1, -1)]
     if g(6) < BOARD.get(kind, 0): put('aboard', 1.15 + g(7) * .35, door - side * (.35 + g(8) * .9), .3, .7, LOOK.get(kind, 5), math.pi / 2 + (g(9) - .5) * .5)
+# ---- a parking plate on about one lamp in four beside shops, facing the road
+T = shapely.STRtree([Point(r[0], r[1]) for r in json.load(open(ROOT + '/data/shops.json'))['s']])
+for f in sorted(glob.glob(ROOT + '/game/data/net/t_*.json.gz')):
+    for *_, L in json.load(gzip.open(f))['furn']:
+        for r in L:
+            p = Point(r[1], r[2])
+            if r[0] != 'lamp' or R.distance(p) > 45 or hsh(r[1] * 10, r[2] * 10, 330) > .26 or not len(T.query(p, 'dwithin', 9)): continue
+            W.setdefault(f'{math.floor(r[1] / 250)}_{math.floor(r[2] / 250)}', []).append(['lampplate', r[1], r[2], r[3], 0, 0]); cnt['lampplate'] += 1
 b = gzip.compress(json.dumps({k: L for k, L in W.items() if L}, separators=(',', ':')).encode(), 9, mtime=0); open(F, 'wb').write(b); print(dict(cnt), len(b), 'bytes')

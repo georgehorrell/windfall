@@ -18,8 +18,9 @@ export function createSlim(ctx) {
     for (let t = 0; t < n; t++) { const k = key[t]; if (k !== NONE) { const q = at[k]++ * 3; out[q] = I ? I[3 * t] : 3 * t; out[q + 1] = I ? I[3 * t + 1] : 3 * t + 1; out[q + 2] = I ? I[3 * t + 2] : 3 * t + 2; } if ((t & 2047) === 2047) yield; }
     e.start = count; e.index = out; e.lo = lo; e.hi = hi; e.ready = true;
   }
-  function drop(e) { e.dead = true; src.delete(e.geo); for (const s of Object.values(e.side)) { scene.remove(s.m); s.m.geometry.dispose(); } e.side = {}; }
-  function add(o) { const geo = o.geometry; if (!geo.attributes.position) return null; const e = { o, geo, trim: /^buildings/.test(o.parent?.name || ''), side: {}, seen: 0 }; src.set(geo, e); const f = () => { geo.removeEventListener('dispose', f); drop(e); }; geo.addEventListener('dispose', f); e.job = sort(e); jobs.push(e); return e; }
+  function drop(e) { e.dead = true; src.delete(e.geo); const G = e.group; G.of.delete(e); if (G.of.size) return; groups.delete(G.key); for (const s of Object.values(G.side)) { scene.remove(s.m); s.m.geometry.dispose(); } G.side = {}; }
+  const groups = new Map(); let ids = 0;   // meshes that are parts of one cell share their vertices: one stand-in draws them all
+  function add(o) { const geo = o.geometry; if (!geo.attributes.position) return null; const e = { o, geo, trim: /^buildings/.test(o.parent?.name || ''), id: ++ids, seen: 0 }; { const key = geo.attributes.position; let G = groups.get(key); if (!G) groups.set(key, G = { key, of: new Set(), side: {} }); G.of.add(e); e.group = G; } src.set(geo, e); const f = () => { geo.removeEventListener('dispose', f); drop(e); }; geo.addEventListener('dispose', f); e.job = sort(e); jobs.push(e); return e; }
   return {
     get pending() { return jobs.length; },
     /* register the static meshes of cells near the bus and do a little sorting */
@@ -31,18 +32,21 @@ export function createSlim(ctx) {
     begin(id) { const L = load[id] ||= { k: 1.5, n: 0 }; if (L.n > CAP) L.k = Math.min(12, L.k * 1.25); else if (L.n < CAP * .5 && L.k > 1) L.k = Math.max(1, L.k / 1.25); L.n = 0; }, load,
     /* put the stand-ins for this view in place of cell object `obj`; returns false if the original is to be drawn as it is */
     cell(id, obj, cam, b, show, hide) {
-      fr.setFromProjectionMatrix(M4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+      fr.setFromProjectionMatrix(M4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const act = new Set();
       obj.traverse(o => {
         if (!o.isMesh || !o.visible || !(o.layers.mask & 1)) return;   // shadow-only tiles live on their own layer
         const e = src.get(o.geometry); if (!e || e.dead || !e.ready) return; hide(o); e.o = o;   // until it is sorted the real mesh is drawn, never a hole
         const px = o.matrixWorld.elements[12], py = o.matrixWorld.elements[13], pz = o.matrixWorld.elements[14], bx = b.x - px + HALF, bz = -b.y - pz + HALF, r = cam.far + TILE, i0 = Math.max(0, Math.floor((bx - r) / TILE)), i1 = Math.min(W - 1, Math.floor((bx + r) / TILE)), j0 = Math.max(0, Math.floor((bz - r) / TILE)), j1 = Math.min(W - 1, Math.floor((bz + r) / TILE)), S = e.start, list = []; let n = 0, h = 7;
         const L = load[id], use = (k, d) => { d *= L.k; const q = d > 50 ? 1 : d > 25 ? 2 : d > 11 ? 3 : 4, a = S[k * C], z = S[k * C + q]; if (z > a) { list.push(a, z); n += z - a; h = Math.imul(h ^ (k * C + q), 16777619); } };
         if (e.hi[N] >= e.lo[N]) use(N, 0); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = j * W + i; if (S[(k + 1) * C] === S[k * C]) continue; box.min.set(px + i * TILE - HALF - 1, py + e.lo[k], pz + j * TILE - HALF - 1); box.max.set(px + (i + 1) * TILE - HALF + 1, py + e.hi[k], pz + (j + 1) * TILE - HALF + 1); if (fr.intersectsBox(box)) use(k, box.distanceToPoint(v.setFromMatrixPosition(cam.matrixWorld))); }
-        if (!n) return; L.n += n; let s = e.side[id];
-        if (!s || s.cap < 3 * n) { const cap = Math.ceil(3 * n * 1.5), at = new THREE.BufferAttribute(new Uint32Array(cap), 1).setUsage(THREE.DynamicDrawUsage); if (s) { s.m.geometry.setIndex(at); s.cap = cap; s.h = null; } else { s = e.side[id] = { m: standIn(o, at), cap, h: null }; s.m.matrixAutoUpdate = false; scene.add(s.m); } }
-        if (s.h !== h || s.n !== n) { const A = s.m.geometry.index; let q = 0; for (let i = 0; i < list.length; i += 2) { A.array.set(e.index.subarray(3 * list[i], 3 * list[i + 1]), q); q += 3 * (list[i + 1] - list[i]); } A.clearUpdateRanges(); A.addUpdateRange(0, q); A.needsUpdate = true; s.m.geometry.setDrawRange(0, q); s.h = h; s.n = n; }
-        s.m.material = o.material; s.m.matrix.copy(o.matrixWorld); s.m.matrixWorld.copy(o.matrixWorld); show(s.m);
+        if (!n) return; L.n += n; const G = e.group; if (!act.has(G)) { act.add(G); G.runs = []; G.n = 0; G.h = 7; G.o = o; } G.runs.push(e, list); G.n += n; G.h = Math.imul(G.h ^ h ^ e.id, 16777619);
       });
+      for (const G of act) {
+        const { o, n, h } = G; let s = G.side[id];
+        if (!s || s.cap < 3 * n) { const cap = Math.ceil(3 * n * 1.5), at = new THREE.BufferAttribute(new Uint32Array(cap), 1).setUsage(THREE.DynamicDrawUsage); if (s) { s.m.geometry.setIndex(at); s.cap = cap; s.h = null; } else { s = G.side[id] = { m: standIn(o, at), cap, h: null }; s.m.matrixAutoUpdate = false; scene.add(s.m); } }
+        if (s.h !== h || s.n !== n) { const A = s.m.geometry.index; let q = 0; for (let r = 0; r < G.runs.length; r += 2) { const I = G.runs[r].index, list = G.runs[r + 1]; for (let i = 0; i < list.length; i += 2) { A.array.set(I.subarray(3 * list[i], 3 * list[i + 1]), q); q += 3 * (list[i + 1] - list[i]); } } A.clearUpdateRanges(); A.addUpdateRange(0, q); A.needsUpdate = true; s.m.geometry.setDrawRange(0, q); s.h = h; s.n = n; }
+        s.m.material = o.material; s.m.matrix.copy(o.matrixWorld); s.m.matrixWorld.copy(o.matrixWorld); show(s.m); G.runs = null;
+      }
     },
     /* the bus does not move in its own mirrors: keep only the triangles that face this one and are big enough to see */
     bus(id, root, cam, px, show, hide) {

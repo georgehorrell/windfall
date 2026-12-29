@@ -35,6 +35,7 @@ export class Streamer {
   async load(p, c, e, lod) {
     e.loading = true; this.busy++;
     let o = null; try { o = await p.loadCell(c.cx, c.cy, lod); } catch (err) { this.ctx.warn(p.name, err); }
+    if (o && this.ctx.prime) await this.ctx.prime(o);   // fx/lean.js: buffers go to the graphics card a piece per frame
     this.busy--; e.loading = false;
     if (e.dead || this.cells.get(cellKey(c.cx, c.cy)) !== c) { if (o) this.release(p, c, o); return; }
     if (e.obj) this.release(p, c, e.obj);

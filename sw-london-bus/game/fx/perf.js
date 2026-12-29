@@ -36,7 +36,7 @@ export function createPerf(ctx) {
   }
   function begin() { t0 = performance.now(); }
   function end(dt) {
-    const t = performance.now(); if (trace) trace.end(ctx.phase === 'drive' && document.visibilityState !== 'hidden'); ctx.quality.control.frame(t, t - t0); cpu += t - t0; n++; if (!wall0) wall0 = t; if (t - wall0 < 1000) return; const ms = (t - wall0) / n, c = cpu / n; wall0 = t; n = cpu = 0; tick++;
+    const t = performance.now(); if (trace) trace.end(ctx.phase === 'drive' && document.visibilityState !== 'hidden'); ctx.quality.control.frame(t); cpu += t - t0; n++; if (!wall0) wall0 = t; if (t - wall0 < 1000) return; const ms = (t - wall0) / n, c = cpu / n; wall0 = t; n = cpu = 0; tick++;
     if (pill) pill.textContent = Math.round(1000 / ms) + ' fps';
     if (el) { const f = r.info.render, m = tick % 5 === 1 ? (el._m = memory()) : el._m || memory(); txt.textContent = `${(1000 / ms).toFixed(0)} fps  ${ms.toFixed(1)} ms  drawing ${c.toFixed(1)} ms\nscale ${Q.scale.toFixed(2)} step ${Q.step ?? 0}  tier ${Q.tier}  ${r.domElement.width}x${r.domElement.height}\ncalls ${f.calls}  tris ${(f.triangles / 1000).toFixed(0)}k\ntextures+targets ${mb(m.real.tex + m.real.rb)}  geometry ${mb(m.geo)}  canvas ${mb(m.canvas)} MB\ntotal ${mb(m.real.tex + m.real.rb + m.geo + m.canvas)} MB  programs ${r.info.programs.length}`; }
   }

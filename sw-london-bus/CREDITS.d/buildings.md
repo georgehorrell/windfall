@@ -11,8 +11,11 @@ Shop sign lettering, SIL Open Font License 1.1, from Google Fonts, drawn into a 
 
 Building facts between Teddington and Teddington Lock (materials, floors, bays, gables, colours) were read by eye from street photographs: KartaView, CC BY-SA 4.0, (c) KartaView contributors. No photograph is included in the game. Use, floors and shop types also from (c) OpenStreetMap contributors, ODbL; some heights from the Environment Agency laser survey, (c) Environment Agency copyright and/or database right 2008, 2012, 2022, Open Government Licence v3.0.
 
-Building facts between Teddington Lock and Twickenham, and the hand-made models of the bank, the curved block, the arcaded offices, the school and its lodge, the public house and the white house (`game/world/buildings.town.js`), were read by eye from these photographs. None is included in the game:
+Building facts between Teddington Lock and Twickenham, and the hand-made models of the bank, the curved block, the arcaded offices, the school and its lodge, the public houses, the stucco terrace and the white house (`game/world/buildings.town.js`), were read by eye from these photographs. None is included in the game:
 - Wikimedia Commons / Geograph, CC BY-SA 2.0: Philip Halling (8281823), Colin Smith (1178932, 1177280), Basher Eyre (8040997), Ruth Sharville (Heath Road from the junction with Cross Deep; 3699629), nick macneill (3238589), Robert Lamb (Cross Deep), Paul Gillett (4169837), Ewan Munro (York Street, 13579656035), Christine Johnstone (Richmond Road)
 - Flickr, CC BY 2.0: Matt From London (16521541554), Maxwell Hamilton (5740903450), Jim Linwood (3236777636)
 - Mapillary, CC BY-SA 4.0: jethro10 (760747938633293)
+- Wikimedia Commons / Geograph, CC BY-SA 2.0: Eirian Evans (Twickenham Road terrace, 2653716)
 - the other photographs named in the notes of `tools/survey/overrides_6100.json`, `6800`, `7500` and `8150`
+
+About 1,370 houses and blocks within 150 m of the R68 that the first building data lacked: outlines (c) OpenStreetMap contributors, ODbL 1.0. Their heights and roof shapes, and the eaves, ridges and roof forms of about 3,500 others along the route: Environment Agency laser survey, (c) Environment Agency copyright and/or database right 2012, 2022, Open Government Licence v3.0 (`tools/buildings_lidar.py`).

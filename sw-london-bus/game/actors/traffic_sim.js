@@ -74,8 +74,22 @@ export class Sim {
   nextLane(l, v) {                                                     // weighted choice at the end of a lane
     const N = this.net.lanes, opt = []; let sum = 0;
     for (const id of l.next) { const n = N.get(id); if (!n) continue; if (l.kind === 'road' && !(n.to === undefined || N.get(n.to))) continue; const to = n.to !== undefined ? N.get(n.to) : n; let w = 1;
-      if (n.turn === 's') w = 5; else if (n.turn === 'u') w = .0001; else if (n.turn === 'r') w = 1.1; if (to) { if (to.route) w *= 2.2; if (to.name && to.name === l.name) w *= 2; if (v && v.big && !to.route) w *= .02; const op = narrow(to, this.net); if (op) { w *= .5; if (this.held1(op)) w *= .02; } if (!to.next.length) w *= .15; } opt.push([n, w]); sum += w; }
+      if (n.turn === 's') w = 5; else if (n.turn === 'u') w = .0001; else if (n.turn === 'r') w = 1.1; if (to) { if (to.route) w *= 2.2; if (to.name && to.name === l.name) w *= 2; if (v && v.big && !to.route) w *= .02; const op = narrow(to, this.net); if (op) { w *= .5; if (this.held1(op)) w *= .02; } if (!to.next.length) w *= .15; if (n.turn && n.from === n.to) w = 1e-6; if (!l.ring && l._len < 25 && to._len < 25 && this.fromRing(l) && this.toRing(to)) w = 1e-6; } opt.push([n, w]); sum += w; }
     if (!sum) return null; let r = this.R() * sum; for (const [n, w] of opt) if ((r -= w) <= 0) return n; return opt[opt.length - 1][0];
+  }
+  fromRing(l) { return (l.prev || (l.from !== undefined && this.net.lanes.get(l.from)?.ring ? [l.id] : _none)).some(id => { const t = this.net.lanes.get(id), f = t && this.net.lanes.get(t.from); return !!f && f.ring; }); }
+  toRing(l) { return l.next.length > 0 && l.next.every(id => { const t = this.net.lanes.get(id), f = t && this.net.lanes.get(t.to); return !!f && f.ring; }); }
+  loop(l) {                                                            // the roundabout that lane l belongs to: its lanes, and how many vehicles may be on it so that one gap always stays open
+    if (l._loop && l._loop.t > this.time - 6) return l._loop; const N = this.net.lanes, set = new Set([l]), q = [l]; let slots = 0;
+    while (q.length && set.size < 200) { const a = q.pop(); if (a._len === undefined) caps(a); for (const id of [...a.next, ...(a.prev || (a.from !== undefined ? [a.from] : _none))]) { const n = N.get(id); if (!n || set.has(n)) continue; if (n.kind === 'turn') { const f = N.get(n.from), to = N.get(n.to); if (!f || !to || !f.ring || !to.ring) continue; } else if (!n.ring) continue; set.add(n); q.push(n); } }
+    for (const a of set) if (a.ring) slots += Math.max(1, Math.floor(a._len / 7.5)); const o = { t: this.time, set, cap: Math.max(1, Math.min(slots - 1, Math.floor(slots * .8))) }; for (const a of set) a._loop = o; return o;
+  }
+  mayEnter(v, t) {                                                     // onto a roundabout only while it keeps a gap, and only when the way out has room
+    const to = this.net.lanes.get(t.to), from = this.net.lanes.get(t.from); if (!to || !to.ring || !from || from.ring) return true; const L = this.loop(to), seen = new Set(), size = o => o.len > 8 ? 2 : o.two ? .5 : 1; let n = 0;
+    for (const a of L.set) { for (const o of this.byLane.get(a) || _none) if (o !== v) seen.add(o); for (const o of this.claims.get(a.id) || _none) if (o !== v) seen.add(o); if (a.ring) for (const id of a.prev) for (const o of this.claims.get(id) || _none) if (o !== v) seen.add(o); }
+    for (const o of seen) n += size(o); if (n && n + size(v) > L.cap) { v.blk = seen.values().next().value; return false; }
+    for (let j = v.path.indexOf(t) + 1; j < 24; j++) { let r = v.path[j]; if (!r) { r = this.nextLane(v.path[j - 1], v); if (!r) break; caps(r); v.path.push(r); } if (L.set.has(r) || r.kind === 'turn') continue; for (const o of this.byLane.get(r) || _none) if (o !== v && o.v < 1.6 && o.s - o.len / 2 < v.len + 2.5) { v.blk = o; return false; } break; }
+    return true;
   }
   held1(op, v) { if (!op) return false; if (this.byLane) for (const o of this.byLane.get(op) || _none) if (o !== v) return true; for (const id of op.prev || _none) { const c = this.claims.get(id); if (c && c.size) return true; } return false; }
   spawn(kind, lane, s, o = {}) {
@@ -115,10 +129,10 @@ export class Sim {
   }
   /* The turns from path[k] on up to the first lane long enough to wait on. A junction is taken as a whole or not at all: nobody stops half way holding a piece of it. */
   through(v, k) {
-    const T = [v.path[k]]; for (let j = k + 1; j < v.path.length && T.length < 12; j++) { const r = v.path[j]; if (j === v.path.length - 1 && j < 24) { const n = this.nextLane(r, v); if (n) { caps(n); v.path.push(n); } } if (r.kind === 'turn') { T.push(r); continue; } if (r._len >= v.len + 4) break; if (r.signals && r.signals.some(g => this.net.signals[g.id].state(g.group) === 'r')) break; } return T;
+    const T = [v.path[k]]; for (let j = k + 1; j < v.path.length && T.length < 12; j++) { const r = v.path[j]; if (j === v.path.length - 1 && j < 24) { const n = this.nextLane(r, v); if (n) { caps(n); v.path.push(n); } } if (r.kind === 'turn') { T.push(r); continue; } if (r.ring || r._len >= v.len + 4) break; if (r.signals && r.signals.some(g => this.net.signals[g.id].state(g.group) === 'r')) break; } return T;
   }
   /* what is a standing vehicle waiting for? null: nothing we can name */
-  waitsOn(v) { return /^(claim|gap|exit|behind|courtesy)$/.test(v.reason) && v.blk || v.lead || (v.by && !v.by.dead ? v.by : null); }
+  waitsOn(v) { if (v.byT > this.time - .5 && v.by && !v.by.dead) return v.by; return /^(claim|gap|exit|behind|courtesy)$/.test(v.reason) && v.blk || v.lead || (v.by && !v.by.dead ? v.by : null); }
   busWaits() {                                                         // the vehicle that keeps the bus standing, if one does
     if (this._bw !== undefined) return this._bw; const b = this.bus; this._bw = null; if (!b || b.atStop || !((b.idle || 0) > 3) || (this.env.busStop && b.s !== undefined && this.env.busStop(b.s) < 4)) return null;
     let best = 16; const c = Math.cos(b.h), s = Math.sin(b.h), D = b.s !== undefined && this.env.route; for (const o of this.hash.near(b.x + c * 9, b.y + s * 9, 12, [])) {
@@ -128,11 +142,11 @@ export class Sim {
   rootOf(v) {
     const seen = [], b = this.bus; let q = v; while (q && (q.lane || q === b) && !seen.includes(q)) { seen.push(q); if (q === b) { q = this.busWaits(); if (!q) return { end: b, ring: null, seen: seen.filter(o => o !== b) }; continue; }
       if (q.v > .25 || q.rev || q.phys || q.hold || /^(red|zebra)$/.test(q.reason)) return { end: q, ring: null, seen: seen.filter(o => o !== b) }; q = /^(forbus|bus|yield)$/.test(q.reason) ? b : this.waitsOn(q); }
-    return { end: q, ring: q && (q.lane || q === b) ? seen.slice(seen.indexOf(q)).filter(o => o !== b) : null, seen: seen.filter(o => o !== b) };
+    return { end: q, bus: !!q && seen.indexOf(b) >= seen.indexOf(q), ring: q && (q.lane || q === b) ? seen.slice(seen.indexOf(q)).filter(o => o !== b) : null, seen: seen.filter(o => o !== b) };
   }
-  knots() { const out = [], done = new Set(); for (const v of this.v) { if (v.still < 5 || done.has(v)) continue; const r = this.rootOf(v); for (const q of r.seen) done.add(q); if (r.ring && r.ring.length) out.push({ ring: r.ring, t: Math.min(...r.ring.map(q => q.still)) }); else if (!r.end && r.seen.length) out.push({ ring: [r.seen[r.seen.length - 1]], t: r.seen[r.seen.length - 1].still, open: true }); } return out; }
+  knots() { const out = [], done = new Set(); for (const v of this.v) { if (v.still < 5 || done.has(v)) continue; const r = this.rootOf(v); for (const q of r.seen) done.add(q); if (r.ring && r.ring.length) out.push({ ring: r.ring, t: Math.min(r.bus ? this.bus.idle : 1e9, ...r.ring.map(q => q.still)) }); else if (!r.end && r.seen.length) out.push({ ring: [r.seen[r.seen.length - 1]], t: r.seen[r.seen.length - 1].still, open: true }); } return out; }
   waveOn() {                                                           // the bus and one vehicle each wait for the other: the bus stands, so the vehicle goes
-    const b = this.bus, w = this.busWaits(); if (!w || !(b.idle > 9) || w.hold || w.phys || w.wave > this.time) return; const r = this.rootOf(w), e = r.end; if (e && e !== b && (e !== w || /^(red|zebra)$/.test(w.reason)) && !(e.rev && e.still < 1)) return;
+    const b = this.bus, w = this.busWaits(); if (!w || !(b.idle > 9) || w.hold || w.phys || w.wave > this.time) return; const r = this.rootOf(w), e = r.end; if (e && e !== b && !(b.idle > 20 && /^(gap|claim|exit|courtesy|behind)$/.test(w.reason)) && (e !== w || /^(red|zebra)$/.test(w.reason)) && !(e.rev && e.still < 1)) return;
     const q = !r.ring || !r.ring.length || r.ring.includes(w) ? w : r.ring[0]; q.rev = 0; q.stay = q.noClaim = 0; q.wave = q.pass = q.squeeze = this.time + 7; if (b.idle > 24 && !q.ghost) { q.ghost = this.waitsOn(q); if (q.ghost === b) q.ghost = null; else if (q.ghost) this.stats.ghosted++; q.gt = 0; }
     if (b.idle > 45 && !q.scripted) { this.stats.taken = (this.stats.taken || 0) + 1; this.stats.resolved++; if (this.env.take) this.env.take(q); else this.remove(q); }
   }
@@ -230,7 +244,7 @@ export class Sim {
         if (l.turn === 'l' || l.turn === 'r') { if (!v.ind && D < 38) v.ind = l.turn === 'l' ? 1 : -1; }
         const eta = Math.max(0, D) / Math.max(v.v, 2); let ok = false;
         if (D < brakeD + 5 && !claimAt && !(v.beside && v.lat < v.latT - 1) && this.first(v, l, k)) { this.near = bus ? [bus] : []; const T = this.through(v, k), pass = v.pass > this.time; let run = 0; v.blk = null; ok = pass || !(v.noClaim > this.time); if (ok && !pass) for (const t of T) { if (!(v.claim && v.claim.includes(t)) && !this.free(v, t, eta + run / 5, D + run)) { ok = false; break; } run += t._len; }
-          if (ok && !pass && !(T.every(t => !conf(t, this.net).length) && !narrow(v.path[k + 1] || l, this.net)) && !this.exitClear(v, T[T.length - 1])) { v.why = 'exit'; ok = false; }
+          if (ok && !pass && !(T.every(t => !conf(t, this.net).length) && !narrow(v.path[k + 1] || l, this.net)) && !(this.exitClear(v, T[T.length - 1]) && T.every(t => this.mayEnter(v, t)))) { v.why = 'exit'; ok = false; }
           if (ok) for (const t of T) { if (v.claim && v.claim.includes(t)) continue; (v.claim ||= []).push(t); let s = this.claims.get(t.id); if (!s) this.claims.set(t.id, s = new Set()); s.add(v); } }
         if (!ok) { claimAt = l; if (D < look) { const slow = l.yield === 'give' || l.yield === 'ring'; follow(Math.max(D, 0) + .25, 0, .5, slow ? 1 : .7); if (D < brakeD + 3) why = why || v.why; } }
       }
@@ -361,8 +375,8 @@ export class Sim {
   /* last line of defence: never take a step that puts this vehicle (further) into another one or into the bus */
   blocked(v, ds) {
     const c = Math.cos(v.h), s = Math.sin(v.h), dl = clamp(this.aim(v) - v.lat, -1, 1) * Math.min(.05, Math.abs(ds) * .5), g = ds + Math.sign(ds) * .1; PR.x = v.x + c * g - s * dl; PR.y = v.y + s * g + c * dl; PR.h = v.h + (v.steer || 0) * ds / v.wb; PR.len = v.len; PR.wid = v.wid;
-    const try1 = (o, m) => { if (o === v || o === v.ghost || o.dead) return false; if (v.still > 3 && o !== this.bus && (o.two === 1 || v.two === 1) && (v.x - o.x) * c + (v.y - o.y) * s > 0 && Math.cos(o.h - v.h) > .6) return false; const d = sat(PR, o, SA).d; return d > -m && d > sat(v, o, SB).d + 1e-4; };
-    if (this.bus && try1(this.bus, v.squeeze > this.time ? -.3 : Math.cos(this.bus.h - v.h) > .7 && (v.x - this.bus.x) * c + (v.y - this.bus.y) * s > 0 ? 0 : v.two === 1 ? .04 : this.bus.v < .5 ? .32 : .18)) { v.byBus = this.time; return true; } for (const o of this.hash.near(v.x, v.y, v.len / 2 + 1.2, _n2)) if (try1(o, v.still > 9 && this.env.hidden(v) ? -.4 : -.1)) { v.by = o; return true; } for (const o of this.env.blocks) if ((o.x - v.x) ** 2 + (o.y - v.y) ** 2 < 144 && try1(o, .04)) return true; return false;
+    const try1 = (o, m) => { if (o === v || o === v.ghost || o.dead) return false; if (o.by === v && v.still > 5 && o.byT > this.time - .5 && o.id > v.id) m = -.6; if (v.still > 3 && o !== this.bus && (o.two === 1 || v.two === 1) && (v.x - o.x) * c + (v.y - o.y) * s > 0 && Math.cos(o.h - v.h) > .6) return false; const d = sat(PR, o, SA).d; return d > -m && d > sat(v, o, SB).d + 1e-4; };
+    if (this.bus && try1(this.bus, v.squeeze > this.time ? -.3 : Math.cos(this.bus.h - v.h) > .7 && (v.x - this.bus.x) * c + (v.y - this.bus.y) * s > 0 ? 0 : v.two === 1 ? .04 : this.bus.v < .5 ? .32 : .18)) { v.byBus = this.time; return true; } for (const o of this.hash.near(v.x, v.y, v.len / 2 + 1.2, _n2)) if (try1(o, v.still > 9 && this.env.hidden(v) ? -.4 : -.1)) { v.by = o; v.byT = this.time; return true; } for (const o of this.env.blocks) if ((o.x - v.x) ** 2 + (o.y - v.y) ** 2 < 144 && try1(o, .04)) return true; return false;
   }
   move(v, ds, dt) {
     const b = this.bus, near = b && ds && (b.x - v.x) ** 2 + (b.y - v.y) ** 2 < 144, ox = v.x, oy = v.y, oh = v.h, os = v.s, ol = v.lat, or = v.latR, was = near ? sat(v, b, SB).d : 0, lane0 = v.lane;
