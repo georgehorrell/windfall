@@ -43,11 +43,11 @@ export class Track {
   /* how far right and left the middle of the bus may be at s for its whole side to clear the posts: in a bend the body points where the back axle goes, so the nose runs wide */
   room(s) {
     let e = this.rooms.get(s); if (e) return e; e = [-9, 9]; this.rooms.set(s, e);
-    for (let d = 0; d <= 8; d++) { const q = this.beside(s + d); e[0] = Math.max(e[0], q[0] - .1 * d); e[1] = Math.min(e[1], q[1] + .1 * d); } return e;
+    for (let d = -3; d <= 8; d++) { const q = this.beside(s + d), g = d < 0 ? -.1 * (d + 1) : .1 * d; e[0] = Math.max(e[0], q[0] - g); e[1] = Math.min(e[1], q[1] + g); } return e;
   }
   beside(s) {
     let e = this.sides.get(s); if (e) return e; e = [-9, 9]; this.sides.set(s, e); const L = this.line, at = clamp(s, 0, L.length), p = L.at(at), h = L.smoothHeading(Math.max(0, at - this.d.wheelbase / 2), 2), c = Math.cos(h), q = Math.sin(h), w = this.d.width / 2 + .22;
-    for (const g of this.edge) { const o = g.o, dx = o.x - p.x, dy = o.y - p.y, f = dx * c + dy * q, l = dy * c - dx * q, a = (o.h || 0) - h, ca = Math.abs(Math.cos(a)), sa = Math.abs(Math.sin(a)), len = o.len || .3, wid = o.wid || .3; if (Math.abs(f) > this.d.length / 2 + .3 + (len * ca + wid * sa) / 2) continue; const n = w + (len * sa + wid * ca) / 2; if (l > 0) e[1] = Math.min(e[1], l - n); else e[0] = Math.max(e[0], l + n); }
+    for (const g of this.edge) { const o = g.o, dx = o.x - p.x, dy = o.y - p.y, f = dx * c + dy * q, l = dy * c - dx * q, a = (o.h || 0) - h, ca = Math.abs(Math.cos(a)), sa = Math.abs(Math.sin(a)), len = o.len || .3, wid = o.wid || .3; if (Math.abs(f) > this.d.length / 2 + .5 + (len * ca + wid * sa) / 2) continue; const n = w + (len * sa + wid * ca) / 2; if (l > 0) e[1] = Math.min(e[1], l - n); else e[0] = Math.max(e[0], l + n); }
     return e;
   }
   setDock(st, surf, front) {                                        // front = distance from the reference point to the front door
