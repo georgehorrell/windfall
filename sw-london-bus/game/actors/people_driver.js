@@ -5,7 +5,7 @@ import { clamp, damp } from '../core/geo.js';
 const DEG = Math.PI / 180, m = new THREE.Matrix4(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), c = new THREE.Vector3();
 export class Driver {
   constructor(W) { this.W = W; this.p = null; this.a = [0, 0]; this.off = [0, 0]; this.move = [0, 0]; this.rot = 0; }
-  make() { const W = this.W; if (!W.rig.variants.driver) return null; const p = W.make('driver', { cols: { top: 0x1f4a38, skin: 0xffffff } }); if (!p) return null; W.people.delete(p); p.scale = 1; p.role = 'driver'; p.inside = true; p.grip = [0, 1].map(() => ({ x: 0, y: 0, z: 0, d: [1, 0, 0], n: [0, -1, 0], g: 1.3 })); for (const s of [0, 1]) { p.arms[s].name = p.arms[s].want = 'wheel'; p.arms[s].w = 1; } p.idle = 'idle_a'; p.seat = { y: .44 }; p.sit = 1; return p; }
+  make() { const W = this.W; if (!W.rig.variants.driver) return null; const p = W.make('driver', { cols: { top: 0x232a38, skin: 0xffffff } }); if (!p) return null; W.people.delete(p); p.scale = 1; p.role = 'driver'; p.inside = true; p.grip = [0, 1].map(() => ({ x: 0, y: 0, z: 0, d: [1, 0, 0], n: [0, -1, 0], g: 1.3 })); for (const s of [0, 1]) { p.arms[s].name = p.arms[s].want = 'wheel'; p.arms[s].w = 1; } p.idle = 'idle_a'; p.seat = { y: .44 }; p.sit = 1; return p; }
   update(dt, time) {
     const W = this.W, b = W.ctx.state.bus, bus = W.ctx.mods.bus, A = bus && bus.anchors, ph = W.ctx.phase; const on = !!A && !!A.wheel && b.cam === 'cab' && ph !== 'title' && ph !== 'menu' && !!W.body(); if (!on) { if (this.p) W.rig.hide(this.p.f); return; }
     const p = this.p ||= this.make(); if (!p) return; const D = A.driver || { x: 3.72, y: 1.17, z: .62 }, wh = A.wheel, tilt = (A.wheelTilt ?? 38) * DEG, r = (A.wheelRadius ?? .225) + .002, k = 1;

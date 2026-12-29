@@ -67,7 +67,7 @@ export async function create(ctx) {
     else if (k === 'bike') { p('sign', { g: .5 * g, rate: 1.35 }); p('bin', { g: .3 * g, rate: 1.5, in: .08 }); }
     else p(k, { g: g * { mirror: .8, bin: .85, sign: .7, bollard: .8, hedge: .75, fence: .8 }[k], rate: 1.08 - .16 * s });
     if (k === 'sign' && s > .5) p('bollard', { g: .4 * s });
-    if (heavy || s > .6) play('thump1', { g: .5 * s, in: .03 }); if (s > .3 && k !== 'hedge') { play('rattle2', { to: 'cab', g: .5 * s, in: .08 }); if (heavy) mix && mix.gasp(s); }
+    if (heavy || s > .6 && k !== 'hedge') play('thump1', { g: .5 * s, in: .03 }); if (s > .3 && k !== 'hedge') { play('rattle2', { to: 'cab', g: .5 * s, in: .08 }); if (heavy) mix && mix.gasp(s); }
   });
   on('scrape', d => mix && mix.scrape(d)); ctx.on('alarm', d => d && mix && mix.alarm(d)); on('reverse', () => play('click', { to: 'cab', g: .5 })); ctx.on('bus:placed', () => mix && mix.clear());
   on('kerb', d => { const s = Math.min(1, .35 + (d.speed || 1) / 6); play('kerb', { g: s, vary: .08, must: 1 }); play('rattle' + (R() * 4 | 0), { to: 'cab', g: .4 * s, in: .06 }); });
