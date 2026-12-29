@@ -12,7 +12,7 @@
 <meta name="referrer" content="no-referrer">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="play/pad.css?v=1">
+<link rel="stylesheet" href="play/pad.css?v=2">
 </head>
 <body class="menu">
 <header><div id="state" role="status">Starting</div><button id="code" type="button" aria-label="Change the code"></button></header>
@@ -38,11 +38,11 @@
   </div>
   <div class="z pedals" id="pedals"><div class="pedal b"><i></i><span>Brake</span></div><div class="pedal g"><i></i><span>Go</span></div></div>
   <section class="real"><h1>Controller connected</h1><p>Look at the big screen and drive. Keep this page open.</p>
-    <div class="bars"><i id="mB"></i><i id="mS"></i><i id="mG"></i></div><button id="useTouch" type="button">Use touch controls</button></section>
+    <b id="gear" hidden>Reversing. Left trigger goes back, right trigger goes forward.</b><div class="bars"><i id="mB"></i><i id="mS"></i><i id="mG"></i></div><button id="useTouch" type="button">Use touch controls</button></section>
 </main>
 <div id="start"><div><h1>Bus controller</h1><p id="startText">Clip on the Backbone if you have one.</p><b>Tap to start</b></div></div>
 <div id="entry" hidden><form autocomplete="off"><h1>Type the code</h1><p>On the Mac, open the menu and choose “Use phone as controller”.</p>
   <input id="codeIn" type="text" maxlength="9" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Code" placeholder="0000 0000"><div id="err" role="alert"></div><button type="submit">Connect</button><button type="button" id="cancel">Cancel</button></form></div>
-<script type="module" src="play/pad-page.js?v=1"></script>
+<script type="module" src="play/pad-page.js?v=2"></script>
 </body>
 </html>
