@@ -1,0 +1,2904 @@
+[
+ {
+  "id": "402_-112",
+  "note": "INFERRED. Roof from Environment Agency aerial photo 2008 and laser heights 2012 (OGL v3): gable, pitch 34, eaves 5.1. House not seen in any picture. Its corner of the crossroads has a low weathered timber paling fence under big trees (Commons 141413837 and 141413855, 2018; KartaView 518618925, 2019). The banded brick wall with the MANOR RD plate is not here but across Manor Road, in front of 435_-93.",
+  "confidence": 0.4,
+  "storeys": 2,
+  "eaves": 5.2,
+  "roof": "slate",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 34,
+  "front": {
+   "boundary": "fence",
+   "drive": false,
+   "path": true
+  }
+ },
+ {
+  "id": "456_-121",
+  "note": "PHOTO. KartaView 518618933 (2019): cream-white roughcast corner house, grey slate roof sweeping low on the river side, short white tapered chimney, dark window frames in brown stone mullions tucked under the eaves, arched ground-floor opening. Brown timber fence 1.8 m with clipped hedge behind.",
+  "confidence": 0.75,
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 5.0,
+  "wall": "render",
+  "wallColour": "#dedbd0",
+  "roof": "slate",
+  "roofColour": "#5f6066",
+  "roofType": "hip",
+  "pitch": 36,
+  "chimneys": 1,
+  "pots": 2,
+  "joinery": "#4a3a30",
+  "trim": "#8d7a66",
+  "windows": {
+   "type": "leaded",
+   "colour": "#4a3a30",
+   "w": 1.7,
+   "h": 1.15,
+   "lintel": "surround",
+   "sill": 1.0
+  },
+  "floors": [
+   [
+    [
+     0.2,
+     1.5,
+     1.3,
+     0.9
+    ]
+   ],
+   [
+    [
+     0.25,
+     1.7,
+     1.1,
+     1.1
+    ],
+    [
+     0.75,
+     1.7,
+     1.1,
+     1.1
+    ]
+   ]
+  ],
+  "door": {
+   "at": 0.55,
+   "colour": "#3a2f28",
+   "porch": "recess",
+   "type": "panel",
+   "steps": 1
+  },
+  "front": {
+   "boundary": "fence",
+   "drive": false,
+   "path": true
+  },
+  "front_wall": [
+   [
+    448.9,
+    -124.3
+   ],
+   [
+    453.4,
+    -129.4
+   ]
+  ],
+  "extra": {
+   "fence": "brown close-boarded timber on concrete posts, 1.8 m, on both street sides",
+   "chimneyColour": "white render with a flat cap"
+  }
+ },
+ {
+  "id": "460_-130",
+  "note": "INFERRED. Same early 20th-century group as the photographed corner house 456_-121; the council conservation area statement 27 describes the group on Broom Road and Kingston Road as roughcast render, mullioned stone window surrounds and hipped slate roofs. Off the bus route, seen across the junction only.",
+  "confidence": 0.5,
+  "style": "edwardian",
+  "storeys": 2,
+  "wall": "render",
+  "wallColour": "#dcd8cc",
+  "roof": "slate",
+  "joinery": "#efece4",
+  "trim": "#a39684",
+  "windows": {
+   "type": "casement",
+   "colour": "#efece4",
+   "w": 1.6,
+   "h": 1.2,
+   "lintel": "surround",
+   "sill": 0.95
+  },
+  "shopfront": false
+ },
+ {
+  "id": "470_-138",
+  "note": "INFERRED. Same early 20th-century group as the photographed corner house 456_-121; the council conservation area statement 27 describes the group on Broom Road and Kingston Road as roughcast render, mullioned stone window surrounds and hipped slate roofs. Off the bus route, seen across the junction only.",
+  "confidence": 0.5,
+  "style": "edwardian",
+  "storeys": 2,
+  "wall": "render",
+  "wallColour": "#dcd8cc",
+  "roof": "slate",
+  "joinery": "#efece4",
+  "trim": "#a39684",
+  "windows": {
+   "type": "casement",
+   "colour": "#efece4",
+   "w": 1.6,
+   "h": 1.2,
+   "lintel": "surround",
+   "sill": 0.95
+  },
+  "shopfront": false
+ },
+ {
+  "id": "478_-146",
+  "note": "INFERRED. Same early 20th-century group as the photographed corner house 456_-121; the council conservation area statement 27 describes the group on Broom Road and Kingston Road as roughcast render, mullioned stone window surrounds and hipped slate roofs. Off the bus route, seen across the junction only.",
+  "confidence": 0.5,
+  "style": "edwardian",
+  "storeys": 2,
+  "wall": "render",
+  "wallColour": "#dcd8cc",
+  "roof": "slate",
+  "joinery": "#efece4",
+  "trim": "#a39684",
+  "windows": {
+   "type": "casement",
+   "colour": "#efece4",
+   "w": 1.6,
+   "h": 1.2,
+   "lintel": "surround",
+   "sill": 0.95
+  },
+  "shopfront": false
+ },
+ {
+  "id": "446_-87",
+  "note": "PHOTO. KartaView 518618921, 518618929 (2019), clear at about 60 m, and 518618933, motion-blurred: one half of a tall late-Victorian pair in yellow-brown brick, next to the big corner block 435_-93. Each half has a two-storey white-painted bay with double windows, hooded white-trimmed sashes above it, and a steep white-edged gable with one attic window. White bargeboard on the end gable, high brick stack. Heights from the laser survey: eaves 11.0 to 11.2, ridge 14.3. The two halves mirror each other, with the bays towards the middle; the doors are hidden and their place is assumed.",
+  "confidence": 0.7,
+  "style": "victorian",
+  "storeys": 3,
+  "eaves": 11.0,
+  "wall": "stock",
+  "wallColour": "#a98a5c",
+  "roof": "slate",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 33,
+  "trim": "#efeee8",
+  "joinery": "#efeee8",
+  "band": true,
+  "windows": {
+   "type": "sash11",
+   "colour": "#f0eee8",
+   "w": 1.0,
+   "h": 1.7,
+   "lintel": "surround",
+   "sill": 0.8
+  },
+  "bays": [
+   {
+    "at": 0.62,
+    "w": 2.7,
+    "floors": 2,
+    "kind": "cant"
+   }
+  ],
+  "floors": [
+   [],
+   [
+    0.17
+   ],
+   [
+    [
+     0.62,
+     1.7,
+     1.6,
+     0.8
+    ],
+    [
+     0.17,
+     0.8,
+     1.6,
+     0.8
+    ]
+   ]
+  ],
+  "door": {
+   "at": 0.17,
+   "colour": "#3b2b26",
+   "porch": "recess",
+   "type": "panel",
+   "steps": 3
+  },
+  "chimneys": 1,
+  "pots": 8,
+  "gables": [
+   {
+    "at": 0.62,
+    "w": 3.0,
+    "up": 0.9,
+    "rise": 2.2,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#efeee8",
+    "win": [
+     1,
+     0.9,
+     1.1,
+     0.1
+    ]
+   }
+  ],
+  "front": {
+   "boundary": "wallhedge",
+   "drive": false,
+   "path": true
+  }
+ },
+ {
+  "id": "451_-83",
+  "note": "PHOTO. KartaView 518618921, 518618929 (2019), clear at about 60 m, and 518618933, motion-blurred: one half of a tall late-Victorian pair in yellow-brown brick, next to the big corner block 435_-93. Each half has a two-storey white-painted bay with double windows, hooded white-trimmed sashes above it, and a steep white-edged gable with one attic window. White bargeboard on the end gable, high brick stack. Heights from the laser survey: eaves 11.0 to 11.2, ridge 14.3. The two halves mirror each other, with the bays towards the middle; the doors are hidden and their place is assumed.",
+  "confidence": 0.7,
+  "style": "victorian",
+  "storeys": 3,
+  "eaves": 11.0,
+  "wall": "stock",
+  "wallColour": "#a98a5c",
+  "roof": "slate",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 33,
+  "trim": "#efeee8",
+  "joinery": "#efeee8",
+  "band": true,
+  "windows": {
+   "type": "sash11",
+   "colour": "#f0eee8",
+   "w": 1.0,
+   "h": 1.7,
+   "lintel": "surround",
+   "sill": 0.8
+  },
+  "bays": [
+   {
+    "at": 0.38,
+    "w": 2.7,
+    "floors": 2,
+    "kind": "cant"
+   }
+  ],
+  "floors": [
+   [],
+   [
+    0.83
+   ],
+   [
+    [
+     0.38,
+     1.7,
+     1.6,
+     0.8
+    ],
+    [
+     0.83,
+     0.8,
+     1.6,
+     0.8
+    ]
+   ]
+  ],
+  "door": {
+   "at": 0.83,
+   "colour": "#3b2b26",
+   "porch": "recess",
+   "type": "panel",
+   "steps": 3
+  },
+  "chimneys": 1,
+  "pots": 8,
+  "gables": [
+   {
+    "at": 0.38,
+    "w": 3.0,
+    "up": 0.9,
+    "rise": 2.2,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#efeee8",
+    "win": [
+     1,
+     0.9,
+     1.1,
+     0.1
+    ]
+   }
+  ],
+  "front": {
+   "boundary": "wallhedge",
+   "drive": false,
+   "path": true
+  }
+ },
+ {
+  "id": "435_-93",
+  "note": "PHOTO. KartaView 518618917, 518618921, 518618925 and 518618929 (2019), all from High Street: large three-storey Victorian block in bright yellow-brown stock brick, low hipped slate roof, two tall brick stacks standing against the Manor Road side. That side has plain white sashes, five on the top floor. The Ferry Road front has wide windows under flat white hoods on the first floor and round-headed pairs above. Heights from the laser survey: eaves 9.8, ridge 12.2. Same facts as the entry in overrides_5760.json, with the Manor Road side added. Ground floor hidden by the hedge and the low building 427_-100.",
+  "confidence": 0.92,
+  "style": "victorian",
+  "storeys": 3,
+  "eaves": 9.8,
+  "wall": "stock",
+  "wallColour": "#a57d45",
+  "roof": "slate",
+  "roofType": "hip",
+  "pitch": 25,
+  "trim": "#ece6d6",
+  "joinery": "#f2efe6",
+  "windows": {
+   "type": "sash11",
+   "colour": "#f2f0ea",
+   "w": 1.0,
+   "h": 1.6,
+   "lintel": "none",
+   "sill": 0.8
+  },
+  "floors": [
+   [
+    [
+     0.2,
+     2.0,
+     2.0,
+     0.6,
+     "sash11"
+    ],
+    [
+     0.55,
+     1.0,
+     1.8,
+     0.6,
+     "sash11"
+    ],
+    [
+     0.82,
+     1.6,
+     2.0,
+     0.6,
+     "sash11"
+    ]
+   ],
+   [
+    [
+     0.2,
+     2.0,
+     1.8,
+     0.6,
+     "sash11"
+    ],
+    [
+     0.5,
+     1.0,
+     1.7,
+     0.6,
+     "sash11"
+    ],
+    [
+     0.82,
+     1.6,
+     1.8,
+     0.6,
+     "sash11"
+    ]
+   ],
+   [
+    [
+     0.15,
+     0.8,
+     1.6,
+     0.7,
+     "sash11"
+    ],
+    [
+     0.26,
+     0.8,
+     1.6,
+     0.7,
+     "sash11"
+    ],
+    [
+     0.5,
+     0.8,
+     1.6,
+     0.7,
+     "sash11"
+    ],
+    [
+     0.77,
+     0.8,
+     1.6,
+     0.7,
+     "sash11"
+    ],
+    [
+     0.88,
+     0.8,
+     1.6,
+     0.7,
+     "sash11"
+    ]
+   ]
+  ],
+  "chimneys": 2,
+  "pots": 4,
+  "front": {
+   "boundary": "wallhedge",
+   "drive": false,
+   "path": true
+  },
+  "extra": {
+   "windowHeads": "round-arched pairs on the top floor",
+   "flank": "five sashes per floor on the Manor Road face, two stacks"
+  },
+  "shopfront": false,
+  "sides": [
+   {
+    "wall": [
+     [
+      423.2,
+      -91.1
+     ],
+     [
+      434.5,
+      -105.4
+     ]
+    ],
+    "floors": [
+     [],
+     [
+      [
+       0.13,
+       1.0,
+       1.7,
+       0.6,
+       "sash11"
+      ],
+      [
+       0.36,
+       1.0,
+       1.7,
+       0.6,
+       "sash11"
+      ],
+      [
+       0.74,
+       1.0,
+       1.7,
+       0.6,
+       "sash11"
+      ],
+      [
+       0.93,
+       1.0,
+       1.7,
+       0.6,
+       "sash11"
+      ]
+     ],
+     [
+      [
+       0.13,
+       1.0,
+       1.6,
+       0.7,
+       "sash11"
+      ],
+      [
+       0.36,
+       1.0,
+       1.6,
+       0.7,
+       "sash11"
+      ],
+      [
+       0.55,
+       1.0,
+       1.6,
+       0.3,
+       "sash11"
+      ],
+      [
+       0.74,
+       1.0,
+       1.6,
+       0.7,
+       "sash11"
+      ],
+      [
+       0.93,
+       1.0,
+       1.6,
+       0.7,
+       "sash11"
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "427_-100",
+  "note": "PHOTO. KartaView 518618929 and 518618925 (2019): long single-storey building in the same yellow-brown brick along Manor Road, against the foot of the tall block 435_-93. Dark slate roof with a hipped end, small white windows high under the eaves. In front of it a brick wall with piers, dark boarded panels between them and bins in an opening. Pictures are motion-blurred; window places are approximate. Replaces the shorter entry in overrides_5760.json.",
+  "confidence": 0.82,
+  "style": "postwar",
+  "storeys": 1,
+  "eaves": 2.8,
+  "wall": "stock",
+  "wallColour": "#a07a48",
+  "roof": "slate",
+  "roofColour": "#4c4e54",
+  "roofType": "hip",
+  "pitch": 25,
+  "chimneys": 0,
+  "joinery": "#efece4",
+  "shopfront": false,
+  "windows": {
+   "type": "casement",
+   "colour": "#efece4",
+   "w": 1.0,
+   "h": 0.6,
+   "lintel": "none",
+   "sill": 1.7
+  },
+  "floors": [
+   [
+    [
+     0.12,
+     1.0,
+     0.6,
+     1.7
+    ],
+    [
+     0.32,
+     1.0,
+     0.6,
+     1.7
+    ],
+    [
+     0.55,
+     1.4,
+     0.6,
+     1.7
+    ],
+    [
+     0.8,
+     1.0,
+     0.6,
+     1.7
+    ]
+   ]
+  ],
+  "front": {
+   "boundary": "wall",
+   "drive": true,
+   "surface": "tarmac"
+  },
+  "front_wall": [
+   [
+    420.1,
+    -93.6
+   ],
+   [
+    431.5,
+    -108.0
+   ]
+  ]
+ },
+ {
+  "id": "397_-99",
+  "note": "INFERRED. Environment Agency aerial photo 2008 and laser heights 2012 (OGL v3): brown clay-tile roof with pale flat parts behind; laser roof shape unreliable. One of four similar footprints in a row, 4 m from the kerb.",
+  "confidence": 0.35,
+  "storeys": 2,
+  "eaves": 6.1,
+  "roof": "clay"
+ },
+ {
+  "id": "389_-87",
+  "note": "INFERRED. Environment Agency aerial photo 2008 and laser heights 2012 (OGL v3): brown clay-tile roof, same row and footprint as 397_-99.",
+  "confidence": 0.35,
+  "storeys": 2,
+  "eaves": 6.0,
+  "roof": "clay"
+ },
+ {
+  "id": "382_-74",
+  "note": "INFERRED. Environment Agency aerial photo 2008 and laser heights 2012 (OGL v3): brown tile roof, eaves 5.7, ridge 8.2; same row.",
+  "confidence": 0.4,
+  "storeys": 2,
+  "eaves": 5.7,
+  "roof": "clay"
+ },
+ {
+  "id": "377_-64",
+  "note": "INFERRED. Environment Agency aerial photo 2008 and laser heights 2012 (OGL v3): hipped clay-tile roof, pitch 40, eaves 5.8, ridge 8.8, two stacks.",
+  "confidence": 0.5,
+  "storeys": 2,
+  "eaves": 5.8,
+  "roof": "clay",
+  "roofType": "hip",
+  "pitch": 40
+ },
+ {
+  "id": "363_-52",
+  "note": "INFERRED. Environment Agency aerial photo 2008 and laser heights 2012 (OGL v3): stepped terrace set back behind an open tarmac parking court about 10 m deep; low even-pitched dark grey roof (eaves 6.5, ridge 8.7, pitch 18) running unbroken over all three footprints, no chimneys: a later 20th-century terrace, not Victorian. Wall finish not known.",
+  "confidence": 0.5,
+  "style": "postwar",
+  "storeys": 2,
+  "eaves": 6.1,
+  "roof": "slate",
+  "roofColour": "#6d6e70",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 22,
+  "chimneys": 0,
+  "shopfront": false,
+  "front": {
+   "boundary": "open",
+   "drive": true,
+   "surface": "tarmac"
+  }
+ },
+ {
+  "id": "355_-43",
+  "note": "INFERRED. Environment Agency aerial photo 2008 and laser heights 2012 (OGL v3): stepped terrace set back behind an open tarmac parking court about 10 m deep; low even-pitched dark grey roof (eaves 6.0, ridge 8.5, pitch 23) running unbroken over all three footprints, no chimneys: a later 20th-century terrace, not Victorian. Wall finish not known.",
+  "confidence": 0.5,
+  "style": "postwar",
+  "storeys": 2,
+  "eaves": 6.1,
+  "roof": "slate",
+  "roofColour": "#6d6e70",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 22,
+  "chimneys": 0,
+  "shopfront": false,
+  "front": {
+   "boundary": "open",
+   "drive": true,
+   "surface": "tarmac"
+  }
+ },
+ {
+  "id": "349_-33",
+  "note": "INFERRED. Environment Agency aerial photo 2008 and laser heights 2012 (OGL v3): stepped terrace set back behind an open tarmac parking court about 10 m deep; low even-pitched dark grey roof (eaves 6.0, ridge 8.6, pitch 23) running unbroken over all three footprints, no chimneys: a later 20th-century terrace, not Victorian. Wall finish not known.",
+  "confidence": 0.5,
+  "style": "postwar",
+  "storeys": 2,
+  "eaves": 6.1,
+  "roof": "slate",
+  "roofColour": "#6d6e70",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 22,
+  "chimneys": 0,
+  "shopfront": false,
+  "front": {
+   "boundary": "open",
+   "drive": true,
+   "surface": "tarmac"
+  }
+ },
+ {
+  "id": "343_-15",
+  "note": "INFERRED. Environment Agency aerial photo 2008 and laser heights 2012 (OGL v3): slate-grey roof, pitch 41, eaves 6.1, ridge 9.5.",
+  "confidence": 0.4,
+  "storeys": 2,
+  "eaves": 6.1,
+  "roof": "slate"
+ },
+ {
+  "id": "330_-6",
+  "note": "INFERRED. Environment Agency aerial photo 2008 and laser heights 2012 (OGL v3): hipped slate-grey roof, pitch 39, eaves 5.9, ridge 8.6, paved front.",
+  "confidence": 0.5,
+  "storeys": 2,
+  "eaves": 5.9,
+  "roof": "slate",
+  "roofType": "hip",
+  "pitch": 39
+ },
+ {
+  "id": "311_4",
+  "note": "PHOTO. Commons 130353326 (2015): orange-red brick wall with a small white window rises behind the grey timber fence on the bend. Only that corner is seen. Roof from Environment Agency aerial photo 2008 and laser heights 2012 (OGL v3): clay tile, gable, pitch 36, eaves 4.1, ridge 6.5. The match rests on the bearing and on the low wall top, about 3.5 to 4.5 m; the taller house 330_-6 stands behind on nearly the same line.",
+  "confidence": 0.5,
+  "wall": "orange",
+  "wallColour": "#a9623f",
+  "roof": "clay",
+  "roofType": "gable",
+  "pitch": 36,
+  "storeys": 1,
+  "eaves": 4.1,
+  "joinery": "#efece4",
+  "front": {
+   "boundary": "fence",
+   "drive": false,
+   "path": true
+  }
+ },
+ {
+  "id": "286_4",
+  "note": "INFERRED. Environment Agency aerial photo 2008 and laser heights 2012 (OGL v3): long low hipped clay-tile roof, pitch 40, eaves about 3, ridge 7.3, west slope bright orange (newer tiles). Its garden edge is seen: Commons 189358079 (2018) shows a black paling fence 1.3 m with a 4 m holly hedge along the west side; Commons 130353326 shows grey boards 1.8 m on the main road. The house itself is hidden in both.",
+  "confidence": 0.45,
+  "roof": "clay",
+  "roofType": "hip",
+  "pitch": 40,
+  "storeys": 1,
+  "eaves": 3.1,
+  "front": {
+   "boundary": "fence",
+   "drive": false,
+   "path": false
+  }
+ },
+ {
+  "id": "296_-14",
+  "note": "INFERRED. Environment Agency aerial photo 2008 and laser heights 2012 (OGL v3): clay-tile gable roof, pitch 42, eaves 5.5, ridge 10.5, several stacks. It faces the old end of Twickenham Road, not the bus route.",
+  "confidence": 0.45,
+  "storeys": 2,
+  "eaves": 5.5,
+  "roof": "clay",
+  "roofType": "gable",
+  "pitch": 42
+ },
+ {
+  "id": "420_-41",
+  "note": "PHOTO. Commons 189358040 (2018): three-storey modern flats: white render stair tower, blue-green glass-like cladding panels in thin horizontal courses, flat oversailing grey roof on slim steel posts, long balconies with glass or white infill along the drive side, grey roller door at the foot. Dark brown brick wall 2.2 m, curved in plan, with an overhanging black coping at the entrance.",
+  "confidence": 0.9,
+  "style": "modern",
+  "storeys": 3,
+  "eaves": 9.6,
+  "wall": "render",
+  "wallColour": "#f1f2f1",
+  "roof": "felt",
+  "roofType": "flat",
+  "joinery": "#6d7479",
+  "chimneys": 0,
+  "shopfront": false,
+  "balconies": true,
+  "centre": {
+   "from": 0.38,
+   "to": 0.95,
+   "wall": "concrete",
+   "wallColour": "#9fbdb6"
+  },
+  "front_wall": [
+   [
+    406.9,
+    -45.3
+   ],
+   [
+    414.2,
+    -54.0
+   ]
+  ],
+  "front": {
+   "boundary": "wall",
+   "drive": true,
+   "surface": "tarmac"
+  },
+  "extra": {
+   "cladding": "#9fbdb6 panels, courses about 0.25 m",
+   "roofEdge": "grey, 0.35 m deep, oversails 1.2 m on steel posts",
+   "boundaryWall": {
+    "brick": "dark brown, near black",
+    "height": 2.2,
+    "plan": "curves in to the drive",
+    "coping": "black, oversailing"
+   },
+   "garageDoor": "grey horizontal slats at the left foot of the long side"
+  }
+ },
+ {
+  "id": "395_-10",
+  "note": "PHOTO. Commons 130353326 (2015) down the road and Commons 189358040 (2018) behind the trees: four-storey flat-roofed 1960s or 1970s block in light yellow-brown brick, white fascia and white bands at floor level, plain windows. Cross-shaped plan, seen between large trees. Laser roof height 12.3.",
+  "confidence": 0.6,
+  "style": "postwar",
+  "storeys": 4,
+  "eaves": 12.3,
+  "wall": "stock",
+  "wallColour": "#b0935c",
+  "roof": "felt",
+  "roofType": "flat",
+  "chimneys": 0,
+  "joinery": "#eceae4",
+  "trim": "#eceae4",
+  "band": true,
+  "windows": {
+   "type": "casement",
+   "colour": "#eceae4",
+   "w": 1.8,
+   "h": 1.3,
+   "lintel": "none",
+   "sill": 0.9
+  },
+  "front": {
+   "boundary": "hedge",
+   "drive": true,
+   "surface": "tarmac"
+  }
+ },
+ {
+  "id": "334_50",
+  "note": "PHOTO. Commons 141413896 and 13725591 (2018, 2008): lock wharf flats, about five storeys at the road, terracotta-pink render towers either side of buff brick with rows of white-railed balconies. Same design as 297_71 and 274_117. The building steps: about four storeys at the ends (laser 12 to 13 m), five in the middle (up to 17 m).",
+  "confidence": 0.8,
+  "storeys": 4,
+  "eaves": 12.4,
+  "centre": {
+   "from": 0.28,
+   "to": 0.82,
+   "wall": "stock",
+   "wallColour": "#d2ab69"
+  },
+  "front": {
+   "boundary": "open",
+   "drive": true,
+   "surface": "block"
+  },
+  "extra": {
+   "roofShape": "separate shallow single-pitch and butterfly roofs of blue-grey metal over each bay, stepped, tall white-framed glazed corners just below them",
+   "balconies": "white steel railings with upright bars, white posts, stacked in stepped rows",
+   "base": "buff brick or pink render, planting beds with lavender, New Zealand flax and yellow shrubs, lawn to the road",
+   "brick": "#d2ab69 buff between pink render bays"
+  },
+  "style": "modern",
+  "wall": "render",
+  "wallColour": "#a9604e",
+  "roof": "felt",
+  "roofColour": "#8d99a6",
+  "roofType": "flat",
+  "chimneys": 0,
+  "shopfront": false,
+  "joinery": "#f2f2ef",
+  "trim": "#f2f2ef",
+  "balconies": true
+ },
+ {
+  "id": "297_71",
+  "note": "PHOTO. Commons 141434651 (2018): pink render ground floor and planted bed at the road; Commons 130353326 shows a flat white porch canopy at the left edge. Upper floors as the identical block 334_50 and Commons 98890609, 99827972 (2021).",
+  "confidence": 0.75,
+  "storeys": 6,
+  "eaves": 17.0,
+  "centre": {
+   "from": 0.28,
+   "to": 0.82,
+   "wall": "stock",
+   "wallColour": "#d2ab69"
+  },
+  "front": {
+   "boundary": "open",
+   "drive": true,
+   "surface": "block"
+  },
+  "extra": {
+   "roofShape": "separate shallow single-pitch and butterfly roofs of blue-grey metal over each bay, stepped, tall white-framed glazed corners just below them",
+   "balconies": "white steel railings with upright bars, white posts, stacked in stepped rows",
+   "base": "buff brick or pink render, planting beds with lavender, New Zealand flax and yellow shrubs, lawn to the road",
+   "brick": "#d2ab69 buff between pink render bays"
+  },
+  "style": "modern",
+  "wall": "render",
+  "wallColour": "#a9604e",
+  "roof": "felt",
+  "roofColour": "#8d99a6",
+  "roofType": "flat",
+  "chimneys": 0,
+  "shopfront": false,
+  "joinery": "#f2f2ef",
+  "trim": "#f2f2ef",
+  "balconies": true
+ },
+ {
+  "id": "274_117",
+  "note": "PHOTO. Commons 98890609, 98890608, 99827972 (2021) and 65198743 (2011): river end with the lifeboat station; pink render tower with a glazed white corner under a single-pitch roof, buff brick and white-railed balconies beside it. The road end was not photographed but belongs to the same block.",
+  "confidence": 0.75,
+  "storeys": 6,
+  "eaves": 16.2,
+  "centre": {
+   "from": 0.28,
+   "to": 0.82,
+   "wall": "stock",
+   "wallColour": "#d2ab69"
+  },
+  "front": {
+   "boundary": "open",
+   "drive": true,
+   "surface": "block"
+  },
+  "extra": {
+   "roofShape": "separate shallow single-pitch and butterfly roofs of blue-grey metal over each bay, stepped, tall white-framed glazed corners just below them",
+   "balconies": "white steel railings with upright bars, white posts, stacked in stepped rows",
+   "base": "buff brick or pink render, planting beds with lavender, New Zealand flax and yellow shrubs, lawn to the road",
+   "brick": "#d2ab69 buff between pink render bays"
+  },
+  "style": "modern",
+  "wall": "render",
+  "wallColour": "#a9604e",
+  "roof": "felt",
+  "roofColour": "#8d99a6",
+  "roofType": "flat",
+  "chimneys": 0,
+  "shopfront": false,
+  "joinery": "#f2f2ef",
+  "trim": "#f2f2ef",
+  "balconies": true
+ },
+ {
+  "id": "256_-14",
+  "note": "PHOTO. Commons 189358079 (2018): 1980s or 1990s red-brown brick town houses, garage and porch at ground level, one full floor with white windows under orange-red brick bands, brown tiled attic slope with a lead-clad box dormer, and a brick gable with a stepped parapet cap. Garage doors white. Forecourt parking with clipped bushes. Laser: eaves 6.8, ridge 10.3.",
+  "confidence": 0.85,
+  "style": "modern",
+  "storeys": 2,
+  "eaves": 6.8,
+  "wall": "red",
+  "wallColour": "#7c4536",
+  "roof": "clay",
+  "roofColour": "#6b5244",
+  "chimneys": 0,
+  "joinery": "#f0efea",
+  "trim": "#b0583c",
+  "band": true,
+  "windows": {
+   "type": "casement",
+   "colour": "#f0efea",
+   "w": 1.7,
+   "h": 1.4,
+   "lintel": "soldier",
+   "sill": 0.8
+  },
+  "mansard": {
+   "h": 3.3,
+   "in": 3.0
+  },
+  "atticEvery": 9,
+  "atticKind": "flat",
+  "gables": [
+   {
+    "at": 0.36,
+    "w": 4.6,
+    "up": 1.4,
+    "rise": 2.2,
+    "shape": "tri",
+    "cap": "stone",
+    "capColour": "#8a5a48",
+    "win": [
+     1,
+     1.4,
+     1.2,
+     0.4
+    ]
+   }
+  ],
+  "front_wall": [
+   [
+    266.0,
+    -28.5
+   ],
+   [
+    257.8,
+    5.4
+   ]
+  ],
+  "front": {
+   "boundary": "open",
+   "drive": true,
+   "surface": "block"
+  }
+ },
+ {
+  "id": "237_22",
+  "note": "PHOTO. Commons 189358095 (2018): this footprint is NOT part of the Victorian terrace. It is a four-storey 1960s block of flats in yellow-brown brick with a flat roof (laser 11.1 m, flat), wide white picture windows, and projecting concrete balconies with black iron rails and timber screens. Stock-brick garden wall 0.9 m with a brick-on-edge top, clipped hedge. It stands at the south end of the drive.",
+  "confidence": 0.9,
+  "style": "postwar",
+  "storeys": 4,
+  "eaves": 11.1,
+  "wall": "stock",
+  "wallColour": "#957a50",
+  "roof": "felt",
+  "roofType": "flat",
+  "chimneys": 0,
+  "joinery": "#f1f0ec",
+  "trim": "#b9b5aa",
+  "shopfront": false,
+  "balconies": true,
+  "floor": 0.2,
+  "floors": [
+   [
+    [
+     0.22,
+     2.9,
+     1.9,
+     0.35,
+     "casement"
+    ],
+    [
+     0.55,
+     1.1,
+     1.1,
+     1.2,
+     "casement"
+    ],
+    [
+     0.74,
+     0.8,
+     1.1,
+     1.2,
+     "casement"
+    ]
+   ],
+   [
+    [
+     0.22,
+     2.9,
+     1.6,
+     0.7,
+     "casement"
+    ],
+    [
+     0.55,
+     1.1,
+     1.1,
+     1.1,
+     "casement"
+    ],
+    [
+     0.74,
+     0.8,
+     1.1,
+     1.1,
+     "casement"
+    ]
+   ],
+   [
+    [
+     0.22,
+     2.9,
+     1.6,
+     0.7,
+     "casement"
+    ],
+    [
+     0.55,
+     1.1,
+     1.1,
+     1.1,
+     "casement"
+    ],
+    [
+     0.74,
+     0.8,
+     1.1,
+     1.1,
+     "casement"
+    ]
+   ],
+   [
+    [
+     0.22,
+     2.9,
+     1.6,
+     0.7,
+     "casement"
+    ],
+    [
+     0.55,
+     1.1,
+     1.1,
+     1.1,
+     "casement"
+    ],
+    [
+     0.74,
+     0.8,
+     1.1,
+     1.1,
+     "casement"
+    ]
+   ]
+  ],
+  "windows": {
+   "type": "casement",
+   "colour": "#f1f0ec",
+   "w": 1.4,
+   "h": 1.3,
+   "lintel": "none",
+   "sill": 0.9
+  },
+  "door": {
+   "at": 0.9,
+   "colour": "#5d3f2c",
+   "porch": "recess",
+   "type": "modern",
+   "steps": 0
+  },
+  "front_wall": [
+   [
+    241.1,
+    27.7
+   ],
+   [
+    244.1,
+    19.7
+   ]
+  ],
+  "front": {
+   "boundary": "wallhedge",
+   "drive": false,
+   "path": true
+  },
+  "extra": {
+   "balcony": "concrete slab, black iron uprights with scroll panels, brown timber screen behind; on the left half, one to each upper floor"
+  }
+ },
+ {
+  "id": "234_30",
+  "note": "PHOTO. Commons 110244565 (2011) and 189358095 (2018): house 1 of 7 from the south in the tall terrace. Yellow-brown stock brick with a great deal of white stucco: tall round-headed ground-floor windows, first-floor sashes with carved segmental hoods on brackets, deep white cornice, then a white attic storey of pedimented dormers in front of a dark slate slope. Raised ground floor over a half-basement with area railings; front steps between white sloping walls. Doors pair up in slightly recessed bays between the houses. Seven houses counted from doors, chimneys and dormers; laser eaves 11.0 to 11.8, ridge 13.4 to 13.8.",
+  "confidence": 0.9,
+  "style": "victorian",
+  "storeys": 2,
+  "floor": 1.9,
+  "eaves": 10.5,
+  "basement": 1,
+  "wall": "stock",
+  "wallColour": "#8a7656",
+  "roof": "slate",
+  "roofColour": "#3f434a",
+  "mansard": {
+   "h": 2.9,
+   "in": 1.6
+  },
+  "atticWindows": [
+   0.17,
+   0.5,
+   0.83
+  ],
+  "atticKind": "gable",
+  "parapet": 0.75,
+  "parapetColour": "#e9e4d6",
+  "cornice": "#ece8dc",
+  "band": true,
+  "trim": "#ece8dc",
+  "joinery": "#f0eee6",
+  "windows": {
+   "type": "sash22",
+   "colour": "#f0eee6",
+   "w": 1.1,
+   "h": 2.0,
+   "lintel": "surround",
+   "sill": 0.7
+  },
+  "floors": [
+   [
+    [
+     0.5,
+     1.1,
+     2.5,
+     0.55,
+     "sash11"
+    ],
+    [
+     0.82,
+     1.1,
+     2.5,
+     0.55,
+     "sash11"
+    ]
+   ],
+   [
+    [
+     0.17,
+     1.1,
+     2.0,
+     0.75,
+     "sash22"
+    ],
+    [
+     0.5,
+     1.1,
+     2.0,
+     0.75,
+     "sash22"
+    ],
+    [
+     0.83,
+     1.1,
+     2.0,
+     0.75,
+     "sash22"
+    ]
+   ]
+  ],
+  "door": {
+   "at": 0.17,
+   "colour": "#2b2e33",
+   "porch": "recess",
+   "type": "panel",
+   "steps": 9
+  },
+  "chimneys": 1,
+  "pots": 6,
+  "shopfront": false,
+  "front_wall": [
+   [
+    238.1,
+    35.6
+   ],
+   [
+    241.1,
+    27.7
+   ]
+  ],
+  "front": {
+   "boundary": "wallrail",
+   "drive": false,
+   "path": true
+  },
+  "extra": {
+   "groundWindowHeads": "round, white arch on pilasters, linked by a flat white hood",
+   "recessedBay": "the door bay lies about 0.4 m behind the window bays",
+   "basement": "white-painted, segment windows, black iron area railings",
+   "doorColour": "red seen on house 4 only; the others are assumed dark"
+  }
+ },
+ {
+  "id": "231_38",
+  "note": "PHOTO. Commons 110244565 (2011) and 189358095 (2018): house 2 of 7 from the south in the tall terrace. Yellow-brown stock brick with a great deal of white stucco: tall round-headed ground-floor windows, first-floor sashes with plain flat white surrounds that run up to the frieze, deep white cornice, then a white attic storey of pedimented dormers in front of a dark slate slope. Raised ground floor over a half-basement with area railings; front steps between white sloping walls. Doors pair up in slightly recessed bays between the houses. Seven houses counted from doors, chimneys and dormers; laser eaves 11.0 to 11.8, ridge 13.4 to 13.8.",
+  "confidence": 0.75,
+  "style": "victorian",
+  "storeys": 2,
+  "floor": 1.9,
+  "eaves": 10.5,
+  "basement": 1,
+  "wall": "stock",
+  "wallColour": "#8a7656",
+  "roof": "slate",
+  "roofColour": "#3f434a",
+  "mansard": {
+   "h": 2.9,
+   "in": 1.6
+  },
+  "atticWindows": [
+   0.17,
+   0.5,
+   0.83
+  ],
+  "atticKind": "gable",
+  "parapet": 0.75,
+  "parapetColour": "#e9e4d6",
+  "cornice": "#ece8dc",
+  "band": true,
+  "trim": "#ece8dc",
+  "joinery": "#f0eee6",
+  "windows": {
+   "type": "sash22",
+   "colour": "#f0eee6",
+   "w": 1.1,
+   "h": 2.0,
+   "lintel": "surround",
+   "sill": 0.7
+  },
+  "floors": [
+   [
+    [
+     0.18,
+     1.1,
+     2.5,
+     0.55,
+     "sash11"
+    ],
+    [
+     0.5,
+     1.1,
+     2.5,
+     0.55,
+     "sash11"
+    ]
+   ],
+   [
+    [
+     0.17,
+     1.1,
+     2.0,
+     0.75,
+     "sash22"
+    ],
+    [
+     0.5,
+     1.1,
+     2.0,
+     0.75,
+     "sash22"
+    ],
+    [
+     0.83,
+     1.1,
+     2.0,
+     0.75,
+     "sash22"
+    ]
+   ]
+  ],
+  "door": {
+   "at": 0.83,
+   "colour": "#2b2e33",
+   "porch": "recess",
+   "type": "panel",
+   "steps": 9
+  },
+  "chimneys": 1,
+  "pots": 6,
+  "shopfront": false,
+  "front_wall": [
+   [
+    235.1,
+    43.6
+   ],
+   [
+    238.1,
+    35.6
+   ]
+  ],
+  "front": {
+   "boundary": "wallrail",
+   "drive": false,
+   "path": true
+  },
+  "extra": {
+   "groundWindowHeads": "round, white arch on pilasters, linked by a flat white hood",
+   "recessedBay": "the door bay lies about 0.4 m behind the window bays",
+   "basement": "white-painted, segment windows, black iron area railings",
+   "doorColour": "red seen on house 4 only; the others are assumed dark"
+  }
+ },
+ {
+  "at": [
+   228.0,
+   45.5
+  ],
+  "note": "PHOTO. Commons 110244565 (2011) and 189358095 (2018): house 3 of 7 from the south in the tall terrace. Yellow-brown stock brick with a great deal of white stucco: tall round-headed ground-floor windows, first-floor sashes with plain flat white surrounds that run up to the frieze, deep white cornice, then a white attic storey of pedimented dormers in front of a dark slate slope. Raised ground floor over a half-basement with area railings; front steps between white sloping walls. Doors pair up in slightly recessed bays between the houses. Seven houses counted from doors, chimneys and dormers; laser eaves 11.0 to 11.8, ridge 13.4 to 13.8.",
+  "confidence": 0.9,
+  "style": "victorian",
+  "storeys": 2,
+  "floor": 1.9,
+  "eaves": 10.5,
+  "basement": 1,
+  "wall": "stock",
+  "wallColour": "#8a7656",
+  "roof": "slate",
+  "roofColour": "#3f434a",
+  "mansard": {
+   "h": 2.9,
+   "in": 1.6
+  },
+  "atticWindows": [
+   0.17,
+   0.5,
+   0.83
+  ],
+  "atticKind": "gable",
+  "parapet": 0.75,
+  "parapetColour": "#e9e4d6",
+  "cornice": "#ece8dc",
+  "band": true,
+  "trim": "#ece8dc",
+  "joinery": "#f0eee6",
+  "windows": {
+   "type": "sash22",
+   "colour": "#f0eee6",
+   "w": 1.1,
+   "h": 2.0,
+   "lintel": "surround",
+   "sill": 0.7
+  },
+  "floors": [
+   [
+    [
+     0.5,
+     1.1,
+     2.5,
+     0.55,
+     "sash11"
+    ],
+    [
+     0.82,
+     1.1,
+     2.5,
+     0.55,
+     "sash11"
+    ]
+   ],
+   [
+    [
+     0.17,
+     1.1,
+     2.0,
+     0.75,
+     "sash22"
+    ],
+    [
+     0.5,
+     1.1,
+     2.0,
+     0.75,
+     "sash22"
+    ],
+    [
+     0.83,
+     1.1,
+     2.0,
+     0.75,
+     "sash22"
+    ]
+   ]
+  ],
+  "door": {
+   "at": 0.17,
+   "colour": "#2b2e33",
+   "porch": "recess",
+   "type": "panel",
+   "steps": 9
+  },
+  "chimneys": 1,
+  "pots": 6,
+  "shopfront": false,
+  "front_wall": [
+   [
+    232.2,
+    51.6
+   ],
+   [
+    235.1,
+    43.6
+   ]
+  ],
+  "front": {
+   "boundary": "wallrail",
+   "drive": false,
+   "path": true
+  },
+  "extra": {
+   "groundWindowHeads": "round, white arch on pilasters, linked by a flat white hood",
+   "recessedBay": "the door bay lies about 0.4 m behind the window bays",
+   "basement": "white-painted, segment windows, black iron area railings",
+   "doorColour": "red seen on house 4 only; the others are assumed dark"
+  }
+ },
+ {
+  "at": [
+   225.0,
+   53.5
+  ],
+  "note": "PHOTO. Commons 110244565 (2011) and 189358095 (2018): house 4 of 7 from the south in the tall terrace. Yellow-brown stock brick with a great deal of white stucco: tall round-headed ground-floor windows, first-floor sashes with carved segmental hoods on brackets, deep white cornice, then a white attic storey of pedimented dormers in front of a dark slate slope. Raised ground floor over a half-basement with area railings; front steps between white sloping walls. Doors pair up in slightly recessed bays between the houses. Seven houses counted from doors, chimneys and dormers; laser eaves 11.0 to 11.8, ridge 13.4 to 13.8.",
+  "confidence": 0.9,
+  "style": "victorian",
+  "storeys": 2,
+  "floor": 1.9,
+  "eaves": 10.5,
+  "basement": 1,
+  "wall": "stock",
+  "wallColour": "#8a7656",
+  "roof": "slate",
+  "roofColour": "#3f434a",
+  "mansard": {
+   "h": 2.9,
+   "in": 1.6
+  },
+  "atticWindows": [
+   0.17,
+   0.5,
+   0.83
+  ],
+  "atticKind": "gable",
+  "parapet": 0.75,
+  "parapetColour": "#e9e4d6",
+  "cornice": "#ece8dc",
+  "band": true,
+  "trim": "#ece8dc",
+  "joinery": "#f0eee6",
+  "windows": {
+   "type": "sash22",
+   "colour": "#f0eee6",
+   "w": 1.1,
+   "h": 2.0,
+   "lintel": "surround",
+   "sill": 0.7
+  },
+  "floors": [
+   [
+    [
+     0.18,
+     1.1,
+     2.5,
+     0.55,
+     "sash11"
+    ],
+    [
+     0.5,
+     1.1,
+     2.5,
+     0.55,
+     "sash11"
+    ]
+   ],
+   [
+    [
+     0.17,
+     1.1,
+     2.0,
+     0.75,
+     "sash22"
+    ],
+    [
+     0.5,
+     1.1,
+     2.0,
+     0.75,
+     "sash22"
+    ],
+    [
+     0.83,
+     1.1,
+     2.0,
+     0.75,
+     "sash22"
+    ]
+   ]
+  ],
+  "door": {
+   "at": 0.83,
+   "colour": "#8c2030",
+   "porch": "recess",
+   "type": "panel",
+   "steps": 9
+  },
+  "chimneys": 1,
+  "pots": 6,
+  "shopfront": false,
+  "front_wall": [
+   [
+    229.2,
+    59.6
+   ],
+   [
+    232.2,
+    51.6
+   ]
+  ],
+  "front": {
+   "boundary": "wallrail",
+   "drive": false,
+   "path": true
+  },
+  "extra": {
+   "groundWindowHeads": "round, white arch on pilasters, linked by a flat white hood",
+   "recessedBay": "the door bay lies about 0.4 m behind the window bays",
+   "basement": "white-painted, segment windows, black iron area railings",
+   "doorColour": "red seen on house 4 only; the others are assumed dark"
+  }
+ },
+ {
+  "at": [
+   222.0,
+   61.5
+  ],
+  "note": "PHOTO. Commons 110244565 (2011) and 189358095 (2018): house 5 of 7 from the south in the tall terrace. Yellow-brown stock brick with a great deal of white stucco: tall round-headed ground-floor windows, first-floor sashes with plain flat white surrounds that run up to the frieze, deep white cornice, then a white attic storey of pedimented dormers in front of a dark slate slope. Raised ground floor over a half-basement with area railings; front steps between white sloping walls. Doors pair up in slightly recessed bays between the houses. Seven houses counted from doors, chimneys and dormers; laser eaves 11.0 to 11.8, ridge 13.4 to 13.8.",
+  "confidence": 0.9,
+  "style": "victorian",
+  "storeys": 2,
+  "floor": 1.9,
+  "eaves": 10.5,
+  "basement": 1,
+  "wall": "stock",
+  "wallColour": "#8a7656",
+  "roof": "slate",
+  "roofColour": "#3f434a",
+  "mansard": {
+   "h": 2.9,
+   "in": 1.6
+  },
+  "atticWindows": [
+   0.17,
+   0.5,
+   0.83
+  ],
+  "atticKind": "gable",
+  "parapet": 0.75,
+  "parapetColour": "#e9e4d6",
+  "cornice": "#ece8dc",
+  "band": true,
+  "trim": "#ece8dc",
+  "joinery": "#f0eee6",
+  "windows": {
+   "type": "sash22",
+   "colour": "#f0eee6",
+   "w": 1.1,
+   "h": 2.0,
+   "lintel": "surround",
+   "sill": 0.7
+  },
+  "floors": [
+   [
+    [
+     0.5,
+     1.1,
+     2.5,
+     0.55,
+     "sash11"
+    ],
+    [
+     0.82,
+     1.1,
+     2.5,
+     0.55,
+     "sash11"
+    ]
+   ],
+   [
+    [
+     0.17,
+     1.1,
+     2.0,
+     0.75,
+     "sash22"
+    ],
+    [
+     0.5,
+     1.1,
+     2.0,
+     0.75,
+     "sash22"
+    ],
+    [
+     0.83,
+     1.1,
+     2.0,
+     0.75,
+     "sash22"
+    ]
+   ]
+  ],
+  "door": {
+   "at": 0.17,
+   "colour": "#2b2e33",
+   "porch": "recess",
+   "type": "panel",
+   "steps": 9
+  },
+  "chimneys": 1,
+  "pots": 6,
+  "shopfront": false,
+  "front_wall": [
+   [
+    226.2,
+    67.6
+   ],
+   [
+    229.2,
+    59.6
+   ]
+  ],
+  "front": {
+   "boundary": "wallrail",
+   "drive": false,
+   "path": true
+  },
+  "extra": {
+   "groundWindowHeads": "round, white arch on pilasters, linked by a flat white hood",
+   "recessedBay": "the door bay lies about 0.4 m behind the window bays",
+   "basement": "white-painted, segment windows, black iron area railings",
+   "doorColour": "red seen on house 4 only; the others are assumed dark"
+  }
+ },
+ {
+  "at": [
+   219.0,
+   69.5
+  ],
+  "note": "PHOTO. Commons 110244565 (2011) and 189358095 (2018): house 6 of 7 from the south in the tall terrace. Yellow-brown stock brick with a great deal of white stucco: tall round-headed ground-floor windows, first-floor sashes with carved segmental hoods on brackets, deep white cornice, then a white attic storey of pedimented dormers in front of a dark slate slope. Raised ground floor over a half-basement with area railings; front steps between white sloping walls. Doors pair up in slightly recessed bays between the houses. Seven houses counted from doors, chimneys and dormers; laser eaves 11.0 to 11.8, ridge 13.4 to 13.8.",
+  "confidence": 0.9,
+  "style": "victorian",
+  "storeys": 2,
+  "floor": 1.9,
+  "eaves": 10.5,
+  "basement": 1,
+  "wall": "stock",
+  "wallColour": "#8a7656",
+  "roof": "slate",
+  "roofColour": "#3f434a",
+  "mansard": {
+   "h": 2.9,
+   "in": 1.6
+  },
+  "atticWindows": [
+   0.17,
+   0.5,
+   0.83
+  ],
+  "atticKind": "gable",
+  "parapet": 0.75,
+  "parapetColour": "#e9e4d6",
+  "cornice": "#ece8dc",
+  "band": true,
+  "trim": "#ece8dc",
+  "joinery": "#f0eee6",
+  "windows": {
+   "type": "sash22",
+   "colour": "#f0eee6",
+   "w": 1.1,
+   "h": 2.0,
+   "lintel": "surround",
+   "sill": 0.7
+  },
+  "floors": [
+   [
+    [
+     0.18,
+     1.1,
+     2.5,
+     0.55,
+     "sash11"
+    ],
+    [
+     0.5,
+     1.1,
+     2.5,
+     0.55,
+     "sash11"
+    ]
+   ],
+   [
+    [
+     0.17,
+     1.1,
+     2.0,
+     0.75,
+     "sash22"
+    ],
+    [
+     0.5,
+     1.1,
+     2.0,
+     0.75,
+     "sash22"
+    ],
+    [
+     0.83,
+     1.1,
+     2.0,
+     0.75,
+     "sash22"
+    ]
+   ]
+  ],
+  "door": {
+   "at": 0.83,
+   "colour": "#2b2e33",
+   "porch": "recess",
+   "type": "panel",
+   "steps": 9
+  },
+  "chimneys": 1,
+  "pots": 6,
+  "shopfront": false,
+  "front_wall": [
+   [
+    223.2,
+    75.6
+   ],
+   [
+    226.2,
+    67.6
+   ]
+  ],
+  "front": {
+   "boundary": "wallrail",
+   "drive": false,
+   "path": true
+  },
+  "extra": {
+   "groundWindowHeads": "round, white arch on pilasters, linked by a flat white hood",
+   "recessedBay": "the door bay lies about 0.4 m behind the window bays",
+   "basement": "white-painted, segment windows, black iron area railings",
+   "doorColour": "red seen on house 4 only; the others are assumed dark"
+  }
+ },
+ {
+  "at": [
+   216.1,
+   77.4
+  ],
+  "note": "PHOTO. Commons 110244565 (2011) and 189358095 (2018): house 7 of 7 from the south in the tall terrace. Yellow-brown stock brick with a great deal of white stucco: tall round-headed ground-floor windows, first-floor sashes with plain flat white surrounds that run up to the frieze, deep white cornice, then a white attic storey of pedimented dormers in front of a dark slate slope. Raised ground floor over a half-basement with area railings; front steps between white sloping walls. Doors pair up in slightly recessed bays between the houses. Seven houses counted from doors, chimneys and dormers; laser eaves 11.0 to 11.8, ridge 13.4 to 13.8. The far end is partly behind a purple-leaved tree.",
+  "confidence": 0.75,
+  "style": "victorian",
+  "storeys": 2,
+  "floor": 1.9,
+  "eaves": 10.5,
+  "basement": 1,
+  "wall": "stock",
+  "wallColour": "#8a7656",
+  "roof": "slate",
+  "roofColour": "#3f434a",
+  "mansard": {
+   "h": 2.9,
+   "in": 1.6
+  },
+  "atticWindows": [
+   0.17,
+   0.5,
+   0.83
+  ],
+  "atticKind": "gable",
+  "parapet": 0.75,
+  "parapetColour": "#e9e4d6",
+  "cornice": "#ece8dc",
+  "band": true,
+  "trim": "#ece8dc",
+  "joinery": "#f0eee6",
+  "windows": {
+   "type": "sash22",
+   "colour": "#f0eee6",
+   "w": 1.1,
+   "h": 2.0,
+   "lintel": "surround",
+   "sill": 0.7
+  },
+  "floors": [
+   [
+    [
+     0.5,
+     1.1,
+     2.5,
+     0.55,
+     "sash11"
+    ],
+    [
+     0.82,
+     1.1,
+     2.5,
+     0.55,
+     "sash11"
+    ]
+   ],
+   [
+    [
+     0.17,
+     1.1,
+     2.0,
+     0.75,
+     "sash22"
+    ],
+    [
+     0.5,
+     1.1,
+     2.0,
+     0.75,
+     "sash22"
+    ],
+    [
+     0.83,
+     1.1,
+     2.0,
+     0.75,
+     "sash22"
+    ]
+   ]
+  ],
+  "door": {
+   "at": 0.17,
+   "colour": "#2b2e33",
+   "porch": "recess",
+   "type": "panel",
+   "steps": 9
+  },
+  "chimneys": 1,
+  "pots": 6,
+  "shopfront": false,
+  "front_wall": [
+   [
+    220.2,
+    83.5
+   ],
+   [
+    223.2,
+    75.6
+   ]
+  ],
+  "front": {
+   "boundary": "wallrail",
+   "drive": false,
+   "path": true
+  },
+  "extra": {
+   "groundWindowHeads": "round, white arch on pilasters, linked by a flat white hood",
+   "recessedBay": "the door bay lies about 0.4 m behind the window bays",
+   "basement": "white-painted, segment windows, black iron area railings",
+   "doorColour": "red seen on house 4 only; the others are assumed dark"
+  }
+ },
+ {
+  "id": "206_96",
+  "note": "PHOTO. Commons 110244565 (2011): only its corner is seen beyond the terrace: yellow-brown brick and a white-framed window. Environment Agency aerial photo 2008 and laser heights 2012 (OGL v3): long plain gable roof, slate-grey, pitch 21, eaves 8.1, ridge 10.2. Three storeys from the height.",
+  "confidence": 0.55,
+  "style": "postwar",
+  "storeys": 3,
+  "eaves": 8.1,
+  "wall": "stock",
+  "wallColour": "#917549",
+  "roof": "slate",
+  "roofColour": "#75777b",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 21,
+  "chimneys": 0,
+  "joinery": "#efece4",
+  "shopfront": false
+ },
+ {
+  "id": "162_175",
+  "note": "PHOTO. Commons 110244388 (2011) from the pavement by the traffic island: the nearest pair. Dark red brick up to the first-floor sills, white or cream render between the upper windows, two-storey canted bays each with its own small hipped roof, white multi-pane casements, brown clay-tile hipped main roof, small tiled lean-to porch at the south-east end. Tall clipped hedge, wooden gate, drive. A big monkey puzzle tree stands in front of the north-west half.",
+  "confidence": 0.7,
+  "style": "thirties",
+  "storeys": 2,
+  "eaves": 5.4,
+  "wall": "red",
+  "wallColour": "#7f4234",
+  "upperWall": {
+   "from": 1.35,
+   "wall": "render",
+   "wallColour": "#e3dfd3"
+  },
+  "roof": "clay",
+  "roofColour": "#6a5348",
+  "roofType": "hip",
+  "joinery": "#f0eee8",
+  "trim": "#e8e4da",
+  "shopfront": false,
+  "windows": {
+   "type": "casement",
+   "colour": "#f0eee8",
+   "w": 1.2,
+   "h": 1.25,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "pitch": 37,
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true,
+   "path": true,
+   "surface": "slab"
+  },
+  "bays": [
+   {
+    "at": 0.31,
+    "w": 2.9,
+    "floors": 2,
+    "kind": "cant"
+   },
+   {
+    "at": 0.69,
+    "w": 2.9,
+    "floors": 2,
+    "kind": "cant"
+   }
+  ],
+  "floors": [
+   [],
+   [
+    0.07,
+    0.5,
+    0.93
+   ]
+  ],
+  "door": {
+   "at": 0.1,
+   "colour": "#5a3a2a",
+   "porch": "canopy",
+   "type": "thirties",
+   "steps": 1
+  }
+ },
+ {
+  "id": "174_158",
+  "note": "PHOTO. Commons 110244388 (2011) from the pavement by the traffic island: the next pair on, partly behind a street tree: brown hipped roofs, white upper wall, red brick below, white casements. White picket fence and low brick wall at the front.",
+  "confidence": 0.6,
+  "style": "thirties",
+  "storeys": 2,
+  "eaves": 5.4,
+  "wall": "red",
+  "wallColour": "#7f4234",
+  "upperWall": {
+   "from": 1.35,
+   "wall": "render",
+   "wallColour": "#e3dfd3"
+  },
+  "roof": "clay",
+  "roofColour": "#6a5348",
+  "roofType": "hip",
+  "joinery": "#f0eee8",
+  "trim": "#e8e4da",
+  "shopfront": false,
+  "windows": {
+   "type": "casement",
+   "colour": "#f0eee8",
+   "w": 1.2,
+   "h": 1.25,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "pitch": 37,
+  "front": {
+   "boundary": "fence",
+   "drive": true,
+   "path": true,
+   "surface": "slab"
+  },
+  "bays": [
+   {
+    "at": 0.31,
+    "w": 2.9,
+    "floors": 2,
+    "kind": "cant"
+   },
+   {
+    "at": 0.69,
+    "w": 2.9,
+    "floors": 2,
+    "kind": "cant"
+   }
+  ],
+  "floors": [
+   [],
+   [
+    0.07,
+    0.5,
+    0.93
+   ]
+  ],
+  "door": {
+   "at": 0.1,
+   "colour": "#5a3a2a",
+   "porch": "canopy",
+   "type": "thirties",
+   "steps": 1
+  }
+ },
+ {
+  "id": "153_191",
+  "note": "INFERRED. Taken from its neighbour 162_175. Commons 110244388 (2011) shows only slivers behind the monkey puzzle tree: red brick below, cream above, brown tile roof. Environment Agency aerial photo 2008 and laser heights 2012 (OGL v3): eaves 5.3, ridge 8.6.",
+  "confidence": 0.45,
+  "style": "thirties",
+  "storeys": 2,
+  "eaves": 5.4,
+  "wall": "red",
+  "wallColour": "#7f4234",
+  "upperWall": {
+   "from": 1.35,
+   "wall": "render",
+   "wallColour": "#e3dfd3"
+  },
+  "roof": "clay",
+  "roofColour": "#6a5348",
+  "roofType": "hip",
+  "joinery": "#f0eee8",
+  "trim": "#e8e4da",
+  "shopfront": false,
+  "windows": {
+   "type": "casement",
+   "colour": "#f0eee8",
+   "w": 1.2,
+   "h": 1.25,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "pitch": 37,
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true,
+   "path": true,
+   "surface": "slab"
+  },
+  "bays": [
+   {
+    "at": 0.31,
+    "w": 2.9,
+    "floors": 2,
+    "kind": "cant"
+   },
+   {
+    "at": 0.69,
+    "w": 2.9,
+    "floors": 2,
+    "kind": "cant"
+   }
+  ],
+  "floors": [
+   [],
+   [
+    0.07,
+    0.5,
+    0.93
+   ]
+  ],
+  "door": {
+   "at": 0.1,
+   "colour": "#5a3a2a",
+   "porch": "canopy",
+   "type": "thirties",
+   "steps": 1
+  }
+ },
+ {
+  "id": "195_126",
+  "note": "INFERRED. Same row, footprint depth, eaves and roof pitch as the photographed pairs 162_175 and 174_158 (Environment Agency aerial photo 2008 and laser heights 2012 (OGL v3): eaves 5.7, ridge 9.6, pitch 40; orange tiles on the south slopes). A dark hipped roof with a tall stack in the distance of Commons 110244388 fits.",
+  "confidence": 0.45,
+  "style": "thirties",
+  "storeys": 2,
+  "eaves": 5.4,
+  "wall": "red",
+  "wallColour": "#7f4234",
+  "upperWall": {
+   "from": 1.35,
+   "wall": "render",
+   "wallColour": "#e3dfd3"
+  },
+  "roof": "clay",
+  "roofColour": "#8a5a45",
+  "roofType": "hip",
+  "joinery": "#f0eee8",
+  "trim": "#e8e4da",
+  "shopfront": false,
+  "windows": {
+   "type": "casement",
+   "colour": "#f0eee8",
+   "w": 1.2,
+   "h": 1.25,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "pitch": 37,
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true,
+   "path": true,
+   "surface": "slab"
+  },
+  "bays": [
+   {
+    "at": 0.31,
+    "w": 2.9,
+    "floors": 2,
+    "kind": "cant"
+   },
+   {
+    "at": 0.69,
+    "w": 2.9,
+    "floors": 2,
+    "kind": "cant"
+   }
+  ],
+  "floors": [
+   [],
+   [
+    0.07,
+    0.5,
+    0.93
+   ]
+  ],
+  "door": {
+   "at": 0.1,
+   "colour": "#5a3a2a",
+   "porch": "canopy",
+   "type": "thirties",
+   "steps": 1
+  }
+ },
+ {
+  "id": "185_142",
+  "note": "INFERRED. Same row, footprint depth, eaves and roof pitch as the photographed pairs 162_175 and 174_158 (Environment Agency aerial photo 2008 and laser heights 2012 (OGL v3): eaves 5.6, ridge 8.7, brown tiles). A dark hipped roof with a tall stack in the distance of Commons 110244388 fits.",
+  "confidence": 0.45,
+  "style": "thirties",
+  "storeys": 2,
+  "eaves": 5.4,
+  "wall": "red",
+  "wallColour": "#7f4234",
+  "upperWall": {
+   "from": 1.35,
+   "wall": "render",
+   "wallColour": "#e3dfd3"
+  },
+  "roof": "clay",
+  "roofColour": "#6a5348",
+  "roofType": "hip",
+  "joinery": "#f0eee8",
+  "trim": "#e8e4da",
+  "shopfront": false,
+  "windows": {
+   "type": "casement",
+   "colour": "#f0eee8",
+   "w": 1.2,
+   "h": 1.25,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "pitch": 37,
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true,
+   "path": true,
+   "surface": "slab"
+  },
+  "bays": [
+   {
+    "at": 0.31,
+    "w": 2.9,
+    "floors": 2,
+    "kind": "cant"
+   },
+   {
+    "at": 0.69,
+    "w": 2.9,
+    "floors": 2,
+    "kind": "cant"
+   }
+  ],
+  "floors": [
+   [],
+   [
+    0.07,
+    0.5,
+    0.93
+   ]
+  ],
+  "door": {
+   "at": 0.1,
+   "colour": "#5a3a2a",
+   "porch": "canopy",
+   "type": "thirties",
+   "steps": 1
+  }
+ },
+ {
+  "id": "140_205",
+  "note": "INFERRED. Same row, footprint depth, eaves and roof pitch as the photographed pairs 162_175 and 174_158 (Environment Agency aerial photo 2008 and laser heights 2012 (OGL v3): eaves 5.2, ridge 8.7, pitch 38). A dark hipped roof with a tall stack in the distance of Commons 110244388 fits.",
+  "confidence": 0.45,
+  "style": "thirties",
+  "storeys": 2,
+  "eaves": 5.4,
+  "wall": "red",
+  "wallColour": "#7f4234",
+  "upperWall": {
+   "from": 1.35,
+   "wall": "render",
+   "wallColour": "#e3dfd3"
+  },
+  "roof": "clay",
+  "roofColour": "#5f5450",
+  "roofType": "hip",
+  "joinery": "#f0eee8",
+  "trim": "#e8e4da",
+  "shopfront": false,
+  "windows": {
+   "type": "casement",
+   "colour": "#f0eee8",
+   "w": 1.2,
+   "h": 1.25,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "pitch": 37,
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true,
+   "path": true,
+   "surface": "slab"
+  },
+  "bays": [
+   {
+    "at": 0.31,
+    "w": 2.9,
+    "floors": 2,
+    "kind": "cant"
+   },
+   {
+    "at": 0.69,
+    "w": 2.9,
+    "floors": 2,
+    "kind": "cant"
+   }
+  ],
+  "floors": [
+   [],
+   [
+    0.07,
+    0.5,
+    0.93
+   ]
+  ],
+  "door": {
+   "at": 0.1,
+   "colour": "#5a3a2a",
+   "porch": "canopy",
+   "type": "thirties",
+   "steps": 1
+  }
+ },
+ {
+  "id": "131_220",
+  "note": "INFERRED. Same row, footprint depth, eaves and roof pitch as the photographed pairs 162_175 and 174_158 (Environment Agency aerial photo 2008 and laser heights 2012 (OGL v3): eaves 5.5, ridge 8.6, pitch 36, clay tiles). A dark hipped roof with a tall stack in the distance of Commons 110244388 fits.",
+  "confidence": 0.45,
+  "style": "thirties",
+  "storeys": 2,
+  "eaves": 5.4,
+  "wall": "red",
+  "wallColour": "#7f4234",
+  "upperWall": {
+   "from": 1.35,
+   "wall": "render",
+   "wallColour": "#e3dfd3"
+  },
+  "roof": "clay",
+  "roofColour": "#76584b",
+  "roofType": "hip",
+  "joinery": "#f0eee8",
+  "trim": "#e8e4da",
+  "shopfront": false,
+  "windows": {
+   "type": "casement",
+   "colour": "#f0eee8",
+   "w": 1.2,
+   "h": 1.25,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "pitch": 37,
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true,
+   "path": true,
+   "surface": "slab"
+  },
+  "bays": [
+   {
+    "at": 0.31,
+    "w": 2.9,
+    "floors": 2,
+    "kind": "cant"
+   },
+   {
+    "at": 0.69,
+    "w": 2.9,
+    "floors": 2,
+    "kind": "cant"
+   }
+  ],
+  "floors": [
+   [],
+   [
+    0.07,
+    0.5,
+    0.93
+   ]
+  ],
+  "door": {
+   "at": 0.1,
+   "colour": "#5a3a2a",
+   "porch": "canopy",
+   "type": "thirties",
+   "steps": 1
+  }
+ },
+ {
+  "id": "244_154",
+  "note": "PHOTO. Mapillary 1024284659813705 and 1413191933051320 (2019, CC BY-SA), river side: four-storey dark brown brick flats stepped back in terraces, dark horizontal bands and long window strips, flat roof. Road side not seen; the aerial photo shows a flat grey and pale roof.",
+  "confidence": 0.55,
+  "style": "postwar",
+  "storeys": 4,
+  "eaves": 11.6,
+  "wall": "brown",
+  "wallColour": "#5b4236",
+  "roof": "felt",
+  "roofType": "flat",
+  "chimneys": 0,
+  "joinery": "#e4e2dc",
+  "trim": "#3f3a38",
+  "band": true,
+  "balconies": true,
+  "shopfront": false,
+  "windows": {
+   "type": "casement",
+   "colour": "#e4e2dc",
+   "w": 2.3,
+   "h": 1.3,
+   "lintel": "none",
+   "sill": 0.9
+  },
+  "front": {
+   "boundary": "hedge",
+   "drive": true,
+   "surface": "tarmac"
+  }
+ },
+ {
+  "at": [
+   216.5,
+   183.4
+  ],
+  "note": "PHOTO. Commons 126337680 (2014) and Mapillary 1413191933051320 (2019), river side: five-storey 1960s slab, white panels with ribbon windows on the long faces, pink-brown brick on the end wall, dark band round the top, dark corner balconies. Set back about 23 m behind a parking court; the road side is a long face, assumed to match.",
+  "confidence": 0.6,
+  "style": "postwar",
+  "storeys": 5,
+  "eaves": 14.6,
+  "wall": "render",
+  "wallColour": "#e9eae6",
+  "roof": "felt",
+  "roofType": "flat",
+  "chimneys": 0,
+  "joinery": "#f2f2ee",
+  "trim": "#3c3c3e",
+  "parapetColour": "#3c3c3e",
+  "shopfront": false,
+  "balconies": true,
+  "windows": {
+   "type": "casement",
+   "colour": "#f2f2ee",
+   "w": 2.4,
+   "h": 1.3,
+   "lintel": "none",
+   "sill": 0.9
+  },
+  "front": {
+   "boundary": "open",
+   "drive": true,
+   "surface": "tarmac"
+  },
+  "extra": {
+   "endWalls": "pink-brown brick #a37d68"
+  }
+ },
+ {
+  "id": "198_210",
+  "note": "PHOTO. Mapillary 1413191933051320 (2019) and Commons 126337680 (2014), river side: six-storey stepped modern block, off-white render, full-width balconies with dark grey glass or metal fronts, flat roof. Under construction in the 2008 aerial photo. Road side not seen.",
+  "confidence": 0.7,
+  "style": "modern",
+  "storeys": 6,
+  "eaves": 16.3,
+  "wall": "render",
+  "wallColour": "#dddbd4",
+  "roof": "felt",
+  "roofType": "flat",
+  "chimneys": 0,
+  "joinery": "#4b5054",
+  "trim": "#4b5054",
+  "balconies": true,
+  "shopfront": false,
+  "front_wall": [
+   [
+    185.5,
+    206.9
+   ],
+   [
+    190.1,
+    199.9
+   ]
+  ],
+  "front": {
+   "boundary": "hedge",
+   "drive": true,
+   "surface": "block"
+  }
+ },
+ {
+  "id": "175_243",
+  "note": "PHOTO. Mapillary 715488654180129 and 1413191933051320 (2019), Commons 126337680 (2014), river side: half of a tall Victorian villa pair in cream-buff brick or stone with pale window surrounds, dark slate mansard with dormers, large ridge stack. Road side not seen; it stands 21 m back behind trees. Laser: eaves 12.0 to 12.3, ridge 14.",
+  "confidence": 0.6,
+  "style": "victorian",
+  "storeys": 3,
+  "eaves": 10.4,
+  "wall": "stock",
+  "wallColour": "#cdb488",
+  "roof": "slate",
+  "roofColour": "#5b6068",
+  "mansard": {
+   "h": 3.0,
+   "in": 1.3
+  },
+  "atticEvery": 2.4,
+  "atticKind": "flat",
+  "trim": "#e6decb",
+  "joinery": "#f0eee6",
+  "band": true,
+  "windows": {
+   "type": "sash11",
+   "colour": "#f0eee6",
+   "w": 1.0,
+   "h": 1.8,
+   "lintel": "surround",
+   "sill": 0.8
+  },
+  "chimneys": 1,
+  "pots": 8,
+  "shopfront": false,
+  "front": {
+   "boundary": "hedge",
+   "drive": true,
+   "surface": "gravel"
+  }
+ },
+ {
+  "id": "168_248",
+  "note": "PHOTO. Mapillary 715488654180129 and 1413191933051320 (2019), Commons 126337680 (2014), river side: half of a tall Victorian villa pair in cream-buff brick or stone with pale window surrounds, dark slate mansard with dormers, large ridge stack. Road side not seen; it stands 21 m back behind trees. Laser: eaves 12.0 to 12.3, ridge 14.",
+  "confidence": 0.6,
+  "style": "victorian",
+  "storeys": 3,
+  "eaves": 10.4,
+  "wall": "stock",
+  "wallColour": "#cdb488",
+  "roof": "slate",
+  "roofColour": "#5b6068",
+  "mansard": {
+   "h": 3.0,
+   "in": 1.3
+  },
+  "atticEvery": 2.4,
+  "atticKind": "flat",
+  "trim": "#e6decb",
+  "joinery": "#f0eee6",
+  "band": true,
+  "windows": {
+   "type": "sash11",
+   "colour": "#f0eee6",
+   "w": 1.0,
+   "h": 1.8,
+   "lintel": "surround",
+   "sill": 0.8
+  },
+  "chimneys": 1,
+  "pots": 8,
+  "shopfront": false,
+  "front": {
+   "boundary": "hedge",
+   "drive": true,
+   "surface": "gravel"
+  }
+ },
+ {
+  "id": "150_262",
+  "note": "INFERRED. Mapillary 705985042292268, 1157838646144211 and 583387844812844 (2019) show the two riverside blocks of the same set, at about (170, 285) and (127, 333), not this one: dark brown brick, steep near-black tiled mansard storey, white multi-pane windows, recessed centre balconies with white-topped rails, tall white windows at the corners. The blocks have the same plan from above, so the design is taken from them. Only a strip of this block's dark mansard shows, left of the riverside block. Laser: flat top at 8.9 m, so two brick storeys and the mansard. Road side not seen.",
+  "confidence": 0.5,
+  "style": "postwar",
+  "storeys": 2,
+  "eaves": 5.9,
+  "wall": "brown",
+  "wallColour": "#594840",
+  "roof": "slate",
+  "roofColour": "#35363a",
+  "mansard": {
+   "h": 3.0,
+   "in": 1.0,
+   "flank": true
+  },
+  "atticEvery": 3.6,
+  "atticKind": "flat",
+  "chimneys": 0,
+  "joinery": "#eeece6",
+  "trim": "#dedbd2",
+  "balconies": true,
+  "shopfront": false,
+  "windows": {
+   "type": "casement",
+   "colour": "#eeece6",
+   "w": 2.0,
+   "h": 1.4,
+   "lintel": "none",
+   "sill": 0.8
+  },
+  "front": {
+   "boundary": "hedge",
+   "drive": true,
+   "surface": "block"
+  }
+ },
+ {
+  "at": [
+   134.7,
+   292.3
+  ],
+  "note": "INFERRED. Mapillary 705985042292268, 1157838646144211 and 583387844812844 (2019) show the two riverside blocks of the same set, at about (170, 285) and (127, 333), not this one: dark brown brick, steep near-black tiled mansard storey, white multi-pane windows, recessed centre balconies with white-topped rails, tall white windows at the corners. The blocks have the same plan from above, so the design is taken from them. Laser: top at 11.2 to 12 m, one storey more than 150_262 and equal to the northern riverside block, which has three brick storeys and the mansard in Mapillary 583387844812844. Road side not seen.",
+  "confidence": 0.45,
+  "style": "postwar",
+  "storeys": 3,
+  "eaves": 8.5,
+  "wall": "brown",
+  "wallColour": "#594840",
+  "roof": "slate",
+  "roofColour": "#35363a",
+  "mansard": {
+   "h": 3.0,
+   "in": 1.0,
+   "flank": true
+  },
+  "atticEvery": 3.6,
+  "atticKind": "flat",
+  "chimneys": 0,
+  "joinery": "#eeece6",
+  "trim": "#dedbd2",
+  "balconies": true,
+  "shopfront": false,
+  "windows": {
+   "type": "casement",
+   "colour": "#eeece6",
+   "w": 2.0,
+   "h": 1.4,
+   "lintel": "none",
+   "sill": 0.8
+  },
+  "front": {
+   "boundary": "hedge",
+   "drive": true,
+   "surface": "block"
+  }
+ },
+ {
+  "id": "108_307",
+  "note": "INFERRED. Mapillary 705985042292268, 1157838646144211 and 583387844812844 (2019) show the two riverside blocks of the same set, at about (170, 285) and (127, 333), not this one: dark brown brick, steep near-black tiled mansard storey, white multi-pane windows, recessed centre balconies with white-topped rails, tall white windows at the corners. The blocks have the same plan from above, so the design is taken from them. Laser: most of the top at 8.8 to 10 m, with parts to 11 m, so two brick storeys and the mansard. Road side not seen.",
+  "confidence": 0.5,
+  "style": "postwar",
+  "storeys": 2,
+  "eaves": 5.9,
+  "wall": "brown",
+  "wallColour": "#594840",
+  "roof": "slate",
+  "roofColour": "#35363a",
+  "mansard": {
+   "h": 3.0,
+   "in": 1.0,
+   "flank": true
+  },
+  "atticEvery": 3.6,
+  "atticKind": "flat",
+  "chimneys": 0,
+  "joinery": "#eeece6",
+  "trim": "#dedbd2",
+  "balconies": true,
+  "shopfront": false,
+  "windows": {
+   "type": "casement",
+   "colour": "#eeece6",
+   "w": 2.0,
+   "h": 1.4,
+   "lintel": "none",
+   "sill": 0.8
+  },
+  "front": {
+   "boundary": "hedge",
+   "drive": true,
+   "surface": "block"
+  }
+ },
+ {
+  "id": "97_322",
+  "note": "INFERRED. Roof only, from Environment Agency aerial photo 2008 and laser heights 2012 (OGL v3): joined to 90_327, clay tile, eaves 6.1, ridge 9.0. Walls and windows not seen in any picture.",
+  "confidence": 0.45,
+  "storeys": 2,
+  "eaves": 5.9,
+  "roof": "clay"
+ },
+ {
+  "id": "90_327",
+  "note": "INFERRED. Roof only, from Environment Agency aerial photo 2008 and laser heights 2012 (OGL v3): clay-tile gable, pitch 42, eaves 5.8, ridge 8.5, ridge stack. Walls and windows not seen in any picture.",
+  "confidence": 0.5,
+  "storeys": 2,
+  "eaves": 5.8,
+  "roof": "clay",
+  "roofType": "gable",
+  "pitch": 42
+ },
+ {
+  "id": "85_339",
+  "note": "INFERRED. Roof only, from Environment Agency aerial photo 2008 and laser heights 2012 (OGL v3): half of a pair under one dark grey hipped roof, pitch 36, eaves 5.5, ridge 8.7, wide paved front. Walls and windows not seen in any picture.",
+  "confidence": 0.5,
+  "storeys": 2,
+  "eaves": 5.5,
+  "roof": "slate",
+  "roofColour": "#66666a",
+  "roofType": "hip",
+  "pitch": 36,
+  "front": {
+   "drive": true,
+   "surface": "block"
+  }
+ },
+ {
+  "id": "79_347",
+  "note": "INFERRED. Roof only, from Environment Agency aerial photo 2008 and laser heights 2012 (OGL v3): half of a pair under one dark grey hipped roof, pitch 36, eaves 5.5, ridge 8.7, wide paved front. Walls and windows not seen in any picture.",
+  "confidence": 0.5,
+  "storeys": 2,
+  "eaves": 5.5,
+  "roof": "slate",
+  "roofColour": "#66666a",
+  "roofType": "hip",
+  "pitch": 36,
+  "front": {
+   "drive": true,
+   "surface": "block"
+  }
+ },
+ {
+  "id": "75_360",
+  "note": "INFERRED. Roof only, from Environment Agency aerial photo 2008 and laser heights 2012 (OGL v3): brown hipped roof, pitch 35, eaves 5.7, ridge 9.0. Walls and windows not seen in any picture.",
+  "confidence": 0.5,
+  "storeys": 2,
+  "eaves": 5.7,
+  "roof": "clay",
+  "roofColour": "#6b625a",
+  "roofType": "hip",
+  "pitch": 35
+ },
+ {
+  "id": "34_343",
+  "note": "INFERRED. Roof only, from Environment Agency aerial photo 2008 and laser heights 2012 (OGL v3): south half of a pair, bright orange newer clay tiles (its other half is dull brown), gable, pitch 40, eaves 5.4, ridge 9.2. Walls and windows not seen in any picture.",
+  "confidence": 0.55,
+  "storeys": 2,
+  "eaves": 5.4,
+  "roof": "clay",
+  "roofColour": "#b06a48",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 40
+ },
+ {
+  "id": "31_354",
+  "note": "INFERRED. Roof only, from Environment Agency aerial photo 2008 and laser heights 2012 (OGL v3): north half of the pair, older brown tiles, ridge 9.2. Walls and windows not seen in any picture.",
+  "confidence": 0.5,
+  "storeys": 2,
+  "eaves": 5.4,
+  "roof": "clay",
+  "roofColour": "#7a5f50",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 40
+ },
+ {
+  "id": "25_367",
+  "note": "INFERRED. Roof only, from Environment Agency aerial photo 2008 and laser heights 2012 (OGL v3): brown tiled hip, pitch 43, eaves 6.0, ridge 9.3. Walls and windows not seen in any picture.",
+  "confidence": 0.5,
+  "storeys": 2,
+  "eaves": 6.0,
+  "roof": "clay",
+  "roofColour": "#6f5d56",
+  "roofType": "hip",
+  "pitch": 43
+ },
+ {
+  "id": "21_382",
+  "note": "INFERRED. Roof only, from Environment Agency aerial photo 2008 and laser heights 2012 (OGL v3): clay hip, pitch 41, eaves 5.9, ridge 8.6. Walls and windows not seen in any picture.",
+  "confidence": 0.5,
+  "storeys": 2,
+  "eaves": 5.9,
+  "roof": "clay",
+  "roofType": "hip",
+  "pitch": 41
+ },
+ {
+  "id": "23_396",
+  "note": "INFERRED. Roof only, from Environment Agency aerial photo 2008 and laser heights 2012 (OGL v3): orange-brown clay hips, eaves 5.6, ridge 8.6. Walls and windows not seen in any picture.",
+  "confidence": 0.45,
+  "storeys": 2,
+  "eaves": 5.6,
+  "roof": "clay"
+ },
+ {
+  "id": "4_414",
+  "note": "INFERRED. Environment Agency aerial photo 2008 and laser heights 2012 (OGL v3): terrace of five equal units 7 m wide under one shallow grey roof (pitch 22, eaves 5.3, ridge 7.0), no chimneys: 1960s to 1980s, not Edwardian. It runs along Waldegrave Park with its end wall to the bus route. Wall finish not seen.",
+  "confidence": 0.5,
+  "style": "postwar",
+  "storeys": 2,
+  "eaves": 5.3,
+  "roof": "slate",
+  "roofColour": "#707072",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 22,
+  "chimneys": 0,
+  "shopfront": false
+ },
+ {
+  "id": "11_415",
+  "note": "INFERRED. Environment Agency aerial photo 2008 and laser heights 2012 (OGL v3): terrace of five equal units 7 m wide under one shallow grey roof (pitch 22, eaves 5.3, ridge 7.0), no chimneys: 1960s to 1980s, not Edwardian. It runs along Waldegrave Park with its end wall to the bus route. Wall finish not seen.",
+  "confidence": 0.5,
+  "style": "postwar",
+  "storeys": 2,
+  "eaves": 5.3,
+  "roof": "slate",
+  "roofColour": "#707072",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 22,
+  "chimneys": 0,
+  "shopfront": false
+ },
+ {
+  "id": "18_415",
+  "note": "INFERRED. Environment Agency aerial photo 2008 and laser heights 2012 (OGL v3): terrace of five equal units 7 m wide under one shallow grey roof (pitch 22, eaves 5.3, ridge 7.0), no chimneys: 1960s to 1980s, not Edwardian. It runs along Waldegrave Park with its end wall to the bus route. Wall finish not seen.",
+  "confidence": 0.5,
+  "style": "postwar",
+  "storeys": 2,
+  "eaves": 5.3,
+  "roof": "slate",
+  "roofColour": "#707072",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 22,
+  "chimneys": 0,
+  "shopfront": false
+ },
+ {
+  "id": "25_415",
+  "note": "INFERRED. Environment Agency aerial photo 2008 and laser heights 2012 (OGL v3): terrace of five equal units 7 m wide under one shallow grey roof (pitch 22, eaves 5.3, ridge 7.0), no chimneys: 1960s to 1980s, not Edwardian. It runs along Waldegrave Park with its end wall to the bus route. Wall finish not seen.",
+  "confidence": 0.5,
+  "style": "postwar",
+  "storeys": 2,
+  "eaves": 5.3,
+  "roof": "slate",
+  "roofColour": "#707072",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 22,
+  "chimneys": 0,
+  "shopfront": false
+ },
+ {
+  "id": "32_415",
+  "note": "INFERRED. Environment Agency aerial photo 2008 and laser heights 2012 (OGL v3): terrace of five equal units 7 m wide under one shallow grey roof (pitch 22, eaves 5.3, ridge 7.0), no chimneys: 1960s to 1980s, not Edwardian. It runs along Waldegrave Park with its end wall to the bus route. Wall finish not seen.",
+  "confidence": 0.5,
+  "style": "postwar",
+  "storeys": 2,
+  "eaves": 5.3,
+  "roof": "slate",
+  "roofColour": "#707072",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 22,
+  "chimneys": 0,
+  "shopfront": false
+ },
+ {
+  "id": "71_383",
+  "note": "PHOTO. Mapillary 1430488827981199 (2019), river side, matched by bearing: two-storey white-rendered house, brown hipped roof, wide glazed ground floor to the garden. Roof from the laser: hip, pitch 43, eaves 5.2, ridge 9.3. Road side not seen.",
+  "confidence": 0.5,
+  "style": "thirties",
+  "storeys": 2,
+  "eaves": 5.2,
+  "wall": "render",
+  "wallColour": "#e6e4dc",
+  "roof": "clay",
+  "roofColour": "#6a5b55",
+  "roofType": "hip",
+  "pitch": 43,
+  "joinery": "#f0f0ec",
+  "shopfront": false,
+  "front": {
+   "boundary": "hedge",
+   "drive": true,
+   "surface": "gravel"
+  }
+ },
+ {
+  "id": "77_423",
+  "note": "INFERRED. Roof only, from Environment Agency aerial photo 2008 and laser heights 2012 (OGL v3): hipped brown-grey roof, pitch 33, eaves 5.9, ridge 8.9. Walls and windows not seen in any picture.",
+  "confidence": 0.4,
+  "storeys": 2,
+  "eaves": 5.9,
+  "roofType": "hip",
+  "pitch": 33
+ }
+]

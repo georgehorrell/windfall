@@ -317,3 +317,228 @@ Still doubtful:
 - Not recorded: the cafe building -1647_-130 at the south corner, hidden by the camera mount.
 - Trades come from OSM, not from the 2019 photos. The shopfront of -1634_-104 was boarded up, so its fascia colour is unknown.
 - Extra keys inside shopfront (trade, fascia, surround, stall, awning, panels) are not in the documented schema. The bake reads fascia, stall and awning; it ignores trade, surround and panels.
+
+# Lock to Twickenham survey: checked findings
+
+## s 6100 to 6800: 31 photo, 36 inferred, 19 unknown of 82
+
+Mismatches:
+- Compared from game shots at three photo viewpoints (drive s 6329, 6351, 6530) on the current build, plus preview shots with these overrides baked in a private copy, since deleted. The live game is unchanged: tools/buildings_data.py only reads sections listed in CHECKED, and 6100 is not in it. I left that sign-off alone.
+- 1. Victorian terrace, s 6340 to 6410 left. The game shows a plain dark red brick BACK wall with scattered small windows. The real one is yellow-brown brick with heavy white stucco, a white attic storey of pedimented dormers, tall round-headed windows and raised paired doors. The cause is that the houses stand too far back to count as street fronts; front_wall fixes it, and the preview now reads as the real terrace.
+- 2. The southernmost footprint of that row (237_22) is not a Victorian house at all: it is a four-storey flat-roofed 1960s block with balconies. The terrace is seven houses, not eight (seen in two photos, confirmed by laser heights).
+- 3. Road width. The game road is 6.8 to 8 m kerb to kerb all through. The aerial photo shows about 9 to 13 m, with cycle lanes both sides (dark red in 2011), white hatching, parking rows and three islands. None of the islands is in the game. This changes the look of every view.
+- 4. Lock wharf flats, s 6270 to 6440 right (334_50, 297_71, 274_117). The game has one white block and two brown brick ones. The real ones are a matching set in terracotta-pink render and buff brick, with rows of white-railed balconies and stepped metal roofs.
+- 5. Semis, s 6440 to 6570 left. The game has bright red brick with dark slate roofs and gabled bays. The real ones have brown clay-tile hipped roofs, dark brick below the upper sills, white render between the upper windows and canted bays with their own small hipped roofs.
+- 6. Square blocks, s 6577 to 6640 right (150_262, 108_307 and one behind). The game gives them the default Victorian yellow brick. They are dark brown brick with a near-black mansard storey.
+- 7. Inside of the bend, s 6290 to 6340 left. The game has open lawn with white pickets. The real edge is a 1.8 m weathered grey timber fence with dark conifers and horse chestnuts behind it.
+- 8. Manor Road 4 (420_-41). The game has a brown brick Georgian-looking house. The real one is a white modern block with blue-green panels, behind a curved, almost black brick wall.
+- 9. The zebra crossing at s 6671 by the Grove Gardens stops is not on the map and does not show in the aerial photo.
+- Landmarks that deserve hand-modelling, in order: the seven-house terrace with its dormers, steps and hedge; the three pink and buff wharf flats; Manor Road 4 with its curved wall; the photographed pair of semis with the monkey puzzle tree in front, repeated along the row; the recreation ground entrance with its board, path and big trees. The church at the crossroads belongs to the previous section.
+
+Schema gaps:
+- Houses set well back get the back-wall treatment unless front_wall is given. The bake could treat any wall facing the bus road within about 35 m as a front.
+- centre (a second wall finish across part of a front) is ignored for style modern, so the buff brick of the wharf flats and the blue-green panels of Manor Road 4 do not appear.
+- No stepped single-pitch or butterfly roofs, no glazed corner towers, and no long stacked balcony rows with a railing type and colour. 'balconies' works, but it is undocumented and only switches a standard pattern on.
+- Round heads can be set for all floors or the first floor only. The terrace needs them on the ground floor only.
+- No recessed door bay and no real flight of front steps with sloping white side walls; steps currently shows as a white block under the door.
+- upperWall was meant to start at a floor. I used from: 1.35 to start it near the window sills. It works in the preview but is undocumented.
+- No separate hipped roof over a bay, no lean-to porch, and no single end wall in another material (the pink-brown brick ends of the slab at 216.5, 183.4).
+- One footprint holding a pair of houses still gets one door; the semis need two.
+- The terrace has 20 window bays over seven equal footprints, so windows and doors are evenly spaced in each house rather than exactly placed.
+- No field for facts seen only from the river side; I put that in the note and lowered the confidence.
+- Street file: the road has no way to hold a cycle lane colour, hatching or parking rows with a width, unless the kerb work now in progress adds one.
+
+Corrected by the checker:
+- 435_-93 (corner of Manor Road and Ferry Road, river side): was INFERRED, style 'modern', 'wall finish not known'. Four 2019 KartaView frames (518618917, 921, 925, 929) show it clearly: a three-storey Victorian block in yellow-brown stock brick with a low hipped slate roof, two tall stacks and round-headed top windows. Now PHOTO, 0.92. The five-window Manor Road side that the bus passes is added.
+- 427_-100 (listed as left out): it is visible in the same frames. Added as PHOTO, 0.82: a single-storey stock-brick range with a dark slate roof and small high windows, behind a wall with piers and boarded panels. It overrides the shorter entry in overrides_5760.json.
+- Garden wall with the MANOR RD name plate: it was on the wrong side of the road. It belongs to the corner block 435_-93 on the river side, where the 2019 frame shows the brick wall, hedge and letter box. Moved in street_6100.json, with height changed from 1.8 to about 1.4 m (estimate). The inland corner (402_-112) has a low timber paling fence instead. Both the building entry and the street file are changed, and the wall beside 427_-100 is added.
+- 446_-87 and 451_-83: three frames show this pair, two of them clear, not only the blurred one cited. The two halves now mirror each other with their bays towards the middle. Gables are taller and have an attic window. Confidence raised from 0.65 to 0.70. Door positions are still assumed.
+- 150_262, 108_307 and the block at 134.7,292.3: labelled PHOTO, but the camera bearings show the photographed blocks are two others on the river, near (170,285) and (127,333). Relabelled INFERRED with confidence lowered to 0.45 to 0.5.
+- Block at 134.7,292.3: laser top is 11.2 to 12 m, not 8.9 m. It has one more storey than its neighbour: now 3 storeys plus the mansard, eaves 8.5 (was 2 storeys, 5.9).
+- 153_191: relabelled from PHOTO to INFERRED. Only slivers show behind the monkey puzzle tree, and nearly every field was copied from 162_175.
+- 175_243, 168_248, 198_210, 150_262, 108_307, 134.7,292.3 and 71_383: the boundary claimed a wall plus hedge although the road side was never seen. Reduced to hedge, which is what the aerial photo supports.
+- 85_339 and 79_347: unsupported front wall removed.
+- 311_4: confidence lowered from 0.55 to 0.50, with a note that 330_-6 lies on nearly the same line of sight. 334_50: note now explains four storeys at the ends and five in the middle.
+- street_6100.json: letter box evidence is now PHOTO (seen in KartaView 518618929), and a real development's name was removed from a note.
+
+Still doubtful:
+- 162_175 rests on one 2011 picture. My camera fit favours it clearly over the houses either side, but not beyond doubt. 174_158 depends on the same match, and the INFERRED semis 195_126, 185_142, 140_205 and 131_220 copy the design.
+- 311_4: only one brick corner is seen, and it could be a neighbouring house.
+- The three square blocks and the seven other river-side buildings (244_154, 216.5,183.4, 198_210, 175_243, 168_248, 274_117, 71_383) have no photo of their road side. Their road fronts are assumed.
+- Schema limits: the wharf flats' buff brick panels and Manor Road 4's blue-green panels are stored in 'centre', which the surveyor reports is ignored for style modern. Undocumented uses remain: 'balconies' and upperWall from 1.35. I did not test these.
+- Eighteen buildings still have no entry. 110_242, 48_314 and 65_409 matter most from the bus.
+- Road widths and markings come from the 2008 aerial photo; I did not re-measure them. Lamp positions, the lengths of the new corner fence and wall, and their heights are estimates.
+- The zebra at s 6671 is called 'not in reality' from the map and the 2008 aerial photo only. No recent picture confirms it, so check before removing it.
+- No street picture covers the left side of Manor Road from s 6120 to 6270 or either side from s 6560 to 6800, so wall finishes there are unknown.
+- The live game is unchanged: 6100 is still not in CHECKED in tools/buildings_data.py, which I was not allowed to edit.
+
+## s 6800 to 7500: 31 photo, 33 inferred, 17 unknown of 81
+
+Mismatches:
+- Junction control: the game puts traffic lights at Cross Deep / Waldegrave Road (drive s 7443 to 7458). The real place is a painted mini roundabout with splitter islands on every arm, a zebra with Belisha beacons on Cross Deep and a second zebra on Waldegrave Road. The game also has a signalled crossing at drive s 7025; none is mapped or visible in the 2008 aerial photo.
+- Street edges: with the nature layer off, the game shows open lawn and low walls on the river side. In reality there are 1.5 to 2 m brick walls and 2 to 3 m clipped hedges almost all the way from s 7150 to 7390. Houses there stand about 20 m back and are mostly hidden. The street file gives each stretch.
+- West side houses, s 7020 to 7140 and 7200 to 7400: the current game shows random red, brown and stucco terraces. The real ones are repeated white rendered pairs with brown tiled hipped roofs, two front gables close together over bays, and a central brick stack. I baked the overrides in a throwaway copy and the row then clearly resembled the 2011 photo.
+- The motor garage at 7403 is a plain flat box with no yard in the game. It is really a white stepped-parapet front with blue edging and a forecourt of parked cars.
+- Road width: the game road is 6.8 to 8.0 m. The real one is about 9 to 11 m from s 6965 on, with parking bays on the left, advisory cycle lanes, a hatched centre strip and an island at about s 7212.
+- Large trees: evergreen oaks at 7156 to 7180, an 18 m tree belt at Mallard Place (7087 to 7115), purple maples at 7310, 7385 and 7401, and a copper beech over the road at 7486. The game's trees here are ordinary autumn trees.
+- Red-brick gabled town houses at the roundabout (7463 to 7480): the game has them as plain houses with no front gables.
+- Number 51, the white modernist house (7136): the game has a stock-brick building with a hipped roof.
+- Landmarks that deserve hand-modelling, in order: (1) the mini roundabout with its zebras, islands, stone planter and bench, tan curved wall and Radnor Gardens railings; (2) the white garage front at 7403; (3) the white modernist house at 7136 with its set-back terraces, shutters and stair; (4) the four red gabled town houses at 7463 to 7480; (5) the orange-brick corner shop at 7423 with the blue boatyard board; (6) the small tower with a tiled pyramid roof at the Mallard Place entrance, 7070, which is only inferred from the air and laser heights.
+
+Schema gaps:
+- To switch these files on, add 6800 to CHECKED in tools/buildings_data.py. In my throwaway copy the bake reported 458 overrides in total and 457 used; I did not trace the unused one.
+- No way to add a missing building or extend a footprint; the only operations are drop and cut. Missing or cut short: most of the mock-Tudor pair 42 and 44 (centre -72.8, 772.4, about 14 x 9.5 m, 8.9 m high), the south half of -85_814 (centre -82.7, 803.5, about 11.5 m square), a riverside villa at 59.8, 577.9 (18.5 x 13 m, 10.1 m high) and the south half of 53_605 (centre 53.1, 595.1, 14.1 m high).
+- Only one door per building, but most footprints here are pairs with two mirrored doors. The second door is recorded in extra.secondDoor, which the game ignores.
+- Only one wall finish and one window colour per footprint. -122_902 is really two pairs, white with dark brown windows to the south and grey pebble dash to the north, split near y 903. A cut operation would solve it.
+- No upper floors set back behind terraces, no shutters and no outside stairs, so the white modernist house bakes as a plain white box.
+- No swept (catslide) eaves for -195_1005, no porch roof on posts across a whole house end, no round windows, and no rounded corner for -230_1031.
+- cornice, finials, bandColour and timber must be colour strings; writing true crashes the building worker for the whole cell. The schema text at the top of buildings_data.py does not say so for cornice or finials.
+- Bays default to red brick or hung tile on render houses unless colour and panel are set. I set them on all render and pebble bays in this section.
+
+Corrected by the checker:
+- ONE PLOT OUT (picture 169993232080772, corner of Michelham Gardens). The camera really stood about 20 m further south than assumed. The sight-line fit is near perfect in the new position (residual 0.1) and poor in the old one (36). The next three corrections, and the street furniture moves, follow from it.
+- -32_809 (number 43): now carries the white stucco house with cornice, tall undivided sashes and pale grey slate hipped roof with three rooflights. PHOTO 0.8, was INFERRED 0.45. The photo gives eaves about 7.5 m and ridge about 10.5 m; the 2022 laser gives a hipped roof with a 10.2 m ridge. Windows changed from sash22 to sash11.
+- -37_831: that description was wrongly here. Now INFERRED 0.45 (long gabled house from aerial and laser, wall and roof finish left to default). Only its new red brick wall with white-capped piers is from the photo.
+- -85_814: now the white roughcast house with timber porch gables, tiled skirt roof and front rooflight, which had been put on -91_832. One gable and bay instead of two, because the footprint holds only half of the pair. PHOTO 0.7.
+- -91_832: lowered from 0.7 to 0.5. Only the roughcast, tiled lean-to and one casement are from a photo. Its gables were moved to the south end, where the aerial photo shows them; the note says the northern 14 m is a guess.
+- -78_782 (number 42): the cream north flank with one casement belongs here, not on -85_814, and was added as a side elevation. The yellow brick flank and leaded bays belong to number 44, outside the footprint, so the windows were changed from leaded.
+- -122_902: the front is two walls with a 2.8 m step, so four gables on one wall was wrong. Now a white south wall (two bays with gables, plus a third gable over a later wing) and a separate grey-buff pebble-dash north wall with two gables. No cut operation is needed.
+- -189_1069 and -189_1073: top floor now has two narrow sashes under each tile-hung gable, not one wide window.
+- -66_896: note wrongly quoted 6.7 m as laser eaves. The laser survey calls this roof flat, which the photo disproves; the eaves are now stated as judged by eye.
+- -63_881: the note said 2022 laser; the data is from the 2012 flight.
+- -43_848 and -48_858: the clipped conifer hedges in picture 305872691607208 stand in front of these two, not number 43. Boundary set and noted.
+- street_6800.json: traffic island moved 16 m south, to route s 7215 (drive s 7196). One lamp moved about 19 m south to route s 7215, one about 18 m south to route s 7178, and the young whitebeam about 27 m south to route s 7228.
+
+Still doubtful:
+- White pairs -29_655 to -48_695: the 2011 photo fits this set or a set one pair further south about equally well. All look alike, so the visible effect is nil.
+- -85_814 is the unseen north house, drawn as a mirror of the south house in the photo. The south half of the pair, and most of 42 and 44, are still missing from the building data.
+- -122_902: the south windows are dark brown in reality, but the format allows one frame colour per building, so they stay white.
+- -32_809: photo eaves (about 7.5 m) are higher than the laser's (6.9 m). I set 7.4 m.
+- -66_896, -27_786 and -63_753 are distant or partial glimpses at confidence 0.5. -10_617 is matched only by its order along the row.
+- -63_881 was under scaffolding in 2022; its present look is unknown.
+- -26_659 keeps the map's flat roof although the aerial photo shows pitched tiled wings. A courtyard footprint like this needs hand modelling.
+- -14_569: the laser reading is unsettled (eaves 5.9 m against 8.3 m in the map data). Low confidence.
+- Drive s 6800 to 7000 has no street-level picture, so finishes there remain guesses, correctly labelled INFERRED.
+- Moved street items are good to roughly 5 m. The other lamps and walls placed from the 2022 pictures were not all re-solved.
+- gap/index.json and data/survey/street_photos.json still list river-side footprints for Commons picture 110244317, which shows the west side. I was not allowed to change them.
+
+## s 7500 to 8150: 41 photo, 21 inferred, 16 unknown of 78
+
+Mismatches:
+- How this was checked: game shots at four viewpoints (drive s 7538, 7738, 7862, 8114) before and after a trial bake in a scratch copy, compared by eye with the photos, plus closer after-only shots. All 62 entries matched a footprint. The last edits (Cross Deep House quoins removed, window counts on its wings) were baked but not shot again. Section 7500 still has to be added to CHECKED in tools/buildings_data.py before it shows in the game. The list runs from most to least harmful to recognition.
+- 1. Riverside school, s about 7740-7830 right (-79_1320, -85_1330, -79_1342, -59_1345). Real: orange-red brick, half-timbered gables, black-and-white tower with a pagoda roof about 18 m high, low white-balustraded street range and a pedimented brick gateway. Game before: a plain red flat-roofed block. After: better colours and a gable, but still no tower, street range or gateway. HAND-MODEL FIRST.
+- 2. Six-house terrace, s about 7585-7625 left (-178_1185). Game before: a flat-roofed brown block of flats. After: six white bays and six white gabled attics, close to the photo. Still missing: attic balconies, the all-white fifth house, orange ridge tiles, mixed front boundaries.
+- 3. King Street Parade, s about 8115-8175 right. Game before: red houses with doors and bay windows at the bus stop. After: shops, brown-red brick, three gables. Still missing: blind brick arches in the gables, raised brick bands, one smooth curved front. Garden fences and bushes still stand in front of the southern shops and should go.
+- 4. Cross Deep House, s about 7955-7995 right. The five-bay brick centre and lower wings are entered, but the 2.5 m brown brick street wall, pineapple gate piers, lantern arch, white doorcase and Gothic glazing are missing. The street currently looks open there. HAND-MODEL (house, wall and gates).
+- 5. Black-and-white lodge opposite the school, s about 7785 left (-103_1345). Game before: a plain red gabled house. After: white upper floor, gables and dark trim, but no curved timbering and wrong small windows. HAND-MODEL.
+- 6. Large pub and hotel, s about 7640-7690 left (-178_1246). Game before: a large flat-roofed block. After: red brick with a tiled roof and dormers. Still missing: glass front extension, balustraded bow, layered low roofs of the south wing, forecourt with planters, birch and parasols.
+- 7. Heath Road corner block, s about 8150-8175 left (3_1691). Missing the white ground-floor arcade, the timbered corner gable and the teal clock. HAND-MODEL the corner.
+- 8. Boundaries. Real: high brick walls, hedges and railings almost all along the river side, including the Radnor Gardens wall with black railings (about s 7480-7600). Game: open grass and pavement by the park.
+- 9. Junctions. The map has a zebra with a refuge at the roundabout (s about 7490), where the game has traffic signals. The signalled crossing outside the school (route s 7776) is missing from the game.
+- 10. Road surface. Real: painted cycle lanes both sides, a right-turn pocket at Bonser Road and mostly single yellow lines. Game: double yellow lines and no cycle lanes.
+- 11. Wine shop and its car park (s about 7550-7580 left), Ryan House (-108_1297, white villa on the footway) and Grove Lodge (47_1633, two white curved pediments) have their main shapes entered. The black timber barrier and big round sign at the wine shop, and the columned porch at Ryan House, are missing.
+- Other landmarks worth hand-modelling: Radnor Gardens summer house (-149_1123) and the war memorial with its bronze soldier; the pale stone gate pier with an urn at s about 8088 right.
+
+Schema gaps:
+- One footprint with several characters (six-house terrace, pub plus 1990s wing, school) needs per-part walls, colours, roofs and heights.
+- Front range and low rear parts in one footprint (parade units, 1 to 4 m high behind) cannot have different heights.
+- sides takes a wallColour but always uses the render texture, because the key 'wall' already holds the position. Brick flanks therefore look painted, for example the stock-brick flank of -178_1185.
+- dormers.front is applied per roof slope or unit, not as a total: five on the pub gave a continuous row, so 1 is entered and the true count is in extra.
+- tower always carries a clock, so the school's pagoda tower could not be entered.
+- timber is a plain grid over the whole upper wall, whatever the wall material: no curved braces, no timbering limited to a gable.
+- No fields for: glazed octagonal stair turret, balcony on top of a bay, glass conservatory, ground-floor arcade, corner clock, columned porch, balustraded balcony or parapet, solar panels, catslide roof.
+- No curtain-wall or spandrel panel colour (school block -136_1331), and no pointed Gothic glazing, blind windows or blind arches.
+- front.boundary has no height, material, coping, gate piers, gates or finials. These are recorded in street_7500.json instead.
+- bays.panel is a flat colour, so a red brick apron looks like paint.
+- Shopfronts have no field for console blocks or for a fascia that follows a curve.
+
+Corrected by the checker:
+- ONE PLOT OUT, wine shop: the grey-clad wing with the roller shutter (Mapillary 337931095161432) is footprint -193_1138, not -192_1129. New PHOTO entry -193_1138 added. -192_1129 is the strip behind the shop, seen only from the air, so it is now INFERRED (confidence .35).
+- ONE PLOT OUT, school: the single-storey range with balustrade, door and gateway is -79_1342; -85_1330 is the three-storey block with TWO half-timbered gables at the footway; the timbered part and the pagoda tower are on -73_1337. Notes, windows, door and gables rewritten and -73_1337 added. The game draws no timbering on that inner body, so it is entered as school brick, with the real finish in extra.
+- -56_1464 (white house): perspective shows the 2026 photo covers only the northern 40 per cent of the front. Porch moved from .84 to .92 and bay from .30 to .73, windows repositioned, unseen southern part marked INFERRED, confidence .9 to .8.
+- -49_1478 (half-timbered house): gable narrowed from 5.6 m to 4.2 m and moved to .17. Ground-floor windows moved to .45 and .82 and the door out of the way of one of them. Garage and side porch noted in extra.
+- -9_1493 (south outer wing of Cross Deep House): was two storeys, 5.4 m eaves. The photo shows a low pyramid slate roof starting near the top of the street wall, so now one storey with 3.2 m eaves. 5_1519 (north outer wing): eaves raised to 6.0 m.
+- -5_1498 and 2_1513 (stock-brick wings): the photo shows a flat parapet with no roof, but the game drew pitched gables. Now a flat roof with a parapet.
+- 57_1680, 57_1686, 66_1687 (three gabled parade units): the projecting gable panel hid every upper window in the game. Projection removed; windows now show as in Geograph 4561059.
+- The same hidden-window fault was fixed on 47_1633 (Grove Lodge, windows over both entrances), -103_1345 (timbered lodge, whose timbering now shows), -85_1330 and the porch gable of -56_1464.
+- 63_1701 and 67_1708: cited Geograph 3699678, which does not show the parade. Now cite Commons 115627749 (2012), which does. 63_1701 is labelled PHOTO for the walls and INFERRED for the shop.
+- 3_1691 (Heath Road corner): entered as offices behind the arcade; the 2012 photo and map tags show glazed shops, including sports. Trade and sign type changed, arches described as semicircular, and the different window rows on the Heath Road side recorded.
+- 54_1649 (surgery): its sign type would have given it a vape or phone shop sign; changed to the health group. 59_1696: note corrected, since the unit is in the photo but far off.
+- -108_1297 (white villa): low second door with a six-pane window above, at the south corner, added to extra.
+- Street file: the roundabout zebra, the school crossing and the school-side guard rail were INFERRED but are visible in photos, so now PHOTO. The lamp at s 7939 is dark green, not grey.
+- Street file, added from photos: guard rail on the lodge side (s 7752-7800), a grey lamp past the lodge (s about 7800) and three green lamps on the west side (s about 7962, 7981, 8004). It now has 82 features.
+
+Still doubtful:
+- -47_1519 (s about 7955 left) and the small building behind it (-53_1533) have nothing standing in the laser survey, but the game still draws -47_1519. Probably both should be dropped; noted in the street file, not changed.
+- The southern 60 per cent of -56_1464 is unseen. The front door position on -49_1478 is a guess.
+- -27_1549, -9_1595 and 14_1664: sight lines worked out from the 2026 photo agree with these footprints, but they are tiny in the picture, so wall details stay weak. The white wall near 14_1664 looks wider than its footprint should appear, so part of it could belong to -2_1617.
+- 3_1691: four storeys fits the Cross Deep side and corner. The Heath Road side shows an arcade, a blank band and two window rows, which one entry cannot hold. Which unit is the sports shop is unknown.
+- School: still no pagoda tower, no timbering on the inner part, no quatrefoil balustrade and no gateway. Hand-modelling is needed. White gable panels show no timbering anywhere, because the gable field has none.
+- Timbered lodge -103_1345: the upstairs oriel is still drawn wrongly, with a grey wedge at ground level and no oriel windows, and there is no curved bracing. Needs hand-modelling.
+- Cross Deep House: the 2.5 m street wall, gates and lantern arch are missing from the checked game views, and the front still looks open.
+- Takeaway unit 57_1680: fascia colours are from the 2015 takeaway, while the sign type follows the current map tag (phone shop). Other shop trades also mix 2012-2015 photos with later map tags.
+- The river-side houses from -44_1387 to the Georgian pair match the order and materials in the river photos, but their street fronts are still guesses.
+- The five added street positions come from perspective or by eye and could be about 8 m out. The added street features were not baked or viewed in the game.
+
+## s 8150 to 8800: 88 photo, 30 inferred, 4 unknown of 122
+
+Mismatches:
+- 1. Former bank between King Street, York Street and Church Street (167_1844): really a curved Portland stone front with a clock in a triangular pediment, round-arched ground floor and balustrade. The game shows a plain beige modern block with small dark windows. HAND-MODEL FIRST.
+- 2. Corner of London Road and York Street (154_1892) and the range behind it (165_1896 to 190_1930, 148_1905): really orange-red brick with white stone bands and pilasters, a big stepped white parapet panel, white bays and a row of white-edged Dutch gables. The game shows flat plain brick. HAND-MODEL 154_1892.
+- 3. King Street south side (89_1727 to 155_1780): really one continuous 1930s brown-red brick parade with red window heads and brown tiled roofs, and a big river and kingfisher mural on the white Wharf Lane gable. The game shows part of it as pale rendered blocks. Use an original mural design.
+- 4. York Street south side: 214_1913 (14 m wide, orange brick and cream stone, big gable with round window, stone oriel, three arches) and the three gabled shops 226_1922, 231_1927, 236_1932 are plain flat fronts in the game. HAND-MODEL 214_1913.
+- 5. York Street north side: the domed corner turret of 206_1944, the gables and striped brick of 219_1948 to 235_1958 and the round corner of 241_1968 are missing; the game has modern white blocks there. HAND-MODEL 206_1944, then 241_1968.
+- 6. King Street itself: no paved median, no rainbow-striped crossing at s 8282, and cream-topped lamps where the real ones are tall black columns with a bracket arm and bell lantern.
+- 7. Queen's Road corner and the public house next door (83_1778, 87_1778, 92_1784): the cream curved corner with round pediment, the two first-floor bays, three gabled dormers and old tiled roof should be checked after baking. HAND-MODEL 92_1784 if time allows.
+- 8. Clock building at the Heath Road junction (3_1691): white round-arched arcade, half-timbered gables, dark timber top floor and large round clock. HAND-MODEL.
+- 9. Six cottages (401_2078 to 420_2097): the game gives red clay roofs, dormers and square lintels; really slate roofs, paired round white arches, white-framed sashes and black railings on low brick walls.
+- 10. York House gates at s 8653 (tall black wrought iron with overthrow) and the plum-red house behind them, seen from the road. HAND-MODEL the gates.
+- 11. 377_2065 is drawn as modern flats with green balconies; aerial and laser data point to an older building under steep dark roofs.
+- 12. Most mapped signal crossings are missing, the game has one at (43.9, 1720.2) that the map does not have, and it puts grass at the paved London Road corner.
+- Order is my judgement from five game shots (s 8282, 8312, 8372, 8435, 8700) of the current game, before these overrides. Items 7, 8 and 10 were not directly compared in a shot.
+
+Schema gaps:
+- Not tested: the files parse and all ids exist, but I did not run the building bake or take shots with the new overrides.
+- No whole-front curve: 167_1844, 154_1892, 83_1778 and 241_1968 are described on one wall only, with the curve in free text under extra.
+- Clocks have no field (167_1844, 3_1691, 92_1784); put in extra.clock.
+- No ground-floor arcade or arched stone shop openings (3_1691, 214_1913, 127_1886).
+- No segmental pediment breaking the eaves with a window under it (89_1727, 155_1780): approximated with a round gable and a negative window height. Same for the window pediment of 121_1821.
+- No striped brick-and-stone piers or walls (219_1921, 226_1922, 231_1927, 236_1932, 229_1956), and no vertical white pilasters on brick (the York Street range).
+- No multi-light stone mullioned window: approximated with one wide casement.
+- Turret has no dome material or shape (206_1944 needs ribbed grey lead) and tower has no cap colour (270_1941 needs pale green copper).
+- No painted mural on a flank wall (89_1727, extra.westGable).
+- No paired arched porch shared by two houses (401_2078 to 420_2097): given as single recessed porches.
+- No partial-width raised parapet (95_1799, 112_1812) and no concave sweeping parapet (154_1892).
+- The kinds median, correction, gates, hoarding, forecourt, phoneBox, lampType, busShelter and railing in the street file may not be read by the current street code. The two correction entries ask for things to be removed from the game.
+
+Corrected by the checker:
+- Method: I compared 65 entries by eye with the open pictures. All 118 were checked by script for id, footprint, front wall, laser height, map tags and allowed values. I also ran a scratch copy of the bake's override step; it wrote nothing to the game.
+- Plot matching: I found no entry that was one plot out among those compared. The order along the row matched the pictures on King Street north, the six cottages, York Street south (188_1885 to 236_1932) and York Street north (206_1944 to 241_1968).
+- Main mistake, wrong front wall: 6_1734, -4_1733, -10_1729, -18_1726, -24_1725, 118_1897, 148_1905, 149_1913, 147_1917 and 181_1813 named a party or rear wall as the front. The bake would have put the described front on a hidden wall. All now use the real Heath Road, London Road or Water Lane wall, and the re-run confirmed it.
+- 167_1844 (former bank): the front was set to the London Road side. It is now the flat centre facing King Street, which carries the pediment and clock.
+- 154_1892: the front was a 1.6 m sliver with windows too wide for it. It now uses the 3.8 m piece facing King Street, with fewer windows, one shop unit and a blank white parapet panel. The parapet wings are described in text.
+- 3_1691: the described windows belong to the long Heath Road side but were placed on Cross Deep. Cross Deep now has its own wide three-light windows. Heath Road and the canted clock corner are stored under 'sides', and the second gable was removed from the Cross Deep front.
+- 52_1751: changed from 3 storeys to 2, eaves from 9.6 to 7.4 m. The dusk picture shows one brick floor above the shop, then a slate storey with three dormers. The map and laser agree. Confidence raised from 0.55 to 0.65.
+- -10_1729: 6 windows per floor instead of 7, one chimney instead of two, and the note corrected (single windows, not twos and threes). Confidence raised from 0.6 to 0.75.
+- -18_1726 and -24_1725: flat brick parapet added and the reasoning rewritten. The picture shows the next block differs from -10_1729. Both stay INFERRED.
+- 118_1897: 6 windows of 1.8 m did not fit a 10.2 m front. Now 4 of 1.6 m, with the count marked as an estimate.
+- 337_2024: the front wall ran on across the neighbour 340_2034. Shortened to its own 12.2 m.
+- 477_2065: confidence lowered from 0.7 to 0.55, with a note that the Richmond Road front was never photographed and is copied from the other two sides.
+- Street file: the crossing at s 8666.7 was labelled PHOTO, but the cited picture does not show it. Now INFERRED, from map data.
+- No change needed: both files parse, there are no duplicate ids, all 118 ids exist, all style, material and window values are ones other sections use, the 117 street positions checked agree with the route line, and I found no real shop names.
+
+Still doubtful:
+- Section 8150 is not switched on: the CHECKED list in tools/buildings_data.py does not include it, so none of this reaches the game yet. I did not edit that file. I have not seen these entries drawn in a game shot.
+- Fronts drawn in several wall pieces: 67_1708, 6_1734, 92_1784, 95_1799, 112_1812, 121_1821, 214_1913 and 241_1968. The bake puts the whole described front on one piece, so it looks squeezed (214_1913: 14 m onto 7 m) and the rest gets default windows. The bake should join pieces that lie in one line.
+- Shop buildings ignore the 'sides' field in game/world/buildings.worker.js, so the Heath Road side and clock corner of 3_1691 will not show until that is added or the building is modelled by hand.
+- 167_1844, 154_1892, 3_1691, 206_1944 and 241_1968 still need hand modelling. The curves, clocks and arcade cannot be expressed in the data.
+- 3_1691, Cross Deep side: only its north end is visible, so the rest is repeated.
+- 139_1856: entered as 4 storeys, but the map says 3 plus one in the roof. Its windows cannot be read in any picture.
+- 135_1836: the number of gables is estimated. The match to this plot rests on sight lines, because 129_1851 is hidden from the same viewpoint.
+- 34_1747, 41_1746, 46_1749 and 52_1751: brick colours come from one dusk picture under red light and are uncertain.
+- King Street south parade (102_1731 to 147_1775): windows per unit are rough counts and shop trades are placed by order only.
+- York Street range (165_1896 to 190_1930): which units have the white bays is a guess.
+- -18_1726 and -24_1725: the division of the visible block between the two plots is a guess.
+- Still no picture of the front: 130_1828, 168_1858 to 178_1873, 252_1942, 313_1968, 295_2004, 316_2016 to 337_2024, 377_2065, 388_2068, 392_2071 and the ten cottages 434_2109 to 468_2138. Their INFERRED reasoning agrees with laser and map, but colours, doors and windows are guesses.
+- Not compared again by eye: 65_1760 and the middle units of the two long rows beyond their general look. In the street file, road widths, the median ends, the hoarding extent and the bus shelter position remain estimates.
+- 63_1701, 67_1708 and 3_1691 also appear in overrides_7500.json at lower confidence. The entries here win, but the duplicates should be dropped there.

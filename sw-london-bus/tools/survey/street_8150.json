@@ -1,0 +1,1824 @@
+{
+ "section": [
+  8150,
+  8800
+ ],
+ "route": "R68-in",
+ "units": "metres; s and off along the inbound R68 line of data/routes.json.gz, off positive = left of travel; at = world x east, y north",
+ "source": "Wikimedia Commons and Geograph contributors (CC BY-SA 2.0 and later, some CC BY 2.0), Flickr contributors (CC BY, CC BY-SA), cited by picture number in the notes; OpenStreetMap contributors (ODbL); Environment Agency laser survey (OGL v3); facts from the Twickenham Riverside conservation appraisal 2023",
+ "carriageway": [
+  {
+   "s": [
+    8150,
+    8215
+   ],
+   "width": 14,
+   "confidence": 0.4,
+   "note": "INFERRED. Signal junction of Cross Deep, Heath Road and King Street with islands; width estimated."
+  },
+  {
+   "s": [
+    8215,
+    8350
+   ],
+   "width": 17,
+   "confidence": 0.6,
+   "note": "PHOTO for the layout: two halves of about 7 m each side of the paved median. Width estimated from map positions and the pictures."
+  },
+  {
+   "s": [
+    8350,
+    8400
+   ],
+   "width": 12,
+   "confidence": 0.4,
+   "note": "PHOTO for the layout: junction with London Road, curve round the bank. Width estimated."
+  },
+  {
+   "s": [
+    8400,
+    8640
+   ],
+   "width": 9.5,
+   "confidence": 0.6,
+   "note": "PHOTO. York Street, one lane each way plus a stopping strip on the south side."
+  },
+  {
+   "s": [
+    8640,
+    8800
+   ],
+   "width": 9.5,
+   "confidence": 0.55,
+   "note": "PHOTO for the layout, width estimated. Richmond Road, one lane each way."
+  }
+ ],
+ "surface": "dark asphalt",
+ "features": [
+  {
+   "kind": "lampType",
+   "s": [
+    8150,
+    8800
+   ],
+   "height": 8,
+   "colour": "#14181c",
+   "evidence": "PHOTO",
+   "confidence": 0.95,
+   "note": "Commons 190746434, 172039075, 164848027, 128948929; Flickr 54588306349. One type through the whole section: tall black or very dark blue column with fluted base and small finial, thin scrolled bracket arm, hanging bell-shaped lantern; some with two arms by the bank; hanging flower baskets in summer. Spacing between the mapped lamps roughly 30 m."
+  },
+  {
+   "kind": "sideRoad",
+   "s": [
+    8150,
+    8800
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Map: give-way side roads. Left: Queen's Road 8265, Garfield Road 8473, Arragon Road 8540, Cornwall Road 8605, Oak Lane 8680, Strafford Road 8757. Right: Wharf Lane 8234, Water Lane 8350, Church Street 8365, Sion Road 8740. Positions rounded, read from gaps between footprints."
+  },
+  {
+   "kind": "busStop",
+   "s": 8151.4,
+   "off": -7.0,
+   "at": [
+    47.1,
+    1677.5
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.6,
+   "note": "Stop P Poulett Gardens. Position from the map; shelter not confirmed."
+  },
+  {
+   "kind": "tree",
+   "s": 8154.0,
+   "off": -9.7,
+   "at": [
+    49.8,
+    1681
+   ],
+   "height": 11.4,
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Laser height. "
+  },
+  {
+   "kind": "tree",
+   "s": 8155.1,
+   "off": -21.5,
+   "at": [
+    61.6,
+    1682.5
+   ],
+   "height": 9.2,
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Laser height. "
+  },
+  {
+   "kind": "phoneBox",
+   "s": 8165.6,
+   "off": -12.2,
+   "at": [
+    49.4,
+    1695.8
+   ],
+   "type": "modern",
+   "evidence": "INFERRED",
+   "confidence": 0.4,
+   "note": "Map data only; may have been removed since."
+  },
+  {
+   "kind": "signal",
+   "s": 8168.6,
+   "off": -0.0,
+   "at": [
+    36.9,
+    1694.8
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Map position (Cross Deep). Black poles and black heads as seen in the junction photos."
+  },
+  {
+   "kind": "tree",
+   "s": 8169.0,
+   "off": 8.1,
+   "at": [
+    29.0,
+    1693.2
+   ],
+   "height": 6.8,
+   "species": "Ash",
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Laser height and map species. "
+  },
+  {
+   "kind": "lamp",
+   "s": 8176.4,
+   "off": -11.4,
+   "at": [
+    47.1,
+    1703.1
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.75,
+   "note": "Map position, type as photographed nearby."
+  },
+  {
+   "kind": "busStop",
+   "s": 8177.8,
+   "off": 33.2,
+   "at": [
+    2.5,
+    1702.0
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.6,
+   "note": "Stop L Heath Road. Position from the map; shelter not confirmed."
+  },
+  {
+   "kind": "crossing",
+   "s": 8179.5,
+   "off": -0.0,
+   "at": [
+    35.5,
+    1705.6
+   ],
+   "type": "toucan",
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Map data only. Cross Deep, two halves."
+  },
+  {
+   "kind": "markings",
+   "s": [
+    8180,
+    8208
+   ],
+   "type": "yellow box",
+   "evidence": "PHOTO",
+   "confidence": 0.6,
+   "note": "Commons 115627749: yellow box junction between Heath Road, King Street and Cross Deep; extent estimated."
+  },
+  {
+   "kind": "crossing",
+   "s": 8181.8,
+   "off": -7.1,
+   "at": [
+    42.8,
+    1707.2
+   ],
+   "type": "toucan",
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Map data only. Cross Deep, second half."
+  },
+  {
+   "kind": "crossing",
+   "s": 8184.4,
+   "off": 14.2,
+   "at": [
+    22.2,
+    1713.5
+   ],
+   "type": "toucan",
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Map data only. Heath Road."
+  },
+  {
+   "kind": "bikeStands",
+   "s": 8190.5,
+   "off": -11.4,
+   "at": [
+    48.5,
+    1714.0
+   ],
+   "capacity": 8,
+   "evidence": "PHOTO",
+   "confidence": 0.8,
+   "note": "Commons 115627749 shows cycle stands on the wide pavement here."
+  },
+  {
+   "kind": "sign",
+   "s": 8191.4,
+   "off": -14.0,
+   "at": [
+    51.2,
+    1714.3
+   ],
+   "type": "map panel",
+   "evidence": "INFERRED",
+   "confidence": 0.6,
+   "note": "Town map panel, map position."
+  },
+  {
+   "kind": "correction",
+   "s": 8192.0,
+   "off": -6.8,
+   "at": [
+    43.9,
+    1720.2
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.6,
+   "note": "The game draws a crossing and signal here; the map has none at this point. Remove when the two real toucan halves beside it are placed."
+  },
+  {
+   "kind": "crossing",
+   "s": 8202.0,
+   "off": 15.3,
+   "at": [
+    19.7,
+    1722.0
+   ],
+   "type": "toucan",
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Map data only. Heath Road, second half."
+  },
+  {
+   "kind": "signal",
+   "s": 8202.2,
+   "off": 27.8,
+   "at": [
+    7.7,
+    1718.4
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Map position (Heath Road). Black poles and black heads as seen in the junction photos."
+  },
+  {
+   "kind": "crossing",
+   "s": 8213.5,
+   "off": -10.7,
+   "at": [
+    49.1,
+    1723.1
+   ],
+   "type": "toucan",
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Map data only. King Street west end."
+  },
+  {
+   "kind": "crossing",
+   "s": 8213.8,
+   "off": -0.0,
+   "at": [
+    44.4,
+    1732.7
+   ],
+   "type": "toucan",
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Map data only. King Street west end, second half."
+  },
+  {
+   "kind": "median",
+   "s": [
+    8215,
+    8350
+   ],
+   "off": -4.0,
+   "width": 2.5,
+   "colour": "#b9b4aa",
+   "evidence": "PHOTO",
+   "confidence": 0.8,
+   "note": "Commons 190746434, 172039104, 172039123, 48451784. Long low raised strip between the two directions of King Street, pale and dark grey block paving, granite kerb, no railing (railings of 2009 are gone), cream round-topped keep-left bollard at each end. Ends and width estimated from the pictures."
+  },
+  {
+   "kind": "markings",
+   "s": [
+    8215,
+    8360
+   ],
+   "evidence": "PHOTO",
+   "confidence": 0.8,
+   "note": "Commons 190746434, 172039104, 172039123. King Street: dark asphalt, double yellow lines both sides, white zigzags at the crossing, dashed cycle lane with cycle symbols. The red bus lane surface of 2009 is gone."
+  },
+  {
+   "kind": "pavement",
+   "s": [
+    8215,
+    8640
+   ],
+   "surface": "buff and grey slab",
+   "evidence": "PHOTO",
+   "confidence": 0.75,
+   "note": "Commons 126871738: buff and grey stone slabs, granite kerb, 3 to 4 m wide both sides of York Street. King Street north pavement about 4 to 5 m, south about 8 m."
+  },
+  {
+   "kind": "signal",
+   "s": 8225.1,
+   "off": -10.2,
+   "at": [
+    59.2,
+    1729.3
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Map position (King Street west end). Black poles and black heads as seen in the junction photos."
+  },
+  {
+   "kind": "pillarBox",
+   "s": 8225.3,
+   "off": 4.2,
+   "at": [
+    52.3,
+    1742.0
+   ],
+   "colour": "#b3151c",
+   "evidence": "INFERRED",
+   "confidence": 0.75,
+   "note": "Map data, cypher EIIR."
+  },
+  {
+   "kind": "lamp",
+   "s": 8226.9,
+   "off": 4.4,
+   "at": [
+    53.6,
+    1742.9
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.75,
+   "note": "Map position, type as photographed nearby."
+  },
+  {
+   "kind": "bench",
+   "s": 8234.0,
+   "off": 4.8,
+   "at": [
+    59.4,
+    1746.8
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.6,
+   "note": "Map position."
+  },
+  {
+   "kind": "bin",
+   "s": 8235.9,
+   "off": 4.8,
+   "at": [
+    61.0,
+    1747.8
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.6,
+   "note": "Map position."
+  },
+  {
+   "kind": "bench",
+   "s": 8237.8,
+   "off": 5.0,
+   "at": [
+    62.5,
+    1748.9
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.6,
+   "note": "Map position."
+  },
+  {
+   "kind": "phoneBox",
+   "s": 8248.8,
+   "off": -13.6,
+   "at": [
+    82.3,
+    1740.1
+   ],
+   "type": "modern",
+   "evidence": "INFERRED",
+   "confidence": 0.4,
+   "note": "Map data only; may have been removed since."
+  },
+  {
+   "kind": "phoneBox",
+   "s": 8252.3,
+   "off": -13.5,
+   "at": [
+    85.0,
+    1742.2
+   ],
+   "type": "modern",
+   "evidence": "INFERRED",
+   "confidence": 0.4,
+   "note": "Map data only; may have been removed since."
+  },
+  {
+   "kind": "phoneBox",
+   "s": 8254.1,
+   "off": -13.5,
+   "at": [
+    86.5,
+    1743.3
+   ],
+   "type": "modern",
+   "evidence": "INFERRED",
+   "confidence": 0.4,
+   "note": "Map data only; may have been removed since."
+  },
+  {
+   "kind": "lamp",
+   "s": 8255.9,
+   "off": 4.1,
+   "at": [
+    77.2,
+    1758.4
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.75,
+   "note": "Map position, type as photographed nearby."
+  },
+  {
+   "kind": "bikeStands",
+   "s": 8262.5,
+   "off": 14.1,
+   "at": [
+    76.0,
+    1770.3
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.6,
+   "note": "Map position."
+  },
+  {
+   "kind": "bench",
+   "s": 8263.0,
+   "off": -12.0,
+   "at": [
+    92.9,
+    1750.4
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.6,
+   "note": "Map position."
+  },
+  {
+   "kind": "bikeStands",
+   "s": 8266.1,
+   "off": -12.5,
+   "at": [
+    95.6,
+    1752.0
+   ],
+   "capacity": 8,
+   "evidence": "INFERRED",
+   "confidence": 0.6,
+   "note": "Map position."
+  },
+  {
+   "kind": "signal",
+   "s": 8274.3,
+   "off": -0.0,
+   "at": [
+    94.0,
+    1767.0
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Map position (rainbow crossing). Black poles and black heads as seen in the junction photos."
+  },
+  {
+   "kind": "bench",
+   "s": 8275.0,
+   "off": -11.6,
+   "at": [
+    102.2,
+    1758.8
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.6,
+   "note": "Map position."
+  },
+  {
+   "kind": "crossing",
+   "s": 8281.8,
+   "off": -0.0,
+   "at": [
+    99.6,
+    1772.0
+   ],
+   "type": "pelican",
+   "surface": "rainbow stripes",
+   "evidence": "PHOTO",
+   "confidence": 0.95,
+   "note": "Commons 190746434 and 172039104 (2026). Signal crossing painted in rainbow stripes across both halves, buff tactile paving, white zigzags on the approaches. Positions of both halves from the map."
+  },
+  {
+   "kind": "crossing",
+   "s": 8282.0,
+   "off": -7.5,
+   "at": [
+    104.9,
+    1766.7
+   ],
+   "type": "pelican",
+   "surface": "rainbow stripes",
+   "evidence": "PHOTO",
+   "confidence": 0.95,
+   "note": "Second half of the rainbow crossing, south side."
+  },
+  {
+   "kind": "signal",
+   "s": 8286.3,
+   "off": -7.2,
+   "at": [
+    107.8,
+    1769.8
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Map position (rainbow crossing). Black poles and black heads as seen in the junction photos."
+  },
+  {
+   "kind": "bikeStands",
+   "s": 8296.8,
+   "off": 5.3,
+   "at": [
+    106.5,
+    1786.1
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.6,
+   "note": "Map position."
+  },
+  {
+   "kind": "bikeStands",
+   "s": 8299.1,
+   "off": -12.8,
+   "at": [
+    121.2,
+    1775.3
+   ],
+   "capacity": 6,
+   "evidence": "INFERRED",
+   "confidence": 0.6,
+   "note": "Map position."
+  },
+  {
+   "kind": "bench",
+   "s": 8300.1,
+   "off": 5.5,
+   "at": [
+    108.6,
+    1788.6
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.6,
+   "note": "Map position."
+  },
+  {
+   "kind": "bin",
+   "s": 8302.2,
+   "off": 5.4,
+   "at": [
+    110.1,
+    1790.1
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.6,
+   "note": "Map position."
+  },
+  {
+   "kind": "bench",
+   "s": 8304.4,
+   "off": 5.4,
+   "at": [
+    111.6,
+    1791.7
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.6,
+   "note": "Map position."
+  },
+  {
+   "kind": "sign",
+   "s": 8305,
+   "off": 5.0,
+   "type": "advert screen",
+   "height": 2.7,
+   "evidence": "PHOTO",
+   "confidence": 0.8,
+   "note": "Commons 172039123, 172039151: big black two-sided advertising screen on the north pavement; position by eye."
+  },
+  {
+   "kind": "bikeStands",
+   "s": 8308.8,
+   "off": 5.3,
+   "at": [
+    114.7,
+    1794.8
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.6,
+   "note": "Map position."
+  },
+  {
+   "kind": "bench",
+   "s": 8311.2,
+   "off": -12.2,
+   "at": [
+    129.1,
+    1784.5
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.6,
+   "note": "Map position."
+  },
+  {
+   "kind": "busShelter",
+   "s": 8312,
+   "off": 5.5,
+   "evidence": "PHOTO",
+   "confidence": 0.7,
+   "note": "Commons 172039151 and 190746434: black-framed glass shelter with an advert panel on the north pavement. Position along the pavement approximate."
+  },
+  {
+   "kind": "phoneBox",
+   "s": 8314.9,
+   "off": 4.9,
+   "at": [
+    118.8,
+    1798.8
+   ],
+   "type": "modern",
+   "evidence": "INFERRED",
+   "confidence": 0.4,
+   "note": "Map data only; may have been removed since."
+  },
+  {
+   "kind": "bench",
+   "s": 8315.8,
+   "off": -12.6,
+   "at": [
+    133.0,
+    1788.5
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.6,
+   "note": "Map position."
+  },
+  {
+   "kind": "bikeStands",
+   "s": 8319.8,
+   "off": -13.7,
+   "at": [
+    136.4,
+    1790.9
+   ],
+   "capacity": 10,
+   "evidence": "INFERRED",
+   "confidence": 0.6,
+   "note": "Map position."
+  },
+  {
+   "kind": "bin",
+   "s": 8321.9,
+   "off": -14.2,
+   "at": [
+    138.1,
+    1792.2
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.6,
+   "note": "Map position."
+  },
+  {
+   "kind": "phoneBox",
+   "s": 8324.3,
+   "off": -14.4,
+   "at": [
+    139.8,
+    1794.0
+   ],
+   "type": "modern",
+   "evidence": "INFERRED",
+   "confidence": 0.4,
+   "note": "Map data only; may have been removed since."
+  },
+  {
+   "kind": "hoarding",
+   "s": [
+    8326,
+    8345
+   ],
+   "off": -19,
+   "height": 2.4,
+   "evidence": "PHOTO",
+   "confidence": 0.85,
+   "note": "Commons 187392974 (2026). White site hoarding with red edge round the empty plot between number 3 King Street and Water Lane, where the corner shops were pulled down."
+  },
+  {
+   "kind": "sign",
+   "s": 8329.5,
+   "off": -14.9,
+   "at": [
+    143.4,
+    1797.7
+   ],
+   "type": "map panel",
+   "evidence": "INFERRED",
+   "confidence": 0.6,
+   "note": "Town map panel, map position."
+  },
+  {
+   "kind": "tree",
+   "s": 8331.9,
+   "off": -17.8,
+   "at": [
+    147.2,
+    1797.8
+   ],
+   "height": 9.1,
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Laser height. "
+  },
+  {
+   "kind": "forecourt",
+   "s": [
+    8332,
+    8362
+   ],
+   "off": [
+    -21,
+    -9
+   ],
+   "surface": "buff and grey slab",
+   "evidence": "PHOTO",
+   "confidence": 0.9,
+   "note": "Commons 172039075, 172039038, 139611369. Wide paved space west of Water Lane: riven buff and grey slabs with lines of dark setts, oak and smaller trees, long curved benches of timber slats on dark metal, black twin bin, cycle stands, phone box."
+  },
+  {
+   "kind": "bench",
+   "s": 8339.5,
+   "off": -15.9,
+   "at": [
+    150.7,
+    1805.7
+   ],
+   "type": "curved timber",
+   "evidence": "PHOTO",
+   "confidence": 0.9,
+   "note": "Commons 172039075: curved timber-slatted bench."
+  },
+  {
+   "kind": "lamp",
+   "s": 8340.8,
+   "off": -14.0,
+   "at": [
+    150,
+    1808
+   ],
+   "evidence": "PHOTO",
+   "confidence": 0.6,
+   "note": "Commons 172039075: on the forecourt; position by eye."
+  },
+  {
+   "kind": "bench",
+   "s": 8344.1,
+   "off": -14.7,
+   "at": [
+    152.5,
+    1810.3
+   ],
+   "type": "curved timber",
+   "evidence": "PHOTO",
+   "confidence": 0.9,
+   "note": "Commons 172039075: curved timber-slatted bench."
+  },
+  {
+   "kind": "bin",
+   "s": 8348.8,
+   "off": -13.0,
+   "at": [
+    153.3,
+    1814.0
+   ],
+   "evidence": "PHOTO",
+   "confidence": 0.8,
+   "note": "Commons 172039075: black twin bin."
+  },
+  {
+   "kind": "tree",
+   "s": 8351.9,
+   "off": -14.1,
+   "at": [
+    156.2,
+    1815.6
+   ],
+   "height": 9.6,
+   "species": "Oak",
+   "evidence": "PHOTO",
+   "confidence": 0.9,
+   "note": "Seen in Commons 172039075, 164848027. "
+  },
+  {
+   "kind": "bench",
+   "s": 8353.7,
+   "off": -14.4,
+   "at": [
+    157.6,
+    1816.8
+   ],
+   "type": "curved timber",
+   "evidence": "PHOTO",
+   "confidence": 0.9,
+   "note": "Commons 172039075: curved timber-slatted bench."
+  },
+  {
+   "kind": "tree",
+   "s": 8355.2,
+   "off": -16.0,
+   "at": [
+    159.8,
+    1816.9
+   ],
+   "height": 8.5,
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Laser height. "
+  },
+  {
+   "kind": "phoneBox",
+   "s": 8356.2,
+   "off": -19.1,
+   "at": [
+    162.8,
+    1815.7
+   ],
+   "type": "K6",
+   "colour": "#b3151c",
+   "evidence": "PHOTO",
+   "confidence": 0.95,
+   "note": "Commons 164848027. Red cast-iron K6 box, listed grade II."
+  },
+  {
+   "kind": "bikeStands",
+   "s": 8357.6,
+   "off": -7.6,
+   "at": [
+    156.3,
+    1827.7
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.6,
+   "note": "Map position."
+  },
+  {
+   "kind": "tree",
+   "s": 8364.8,
+   "off": -8.1,
+   "at": [
+    158.4,
+    1835.3
+   ],
+   "height": 5.6,
+   "species": "Ash",
+   "evidence": "PHOTO",
+   "confidence": 0.9,
+   "note": "Seen in Commons 139611369, 172039123. Clipped round and small. "
+  },
+  {
+   "kind": "railing",
+   "s": [
+    8371,
+    8385
+   ],
+   "off": -4.7,
+   "height": 1.0,
+   "colour": "#15181a",
+   "evidence": "PHOTO",
+   "confidence": 0.7,
+   "note": "Commons 190746612, 139611369: short black posts and rails with ball tops round the bank corner."
+  },
+  {
+   "kind": "railing",
+   "s": 8371,
+   "off": 5.8,
+   "height": 1.0,
+   "colour": "#15181a",
+   "evidence": "PHOTO",
+   "confidence": 0.6,
+   "note": "Commons 13887105: black guard rail at the London Road corner in 2009; may be gone."
+  },
+  {
+   "kind": "signal",
+   "s": 8377.7,
+   "off": -0.0,
+   "at": [
+    152.1,
+    1849.1
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Map position (London Road). Black poles and black heads as seen in the junction photos."
+  },
+  {
+   "kind": "signal",
+   "s": 8385.4,
+   "off": 8.2,
+   "at": [
+    146.7,
+    1859.3
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Map position (London Road). Black poles and black heads as seen in the junction photos."
+  },
+  {
+   "kind": "crossing",
+   "s": 8389.1,
+   "off": 11.0,
+   "at": [
+    145.4,
+    1863.8
+   ],
+   "type": "pelican",
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Map data only. London Road."
+  },
+  {
+   "kind": "lamp",
+   "s": 8389.1,
+   "off": 5.4,
+   "at": [
+    150.6,
+    1861.8
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.75,
+   "note": "Map position, type as photographed nearby."
+  },
+  {
+   "kind": "correction",
+   "s": 8395,
+   "off": 8,
+   "evidence": "PHOTO",
+   "confidence": 0.8,
+   "note": "The game puts a grass patch at the London Road and York Street corner. All pictures of the corner (Commons 190746612, 13887105) show slabs and kerb only."
+  },
+  {
+   "kind": "markings",
+   "s": [
+    8395,
+    8560
+   ],
+   "evidence": "PHOTO",
+   "confidence": 0.75,
+   "note": "Commons 126871738, 190746612. York Street: dashed white centre line, double yellow lines, hatching with right-turn arrow near the bank."
+  },
+  {
+   "kind": "lamp",
+   "s": 8395.9,
+   "off": 16.5,
+   "at": [
+    145.5,
+    1874.6
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.75,
+   "note": "Map position, type as photographed nearby."
+  },
+  {
+   "kind": "crossing",
+   "s": 8397.4,
+   "off": 11.8,
+   "at": [
+    150.3,
+    1873.3
+   ],
+   "type": "pelican",
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Map data only. London Road, second half."
+  },
+  {
+   "kind": "crossing",
+   "s": 8398.7,
+   "off": -0.0,
+   "at": [
+    160.9,
+    1868.0
+   ],
+   "type": "pelican",
+   "evidence": "PHOTO",
+   "confidence": 0.8,
+   "note": "Seen in Commons 190746612. York Street by the bank."
+  },
+  {
+   "kind": "bin",
+   "s": 8398.7,
+   "off": 5.8,
+   "at": [
+    156.0,
+    1871.1
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.6,
+   "note": "Map position."
+  },
+  {
+   "kind": "signal",
+   "s": 8399.1,
+   "off": 22.5,
+   "at": [
+    143.7,
+    1882.5
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Map position (London Road). Black poles and black heads as seen in the junction photos."
+  },
+  {
+   "kind": "sign",
+   "s": 8400.2,
+   "off": 8.5,
+   "at": [
+    155.2,
+    1874.5
+   ],
+   "type": "map panel",
+   "evidence": "INFERRED",
+   "confidence": 0.6,
+   "note": "Town map panel, map position."
+  },
+  {
+   "kind": "tree",
+   "s": 8401.8,
+   "off": 10.8,
+   "at": [
+    154.5,
+    1877.2
+   ],
+   "height": 6.9,
+   "species": "Ash",
+   "evidence": "PHOTO",
+   "confidence": 0.9,
+   "note": "Seen in Commons 190746612. "
+  },
+  {
+   "kind": "tree",
+   "s": 8405.3,
+   "off": 8.7,
+   "at": [
+    157.9,
+    1878.1
+   ],
+   "height": 6.8,
+   "species": "Ash",
+   "evidence": "PHOTO",
+   "confidence": 0.9,
+   "note": "Seen in Commons 190746612. "
+  },
+  {
+   "kind": "signal",
+   "s": 8409.8,
+   "off": -0.0,
+   "at": [
+    167.6,
+    1876.8
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Map position (York Street). Black poles and black heads as seen in the junction photos."
+  },
+  {
+   "kind": "parkingBay",
+   "s": [
+    8425,
+    8500
+   ],
+   "off": -4,
+   "evidence": "PHOTO",
+   "confidence": 0.6,
+   "note": "Commons 126871738: loading and parking along the south kerb of York Street in 2014."
+  },
+  {
+   "kind": "busStop",
+   "s": 8435.5,
+   "off": -5.8,
+   "at": [
+    186.8,
+    1894.9
+   ],
+   "shelter": true,
+   "bench": true,
+   "bin": true,
+   "evidence": "PHOTO",
+   "confidence": 0.9,
+   "note": "Stop G York Street. Commons 126871738: glass shelter with dark frame."
+  },
+  {
+   "kind": "busStop",
+   "s": 8507.0,
+   "off": 6.2,
+   "at": [
+    230.5,
+    1950.9
+   ],
+   "shelter": true,
+   "bin": true,
+   "cage": true,
+   "evidence": "PHOTO",
+   "confidence": 0.85,
+   "note": "Stop H York Street. Flickr 3050637454 (2008)."
+  },
+  {
+   "kind": "tree",
+   "s": 8532.6,
+   "off": 18.0,
+   "at": [
+    244.8,
+    1975.2
+   ],
+   "height": 18.3,
+   "crown": 3.6,
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Laser height. "
+  },
+  {
+   "kind": "crossing",
+   "s": 8538.2,
+   "off": -0.0,
+   "at": [
+    259.7,
+    1963.6
+   ],
+   "type": "signal",
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Map data only. York Street at Arragon Road."
+  },
+  {
+   "kind": "tree",
+   "s": 8543.6,
+   "off": 23.5,
+   "at": [
+    251.5,
+    1986.3
+   ],
+   "height": 14,
+   "species": "Black Locust",
+   "crown": 5.8,
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Laser height and map species. "
+  },
+  {
+   "kind": "tree",
+   "s": 8552.2,
+   "off": -21.0,
+   "at": [
+    282.8,
+    1953.4
+   ],
+   "height": 11.2,
+   "species": "Alder",
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Laser height and map species. "
+  },
+  {
+   "kind": "crossing",
+   "s": 8557.0,
+   "off": -0.0,
+   "at": [
+    275.5,
+    1973.7
+   ],
+   "type": "signal",
+   "evidence": "INFERRED",
+   "confidence": 0.6,
+   "note": "Map data only. York Street by the Civic Centre."
+  },
+  {
+   "kind": "lamp",
+   "s": 8558.8,
+   "off": 5.0,
+   "at": [
+    274.4,
+    1978.9
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.75,
+   "note": "Map position, type as photographed nearby."
+  },
+  {
+   "kind": "lamp",
+   "s": 8589.1,
+   "off": 7.0,
+   "at": [
+    299.1,
+    1996.6
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.75,
+   "note": "Map position, type as photographed nearby."
+  },
+  {
+   "kind": "tree",
+   "s": 8598.9,
+   "off": 24.7,
+   "at": [
+    298.1,
+    2016.8
+   ],
+   "height": 10.2,
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Laser height. "
+  },
+  {
+   "kind": "tree",
+   "s": 8607.0,
+   "off": 17.7,
+   "at": [
+    308.7,
+    2015.2
+   ],
+   "height": 10.3,
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Laser height. "
+  },
+  {
+   "kind": "lamp",
+   "s": 8637.0,
+   "off": 4.9,
+   "at": [
+    341.0,
+    2020.0
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.75,
+   "note": "Map position, type as photographed nearby."
+  },
+  {
+   "kind": "tree",
+   "s": 8637.0,
+   "off": -24.2,
+   "at": [
+    356.2,
+    1995.1
+   ],
+   "height": 14.1,
+   "crown": 7.6,
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Laser height. "
+  },
+  {
+   "kind": "pavement",
+   "s": [
+    8640,
+    8800
+   ],
+   "surface": "grey slab",
+   "evidence": "PHOTO",
+   "confidence": 0.7,
+   "note": "Commons 128948929: small grey concrete slabs."
+  },
+  {
+   "kind": "railing",
+   "s": [
+    8640,
+    8668
+   ],
+   "off": -7.5,
+   "height": 1.8,
+   "colour": "#141618",
+   "evidence": "PHOTO",
+   "confidence": 0.7,
+   "note": "Commons 190749631: black iron railings either side of the gates; ends estimated."
+  },
+  {
+   "kind": "gates",
+   "s": 8653,
+   "off": -8,
+   "height": 3.6,
+   "colour": "#141618",
+   "landmark": true,
+   "evidence": "PHOTO",
+   "confidence": 0.95,
+   "note": "Commons 190749631, 109621137. Tall black wrought-iron gates with scrolled overthrow, black railings on a low stone kerb to both sides, brick pier, yew-lined drive to York House behind. Offset is an estimate for the back of the pavement."
+  },
+  {
+   "kind": "tree",
+   "s": 8661.2,
+   "off": -13.4,
+   "at": [
+    371.3,
+    2018.2
+   ],
+   "height": 17.1,
+   "species": "Oak",
+   "crown": 7.5,
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Laser height and map species. "
+  },
+  {
+   "kind": "signal",
+   "s": 8662.2,
+   "off": -0.1,
+   "at": [
+    364.5,
+    2029.7
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Map position (Richmond Road). Black poles and black heads as seen in the junction photos."
+  },
+  {
+   "kind": "tree",
+   "s": 8665.7,
+   "off": -11.5,
+   "at": [
+    374.0,
+    2022.4
+   ],
+   "height": 16.6,
+   "species": "Cherry",
+   "crown": 6.8,
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Laser height and map species. "
+  },
+  {
+   "kind": "crossing",
+   "s": 8666.7,
+   "off": -0.0,
+   "at": [
+    368.2,
+    2032.4
+   ],
+   "type": "puffin",
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Map data only (puffin). Richmond Road by York House gates; Commons 190749631 shows the gates and pavement but not this crossing."
+  },
+  {
+   "kind": "signal",
+   "s": 8671.7,
+   "off": -0.0,
+   "at": [
+    372.2,
+    2035.3
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Map position (Richmond Road). Black poles and black heads as seen in the junction photos."
+  },
+  {
+   "kind": "tree",
+   "s": 8674.9,
+   "off": 12.8,
+   "at": [
+    367.0,
+    2047.4
+   ],
+   "height": 8.7,
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Laser height. "
+  },
+  {
+   "kind": "bikeStands",
+   "s": 8680.1,
+   "off": -10.1,
+   "at": [
+    385.0,
+    2032.3
+   ],
+   "capacity": 16,
+   "evidence": "INFERRED",
+   "confidence": 0.6,
+   "note": "Map position."
+  },
+  {
+   "kind": "lamp",
+   "s": 8687.4,
+   "off": 6.2,
+   "at": [
+    381.0,
+    2049.8
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.75,
+   "note": "Map position, type as photographed nearby."
+  },
+  {
+   "kind": "tree",
+   "s": 8690.2,
+   "off": 8.5,
+   "at": [
+    381.9,
+    2053.3
+   ],
+   "height": 8.7,
+   "species": "Ash",
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Laser height and map species. "
+  },
+  {
+   "kind": "tree",
+   "s": 8690.2,
+   "off": -4.9,
+   "at": [
+    389.9,
+    2042.6
+   ],
+   "height": 12.4,
+   "species": "Ash",
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Laser height and map species. "
+  },
+  {
+   "kind": "tree",
+   "s": 8704.4,
+   "off": -16.9,
+   "at": [
+    408.5,
+    2041.4
+   ],
+   "height": 13.3,
+   "species": "Maple",
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Laser height and map species. "
+  },
+  {
+   "kind": "tree",
+   "s": 8712.4,
+   "off": 6.8,
+   "at": [
+    400.3,
+    2065.0
+   ],
+   "height": 6.6,
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Laser height. "
+  },
+  {
+   "kind": "markings",
+   "s": [
+    8715,
+    8765
+   ],
+   "off": -3,
+   "type": "red cycle lane",
+   "evidence": "PHOTO",
+   "confidence": 0.6,
+   "note": "Commons 190749353, 138232758: red cycle lane surface on the right-hand side close to Sion Road, give-way line across Sion Road."
+  },
+  {
+   "kind": "lamp",
+   "s": 8717.0,
+   "off": 7.4,
+   "at": [
+    403.4,
+    2068.4
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.75,
+   "note": "Map position, type as photographed nearby."
+  },
+  {
+   "kind": "lamp",
+   "s": 8717.9,
+   "off": -4.7,
+   "at": [
+    411.9,
+    2059.8
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.75,
+   "note": "Map position, type as photographed nearby."
+  },
+  {
+   "kind": "wall",
+   "s": [
+    8719,
+    8751
+   ],
+   "off": 9.5,
+   "height": 1.1,
+   "colour": "#a98f66",
+   "railing": true,
+   "evidence": "PHOTO",
+   "confidence": 0.95,
+   "note": "Commons 128948929, 138228956. Low stock-brick wall with square piers, black iron railings and gates in front of the six cottages; small paved or planted gardens behind."
+  },
+  {
+   "kind": "tree",
+   "s": 8723.9,
+   "off": -21.1,
+   "at": [
+    427.1,
+    2051.2
+   ],
+   "height": 12.1,
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Laser height. "
+  },
+  {
+   "kind": "tree",
+   "s": 8724.8,
+   "off": -9.5,
+   "at": [
+    420.3,
+    2060.7
+   ],
+   "height": 17.2,
+   "crown": 4,
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Laser height. "
+  },
+  {
+   "kind": "wall",
+   "s": 8725.3,
+   "off": -23.9,
+   "at": [
+    430,
+    2050
+   ],
+   "height": 1.5,
+   "colour": "#8a5340",
+   "evidence": "PHOTO",
+   "confidence": 0.8,
+   "note": "Commons 190749353: red-brown brick garden wall about 1.5 m high with half-round piers on the Sion Road corner, clipped hedge above."
+  },
+  {
+   "kind": "tree",
+   "s": 8736.8,
+   "off": -22.8,
+   "at": [
+    438.0,
+    2058.3
+   ],
+   "height": 14,
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Laser height. "
+  },
+  {
+   "kind": "lamp",
+   "s": 8740.7,
+   "off": 7.2,
+   "at": [
+    421.5,
+    2083.6
+   ],
+   "evidence": "PHOTO",
+   "confidence": 0.95,
+   "note": "Commons 128948929: in front of number 29."
+  },
+  {
+   "kind": "hedge",
+   "s": [
+    8745,
+    8800
+   ],
+   "off": -8,
+   "height": 2.0,
+   "evidence": "PHOTO",
+   "confidence": 0.6,
+   "note": "Commons 190749353 and 138232758 show a tall clipped hedge on a low wall round the mansion flats; the Richmond Road side is taken to match."
+  },
+  {
+   "kind": "tree",
+   "s": 8751.1,
+   "off": -7.1,
+   "at": [
+    438.7,
+    2079.7
+   ],
+   "height": 6.2,
+   "species": "Ash",
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Laser height and map species. "
+  },
+  {
+   "kind": "tree",
+   "s": 8761.9,
+   "off": 15.3,
+   "at": [
+    432.4,
+    2103.8
+   ],
+   "height": 13.4,
+   "species": "Hornbeam",
+   "crown": 3.9,
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Laser height and map species. "
+  },
+  {
+   "kind": "lamp",
+   "s": 8762.6,
+   "off": -4.7,
+   "at": [
+    445.8,
+    2089.0
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.75,
+   "note": "Map position, type as photographed nearby."
+  },
+  {
+   "kind": "busStop",
+   "s": 8763.6,
+   "off": -5.6,
+   "at": [
+    447.2,
+    2088.9
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.6,
+   "note": "Stop F Lebanon Court. Position from the map; shelter not confirmed."
+  },
+  {
+   "kind": "wall",
+   "s": [
+    8764,
+    8815
+   ],
+   "off": 8.5,
+   "height": 1.0,
+   "colour": "#a98f66",
+   "railing": true,
+   "evidence": "INFERRED",
+   "confidence": 0.4,
+   "note": "Same treatment supposed for the second cottage terrace; the conservation text only gives shallow front gardens."
+  },
+  {
+   "kind": "tree",
+   "s": 8765.4,
+   "off": -6.6,
+   "at": [
+    449.2,
+    2089.3
+   ],
+   "height": 5.8,
+   "species": "Ash",
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Laser height and map species. "
+  },
+  {
+   "kind": "pillarBox",
+   "s": 8767.1,
+   "off": 7.0,
+   "at": [
+    441.7,
+    2100.8
+   ],
+   "colour": "#b3151c",
+   "evidence": "INFERRED",
+   "confidence": 0.75,
+   "note": "Map data, cypher GR."
+  },
+  {
+   "kind": "tree",
+   "s": 8772.1,
+   "off": -6.3,
+   "at": [
+    454.1,
+    2093.9
+   ],
+   "height": 6.3,
+   "species": "Ash",
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Laser height and map species. "
+  },
+  {
+   "kind": "tree",
+   "s": 8785.0,
+   "off": -6.1,
+   "at": [
+    463.9,
+    2102.3
+   ],
+   "height": 7.6,
+   "species": "Ash",
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Laser height and map species. "
+  },
+  {
+   "kind": "tree",
+   "s": 8792.5,
+   "off": -6.5,
+   "at": [
+    469.8,
+    2106.8
+   ],
+   "height": 7.6,
+   "species": "Ash",
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Laser height and map species. "
+  },
+  {
+   "kind": "phoneBox",
+   "s": 8797.4,
+   "off": -5.0,
+   "at": [
+    472.6,
+    2111.1
+   ],
+   "type": "modern",
+   "evidence": "INFERRED",
+   "confidence": 0.4,
+   "note": "Map data only; may have been removed since."
+  },
+  {
+   "kind": "tree",
+   "s": 8803.3,
+   "off": -6.0,
+   "at": [
+    477.8,
+    2114.2
+   ],
+   "height": 7.4,
+   "species": "Ash",
+   "evidence": "INFERRED",
+   "confidence": 0.7,
+   "note": "Laser height and map species. "
+  },
+  {
+   "kind": "busStop",
+   "s": 8808.5,
+   "off": 6.6,
+   "at": [
+    473.5,
+    2127.1
+   ],
+   "evidence": "INFERRED",
+   "confidence": 0.6,
+   "note": "Stop S Lebanon Court. Position from the map; shelter not confirmed."
+  }
+ ],
+ "unseen": [
+  "York Street south side s 8385 to 8415 (numbers 4 to 10) and s 8500 to 8620 (from number 38 to the Civic Centre), apart from a glimpse of the corner tower",
+  "York Street north side s 8580 to 8635 and Richmond Road north side to s 8715",
+  "second cottage terrace s 8764 to 8815 and the pavement in front of it",
+  "kerb lines and road widths were not measured anywhere"
+ ]
+}

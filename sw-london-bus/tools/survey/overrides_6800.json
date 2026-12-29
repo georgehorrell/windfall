@@ -1,0 +1,4722 @@
+[
+ {
+  "id": "36_475",
+  "note": "INFERRED (confidence 0.45). Aerial and laser: hipped tile roof, eaves 5.9 m, ridge 9.2 to 9.5 m, central stack, two small front gables 4 to 5 m apart, paved front with cars. Same plan and size as the photographed pairs further north, so the paired bays under gables are taken from them. Wall finish not known: left to the default.",
+  "confidence": 0.45,
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 5.9,
+  "roof": "clay",
+  "roofType": "hip",
+  "ridge": "along",
+  "pitch": 36,
+  "trim": "#f2f1ec",
+  "joinery": "#f4f3ee",
+  "windows": {
+   "type": "upvc",
+   "colour": "#f2f2ee",
+   "w": 1.5,
+   "h": 1.25,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "floors": [
+   [
+    [
+     0.17,
+     1.3,
+     1.4,
+     0.8,
+     "upvc"
+    ],
+    [
+     0.83,
+     1.3,
+     1.4,
+     0.8,
+     "upvc"
+    ]
+   ],
+   [
+    [
+     0.17,
+     1.5,
+     1.25,
+     0.95,
+     "upvc"
+    ],
+    [
+     0.83,
+     1.5,
+     1.25,
+     0.95,
+     "upvc"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.37,
+    "w": 2.6,
+    "floors": 2,
+    "kind": "cant"
+   },
+   {
+    "at": 0.63,
+    "w": 2.6,
+    "floors": 2,
+    "kind": "cant"
+   }
+  ],
+  "gables": [
+   {
+    "at": 0.37,
+    "w": 2.9,
+    "up": 0.1,
+    "rise": 1.7,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec"
+   },
+   {
+    "at": 0.63,
+    "w": 2.9,
+    "up": 0.1,
+    "rise": 1.7,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec"
+   }
+  ],
+  "door": {
+   "at": 0.06,
+   "colour": "#3a3f42",
+   "porch": "canopy",
+   "type": "panel",
+   "steps": 1
+  },
+  "chimneys": 1,
+  "pots": 4,
+  "shopfront": false,
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true,
+   "path": true,
+   "surface": "block"
+  },
+  "extra": {
+   "evidence": "INFERRED",
+   "secondDoor": "Pair of houses in one footprint: the second front door mirrors the first at 0.94 (the format holds one door)."
+  }
+ },
+ {
+  "id": "33_495",
+  "note": "INFERRED (confidence 0.45). Aerial and laser: hipped tile roof, eaves 6.2 m, ridge 9.2 to 9.5 m, central stack, two small front gables 4 to 5 m apart, paved front with cars. Same plan and size as the photographed pairs further north, so the paired bays under gables are taken from them. Wall finish not known: left to the default.",
+  "confidence": 0.45,
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 6.2,
+  "roof": "clay",
+  "roofType": "hip",
+  "ridge": "along",
+  "pitch": 36,
+  "trim": "#f2f1ec",
+  "joinery": "#f4f3ee",
+  "windows": {
+   "type": "upvc",
+   "colour": "#f2f2ee",
+   "w": 1.5,
+   "h": 1.25,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "floors": [
+   [
+    [
+     0.17,
+     1.3,
+     1.4,
+     0.8,
+     "upvc"
+    ],
+    [
+     0.83,
+     1.3,
+     1.4,
+     0.8,
+     "upvc"
+    ]
+   ],
+   [
+    [
+     0.17,
+     1.5,
+     1.25,
+     0.95,
+     "upvc"
+    ],
+    [
+     0.83,
+     1.5,
+     1.25,
+     0.95,
+     "upvc"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.37,
+    "w": 2.6,
+    "floors": 2,
+    "kind": "cant"
+   },
+   {
+    "at": 0.63,
+    "w": 2.6,
+    "floors": 2,
+    "kind": "cant"
+   }
+  ],
+  "gables": [
+   {
+    "at": 0.37,
+    "w": 2.9,
+    "up": 0.1,
+    "rise": 1.7,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec"
+   },
+   {
+    "at": 0.63,
+    "w": 2.9,
+    "up": 0.1,
+    "rise": 1.7,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec"
+   }
+  ],
+  "door": {
+   "at": 0.06,
+   "colour": "#3a3f42",
+   "porch": "canopy",
+   "type": "panel",
+   "steps": 1
+  },
+  "chimneys": 1,
+  "pots": 4,
+  "shopfront": false,
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true,
+   "path": true,
+   "surface": "block"
+  },
+  "extra": {
+   "evidence": "INFERRED",
+   "secondDoor": "Pair of houses in one footprint: the second front door mirrors the first at 0.94 (the format holds one door)."
+  }
+ },
+ {
+  "id": "30_515",
+  "note": "INFERRED (confidence 0.45). Aerial and laser: hipped tile roof, eaves 5.7 m, ridge 9.2 to 9.5 m, central stack, two small front gables 4 to 5 m apart, paved front with cars. Same plan and size as the photographed pairs further north, so the paired bays under gables are taken from them. Wall finish not known: left to the default.",
+  "confidence": 0.45,
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 5.7,
+  "roof": "clay",
+  "roofType": "hip",
+  "ridge": "along",
+  "pitch": 36,
+  "trim": "#f2f1ec",
+  "joinery": "#f4f3ee",
+  "windows": {
+   "type": "upvc",
+   "colour": "#f2f2ee",
+   "w": 1.5,
+   "h": 1.25,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "floors": [
+   [
+    [
+     0.17,
+     1.3,
+     1.4,
+     0.8,
+     "upvc"
+    ],
+    [
+     0.83,
+     1.3,
+     1.4,
+     0.8,
+     "upvc"
+    ]
+   ],
+   [
+    [
+     0.17,
+     1.5,
+     1.25,
+     0.95,
+     "upvc"
+    ],
+    [
+     0.83,
+     1.5,
+     1.25,
+     0.95,
+     "upvc"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.37,
+    "w": 2.6,
+    "floors": 2,
+    "kind": "cant"
+   },
+   {
+    "at": 0.63,
+    "w": 2.6,
+    "floors": 2,
+    "kind": "cant"
+   }
+  ],
+  "gables": [
+   {
+    "at": 0.37,
+    "w": 2.9,
+    "up": 0.1,
+    "rise": 1.7,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec"
+   },
+   {
+    "at": 0.63,
+    "w": 2.9,
+    "up": 0.1,
+    "rise": 1.7,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec"
+   }
+  ],
+  "door": {
+   "at": 0.06,
+   "colour": "#3a3f42",
+   "porch": "canopy",
+   "type": "panel",
+   "steps": 1
+  },
+  "chimneys": 1,
+  "pots": 4,
+  "shopfront": false,
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true,
+   "path": true,
+   "surface": "block"
+  },
+  "extra": {
+   "evidence": "INFERRED",
+   "secondDoor": "Pair of houses in one footprint: the second front door mirrors the first at 0.94 (the format holds one door)."
+  }
+ },
+ {
+  "id": "35_454",
+  "note": "INFERRED (confidence 0.4). Aerial and laser: small detached house with crossing steep tile gables (48 degrees), eaves 5.2 m, ridge 8.1 m, on the corner of Waldegrave Park, number 114 on the map. Front not seen.",
+  "confidence": 0.4,
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 5.2,
+  "roof": "clay",
+  "roofType": "keep",
+  "chimneys": 2,
+  "shopfront": false,
+  "front": {
+   "boundary": "wallhedge",
+   "drive": false,
+   "path": true
+  },
+  "extra": {
+   "evidence": "INFERRED"
+  }
+ },
+ {
+  "id": "28_536",
+  "note": "INFERRED (confidence 0.45). Aerial and laser: hipped slate, ridge 10.0 m, eaves 6.7 m, stacks on the ridge, long rear wings, front wall only 4 m from the footway. A pair of late Victorian or Edwardian houses with small light front gables visible from the air. Wall finish not seen.",
+  "confidence": 0.45,
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 6.7,
+  "roof": "slate",
+  "roofType": "hip",
+  "ridge": "along",
+  "pitch": 36,
+  "chimneys": 2,
+  "pots": 6,
+  "shopfront": false,
+  "front": {
+   "boundary": "wall",
+   "drive": false,
+   "path": true
+  },
+  "gables": [
+   {
+    "at": 0.2,
+    "w": 2.6,
+    "up": 0.1,
+    "rise": 1.6,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f0eee6"
+   },
+   {
+    "at": 0.8,
+    "w": 2.6,
+    "up": 0.1,
+    "rise": 1.6,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f0eee6"
+   }
+  ],
+  "extra": {
+   "evidence": "INFERRED"
+  }
+ },
+ {
+  "id": "22_554",
+  "note": "INFERRED (confidence 0.45). Aerial and laser: slate, gabled, ridge 10.2 m, eaves 6.5 m, stacks on the ridge, long rear wings, front wall only 4 m from the footway. A pair of late Victorian or Edwardian houses with small light front gables visible from the air. Wall finish not seen.",
+  "confidence": 0.45,
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 6.5,
+  "roof": "slate",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 36,
+  "chimneys": 2,
+  "pots": 6,
+  "shopfront": false,
+  "front": {
+   "boundary": "wall",
+   "drive": false,
+   "path": true
+  },
+  "gables": [
+   {
+    "at": 0.2,
+    "w": 2.6,
+    "up": 0.1,
+    "rise": 1.6,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f0eee6"
+   },
+   {
+    "at": 0.8,
+    "w": 2.6,
+    "up": 0.1,
+    "rise": 1.6,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f0eee6"
+   }
+  ],
+  "extra": {
+   "evidence": "INFERRED"
+  }
+ },
+ {
+  "id": "14_569",
+  "note": "INFERRED (confidence 0.35). Aerial and laser: large corner house at Clive Road with a slate front roof and flat rear additions, eaves about 6 m; front 3 m from the footway. Laser reading unsettled (confidence 0.66). Wall finish not seen.",
+  "confidence": 0.35,
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 5.9,
+  "roof": "slate",
+  "chimneys": 2,
+  "shopfront": false,
+  "front": {
+   "boundary": "wall",
+   "drive": false,
+   "path": true
+  },
+  "extra": {
+   "evidence": "INFERRED"
+  }
+ },
+ {
+  "id": "-6_592",
+  "note": "INFERRED (confidence 0.45). Aerial and laser: long flat-roofed two-storey block side-on to Clive Road, 7.2 m to the parapet, pale roof, parking in front. The game gives it a gabled roof.",
+  "confidence": 0.45,
+  "style": "postwar",
+  "storeys": 2,
+  "eaves": 7.2,
+  "roof": "felt",
+  "roofType": "flat",
+  "parapet": 0.3,
+  "chimneys": 0,
+  "shopfront": false,
+  "front": {
+   "boundary": "open",
+   "drive": true,
+   "path": true,
+   "surface": "tarmac"
+  },
+  "extra": {
+   "evidence": "INFERRED"
+  }
+ },
+ {
+  "id": "-10_617",
+  "note": "PHOTO (confidence 0.5). Wikimedia Commons 110244317 (2011, 500 px, far end of the row): brown-red brick flat-roofed block, pale band under a flat top, vertical groups of white windows. Laser: flat, 7.2 m. Position by order along the row; one building of doubt.",
+  "confidence": 0.5,
+  "style": "postwar",
+  "storeys": 2,
+  "eaves": 7.2,
+  "wall": "red",
+  "wallColour": "#7a4a38",
+  "roof": "felt",
+  "roofType": "flat",
+  "parapet": 0.4,
+  "parapetColour": "#cfc6b0",
+  "trim": "#e4ded0",
+  "chimneys": 0,
+  "windows": {
+   "type": "upvc",
+   "colour": "#f2f2ee",
+   "w": 1.6,
+   "h": 1.5,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "shopfront": false,
+  "front": {
+   "boundary": "hedge",
+   "drive": true,
+   "path": true,
+   "surface": "tarmac"
+  },
+  "extra": {
+   "evidence": "PHOTO"
+  }
+ },
+ {
+  "id": "-29_655",
+  "note": "PHOTO (confidence 0.65). Wikimedia Commons 110244317 (2011, looking south, so this row is the WEST side; street_photos.json and the gap index put it on the river side by mistake): white render, brown tile hipped roof, tall brown brick stack, two white-boarded front gables almost touching at the middle, wide three-light bays below them, narrow outer windows, tiled porch on white posts, red-brown brick quoins, brown fences and hedges with cars on the fronts. Matched by counting pairs from the camera; one pair of doubt, all look alike.",
+  "confidence": 0.65,
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 5.7,
+  "wall": "render",
+  "wallColour": "#ece9e2",
+  "roof": "clay",
+  "roofType": "hip",
+  "ridge": "along",
+  "pitch": 36,
+  "trim": "#8a4634",
+  "joinery": "#f4f3ee",
+  "windows": {
+   "type": "upvc",
+   "colour": "#f2f2ee",
+   "w": 1.5,
+   "h": 1.25,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "floors": [
+   [
+    [
+     0.12,
+     1.1,
+     1.5,
+     0.7,
+     "upvc"
+    ],
+    [
+     0.88,
+     1.1,
+     1.5,
+     0.7,
+     "upvc"
+    ]
+   ],
+   [
+    [
+     0.09,
+     0.9,
+     1.3,
+     0.95,
+     "upvc"
+    ],
+    [
+     0.91,
+     0.9,
+     1.3,
+     0.95,
+     "upvc"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.33,
+    "w": 3.0,
+    "floors": 2,
+    "kind": "cant",
+    "colour": "#ece9e2",
+    "panel": "#ece9e2"
+   },
+   {
+    "at": 0.67,
+    "w": 3.0,
+    "floors": 2,
+    "kind": "cant",
+    "colour": "#ece9e2",
+    "panel": "#ece9e2"
+   }
+  ],
+  "gables": [
+   {
+    "at": 0.33,
+    "w": 3.5,
+    "up": 0.1,
+    "rise": 2.1,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec",
+    "wall": "render",
+    "wallColour": "#ece9e2"
+   },
+   {
+    "at": 0.67,
+    "w": 3.5,
+    "up": 0.1,
+    "rise": 2.1,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec",
+    "wall": "render",
+    "wallColour": "#ece9e2"
+   }
+  ],
+  "door": {
+   "at": 0.06,
+   "colour": "#3a3f42",
+   "porch": "canopy",
+   "type": "panel",
+   "steps": 1
+  },
+  "chimneys": 1,
+  "pots": 4,
+  "shopfront": false,
+  "quoins": true,
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true,
+   "path": true,
+   "surface": "gravel"
+  },
+  "extra": {
+   "evidence": "PHOTO",
+   "secondDoor": "Pair of houses in one footprint: the second front door mirrors the first at 0.94 (the format holds one door).",
+   "porch": "shallow hipped tile roof on white square posts across the outer end of each house, brown brick wall inside the porch",
+   "roofColour": "#6f5846",
+   "quoinNote": "red-brown brick quoins on white render at the outer corners"
+  }
+ },
+ {
+  "id": "-35_669",
+  "note": "PHOTO (confidence 0.65). Wikimedia Commons 110244317 (2011, looking south, so this row is the WEST side; street_photos.json and the gap index put it on the river side by mistake): white render, brown tile hipped roof, tall brown brick stack, two white-boarded front gables almost touching at the middle, wide three-light bays below them, narrow outer windows, tiled porch on white posts, red-brown brick quoins, brown fences and hedges with cars on the fronts. Matched by counting pairs from the camera; one pair of doubt, all look alike.",
+  "confidence": 0.65,
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 5.7,
+  "wall": "render",
+  "wallColour": "#ece9e2",
+  "roof": "clay",
+  "roofType": "hip",
+  "ridge": "along",
+  "pitch": 36,
+  "trim": "#8a4634",
+  "joinery": "#f4f3ee",
+  "windows": {
+   "type": "upvc",
+   "colour": "#f2f2ee",
+   "w": 1.5,
+   "h": 1.25,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "floors": [
+   [
+    [
+     0.12,
+     1.1,
+     1.5,
+     0.7,
+     "upvc"
+    ],
+    [
+     0.88,
+     1.1,
+     1.5,
+     0.7,
+     "upvc"
+    ]
+   ],
+   [
+    [
+     0.09,
+     0.9,
+     1.3,
+     0.95,
+     "upvc"
+    ],
+    [
+     0.91,
+     0.9,
+     1.3,
+     0.95,
+     "upvc"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.33,
+    "w": 3.0,
+    "floors": 2,
+    "kind": "cant",
+    "colour": "#ece9e2",
+    "panel": "#ece9e2"
+   },
+   {
+    "at": 0.67,
+    "w": 3.0,
+    "floors": 2,
+    "kind": "cant",
+    "colour": "#ece9e2",
+    "panel": "#ece9e2"
+   }
+  ],
+  "gables": [
+   {
+    "at": 0.33,
+    "w": 3.5,
+    "up": 0.1,
+    "rise": 2.1,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec",
+    "wall": "render",
+    "wallColour": "#ece9e2"
+   },
+   {
+    "at": 0.67,
+    "w": 3.5,
+    "up": 0.1,
+    "rise": 2.1,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec",
+    "wall": "render",
+    "wallColour": "#ece9e2"
+   }
+  ],
+  "door": {
+   "at": 0.06,
+   "colour": "#3a3f42",
+   "porch": "canopy",
+   "type": "panel",
+   "steps": 1
+  },
+  "chimneys": 1,
+  "pots": 4,
+  "shopfront": false,
+  "quoins": true,
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true,
+   "path": true,
+   "surface": "gravel"
+  },
+  "extra": {
+   "evidence": "PHOTO",
+   "secondDoor": "Pair of houses in one footprint: the second front door mirrors the first at 0.94 (the format holds one door).",
+   "porch": "shallow hipped tile roof on white square posts across the outer end of each house, brown brick wall inside the porch",
+   "roofColour": "#6f5846",
+   "quoinNote": "red-brown brick quoins on white render at the outer corners"
+  }
+ },
+ {
+  "id": "-40_682",
+  "note": "PHOTO (confidence 0.65). Wikimedia Commons 110244317 (2011, looking south, so this row is the WEST side; street_photos.json and the gap index put it on the river side by mistake): white render, brown tile hipped roof, tall brown brick stack, two white-boarded front gables almost touching at the middle, wide three-light bays below them, narrow outer windows, tiled porch on white posts, red-brown brick quoins, brown fences and hedges with cars on the fronts. Matched by counting pairs from the camera; one pair of doubt, all look alike.",
+  "confidence": 0.65,
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 5.8,
+  "wall": "render",
+  "wallColour": "#ece9e2",
+  "roof": "clay",
+  "roofType": "hip",
+  "ridge": "along",
+  "pitch": 36,
+  "trim": "#8a4634",
+  "joinery": "#f4f3ee",
+  "windows": {
+   "type": "upvc",
+   "colour": "#f2f2ee",
+   "w": 1.5,
+   "h": 1.25,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "floors": [
+   [
+    [
+     0.12,
+     1.1,
+     1.5,
+     0.7,
+     "upvc"
+    ],
+    [
+     0.88,
+     1.1,
+     1.5,
+     0.7,
+     "upvc"
+    ]
+   ],
+   [
+    [
+     0.09,
+     0.9,
+     1.3,
+     0.95,
+     "upvc"
+    ],
+    [
+     0.91,
+     0.9,
+     1.3,
+     0.95,
+     "upvc"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.33,
+    "w": 3.0,
+    "floors": 2,
+    "kind": "cant",
+    "colour": "#ece9e2",
+    "panel": "#ece9e2"
+   },
+   {
+    "at": 0.67,
+    "w": 3.0,
+    "floors": 2,
+    "kind": "cant",
+    "colour": "#ece9e2",
+    "panel": "#ece9e2"
+   }
+  ],
+  "gables": [
+   {
+    "at": 0.33,
+    "w": 3.5,
+    "up": 0.1,
+    "rise": 2.1,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec",
+    "wall": "render",
+    "wallColour": "#ece9e2"
+   },
+   {
+    "at": 0.67,
+    "w": 3.5,
+    "up": 0.1,
+    "rise": 2.1,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec",
+    "wall": "render",
+    "wallColour": "#ece9e2"
+   }
+  ],
+  "door": {
+   "at": 0.06,
+   "colour": "#3a3f42",
+   "porch": "canopy",
+   "type": "panel",
+   "steps": 1
+  },
+  "chimneys": 1,
+  "pots": 4,
+  "shopfront": false,
+  "quoins": true,
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true,
+   "path": true,
+   "surface": "gravel"
+  },
+  "extra": {
+   "evidence": "PHOTO",
+   "secondDoor": "Pair of houses in one footprint: the second front door mirrors the first at 0.94 (the format holds one door).",
+   "porch": "shallow hipped tile roof on white square posts across the outer end of each house, brown brick wall inside the porch",
+   "roofColour": "#6f5846",
+   "quoinNote": "red-brown brick quoins on white render at the outer corners"
+  }
+ },
+ {
+  "id": "-48_695",
+  "note": "PHOTO (confidence 0.65). Wikimedia Commons 110244317 (2011, looking south, so this row is the WEST side; street_photos.json and the gap index put it on the river side by mistake): white render, brown tile hipped roof, tall brown brick stack, two white-boarded front gables almost touching at the middle, wide three-light bays below them, narrow outer windows, tiled porch on white posts, red-brown brick quoins, brown fences and hedges with cars on the fronts. Matched by counting pairs from the camera; one pair of doubt, all look alike.",
+  "confidence": 0.65,
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 5.7,
+  "wall": "render",
+  "wallColour": "#ece9e2",
+  "roof": "clay",
+  "roofType": "hip",
+  "ridge": "along",
+  "pitch": 36,
+  "trim": "#8a4634",
+  "joinery": "#f4f3ee",
+  "windows": {
+   "type": "upvc",
+   "colour": "#f2f2ee",
+   "w": 1.5,
+   "h": 1.25,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "floors": [
+   [
+    [
+     0.12,
+     1.1,
+     1.5,
+     0.7,
+     "upvc"
+    ],
+    [
+     0.88,
+     1.1,
+     1.5,
+     0.7,
+     "upvc"
+    ]
+   ],
+   [
+    [
+     0.09,
+     0.9,
+     1.3,
+     0.95,
+     "upvc"
+    ],
+    [
+     0.91,
+     0.9,
+     1.3,
+     0.95,
+     "upvc"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.33,
+    "w": 3.0,
+    "floors": 2,
+    "kind": "cant",
+    "colour": "#ece9e2",
+    "panel": "#ece9e2"
+   },
+   {
+    "at": 0.67,
+    "w": 3.0,
+    "floors": 2,
+    "kind": "cant",
+    "colour": "#ece9e2",
+    "panel": "#ece9e2"
+   }
+  ],
+  "gables": [
+   {
+    "at": 0.33,
+    "w": 3.5,
+    "up": 0.1,
+    "rise": 2.1,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec",
+    "wall": "render",
+    "wallColour": "#ece9e2"
+   },
+   {
+    "at": 0.67,
+    "w": 3.5,
+    "up": 0.1,
+    "rise": 2.1,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec",
+    "wall": "render",
+    "wallColour": "#ece9e2"
+   }
+  ],
+  "door": {
+   "at": 0.06,
+   "colour": "#3a3f42",
+   "porch": "canopy",
+   "type": "panel",
+   "steps": 1
+  },
+  "chimneys": 1,
+  "pots": 4,
+  "shopfront": false,
+  "quoins": true,
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true,
+   "path": true,
+   "surface": "gravel"
+  },
+  "extra": {
+   "evidence": "PHOTO",
+   "secondDoor": "Pair of houses in one footprint: the second front door mirrors the first at 0.94 (the format holds one door).",
+   "porch": "shallow hipped tile roof on white square posts across the outer end of each house, brown brick wall inside the porch",
+   "roofColour": "#6f5846",
+   "quoinNote": "red-brown brick quoins on white render at the outer corners"
+  }
+ },
+ {
+  "id": "-22_641",
+  "note": "INFERRED (confidence 0.55). Same row, footprint, laser heights and paired gables from the air as the photographed neighbours: white render, brown tile hipped roof, tall brown brick stack, two white-boarded front gables almost touching at the middle, wide three-light bays below them, narrow outer windows, tiled porch on white posts, red-brown brick quoins, brown fences and hedges with cars on the fronts.",
+  "confidence": 0.55,
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 5.9,
+  "wall": "render",
+  "wallColour": "#ece9e2",
+  "roof": "clay",
+  "roofType": "hip",
+  "ridge": "along",
+  "pitch": 36,
+  "trim": "#8a4634",
+  "joinery": "#f4f3ee",
+  "windows": {
+   "type": "upvc",
+   "colour": "#f2f2ee",
+   "w": 1.5,
+   "h": 1.25,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "floors": [
+   [
+    [
+     0.12,
+     1.1,
+     1.5,
+     0.7,
+     "upvc"
+    ],
+    [
+     0.88,
+     1.1,
+     1.5,
+     0.7,
+     "upvc"
+    ]
+   ],
+   [
+    [
+     0.09,
+     0.9,
+     1.3,
+     0.95,
+     "upvc"
+    ],
+    [
+     0.91,
+     0.9,
+     1.3,
+     0.95,
+     "upvc"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.33,
+    "w": 3.0,
+    "floors": 2,
+    "kind": "cant",
+    "colour": "#ece9e2",
+    "panel": "#ece9e2"
+   },
+   {
+    "at": 0.67,
+    "w": 3.0,
+    "floors": 2,
+    "kind": "cant",
+    "colour": "#ece9e2",
+    "panel": "#ece9e2"
+   }
+  ],
+  "gables": [
+   {
+    "at": 0.33,
+    "w": 3.5,
+    "up": 0.1,
+    "rise": 2.1,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec",
+    "wall": "render",
+    "wallColour": "#ece9e2"
+   },
+   {
+    "at": 0.67,
+    "w": 3.5,
+    "up": 0.1,
+    "rise": 2.1,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec",
+    "wall": "render",
+    "wallColour": "#ece9e2"
+   }
+  ],
+  "door": {
+   "at": 0.06,
+   "colour": "#3a3f42",
+   "porch": "canopy",
+   "type": "panel",
+   "steps": 1
+  },
+  "chimneys": 1,
+  "pots": 4,
+  "shopfront": false,
+  "quoins": true,
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true,
+   "path": true,
+   "surface": "gravel"
+  },
+  "extra": {
+   "evidence": "INFERRED",
+   "secondDoor": "Pair of houses in one footprint: the second front door mirrors the first at 0.94 (the format holds one door).",
+   "porch": "shallow hipped tile roof on white square posts across the outer end of each house, brown brick wall inside the porch",
+   "roofColour": "#6f5846",
+   "quoinNote": "red-brown brick quoins on white render at the outer corners"
+  }
+ },
+ {
+  "id": "-50_709",
+  "note": "INFERRED (confidence 0.55). Same row, footprint, laser heights and paired gables from the air as the photographed neighbours: white render, brown tile hipped roof, tall brown brick stack, two white-boarded front gables almost touching at the middle, wide three-light bays below them, narrow outer windows, tiled porch on white posts, red-brown brick quoins, brown fences and hedges with cars on the fronts.",
+  "confidence": 0.55,
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 6.0,
+  "wall": "render",
+  "wallColour": "#ece9e2",
+  "roof": "clay",
+  "roofType": "hip",
+  "ridge": "along",
+  "pitch": 36,
+  "trim": "#8a4634",
+  "joinery": "#f4f3ee",
+  "windows": {
+   "type": "upvc",
+   "colour": "#f2f2ee",
+   "w": 1.5,
+   "h": 1.25,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "floors": [
+   [
+    [
+     0.12,
+     1.1,
+     1.5,
+     0.7,
+     "upvc"
+    ],
+    [
+     0.88,
+     1.1,
+     1.5,
+     0.7,
+     "upvc"
+    ]
+   ],
+   [
+    [
+     0.09,
+     0.9,
+     1.3,
+     0.95,
+     "upvc"
+    ],
+    [
+     0.91,
+     0.9,
+     1.3,
+     0.95,
+     "upvc"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.33,
+    "w": 3.0,
+    "floors": 2,
+    "kind": "cant",
+    "colour": "#ece9e2",
+    "panel": "#ece9e2"
+   },
+   {
+    "at": 0.67,
+    "w": 3.0,
+    "floors": 2,
+    "kind": "cant",
+    "colour": "#ece9e2",
+    "panel": "#ece9e2"
+   }
+  ],
+  "gables": [
+   {
+    "at": 0.33,
+    "w": 3.5,
+    "up": 0.1,
+    "rise": 2.1,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec",
+    "wall": "render",
+    "wallColour": "#ece9e2"
+   },
+   {
+    "at": 0.67,
+    "w": 3.5,
+    "up": 0.1,
+    "rise": 2.1,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec",
+    "wall": "render",
+    "wallColour": "#ece9e2"
+   }
+  ],
+  "door": {
+   "at": 0.06,
+   "colour": "#3a3f42",
+   "porch": "canopy",
+   "type": "panel",
+   "steps": 1
+  },
+  "chimneys": 1,
+  "pots": 4,
+  "shopfront": false,
+  "quoins": true,
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true,
+   "path": true,
+   "surface": "gravel"
+  },
+  "extra": {
+   "evidence": "INFERRED",
+   "secondDoor": "Pair of houses in one footprint: the second front door mirrors the first at 0.94 (the format holds one door).",
+   "porch": "shallow hipped tile roof on white square posts across the outer end of each house, brown brick wall inside the porch",
+   "roofColour": "#6f5846",
+   "quoinNote": "red-brown brick quoins on white render at the outer corners"
+  }
+ },
+ {
+  "id": "-56_723",
+  "note": "INFERRED (confidence 0.55). Same row, footprint, laser heights and paired gables from the air as the photographed neighbours: white render, brown tile hipped roof, tall brown brick stack, two white-boarded front gables almost touching at the middle, wide three-light bays below them, narrow outer windows, tiled porch on white posts, red-brown brick quoins, brown fences and hedges with cars on the fronts.",
+  "confidence": 0.55,
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 6.0,
+  "wall": "render",
+  "wallColour": "#ece9e2",
+  "roof": "clay",
+  "roofType": "hip",
+  "ridge": "along",
+  "pitch": 36,
+  "trim": "#8a4634",
+  "joinery": "#f4f3ee",
+  "windows": {
+   "type": "upvc",
+   "colour": "#f2f2ee",
+   "w": 1.5,
+   "h": 1.25,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "floors": [
+   [
+    [
+     0.12,
+     1.1,
+     1.5,
+     0.7,
+     "upvc"
+    ],
+    [
+     0.88,
+     1.1,
+     1.5,
+     0.7,
+     "upvc"
+    ]
+   ],
+   [
+    [
+     0.09,
+     0.9,
+     1.3,
+     0.95,
+     "upvc"
+    ],
+    [
+     0.91,
+     0.9,
+     1.3,
+     0.95,
+     "upvc"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.33,
+    "w": 3.0,
+    "floors": 2,
+    "kind": "cant",
+    "colour": "#ece9e2",
+    "panel": "#ece9e2"
+   },
+   {
+    "at": 0.67,
+    "w": 3.0,
+    "floors": 2,
+    "kind": "cant",
+    "colour": "#ece9e2",
+    "panel": "#ece9e2"
+   }
+  ],
+  "gables": [
+   {
+    "at": 0.33,
+    "w": 3.5,
+    "up": 0.1,
+    "rise": 2.1,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec",
+    "wall": "render",
+    "wallColour": "#ece9e2"
+   },
+   {
+    "at": 0.67,
+    "w": 3.5,
+    "up": 0.1,
+    "rise": 2.1,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec",
+    "wall": "render",
+    "wallColour": "#ece9e2"
+   }
+  ],
+  "door": {
+   "at": 0.06,
+   "colour": "#3a3f42",
+   "porch": "canopy",
+   "type": "panel",
+   "steps": 1
+  },
+  "chimneys": 1,
+  "pots": 4,
+  "shopfront": false,
+  "quoins": true,
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true,
+   "path": true,
+   "surface": "gravel"
+  },
+  "extra": {
+   "evidence": "INFERRED",
+   "secondDoor": "Pair of houses in one footprint: the second front door mirrors the first at 0.94 (the format holds one door).",
+   "porch": "shallow hipped tile roof on white square posts across the outer end of each house, brown brick wall inside the porch",
+   "roofColour": "#6f5846",
+   "quoinNote": "red-brown brick quoins on white render at the outer corners"
+  }
+ },
+ {
+  "id": "-62_737",
+  "note": "INFERRED (confidence 0.55). Same row, footprint, laser heights and paired gables from the air as the photographed neighbours: white render, brown tile hipped roof, tall brown brick stack, two white-boarded front gables almost touching at the middle, wide three-light bays below them, narrow outer windows, tiled porch on white posts, red-brown brick quoins, brown fences and hedges with cars on the fronts.",
+  "confidence": 0.55,
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 6.1,
+  "wall": "render",
+  "wallColour": "#ece9e2",
+  "roof": "clay",
+  "roofType": "hip",
+  "ridge": "along",
+  "pitch": 36,
+  "trim": "#8a4634",
+  "joinery": "#f4f3ee",
+  "windows": {
+   "type": "upvc",
+   "colour": "#f2f2ee",
+   "w": 1.5,
+   "h": 1.25,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "floors": [
+   [
+    [
+     0.12,
+     1.1,
+     1.5,
+     0.7,
+     "upvc"
+    ],
+    [
+     0.88,
+     1.1,
+     1.5,
+     0.7,
+     "upvc"
+    ]
+   ],
+   [
+    [
+     0.09,
+     0.9,
+     1.3,
+     0.95,
+     "upvc"
+    ],
+    [
+     0.91,
+     0.9,
+     1.3,
+     0.95,
+     "upvc"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.33,
+    "w": 3.0,
+    "floors": 2,
+    "kind": "cant",
+    "colour": "#ece9e2",
+    "panel": "#ece9e2"
+   },
+   {
+    "at": 0.67,
+    "w": 3.0,
+    "floors": 2,
+    "kind": "cant",
+    "colour": "#ece9e2",
+    "panel": "#ece9e2"
+   }
+  ],
+  "gables": [
+   {
+    "at": 0.33,
+    "w": 3.5,
+    "up": 0.1,
+    "rise": 2.1,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec",
+    "wall": "render",
+    "wallColour": "#ece9e2"
+   },
+   {
+    "at": 0.67,
+    "w": 3.5,
+    "up": 0.1,
+    "rise": 2.1,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec",
+    "wall": "render",
+    "wallColour": "#ece9e2"
+   }
+  ],
+  "door": {
+   "at": 0.06,
+   "colour": "#3a3f42",
+   "porch": "canopy",
+   "type": "panel",
+   "steps": 1
+  },
+  "chimneys": 1,
+  "pots": 4,
+  "shopfront": false,
+  "quoins": true,
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true,
+   "path": true,
+   "surface": "gravel"
+  },
+  "extra": {
+   "evidence": "INFERRED",
+   "secondDoor": "Pair of houses in one footprint: the second front door mirrors the first at 0.94 (the format holds one door).",
+   "porch": "shallow hipped tile roof on white square posts across the outer end of each house, brown brick wall inside the porch",
+   "roofColour": "#6f5846",
+   "quoinNote": "red-brown brick quoins on white render at the outer corners"
+  }
+ },
+ {
+  "id": "-63_753",
+  "note": "PHOTO (confidence 0.5). Mapillary (CC BY-SA 4.0) 165030445980999 (2022, far end of the view): white render, two white front gables, brown tile roof, white bay windows. Laser heights not listed for this one; taken from the neighbours.",
+  "confidence": 0.5,
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 6.0,
+  "wall": "render",
+  "wallColour": "#ece9e2",
+  "roof": "clay",
+  "roofType": "hip",
+  "ridge": "along",
+  "pitch": 36,
+  "trim": "#8a4634",
+  "joinery": "#f4f3ee",
+  "windows": {
+   "type": "upvc",
+   "colour": "#f2f2ee",
+   "w": 1.5,
+   "h": 1.25,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "floors": [
+   [
+    [
+     0.12,
+     1.1,
+     1.5,
+     0.7,
+     "upvc"
+    ],
+    [
+     0.88,
+     1.1,
+     1.5,
+     0.7,
+     "upvc"
+    ]
+   ],
+   [
+    [
+     0.09,
+     0.9,
+     1.3,
+     0.95,
+     "upvc"
+    ],
+    [
+     0.91,
+     0.9,
+     1.3,
+     0.95,
+     "upvc"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.33,
+    "w": 3.0,
+    "floors": 2,
+    "kind": "cant",
+    "colour": "#ece9e2",
+    "panel": "#ece9e2"
+   },
+   {
+    "at": 0.67,
+    "w": 3.0,
+    "floors": 2,
+    "kind": "cant",
+    "colour": "#ece9e2",
+    "panel": "#ece9e2"
+   }
+  ],
+  "gables": [
+   {
+    "at": 0.33,
+    "w": 3.5,
+    "up": 0.1,
+    "rise": 2.1,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec",
+    "wall": "render",
+    "wallColour": "#ece9e2"
+   },
+   {
+    "at": 0.67,
+    "w": 3.5,
+    "up": 0.1,
+    "rise": 2.1,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec",
+    "wall": "render",
+    "wallColour": "#ece9e2"
+   }
+  ],
+  "door": {
+   "at": 0.06,
+   "colour": "#3a3f42",
+   "porch": "canopy",
+   "type": "panel",
+   "steps": 1
+  },
+  "chimneys": 1,
+  "pots": 4,
+  "shopfront": false,
+  "quoins": true,
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true,
+   "path": true,
+   "surface": "gravel"
+  },
+  "extra": {
+   "evidence": "PHOTO",
+   "secondDoor": "Pair of houses in one footprint: the second front door mirrors the first at 0.94 (the format holds one door).",
+   "porch": "shallow hipped tile roof on white square posts across the outer end of each house, brown brick wall inside the porch",
+   "roofColour": "#6f5846",
+   "quoinNote": "red-brown brick quoins on white render at the outer corners"
+  }
+ },
+ {
+  "id": "-78_782",
+  "note": "PHOTO (confidence 0.75). Mapillary (CC BY-SA 4.0) 576786147077566, 165030445980999, 169993232080772 (2022): pair 42 and 44, black timber on white roughcast above, brown brick below, white bay windows, small white gable with black bargeboards, brown tile hipped roof with red hip tiles, red-brown stack, cream rendered north flank with one white casement. The footprint covers only the north third, number 42; the leaded bays and yellow stock flank belong to number 44.",
+  "confidence": 0.75,
+  "style": "thirties",
+  "storeys": 2,
+  "eaves": 6.3,
+  "wall": "brown",
+  "wallColour": "#6b4a3a",
+  "upperWall": {
+   "from": 1,
+   "wall": "render",
+   "wallColour": "#eceae4"
+  },
+  "timber": "#1f1c1b",
+  "roof": "clay",
+  "roofType": "hip",
+  "ridge": "along",
+  "pitch": 35,
+  "windows": {
+   "type": "leaded",
+   "colour": "#f2f2ee",
+   "w": 1.6,
+   "h": 1.3,
+   "lintel": "none",
+   "sill": 0.9
+  },
+  "floors": [
+   [],
+   [
+    [
+     0.8,
+     1.3,
+     1.2,
+     0.95,
+     "upvc"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.35,
+    "w": 2.8,
+    "floors": 2,
+    "kind": "cant"
+   }
+  ],
+  "gables": [
+   {
+    "at": 0.35,
+    "w": 3.0,
+    "up": 0.1,
+    "rise": 1.9,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#1f1c1b"
+   }
+  ],
+  "door": {
+   "at": 0.85,
+   "colour": "#3b2a22",
+   "porch": "recess",
+   "type": "thirties",
+   "steps": 1
+  },
+  "chimneys": 1,
+  "pots": 3,
+  "shopfront": false,
+  "front": {
+   "boundary": "wall",
+   "drive": true,
+   "path": true,
+   "surface": "gravel"
+  },
+  "extra": {
+   "flank": "north flank on Michelham Gardens cream render with one white casement; the yellow stock brick flank is the south end of number 44, outside the footprint",
+   "roofColour": "#5c4a3e",
+   "wallNote": "front wall of grey pierced concrete blocks (two courses of leaf pattern) on two courses of pale brick, square concrete piers, then a red slatted fence and a brick wall with piers",
+   "evidence": "PHOTO"
+  },
+  "sides": [
+   {
+    "wall": [
+     [
+      -84.1,
+      783.0
+     ],
+     [
+      -74.1,
+      787.2
+     ]
+    ],
+    "wallColour": "#e6e3cb",
+    "floors": [
+     [],
+     [
+      [
+       0.3,
+       1.1,
+       1.3,
+       0.9,
+       "upvc"
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "-85_814",
+  "note": "PHOTO (confidence 0.7). Mapillary (CC BY-SA 4.0) 169993232080772 (2022, south house of the pair close up) and 1112992222588823 (2022, far off): white roughcast, brown tile hip with a front rooflight, open timber porch gables with a tiled skirt roof along the ground floor, white small-paned casements, two white gables over bays, low red-brown brick wall with piers, flower beds and clipped shrubs. Stands on the north corner of Michelham Gardens. The footprint covers only the north house, taken as the mirror of the one seen.",
+  "confidence": 0.7,
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 6.1,
+  "wall": "render",
+  "wallColour": "#e9ebec",
+  "roof": "clay",
+  "roofType": "hip",
+  "ridge": "along",
+  "pitch": 36,
+  "trim": "#f2f1ec",
+  "joinery": "#f4f3ee",
+  "windows": {
+   "type": "upvc",
+   "colour": "#f2f2ee",
+   "w": 1.5,
+   "h": 1.25,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "floors": [
+   [
+    [
+     0.8,
+     1.2,
+     1.3,
+     0.85,
+     "upvc"
+    ]
+   ],
+   [
+    [
+     0.66,
+     0.8,
+     1.2,
+     0.95,
+     "upvc"
+    ],
+    [
+     0.87,
+     1.3,
+     1.25,
+     0.95,
+     "upvc"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.35,
+    "w": 2.6,
+    "floors": 2,
+    "kind": "round",
+    "colour": "#e9ebec",
+    "panel": "#e9ebec"
+   }
+  ],
+  "gables": [
+   {
+    "at": 0.35,
+    "w": 2.9,
+    "up": 0.1,
+    "rise": 1.7,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec",
+    "wall": "render",
+    "wallColour": "#e9ebec"
+   }
+  ],
+  "door": {
+   "at": 0.93,
+   "colour": "#dfe3e4",
+   "porch": "canopy",
+   "type": "panel",
+   "steps": 1
+  },
+  "chimneys": 1,
+  "pots": 4,
+  "shopfront": false,
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true,
+   "path": true,
+   "surface": "block"
+  },
+  "extra": {
+   "roofColour": "#5e5048",
+   "porch": "white posts, tiled gable, tiled lean-to between the two porches",
+   "missingHalf": "the real pair runs 11 m further south; the footprint holds the north house and one of the two front gables",
+   "evidence": "PHOTO"
+  },
+  "rooflights": 1
+ },
+ {
+  "id": "-91_832",
+  "note": "PHOTO (confidence 0.5). Mapillary (CC BY-SA 4.0) 305872691607208 (2022, a glimpse at the left edge): white-grey roughcast, tiled lean-to with a white fascia over the ground floor, grey-white casement, multi-coloured red-brown brick wall with trellis in front. Only that is from the photograph. Paired gables near the south end are from the 2008 aerial photo; the north 14 m were under a roof covering then, so windows, door and roof there are a guess.",
+  "confidence": 0.5,
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 6.0,
+  "wall": "render",
+  "wallColour": "#e9ebec",
+  "roof": "clay",
+  "roofType": "hip",
+  "ridge": "along",
+  "pitch": 36,
+  "trim": "#f2f1ec",
+  "joinery": "#f4f3ee",
+  "windows": {
+   "type": "upvc",
+   "colour": "#f2f2ee",
+   "w": 1.5,
+   "h": 1.25,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "floors": [
+   [
+    [
+     0.55,
+     1.2,
+     1.3,
+     0.85,
+     "upvc"
+    ],
+    [
+     0.72,
+     1.5,
+     1.3,
+     0.85,
+     "upvc"
+    ],
+    [
+     0.92,
+     1.2,
+     1.3,
+     0.85,
+     "upvc"
+    ]
+   ],
+   [
+    [
+     0.55,
+     1.2,
+     1.25,
+     0.95,
+     "upvc"
+    ],
+    [
+     0.74,
+     1.5,
+     1.25,
+     0.95,
+     "upvc"
+    ],
+    [
+     0.92,
+     1.2,
+     1.25,
+     0.95,
+     "upvc"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.12,
+    "w": 2.6,
+    "floors": 2,
+    "kind": "round",
+    "colour": "#e9ebec",
+    "panel": "#e9ebec"
+   },
+   {
+    "at": 0.37,
+    "w": 2.6,
+    "floors": 2,
+    "kind": "round",
+    "colour": "#e9ebec",
+    "panel": "#e9ebec"
+   }
+  ],
+  "gables": [
+   {
+    "at": 0.12,
+    "w": 2.9,
+    "up": 0.1,
+    "rise": 1.7,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec",
+    "wall": "render",
+    "wallColour": "#e9ebec"
+   },
+   {
+    "at": 0.37,
+    "w": 2.9,
+    "up": 0.1,
+    "rise": 1.7,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec",
+    "wall": "render",
+    "wallColour": "#e9ebec"
+   }
+  ],
+  "door": {
+   "at": 0.64,
+   "colour": "#3a3f42",
+   "porch": "canopy",
+   "type": "panel",
+   "steps": 1
+  },
+  "chimneys": 1,
+  "pots": 4,
+  "shopfront": false,
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true,
+   "path": true,
+   "surface": "block"
+  },
+  "extra": {
+   "roofColour": "#5e5048",
+   "evidence": "PHOTO"
+  }
+ },
+ {
+  "id": "-98_850",
+  "note": "PHOTO (confidence 0.75). Mapillary (CC BY-SA 4.0) 1112992222588823 (2022): white render, brown tile roof, octagonal-capped yellow-brown stack in the middle, two white gables over shallow curved first-floor bays with arched top lights, square three-light windows outside them, small tiled porch gables at the outer ends, high clipped hedge with low brick piers. Red pillar box outside.",
+  "confidence": 0.75,
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 5.8,
+  "wall": "render",
+  "wallColour": "#eef0f2",
+  "roof": "clay",
+  "roofType": "hip",
+  "ridge": "along",
+  "pitch": 36,
+  "trim": "#f2f1ec",
+  "joinery": "#f4f3ee",
+  "windows": {
+   "type": "upvc",
+   "colour": "#f2f2ee",
+   "w": 1.5,
+   "h": 1.25,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "floors": [
+   [
+    [
+     0.17,
+     1.3,
+     1.4,
+     0.8,
+     "upvc"
+    ],
+    [
+     0.83,
+     1.3,
+     1.4,
+     0.8,
+     "upvc"
+    ]
+   ],
+   [
+    [
+     0.17,
+     1.5,
+     1.25,
+     0.95,
+     "upvc"
+    ],
+    [
+     0.83,
+     1.5,
+     1.25,
+     0.95,
+     "upvc"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.37,
+    "w": 2.6,
+    "floors": 2,
+    "kind": "round",
+    "colour": "#eef0f2",
+    "panel": "#eef0f2"
+   },
+   {
+    "at": 0.63,
+    "w": 2.6,
+    "floors": 2,
+    "kind": "round",
+    "colour": "#eef0f2",
+    "panel": "#eef0f2"
+   }
+  ],
+  "gables": [
+   {
+    "at": 0.37,
+    "w": 2.9,
+    "up": 0.1,
+    "rise": 1.7,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec",
+    "wall": "render",
+    "wallColour": "#eef0f2"
+   },
+   {
+    "at": 0.63,
+    "w": 2.9,
+    "up": 0.1,
+    "rise": 1.7,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec",
+    "wall": "render",
+    "wallColour": "#eef0f2"
+   }
+  ],
+  "door": {
+   "at": 0.06,
+   "colour": "#3a3f42",
+   "porch": "canopy",
+   "type": "panel",
+   "steps": 1
+  },
+  "chimneys": 1,
+  "pots": 4,
+  "shopfront": false,
+  "front": {
+   "boundary": "hedge",
+   "drive": true,
+   "path": true,
+   "surface": "block"
+  },
+  "extra": {
+   "roofColour": "#5d4a40",
+   "secondDoor": "Pair of houses in one footprint: the second front door mirrors the first at 0.94 (the format holds one door).",
+   "evidence": "PHOTO"
+  }
+ },
+ {
+  "id": "-107_871",
+  "note": "INFERRED (confidence 0.5). Aerial and laser: same footprint, height, stack and paired gables as the photographed pairs on both sides. Mapillary (CC BY-SA 4.0) 303916955137587 shows its tan rendered north flank with an orange-brown gabled roof and white bargeboards behind a big spruce.",
+  "confidence": 0.5,
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 6.0,
+  "wall": "render",
+  "wallColour": "#e4d6b8",
+  "roof": "clay",
+  "roofType": "hip",
+  "ridge": "along",
+  "pitch": 36,
+  "trim": "#f2f1ec",
+  "joinery": "#f4f3ee",
+  "windows": {
+   "type": "upvc",
+   "colour": "#f2f2ee",
+   "w": 1.5,
+   "h": 1.25,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "floors": [
+   [
+    [
+     0.17,
+     1.3,
+     1.4,
+     0.8,
+     "upvc"
+    ],
+    [
+     0.83,
+     1.3,
+     1.4,
+     0.8,
+     "upvc"
+    ]
+   ],
+   [
+    [
+     0.17,
+     1.5,
+     1.25,
+     0.95,
+     "upvc"
+    ],
+    [
+     0.83,
+     1.5,
+     1.25,
+     0.95,
+     "upvc"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.37,
+    "w": 2.6,
+    "floors": 2,
+    "kind": "round",
+    "colour": "#e4d6b8",
+    "panel": "#e4d6b8"
+   },
+   {
+    "at": 0.63,
+    "w": 2.6,
+    "floors": 2,
+    "kind": "round",
+    "colour": "#e4d6b8",
+    "panel": "#e4d6b8"
+   }
+  ],
+  "gables": [
+   {
+    "at": 0.37,
+    "w": 2.9,
+    "up": 0.1,
+    "rise": 1.7,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec",
+    "wall": "render",
+    "wallColour": "#e4d6b8"
+   },
+   {
+    "at": 0.63,
+    "w": 2.9,
+    "up": 0.1,
+    "rise": 1.7,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec",
+    "wall": "render",
+    "wallColour": "#e4d6b8"
+   }
+  ],
+  "door": {
+   "at": 0.06,
+   "colour": "#3a3f42",
+   "porch": "canopy",
+   "type": "panel",
+   "steps": 1
+  },
+  "chimneys": 1,
+  "pots": 4,
+  "shopfront": false,
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true,
+   "path": true,
+   "surface": "block"
+  },
+  "extra": {
+   "flank": "tan render #b99d6c",
+   "roofColour": "#8a5f45",
+   "evidence": "INFERRED"
+  }
+ },
+ {
+  "id": "-122_902",
+  "note": "PHOTO (confidence 0.7). Mapillary (CC BY-SA 4.0) 303916955137587, 1065699267660029, 587626826030537 (2022): one footprint, two real buildings with the front stepping back at y 903. South: white render, DARK brown casements, two paired gables over curved bays and a third gable over a later wing at the north end (all three also on the aerial photo). North: grey-buff pebble dash, white windows, two paired gables (aerial photo; finish seen at the edges). Brown tile roofs. Scalloped red brick wall with tall piers and an iron gate, then a grey stone wall; yellow stock brick wall by the bus stop.",
+  "confidence": 0.7,
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 5.8,
+  "wall": "render",
+  "wallColour": "#e9ebec",
+  "roof": "clay",
+  "roofType": "hip",
+  "ridge": "along",
+  "pitch": 36,
+  "trim": "#f2f1ec",
+  "joinery": "#f4f3ee",
+  "windows": {
+   "type": "upvc",
+   "colour": "#f2f2ee",
+   "w": 1.5,
+   "h": 1.25,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "floors": [
+   [
+    [
+     0.12,
+     1.3,
+     1.3,
+     0.85,
+     "upvc"
+    ],
+    [
+     0.71,
+     1.0,
+     1.3,
+     0.85,
+     "upvc"
+    ]
+   ],
+   [
+    [
+     0.12,
+     1.3,
+     1.25,
+     0.95,
+     "upvc"
+    ],
+    [
+     0.71,
+     1.0,
+     1.25,
+     0.95,
+     "upvc"
+    ],
+    [
+     0.86,
+     1.8,
+     1.3,
+     0.9,
+     "upvc"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.32,
+    "w": 2.6,
+    "floors": 2,
+    "kind": "round",
+    "colour": "#e9ebec",
+    "panel": "#e9ebec"
+   },
+   {
+    "at": 0.55,
+    "w": 2.6,
+    "floors": 2,
+    "kind": "round",
+    "colour": "#e9ebec",
+    "panel": "#e9ebec"
+   }
+  ],
+  "gables": [
+   {
+    "at": 0.32,
+    "w": 2.9,
+    "up": 0.1,
+    "rise": 1.7,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec",
+    "wall": "render",
+    "wallColour": "#e9ebec"
+   },
+   {
+    "at": 0.55,
+    "w": 2.9,
+    "up": 0.1,
+    "rise": 1.7,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec",
+    "wall": "render",
+    "wallColour": "#e9ebec"
+   },
+   {
+    "at": 0.86,
+    "w": 3.4,
+    "up": 0.1,
+    "rise": 1.7,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec",
+    "wall": "render",
+    "wallColour": "#e9ebec"
+   }
+  ],
+  "door": {
+   "at": 0.84,
+   "colour": "#3a3f42",
+   "porch": "canopy",
+   "type": "panel",
+   "steps": 1
+  },
+  "chimneys": 2,
+  "pots": 8,
+  "shopfront": false,
+  "front": {
+   "boundary": "wall",
+   "drive": false,
+   "path": true,
+   "surface": "block"
+  },
+  "extra": {
+   "colours": "south wall #e9ebec with window frames #3a2a22, north wall #b7a994 with frames #f2f2ee; the format holds one frame colour",
+   "roofColour": "#6d5142",
+   "evidence": "PHOTO"
+  },
+  "front_wall": [
+   [
+    -108.5,
+    884.7
+   ],
+   [
+    -116.6,
+    904.6
+   ]
+  ],
+  "sides": [
+   {
+    "wall": [
+     [
+      -119.2,
+      903.5
+     ],
+     [
+      -126.9,
+      922.7
+     ]
+    ],
+    "wallColour": "#b7a994",
+    "floors": [
+     [
+      [
+       0.14,
+       1.3,
+       1.4,
+       0.8,
+       "upvc"
+      ],
+      [
+       0.86,
+       1.3,
+       1.4,
+       0.8,
+       "upvc"
+      ]
+     ],
+     [
+      [
+       0.14,
+       1.5,
+       1.25,
+       0.95,
+       "upvc"
+      ],
+      [
+       0.86,
+       1.5,
+       1.25,
+       0.95,
+       "upvc"
+      ]
+     ]
+    ],
+    "bays": [
+     {
+      "at": 0.38,
+      "w": 2.6,
+      "floors": 2,
+      "kind": "round",
+      "colour": "#b7a994",
+      "panel": "#b7a994"
+     },
+     {
+      "at": 0.63,
+      "w": 2.6,
+      "floors": 2,
+      "kind": "round",
+      "colour": "#b7a994",
+      "panel": "#b7a994"
+     }
+    ],
+    "door": {
+     "at": 0.05,
+     "colour": "#3a3f42",
+     "porch": "canopy",
+     "type": "panel",
+     "steps": 1
+    }
+   }
+  ],
+  "worldGables": [
+   {
+    "p": [
+     -122.1,
+     910.8
+    ],
+    "w": 2.9,
+    "up": 0.1,
+    "rise": 1.7,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec",
+    "wall": "render",
+    "wallColour": "#b7a994"
+   },
+   {
+    "p": [
+     -124.05,
+     915.6
+    ],
+    "w": 2.9,
+    "up": 0.1,
+    "rise": 1.7,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec",
+    "wall": "render",
+    "wallColour": "#b7a994"
+   }
+  ]
+ },
+ {
+  "id": "-138_929",
+  "note": "PHOTO (confidence 0.85). Mapillary (CC BY-SA 4.0) 1065699267660029, 587626826030537 (2022): grey-buff pebble dash, cream and red quoins at the south corner, red-brown tile roof, paired tile-roofed gables with grey-buff faces and white bargeboards, one curved and one angled bay with arched top lights, glazed white porch with a tiled gable. North flank tan render with a big brown box dormer above.",
+  "confidence": 0.85,
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 5.9,
+  "wall": "pebble",
+  "wallColour": "#b5a68e",
+  "roof": "clay",
+  "roofType": "hip",
+  "ridge": "along",
+  "pitch": 36,
+  "trim": "#e4dcc4",
+  "joinery": "#f4f3ee",
+  "windows": {
+   "type": "upvc",
+   "colour": "#f2f2ee",
+   "w": 1.5,
+   "h": 1.25,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "floors": [
+   [
+    [
+     0.17,
+     1.3,
+     1.4,
+     0.8,
+     "upvc"
+    ],
+    [
+     0.83,
+     1.3,
+     1.4,
+     0.8,
+     "upvc"
+    ]
+   ],
+   [
+    [
+     0.17,
+     1.5,
+     1.25,
+     0.95,
+     "upvc"
+    ],
+    [
+     0.83,
+     1.5,
+     1.25,
+     0.95,
+     "upvc"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.37,
+    "w": 2.6,
+    "floors": 2,
+    "kind": "round",
+    "colour": "#b5a68e",
+    "panel": "#b5a68e"
+   },
+   {
+    "at": 0.63,
+    "w": 2.6,
+    "floors": 2,
+    "kind": "cant",
+    "colour": "#b5a68e",
+    "panel": "#b5a68e"
+   }
+  ],
+  "gables": [
+   {
+    "at": 0.37,
+    "w": 2.9,
+    "up": 0.1,
+    "rise": 1.7,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec",
+    "wall": "render",
+    "wallColour": "#b5a68e"
+   },
+   {
+    "at": 0.63,
+    "w": 2.9,
+    "up": 0.1,
+    "rise": 1.7,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec",
+    "wall": "render",
+    "wallColour": "#b5a68e"
+   }
+  ],
+  "door": {
+   "at": 0.06,
+   "colour": "#3a3f42",
+   "porch": "canopy",
+   "type": "panel",
+   "steps": 1
+  },
+  "chimneys": 1,
+  "pots": 4,
+  "shopfront": false,
+  "front": {
+   "boundary": "wall",
+   "drive": true,
+   "path": true,
+   "surface": "block"
+  },
+  "quoins": true,
+  "extra": {
+   "roofColour": "#8a4f3c",
+   "gableWall": "pebble dash like the wall",
+   "northFlank": "box dormer 4 m wide, brown cladding, one white window",
+   "roseHedge": true,
+   "evidence": "PHOTO"
+  },
+  "dormers": {
+   "front": 0,
+   "rear": 1,
+   "kind": "box"
+  }
+ },
+ {
+  "id": "-157_960",
+  "note": "PHOTO (confidence 0.9). Mapillary (CC BY-SA 4.0) 587626826030537, 1065699267660029, 164241339395057 (2022): white roughcast, brown tile roof with rooflights, yellow-brown stack, two white gables with round vents over curved first-floor bays, small-paned white casements, orange-red brick quoins at the south end, tiled porch gable on posts. Black trellis over a low red brick wall and a five-bar gate; laurel hedge over dark boards to the south.",
+  "confidence": 0.9,
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 6.0,
+  "wall": "render",
+  "wallColour": "#e9ebe6",
+  "roof": "clay",
+  "roofType": "hip",
+  "ridge": "along",
+  "pitch": 36,
+  "trim": "#a4553a",
+  "joinery": "#f4f3ee",
+  "windows": {
+   "type": "upvc",
+   "colour": "#f2f2ee",
+   "w": 1.5,
+   "h": 1.25,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "floors": [
+   [
+    [
+     0.17,
+     1.3,
+     1.4,
+     0.8,
+     "upvc"
+    ],
+    [
+     0.83,
+     1.3,
+     1.4,
+     0.8,
+     "upvc"
+    ]
+   ],
+   [
+    [
+     0.17,
+     1.5,
+     1.25,
+     0.95,
+     "upvc"
+    ],
+    [
+     0.83,
+     1.5,
+     1.25,
+     0.95,
+     "upvc"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.37,
+    "w": 2.6,
+    "floors": 2,
+    "kind": "round",
+    "colour": "#e9ebe6",
+    "panel": "#e9ebe6"
+   },
+   {
+    "at": 0.63,
+    "w": 2.6,
+    "floors": 2,
+    "kind": "round",
+    "colour": "#e9ebe6",
+    "panel": "#e9ebe6"
+   }
+  ],
+  "gables": [
+   {
+    "at": 0.37,
+    "w": 2.9,
+    "up": 0.1,
+    "rise": 1.7,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec",
+    "wall": "render",
+    "wallColour": "#e9ebe6"
+   },
+   {
+    "at": 0.63,
+    "w": 2.9,
+    "up": 0.1,
+    "rise": 1.7,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec",
+    "wall": "render",
+    "wallColour": "#e9ebe6"
+   }
+  ],
+  "door": {
+   "at": 0.06,
+   "colour": "#3a3f42",
+   "porch": "canopy",
+   "type": "panel",
+   "steps": 1
+  },
+  "chimneys": 1,
+  "pots": 4,
+  "shopfront": false,
+  "front": {
+   "boundary": "fence",
+   "drive": true,
+   "path": true,
+   "surface": "block"
+  },
+  "quoins": true,
+  "rooflights": 2,
+  "extra": {
+   "roofColour": "#7a6350",
+   "secondDoor": "Pair of houses in one footprint: the second front door mirrors the first at 0.94 (the format holds one door).",
+   "evidence": "PHOTO"
+  }
+ },
+ {
+  "id": "-168_979",
+  "note": "PHOTO (confidence 0.7). Mapillary (CC BY-SA 4.0) 165932452507945, 587626826030537 (2022): white render pair like its southern neighbour, brown tile hipped roof, paired gables, white bays, red brick wall with dark rails and gates, purple maple outside.",
+  "confidence": 0.7,
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 5.7,
+  "wall": "render",
+  "wallColour": "#eef0f0",
+  "roof": "clay",
+  "roofType": "hip",
+  "ridge": "along",
+  "pitch": 36,
+  "trim": "#f2f1ec",
+  "joinery": "#f4f3ee",
+  "windows": {
+   "type": "upvc",
+   "colour": "#f2f2ee",
+   "w": 1.5,
+   "h": 1.25,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "floors": [
+   [
+    [
+     0.17,
+     1.3,
+     1.4,
+     0.8,
+     "upvc"
+    ],
+    [
+     0.83,
+     1.3,
+     1.4,
+     0.8,
+     "upvc"
+    ]
+   ],
+   [
+    [
+     0.17,
+     1.5,
+     1.25,
+     0.95,
+     "upvc"
+    ],
+    [
+     0.83,
+     1.5,
+     1.25,
+     0.95,
+     "upvc"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.37,
+    "w": 2.6,
+    "floors": 2,
+    "kind": "round",
+    "colour": "#eef0f0",
+    "panel": "#eef0f0"
+   },
+   {
+    "at": 0.63,
+    "w": 2.6,
+    "floors": 2,
+    "kind": "round",
+    "colour": "#eef0f0",
+    "panel": "#eef0f0"
+   }
+  ],
+  "gables": [
+   {
+    "at": 0.37,
+    "w": 2.9,
+    "up": 0.1,
+    "rise": 1.7,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec",
+    "wall": "render",
+    "wallColour": "#eef0f0"
+   },
+   {
+    "at": 0.63,
+    "w": 2.9,
+    "up": 0.1,
+    "rise": 1.7,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f2f1ec",
+    "wall": "render",
+    "wallColour": "#eef0f0"
+   }
+  ],
+  "door": {
+   "at": 0.06,
+   "colour": "#3a3f42",
+   "porch": "canopy",
+   "type": "panel",
+   "steps": 1
+  },
+  "chimneys": 1,
+  "pots": 4,
+  "shopfront": false,
+  "front": {
+   "boundary": "wallrail",
+   "drive": true,
+   "path": true,
+   "surface": "block"
+  },
+  "extra": {
+   "roofColour": "#7a6350",
+   "secondDoor": "Pair of houses in one footprint: the second front door mirrors the first at 0.94 (the format holds one door).",
+   "evidence": "PHOTO"
+  }
+ },
+ {
+  "id": "-169_995",
+  "note": "PHOTO (confidence 0.8). Mapillary (CC BY-SA 4.0) 165932452507945, 164241339395057 (2022): single-storey garage side-on to the street, dark red-brown shallow hipped tile roof, wide brown timber doors between red brick piers.",
+  "confidence": 0.8,
+  "style": "shed",
+  "storeys": 1,
+  "eaves": 2.3,
+  "wall": "red",
+  "wallColour": "#6b3f33",
+  "roof": "clay",
+  "roofType": "hip",
+  "pitch": 20,
+  "chimneys": 0,
+  "shopfront": false,
+  "floors": [
+   []
+  ],
+  "front": {
+   "boundary": "open",
+   "drive": true,
+   "surface": "slab"
+  },
+  "extra": {
+   "garageDoor": "#7a4a2e, 3 m wide",
+   "roofColour": "#5d3a34",
+   "evidence": "PHOTO"
+  }
+ },
+ {
+  "id": "-180_1014",
+  "note": "PHOTO (confidence 0.9). Mapillary (CC BY-SA 4.0) 165932452507945, 458883215910798, 3087212088260007 (2022): corner pair facing Waldegrave Road. Cream-grey render, blank flank to Strawberry Vale, red brick quoins, brown tile hip with double hip ridges and orange stack, paired gables with black-and-white timber, arched brick porch. High cream rendered garden wall with blue-green lattice on top along Strawberry Vale.",
+  "confidence": 0.9,
+  "style": "thirties",
+  "storeys": 2,
+  "eaves": 5.5,
+  "wall": "render",
+  "wallColour": "#d5cfc0",
+  "roof": "clay",
+  "roofType": "hip",
+  "ridge": "along",
+  "pitch": 35,
+  "quoins": true,
+  "trim": "#9c4a34",
+  "joinery": "#26221f",
+  "timber": "#26221f",
+  "windows": {
+   "type": "upvc",
+   "colour": "#f2f2ee",
+   "w": 1.5,
+   "h": 1.25,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "floors": [
+   [
+    [
+     0.15,
+     1.4,
+     1.3,
+     0.9,
+     "upvc"
+    ],
+    [
+     0.85,
+     1.4,
+     1.3,
+     0.9,
+     "upvc"
+    ]
+   ],
+   [
+    [
+     0.06,
+     0.9,
+     1.2,
+     1.0,
+     "upvc"
+    ],
+    [
+     0.17,
+     1.4,
+     1.2,
+     1.0,
+     "upvc"
+    ],
+    [
+     0.83,
+     1.4,
+     1.2,
+     1.0,
+     "upvc"
+    ],
+    [
+     0.94,
+     0.9,
+     1.2,
+     1.0,
+     "upvc"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.37,
+    "w": 2.4,
+    "floors": 2,
+    "kind": "cant",
+    "colour": "#d5cfc0",
+    "panel": "#d5cfc0"
+   },
+   {
+    "at": 0.63,
+    "w": 2.4,
+    "floors": 2,
+    "kind": "cant",
+    "colour": "#d5cfc0",
+    "panel": "#d5cfc0"
+   }
+  ],
+  "gables": [
+   {
+    "at": 0.37,
+    "w": 2.8,
+    "up": 0.1,
+    "rise": 1.6,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#26221f",
+    "wall": "render",
+    "wallColour": "#eceae4"
+   },
+   {
+    "at": 0.63,
+    "w": 2.8,
+    "up": 0.1,
+    "rise": 1.6,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#26221f",
+    "wall": "render",
+    "wallColour": "#eceae4"
+   }
+  ],
+  "door": {
+   "at": 0.12,
+   "colour": "#5a2f28",
+   "porch": "recess",
+   "type": "thirties",
+   "steps": 1
+  },
+  "chimneys": 1,
+  "pots": 5,
+  "rooflights": 2,
+  "front": {
+   "boundary": "wall",
+   "drive": true,
+   "path": true,
+   "surface": "gravel"
+  },
+  "extra": {
+   "elevation": {
+    "street": "Waldegrave Road",
+    "note": "floors, bays, gables and door describe the north-west wall on Waldegrave Road; the wall on Strawberry Vale is blank render"
+   },
+   "roofColour": "#7b6653",
+   "evidence": "PHOTO"
+  },
+  "front_wall": [
+   [
+    -189.5,
+    1015.4
+   ],
+   [
+    -174.4,
+    1021.7
+   ]
+  ]
+ },
+ {
+  "id": "-195_1005",
+  "note": "PHOTO (confidence 0.8). Mapillary (CC BY-SA 4.0) 3087212088260007, 458883215910798 (2022): Waldegrave Road pair with two very tall narrow gables of close-set black vertical timbers, roofs sweeping down to the ground floor on both sides, white render below, brown tile.",
+  "confidence": 0.8,
+  "style": "thirties",
+  "storeys": 2,
+  "eaves": 5.4,
+  "wall": "render",
+  "wallColour": "#ecebe5",
+  "roof": "clay",
+  "roofType": "hip",
+  "ridge": "along",
+  "pitch": 35,
+  "timber": "#1f1c1b",
+  "joinery": "#1f1c1b",
+  "windows": {
+   "type": "upvc",
+   "colour": "#f2f2ee",
+   "w": 1.5,
+   "h": 1.25,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "floors": [
+   [
+    [
+     0.4,
+     1.8,
+     1.3,
+     0.8,
+     "upvc"
+    ],
+    [
+     0.6,
+     1.8,
+     1.3,
+     0.8,
+     "upvc"
+    ]
+   ],
+   [
+    [
+     0.08,
+     0.9,
+     1.1,
+     1.0,
+     "upvc"
+    ],
+    [
+     0.38,
+     1.7,
+     1.2,
+     0.8,
+     "upvc"
+    ],
+    [
+     0.62,
+     1.7,
+     1.2,
+     0.8,
+     "upvc"
+    ],
+    [
+     0.92,
+     0.9,
+     1.1,
+     1.0,
+     "upvc"
+    ]
+   ]
+  ],
+  "gables": [
+   {
+    "at": 0.36,
+    "w": 3.6,
+    "up": 0,
+    "rise": 3.2,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#1f1c1b",
+    "wall": "render",
+    "wallColour": "#ecebe5"
+   },
+   {
+    "at": 0.64,
+    "w": 3.6,
+    "up": 0,
+    "rise": 3.2,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#1f1c1b",
+    "wall": "render",
+    "wallColour": "#ecebe5"
+   }
+  ],
+  "chimneys": 1,
+  "pots": 3,
+  "shopfront": false,
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true,
+   "path": true,
+   "surface": "block"
+  },
+  "extra": {
+   "roof": "swept eaves (catslide) on the outer side of each gable, down to 2.6 m",
+   "roofColour": "#7d5f4a",
+   "evidence": "PHOTO"
+  }
+ },
+ {
+  "id": "-210_997",
+  "note": "PHOTO (confidence 0.75). Mapillary (CC BY-SA 4.0) 3087212088260007 (2022): Waldegrave Road pair, white render, red brick quoins, paired gables with black timber X and king posts, brown tile roof, buff stack with four red pots.",
+  "confidence": 0.75,
+  "style": "thirties",
+  "storeys": 2,
+  "eaves": 5.1,
+  "wall": "render",
+  "wallColour": "#ecebe5",
+  "roof": "clay",
+  "roofType": "hip",
+  "ridge": "along",
+  "pitch": 36,
+  "trim": "#9c4a34",
+  "joinery": "#1f1c1b",
+  "windows": {
+   "type": "upvc",
+   "colour": "#f2f2ee",
+   "w": 1.5,
+   "h": 1.25,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "floors": [
+   [
+    [
+     0.17,
+     1.3,
+     1.4,
+     0.8,
+     "upvc"
+    ],
+    [
+     0.83,
+     1.3,
+     1.4,
+     0.8,
+     "upvc"
+    ]
+   ],
+   [
+    [
+     0.17,
+     1.5,
+     1.25,
+     0.95,
+     "upvc"
+    ],
+    [
+     0.83,
+     1.5,
+     1.25,
+     0.95,
+     "upvc"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.37,
+    "w": 2.6,
+    "floors": 2,
+    "kind": "round",
+    "colour": "#ecebe5",
+    "panel": "#ecebe5"
+   },
+   {
+    "at": 0.63,
+    "w": 2.6,
+    "floors": 2,
+    "kind": "round",
+    "colour": "#ecebe5",
+    "panel": "#ecebe5"
+   }
+  ],
+  "gables": [
+   {
+    "at": 0.37,
+    "w": 2.9,
+    "up": 0.1,
+    "rise": 1.7,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#1f1c1b",
+    "wall": "render",
+    "wallColour": "#ecebe5"
+   },
+   {
+    "at": 0.63,
+    "w": 2.9,
+    "up": 0.1,
+    "rise": 1.7,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#1f1c1b",
+    "wall": "render",
+    "wallColour": "#ecebe5"
+   }
+  ],
+  "door": {
+   "at": 0.06,
+   "colour": "#3a3f42",
+   "porch": "canopy",
+   "type": "panel",
+   "steps": 1
+  },
+  "chimneys": 1,
+  "pots": 4,
+  "shopfront": false,
+  "timber": "#1f1c1b",
+  "quoins": true,
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true,
+   "path": true,
+   "surface": "block"
+  },
+  "extra": {
+   "roofColour": "#80664f",
+   "evidence": "PHOTO"
+  }
+ },
+ {
+  "id": "-194_1057",
+  "note": "PHOTO (confidence 0.8). Mapillary (CC BY-SA 4.0) 1069609103646776, 2817765628531255 (2022) and Wikimedia Commons 164848090 (2023): corner house of a group of four: bright red-orange brick, grey slate with terracotta ridges, white stone lintels and strings. The Tower Road side has an arched door with a white keystone, a small tile-hung gable and, at the west end, a low gable with a round window in a white cross-shaped surround. Dark green creeper on the corner.",
+  "confidence": 0.8,
+  "style": "edwardian",
+  "storeys": 3,
+  "eaves": 7.6,
+  "wall": "red",
+  "wallColour": "#a8492f",
+  "roof": "slate",
+  "trim": "#f1efe8",
+  "joinery": "#f4f3ee",
+  "band": true,
+  "gables": [
+   {
+    "at": 0.5,
+    "w": 3.6,
+    "up": 0.1,
+    "rise": 2.3,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f1efe8",
+    "wall": "tile",
+    "wallColour": "#a4482f"
+   }
+  ],
+  "windows": {
+   "type": "edwardian",
+   "colour": "#f4f3ee",
+   "w": 1.0,
+   "h": 1.6,
+   "lintel": "stone",
+   "sill": 0.8
+  },
+  "floors": [
+   [
+    [
+     0.35,
+     1.6,
+     1.7,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.75,
+     1.0,
+     1.7,
+     0.7,
+     "edwardian"
+    ]
+   ],
+   [
+    [
+     0.35,
+     1.6,
+     2.1,
+     0.1,
+     "edwardian"
+    ],
+    [
+     0.75,
+     1.0,
+     2.1,
+     0.1,
+     "edwardian"
+    ]
+   ],
+   [
+    [
+     0.5,
+     1.7,
+     1.5,
+     0.6,
+     "edwardian"
+    ]
+   ]
+  ],
+  "door": {
+   "at": 0.85,
+   "colour": "#e8e6e0",
+   "porch": "recess",
+   "type": "panel",
+   "steps": 2
+  },
+  "chimneys": 0,
+  "shopfront": false,
+  "front": {
+   "boundary": "wallrail",
+   "drive": false,
+   "path": true,
+   "surface": "slab"
+  },
+  "extra": {
+   "gablePeak": "hung red clay tile triangle, white bargeboards, terracotta finial",
+   "balcony": "black iron railing across the first-floor French windows, on a white-topped brick ground-floor projection",
+   "roofColour": "#7f8782",
+   "ridge": "terracotta ridge and hip tiles, terracotta finial on each gable",
+   "evidence": "PHOTO"
+  },
+  "front_wall": [
+   [
+    -187.9,
+    1058.9
+   ],
+   [
+    -188.4,
+    1054.2
+   ]
+  ]
+ },
+ {
+  "id": "-193_1062",
+  "note": "PHOTO (confidence 0.75). Mapillary (CC BY-SA 4.0) 1069609103646776, 2817765628531255 (2022) and Wikimedia Commons 164848090 (2023): second house of the pair, tile-hung front gable, tall sashes in white surrounds.",
+  "confidence": 0.75,
+  "style": "edwardian",
+  "storeys": 3,
+  "eaves": 7.6,
+  "wall": "red",
+  "wallColour": "#a8492f",
+  "roof": "slate",
+  "trim": "#f1efe8",
+  "joinery": "#f4f3ee",
+  "band": true,
+  "gables": [
+   {
+    "at": 0.5,
+    "w": 3.6,
+    "up": 0.1,
+    "rise": 2.3,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f1efe8",
+    "wall": "tile",
+    "wallColour": "#a4482f"
+   }
+  ],
+  "windows": {
+   "type": "edwardian",
+   "colour": "#f4f3ee",
+   "w": 1.0,
+   "h": 1.6,
+   "lintel": "stone",
+   "sill": 0.8
+  },
+  "floors": [
+   [
+    [
+     0.35,
+     1.6,
+     1.7,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.75,
+     1.0,
+     1.7,
+     0.7,
+     "edwardian"
+    ]
+   ],
+   [
+    [
+     0.35,
+     1.6,
+     2.1,
+     0.1,
+     "edwardian"
+    ],
+    [
+     0.75,
+     1.0,
+     2.1,
+     0.1,
+     "edwardian"
+    ]
+   ],
+   [
+    [
+     0.5,
+     1.7,
+     1.5,
+     0.6,
+     "edwardian"
+    ]
+   ]
+  ],
+  "door": {
+   "at": 0.85,
+   "colour": "#e8e6e0",
+   "porch": "recess",
+   "type": "panel",
+   "steps": 2
+  },
+  "chimneys": 0,
+  "shopfront": false,
+  "front": {
+   "boundary": "wallrail",
+   "drive": false,
+   "path": true,
+   "surface": "slab"
+  },
+  "extra": {
+   "gablePeak": "hung red clay tile triangle, white bargeboards, terracotta finial",
+   "balcony": "black iron railing across the first-floor French windows, on a white-topped brick ground-floor projection",
+   "roofColour": "#7f8782",
+   "ridge": "terracotta ridge and hip tiles, terracotta finial on each gable",
+   "evidence": "PHOTO"
+  },
+  "front_wall": [
+   [
+    -187.3,
+    1063.5
+   ],
+   [
+    -187.9,
+    1058.9
+   ]
+  ]
+ },
+ {
+  "id": "-189_1069",
+  "note": "PHOTO (confidence 0.75). Mapillary (CC BY-SA 4.0) 1069609103646776, 2817765628531255 (2022) and Wikimedia Commons 164848090 (2023): south house of the northern pair, twin steep tile-hung gables, first-floor balcony, brick bay with white band below.",
+  "confidence": 0.75,
+  "style": "edwardian",
+  "storeys": 3,
+  "eaves": 8.1,
+  "wall": "red",
+  "wallColour": "#a8492f",
+  "roof": "slate",
+  "trim": "#f1efe8",
+  "joinery": "#f4f3ee",
+  "band": true,
+  "gables": [
+   {
+    "at": 0.5,
+    "w": 3.6,
+    "up": 0.1,
+    "rise": 2.3,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f1efe8",
+    "wall": "tile",
+    "wallColour": "#a4482f"
+   }
+  ],
+  "windows": {
+   "type": "edwardian",
+   "colour": "#f4f3ee",
+   "w": 1.0,
+   "h": 1.6,
+   "lintel": "stone",
+   "sill": 0.8
+  },
+  "floors": [
+   [
+    [
+     0.35,
+     1.6,
+     1.7,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.75,
+     1.0,
+     1.7,
+     0.7,
+     "edwardian"
+    ]
+   ],
+   [
+    [
+     0.35,
+     1.6,
+     2.1,
+     0.1,
+     "edwardian"
+    ],
+    [
+     0.75,
+     1.0,
+     2.1,
+     0.1,
+     "edwardian"
+    ]
+   ],
+   [
+    [
+     0.34,
+     0.75,
+     1.5,
+     0.6,
+     "edwardian"
+    ],
+    [
+     0.66,
+     0.75,
+     1.5,
+     0.6,
+     "edwardian"
+    ]
+   ]
+  ],
+  "door": {
+   "at": 0.85,
+   "colour": "#e8e6e0",
+   "porch": "recess",
+   "type": "panel",
+   "steps": 2
+  },
+  "chimneys": 0,
+  "shopfront": false,
+  "front": {
+   "boundary": "wallrail",
+   "drive": false,
+   "path": true,
+   "surface": "slab"
+  },
+  "extra": {
+   "gablePeak": "hung red clay tile triangle, white bargeboards, terracotta finial",
+   "balcony": "black iron railing across the first-floor French windows, on a white-topped brick ground-floor projection",
+   "roofColour": "#7f8782",
+   "ridge": "terracotta ridge and hip tiles, terracotta finial on each gable",
+   "evidence": "PHOTO"
+  },
+  "front_wall": [
+   [
+    -183.4,
+    1070.0
+   ],
+   [
+    -183.9,
+    1066.1
+   ]
+  ]
+ },
+ {
+  "id": "-189_1073",
+  "note": "PHOTO (confidence 0.75). Mapillary (CC BY-SA 4.0) 1069609103646776, 2817765628531255 (2022) and Wikimedia Commons 164848090 (2023): north house of the northern pair, twin of its neighbour. Golden robinia in front.",
+  "confidence": 0.75,
+  "style": "edwardian",
+  "storeys": 3,
+  "eaves": 7.9,
+  "wall": "red",
+  "wallColour": "#a8492f",
+  "roof": "slate",
+  "trim": "#f1efe8",
+  "joinery": "#f4f3ee",
+  "band": true,
+  "gables": [
+   {
+    "at": 0.5,
+    "w": 3.6,
+    "up": 0.1,
+    "rise": 2.3,
+    "shape": "tri",
+    "cap": "wood",
+    "capColour": "#f1efe8",
+    "wall": "tile",
+    "wallColour": "#a4482f"
+   }
+  ],
+  "windows": {
+   "type": "edwardian",
+   "colour": "#f4f3ee",
+   "w": 1.0,
+   "h": 1.6,
+   "lintel": "stone",
+   "sill": 0.8
+  },
+  "floors": [
+   [
+    [
+     0.35,
+     1.6,
+     1.7,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.75,
+     1.0,
+     1.7,
+     0.7,
+     "edwardian"
+    ]
+   ],
+   [
+    [
+     0.35,
+     1.6,
+     2.1,
+     0.1,
+     "edwardian"
+    ],
+    [
+     0.75,
+     1.0,
+     2.1,
+     0.1,
+     "edwardian"
+    ]
+   ],
+   [
+    [
+     0.34,
+     0.75,
+     1.5,
+     0.6,
+     "edwardian"
+    ],
+    [
+     0.66,
+     0.75,
+     1.5,
+     0.6,
+     "edwardian"
+    ]
+   ]
+  ],
+  "door": {
+   "at": 0.85,
+   "colour": "#e8e6e0",
+   "porch": "recess",
+   "type": "panel",
+   "steps": 2
+  },
+  "chimneys": 0,
+  "shopfront": false,
+  "front": {
+   "boundary": "wallrail",
+   "drive": false,
+   "path": true,
+   "surface": "slab"
+  },
+  "extra": {
+   "gablePeak": "hung red clay tile triangle, white bargeboards, terracotta finial",
+   "balcony": "black iron railing across the first-floor French windows, on a white-topped brick ground-floor projection",
+   "roofColour": "#7f8782",
+   "ridge": "terracotta ridge and hip tiles, terracotta finial on each gable",
+   "evidence": "PHOTO"
+  },
+  "front_wall": [
+   [
+    -182.9,
+    1074.7
+   ],
+   [
+    -183.4,
+    1070.0
+   ]
+  ]
+ },
+ {
+  "id": "-226_1056",
+  "note": "PHOTO (confidence 0.85). Mapillary (CC BY-SA 4.0) 2817765628531255 (2022): end house of a plain terrace on Tower Road, cream roughcast, steep grey-green slate gable, east gable blank with a stack at the ridge, small white casements with brown sills.",
+  "confidence": 0.85,
+  "style": "thirties",
+  "storeys": 2,
+  "eaves": 5.3,
+  "wall": "render",
+  "wallColour": "#ebe8d6",
+  "roof": "slate",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 45,
+  "windows": {
+   "type": "upvc",
+   "colour": "#f2f2ee",
+   "w": 1.2,
+   "h": 1.1,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "chimneys": 1,
+  "pots": 2,
+  "shopfront": false,
+  "front": {
+   "boundary": "wallhedge",
+   "drive": false,
+   "path": true
+  },
+  "extra": {
+   "roofColour": "#6f7a72",
+   "westNeighbour": "cell -1_4 index 40 continues the terrace in the same finish",
+   "evidence": "PHOTO"
+  }
+ },
+ {
+  "id": "-230_1031",
+  "note": "PHOTO (confidence 0.75). Mapillary (CC BY-SA 4.0) 2817765628531255 (2022): modern white house with a curved front and a thin white oversailing curved roof edge, almost hidden by dark trees behind a 2.5 m tan rendered wall that follows the Waldegrave Road corner.",
+  "confidence": 0.75,
+  "style": "modern",
+  "storeys": 3,
+  "eaves": 8.9,
+  "wall": "render",
+  "wallColour": "#e9e8e2",
+  "roof": "felt",
+  "roofType": "flat",
+  "parapet": 0.2,
+  "trim": "#f2f2ee",
+  "chimneys": 0,
+  "shopfront": false,
+  "front": {
+   "boundary": "wall",
+   "drive": false,
+   "path": true
+  },
+  "extra": {
+   "gardenWall": "tan smooth render #a28f74, 2.5 m, continuous round the corner, trees over it",
+   "plan": "east end is rounded",
+   "evidence": "PHOTO"
+  }
+ },
+ {
+  "id": "80_452",
+  "note": "PHOTO (confidence 0.75). Mapillary (CC BY-SA 4.0) 1430488827981199 and 1054450039965439 (2019, river side only): four-storey brown brick flats, flat roof with two low brick plant boxes, white strip windows in pairs, small inset balconies. The street face is not seen but is the same block. The game shows render.",
+  "confidence": 0.75,
+  "style": "postwar",
+  "storeys": 4,
+  "eaves": 12.4,
+  "wall": "brown",
+  "wallColour": "#6a5348",
+  "roof": "felt",
+  "roofType": "flat",
+  "parapet": 0.4,
+  "trim": "#d9d4c8",
+  "windows": {
+   "type": "upvc",
+   "colour": "#f0f0ec",
+   "w": 1.9,
+   "h": 1.25,
+   "lintel": "none",
+   "sill": 0.9
+  },
+  "floors": [
+   8,
+   8,
+   8,
+   8
+  ],
+  "chimneys": 0,
+  "shopfront": false,
+  "front": {
+   "boundary": "hedge",
+   "drive": true,
+   "path": true,
+   "surface": "tarmac"
+  },
+  "extra": {
+   "plantBoxes": [
+    [
+     75,
+     458
+    ],
+    [
+     77,
+     444
+    ]
+   ],
+   "plantBox": "brown brick, 3 x 3 x 1.8 m",
+   "evidence": "PHOTO"
+  }
+ },
+ {
+  "id": "72_482",
+  "note": "INFERRED (confidence 0.45). Strawberry Vale conservation area statement (council, facts only): tightly packed Victorian villas and cottages, brick or stucco, timber sashes, steep slate roofs with prominent stacks, brick front walls and gateways, planted gardens with mature trees. Aerial and laser: slate roofs in parallel ridges, eaves 5.6 m, ridge 7.5 m, eight stacks: a row of two-storey cottages under one footprint.",
+  "confidence": 0.45,
+  "style": "victorian",
+  "storeys": 2,
+  "eaves": 5.6,
+  "roof": "slate",
+  "windows": {
+   "type": "sash22",
+   "colour": "#f2f0ea",
+   "w": 0.95,
+   "h": 1.6,
+   "lintel": "stone",
+   "sill": 0.8
+  },
+  "chimneys": 4,
+  "pots": 12,
+  "shopfront": false,
+  "front": {
+   "boundary": "wall",
+   "drive": true,
+   "path": true,
+   "surface": "gravel"
+  },
+  "extra": {
+   "evidence": "INFERRED"
+  }
+ },
+ {
+  "id": "74_501",
+  "note": "INFERRED (confidence 0.45). Aerial and laser: detached flat-roofed building 6.1 m high with a pale roof, 15 m deep, paved front. The game gives it a tiled Edwardian roof.",
+  "confidence": 0.45,
+  "style": "modern",
+  "storeys": 2,
+  "eaves": 6.1,
+  "roof": "felt",
+  "roofType": "flat",
+  "parapet": 0.3,
+  "chimneys": 0,
+  "shopfront": false,
+  "front": {
+   "boundary": "wall",
+   "drive": true,
+   "path": true,
+   "surface": "block"
+  },
+  "extra": {
+   "evidence": "INFERRED"
+  }
+ },
+ {
+  "id": "65_519",
+  "note": "INFERRED (confidence 0.5). Strawberry Vale conservation area statement (council, facts only): tightly packed Victorian villas and cottages, brick or stucco, timber sashes, steep slate roofs with prominent stacks, brick front walls and gateways, planted gardens with mature trees. Aerial and laser: tall slate-roofed group, eaves 9.9 m, ridge 12.6 m, five stacks, rear wings: three-storey villas in a row. The map says post-war.",
+  "confidence": 0.5,
+  "style": "victorian",
+  "storeys": 3,
+  "eaves": 9.9,
+  "roof": "slate",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 28,
+  "windows": {
+   "type": "sash22",
+   "colour": "#f2f0ea",
+   "w": 1.0,
+   "h": 1.8,
+   "lintel": "surround",
+   "sill": 0.8
+  },
+  "chimneys": 4,
+  "pots": 12,
+  "shopfront": false,
+  "front": {
+   "boundary": "wall",
+   "drive": true,
+   "path": true,
+   "surface": "gravel"
+  },
+  "extra": {
+   "evidence": "INFERRED"
+  }
+ },
+ {
+  "id": "65_551",
+  "note": "INFERRED (confidence 0.5). Strawberry Vale conservation area statement (council, facts only): tightly packed Victorian villas and cottages, brick or stucco, timber sashes, steep slate roofs with prominent stacks, brick front walls and gateways, planted gardens with mature trees. Aerial and laser: big detached villa, hipped slate and lead roofs, main eaves 6.3 m, a taller part to 11.5 m, four stacks, 9 m planted front. The map says a flat post-war roof.",
+  "confidence": 0.5,
+  "style": "victorian",
+  "storeys": 2,
+  "eaves": 6.3,
+  "roof": "slate",
+  "roofType": "hip",
+  "pitch": 26,
+  "windows": {
+   "type": "sash22",
+   "colour": "#f2f0ea",
+   "w": 1.0,
+   "h": 1.8,
+   "lintel": "surround",
+   "sill": 0.8
+  },
+  "chimneys": 4,
+  "pots": 10,
+  "shopfront": false,
+  "front": {
+   "boundary": "wall",
+   "drive": true,
+   "path": true,
+   "surface": "gravel"
+  },
+  "extra": {
+   "evidence": "INFERRED"
+  }
+ },
+ {
+  "id": "53_605",
+  "note": "INFERRED (confidence 0.5). Strawberry Vale conservation area statement (council, facts only): tightly packed Victorian villas and cottages, brick or stucco, timber sashes, steep slate roofs with prominent stacks, brick front walls and gateways, planted gardens with mature trees. Aerial and laser: tall slate-hipped villa, eaves 10.2 m, ridge 13.9 m, 16 m back behind trees and a gravel court. The footprint is only its northern half.",
+  "confidence": 0.5,
+  "style": "victorian",
+  "storeys": 3,
+  "eaves": 10.2,
+  "roof": "slate",
+  "roofType": "hip",
+  "pitch": 35,
+  "windows": {
+   "type": "sash22",
+   "colour": "#f2f0ea",
+   "w": 1.0,
+   "h": 1.8,
+   "lintel": "surround",
+   "sill": 0.8
+  },
+  "chimneys": 2,
+  "pots": 6,
+  "shopfront": false,
+  "front": {
+   "boundary": "wall",
+   "drive": true,
+   "path": true,
+   "surface": "gravel"
+  },
+  "extra": {
+   "evidence": "INFERRED"
+  }
+ },
+ {
+  "id": "35_620",
+  "note": "INFERRED (confidence 0.55). Same estate as the river terraces in Mapillary (CC BY-SA 4.0) 1163672712444020 and 759324403086594 (2019): dark red-brown brick, brown tile roofs in steps, box dormers under tiled lean-to roofs, dark stained timber windows and rails, tall blank brick end walls. Aerial and laser: ridge 11.0 m, four box dormers on the east slope, end wall towards the street.",
+  "confidence": 0.55,
+  "style": "modern",
+  "wall": "brown",
+  "wallColour": "#744538",
+  "roof": "clay",
+  "trim": "#744538",
+  "joinery": "#2b2320",
+  "windows": {
+   "type": "casement",
+   "colour": "#2b2320",
+   "w": 1.7,
+   "h": 1.3,
+   "lintel": "none",
+   "sill": 0.8
+  },
+  "chimneys": 0,
+  "shopfront": false,
+  "storeys": 2,
+  "eaves": 7.1,
+  "pitch": 33,
+  "roofType": "gable",
+  "front": {
+   "boundary": "hedge",
+   "drive": true,
+   "path": false,
+   "surface": "block"
+  },
+  "ridge": "along",
+  "dormers": {
+   "front": 0,
+   "rear": 4,
+   "kind": "box"
+  },
+  "extra": {
+   "roofColour": "#7a4c3b",
+   "evidence": "INFERRED"
+  }
+ },
+ {
+  "id": "26_659",
+  "note": "INFERRED (confidence 0.4). Same estate as the river terraces in Mapillary (CC BY-SA 4.0) 1163672712444020 and 759324403086594 (2019): dark red-brown brick, brown tile roofs in steps, box dormers under tiled lean-to roofs, dark stained timber windows and rails, tall blank brick end walls. Aerial: courtyard block of stepped tile roofs. The map gives a flat 10.4 m roof; from the air every wing is pitched and tiled. No laser figure listed.",
+  "confidence": 0.4,
+  "style": "modern",
+  "wall": "brown",
+  "wallColour": "#744538",
+  "roof": "clay",
+  "trim": "#744538",
+  "joinery": "#2b2320",
+  "windows": {
+   "type": "casement",
+   "colour": "#2b2320",
+   "w": 1.7,
+   "h": 1.3,
+   "lintel": "none",
+   "sill": 0.8
+  },
+  "chimneys": 0,
+  "shopfront": false,
+  "storeys": 2,
+  "roofType": "keep",
+  "front": {
+   "boundary": "hedge",
+   "drive": true,
+   "path": false,
+   "surface": "block"
+  },
+  "extra": {
+   "roofColour": "#7a4c3b",
+   "evidence": "INFERRED"
+  }
+ },
+ {
+  "id": "-1_736",
+  "note": "INFERRED (confidence 0.55). Same estate as the river terraces in Mapillary (CC BY-SA 4.0) 1163672712444020 and 759324403086594 (2019): dark red-brown brick, brown tile roofs in steps, box dormers under tiled lean-to roofs, dark stained timber windows and rails, tall blank brick end walls. Aerial and laser: terrace end-on to the street, ridge 10.5 m, six box dormers on the north slope, orange-brown tile.",
+  "confidence": 0.55,
+  "style": "modern",
+  "wall": "brown",
+  "wallColour": "#744538",
+  "roof": "clay",
+  "trim": "#744538",
+  "joinery": "#2b2320",
+  "windows": {
+   "type": "casement",
+   "colour": "#2b2320",
+   "w": 1.7,
+   "h": 1.3,
+   "lintel": "none",
+   "sill": 0.8
+  },
+  "chimneys": 0,
+  "shopfront": false,
+  "storeys": 2,
+  "eaves": 7.1,
+  "pitch": 40,
+  "roofType": "gable",
+  "front": {
+   "boundary": "hedge",
+   "drive": true,
+   "path": false,
+   "surface": "block"
+  },
+  "ridge": "across",
+  "dormers": {
+   "front": 0,
+   "rear": 6,
+   "kind": "box"
+  },
+  "extra": {
+   "roofColour": "#7a4c3b",
+   "evidence": "INFERRED"
+  }
+ },
+ {
+  "id": "-5_701",
+  "note": "INFERRED (confidence 0.55). Same estate as the river terraces in Mapillary (CC BY-SA 4.0) 1163672712444020 and 759324403086594 (2019): dark red-brown brick, brown tile roofs in steps, box dormers under tiled lean-to roofs, dark stained timber windows and rails, tall blank brick end walls. Aerial and laser: small square tower-like block by the Mallard Place entrance, eaves 10.4 m, orange tile pyramid roof to 12.5 m, 2 m from the footway. It stands out above the road.",
+  "confidence": 0.55,
+  "style": "modern",
+  "wall": "brown",
+  "wallColour": "#744538",
+  "roof": "clay",
+  "trim": "#744538",
+  "joinery": "#2b2320",
+  "windows": {
+   "type": "casement",
+   "colour": "#2b2320",
+   "w": 1.7,
+   "h": 1.3,
+   "lintel": "none",
+   "sill": 0.8
+  },
+  "chimneys": 0,
+  "shopfront": false,
+  "storeys": 3,
+  "eaves": 10.4,
+  "roofType": "hip",
+  "pitch": 34,
+  "floors": [
+   1,
+   1,
+   1
+  ],
+  "front": {
+   "boundary": "hedge",
+   "drive": false,
+   "path": false
+  },
+  "extra": {
+   "roofColour": "#c07a56",
+   "evidence": "INFERRED"
+  }
+ },
+ {
+  "id": "-18_763",
+  "note": "PHOTO (confidence 0.95). Mapillary (CC BY-SA 4.0) 760747938633293, 165030445980999, 169993232080772 (2022): number 51, white modernist house in three set-back storeys over a half-sunk garage level. Smooth white render, long horizontal bands of glass and dark red-brown slatted timber shutters, glass balustrades behind white beams, a white cube porch with an open stair and glass sides, brown timber garage gates at the left. Grey block drive, slate chips, a big palm, cube planters. Laser: flat, steps at 5.9, 8.5 and 10.6 m.",
+  "confidence": 0.95,
+  "style": "modern",
+  "storeys": 3,
+  "floor": 1.5,
+  "eaves": 10.6,
+  "wall": "render",
+  "wallColour": "#eef1f4",
+  "roof": "felt",
+  "roofType": "flat",
+  "parapet": 0.4,
+  "trim": "#eef1f4",
+  "joinery": "#4a241d",
+  "windows": {
+   "type": "modern",
+   "colour": "#4a241d",
+   "w": 2.2,
+   "h": 2.2,
+   "lintel": "none",
+   "sill": 0.3
+  },
+  "floors": [
+   [
+    [
+     0.22,
+     2.2,
+     2.3,
+     0.2,
+     "modern"
+    ],
+    [
+     0.42,
+     0.9,
+     2.3,
+     0.2,
+     "modern"
+    ],
+    [
+     0.6,
+     1.6,
+     2.3,
+     0.2,
+     "modern"
+    ],
+    [
+     0.9,
+     1.0,
+     2.3,
+     0.2,
+     "modern"
+    ]
+   ],
+   [
+    [
+     0.3,
+     1.0,
+     1.7,
+     0.6,
+     "modern"
+    ],
+    [
+     0.42,
+     1.0,
+     1.7,
+     0.6,
+     "modern"
+    ],
+    [
+     0.55,
+     1.6,
+     1.7,
+     0.6,
+     "modern"
+    ],
+    [
+     0.8,
+     2.6,
+     1.7,
+     0.6,
+     "modern"
+    ]
+   ],
+   [
+    [
+     0.6,
+     3.0,
+     1.7,
+     0.6,
+     "modern"
+    ],
+    [
+     0.85,
+     1.6,
+     1.7,
+     0.6,
+     "modern"
+    ]
+   ]
+  ],
+  "door": {
+   "at": 0.8,
+   "colour": "#2b2a2a",
+   "porch": "recess",
+   "type": "modern",
+   "steps": 9
+  },
+  "chimneys": 0,
+  "shopfront": false,
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true,
+   "path": true,
+   "surface": "block"
+  },
+  "extra": {
+   "handModel": true,
+   "setBacks": "first floor front is about 2 m behind the ground floor, second floor about 2.5 m behind that; terraces with glass balustrade and a white beam on short steel posts",
+   "shutters": "horizontal slats #4a241d between the panes on every floor",
+   "garage": {
+    "at": 0.12,
+    "w": 4.5,
+    "h": 2.2,
+    "colour": "#5a3226"
+   },
+   "evidence": "PHOTO"
+  }
+ },
+ {
+  "id": "-27_786",
+  "note": "PHOTO (confidence 0.5). Mapillary (CC BY-SA 4.0) 165030445980999 (2022, a strip at the left edge): brown tiled roof, dark brown brick upper wall and white small-paned casements, white ground floor. Laser: gable 23 m long, eaves 5.3 m, ridge 7.3 m. Pale brick gate pier with a hedge on a low brick wall in front.",
+  "confidence": 0.5,
+  "style": "thirties",
+  "storeys": 2,
+  "eaves": 5.3,
+  "wall": "brown",
+  "wallColour": "#6b4a3c",
+  "roof": "clay",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 22,
+  "windows": {
+   "type": "upvc",
+   "colour": "#f2f2ee",
+   "w": 1.3,
+   "h": 1.1,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "chimneys": 0,
+  "shopfront": false,
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true,
+   "path": true,
+   "surface": "block"
+  },
+  "extra": {
+   "evidence": "PHOTO"
+  }
+ },
+ {
+  "id": "-32_809",
+  "style": "victorian",
+  "storeys": 2,
+  "eaves": 7.4,
+  "wall": "render",
+  "wallColour": "#e8e8ea",
+  "roof": "slate",
+  "roofType": "hip",
+  "pitch": 34,
+  "maxrise": 2.9,
+  "trim": "#eeeef2",
+  "band": true,
+  "cornice": "#eeeef2",
+  "windows": {
+   "type": "sash11",
+   "colour": "#f4f4f4",
+   "w": 1.0,
+   "h": 1.9,
+   "lintel": "none",
+   "sill": 0.7
+  },
+  "rooflights": 3,
+  "chimneys": 0,
+  "shopfront": false,
+  "front": {
+   "boundary": "wall",
+   "drive": true,
+   "path": true,
+   "surface": "gravel"
+  },
+  "extra": {
+   "roofColour": "#8b9095",
+   "evidence": "PHOTO"
+  },
+  "confidence": 0.8,
+  "note": "PHOTO (confidence 0.8). Mapillary (CC BY-SA 4.0) 169993232080772 (2022): number 43, smooth white stucco with a moulded cornice and a band under it, tall undivided white sashes, pale grey slate hipped roof with three rooflights in a row, lower wing at the south end. Matched by sight lines from the houses across the road: its front and south corner, eaves (about 7.5 m) and ridge (about 10.5 m) all fit this footprint and the 2022 laser (hipped, eaves 6.9, ridge 10.2 m). The 2008 aerial photo still shows brown tile. In front: black iron gates and a long grey-brown wall and fence."
+ },
+ {
+  "id": "-37_831",
+  "note": "INFERRED (confidence 0.45). Aerial and laser: long gabled house, ridge along the road, eaves 5.5 m, ridge 8.4 m, about 20 m back. Wall and roof finish not seen: left to the default. The street edge is PHOTO (Mapillary (CC BY-SA 4.0) 169993232080772, 2022): new red brick wall, white-capped piers, black iron panels. The white stucco house in that picture is number 43 (-32_809), not this one.",
+  "confidence": 0.45,
+  "style": "victorian",
+  "storeys": 2,
+  "eaves": 5.6,
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 38,
+  "shopfront": false,
+  "front": {
+   "boundary": "wallrail",
+   "drive": true,
+   "path": true,
+   "surface": "gravel"
+  },
+  "extra": {
+   "evidence": "INFERRED"
+  }
+ },
+ {
+  "id": "-43_848",
+  "note": "INFERRED (confidence 0.4). Aerial and laser: slate house with steep crossing gables, eaves 5.3 m, ridge 8.4 m, one of a close group 20 m back. Wall finish not seen. The street edge about here is PHOTO: clipped conifer hedges about 2 m high over brown brick walls (Mapillary (CC BY-SA 4.0) 305872691607208).",
+  "confidence": 0.4,
+  "style": "victorian",
+  "storeys": 2,
+  "eaves": 5.3,
+  "roof": "slate",
+  "shopfront": false,
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true,
+   "path": true,
+   "surface": "gravel"
+  },
+  "extra": {
+   "evidence": "INFERRED"
+  }
+ },
+ {
+  "id": "-48_858",
+  "note": "INFERRED (confidence 0.4). Aerial and laser: gabled house end-on to the road, brown roof, eaves 5.7 m, ridge 8.6 m, tall stacks, deep planted front garden. Wall finish not seen. The street edge about here is PHOTO: clipped conifer hedges about 2 m high over brown brick walls (Mapillary (CC BY-SA 4.0) 305872691607208).",
+  "confidence": 0.4,
+  "style": "victorian",
+  "storeys": 2,
+  "eaves": 5.7,
+  "roof": "clay",
+  "roofType": "gable",
+  "ridge": "across",
+  "pitch": 40,
+  "chimneys": 2,
+  "shopfront": false,
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true,
+   "path": true,
+   "surface": "gravel"
+  },
+  "extra": {
+   "evidence": "INFERRED"
+  }
+ },
+ {
+  "id": "-57_869",
+  "note": "INFERRED (confidence 0.4). Aerial and laser: small gabled house, eaves 5.3 m, ridge 8.5 m, 20 m back. Wall finish not seen.",
+  "confidence": 0.4,
+  "style": "victorian",
+  "storeys": 2,
+  "eaves": 5.3,
+  "roofType": "gable",
+  "ridge": "across",
+  "pitch": 36,
+  "shopfront": false,
+  "front": {
+   "boundary": "wall",
+   "drive": true,
+   "path": true,
+   "surface": "gravel"
+  },
+  "extra": {
+   "evidence": "INFERRED"
+  }
+ },
+ {
+  "id": "-63_881",
+  "note": "INFERRED (confidence 0.35). Laser (2012 flight): eaves 5.9 m, ridge 8.1 m; the map says 10.2 m. Mapillary (CC BY-SA 4.0) 305872691607208 shows a house about here wrapped in white scaffold sheeting and 1112992222588823 a grey site hoarding on its front, so it was being rebuilt in 2022 and today's look is unknown.",
+  "confidence": 0.35,
+  "style": "victorian",
+  "storeys": 2,
+  "eaves": 5.9,
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 40,
+  "shopfront": false,
+  "front": {
+   "boundary": "wall",
+   "drive": true,
+   "path": true,
+   "surface": "gravel"
+  },
+  "extra": {
+   "evidence": "INFERRED"
+  }
+ },
+ {
+  "id": "-66_896",
+  "note": "PHOTO (confidence 0.5). Mapillary (CC BY-SA 4.0) 305872691607208 (2022, distant): orange-brown tile roof, stubby orange stack with round pots, white walls with some black timber. The laser survey calls the roof flat at 6.7 m, which the picture disproves; the eaves are set by eye. Clipped evergreen hedge 2.5 m high on a red brick wall with blue-brick coping, ornamental iron gates with gilt spikes (1112992222588823).",
+  "confidence": 0.5,
+  "style": "thirties",
+  "storeys": 2,
+  "eaves": 6.0,
+  "wall": "render",
+  "wallColour": "#e6e6e2",
+  "roof": "clay",
+  "roofType": "hip",
+  "pitch": 34,
+  "maxrise": 2.8,
+  "timber": "#26221f",
+  "chimneys": 1,
+  "pots": 3,
+  "shopfront": false,
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true,
+   "path": true,
+   "surface": "block"
+  },
+  "extra": {
+   "roofColour": "#a06a4c",
+   "evidence": "PHOTO"
+  }
+ },
+ {
+  "id": "-70_909",
+  "note": "INFERRED (confidence 0.45). Aerial and laser: narrow house, ridge 8.0 m, eaves 5.5 m, about 20 m back. Wall finish not seen. The street edge is PHOTO: high mixed hedge over brown brick walls and close boards (Mapillary (CC BY-SA 4.0) 303916955137587, 1065699267660029).",
+  "confidence": 0.45,
+  "style": "thirties",
+  "storeys": 2,
+  "roof": "clay",
+  "shopfront": false,
+  "windows": {
+   "type": "upvc",
+   "colour": "#f2f2ee",
+   "w": 1.5,
+   "h": 1.25,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true,
+   "path": true,
+   "surface": "gravel"
+  },
+  "eaves": 5.5,
+  "extra": {
+   "evidence": "INFERRED"
+  }
+ },
+ {
+  "id": "-75_917",
+  "note": "INFERRED (confidence 0.45). Aerial and laser: narrow house, ridge 8.1 m, orange tile, eaves 5.8 m, about 20 m back. Wall finish not seen. The street edge is PHOTO: high mixed hedge over brown brick walls and close boards (Mapillary (CC BY-SA 4.0) 303916955137587, 1065699267660029).",
+  "confidence": 0.45,
+  "style": "thirties",
+  "storeys": 2,
+  "roof": "clay",
+  "shopfront": false,
+  "windows": {
+   "type": "upvc",
+   "colour": "#f2f2ee",
+   "w": 1.5,
+   "h": 1.25,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true,
+   "path": true,
+   "surface": "gravel"
+  },
+  "eaves": 5.8,
+  "pitch": 38,
+  "extra": {
+   "evidence": "INFERRED"
+  }
+ },
+ {
+  "id": "-81_927",
+  "note": "INFERRED (confidence 0.45). Aerial and laser: gabled orange-brown tile, ridge 8.5 m, single-storey rear, eaves 6.1 m, about 20 m back. Wall finish not seen. The street edge is PHOTO: high mixed hedge over brown brick walls and close boards (Mapillary (CC BY-SA 4.0) 303916955137587, 1065699267660029).",
+  "confidence": 0.45,
+  "style": "thirties",
+  "storeys": 2,
+  "roof": "clay",
+  "shopfront": false,
+  "windows": {
+   "type": "upvc",
+   "colour": "#f2f2ee",
+   "w": 1.5,
+   "h": 1.25,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true,
+   "path": true,
+   "surface": "gravel"
+  },
+  "eaves": 6.1,
+  "roofType": "gable",
+  "pitch": 35,
+  "ridge": "along",
+  "extra": {
+   "evidence": "INFERRED"
+  }
+ },
+ {
+  "id": "-89_944",
+  "note": "INFERRED (confidence 0.45). Aerial and laser: wide gabled orange tile roof 19 m long, ridge 9.0 m, stacks in the middle: a pair, eaves 5.8 m, about 20 m back. Wall finish not seen. The street edge is PHOTO: high mixed hedge over brown brick walls and close boards (Mapillary (CC BY-SA 4.0) 303916955137587, 1065699267660029).",
+  "confidence": 0.45,
+  "style": "thirties",
+  "storeys": 2,
+  "roof": "clay",
+  "shopfront": false,
+  "windows": {
+   "type": "upvc",
+   "colour": "#f2f2ee",
+   "w": 1.5,
+   "h": 1.25,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true,
+   "path": true,
+   "surface": "gravel"
+  },
+  "eaves": 5.8,
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 39,
+  "chimneys": 2,
+  "extra": {
+   "evidence": "INFERRED"
+  }
+ },
+ {
+  "id": "-99_965",
+  "note": "INFERRED (confidence 0.45). Aerial and laser: orange tile, ridge 8.9 m, three stacks, big garden trees, eaves 5.8 m, about 20 m back. Wall finish not seen. The street edge is PHOTO: high mixed hedge over brown brick walls and close boards (Mapillary (CC BY-SA 4.0) 303916955137587, 1065699267660029).",
+  "confidence": 0.45,
+  "style": "edwardian",
+  "storeys": 2,
+  "roof": "clay",
+  "shopfront": false,
+  "windows": {
+   "type": "upvc",
+   "colour": "#f2f2ee",
+   "w": 1.5,
+   "h": 1.25,
+   "lintel": "none",
+   "sill": 0.95
+  },
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true,
+   "path": true,
+   "surface": "gravel"
+  },
+  "eaves": 5.8,
+  "pitch": 35,
+  "chimneys": 2,
+  "extra": {
+   "evidence": "INFERRED"
+  }
+ },
+ {
+  "id": "-111_983",
+  "note": "INFERRED (confidence 0.45). Aerial and laser: bungalow with crossing hipped roofs, eaves 2.5 m, ridge 5.9 m, 19 m back behind trees; number 11. Mapped 1.5 m brick front wall.",
+  "confidence": 0.45,
+  "style": "thirties",
+  "storeys": 1,
+  "eaves": 2.5,
+  "roof": "clay",
+  "roofType": "keep",
+  "chimneys": 1,
+  "shopfront": false,
+  "front": {
+   "boundary": "wall",
+   "drive": true,
+   "path": true,
+   "surface": "gravel"
+  },
+  "extra": {
+   "evidence": "INFERRED"
+  }
+ },
+ {
+  "id": "-130_1009",
+  "note": "PHOTO (confidence 0.95). Mapillary (CC BY-SA 4.0) 587626826030537, 164241339395057 (2022): old motor workshop. White painted front with a stepped parapet rising to a low pointed gable, bright blue edging, dark red raised letters, a strip lamp over them, small-paned windows with brick infill to the right, mossy grey corrugated roof behind. Open forecourt with a low brown wall, parked cars, an A-board. Trade: car repairs and testing; use an invented name.",
+  "confidence": 0.95,
+  "style": "shed",
+  "storeys": 1,
+  "eaves": 4.6,
+  "wall": "render",
+  "wallColour": "#e9ecee",
+  "roof": "felt",
+  "roofType": "flat",
+  "parapet": 0.8,
+  "parapetColour": "#3a5a8c",
+  "joinery": "#e9ecee",
+  "chimneys": 0,
+  "shopfront": false,
+  "windows": {
+   "type": "steel",
+   "colour": "#eef0f0",
+   "w": 2.0,
+   "h": 1.6,
+   "lintel": "none",
+   "sill": 1.0
+  },
+  "front": {
+   "boundary": "wall",
+   "drive": true,
+   "path": false,
+   "surface": "gravel"
+  },
+  "gables": [
+   {
+    "at": 0.5,
+    "w": 7.0,
+    "up": 0.6,
+    "rise": 1.5,
+    "shape": "tri",
+    "cap": "stone",
+    "capColour": "#3a5a8c",
+    "wall": "render",
+    "wallColour": "#e9ecee"
+   }
+  ],
+  "extra": {
+   "handModel": true,
+   "sign": "raised dark red capitals #7a2430 on white, three lines",
+   "edging": "blue #3a5a8c 0.25 m along the whole stepped parapet",
+   "roofBehind": "corrugated grey sheet with moss, ridge 6.3 m",
+   "evidence": "PHOTO"
+  }
+ },
+ {
+  "id": "-149_1021",
+  "note": "PHOTO (confidence 0.9). Mapillary (CC BY-SA 4.0) 164241339395057 (2022); map: 2 floors, brick, gable along: corner shop. Orange-red brick, mossy tan tile gable, long south flank with white upvc sashes under white lintels, brown downpipes, a white garage door; shop front on the west gable end with a dark awning and an off-licence sign. Trade: convenience store. Drive to the boatyard island along its north side.",
+  "confidence": 0.9,
+  "style": "victorian",
+  "storeys": 2,
+  "eaves": 6.4,
+  "wall": "orange",
+  "wallColour": "#b0563a",
+  "roof": "clay",
+  "roofType": "gable",
+  "ridge": "across",
+  "pitch": 45,
+  "trim": "#f0eee8",
+  "windows": {
+   "type": "sash11",
+   "colour": "#f2f2ee",
+   "w": 1.0,
+   "h": 1.5,
+   "lintel": "stone",
+   "sill": 0.8
+  },
+  "floors": [
+   [],
+   [
+    [
+     0.3,
+     1.0,
+     1.5,
+     0.8,
+     "sash11"
+    ],
+    [
+     0.7,
+     1.0,
+     1.5,
+     0.8,
+     "sash11"
+    ]
+   ]
+  ],
+  "chimneys": 0,
+  "shopfront": [
+   {
+    "name": "Riverside Food & Wine",
+    "kind": 8
+   }
+  ],
+  "front": {
+   "boundary": "open",
+   "drive": false,
+   "path": true,
+   "surface": "slab"
+  },
+  "extra": {
+   "roofColour": "#8f7650",
+   "awning": "black, folding",
+   "fascia": "dark with white letters; projecting box sign cream",
+   "southFlank": "three first-floor windows, garage door 2.6 m, extract grille, bollards",
+   "evidence": "PHOTO"
+  }
+ }
+]

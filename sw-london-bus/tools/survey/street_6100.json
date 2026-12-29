@@ -1,0 +1,2732 @@
+{
+ "section": [
+  6100,
+  6800
+ ],
+ "route": "R68-in",
+ "units": "world metres; s and off along the road line of data/routes.json.gz, off positive to the left; the game drive s is about 18 m less",
+ "source": "Geograph pictures via Wikimedia Commons (CC BY-SA 2.0, credits in the gap picture index), KartaView (CC BY-SA 4.0, © KartaView contributors), Environment Agency aerial photo 2008 and laser heights 2012/2022 (Open Government Licence v3.0), © OpenStreetMap contributors (ODbL), Richmond council tree list 2016",
+ "evidenceLevels": "PHOTO = seen in a street picture. INFERRED = aerial photo, laser heights or map; the source is named in each entry. The aerial photo is from 2007-08, so markings may have changed.",
+ "carriageway": [
+  {
+   "s": [
+    6100,
+    6240
+   ],
+   "width": 9.0,
+   "game": 6.8,
+   "evidence": "INFERRED (2008 aerial photo)",
+   "confidence": 0.6,
+   "note": "two lanes and two narrow cycle lanes; kerb to kerb, read from the aerial photo, about 1 m either way"
+  },
+  {
+   "s": [
+    6240,
+    6310
+   ],
+   "width": 10.5,
+   "game": 6.8,
+   "evidence": "INFERRED (2008 aerial photo)",
+   "confidence": 0.6,
+   "note": "widens at the bend, hatched middle; kerb to kerb, read from the aerial photo, about 1 m either way"
+  },
+  {
+   "s": [
+    6310,
+    6355
+   ],
+   "width": 11.5,
+   "game": 6.8,
+   "evidence": "INFERRED (2008 aerial photo)",
+   "confidence": 0.6,
+   "note": "bend with island; kerb to kerb, read from the aerial photo, about 1 m either way"
+  },
+  {
+   "s": [
+    6355,
+    6410
+   ],
+   "width": 13.0,
+   "game": 6.9,
+   "evidence": "INFERRED (2008 aerial photo)",
+   "confidence": 0.6,
+   "note": "two lanes, hatching, cycle lanes and a parking row on the left; kerb to kerb, read from the aerial photo, about 1 m either way"
+  },
+  {
+   "s": [
+    6410,
+    6520
+   ],
+   "width": 10.5,
+   "game": 6.9,
+   "evidence": "INFERRED (2008 aerial photo)",
+   "confidence": 0.6,
+   "note": "two lanes and two cycle lanes; kerb to kerb, read from the aerial photo, about 1 m either way"
+  },
+  {
+   "s": [
+    6520,
+    6560
+   ],
+   "width": 10.5,
+   "game": 6.8,
+   "evidence": "INFERRED (2008 aerial photo)",
+   "confidence": 0.6,
+   "note": "with island; kerb to kerb, read from the aerial photo, about 1 m either way"
+  },
+  {
+   "s": [
+    6560,
+    6615
+   ],
+   "width": 12.5,
+   "game": 6.9,
+   "evidence": "INFERRED (2008 aerial photo)",
+   "confidence": 0.6,
+   "note": "with a parking row on the right; kerb to kerb, read from the aerial photo, about 1 m either way"
+  },
+  {
+   "s": [
+    6615,
+    6680
+   ],
+   "width": 9.5,
+   "game": 6.9,
+   "evidence": "INFERRED (2008 aerial photo)",
+   "confidence": 0.6,
+   "note": "trees hide much of the road; kerb to kerb, read from the aerial photo, about 1 m either way"
+  },
+  {
+   "s": [
+    6680,
+    6800
+   ],
+   "width": 9.5,
+   "game": 8.0,
+   "evidence": "INFERRED (2008 aerial photo)",
+   "confidence": 0.6,
+   "note": "two lanes, cycle lane marks, hatching; kerb to kerb, read from the aerial photo, about 1 m either way"
+  }
+ ],
+ "surface": "dark grey asphalt with patches; dark red cycle lanes",
+ "lampType": "tall round steel column, 8 to 10 m, wider at the base, short straight or slightly raised arm, small flat grey lantern; dark green or grey-green",
+ "markings": "broken white centre line, replaced by hatching at the bend, at the islands and by the terrace; no bus lanes",
+ "localWouldMiss": [
+  "the row of white pedimented dormers and white-trimmed yellow brick terrace behind its hedge",
+  "the pink and buff wharf flats with white railings",
+  "the wide road with red cycle lanes and hatching",
+  "the monkey puzzle tree",
+  "the grey timber fence and chestnuts on the bend",
+  "the open recreation ground with its big trees"
+ ],
+ "features": [
+  {
+   "kind": "island",
+   "at": [
+    279.4,
+    33.0
+   ],
+   "s": 6334,
+   "off": -0.0,
+   "evidence": "PHOTO",
+   "confidence": 0.9,
+   "size": [
+    8,
+    1.6
+   ],
+   "note": "Commons 130353326 (2015), mapped in OSM. two squat internally lit bollards, white with a yellow face and blue keep-left disc, low grey kerbs. Between them a grey post about 4 m tall with a large blue keep-left disc under a twin lamp hood. White diamond hatching before and after. Pedestrian gap, no crossing markings."
+  },
+  {
+   "kind": "island",
+   "at": [
+    164.9,
+    203.1
+   ],
+   "s": 6542,
+   "off": -0.0,
+   "evidence": "PHOTO",
+   "confidence": 0.9,
+   "size": [
+    8,
+    1.8
+   ],
+   "note": "Commons 110244388 (2011), mapped in OSM, visible in the 2008 aerial photo at s 6543 to 6548. two squat internally lit bollards, white with a yellow face and blue keep-left disc, low grey kerbs and a tall dark green lamp column standing on the island beside the south bollard. Flush paved gap between two kerbed ends, tactile slabs on the footways."
+  },
+  {
+   "kind": "island",
+   "at": [
+    47.9,
+    408.4
+   ],
+   "s": 6788,
+   "off": 0.0,
+   "evidence": "INFERRED (OpenStreetMap, aerial hatching)",
+   "confidence": 0.7,
+   "size": [
+    7,
+    1.6
+   ],
+   "note": "Refuge in Strawberry Vale just before Waldegrave Park. The 2008 aerial photo shows the hatching but a bus hides the island. Take the look from the two photographed ones."
+  },
+  {
+   "kind": "crossing",
+   "at": [
+    425.0,
+    -117.4
+   ],
+   "s": 6116,
+   "off": -0.0,
+   "evidence": "INFERRED (OpenStreetMap)",
+   "confidence": 0.9,
+   "type": "signal",
+   "note": "Signal crossing with push buttons and tactile paving, Manor Road arm, crossed by the bus. Signals and pedestrian heads seen in Commons 141413837 and 141413855 (2018)."
+  },
+  {
+   "kind": "crossing",
+   "at": [
+    439.8,
+    -118.9
+   ],
+   "s": 6106,
+   "off": -11.1,
+   "evidence": "INFERRED (OpenStreetMap)",
+   "confidence": 0.9,
+   "type": "signal",
+   "note": "Signal crossing with push buttons and tactile paving, Ferry Road arm. Signals and pedestrian heads seen in Commons 141413837 and 141413855 (2018)."
+  },
+  {
+   "kind": "crossing",
+   "at": [
+    438.3,
+    -136.7
+   ],
+   "s": 6102,
+   "off": -11.5,
+   "evidence": "INFERRED (OpenStreetMap)",
+   "confidence": 0.9,
+   "type": "signal",
+   "note": "Signal crossing with push buttons and tactile paving, Kingston Road arm, no island. Signals and pedestrian heads seen in Commons 141413837 and 141413855 (2018)."
+  },
+  {
+   "kind": "crossing",
+   "at": [
+    425.5,
+    -133.0
+   ],
+   "s": 6096,
+   "off": 0.0,
+   "evidence": "INFERRED (OpenStreetMap)",
+   "confidence": 0.9,
+   "type": "signal",
+   "note": "Signal crossing with push buttons and tactile paving, High Street arm, crossed by the bus. Signals and pedestrian heads seen in Commons 141413837 and 141413855 (2018)."
+  },
+  {
+   "kind": "crossing",
+   "at": [
+    429.2,
+    -143.3
+   ],
+   "s": 6090,
+   "off": -10.0,
+   "evidence": "INFERRED (OpenStreetMap)",
+   "confidence": 0.9,
+   "type": "signal",
+   "note": "Signal crossing with push buttons and tactile paving, slip road. Signals and pedestrian heads seen in Commons 141413837 and 141413855 (2018)."
+  },
+  {
+   "kind": "signal",
+   "at": [
+    434.6,
+    -120.5
+   ],
+   "s": 6108,
+   "off": -6,
+   "evidence": "PHOTO",
+   "confidence": 0.7,
+   "note": "Commons 110246645 (2011): dark green mast with a long arm reaching over the road and two hooded black heads; ordinary black posts with yellow push-button boxes. The mast stands on the High Street side of the junction; its position is approximate."
+  },
+  {
+   "kind": "crossing",
+   "at": [
+    80.0,
+    300.0
+   ],
+   "s": 6671,
+   "off": -0.0,
+   "evidence": "INFERRED (OpenStreetMap)",
+   "confidence": 0.8,
+   "type": "notInReality",
+   "note": "The game has a zebra here. The map has none and none shows in the 2008 aerial photo. Remove it. The Grove Gardens stops with shelters are close by."
+  },
+  {
+   "kind": "busStop",
+   "at": [
+    231.0,
+    110.6
+   ],
+   "s": 6429,
+   "off": -7.1,
+   "evidence": "INFERRED (OpenStreetMap)",
+   "confidence": 0.9,
+   "name": "Manor Road",
+   "letter": "T",
+   "shelter": false,
+   "direction": "out",
+   "note": "Flag post; no shelter, no bench. Not seen in any photo; the flag beside the road at the far left of Commons 110244388 is another sign."
+  },
+  {
+   "kind": "busStop",
+   "at": [
+    213.6,
+    115.2
+   ],
+   "s": 6441,
+   "off": 6.6,
+   "evidence": "INFERRED (OpenStreetMap)",
+   "confidence": 0.9,
+   "name": "Manor Road",
+   "letter": "N",
+   "shelter": false,
+   "direction": "in",
+   "note": "Flag post; no shelter, no bench. Not seen in any photo; the flag beside the road at the far left of Commons 110244388 is another sign."
+  },
+  {
+   "kind": "busStop",
+   "at": [
+    110.5,
+    277.6
+   ],
+   "s": 6634,
+   "off": -6.0,
+   "evidence": "INFERRED (OpenStreetMap)",
+   "confidence": 0.9,
+   "name": "Grove Gardens",
+   "letter": "SY",
+   "shelter": true,
+   "direction": "out",
+   "note": "Flag post; shelter with bench, lit. Not seen in any photo; the flag beside the road at the far left of Commons 110244388 is another sign."
+  },
+  {
+   "kind": "busStop",
+   "at": [
+    69.4,
+    302.9
+   ],
+   "s": 6679,
+   "off": 6.8,
+   "evidence": "INFERRED (OpenStreetMap)",
+   "confidence": 0.9,
+   "name": "Grove Gardens",
+   "letter": "SU",
+   "shelter": true,
+   "direction": "in",
+   "note": "Flag post; shelter with bench, lit. Not seen in any photo; the flag beside the road at the far left of Commons 110244388 is another sign."
+  },
+  {
+   "kind": "postBox",
+   "at": [
+    433.5,
+    -113.0
+   ],
+   "s": 6115,
+   "off": -9.5,
+   "evidence": "PHOTO",
+   "confidence": 0.9,
+   "type": "wall",
+   "note": "Victorian wall box (VR) in the garden wall on the corner of Ferry Road. Seen in KartaView 518618929 (2019); mapped in OSM."
+  },
+  {
+   "kind": "sideRoad",
+   "at": [
+    425.5,
+    -107.8
+   ],
+   "s": 6124,
+   "off": -6,
+   "evidence": "INFERRED (2008 aerial photo)",
+   "confidence": 0.8,
+   "note": "gap in the wall for the yard beside the corner block, 2008; the 2019 dashcam picture shows piers, dark boarded panels and bins here"
+  },
+  {
+   "kind": "sideRoad",
+   "at": [
+    396.1,
+    -60.3
+   ],
+   "s": 6180,
+   "off": -6,
+   "evidence": "PHOTO",
+   "confidence": 0.8,
+   "note": "drive to the flats at Manor Road 4: tarmac bell-mouth with a granite-set edge, block paving behind, dark brick curved wall"
+  },
+  {
+   "kind": "sideRoad",
+   "at": [
+    387.1,
+    -45.8
+   ],
+   "s": 6197,
+   "off": -6,
+   "evidence": "INFERRED (2008 aerial photo)",
+   "confidence": 0.8,
+   "note": "drive to the four-storey flats"
+  },
+  {
+   "kind": "sideRoad",
+   "at": [
+    358.4,
+    -2.5
+   ],
+   "s": 6248,
+   "off": -5,
+   "evidence": "PHOTO",
+   "confidence": 0.8,
+   "note": "path into the recreation ground, tarmac, no gate seen"
+  },
+  {
+   "kind": "sideRoad",
+   "at": [
+    304.8,
+    31.4
+   ],
+   "s": 6309,
+   "off": -7,
+   "evidence": "INFERRED (2008 aerial photo)",
+   "confidence": 0.8,
+   "note": "access road to the lock wharf flats and lifeboat station: wide bell-mouth, brown block paving, two short bollards or posts in the middle"
+  },
+  {
+   "kind": "sideRoad",
+   "at": [
+    265.5,
+    31.3
+   ],
+   "s": 6345,
+   "off": 8,
+   "evidence": "INFERRED (2008 aerial photo)",
+   "confidence": 0.8,
+   "note": "old end of Twickenham Road, closed at the bend: turning area behind fences and trees"
+  },
+  {
+   "kind": "sideRoad",
+   "at": [
+    251.9,
+    67.5
+   ],
+   "s": 6381,
+   "off": -7,
+   "evidence": "INFERRED (2008 aerial photo)",
+   "confidence": 0.8,
+   "note": "second access road to the lock wharf flats, two posts in the middle"
+  },
+  {
+   "kind": "sideRoad",
+   "at": [
+    218.5,
+    136.9
+   ],
+   "s": 6458,
+   "off": -7,
+   "evidence": "INFERRED (2008 aerial photo)",
+   "confidence": 0.8,
+   "note": "drive to flats"
+  },
+  {
+   "kind": "sideRoad",
+   "at": [
+    184.7,
+    185.0
+   ],
+   "s": 6516,
+   "off": -6,
+   "evidence": "INFERRED (2008 aerial photo)",
+   "confidence": 0.8,
+   "note": "drive to flats"
+  },
+  {
+   "kind": "sideRoad",
+   "at": [
+    124.9,
+    263.4
+   ],
+   "s": 6614,
+   "off": -7,
+   "evidence": "INFERRED (2008 aerial photo)",
+   "confidence": 0.8,
+   "note": "drive to the square blocks"
+  },
+  {
+   "kind": "sideRoad",
+   "at": [
+    101.7,
+    268.0
+   ],
+   "s": 6633,
+   "off": 7,
+   "evidence": "INFERRED (2008 aerial photo)",
+   "confidence": 0.8,
+   "note": "Grove Gardens, give-way line"
+  },
+  {
+   "kind": "sideRoad",
+   "at": [
+    105.5,
+    283.6
+   ],
+   "s": 6641,
+   "off": -7,
+   "evidence": "INFERRED (2008 aerial photo)",
+   "confidence": 0.8,
+   "note": "drive to the square blocks"
+  },
+  {
+   "kind": "sideRoad",
+   "at": [
+    51.3,
+    332.5
+   ],
+   "s": 6713,
+   "off": 8,
+   "evidence": "INFERRED (2008 aerial photo)",
+   "confidence": 0.8,
+   "note": "Teddington Park Road, give-way line"
+  },
+  {
+   "kind": "sideRoad",
+   "at": [
+    55.0,
+    368.9
+   ],
+   "s": 6746,
+   "off": -7,
+   "evidence": "INFERRED (2008 aerial photo)",
+   "confidence": 0.8,
+   "note": "drive"
+  },
+  {
+   "kind": "sideRoad",
+   "at": [
+    45.5,
+    433.5
+   ],
+   "s": 6812,
+   "off": 8,
+   "evidence": "INFERRED (2008 aerial photo)",
+   "confidence": 0.8,
+   "note": "Waldegrave Park, give-way line, just past this section"
+  },
+  {
+   "kind": "cycleLane",
+   "s": [
+    6340,
+    6700
+   ],
+   "off": -4.6,
+   "side": "right",
+   "line": [
+    [
+     276.4,
+     39.5
+    ],
+    [
+     267.2,
+     46.0
+    ],
+    [
+     258.5,
+     53.8
+    ],
+    [
+     252.0,
+     62.1
+    ],
+    [
+     246.6,
+     72.6
+    ],
+    [
+     241.3,
+     83.3
+    ],
+    [
+     236.0,
+     94.0
+    ],
+    [
+     230.9,
+     104.9
+    ],
+    [
+     225.8,
+     115.7
+    ],
+    [
+     220.5,
+     126.7
+    ],
+    [
+     215.1,
+     138.0
+    ],
+    [
+     208.3,
+     147.9
+    ],
+    [
+     201.5,
+     157.8
+    ],
+    [
+     194.8,
+     167.7
+    ],
+    [
+     188.0,
+     177.6
+    ],
+    [
+     181.3,
+     187.5
+    ],
+    [
+     174.5,
+     197.5
+    ],
+    [
+     167.5,
+     207.3
+    ],
+    [
+     160.2,
+     217.3
+    ],
+    [
+     152.5,
+     226.5
+    ],
+    [
+     144.9,
+     235.7
+    ],
+    [
+     137.2,
+     244.9
+    ],
+    [
+     129.5,
+     254.1
+    ],
+    [
+     121.7,
+     263.5
+    ],
+    [
+     113.5,
+     272.3
+    ],
+    [
+     104.7,
+     281.1
+    ],
+    [
+     95.9,
+     289.2
+    ],
+    [
+     88.1,
+     297.4
+    ],
+    [
+     80.6,
+     306.5
+    ],
+    [
+     74.2,
+     316.3
+    ],
+    [
+     68.1,
+     326.3
+    ]
+   ],
+   "evidence": "PHOTO",
+   "confidence": 0.8,
+   "width": 1.4,
+   "colour": "#5a3330",
+   "note": "Commons 110244388 (2011): dark red surfaced lane about 1.4 m wide on the river side, broken white line on its outer edge, white bicycle marks, faint double yellow lines laid over the red. Between s 6340 and 6400 the 2008 aerial photo also shows it. North of 6600 it is only a broken white line in the aerial photo."
+  },
+  {
+   "kind": "cycleLane",
+   "s": [
+    6355,
+    6690
+   ],
+   "off": 3.2,
+   "side": "left",
+   "line": [
+    [
+     259.9,
+     41.9
+    ],
+    [
+     250.7,
+     50.6
+    ],
+    [
+     243.3,
+     61.7
+    ],
+    [
+     237.8,
+     72.9
+    ],
+    [
+     232.2,
+     84.0
+    ],
+    [
+     226.8,
+     95.2
+    ],
+    [
+     221.5,
+     106.4
+    ],
+    [
+     216.2,
+     117.6
+    ],
+    [
+     210.9,
+     129.0
+    ],
+    [
+     204.9,
+     139.1
+    ],
+    [
+     197.9,
+     149.3
+    ],
+    [
+     190.9,
+     159.6
+    ],
+    [
+     183.9,
+     169.8
+    ],
+    [
+     176.9,
+     180.1
+    ],
+    [
+     169.9,
+     190.3
+    ],
+    [
+     162.8,
+     200.5
+    ],
+    [
+     155.7,
+     210.5
+    ],
+    [
+     147.9,
+     219.9
+    ],
+    [
+     139.9,
+     229.4
+    ],
+    [
+     132.0,
+     239.0
+    ],
+    [
+     124.0,
+     248.5
+    ],
+    [
+     116.1,
+     257.9
+    ],
+    [
+     107.7,
+     267.0
+    ],
+    [
+     99.2,
+     275.5
+    ],
+    [
+     90.0,
+     284.0
+    ],
+    [
+     81.3,
+     293.4
+    ],
+    [
+     73.4,
+     303.3
+    ],
+    [
+     66.5,
+     313.8
+    ]
+   ],
+   "evidence": "PHOTO",
+   "confidence": 0.8,
+   "width": 1.4,
+   "colour": "#5a3330",
+   "note": "Commons 110244565 (2011) by the terrace: the same dark red lane on the inland side, between the parked cars and the traffic lane, broken white lines on both edges."
+  },
+  {
+   "kind": "cycleLane",
+   "s": [
+    6285,
+    6345
+   ],
+   "off": -4.6,
+   "side": "right",
+   "line": [
+    [
+     327.3,
+     20.3
+    ],
+    [
+     316.1,
+     25.4
+    ],
+    [
+     304.2,
+     29.1
+    ],
+    [
+     292.9,
+     32.5
+    ],
+    [
+     282.2,
+     36.8
+    ],
+    [
+     272.2,
+     42.0
+    ]
+   ],
+   "evidence": "PHOTO",
+   "confidence": 0.75,
+   "width": 1.4,
+   "note": "Commons 130353326 (2015): broken white line and bicycle mark round the bend, NO red surface there in 2015. The red may have been removed since elsewhere too."
+  },
+  {
+   "kind": "cycleLane",
+   "s": [
+    6130,
+    6285
+   ],
+   "off": 2.4,
+   "side": "left",
+   "line": [
+    [
+     415.2,
+     -107.2
+    ],
+    [
+     408.4,
+     -96.2
+    ],
+    [
+     401.6,
+     -85.2
+    ],
+    [
+     394.8,
+     -74.2
+    ],
+    [
+     388.0,
+     -63.3
+    ],
+    [
+     381.2,
+     -52.3
+    ],
+    [
+     374.5,
+     -41.2
+    ],
+    [
+     367.8,
+     -30.2
+    ],
+    [
+     361.2,
+     -19.1
+    ],
+    [
+     354.2,
+     -8.8
+    ],
+    [
+     345.3,
+     -0.2
+    ],
+    [
+     334.9,
+     7.6
+    ],
+    [
+     324.3,
+     14.0
+    ]
+   ],
+   "evidence": "INFERRED (2008 aerial photo)",
+   "confidence": 0.6,
+   "width": 1.2,
+   "bothSides": true,
+   "note": "broken white line about 1.2 m from the kerb on both sides of Manor Road in 2008; colour not readable"
+  },
+  {
+   "kind": "hatching",
+   "s": [
+    6278,
+    6296
+   ],
+   "off": 1.0,
+   "side": "left",
+   "line": [
+    [
+     331.0,
+     12.0
+    ],
+    [
+     315.0,
+     19.8
+    ]
+   ],
+   "evidence": "INFERRED (2008 aerial photo)",
+   "confidence": 0.8,
+   "width": 1.6,
+   "note": "white diagonal hatching in a broken-line border along the middle of the road, about 1.6 m wide"
+  },
+  {
+   "kind": "hatching",
+   "s": [
+    6318,
+    6348
+   ],
+   "off": 0.2,
+   "side": "left",
+   "line": [
+    [
+     294.3,
+     27.0
+    ],
+    [
+     280.3,
+     32.4
+    ],
+    [
+     267.2,
+     39.7
+    ]
+   ],
+   "evidence": "PHOTO",
+   "confidence": 0.8,
+   "width": 1.6,
+   "note": "white diagonal hatching in a broken-line border along the middle of the road, about 1.6 m wide, with the island in it"
+  },
+  {
+   "kind": "hatching",
+   "s": [
+    6392,
+    6438
+   ],
+   "off": -2.0,
+   "side": "right",
+   "line": [
+    [
+     242.5,
+     75.0
+    ],
+    [
+     235.7,
+     88.7
+    ],
+    [
+     229.1,
+     102.6
+    ],
+    [
+     222.6,
+     116.4
+    ]
+   ],
+   "evidence": "INFERRED (2008 aerial photo)",
+   "confidence": 0.8,
+   "width": 1.6,
+   "note": "white diagonal hatching in a broken-line border along the middle of the road, about 1.6 m wide"
+  },
+  {
+   "kind": "hatching",
+   "s": [
+    6530,
+    6562
+   ],
+   "off": -0.3,
+   "side": "right",
+   "line": [
+    [
+     172.1,
+     193.4
+    ],
+    [
+     162.9,
+     206.5
+    ],
+    [
+     153.1,
+     219.1
+    ]
+   ],
+   "evidence": "PHOTO",
+   "confidence": 0.8,
+   "width": 1.6,
+   "note": "white diagonal hatching in a broken-line border along the middle of the road, about 1.6 m wide, with the island in it"
+  },
+  {
+   "kind": "hatching",
+   "s": [
+    6683,
+    6698
+   ],
+   "off": 1.0,
+   "side": "left",
+   "line": [
+    [
+     72.2,
+     309.1
+    ],
+    [
+     64.3,
+     321.8
+    ]
+   ],
+   "evidence": "INFERRED (2008 aerial photo)",
+   "confidence": 0.8,
+   "width": 1.6,
+   "note": "white diagonal hatching in a broken-line border along the middle of the road, about 1.6 m wide"
+  },
+  {
+   "kind": "hatching",
+   "s": [
+    6768,
+    6806
+   ],
+   "off": 0.8,
+   "side": "left",
+   "line": [
+    [
+     43.9,
+     388.7
+    ],
+    [
+     45.5,
+     401.4
+    ],
+    [
+     48.3,
+     413.7
+    ],
+    [
+     51.2,
+     426.0
+    ]
+   ],
+   "evidence": "INFERRED (2008 aerial photo)",
+   "confidence": 0.8,
+   "width": 1.6,
+   "note": "white diagonal hatching in a broken-line border along the middle of the road, about 1.6 m wide, with the island in it"
+  },
+  {
+   "kind": "parkingBay",
+   "s": [
+    6356,
+    6408
+   ],
+   "off": 4.9,
+   "side": "left",
+   "line": [
+    [
+     258.0,
+     41.3
+    ],
+    [
+     248.0,
+     50.9
+    ],
+    [
+     240.8,
+     62.9
+    ],
+    [
+     235.0,
+     74.6
+    ],
+    [
+     229.2,
+     86.3
+    ]
+   ],
+   "evidence": "PHOTO",
+   "confidence": 0.85,
+   "layout": "parallel",
+   "width": 2.0,
+   "note": "unbroken row of parked cars outside the terrace hedge, inside the cycle lane line (2008 and 2011)"
+  },
+  {
+   "kind": "parkingBay",
+   "s": [
+    6492,
+    6510
+   ],
+   "off": 5.0,
+   "side": "left",
+   "line": [
+    [
+     189.1,
+     159.0
+    ],
+    [
+     178.9,
+     173.8
+    ]
+   ],
+   "evidence": "INFERRED (2008 aerial photo)",
+   "confidence": 0.6,
+   "layout": "parallel",
+   "width": 2.0,
+   "note": "parked cars (2008)"
+  },
+  {
+   "kind": "parkingBay",
+   "s": [
+    6562,
+    6612
+   ],
+   "off": -6.6,
+   "side": "right",
+   "line": [
+    [
+     157.9,
+     223.2
+    ],
+    [
+     149.9,
+     232.8
+    ],
+    [
+     141.9,
+     242.4
+    ],
+    [
+     133.9,
+     252.0
+    ],
+    [
+     125.9,
+     261.6
+    ]
+   ],
+   "evidence": "PHOTO",
+   "confidence": 0.75,
+   "layout": "parallel",
+   "width": 2.0,
+   "note": "parked cars, river side (2008). Commons 110244388 shows four cars parked on the inland side further south, about s 6440 to 6500, partly on red surface."
+  },
+  {
+   "kind": "kerbLines",
+   "s": [
+    6290,
+    6350
+   ],
+   "off": -5.6,
+   "side": "right",
+   "line": [
+    [
+     323.2,
+     23.4
+    ],
+    [
+     311.2,
+     28.2
+    ],
+    [
+     299.9,
+     31.4
+    ],
+    [
+     288.9,
+     35.0
+    ],
+    [
+     278.3,
+     39.5
+    ],
+    [
+     269.4,
+     45.5
+    ]
+   ],
+   "evidence": "PHOTO",
+   "confidence": 0.85,
+   "colour": "yellow",
+   "lines": 2,
+   "note": "double yellow round the bend, one pair of yellow kerb blips near s 6345"
+  },
+  {
+   "kind": "kerbLines",
+   "s": [
+    6520,
+    6560
+   ],
+   "off": -5.0,
+   "side": "right",
+   "line": [
+    [
+     181.6,
+     187.7
+    ],
+    [
+     174.0,
+     198.8
+    ],
+    [
+     166.3,
+     209.7
+    ],
+    [
+     158.0,
+     220.6
+    ]
+   ],
+   "evidence": "PHOTO",
+   "confidence": 0.75,
+   "colour": "yellow",
+   "lines": 2,
+   "note": "faded double yellow over the red cycle lane"
+  },
+  {
+   "kind": "kerbLines",
+   "s": [
+    6700,
+    6740
+   ],
+   "off": 4.4,
+   "side": "left",
+   "line": [
+    [
+     60.3,
+     321.8
+    ],
+    [
+     54.4,
+     334.3
+    ],
+    [
+     49.5,
+     347.2
+    ],
+    [
+     45.6,
+     360.2
+    ]
+   ],
+   "evidence": "INFERRED (2008 aerial photo)",
+   "confidence": 0.7,
+   "colour": "yellow",
+   "lines": 2,
+   "note": "double yellow across the mouth of Teddington Park Road"
+  },
+  {
+   "kind": "pavement",
+   "s": [
+    6500,
+    6560
+   ],
+   "off": -7.5,
+   "side": "right",
+   "line": [
+    [
+     194.9,
+     172.6
+    ],
+    [
+     188.2,
+     182.5
+    ],
+    [
+     181.4,
+     192.4
+    ],
+    [
+     174.5,
+     202.4
+    ],
+    [
+     167.6,
+     212.3
+    ],
+    [
+     159.9,
+     222.2
+    ]
+   ],
+   "evidence": "PHOTO",
+   "confidence": 0.85,
+   "width": 2.5,
+   "material": "grey slabs, worn",
+   "note": "large grey concrete slabs, granite kerb, ribbed tactile panel at the island; about 2.5 m wide"
+  },
+  {
+   "kind": "pavement",
+   "s": [
+    6280,
+    6355
+   ],
+   "off": -7.5,
+   "side": "right",
+   "line": [
+    [
+     333.4,
+     20.4
+    ],
+    [
+     321.7,
+     26.1
+    ],
+    [
+     308.8,
+     30.8
+    ],
+    [
+     297.1,
+     34.2
+    ],
+    [
+     286.1,
+     38.2
+    ],
+    [
+     275.7,
+     43.3
+    ],
+    [
+     266.7,
+     50.1
+    ]
+   ],
+   "evidence": "PHOTO",
+   "confidence": 0.8,
+   "width": 3.5,
+   "material": "buff slabs",
+   "note": "pale buff-grey slabs with bare earth squares round the trees, wide pale concrete kerb, 3 to 4 m wide"
+  },
+  {
+   "kind": "pavement",
+   "s": [
+    6400,
+    6560
+   ],
+   "off": 6.8,
+   "side": "left",
+   "line": [
+    [
+     231.1,
+     78.2
+    ],
+    [
+     225.6,
+     89.4
+    ],
+    [
+     220.4,
+     100.5
+    ],
+    [
+     215.1,
+     111.6
+    ],
+    [
+     209.8,
+     122.6
+    ],
+    [
+     204.8,
+     132.8
+    ],
+    [
+     197.8,
+     143.0
+    ],
+    [
+     190.9,
+     153.1
+    ],
+    [
+     184.0,
+     163.3
+    ],
+    [
+     177.0,
+     173.5
+    ],
+    [
+     170.1,
+     183.7
+    ],
+    [
+     163.2,
+     193.7
+    ],
+    [
+     156.1,
+     203.7
+    ],
+    [
+     148.9,
+     213.0
+    ]
+   ],
+   "evidence": "PHOTO",
+   "confidence": 0.8,
+   "width": 3.0,
+   "material": "grey slabs",
+   "note": "grey slabs with drive crossings, 3 m"
+  },
+  {
+   "kind": "pavement",
+   "at": [
+    269.5,
+    0.5
+   ],
+   "s": 6330,
+   "off": 33.7,
+   "evidence": "PHOTO",
+   "confidence": 0.9,
+   "material": "York stone",
+   "width": 2.6,
+   "note": "Old Twickenham Road spur: big worn York stone slabs in pink, brown and grey, laid in uneven rows, with a broad granite kerb: the only York stone seen here."
+  },
+  {
+   "kind": "pavement",
+   "at": [
+    422,
+    -118
+   ],
+   "s": 6118,
+   "off": 2.7,
+   "evidence": "PHOTO",
+   "confidence": 0.8,
+   "material": "pale slabs",
+   "note": "Pale cream slabs at the corner of Manor Road."
+  },
+  {
+   "kind": "wall",
+   "s": [
+    6115,
+    6122
+   ],
+   "off": [
+    -6.6,
+    -20.2
+   ],
+   "side": "right",
+   "line": [
+    [
+     427.0,
+     -109.0
+    ],
+    [
+     431.0,
+     -112.0
+    ],
+    [
+     434.5,
+     -112.6
+    ],
+    [
+     442.0,
+     -106.5
+    ]
+   ],
+   "evidence": "PHOTO",
+   "confidence": 0.8,
+   "height": 1.4,
+   "material": "stock brick, red bands",
+   "note": "Commons 138944149, 138944043 (2017) and KartaView 518618929 (2019): garden wall of the big corner block 435_-93, on the river side of Manor Road, curving into Ferry Road. Yellow-brown and burnt brick with red bands, brick-on-edge top, red pier with a thick grey stone cap, tall glossy evergreen hedge above, street name plate on two short posts, red letter box in the wall. Height estimated."
+  },
+  {
+   "kind": "fence",
+   "s": [
+    6085,
+    6106
+   ],
+   "off": -9,
+   "side": "right",
+   "line": [
+    [
+     424.3,
+     -147.0
+    ],
+    [
+     438.2,
+     -120.4
+    ]
+   ],
+   "evidence": "PHOTO",
+   "confidence": 0.75,
+   "height": 1.8,
+   "material": "timber",
+   "note": "KartaView 518618933: brown close-boarded fence 1.8 m with hedge above round the white corner house"
+  },
+  {
+   "kind": "wall",
+   "at": [
+    394.6,
+    -54.1
+   ],
+   "s": 6186,
+   "off": -8,
+   "evidence": "PHOTO",
+   "confidence": 0.95,
+   "height": 2.2,
+   "material": "dark brown brick",
+   "note": "Commons 189358040: dark brown, almost black brick wall 2.2 m that curves in to the drive, with an oversailing black coping."
+  },
+  {
+   "kind": "hedge",
+   "s": [
+    6166,
+    6176
+   ],
+   "off": -8,
+   "side": "right",
+   "line": [
+    [
+     405.1,
+     -71.1
+    ],
+    [
+     399.9,
+     -62.6
+    ]
+   ],
+   "evidence": "PHOTO",
+   "confidence": 0.7,
+   "height": 2,
+   "note": "clipped hedge along the right of the same drive, trees over it"
+  },
+  {
+   "kind": "hedge",
+   "s": [
+    6228,
+    6244
+   ],
+   "off": -9,
+   "side": "right",
+   "line": [
+    [
+     373.7,
+     -17.8
+    ],
+    [
+     364.6,
+     -3.5
+    ]
+   ],
+   "evidence": "PHOTO",
+   "confidence": 0.6,
+   "height": 1.8,
+   "note": "clipped hedge 1.8 m beside the flats at the edge of the recreation ground"
+  },
+  {
+   "kind": "fence",
+   "s": [
+    6292,
+    6338
+   ],
+   "off": [
+    8.5,
+    7
+   ],
+   "side": "left",
+   "line": [
+    [
+     315.4,
+     11.4
+    ],
+    [
+     302.5,
+     16.5
+    ],
+    [
+     287.5,
+     21.5
+    ],
+    [
+     272.6,
+     28.3
+    ]
+   ],
+   "evidence": "PHOTO",
+   "confidence": 0.85,
+   "height": 1.8,
+   "material": "timber boards",
+   "colour": "#7b7466",
+   "note": "Commons 130353326: weathered grey vertical boards 1.8 m, one newer honey-coloured length, dark conifers and chestnuts behind: the main thing on the inside of the bend"
+  },
+  {
+   "kind": "fence",
+   "at": [
+    271,
+    -1
+   ],
+   "s": 6329,
+   "off": 34.5,
+   "evidence": "PHOTO",
+   "confidence": 0.9,
+   "height": 1.3,
+   "material": "black timber palings",
+   "note": "Commons 189358079: black pointed palings 1.3 m with a 4 m holly hedge above, on the west side of 286_4."
+  },
+  {
+   "kind": "hedge",
+   "s": [
+    6358,
+    6402
+   ],
+   "off": 9,
+   "side": "left",
+   "line": [
+    [
+     253.5,
+     39.8
+    ],
+    [
+     242.3,
+     51.9
+    ],
+    [
+     234.7,
+     65.9
+    ],
+    [
+     228.2,
+     79.0
+    ]
+   ],
+   "evidence": "PHOTO",
+   "confidence": 0.85,
+   "height": 2.3,
+   "note": "dark evergreen shrubs and hedge 2 to 2.5 m on an old low red-brown brick wall, hiding the ground floor of the terrace; gaps for the steps. A private gravel drive runs behind it."
+  },
+  {
+   "kind": "planting",
+   "s": [
+    6290,
+    6440
+   ],
+   "off": -9.5,
+   "side": "right",
+   "line": [
+    [
+     324.8,
+     26.9
+    ],
+    [
+     311.7,
+     32.1
+    ],
+    [
+     300.1,
+     35.4
+    ],
+    [
+     289.0,
+     39.2
+    ],
+    [
+     279.0,
+     43.7
+    ],
+    [
+     269.9,
+     50.1
+    ],
+    [
+     261.3,
+     58.0
+    ],
+    [
+     255.7,
+     65.5
+    ],
+    [
+     250.1,
+     76.5
+    ],
+    [
+     244.5,
+     87.7
+    ],
+    [
+     239.2,
+     98.8
+    ],
+    [
+     233.8,
+     110.1
+    ],
+    [
+     228.5,
+     121.4
+    ]
+   ],
+   "evidence": "PHOTO",
+   "confidence": 0.8,
+   "height": 1.0,
+   "note": "open lawn and shrub beds of the wharf flats: lavender, New Zealand flax, yellow Mexican orange, clipped box; no wall to the road seen"
+  },
+  {
+   "kind": "hedge",
+   "s": [
+    6500,
+    6535
+   ],
+   "off": 9.5,
+   "side": "left",
+   "line": [
+    [
+     180.9,
+     163.0
+    ],
+    [
+     171.0,
+     177.5
+    ],
+    [
+     161.2,
+     191.8
+    ]
+   ],
+   "evidence": "PHOTO",
+   "confidence": 0.7,
+   "height": 1.8,
+   "note": "dense clipped laurel or privet 1.8 m with a drive gap and low wooden gate"
+  },
+  {
+   "kind": "fence",
+   "s": [
+    6478,
+    6494
+   ],
+   "off": 9,
+   "side": "left",
+   "line": [
+    [
+     193.7,
+     145.2
+    ],
+    [
+     184.7,
+     158.4
+    ]
+   ],
+   "evidence": "PHOTO",
+   "confidence": 0.7,
+   "height": 1.2,
+   "material": "white pickets",
+   "note": "white picket fence panels on a low brick wall"
+  },
+  {
+   "kind": "noticeBoard",
+   "at": [
+    363.0,
+    -1.5
+   ],
+   "s": 6246,
+   "off": -9,
+   "evidence": "PHOTO",
+   "confidence": 0.9,
+   "note": "black board on two ball-topped posts, white lettering, at the recreation ground path"
+  },
+  {
+   "kind": "bin",
+   "at": [
+    363.6,
+    5.2
+   ],
+   "s": 6250,
+   "off": -14,
+   "evidence": "PHOTO",
+   "confidence": 0.9,
+   "note": "dark green slatted round bin on a post, on the grass beside the path"
+  },
+  {
+   "kind": "sign",
+   "at": [
+    417.5,
+    -128.2
+   ],
+   "s": 6093,
+   "off": 9,
+   "evidence": "PHOTO",
+   "confidence": 0.9,
+   "note": "white direction sign on two short posts: Twickenham A310 to the right, Kingston (A308) to the left, black arrows, wooden picket fence behind"
+  },
+  {
+   "kind": "sign",
+   "at": [
+    157.3,
+    222.6
+   ],
+   "s": 6562,
+   "off": -5.8,
+   "evidence": "PHOTO",
+   "confidence": 0.8,
+   "note": "red triangle double-bend warning on the lamp column, river side"
+  },
+  {
+   "kind": "sign",
+   "at": [
+    340.3,
+    14.6
+   ],
+   "s": 6272,
+   "off": -6.5,
+   "evidence": "PHOTO",
+   "confidence": 0.6,
+   "note": "back of a square grey plate on a pole, on the outside of the bend"
+  },
+  {
+   "kind": "cabinet",
+   "at": [
+    288.1,
+    20.8
+   ],
+   "s": 6322,
+   "off": 8,
+   "evidence": "PHOTO",
+   "confidence": 0.7,
+   "note": "dark grey cabinet against the timber fence"
+  },
+  {
+   "kind": "lamp",
+   "at": [
+    163.5,
+    205.6
+   ],
+   "s": 6545,
+   "off": -0.3,
+   "evidence": "PHOTO",
+   "confidence": 0.85,
+   "type": "tall round steel column, 8 to 10 m, wider at the base, short straight or slightly raised arm, small flat grey lantern",
+   "colour": "dark green or grey-green",
+   "note": "on the traffic island"
+  },
+  {
+   "kind": "lamp",
+   "at": [
+    157.3,
+    222.6
+   ],
+   "s": 6562,
+   "off": -5.8,
+   "evidence": "PHOTO",
+   "confidence": 0.75,
+   "type": "tall round steel column, 8 to 10 m, wider at the base, short straight or slightly raised arm, small flat grey lantern",
+   "colour": "dark green or grey-green",
+   "note": "river side, dark green, carries the warning sign"
+  },
+  {
+   "kind": "lamp",
+   "at": [
+    232.2,
+    76.6
+   ],
+   "s": 6398,
+   "off": 6.5,
+   "evidence": "PHOTO",
+   "confidence": 0.65,
+   "type": "tall round steel column, 8 to 10 m, wider at the base, short straight or slightly raised arm, small flat grey lantern",
+   "colour": "dark green or grey-green",
+   "note": "by the north end of the terrace, grey-green, raised arm"
+  },
+  {
+   "kind": "lamp",
+   "at": [
+    313.8,
+    28.3
+   ],
+   "s": 6300,
+   "off": -6.5,
+   "evidence": "PHOTO",
+   "confidence": 0.6,
+   "type": "tall round steel column, 8 to 10 m, wider at the base, short straight or slightly raised arm, small flat grey lantern",
+   "colour": "dark green or grey-green",
+   "note": "outside of the bend"
+  },
+  {
+   "kind": "lamp",
+   "at": [
+    332.5,
+    4.2
+   ],
+   "s": 6272,
+   "off": 6.5,
+   "evidence": "PHOTO",
+   "confidence": 0.5,
+   "type": "tall round steel column, 8 to 10 m, wider at the base, short straight or slightly raised arm, small flat grey lantern",
+   "colour": "dark green or grey-green",
+   "note": "inland side past the bend"
+  },
+  {
+   "kind": "lamp",
+   "at": [
+    268.6,
+    -7
+   ],
+   "s": 6329,
+   "off": 41.0,
+   "evidence": "PHOTO",
+   "confidence": 0.9,
+   "type": "6 m column, flat LED head",
+   "colour": "dark green",
+   "note": "Old Twickenham Road spur: shorter dark green straight column about 6 m with a flat LED head"
+  },
+  {
+   "kind": "lamp",
+   "at": [
+    370.9,
+    12.0
+   ],
+   "s": 6250,
+   "off": -24,
+   "evidence": "PHOTO",
+   "confidence": 0.8,
+   "type": "low park column",
+   "note": "black park lamp beside the path in the recreation ground"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    165.3,
+    185.1
+   ],
+   "s": 6527,
+   "off": 10,
+   "evidence": "PHOTO",
+   "confidence": 0.9,
+   "species": "monkey puzzle",
+   "height": 12,
+   "crown": 7,
+   "note": "mature monkey puzzle in a front garden, dark whorled branches down to first-floor height: a local landmark"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    222.5,
+    90.9
+   ],
+   "s": 6415,
+   "off": 9,
+   "evidence": "PHOTO",
+   "confidence": 0.9,
+   "species": "copper beech or purple plum",
+   "height": 11,
+   "crown": 14,
+   "note": "big purple-leaved tree (copper beech or plum) at the north end of the terrace; its crown reaches over the road in the aerial photo"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    205.5,
+    124.2
+   ],
+   "s": 6452,
+   "off": 10,
+   "evidence": "PHOTO",
+   "confidence": 0.8,
+   "species": "golden false acacia?",
+   "height": 8,
+   "crown": 8,
+   "note": "yellow-green crown (golden false acacia), bright in autumn"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    421.8,
+    -119.5
+   ],
+   "s": 6116,
+   "off": 3.8,
+   "evidence": "INFERRED (laser heights)",
+   "confidence": 0.7,
+   "species": "broadleaf, not known",
+   "height": 19.0,
+   "crown": 6.6,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    416.7,
+    -113.9
+   ],
+   "s": 6124,
+   "off": 4.7,
+   "evidence": "INFERRED (laser heights)",
+   "confidence": 0.7,
+   "species": "broadleaf, not known",
+   "height": 16.0,
+   "crown": 4.4,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    390.0,
+    -70.8
+   ],
+   "s": 6174,
+   "off": 4.7,
+   "evidence": "INFERRED (laser heights)",
+   "confidence": 0.7,
+   "species": "broadleaf, not known",
+   "height": 9.7,
+   "crown": 7.2,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    399.0,
+    -60.0
+   ],
+   "s": 6179,
+   "off": -8.6,
+   "evidence": "INFERRED (laser heights)",
+   "confidence": 0.7,
+   "species": "broadleaf, not known",
+   "height": 9.9,
+   "crown": 8.2,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    395.2,
+    -53.1
+   ],
+   "s": 6187,
+   "off": -9.0,
+   "evidence": "INFERRED (laser heights)",
+   "confidence": 0.7,
+   "species": "broadleaf, not known",
+   "height": 12.0,
+   "crown": 7.6,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    379.3,
+    -54.4
+   ],
+   "s": 6194,
+   "off": 5.2,
+   "evidence": "INFERRED (laser heights)",
+   "confidence": 0.7,
+   "species": "broadleaf, not known",
+   "height": 5.7,
+   "crown": 4.2,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    380.6,
+    -23.1
+   ],
+   "s": 6220,
+   "off": -12.2,
+   "evidence": "INFERRED (laser heights)",
+   "confidence": 0.7,
+   "species": "broadleaf, not known",
+   "height": 12.2,
+   "crown": 10.0,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    371.2,
+    -11.4
+   ],
+   "s": 6235,
+   "off": -10.2,
+   "evidence": "INFERRED (laser heights)",
+   "confidence": 0.7,
+   "species": "broadleaf, not known",
+   "height": 9.5,
+   "crown": 11.6,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    355.1,
+    -20.5
+   ],
+   "s": 6235,
+   "off": 8.3,
+   "evidence": "INFERRED (laser heights)",
+   "confidence": 0.7,
+   "species": "broadleaf, not known",
+   "height": 12.0,
+   "crown": 7.6,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    352.3,
+    8.6
+   ],
+   "s": 6259,
+   "off": -8.8,
+   "evidence": "INFERRED (laser heights, council tree list)",
+   "confidence": 0.7,
+   "species": "horse chestnut",
+   "height": 5.3,
+   "crown": 3.4,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    332.3,
+    23.3
+   ],
+   "s": 6282,
+   "off": -9.5,
+   "evidence": "INFERRED (laser heights)",
+   "confidence": 0.7,
+   "species": "broadleaf, not known",
+   "height": 9.3,
+   "crown": 9.2,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    301.0,
+    14.4
+   ],
+   "s": 6308,
+   "off": 10.4,
+   "evidence": "INFERRED (laser heights, council tree list)",
+   "confidence": 0.7,
+   "species": "horse chestnut",
+   "height": 12.4,
+   "crown": 11.0,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    296.7,
+    17.3
+   ],
+   "s": 6313,
+   "off": 8.8,
+   "evidence": "INFERRED (laser heights)",
+   "confidence": 0.7,
+   "species": "broadleaf, not known",
+   "height": 13.2,
+   "crown": 5.4,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    292.0,
+    19.9
+   ],
+   "s": 6318,
+   "off": 7.7,
+   "evidence": "INFERRED (laser heights, council tree list)",
+   "confidence": 0.7,
+   "species": "horse chestnut",
+   "height": 9.5,
+   "crown": 10.6,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    278.9,
+    41.1
+   ],
+   "s": 6339,
+   "off": -7.3,
+   "evidence": "PHOTO",
+   "confidence": 0.8,
+   "species": "horse chestnut",
+   "height": 8.4,
+   "crown": 6.2,
+   "note": "mature chestnut leaning over the footway, grey-brown trunk (Commons 130353326)"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    261.4,
+    56.5
+   ],
+   "s": 6364,
+   "off": -8.5,
+   "evidence": "INFERRED (laser heights, council tree list)",
+   "confidence": 0.7,
+   "species": "horse chestnut",
+   "height": 9.8,
+   "crown": 8.4,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    238.7,
+    96.6
+   ],
+   "s": 6413,
+   "off": -8.1,
+   "evidence": "INFERRED (laser heights, council tree list)",
+   "confidence": 0.7,
+   "species": "Alder",
+   "height": 12.7,
+   "crown": 8.0,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    229.2,
+    122.8
+   ],
+   "s": 6441,
+   "off": -10.7,
+   "evidence": "INFERRED (laser heights)",
+   "confidence": 0.7,
+   "species": "broadleaf, not known",
+   "height": 13.4,
+   "crown": 7.6,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    208.4,
+    115.6
+   ],
+   "s": 6443,
+   "off": 11.1,
+   "evidence": "INFERRED (laser heights)",
+   "confidence": 0.7,
+   "species": "broadleaf, not known",
+   "height": 7.7,
+   "crown": 4.0,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    217.9,
+    134.5
+   ],
+   "s": 6457,
+   "off": -5.4,
+   "evidence": "INFERRED (laser heights, council tree list)",
+   "confidence": 0.7,
+   "species": "Alder",
+   "height": 15.7,
+   "crown": 7.0,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    212.5,
+    143.0
+   ],
+   "s": 6466,
+   "off": -5.3,
+   "evidence": "INFERRED (laser heights, council tree list)",
+   "confidence": 0.7,
+   "species": "Maple",
+   "height": 5.0,
+   "crown": 2.2,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    211.9,
+    156.5
+   ],
+   "s": 6477,
+   "off": -12.4,
+   "evidence": "INFERRED (laser heights)",
+   "confidence": 0.7,
+   "species": "broadleaf, not known",
+   "height": 10.5,
+   "crown": 10.2,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    199.7,
+    162.9
+   ],
+   "s": 6489,
+   "off": -6.0,
+   "evidence": "INFERRED (laser heights, council tree list)",
+   "confidence": 0.7,
+   "species": "Ash",
+   "height": 7.7,
+   "crown": 4.0,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    187.8,
+    157.7
+   ],
+   "s": 6492,
+   "off": 6.8,
+   "evidence": "INFERRED (laser heights, council tree list)",
+   "confidence": 0.7,
+   "species": "Cherry",
+   "height": 6.9,
+   "crown": 6.0,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    191.0,
+    174.5
+   ],
+   "s": 6504,
+   "off": -5.3,
+   "evidence": "INFERRED (laser heights, council tree list)",
+   "confidence": 0.7,
+   "species": "Alder",
+   "height": 16.1,
+   "crown": 7.2,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    172.9,
+    180.6
+   ],
+   "s": 6519,
+   "off": 6.2,
+   "evidence": "INFERRED (laser heights, council tree list)",
+   "confidence": 0.7,
+   "species": "Alder",
+   "height": 13.8,
+   "crown": 6.0,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    160.1,
+    193.2
+   ],
+   "s": 6537,
+   "off": 9.6,
+   "evidence": "INFERRED (laser heights)",
+   "confidence": 0.7,
+   "species": "broadleaf, not known",
+   "height": 10.3,
+   "crown": 9.4,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    174.9,
+    208.0
+   ],
+   "s": 6540,
+   "off": -11.0,
+   "evidence": "INFERRED (laser heights)",
+   "confidence": 0.7,
+   "species": "broadleaf, not known",
+   "height": 14.0,
+   "crown": 10.0,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    153.0,
+    204.1
+   ],
+   "s": 6550,
+   "off": 9.1,
+   "evidence": "INFERRED (laser heights)",
+   "confidence": 0.7,
+   "species": "broadleaf, not known",
+   "height": 7.6,
+   "crown": 3.2,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    169.5,
+    218.0
+   ],
+   "s": 6552,
+   "off": -12.4,
+   "evidence": "INFERRED (laser heights)",
+   "confidence": 0.7,
+   "species": "broadleaf, not known",
+   "height": 10.5,
+   "crown": 11.2,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    164.5,
+    223.8
+   ],
+   "s": 6558,
+   "off": -12.1,
+   "evidence": "INFERRED (laser heights)",
+   "confidence": 0.7,
+   "species": "broadleaf, not known",
+   "height": 12.5,
+   "crown": 6.8,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    139.9,
+    229.3
+   ],
+   "s": 6578,
+   "off": 3.3,
+   "evidence": "INFERRED (laser heights, council tree list)",
+   "confidence": 0.7,
+   "species": "Whitebeam",
+   "height": 5.5,
+   "crown": 3.8,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    134.5,
+    232.8
+   ],
+   "s": 6584,
+   "off": 5.2,
+   "evidence": "INFERRED (laser heights)",
+   "confidence": 0.7,
+   "species": "broadleaf, not known",
+   "height": 6.6,
+   "crown": 2.6,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    136.0,
+    257.2
+   ],
+   "s": 6602,
+   "off": -11.6,
+   "evidence": "INFERRED (laser heights)",
+   "confidence": 0.7,
+   "species": "broadleaf, not known",
+   "height": 6.3,
+   "crown": 7.4,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    119.3,
+    275.3
+   ],
+   "s": 6626,
+   "off": -10.9,
+   "evidence": "INFERRED (laser heights)",
+   "confidence": 0.7,
+   "species": "broadleaf, not known",
+   "height": 14.7,
+   "crown": 6.6,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    108.3,
+    264.4
+   ],
+   "s": 6626,
+   "off": 4.5,
+   "evidence": "INFERRED (laser heights, council tree list)",
+   "confidence": 0.7,
+   "species": "Ash",
+   "height": 8.9,
+   "crown": 5.0,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    92.4,
+    276.8
+   ],
+   "s": 6646,
+   "off": 6.9,
+   "evidence": "INFERRED (laser heights)",
+   "confidence": 0.7,
+   "species": "broadleaf, not known",
+   "height": 9.0,
+   "crown": 8.6,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    98.5,
+    293.9
+   ],
+   "s": 6654,
+   "off": -9.8,
+   "evidence": "INFERRED (laser heights)",
+   "confidence": 0.7,
+   "species": "broadleaf, not known",
+   "height": 5.3,
+   "crown": 5.0,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    77.6,
+    289.0
+   ],
+   "s": 6664,
+   "off": 8.9,
+   "evidence": "INFERRED (laser heights)",
+   "confidence": 0.7,
+   "species": "broadleaf, not known",
+   "height": 5.0,
+   "crown": 4.0,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    88.0,
+    307.7
+   ],
+   "s": 6672,
+   "off": -11.1,
+   "evidence": "INFERRED (laser heights)",
+   "confidence": 0.7,
+   "species": "broadleaf, not known",
+   "height": 9.5,
+   "crown": 6.0,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    67.0,
+    301.2
+   ],
+   "s": 6679,
+   "off": 9.7,
+   "evidence": "INFERRED (laser heights)",
+   "confidence": 0.7,
+   "species": "broadleaf, not known",
+   "height": 13.9,
+   "crown": 9.8,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    41.0,
+    374.8
+   ],
+   "s": 6755,
+   "off": 5.1,
+   "evidence": "INFERRED (laser heights, council tree list)",
+   "confidence": 0.7,
+   "species": "Alder",
+   "height": 10.1,
+   "crown": 3.0,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    54.5,
+    381.2
+   ],
+   "s": 6759,
+   "off": -9.3,
+   "evidence": "INFERRED (laser heights)",
+   "confidence": 0.7,
+   "species": "broadleaf, not known",
+   "height": 9.6,
+   "crown": 3.2,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    32.9,
+    378.9
+   ],
+   "s": 6760,
+   "off": 12.3,
+   "evidence": "INFERRED (laser heights)",
+   "confidence": 0.7,
+   "species": "broadleaf, not known",
+   "height": 7.0,
+   "crown": 5.2,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    55.0,
+    389.8
+   ],
+   "s": 6769,
+   "off": -10.3,
+   "evidence": "INFERRED (laser heights)",
+   "confidence": 0.7,
+   "species": "broadleaf, not known",
+   "height": 10.9,
+   "crown": 16.8,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    35.4,
+    389.6
+   ],
+   "s": 6769,
+   "off": 9.3,
+   "evidence": "INFERRED (laser heights)",
+   "confidence": 0.7,
+   "species": "broadleaf, not known",
+   "height": 6.9,
+   "crown": 6.6,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    40.7,
+    417.8
+   ],
+   "s": 6796,
+   "off": 9.2,
+   "evidence": "INFERRED (laser heights)",
+   "confidence": 0.7,
+   "species": "broadleaf, not known",
+   "height": 8.6,
+   "crown": 8.6,
+   "note": "position, height and crown from the laser survey"
+  },
+  {
+   "kind": "fence",
+   "s": [
+    6084,
+    6119
+   ],
+   "off": [
+    6,
+    9.6
+   ],
+   "side": "left",
+   "line": [
+    [
+     412.9,
+     -137.0
+    ],
+    [
+     417.6,
+     -128.6
+    ],
+    [
+     415.6,
+     -121.0
+    ]
+   ],
+   "evidence": "PHOTO",
+   "confidence": 0.7,
+   "height": 1.1,
+   "material": "weathered timber palings",
+   "note": "Commons 141413837, 141413855 (2018), KartaView 518618925 (2019): low dark timber fence round the corner under big trees, behind the direction sign. How far it runs up Manor Road is not seen."
+  },
+  {
+   "kind": "wall",
+   "s": [
+    6124,
+    6138
+   ],
+   "off": -6.5,
+   "side": "right",
+   "line": [
+    [
+     426.0,
+     -107.5
+    ],
+    [
+     417.5,
+     -95.0
+    ]
+   ],
+   "evidence": "PHOTO",
+   "confidence": 0.6,
+   "height": 1.8,
+   "material": "stock brick piers, dark boarded panels",
+   "note": "KartaView 518618929 (2019), blurred: brick wall and piers with dark boarded panels in front of the long single-storey building 427_-100, an opening with bins near the south end. Line and height estimated."
+  }
+ ],
+ "unseen": "No street picture shows the left side of Manor Road (s 6120 to 6270), or either side of the road from s 6560 to 6800. There, walls, hedges, lamps and shelters are not known; only trees, side roads and road markings are given."
+}
