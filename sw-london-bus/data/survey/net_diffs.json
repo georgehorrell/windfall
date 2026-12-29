@@ -1,0 +1,3648 @@
+{
+ "units": "m",
+ "note": "s = data/routes.json.gz R68 inbound line; drive_in, drive_out = game/data/drives.json.gz lines (the s the game shows). Game ids are positions in game/data/net/index.json.gz. See README.md.",
+ "compared": {
+  "game_signals": 37,
+  "real_signal_sites_on_route": 37,
+  "game_crossings": 35,
+  "real_crossings": 127
+ },
+ "counts": {
+  "crossing_displaced": 12,
+  "crossing_missing_in_game": 86,
+  "crossing_not_in_reality": 17,
+  "crossing_wrong_kind": 4,
+  "crossings_matched": 18,
+  "informal_crossing_missing_in_game": 11,
+  "signal_displaced": 2,
+  "signal_missing_in_game": 18,
+  "signal_not_in_reality": 14,
+  "signal_wrong_kind": 6,
+  "signals_matched": 23,
+  "signals_split_in_game": 2
+ },
+ "counts_first_stretch": {
+  "crossing_displaced": 6,
+  "crossing_missing_in_game": 19,
+  "crossing_not_in_reality": 4,
+  "crossing_wrong_kind": 2,
+  "informal_crossing_missing_in_game": 6,
+  "signal_missing_in_game": 4,
+  "signal_not_in_reality": 3,
+  "signal_wrong_kind": 1
+ },
+ "items": [
+  {
+   "type": "crossing_missing_in_game",
+   "x": -882.8,
+   "y": -3052.6,
+   "s": 88.9,
+   "drive_in": 82.9,
+   "drive_out": 14688.0,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n10046098563",
+    "n1360292601"
+   ],
+   "road": "",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing:island": "yes",
+    "crossing:markings": "dots",
+    "crossing_ref": "pelican",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "signal_missing_in_game",
+   "x": -882.8,
+   "y": -3052.6,
+   "s": 88.9,
+   "drive_in": 82.9,
+   "drive_out": 14688.0,
+   "real_kind": "crossing",
+   "road": "",
+   "osm": [
+    "n10046098563",
+    "n10046098564",
+    "n1360292601",
+    "n8901013470"
+   ]
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": -800.4,
+   "y": -2853.7,
+   "s": 306.5,
+   "drive_in": 299.7,
+   "drive_out": 14462.6,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n2940207525",
+    "n2940207524"
+   ],
+   "road": "Hampton Court Way",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing:island": "no",
+    "crossing_ref": "toucan",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "signal_missing_in_game",
+   "x": -800.4,
+   "y": -2853.7,
+   "s": 306.5,
+   "drive_in": 299.7,
+   "drive_out": 14462.6,
+   "real_kind": "crossing",
+   "road": "Hampton Court Way",
+   "osm": [
+    "n2940207524",
+    "n2940207525"
+   ]
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": -760.3,
+   "y": -2761.9,
+   "s": 382.0,
+   "drive_out": 14369.4,
+   "real_kind": "zebra",
+   "on_route": false,
+   "dirs": [],
+   "osm": [
+    "n1360292596",
+    "n1360292603"
+   ],
+   "road": "Hampton Court Road",
+   "tags": {
+    "crossing": "uncontrolled",
+    "crossing:island": "no",
+    "crossing_ref": "zebra"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": -805.4,
+   "y": -2767.1,
+   "s": 404.4,
+   "drive_in": 394.2,
+   "drive_out": 14332.3,
+   "real_kind": "zebra",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n6355132382",
+    "n6355132380"
+   ],
+   "road": "Hampton Court Road",
+   "tags": {
+    "crossing": "uncontrolled",
+    "crossing:island": "separate",
+    "crossing:markings": "zebra;dots",
+    "crossing_ref": "zebra",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_not_in_reality",
+   "x": -1056.0,
+   "y": -2531.1,
+   "s": 748.2,
+   "drive_in": 738.6,
+   "drive_out": 13989.2,
+   "game_crossing": 111,
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "signal"
+  },
+  {
+   "type": "signal_not_in_reality",
+   "x": -1056.0,
+   "y": -2531.1,
+   "s": 748.2,
+   "drive_in": 738.6,
+   "drive_out": 13989.2,
+   "game_signal": 72,
+   "game_name": "Hampton Court Road crossing",
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "crossing"
+  },
+  {
+   "type": "crossing_not_in_reality",
+   "x": -1749.5,
+   "y": -2062.7,
+   "s": 1589.0,
+   "drive_in": 1578.9,
+   "drive_out": 13148.2,
+   "game_crossing": 124,
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "signal"
+  },
+  {
+   "type": "signal_not_in_reality",
+   "x": -1749.5,
+   "y": -2062.7,
+   "s": 1589.0,
+   "drive_in": 1578.9,
+   "drive_out": 13148.2,
+   "game_signal": 79,
+   "game_name": "Hampton Court Road crossing",
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "crossing"
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": -1927.9,
+   "y": -1972.2,
+   "s": 1789.2,
+   "drive_in": 1779.0,
+   "drive_out": 12947.4,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n1654482088"
+   ],
+   "road": "Hampton Court Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "crossing_ref": "pelican"
+   }
+  },
+  {
+   "type": "signal_missing_in_game",
+   "x": -1927.9,
+   "y": -1972.2,
+   "s": 1789.2,
+   "drive_in": 1779.0,
+   "drive_out": 12947.4,
+   "real_kind": "crossing",
+   "road": "Hampton Court Road",
+   "osm": [
+    "n1654482088"
+   ]
+  },
+  {
+   "type": "crossing_not_in_reality",
+   "x": -2040.5,
+   "y": -1941.7,
+   "s": 1905.9,
+   "drive_in": 1895.7,
+   "drive_out": 12830.2,
+   "game_crossing": 35,
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "signal"
+  },
+  {
+   "type": "signal_not_in_reality",
+   "x": -2048.6,
+   "y": -1940.3,
+   "s": 1914.1,
+   "drive_in": 1904.1,
+   "drive_out": 12824.3,
+   "game_signal": 21,
+   "game_name": "Church Street / Thames Street",
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "junction"
+  },
+  {
+   "type": "crossing_not_in_reality",
+   "x": -2058.4,
+   "y": -1726.3,
+   "s": 2142.6,
+   "drive_in": 2133.9,
+   "drive_out": 12598.5,
+   "game_crossing": 148,
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "signal"
+  },
+  {
+   "type": "signal_not_in_reality",
+   "x": -2058.4,
+   "y": -1726.3,
+   "s": 2142.6,
+   "drive_in": 2133.9,
+   "drive_out": 12598.5,
+   "game_signal": 94,
+   "game_name": "Church Street crossing",
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "crossing"
+  },
+  {
+   "type": "crossing_not_in_reality",
+   "x": -1977.2,
+   "y": -1291.6,
+   "s": 2599.6,
+   "drive_in": 2589.8,
+   "drive_out": 12140.7,
+   "game_crossing": 166,
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "zebra"
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": -1981.6,
+   "y": -1272.9,
+   "s": 2618.7,
+   "drive_in": 2608.9,
+   "drive_out": 12121.5,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n8100834670"
+   ],
+   "road": "High Street Hampton",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing:island": "no",
+    "crossing_ref": "toucan",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "signal_missing_in_game",
+   "x": -1981.6,
+   "y": -1272.9,
+   "s": 2618.7,
+   "drive_in": 2608.9,
+   "drive_out": 12121.5,
+   "real_kind": "crossing",
+   "road": "High Street Hampton",
+   "osm": [
+    "n8100834670"
+   ]
+  },
+  {
+   "type": "crossing_displaced",
+   "x": -1982.1,
+   "y": -929.0,
+   "s": 2963.9,
+   "drive_in": 2954.8,
+   "drive_out": 11776.9,
+   "game_crossing": 34,
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "signal",
+   "real_kind": "signal",
+   "osm": [
+    "n208545331"
+   ],
+   "road": "High Street Hampton",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing:island": "no",
+    "crossing_ref": "pelican",
+    "tactile_paving": "yes"
+   },
+   "real_x": -1982.6,
+   "real_y": -934.1,
+   "shift": 5.1
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": -1994.9,
+   "y": -917.6,
+   "s": 2972.9,
+   "drive_in": 2964.1,
+   "drive_out": 11768.2,
+   "real_kind": "signal",
+   "on_route": false,
+   "dirs": [],
+   "osm": [
+    "n8100834666"
+   ],
+   "road": "Uxbridge Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing:island": "yes",
+    "crossing_ref": "pelican",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": -1979.0,
+   "y": -908.2,
+   "s": 2984.9,
+   "drive_in": 2976.0,
+   "drive_out": 11756.1,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n8902381965"
+   ],
+   "road": "High Street Hampton Hill",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing:island": "no",
+    "crossing_ref": "pelican",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": -1934.9,
+   "y": -686.0,
+   "s": 3211.5,
+   "drive_in": 3202.7,
+   "drive_out": 11529.6,
+   "real_kind": "zebra",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n8108038885"
+   ],
+   "road": "High Street Hampton Hill",
+   "tags": {
+    "crossing": "uncontrolled",
+    "crossing:island": "no",
+    "crossing_ref": "zebra",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": -1833.7,
+   "y": -467.5,
+   "s": 3453.0,
+   "drive_in": 3444.8,
+   "drive_out": 11288.7,
+   "real_kind": "zebra",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n2983603763"
+   ],
+   "road": "High Street Hampton Hill",
+   "tags": {
+    "crossing": "uncontrolled",
+    "crossing:island": "no",
+    "crossing_ref": "zebra",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_not_in_reality",
+   "x": -1710.8,
+   "y": -239.6,
+   "s": 3712.6,
+   "drive_in": 3704.0,
+   "drive_out": 11028.8,
+   "game_crossing": 160,
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "signal"
+  },
+  {
+   "type": "signal_not_in_reality",
+   "x": -1710.8,
+   "y": -239.6,
+   "s": 3712.6,
+   "drive_in": 3704.0,
+   "drive_out": 11028.8,
+   "game_signal": 103,
+   "game_name": "High Street Hampton Hill crossing",
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "crossing"
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": -1660.2,
+   "y": -119.8,
+   "s": 3842.5,
+   "drive_in": 3834.5,
+   "drive_out": 10899.0,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n8003122585"
+   ],
+   "road": "High Street",
+   "tags": {
+    "crossing": "traffic_signals",
+    "crossing:island": "no",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": -1668.2,
+   "y": -106.3,
+   "s": 3851.9,
+   "drive_in": 3839.3,
+   "drive_out": 10895.6,
+   "real_kind": "signal",
+   "on_route": false,
+   "dirs": [],
+   "osm": [
+    "n8003122586"
+   ],
+   "road": "Park Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "crossing:island": "no",
+    "crossing:markings": "yes",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": -1652.5,
+   "y": -101.0,
+   "s": 3853.5,
+   "drive_in": 3848.1,
+   "drive_out": 10889.2,
+   "real_kind": "signal",
+   "on_route": false,
+   "dirs": [],
+   "osm": [
+    "n8003122584"
+   ],
+   "road": "High Street",
+   "tags": {
+    "crossing": "traffic_signals",
+    "crossing:island": "no",
+    "crossing:markings": "yes",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": -1647.5,
+   "y": -113.2,
+   "s": 3862.0,
+   "drive_in": 3853.2,
+   "drive_out": 10886.4,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n8003122583"
+   ],
+   "road": "Hampton Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "crossing:island": "no",
+    "crossing:markings": "yes",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": -1402.6,
+   "y": -199.7,
+   "s": 4122.0,
+   "drive_in": 4113.8,
+   "drive_out": 10626.8,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n2807222321"
+   ],
+   "road": "Hampton Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing:island": "no"
+   }
+  },
+  {
+   "type": "signal_missing_in_game",
+   "x": -1402.6,
+   "y": -199.7,
+   "s": 4122.0,
+   "drive_in": 4113.8,
+   "drive_out": 10626.8,
+   "real_kind": "crossing",
+   "road": "Hampton Road",
+   "osm": [
+    "n2807222321"
+   ]
+  },
+  {
+   "type": "informal_crossing_missing_in_game",
+   "x": -1312.8,
+   "y": -238.8,
+   "s": 4220.0,
+   "drive_in": 4211.7,
+   "drive_out": 10528.8,
+   "real_kind": "unmarked",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n8798386426"
+   ],
+   "road": "Hampton Road",
+   "tags": {
+    "crossing": "unmarked",
+    "crossing:island": "yes",
+    "tactile_paving": "no"
+   }
+  },
+  {
+   "type": "informal_crossing_missing_in_game",
+   "x": -1206.4,
+   "y": -279.9,
+   "s": 4334.3,
+   "drive_in": 4325.6,
+   "drive_out": 10414.1,
+   "real_kind": "unmarked",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n8798386401"
+   ],
+   "road": "Hampton Road",
+   "tags": {
+    "crossing": "unmarked",
+    "crossing:island": "yes",
+    "tactile_paving": "no"
+   }
+  },
+  {
+   "type": "informal_crossing_missing_in_game",
+   "x": -1134.7,
+   "y": -292.7,
+   "s": 4407.1,
+   "drive_in": 4398.4,
+   "drive_out": 10341.3,
+   "real_kind": "unmarked",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n8798386425"
+   ],
+   "road": "Hampton Road",
+   "tags": {
+    "crossing": "unmarked",
+    "crossing:island": "yes",
+    "tactile_paving": "no"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": -1048.5,
+   "y": -306.3,
+   "s": 4494.4,
+   "drive_in": 4485.7,
+   "drive_out": 10254.0,
+   "real_kind": "marked",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n8798386419"
+   ],
+   "road": "Hampton Road",
+   "tags": {
+    "crossing": "marked",
+    "crossing:island": "no",
+    "tactile_paving": "yes"
+   },
+   "sure": false
+  },
+  {
+   "type": "informal_crossing_missing_in_game",
+   "x": -905.6,
+   "y": -339.1,
+   "s": 4641.1,
+   "drive_in": 4632.6,
+   "drive_out": 10107.5,
+   "real_kind": "unmarked",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n8913269843"
+   ],
+   "road": "Hampton Road",
+   "tags": {
+    "crossing": "unmarked",
+    "crossing:island": "yes",
+    "tactile_paving": "no"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": -675.0,
+   "y": -413.2,
+   "s": 4883.6,
+   "drive_in": 4875.2,
+   "drive_out": 9866.5,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n8013862345"
+   ],
+   "road": "Hampton Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "crossing_ref": "pelican",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": -670.3,
+   "y": -405.6,
+   "s": 4885.4,
+   "drive_in": 4878.0,
+   "drive_out": 9866.6,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in"
+   ],
+   "osm": [
+    "n3617009148",
+    "n8013862338"
+   ],
+   "road": "Stanley Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "tactile_paving": "yes",
+    "crossing_ref": "pelican"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": -673.4,
+   "y": -422.8,
+   "s": 4888.5,
+   "drive_in": 4879.4,
+   "drive_out": 9859.9,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n3617009145"
+   ],
+   "road": "Hampton Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "crossing_ref": "pelican",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": -660.5,
+   "y": -440.3,
+   "s": 4907.6,
+   "drive_in": 4901.6,
+   "drive_out": 9840.5,
+   "real_kind": "signal",
+   "on_route": false,
+   "dirs": [],
+   "osm": [
+    "n8013862363"
+   ],
+   "road": "Queen's Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing_ref": "pelican",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": -646.8,
+   "y": -435.4,
+   "s": 4919.2,
+   "drive_in": 4911.2,
+   "drive_out": 9829.9,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n8013862356"
+   ],
+   "road": "Broad Street",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing_ref": "pelican",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": -652.3,
+   "y": -451.0,
+   "s": 4921.7,
+   "drive_in": 4914.0,
+   "drive_out": 9831.3,
+   "real_kind": "signal",
+   "on_route": false,
+   "dirs": [],
+   "osm": [
+    "n3617009151"
+   ],
+   "road": "Queen's Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing_ref": "pelican",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": -637.1,
+   "y": -430.6,
+   "s": 4925.4,
+   "drive_in": 4917.1,
+   "drive_out": 9821.5,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n3617009149"
+   ],
+   "road": "Broad Street",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing_ref": "pelican",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": -567.4,
+   "y": -446.8,
+   "s": 4998.5,
+   "drive_in": 4989.6,
+   "drive_out": 9749.0,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n5931312306"
+   ],
+   "road": "Broad Street",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing:island": "no",
+    "crossing:markings": "dots",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "signal_missing_in_game",
+   "x": -567.4,
+   "y": -446.8,
+   "s": 4998.5,
+   "drive_in": 4989.6,
+   "drive_out": 9749.0,
+   "real_kind": "crossing",
+   "road": "Broad Street",
+   "osm": [
+    "n5931312306"
+   ]
+  },
+  {
+   "type": "crossing_displaced",
+   "x": -426.4,
+   "y": -449.5,
+   "s": 5139.8,
+   "drive_in": 5130.4,
+   "drive_out": 9607.4,
+   "game_crossing": 149,
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "signal",
+   "real_kind": "signal",
+   "osm": [
+    "n7984254063"
+   ],
+   "road": "Broad Street",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing:island": "yes",
+    "crossing:markings": "dots",
+    "tactile_paving": "yes"
+   },
+   "real_x": -414.5,
+   "real_y": -447.3,
+   "shift": 12.1
+  },
+  {
+   "type": "signal_wrong_kind",
+   "x": -426.4,
+   "y": -449.5,
+   "s": 5139.8,
+   "drive_in": 5130.4,
+   "drive_out": 9607.4,
+   "game_signal": 95,
+   "game_name": "Broad Street crossing",
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "crossing",
+   "real_kind": "junction",
+   "osm": [
+    "n7984254063",
+    "n7984254064",
+    "n7984254065",
+    "n7984254066",
+    "n7984254067",
+    "n7984254068",
+    "n7984254070",
+    "n7984254071"
+   ],
+   "road": "Broad Street / Church Road / The Causeway"
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": -406.4,
+   "y": -433.3,
+   "s": 5163.3,
+   "drive_in": 5154.1,
+   "drive_out": 9583.4,
+   "real_kind": "signal",
+   "on_route": false,
+   "dirs": [],
+   "osm": [
+    "n7984254064"
+   ],
+   "road": "Church Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing:island": "no",
+    "crossing:markings": "dots",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": -382.5,
+   "y": -453.4,
+   "s": 5180.4,
+   "drive_in": 5170.7,
+   "drive_out": 9566.6,
+   "real_kind": "signal",
+   "on_route": false,
+   "dirs": [],
+   "osm": [
+    "n7984254067"
+   ],
+   "road": "The Causeway",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing:island": "no",
+    "crossing:markings": "dots",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": -382.1,
+   "y": -437.5,
+   "s": 5185.8,
+   "drive_in": 5176.1,
+   "drive_out": 9561.1,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n7984254070"
+   ],
+   "road": "Broad Street",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing:island": "yes",
+    "crossing:markings": "dots",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "informal_crossing_missing_in_game",
+   "x": -321.8,
+   "y": -413.1,
+   "s": 5250.8,
+   "drive_in": 5241.2,
+   "drive_out": 9496.1,
+   "real_kind": "unmarked",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n7984254072"
+   ],
+   "road": "Broad Street",
+   "tags": {
+    "crossing": "unmarked",
+    "crossing:island": "yes"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": -298.5,
+   "y": -427.4,
+   "s": 5268.0,
+   "drive_in": 5260.1,
+   "drive_out": 9474.5,
+   "real_kind": "zebra",
+   "on_route": false,
+   "dirs": [],
+   "osm": [
+    "n3027872776",
+    "n3027872777"
+   ],
+   "road": "Park Road",
+   "tags": {
+    "crossing": "marked",
+    "crossing:island": "yes",
+    "crossing:markings": "yes",
+    "crossing_ref": "zebra",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": -271.3,
+   "y": -388.0,
+   "s": 5312.2,
+   "drive_in": 5298.4,
+   "drive_out": 9436.5,
+   "real_kind": "zebra",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n8104408953",
+    "n3027872781"
+   ],
+   "road": "",
+   "tags": {
+    "crossing": "uncontrolled",
+    "crossing:island": "no",
+    "crossing_ref": "zebra",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_not_in_reality",
+   "x": -248.4,
+   "y": -365.9,
+   "s": 5344.2,
+   "drive_in": 5330.0,
+   "drive_out": 9404.4,
+   "game_crossing": 3,
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "signal"
+  },
+  {
+   "type": "signal_not_in_reality",
+   "x": -244.1,
+   "y": -360.9,
+   "s": 5350.8,
+   "drive_in": 5336.8,
+   "drive_out": 9398.2,
+   "game_signal": 2,
+   "game_name": "High Street / Waldegrave Road",
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "junction"
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": -254.8,
+   "y": -341.0,
+   "s": 5353.2,
+   "drive_in": 5340.5,
+   "drive_out": 9395.3,
+   "real_kind": "zebra",
+   "on_route": false,
+   "dirs": [],
+   "osm": [
+    "n2261521293"
+   ],
+   "road": "Waldegrave Road",
+   "tags": {
+    "crossing": "uncontrolled",
+    "crossing:island": "yes",
+    "crossing_ref": "zebra",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": -180.0,
+   "y": -326.0,
+   "s": 5424.5,
+   "drive_in": 5411.4,
+   "drive_out": 9325.4,
+   "real_kind": "marked",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n1211908209"
+   ],
+   "road": "High Street",
+   "tags": {
+    "crossing": "marked",
+    "crossing:island": "no",
+    "tactile_paving": "yes"
+   },
+   "sure": false
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 71.7,
+   "y": -312.2,
+   "s": 5676.7,
+   "drive_in": 5663.7,
+   "drive_out": 9073.3,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n4433022240"
+   ],
+   "road": "High Street",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing:island": "no",
+    "crossing:markings": "dots",
+    "crossing_ref": "pelican",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "signal_missing_in_game",
+   "x": 71.7,
+   "y": -312.2,
+   "s": 5676.7,
+   "drive_in": 5663.7,
+   "drive_out": 9073.3,
+   "real_kind": "crossing",
+   "road": "High Street",
+   "osm": [
+    "n4433022240"
+   ]
+  },
+  {
+   "type": "informal_crossing_missing_in_game",
+   "x": 150.3,
+   "y": -300.0,
+   "s": 5756.3,
+   "drive_in": 5743.1,
+   "drive_out": 8993.5,
+   "real_kind": "unmarked",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n14053389531"
+   ],
+   "road": "High Street",
+   "tags": {
+    "crossing": "unmarked",
+    "crossing:island": "yes",
+    "crossing:markings": "no",
+    "tactile_paving": "no"
+   }
+  },
+  {
+   "type": "crossing_displaced",
+   "x": 412.3,
+   "y": -146.6,
+   "s": 6076.6,
+   "drive_in": 6062.1,
+   "drive_out": 8672.3,
+   "game_crossing": 0,
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "signal",
+   "real_kind": "signal",
+   "osm": [
+    "n8882658202"
+   ],
+   "road": "Ferry Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing:island": "no",
+    "crossing_ref": "pelican",
+    "tactile_paving": "yes"
+   },
+   "real_x": 425.5,
+   "real_y": -133.0,
+   "shift": 18.9
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 429.2,
+   "y": -143.3,
+   "s": 6090.4,
+   "drive_in": 6077.7,
+   "drive_out": 8659.3,
+   "real_kind": "signal",
+   "on_route": false,
+   "dirs": [],
+   "osm": [
+    "n8013351670"
+   ],
+   "road": "",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing_ref": "pelican",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_displaced",
+   "x": 448.0,
+   "y": -150.8,
+   "s": 6099.8,
+   "drive_in": 6082.0,
+   "drive_out": 8655.4,
+   "game_crossing": 1,
+   "on_route": false,
+   "dirs": [],
+   "game_kind": "signal",
+   "real_kind": "signal",
+   "osm": [
+    "n8013351669"
+   ],
+   "road": "Kingston Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing:island": "no",
+    "crossing_ref": "pelican",
+    "tactile_paving": "yes"
+   },
+   "real_x": 438.3,
+   "real_y": -136.7,
+   "shift": 17.1
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 439.8,
+   "y": -118.9,
+   "s": 6106.3,
+   "drive_in": 6091.5,
+   "drive_out": 8641.3,
+   "real_kind": "signal",
+   "on_route": false,
+   "dirs": [],
+   "osm": [
+    "n8013351668"
+   ],
+   "road": "Ferry Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing:island": "no",
+    "crossing_ref": "pelican",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 425.0,
+   "y": -117.4,
+   "s": 6116.2,
+   "drive_in": 6097.0,
+   "drive_out": 8635.1,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n8013351663"
+   ],
+   "road": "Manor Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing:island": "no",
+    "crossing_ref": "pelican",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "informal_crossing_missing_in_game",
+   "x": 279.4,
+   "y": 33.0,
+   "s": 6334.0,
+   "drive_in": 6313.9,
+   "drive_out": 8416.5,
+   "real_kind": "unmarked",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n11151991817"
+   ],
+   "road": "Manor Road",
+   "tags": {
+    "crossing": "unmarked",
+    "crossing:island": "yes",
+    "crossing:markings": "no"
+   }
+  },
+  {
+   "type": "informal_crossing_missing_in_game",
+   "x": 164.9,
+   "y": 203.1,
+   "s": 6542.1,
+   "drive_in": 6522.8,
+   "drive_out": 8209.5,
+   "real_kind": "unmarked",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n11151991818"
+   ],
+   "road": "Twickenham Road",
+   "tags": {
+    "crossing": "unmarked",
+    "crossing:island": "yes",
+    "crossing:markings": "no"
+   }
+  },
+  {
+   "type": "crossing_not_in_reality",
+   "x": 80.0,
+   "y": 300.0,
+   "s": 6671.1,
+   "drive_in": 6651.8,
+   "drive_out": 8080.3,
+   "game_crossing": 112,
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "zebra"
+  },
+  {
+   "type": "informal_crossing_missing_in_game",
+   "x": 47.9,
+   "y": 408.4,
+   "s": 6788.0,
+   "drive_in": 6770.2,
+   "drive_out": 7965.1,
+   "real_kind": "unmarked",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n1508792515"
+   ],
+   "road": "Strawberry Vale",
+   "tags": {
+    "crossing": "unmarked",
+    "crossing:island": "yes"
+   }
+  },
+  {
+   "type": "informal_crossing_missing_in_game",
+   "x": 55.2,
+   "y": 453.3,
+   "s": 6833.7,
+   "drive_in": 6815.5,
+   "drive_out": 7919.1,
+   "real_kind": "unmarked",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n11151991823"
+   ],
+   "road": "Strawberry Vale",
+   "tags": {
+    "crossing": "unmarked"
+   }
+  },
+  {
+   "type": "crossing_not_in_reality",
+   "x": -7.1,
+   "y": 651.6,
+   "s": 7044.0,
+   "drive_in": 7025.0,
+   "drive_out": 7708.0,
+   "game_crossing": 126,
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "signal"
+  },
+  {
+   "type": "signal_not_in_reality",
+   "x": -7.1,
+   "y": 651.6,
+   "s": 7044.0,
+   "drive_in": 7025.0,
+   "drive_out": 7708.0,
+   "game_signal": 81,
+   "game_name": "Strawberry Vale crossing",
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "crossing"
+  },
+  {
+   "type": "crossing_wrong_kind",
+   "x": -170.6,
+   "y": 1034.6,
+   "s": 7462.1,
+   "drive_in": 7443.3,
+   "drive_out": 7290.3,
+   "game_crossing": 14,
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "signal",
+   "real_kind": "unmarked",
+   "osm": [
+    "n8034323960"
+   ],
+   "road": "Strawberry Vale",
+   "tags": {
+    "crossing": "unmarked",
+    "crossing:island": "yes",
+    "crossing:markings": "no"
+   },
+   "real_x": -169.6,
+   "real_y": 1031.9,
+   "shift": 2.8
+  },
+  {
+   "type": "signal_not_in_reality",
+   "x": -182.1,
+   "y": 1038.0,
+   "s": 7469.1,
+   "drive_in": 7448.5,
+   "drive_out": 7286.2,
+   "game_signal": 8,
+   "game_name": "Cross Deep / Waldegrave Road",
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "junction"
+  },
+  {
+   "type": "crossing_wrong_kind",
+   "x": -171.2,
+   "y": 1048.4,
+   "s": 7476.5,
+   "drive_in": 7457.7,
+   "drive_out": 7277.2,
+   "game_crossing": 15,
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "signal",
+   "real_kind": "zebra",
+   "osm": [
+    "n8034323952"
+   ],
+   "road": "Cross Deep",
+   "tags": {
+    "crossing": "uncontrolled",
+    "crossing:island": "yes",
+    "crossing_ref": "zebra",
+    "tactile_paving": "yes"
+   },
+   "real_x": -169.0,
+   "real_y": 1061.9,
+   "shift": 13.7
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": -99.1,
+   "y": 1331.7,
+   "s": 7775.8,
+   "drive_in": 7757.8,
+   "drive_out": 6978.8,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n7992867109"
+   ],
+   "road": "Cross Deep",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing:island": "no",
+    "crossing_ref": "puffin",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "signal_missing_in_game",
+   "x": -99.1,
+   "y": 1331.7,
+   "s": 7775.8,
+   "drive_in": 7757.8,
+   "drive_out": 6978.8,
+   "real_kind": "crossing",
+   "road": "Cross Deep",
+   "osm": [
+    "n7992867109"
+   ]
+  },
+  {
+   "type": "crossing_displaced",
+   "x": 40.1,
+   "y": 1683.1,
+   "s": 8156.4,
+   "drive_in": 8137.5,
+   "drive_out": 6597.1,
+   "game_crossing": 7,
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "signal",
+   "real_kind": "signal",
+   "osm": [
+    "n3625739251",
+    "n3625739276"
+   ],
+   "road": "Cross Deep",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing:markings": "dots",
+    "crossing:signals": "yes",
+    "crossing_ref": "toucan"
+   },
+   "real_x": 39.1,
+   "real_y": 1706.4,
+   "shift": 23.3
+  },
+  {
+   "type": "crossing_not_in_reality",
+   "x": 43.9,
+   "y": 1720.2,
+   "s": 8192.1,
+   "drive_in": 8174.5,
+   "drive_out": 6559.3,
+   "game_crossing": 6,
+   "on_route": true,
+   "dirs": [
+    "out"
+   ],
+   "game_kind": "signal"
+  },
+  {
+   "type": "crossing_displaced",
+   "x": 27.8,
+   "y": 1725.0,
+   "s": 8202.1,
+   "drive_in": 8178.1,
+   "drive_out": 6562.8,
+   "game_crossing": 5,
+   "on_route": false,
+   "dirs": [],
+   "game_kind": "signal",
+   "real_kind": "signal",
+   "osm": [
+    "n3625739255",
+    "n3625739250"
+   ],
+   "road": "Heath Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing:markings": "dots",
+    "crossing:signals": "yes",
+    "crossing_ref": "toucan",
+    "tactile_paving": "yes"
+   },
+   "real_x": 20.9,
+   "real_y": 1717.8,
+   "shift": 8.4
+  },
+  {
+   "type": "crossing_displaced",
+   "x": 39.9,
+   "y": 1730.3,
+   "s": 8208.8,
+   "drive_in": 8186.2,
+   "drive_out": 6558.0,
+   "game_crossing": 4,
+   "on_route": true,
+   "dirs": [
+    "in"
+   ],
+   "game_kind": "signal",
+   "real_kind": "signal",
+   "osm": [
+    "n297708",
+    "n3625739252"
+   ],
+   "road": "King Street",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing:markings": "dots",
+    "crossing:signals": "yes",
+    "crossing_ref": "toucan"
+   },
+   "real_x": 46.8,
+   "real_y": 1727.9,
+   "shift": 4.8
+  },
+  {
+   "type": "signal_missing_in_game",
+   "x": 101.6,
+   "y": 1768.9,
+   "s": 8281.2,
+   "drive_in": 8258.5,
+   "drive_out": 6483.2,
+   "real_kind": "crossing",
+   "road": "King Street",
+   "osm": [
+    "n10908722583",
+    "n10908722584",
+    "n3950944644",
+    "n3950944658"
+   ]
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 102.2,
+   "y": 1769.4,
+   "s": 8281.9,
+   "drive_in": 8259.1,
+   "drive_out": 6482.4,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n3950944658",
+    "n3950944644"
+   ],
+   "road": "King Street",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing:signals": "yes",
+    "crossing_ref": "pelican",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 145.4,
+   "y": 1863.8,
+   "s": 8389.1,
+   "drive_in": 8364.1,
+   "drive_out": 6373.4,
+   "real_kind": "signal",
+   "on_route": false,
+   "dirs": [],
+   "osm": [
+    "n3950944721"
+   ],
+   "road": "London Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing_ref": "pelican",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 150.3,
+   "y": 1873.3,
+   "s": 8397.5,
+   "drive_in": 8373.1,
+   "drive_out": 6365.2,
+   "real_kind": "signal",
+   "on_route": false,
+   "dirs": [],
+   "osm": [
+    "n3950944734"
+   ],
+   "road": "London Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing_ref": "pelican",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 160.9,
+   "y": 1868.0,
+   "s": 8398.7,
+   "drive_in": 8375.0,
+   "drive_out": 6363.7,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n3950944730"
+   ],
+   "road": "York Street",
+   "tags": {
+    "crossing": "traffic_signals",
+    "crossing_ref": "pelican"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 259.7,
+   "y": 1963.6,
+   "s": 8538.2,
+   "drive_in": 8515.1,
+   "drive_out": 6224.7,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n248081400"
+   ],
+   "road": "Arragon Road/York Street",
+   "tags": {
+    "crossing": "traffic_signals",
+    "crossing:island": "no",
+    "crossing_ref": "pelican",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 275.5,
+   "y": 1973.7,
+   "s": 8557.0,
+   "drive_in": 8533.9,
+   "drive_out": 6206.0,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n297700"
+   ],
+   "road": "York Street",
+   "tags": {
+    "crossing": "traffic_signals",
+    "crossing:island": "no",
+    "crossing_ref": "pelican",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 368.2,
+   "y": 2032.4,
+   "s": 8666.8,
+   "drive_in": 8643.7,
+   "drive_out": 6096.1,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n7630469668"
+   ],
+   "road": "Richmond Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing:island": "no",
+    "crossing_ref": "puffin",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "signal_missing_in_game",
+   "x": 368.3,
+   "y": 2032.5,
+   "s": 8666.9,
+   "drive_in": 8643.8,
+   "drive_out": 6096.0,
+   "real_kind": "crossing",
+   "road": "Richmond Road",
+   "osm": [
+    "n7630469667",
+    "n7630469668",
+    "n7630469669"
+   ]
+  },
+  {
+   "type": "crossing_displaced",
+   "x": 489.4,
+   "y": 2132.4,
+   "s": 8823.9,
+   "drive_in": 8800.7,
+   "drive_out": 5938.8,
+   "game_crossing": 98,
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "signal",
+   "real_kind": "signal",
+   "osm": [
+    "n1198275742"
+   ],
+   "road": "Richmond Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing:island": "no",
+    "crossing_ref": "pelican",
+    "tactile_paving": "yes"
+   },
+   "real_x": 508.9,
+   "real_y": 2149.8,
+   "shift": 26.1
+  },
+  {
+   "type": "signal_displaced",
+   "x": 489.4,
+   "y": 2132.4,
+   "s": 8823.9,
+   "drive_in": 8800.7,
+   "drive_out": 5938.8,
+   "game_signal": 66,
+   "game_name": "Richmond Road crossing",
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "real_x": 508.9,
+   "real_y": 2149.8,
+   "shift": 26.1,
+   "osm": [
+    "n1198275742"
+   ],
+   "road": "Richmond Road"
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 744.4,
+   "y": 2346.1,
+   "s": 9157.8,
+   "drive_in": 9134.9,
+   "drive_out": 5605.5,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n297670"
+   ],
+   "road": "Richmond Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing:island": "no",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "signal_missing_in_game",
+   "x": 744.5,
+   "y": 2346.0,
+   "s": 9157.8,
+   "drive_in": 9134.9,
+   "drive_out": 5605.4,
+   "real_kind": "crossing",
+   "road": "Richmond Road",
+   "osm": [
+    "n297670",
+    "n8901720295",
+    "n8901720296"
+   ]
+  },
+  {
+   "type": "crossing_not_in_reality",
+   "x": 806.5,
+   "y": 2372.9,
+   "s": 9225.4,
+   "drive_in": 9202.6,
+   "drive_out": 5537.8,
+   "game_crossing": 19,
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "signal"
+  },
+  {
+   "type": "crossing_wrong_kind",
+   "x": 811.1,
+   "y": 2382.8,
+   "s": 9232.0,
+   "drive_in": 9210.2,
+   "drive_out": 5530.6,
+   "game_crossing": 18,
+   "on_route": false,
+   "dirs": [],
+   "game_kind": "signal",
+   "real_kind": "unmarked",
+   "osm": [
+    "n9416673618"
+   ],
+   "road": "Crown Road",
+   "tags": {
+    "crossing": "unmarked",
+    "crossing:island": "yes",
+    "tactile_paving": "yes"
+   },
+   "real_x": 810.3,
+   "real_y": 2390.9,
+   "shift": 8.1
+  },
+  {
+   "type": "signal_not_in_reality",
+   "x": 812.1,
+   "y": 2376.3,
+   "s": 9232.0,
+   "drive_in": 9209.1,
+   "drive_out": 5531.6,
+   "game_signal": 10,
+   "game_name": "Richmond Road / Crown Road",
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "junction"
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 844.1,
+   "y": 2384.0,
+   "s": 9265.1,
+   "drive_in": 9242.1,
+   "drive_out": 5498.8,
+   "real_kind": "zebra",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n1198275678"
+   ],
+   "road": "Richmond Road",
+   "tags": {
+    "crossing": "marked",
+    "crossing:island": "no",
+    "crossing:markings": "ladder",
+    "crossing_ref": "zebra",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_not_in_reality",
+   "x": 959.3,
+   "y": 2420.7,
+   "s": 9386.0,
+   "drive_in": 9362.9,
+   "drive_out": 5377.6,
+   "game_crossing": 147,
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "zebra"
+  },
+  {
+   "type": "signal_missing_in_game",
+   "x": 1017.5,
+   "y": 2441.7,
+   "s": 9447.9,
+   "drive_in": 9424.8,
+   "drive_out": 5315.8,
+   "real_kind": "crossing",
+   "road": "Richmond Road",
+   "osm": [
+    "n1198275753",
+    "n8901720293",
+    "n8901720294"
+   ]
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 1017.7,
+   "y": 2441.7,
+   "s": 9448.1,
+   "drive_in": 9425.0,
+   "drive_out": 5315.6,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n1198275753"
+   ],
+   "road": "Richmond Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing:island": "no",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_not_in_reality",
+   "x": 1179.3,
+   "y": 2577.7,
+   "s": 9699.7,
+   "drive_in": 9673.9,
+   "drive_out": 5063.4,
+   "game_crossing": 144,
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "signal"
+  },
+  {
+   "type": "signal_not_in_reality",
+   "x": 1179.3,
+   "y": 2577.7,
+   "s": 9699.7,
+   "drive_in": 9673.9,
+   "drive_out": 5063.4,
+   "game_signal": 93,
+   "game_name": "Richmond Road crossing",
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "crossing"
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 1283.9,
+   "y": 2752.3,
+   "s": 9927.2,
+   "drive_in": 9901.0,
+   "drive_out": 4836.6,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n13661494886"
+   ],
+   "road": "Richmond Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing:island": "yes",
+    "crossing:markings": "dots",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 1277.8,
+   "y": 2774.4,
+   "s": 9940.2,
+   "drive_in": 9916.1,
+   "drive_out": 4823.1,
+   "real_kind": "signal",
+   "on_route": false,
+   "dirs": [],
+   "osm": [
+    "n7079696339"
+   ],
+   "road": "Rosslyn Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing_ref": "pelican",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 1380.5,
+   "y": 2827.8,
+   "s": 10056.7,
+   "drive_in": 10028.7,
+   "drive_out": 4710.6,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n13661903072"
+   ],
+   "road": "Richmond Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing:island": "no",
+    "crossing:markings": "dots",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "signal_missing_in_game",
+   "x": 1380.5,
+   "y": 2827.8,
+   "s": 10056.7,
+   "drive_in": 10028.7,
+   "drive_out": 4710.6,
+   "real_kind": "crossing",
+   "road": "Richmond Road",
+   "osm": [
+    "n13661903072"
+   ]
+  },
+  {
+   "type": "signal_missing_in_game",
+   "x": 1510.8,
+   "y": 2943.3,
+   "s": 10231.2,
+   "drive_in": 10202.8,
+   "drive_out": 4535.8,
+   "real_kind": "crossing",
+   "road": "Richmond Road",
+   "osm": [
+    "n7079728875",
+    "n7079728877",
+    "n7079728878"
+   ]
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 1511.0,
+   "y": 2943.5,
+   "s": 10231.5,
+   "drive_in": 10203.1,
+   "drive_out": 4535.5,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n7079728877"
+   ],
+   "road": "Richmond Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing:island": "no",
+    "crossing_ref": "pelican",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 1683.8,
+   "y": 3104.9,
+   "s": 10467.9,
+   "drive_in": 10439.4,
+   "drive_out": 4299.1,
+   "real_kind": "zebra",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n257345494"
+   ],
+   "road": "Bridge Street",
+   "tags": {
+    "crossing": "uncontrolled",
+    "crossing:island": "no",
+    "crossing:markings": "zebra",
+    "crossing_ref": "zebra",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 1733.0,
+   "y": 3114.1,
+   "s": 10515.4,
+   "drive_in": 10481.0,
+   "drive_out": 4259.2,
+   "real_kind": "zebra",
+   "on_route": false,
+   "dirs": [],
+   "osm": [
+    "n1763579342"
+   ],
+   "road": "Hill Rise",
+   "tags": {
+    "crossing": "uncontrolled",
+    "crossing:island": "no",
+    "crossing_ref": "zebra",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "signal_wrong_kind",
+   "x": 1723.7,
+   "y": 3129.0,
+   "s": 10515.4,
+   "drive_in": 10482.4,
+   "drive_out": 4255.6,
+   "game_signal": 12,
+   "game_name": "Bridge Street / Hill Street",
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "junction",
+   "real_kind": "crossing",
+   "osm": [
+    "n1198275686",
+    "n9599838356",
+    "n9599838357"
+   ],
+   "road": "Hill Street"
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 1702.0,
+   "y": 3170.6,
+   "s": 10555.7,
+   "drive_in": 10521.9,
+   "drive_out": 4212.7,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n1198275686"
+   ],
+   "road": "Hill Street",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing:island": "no",
+    "crossing:markings": "dots",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 1673.3,
+   "y": 3274.9,
+   "s": 10664.8,
+   "drive_in": 10631.1,
+   "drive_out": 4102.3,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "out"
+   ],
+   "osm": [
+    "n1057266825"
+   ],
+   "road": "Red Lion Street",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing_ref": "pelican",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 1664.3,
+   "y": 3277.7,
+   "s": 10669.6,
+   "drive_in": 10636.1,
+   "drive_out": 4105.1,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in"
+   ],
+   "osm": [
+    "n5912495573"
+   ],
+   "road": "Hill Street",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing_ref": "pelican",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 1671.4,
+   "y": 3283.9,
+   "s": 10677.4,
+   "drive_in": 10641.6,
+   "drive_out": 4099.1,
+   "real_kind": "signal",
+   "on_route": false,
+   "dirs": [],
+   "osm": [
+    "n5912495567"
+   ],
+   "road": "Red Lion Street",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing_ref": "pelican",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 1657.3,
+   "y": 3307.2,
+   "s": 10696.6,
+   "drive_in": 10663.1,
+   "real_kind": "zebra",
+   "on_route": false,
+   "dirs": [],
+   "osm": [
+    "n4830278971"
+   ],
+   "road": "King Street",
+   "tags": {
+    "crossing": "uncontrolled",
+    "crossing_ref": "zebra",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_displaced",
+   "x": 1710.0,
+   "y": 3349.3,
+   "s": 10761.2,
+   "drive_in": 10727.0,
+   "game_crossing": 143,
+   "on_route": true,
+   "dirs": [
+    "in"
+   ],
+   "game_kind": "signal",
+   "real_kind": "signal",
+   "osm": [
+    "n297518"
+   ],
+   "road": "George Street",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing_ref": "pelican",
+    "tactile_paving": "yes"
+   },
+   "real_x": 1698.0,
+   "real_y": 3339.9,
+   "shift": 15.3
+  },
+  {
+   "type": "signal_displaced",
+   "x": 1710.0,
+   "y": 3349.3,
+   "s": 10761.2,
+   "drive_in": 10727.0,
+   "game_signal": 92,
+   "game_name": "George Street crossing",
+   "dirs": [
+    "in"
+   ],
+   "real_x": 1696.6,
+   "real_y": 3338.8,
+   "shift": 17.0,
+   "osm": [
+    "n297518",
+    "n5912512037"
+   ],
+   "road": "George Street"
+  },
+  {
+   "type": "crossing_not_in_reality",
+   "x": 1956.0,
+   "y": 3346.5,
+   "s": 10939.1,
+   "drive_out": 3727.2,
+   "game_crossing": 22,
+   "on_route": true,
+   "dirs": [
+    "out"
+   ],
+   "game_kind": "signal"
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 1972.2,
+   "y": 3350.3,
+   "s": 10940.3,
+   "drive_out": 3718.8,
+   "real_kind": "zebra",
+   "on_route": false,
+   "dirs": [],
+   "osm": [
+    "n8080680710"
+   ],
+   "road": "Paradise Road",
+   "tags": {
+    "crossing": "uncontrolled",
+    "crossing:island": "no",
+    "crossing_ref": "zebra",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_wrong_kind",
+   "x": 1962.9,
+   "y": 3355.7,
+   "s": 10940.3,
+   "drive_out": 3715.9,
+   "game_crossing": 21,
+   "on_route": true,
+   "dirs": [
+    "out"
+   ],
+   "game_kind": "signal",
+   "real_kind": "zebra",
+   "osm": [
+    "n8080680709"
+   ],
+   "road": "Eton Street",
+   "tags": {
+    "crossing": "uncontrolled",
+    "crossing:island": "no",
+    "crossing_ref": "zebra",
+    "tactile_paving": "yes"
+   },
+   "real_x": 1961.5,
+   "real_y": 3362.2,
+   "shift": 6.5
+  },
+  {
+   "type": "signal_not_in_reality",
+   "x": 1962.0,
+   "y": 3349.3,
+   "s": 10940.3,
+   "drive_out": 3721.2,
+   "game_signal": 14,
+   "game_name": "Eton Street / Paradise Road",
+   "dirs": [
+    "out"
+   ],
+   "game_kind": "junction"
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 1854.8,
+   "y": 3473.0,
+   "s": 10951.9,
+   "drive_in": 10917.5,
+   "drive_out": 3558.9,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in"
+   ],
+   "osm": [
+    "n5912512039"
+   ],
+   "road": "George Street",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing_ref": "pelican",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 1854.7,
+   "y": 3483.0,
+   "s": 10960.6,
+   "drive_in": 10924.9,
+   "drive_out": 3555.2,
+   "real_kind": "signal",
+   "on_route": false,
+   "dirs": [],
+   "osm": [
+    "n5912512031"
+   ],
+   "road": "Duke Street",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing_ref": "pelican",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 1866.8,
+   "y": 3477.3,
+   "s": 10961.9,
+   "drive_in": 10928.3,
+   "drive_out": 3559.8,
+   "real_kind": "signal",
+   "on_route": false,
+   "dirs": [],
+   "osm": [
+    "n5912512034"
+   ],
+   "road": "",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing_ref": "pelican",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "signal_missing_in_game",
+   "x": 1860.9,
+   "y": 3481.3,
+   "s": 10962.3,
+   "drive_in": 10927.7,
+   "drive_out": 3556.0,
+   "real_kind": "junction",
+   "road": "Duke Street / George Street / The Square",
+   "osm": [
+    "n1198275751",
+    "n5912512030",
+    "n5912512031",
+    "n5912512034",
+    "n5912512035",
+    "n5912512039",
+    "n9599838395",
+    "n9599838396"
+   ]
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 1864.4,
+   "y": 3486.3,
+   "s": 10968.4,
+   "drive_in": 10933.8,
+   "drive_out": 3553.6,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in"
+   ],
+   "osm": [
+    "n5912512035"
+   ],
+   "road": "George Street",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing_ref": "pelican",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 1872.9,
+   "y": 3485.4,
+   "s": 10974.8,
+   "drive_in": 10938.5,
+   "drive_out": 3555.2,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "out"
+   ],
+   "osm": [
+    "n1198275751"
+   ],
+   "road": "The Square",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing_ref": "pelican",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_not_in_reality",
+   "x": 1904.6,
+   "y": 3570.1,
+   "s": 11063.0,
+   "drive_in": 11027.5,
+   "drive_out": 3464.5,
+   "game_crossing": 155,
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "signal"
+  },
+  {
+   "type": "signal_not_in_reality",
+   "x": 1904.6,
+   "y": 3570.1,
+   "s": 11063.0,
+   "drive_in": 11027.5,
+   "drive_out": 3464.5,
+   "game_signal": 99,
+   "game_name": "The Quadrant crossing",
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "crossing"
+  },
+  {
+   "type": "signal_missing_in_game",
+   "x": 1942.8,
+   "y": 3677.4,
+   "s": 11176.9,
+   "drive_in": 11141.5,
+   "drive_out": 3350.9,
+   "real_kind": "crossing",
+   "road": "The Quadrant",
+   "osm": [
+    "n3001651062",
+    "n9602257672",
+    "n9602257673"
+   ]
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 1943.0,
+   "y": 3678.0,
+   "s": 11177.5,
+   "drive_in": 11142.1,
+   "drive_out": 3350.2,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n3001651062"
+   ],
+   "road": "The Quadrant",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing:island": "no",
+    "crossing_ref": "pelican",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_displaced",
+   "x": 2017.9,
+   "y": 3789.6,
+   "s": 11313.2,
+   "drive_in": 11278.4,
+   "drive_out": 3215.2,
+   "game_crossing": 25,
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "signal",
+   "real_kind": "signal",
+   "osm": [
+    "n6211515767"
+   ],
+   "road": "Kew Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "no",
+    "crossing:island": "yes",
+    "crossing_ref": "pelican",
+    "tactile_paving": "yes"
+   },
+   "real_x": 2013.1,
+   "real_y": 3784.6,
+   "shift": 6.9
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 2073.9,
+   "y": 3839.5,
+   "s": 11382.5,
+   "drive_in": 11347.0,
+   "drive_out": 3140.1,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "out"
+   ],
+   "osm": [
+    "n822255556"
+   ],
+   "road": "",
+   "tags": {
+    "crossing": "traffic_signals",
+    "crossing_ref": "toucan"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 2061.9,
+   "y": 3846.3,
+   "s": 11388.4,
+   "drive_in": 11352.5,
+   "drive_out": 3145.6,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in"
+   ],
+   "osm": [
+    "n822255542"
+   ],
+   "road": "",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing_ref": "toucan"
+   }
+  },
+  {
+   "type": "signals_split_in_game",
+   "x": 2059.9,
+   "y": 3861.2,
+   "s": 11403.2,
+   "drive_in": 11367.6,
+   "drive_out": 3141.5,
+   "game_signals": [
+    58,
+    61
+   ],
+   "osm": [
+    "n1451902692",
+    "n295510",
+    "n30566099",
+    "n30566102",
+    "n822255542",
+    "n822255556",
+    "n8902296994",
+    "n8902298844",
+    "n8902298845",
+    "n8902298849"
+   ],
+   "road": "Richmond Circus / Twickenham Road"
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 2040.5,
+   "y": 3872.4,
+   "s": 11411.7,
+   "drive_in": 11376.1,
+   "real_kind": "signal",
+   "on_route": false,
+   "dirs": [],
+   "osm": [
+    "n30566099"
+   ],
+   "road": "Twickenham Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing_ref": "toucan"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 2053.4,
+   "y": 3885.4,
+   "s": 11422.8,
+   "drive_in": 11386.4,
+   "real_kind": "signal",
+   "on_route": false,
+   "dirs": [],
+   "osm": [
+    "n30566102"
+   ],
+   "road": "Twickenham Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing_ref": "toucan"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 2146.4,
+   "y": 3915.7,
+   "s": 11512.6,
+   "drive_in": 11477.0,
+   "real_kind": "signal",
+   "on_route": false,
+   "dirs": [],
+   "osm": [
+    "n2276306622"
+   ],
+   "road": "Kew Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "tactile_paving": "yes",
+    "crossing_ref": "toucan",
+    "button_operated": "yes"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 2159.1,
+   "y": 3918.9,
+   "s": 11521.9,
+   "drive_in": 11486.1,
+   "real_kind": "signal",
+   "on_route": false,
+   "dirs": [],
+   "osm": [
+    "n2276306581"
+   ],
+   "road": "Kew Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing_ref": "toucan"
+   }
+  },
+  {
+   "type": "signals_split_in_game",
+   "x": 2162.7,
+   "y": 3902.8,
+   "s": 11527.5,
+   "drive_in": 11492.1,
+   "drive_out": 3035.6,
+   "game_signals": [
+    60,
+    59
+   ],
+   "osm": [
+    "n13450572861",
+    "n14197819591",
+    "n1451902701",
+    "n1451902703",
+    "n2276306581",
+    "n2276306622",
+    "n281853224",
+    "n30566098",
+    "n8902296995",
+    "n8902298846"
+   ],
+   "road": "Kew Road / Lower Mortlake Road / Richmond Circus"
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 2178.4,
+   "y": 3881.4,
+   "s": 11547.0,
+   "drive_in": 11512.0,
+   "drive_out": 3027.2,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "out"
+   ],
+   "osm": [
+    "n281853224"
+   ],
+   "road": "Lower Mortlake Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "crossing:island": "no",
+    "crossing_ref": "toucan"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 2185.3,
+   "y": 3894.1,
+   "s": 11551.4,
+   "drive_in": 11516.1,
+   "drive_out": 3014.7,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in"
+   ],
+   "osm": [
+    "n13450572861"
+   ],
+   "road": "Lower Mortlake Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "crossing:island": "no",
+    "crossing_ref": "toucan"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 2609.6,
+   "y": 4031.8,
+   "s": 11999.1,
+   "drive_in": 11963.1,
+   "drive_out": 2568.3,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n1767682543"
+   ],
+   "road": "Lower Mortlake Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing_ref": "toucan"
+   }
+  },
+  {
+   "type": "signal_missing_in_game",
+   "x": 2615.2,
+   "y": 4029.6,
+   "s": 12003.2,
+   "drive_in": 11967.1,
+   "drive_out": 2564.1,
+   "real_kind": "crossing",
+   "road": "Lower Mortlake Road",
+   "osm": [
+    "n1767682483",
+    "n1767682543"
+   ]
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 2620.8,
+   "y": 4027.4,
+   "s": 12007.3,
+   "drive_in": 11971.2,
+   "drive_out": 2559.8,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n1767682483"
+   ],
+   "road": "Lower Mortlake Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing_ref": "toucan"
+   }
+  },
+  {
+   "type": "crossing_not_in_reality",
+   "x": 2801.9,
+   "y": 4131.6,
+   "s": 12216.0,
+   "drive_in": 12180.2,
+   "drive_out": 2350.4,
+   "game_crossing": 104,
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "signal"
+  },
+  {
+   "type": "signal_not_in_reality",
+   "x": 2801.9,
+   "y": 4131.6,
+   "s": 12216.0,
+   "drive_in": 12180.2,
+   "drive_out": 2350.4,
+   "game_signal": 69,
+   "game_name": "Lower Mortlake Road crossing",
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "crossing"
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 2879.5,
+   "y": 4164.8,
+   "s": 12300.0,
+   "drive_in": 12264.4,
+   "drive_out": 2266.0,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n822255479"
+   ],
+   "road": "Lower Mortlake Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "crossing:island": "no",
+    "crossing_ref": "toucan"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 2883.9,
+   "y": 4176.7,
+   "s": 12309.9,
+   "drive_in": 12273.9,
+   "drive_out": 2258.0,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n822255509"
+   ],
+   "road": "Lower Mortlake Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "crossing:island": "no",
+    "crossing_ref": "toucan"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 2920.7,
+   "y": 4147.6,
+   "s": 12328.0,
+   "drive_out": 2229.1,
+   "real_kind": "signal",
+   "on_route": false,
+   "dirs": [],
+   "osm": [
+    "n12148844589"
+   ],
+   "road": "Manor Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "crossing:island": "no",
+    "crossing_ref": "toucan"
+   }
+  },
+  {
+   "type": "signal_wrong_kind",
+   "x": 2918.8,
+   "y": 4168.7,
+   "s": 12328.6,
+   "drive_in": 12295.9,
+   "drive_out": 2226.8,
+   "game_signal": 63,
+   "game_name": "Manor Circus",
+   "dirs": [
+    "out"
+   ],
+   "game_kind": "junction",
+   "real_kind": "crossing",
+   "osm": [
+    "n12148844589"
+   ],
+   "road": "Manor Road"
+  },
+  {
+   "type": "signal_wrong_kind",
+   "x": 2900.1,
+   "y": 4186.0,
+   "s": 12328.6,
+   "drive_in": 12292.2,
+   "drive_out": 2244.7,
+   "game_signal": 65,
+   "game_name": "Manor Circus",
+   "dirs": [
+    "in"
+   ],
+   "game_kind": "junction",
+   "real_kind": "crossing",
+   "osm": [
+    "n12300593550",
+    "n12300593551",
+    "n822255479",
+    "n822255509"
+   ],
+   "road": "Lower Mortlake Road"
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 2914.9,
+   "y": 4222.3,
+   "s": 12351.6,
+   "drive_in": 12314.0,
+   "real_kind": "signal",
+   "on_route": false,
+   "dirs": [],
+   "osm": [
+    "n1767752679"
+   ],
+   "road": "Sandycombe Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "crossing:island": "no",
+    "crossing_ref": "toucan"
+   }
+  },
+  {
+   "type": "signal_wrong_kind",
+   "x": 2917.2,
+   "y": 4199.9,
+   "s": 12351.6,
+   "drive_in": 12314.0,
+   "drive_out": 2209.5,
+   "game_signal": 64,
+   "game_name": "Manor Circus",
+   "dirs": [
+    "in"
+   ],
+   "game_kind": "junction",
+   "real_kind": "crossing",
+   "osm": [
+    "n1767752679"
+   ],
+   "road": "Sandycombe Road"
+  },
+  {
+   "type": "signal_wrong_kind",
+   "x": 2930.2,
+   "y": 4181.7,
+   "s": 12364.7,
+   "drive_in": 12326.1,
+   "drive_out": 2210.1,
+   "game_signal": 62,
+   "game_name": "Manor Circus",
+   "dirs": [
+    "out"
+   ],
+   "game_kind": "junction",
+   "real_kind": "crossing",
+   "osm": [
+    "n12300593548",
+    "n12300593549",
+    "n822255389",
+    "n822255495"
+   ],
+   "road": "Lower Richmond Road"
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 2944.3,
+   "y": 4189.7,
+   "s": 12378.2,
+   "drive_in": 12337.1,
+   "drive_out": 2194.7,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n822255495"
+   ],
+   "road": "Lower Richmond Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "crossing:island": "no",
+    "crossing_ref": "toucan"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 2946.7,
+   "y": 4202.1,
+   "s": 12384.2,
+   "drive_in": 12343.8,
+   "drive_out": 2188.4,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n822255389"
+   ],
+   "road": "Lower Richmond Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "crossing:island": "no",
+    "crossing_ref": "toucan"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 2959.9,
+   "y": 4212.4,
+   "s": 12399.4,
+   "drive_in": 12359.1,
+   "drive_out": 2173.9,
+   "real_kind": "marked",
+   "on_route": false,
+   "dirs": [],
+   "osm": [
+    "n822255401"
+   ],
+   "road": "North Road",
+   "tags": {
+    "crossing": "marked",
+    "crossing:island": "yes"
+   },
+   "sure": false
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 3267.4,
+   "y": 4214.9,
+   "s": 12707.7,
+   "drive_in": 12667.2,
+   "drive_out": 1867.0,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n1767752699"
+   ],
+   "road": "Lower Richmond Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing_ref": "toucan"
+   }
+  },
+  {
+   "type": "signal_missing_in_game",
+   "x": 3278.1,
+   "y": 4211.5,
+   "s": 12717.2,
+   "drive_in": 12676.2,
+   "drive_out": 1857.4,
+   "real_kind": "junction",
+   "road": "Lower Richmond Road",
+   "osm": [
+    "n1767752699",
+    "n1767752738"
+   ]
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 3288.8,
+   "y": 4208.0,
+   "s": 12725.9,
+   "drive_in": 12685.1,
+   "drive_out": 1847.5,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "out"
+   ],
+   "osm": [
+    "n1767752738"
+   ],
+   "road": "Lower Richmond Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing_ref": "toucan"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 3677.6,
+   "y": 4326.6,
+   "s": 13135.8,
+   "drive_in": 13095.6,
+   "drive_out": 1439.7,
+   "real_kind": "signal",
+   "on_route": true,
+   "dirs": [
+    "out"
+   ],
+   "osm": [
+    "n8272503503"
+   ],
+   "road": "Lower Richmond Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing:markings": "dots",
+    "crossing:signals": "yes",
+    "crossing_ref": "pelican",
+    "tactile_paving": "yes"
+   }
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 3705.0,
+   "y": 4319.3,
+   "s": 13157.3,
+   "drive_in": 13121.1,
+   "drive_out": 1415.4,
+   "real_kind": "signal",
+   "on_route": false,
+   "dirs": [],
+   "osm": [
+    "n2251377979",
+    "n5015135289"
+   ],
+   "road": "Clifford Avenue",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing_ref": "pelican"
+   }
+  },
+  {
+   "type": "crossing_displaced",
+   "x": 3697.2,
+   "y": 4343.2,
+   "s": 13158.0,
+   "drive_in": 13117.8,
+   "drive_out": 1415.6,
+   "game_crossing": 29,
+   "on_route": true,
+   "dirs": [
+    "in"
+   ],
+   "game_kind": "signal",
+   "real_kind": "signal",
+   "osm": [
+    "n8272520331"
+   ],
+   "road": "Lower Richmond Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "button_operated": "yes",
+    "crossing:markings": "dots",
+    "crossing:signals": "yes",
+    "crossing_ref": "pelican",
+    "tactile_paving": "yes"
+   },
+   "real_x": 3692.8,
+   "real_y": 4341.7,
+   "shift": 4.7
+  },
+  {
+   "type": "crossing_displaced",
+   "x": 3714.8,
+   "y": 4402.8,
+   "s": 13226.1,
+   "drive_in": 13181.2,
+   "drive_out": 1335.8,
+   "game_crossing": 26,
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "signal",
+   "real_kind": "signal",
+   "osm": [
+    "n6514087608",
+    "n6514087607"
+   ],
+   "road": "Mortlake Road",
+   "tags": {
+    "crossing": "traffic_signals",
+    "tactile_paving": "yes"
+   },
+   "real_x": 3713.5,
+   "real_y": 4373.6,
+   "shift": 29.1
+  },
+  {
+   "type": "informal_crossing_missing_in_game",
+   "x": 3513.7,
+   "y": 4975.7,
+   "s": 13921.6,
+   "drive_in": 13874.8,
+   "drive_out": 637.5,
+   "real_kind": "unmarked",
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "osm": [
+    "n9519229226"
+   ],
+   "road": "Mortlake Road",
+   "tags": {
+    "crossing": "unmarked",
+    "crossing:markings": "no"
+   }
+  },
+  {
+   "type": "crossing_not_in_reality",
+   "x": 3426.8,
+   "y": 5040.1,
+   "s": 14030.0,
+   "drive_in": 13983.4,
+   "drive_out": 529.3,
+   "game_crossing": 122,
+   "on_route": true,
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "signal"
+  },
+  {
+   "type": "signal_not_in_reality",
+   "x": 3426.8,
+   "y": 5040.1,
+   "s": 14030.0,
+   "drive_in": 13983.4,
+   "drive_out": 529.3,
+   "game_signal": 77,
+   "game_name": "Mortlake Road crossing",
+   "dirs": [
+    "in",
+    "out"
+   ],
+   "game_kind": "crossing"
+  },
+  {
+   "type": "crossing_missing_in_game",
+   "x": 3460.0,
+   "y": 5354.6,
+   "s": 14476.0,
+   "drive_in": 14430.2,
+   "drive_out": 95.9,
+   "real_kind": "zebra",
+   "on_route": false,
+   "dirs": [],
+   "osm": [
+    "n1672580138"
+   ],
+   "road": "Bessant Drive",
+   "tags": {
+    "crossing": "marked",
+    "crossing:island": "yes",
+    "crossing:markings": "zebra",
+    "crossing_ref": "zebra",
+    "tactile_paving": "yes"
+   }
+  }
+ ]
+}

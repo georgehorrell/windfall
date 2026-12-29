@@ -1,7 +1,7 @@
 // Materials for vegetation. Wood and twig cards share one material (aux.x tells them apart); far trees are lit impostors.
 import * as THREE from 'three';
 export const N = { uTime: { value: 0 }, uWind: { value: new THREE.Vector4(.8, .6, .5, 0) }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uWet: { value: 0 }, cards: { value: null }, bark: { value: null }, barkN: { value: null }, far: { value: null }, farN: { value: null } };
-export const RANGE = { near: [30, 36], mid: [64, 72] };          // metres: near mesh fades out, impostor fades in
+export const RANGE = { near: [32, 35], mid: [68, 72] };          // metres: near mesh fades out, impostor fades in
 const after = (s, inc, add) => s.replace(`#include <${inc}>`, `#include <${inc}>\n${add}`), swap = (s, inc, by) => s.replace(`#include <${inc}>`, by);
 export const WIND = /* glsl */`
 uniform float uTime; uniform vec4 uWind;

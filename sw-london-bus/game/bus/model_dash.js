@@ -21,10 +21,15 @@ export function makeDisplays(ctx, M) {
     g.translate(o.at === 'l' ? x + (o.x || 0) : x + (o.x || 0) + (W - m * kx) / 2, y + h / 2 + px * .36 * sq + (o.dy || 0)); g.scale(kx, sq); g.fillText(s, 0, 0); g.restore();
   }
   function crisp(k) { const [x, y, w, h] = led.L[k], d = led.g.getImageData(x, y, w, h); for (let i = 0; i < d.data.length; i += 4) { const v = d.data[i] > 105 ? 255 : 0; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; } led.g.putImageData(d, x, y); }
-  function row(k, parts) { const [x, y, w, h] = led.L[k], g = led.g; g.fillStyle = '#000'; g.fillRect(x, y, w, h); const keep = led.L[k]; for (const p of parts) { led.L[k] = [x + p.x, y + (p.y || 0), p.w, p.h || h]; ledText(k, p.s, { px: p.px, at: p.at, b: p.b }); led.L[k] = keep; } crisp(k); led.t.needsUpdate = true; }
+  /* two balanced lines, or the one line if it has no space to break at */
+  const halves = (g, s) => { let best = [s], w = 1e9; for (let i = s.indexOf(' '); i > 0; i = s.indexOf(' ', i + 1)) { const a = s.slice(0, i).replace(/\s*\/$/, ''), b = s.slice(i + 1).replace(/^\/\s*/, ''), m = Math.max(g.measureText(a).width, g.measureText(b).width); if (a && b && m < w) { w = m; best = [a, b]; } } return best; };
+  const wide = (g, s, px, b = 700) => { g.font = `${b} ${px}px ${FONT}`; return g.measureText(s).width; };
+  /* a name too long for one readable line goes on two, as on the real blinds */
+  const lines = (p, h) => { const q = Math.floor(h * .47), one = p.px * Math.min(1, p.w / wide(led.g, p.s, p.px) / .72); if (one >= q * 1.12) return [p]; const s = halves(led.g, p.s); return s.length < 2 ? [p] : s.map((s, i) => ({ ...p, s, px: q, y: i * h / 2, h: h / 2 })); };
+  function row(k, parts) { const [x, y, w, h] = led.L[k], g = led.g; g.fillStyle = '#000'; g.fillRect(x, y, w, h); const keep = led.L[k]; for (const p of parts.flatMap(p => p.two ? lines(p, h) : [p])) { led.L[k] = [x + p.x, y + (p.y || 0), p.w, p.h || h]; ledText(k, p.s, { px: p.px, at: p.at, b: p.b }); led.L[k] = keep; } crisp(k); led.t.needsUpdate = true; }
   function setBlind(r, d) {
     route = String(r ?? ''); dest = String(d ?? ''); if (!led) return; const n = route.length > 2 ? 58 : 44;
-    row('front', [{ x: 2, w: 200 - n - 8, s: dest, px: 25 }, { x: 200 - n - 2, w: n, s: route, px: 38, b: 800 }]); row('side', [{ x: 1, w: 25, s: route, px: 17, b: 800 }, { x: 29, w: 54, s: dest, px: 13 }]); row('rear', [{ x: 1, w: 58, s: route, px: 33, b: 800 }]);
+    row('front', [{ x: 10, w: 200 - n - 16, s: dest, px: 25, two: 1 }, { x: 200 - n - 2, w: n, s: route, px: 38, b: 800 }]); row('side', [{ x: 2, w: 50, s: route, px: 32, b: 800 }, { x: 58, w: 108, s: dest, px: 26, two: 1 }]); row('rear', [{ x: 1, w: 58, s: route, px: 33, b: 800 }]);
   }
   function setSign(s) { if (s === sign || !led) return; sign = s; row('saloon', [{ x: 2, w: 156, s, px: 16 }]); }
   /* ---- instrument cluster: a backlit panel with two dials, redrawn when a needle has moved enough to see */
@@ -39,6 +44,7 @@ export function makeDisplays(ctx, M) {
   const arrow = (g, x, y, d, on) => { g.fillStyle = on ? '#4dff7c' : '#12251a'; g.beginPath(); g.moveTo(x + d * 17, y); g.lineTo(x - d * 2, y - 15); g.lineTo(x - d * 2, y - 6); g.lineTo(x - d * 16, y - 6); g.lineTo(x - d * 16, y + 6); g.lineTo(x - d * 2, y + 6); g.lineTo(x - d * 2, y + 15); g.fill(); };
   const clock = h => { const m = Math.floor(((h % 24) + 24) % 24 * 60); return String(m / 60 | 0).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
   const cut = (g, s, w) => { while (s.length > 3 && g.measureText(s).width > w) s = s.slice(0, -2).trimEnd() + '\u2026'; return s; };
+  const name = (g, s, x, y, w, px, px2, col, gap) => { if (wide(g, s, px, 600) <= w) return T(g, s, x, y, px, col, 600, 'left'); const l = halves(g, s); l.forEach((t, i) => { const m = wide(g, t, px2, 600), q = Math.max(12, Math.floor(px2 * Math.min(1, w / m))); g.font = `600 ${q}px ${FONT}`; T(g, cut(g, t, w), x, y + (l.length > 1 ? (i - .5) * gap : 0), q, col, 600, 'left'); }); };
   function face() { const c = document.createElement('canvas'); c.width = CW; c.height = CH; const g = c.getContext('2d'); g.fillStyle = '#050607'; g.fillRect(0, 0, CW, CH); dial(g, CX[0], 60, 10, true, 5); T(g, 'mph', CX[0], CY + 74, 17, '#9aa5a6', 500); dial(g, CX[1], 12, 2, true, 1, v => v < 5 ? '#ff5a46' : null); T(g, 'AIR bar', CX[1], CY + 74, 17, '#9aa5a6', 500); return c; }
   function cluster(fl) {
     const b = ctx.state.bus, sh = ctx.state.shift, k = live.cluster, mph = Math.abs(b.v) * 2.23694, air = b.air ?? 9.2, lim = Math.round(b.limit || 0), over = mph > lim + 1.5, hr = ctx.state.env.hour, st = sh && ctx.data?.routes?.[sh.route]?.stops?.[sh.next], late = sh ? Math.round((sh.late || 0) / 60) : 0;
@@ -50,14 +56,14 @@ export function makeDisplays(ctx, M) {
     g.fillStyle = '#1c2a30'; g.fillRect(288, 62, 224, 2); T(g, b.gear === 'D' ? 'D' : b.gear, 326, 104, 62, '#eaf3f0', 700); if (b.gear === 'D') T(g, String(b.gearNo || 1), 360, 122, 24, '#8fa3a6', 600);
     g.strokeStyle = '#d23b2b'; g.lineWidth = 8; g.fillStyle = '#f4f4f0'; g.beginPath(); g.arc(454, 106, 33, 0, TAU); g.fill(); g.stroke(); T(g, String(lim), 454, 108, 32, '#101010', 800);
     const chip = (x, w, s, on, col) => { g.fillStyle = on ? col : '#121c20'; g.beginPath(); g.roundRect(x, 152, w, 30, 6); g.fill(); T(g, s, x + w / 2, 168, 16, on ? '#0b0d0e' : '#3d4b50', 700); }; chip(288, 70, 'DOORS', door, '#ffb02e'); chip(363, 74, 'BRAKE', b.handbrake, '#ff5a46'); chip(442, 70, 'STOP', bell, '#ffd23c');
-    T(g, 'Next stop', 290, 204, 14, '#7f9296', 500, 'left'); g.font = `600 21px ${FONT}`; T(g, cut(g, st ? st.name : 'Not in service', 220), 290, 228, 21, '#eaf3f0', 600, 'left'); if (sh) T(g, late > 0 ? late + ' min late' : late < 0 ? -late + ' min early' : 'On time', 290, 260, 19, late > 1 ? '#ffb02e' : late < -1 ? '#7fc4ff' : '#5fe08a', 600, 'left'); if (b.kneel > .05) T(g, 'KNEEL', 510, 260, 17, '#ffb02e', 700, 'right'); else if (b.headlights) T(g, 'LIGHTS', 510, 260, 17, '#3fae6b', 700, 'right'); k.t.needsUpdate = true;
+    T(g, 'Next stop', 290, 204, 14, '#7f9296', 500, 'left'); name(g, st ? st.name : 'Not in service', 290, 227, 222, 21, 17, '#eaf3f0', 17); if (sh) T(g, late > 0 ? late + ' min late' : late < 0 ? -late + ' min early' : 'On time', 290, 264, 19, late > 1 ? '#ffb02e' : late < -1 ? '#7fc4ff' : '#5fe08a', 600, 'left'); if (b.kneel > .05) T(g, 'KNEEL', 510, 260, 17, '#ffb02e', 700, 'right'); else if (b.headlights) T(g, 'LIGHTS', 510, 260, 17, '#3fae6b', 700, 'right'); k.t.needsUpdate = true;
   }
   let scans = 0, okT = 0; ctx.on?.('passenger:board', () => { scans++; okT = 1.6; }); ctx.on?.('shift:start', () => { scans = 0; });
   function etm(dt) {
     const k = live.etm, sh = ctx.state.shift; okT = Math.max(0, okT - dt); const sig = [route, dest, scans, okT > 0, sh && sh.aboard, clock(ctx.state.env.hour)].join(); if (sig === k.sig) return; k.sig = sig; const g = k.g, ok = okT > 0;
     g.fillStyle = ok ? '#0f5a34' : '#0c1a2c'; g.fillRect(0, 0, 360, 210); g.fillStyle = ok ? '#148046' : '#14304e'; g.fillRect(0, 0, 360, 44); T(g, 'RIVERSIDE', 14, 23, 20, '#e8eef0', 700, 'left'); T(g, clock(ctx.state.env.hour), 346, 23, 22, '#e8eef0', 600, 'right');
     if (ok) { g.strokeStyle = '#d8ffe4'; g.lineWidth = 16; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); g.moveTo(132, 118); g.lineTo(166, 152); g.lineTo(232, 82); g.stroke(); T(g, 'Thank you', 180, 186, 22, '#d8ffe4', 600); }
-    else { T(g, route || '\u2013', 14, 82, 46, '#ffd23c', 800, 'left'); g.font = `600 24px ${FONT}`; T(g, cut(g, dest || 'Not in service', 230), 118, 83, 24, '#e8eef0', 600, 'left'); g.fillStyle = '#1b3a5c'; g.fillRect(14, 116, 332, 2); T(g, 'Boarded', 14, 140, 17, '#8fa9c0', 500, 'left'); T(g, String(scans), 14, 176, 36, '#e8eef0', 700, 'left'); T(g, 'On board', 130, 140, 17, '#8fa9c0', 500, 'left'); T(g, String(sh ? sh.aboard ?? 0 : 0), 130, 176, 36, '#e8eef0', 700, 'left'); g.fillStyle = '#ffd23c'; g.beginPath(); g.roundRect(246, 134, 100, 58, 8); g.fill(); T(g, 'READY', 296, 164, 21, '#14202c', 800); }
+    else { T(g, route || '\u2013', 14, 82, 46, '#ffd23c', 800, 'left'); g.font = `600 24px ${FONT}`; name(g, dest || 'Not in service', 118, 83, 232, 24, 20, '#e8eef0', 22); g.fillStyle = '#1b3a5c'; g.fillRect(14, 116, 332, 2); T(g, 'Boarded', 14, 140, 17, '#8fa9c0', 500, 'left'); T(g, String(scans), 14, 176, 36, '#e8eef0', 700, 'left'); T(g, 'On board', 130, 140, 17, '#8fa9c0', 500, 'left'); T(g, String(sh ? sh.aboard ?? 0 : 0), 130, 176, 36, '#e8eef0', 700, 'left'); g.fillStyle = '#ffd23c'; g.beginPath(); g.roundRect(246, 134, 100, 58, 8); g.fill(); T(g, 'READY', 296, 164, 21, '#14202c', 800); }
     k.t.needsUpdate = true;
   }
   live.cluster = panel(CW, CH); live.etm = panel(360, 210); live.face = face(); dash.canvas = live.cluster.c; dash.texture = live.cluster.t; let tick = 0;
@@ -68,7 +74,7 @@ export function makeDisplays(ctx, M) {
   function update(dt, time, view) {
     const n = ctx.state.env.night || 0; gain.value = 2.2 - .7 * n; live.cluster.m.color.setScalar(1.15 - .55 * n); live.etm.m.color.setScalar(1 - .5 * n); tick += dt;
     if (view === 'cab' && (tick > .07 || dt < 1e-3 || dt > .03)) { const b = ctx.state.bus; cluster(b.ind && M.lampU.value[b.ind === 1 ? 2 : 3] > 6 ? 1 : 0); etm(tick || dt); tick = 0; }
-    const sh = ctx.state.shift; if (led && time > nextSign) { nextSign = time + .25; const st = sh && ctx.data?.routes?.[sh.route]?.stops?.[sh.next]; setSign(sh && sh.bell && Math.floor(time / 2.5) % 2 ? 'Bus stopping' : st ? st.name : route && dest ? route + ' to ' + dest : 'Riverside Buses'); }
+    const sh = ctx.state.shift; if (led && time > nextSign) { nextSign = time + .25; const st = sh && ctx.data?.routes?.[sh.route]?.stops?.[sh.next]; const s = st ? st.name : route && dest ? route + ' to ' + dest : 'Riverside Buses', pg = wide(led.g, s, 16) > 215 ? halves(led.g, s) : [s]; if (sh && sh.bell) pg.unshift('Bus stopping'); setSign(pg[Math.floor(time / 2.5) % pg.length]); }
   }
   return { build, update, setBlind, setSign, dash, clusterMat: live.cluster.m, etmMat: live.etm.m, get ledMat() { return led && led.m; } };
 }

@@ -1,0 +1,3935 @@
+[
+ {
+  "id": "170_-280",
+  "note": "KartaView 518618773-785; confidence 0.9. Stucco villa terrace of four, half-basement, bracketed eaves cornice, arched door with keystone up a flight of steps; the slate gable end faces Cambridge Road.",
+  "confidence": 0.9,
+  "style": "victorian",
+  "storeys": 2,
+  "floor": 1.5,
+  "eaves": 8.4,
+  "wall": "render",
+  "roof": "slate",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 42,
+  "trim": "#f4f2ec",
+  "joinery": "#f4f2ec",
+  "band": true,
+  "windows": {
+   "type": "sash22",
+   "colour": "#f2f0ea",
+   "w": 0.95,
+   "h": 1.75,
+   "lintel": "surround",
+   "sill": 0.8
+  },
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "gable"
+  },
+  "wallColour": "#e3e6e8",
+  "floors": [
+   [
+    [
+     0.08,
+     0.9,
+     1.9,
+     0.8,
+     "sash22"
+    ]
+   ],
+   [
+    [
+     0.08,
+     0.95,
+     1.75,
+     0.8,
+     "sash22"
+    ],
+    [
+     0.52,
+     0.95,
+     1.75,
+     0.8,
+     "sash22"
+    ],
+    [
+     0.8,
+     0.95,
+     1.75,
+     0.8,
+     "sash22"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.67,
+    "w": 2.6,
+    "floors": 1,
+    "kind": "cant"
+   }
+  ],
+  "door": {
+   "at": 0.3,
+   "colour": "#23282b",
+   "porch": "recess",
+   "type": "panel",
+   "steps": 8
+  },
+  "chimneys": 1,
+  "pots": 9,
+  "shopfront": false,
+  "front": {
+   "boundary": "wall",
+   "path": true,
+   "drive": false
+  },
+  "extra": {
+   "west": "blank 2-storey white flank on Cambridge Road, 4 sashes (2 first floor, 1 ground left), flat-roofed terrace with glass balustrade behind the gable; white gable peak with wide attic window; white rendered garden wall ramping down",
+   "basementWindows": true
+  }
+ },
+ {
+  "id": "178_-278",
+  "note": "KartaView 518618785-789; confidence 0.85. Dusty pink render with white pilasters and window surrounds, black gutter; orange terracotta pots.",
+  "confidence": 0.85,
+  "style": "victorian",
+  "storeys": 2,
+  "floor": 1.5,
+  "eaves": 8.4,
+  "wall": "render",
+  "roof": "slate",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 42,
+  "trim": "#f4f2ec",
+  "joinery": "#f4f2ec",
+  "band": true,
+  "windows": {
+   "type": "sash22",
+   "colour": "#f2f0ea",
+   "w": 0.95,
+   "h": 1.75,
+   "lintel": "surround",
+   "sill": 0.8
+  },
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "gable"
+  },
+  "wallColour": "#dcc8c6",
+  "floors": [
+   [],
+   [
+    [
+     0.2,
+     0.95,
+     1.75,
+     0.8,
+     "sash22"
+    ],
+    [
+     0.47,
+     0.95,
+     1.75,
+     0.8,
+     "sash22"
+    ],
+    [
+     0.95,
+     0.95,
+     1.75,
+     0.8,
+     "sash22"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.3,
+    "w": 2.6,
+    "floors": 1,
+    "kind": "cant"
+   }
+  ],
+  "door": {
+   "at": 0.78,
+   "colour": "#7d8286",
+   "porch": "recess",
+   "type": "panel",
+   "steps": 8
+  },
+  "chimneys": 1,
+  "pots": 9,
+  "shopfront": false,
+  "front": {
+   "boundary": "wallrail",
+   "path": true,
+   "drive": false
+  },
+  "extra": {
+   "basementWindows": true,
+   "railing": "black wrought iron scroll panels between white piers"
+  }
+ },
+ {
+  "id": "185_-276",
+  "note": "KartaView 518618785-793; confidence 0.8. Same pink; central pediment.",
+  "confidence": 0.8,
+  "style": "victorian",
+  "storeys": 2,
+  "floor": 1.5,
+  "eaves": 8.4,
+  "wall": "render",
+  "roof": "slate",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 42,
+  "trim": "#f4f2ec",
+  "joinery": "#f4f2ec",
+  "band": true,
+  "windows": {
+   "type": "sash22",
+   "colour": "#f2f0ea",
+   "w": 0.95,
+   "h": 1.75,
+   "lintel": "surround",
+   "sill": 0.8
+  },
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "gable"
+  },
+  "wallColour": "#dcc8c6",
+  "floors": [
+   [
+    [
+     0.1,
+     1.7,
+     1.7,
+     0.8,
+     "sash22"
+    ]
+   ],
+   [
+    [
+     0.04,
+     0.95,
+     1.75,
+     0.8,
+     "sash22"
+    ],
+    [
+     0.2,
+     0.95,
+     1.75,
+     0.8,
+     "sash22"
+    ],
+    [
+     0.6,
+     0.95,
+     1.75,
+     0.8,
+     "sash22"
+    ],
+    [
+     0.86,
+     0.95,
+     1.75,
+     0.8,
+     "sash22"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.78,
+    "w": 2.6,
+    "floors": 1,
+    "kind": "cant"
+   }
+  ],
+  "door": {
+   "at": 0.42,
+   "colour": "#6b3a35",
+   "porch": "recess",
+   "type": "panel",
+   "steps": 8
+  },
+  "chimneys": 1,
+  "pots": 9,
+  "shopfront": false,
+  "front": {
+   "boundary": "wallhedge",
+   "path": true,
+   "drive": false
+  },
+  "extra": {
+   "basementWindows": true,
+   "basementDoor": "dark red, below the tripartite window",
+   "pediment": {
+    "at": 0.08,
+    "w": 4.4,
+    "h": 1.9,
+    "note": "street-facing pediment above the cornice, round white roundel with carved head; centred on the whole terrace, so it straddles the party wall with 178_-278"
+   }
+  }
+ },
+ {
+  "id": "193_-274",
+  "note": "KartaView 518618789-793; confidence 0.85. White; nursery use. Clipped hedge on a low dark wall behind the bus shelter.",
+  "confidence": 0.85,
+  "style": "victorian",
+  "storeys": 2,
+  "floor": 1.5,
+  "eaves": 8.4,
+  "wall": "render",
+  "roof": "slate",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 42,
+  "trim": "#f4f2ec",
+  "joinery": "#f4f2ec",
+  "band": true,
+  "windows": {
+   "type": "sash22",
+   "colour": "#f2f0ea",
+   "w": 0.95,
+   "h": 1.75,
+   "lintel": "surround",
+   "sill": 0.8
+  },
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "gable"
+  },
+  "wallColour": "#eef0f3",
+  "floors": [
+   [],
+   [
+    [
+     0.3,
+     0.95,
+     1.75,
+     0.8,
+     "sash22"
+    ],
+    [
+     0.66,
+     0.95,
+     1.75,
+     0.8,
+     "sash22"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.34,
+    "w": 2.6,
+    "floors": 1,
+    "kind": "cant"
+   }
+  ],
+  "door": {
+   "at": 0.82,
+   "colour": "#c9ccd0",
+   "porch": "recess",
+   "type": "panel",
+   "steps": 8
+  },
+  "chimneys": 1,
+  "pots": 6,
+  "shopfront": false,
+  "front": {
+   "boundary": "wallhedge",
+   "path": true,
+   "drive": false
+  },
+  "extra": {
+   "basementWindows": true
+  }
+ },
+ {
+  "id": "204_-271",
+  "note": "KartaView 518618793-801; confidence 0.95. Double-fronted detached villa, cream surrounds with hood moulds on the first floor. The map gives a flat roof 13 m high; it is a low hip.",
+  "confidence": 0.95,
+  "style": "victorian",
+  "storeys": 3,
+  "floor": 1.5,
+  "eaves": 11.0,
+  "wall": "stock",
+  "wallColour": "#805a36",
+  "roof": "slate",
+  "roofType": "hip",
+  "pitch": 22,
+  "trim": "#efe3c2",
+  "joinery": "#efe3c2",
+  "windows": {
+   "type": "sash22",
+   "colour": "#f2f0ea",
+   "w": 1.05,
+   "h": 1.9,
+   "lintel": "surround",
+   "sill": 0.8
+  },
+  "floors": [
+   [],
+   [
+    [
+     0.2,
+     1.05,
+     2.0,
+     0.8,
+     "sash22"
+    ],
+    [
+     0.5,
+     1.05,
+     2.0,
+     0.8,
+     "sash22"
+    ],
+    [
+     0.8,
+     1.05,
+     2.0,
+     0.8,
+     "sash22"
+    ]
+   ],
+   [
+    [
+     0.2,
+     1,
+     1.5,
+     0.8,
+     "sash22"
+    ],
+    [
+     0.5,
+     1,
+     1.5,
+     0.8,
+     "sash22"
+    ],
+    [
+     0.8,
+     1,
+     1.5,
+     0.8,
+     "sash22"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.2,
+    "w": 3.0,
+    "floors": 1,
+    "kind": "cant"
+   },
+   {
+    "at": 0.8,
+    "w": 3.0,
+    "floors": 1,
+    "kind": "cant"
+   }
+  ],
+  "door": {
+   "at": 0.5,
+   "colour": "#15181c",
+   "porch": "recess",
+   "type": "panel",
+   "steps": 8
+  },
+  "chimneys": 1,
+  "pots": 4,
+  "dormers": {
+   "front": 0,
+   "rear": 0,
+   "kind": "gable"
+  },
+  "shopfront": false,
+  "front": {
+   "boundary": "wallrail",
+   "path": true,
+   "drive": false
+  },
+  "extra": {
+   "flagpole": {
+    "at": 0.95,
+    "h": 7.5
+   },
+   "bayBalcony": "black iron cresting rail at sill level",
+   "doorcase": "cream arched stucco porch with keystone and sloped balustrades"
+  }
+ },
+ {
+  "id": "215_-265",
+  "note": "KartaView 518618801-805; confidence 0.85. West half of a semi; white segmental heads and arched porch; white rendered pier and wall at the street, small olive-like tree in front.",
+  "confidence": 0.85,
+  "style": "victorian",
+  "storeys": 2,
+  "floor": 0.4,
+  "eaves": 6.0,
+  "wall": "stock",
+  "roof": "slate",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 35,
+  "trim": "#f4f3ef",
+  "joinery": "#f4f3ef",
+  "wallColour": "#7a4c33",
+  "windows": {
+   "type": "sash22",
+   "colour": "#f2f0ea",
+   "w": 0.95,
+   "h": 1.75,
+   "lintel": "stone",
+   "sill": 0.8
+  },
+  "floors": [
+   [
+    [
+     0.68,
+     1.5,
+     1.8,
+     0.6,
+     "sash22"
+    ]
+   ],
+   [
+    [
+     0.24,
+     0.95,
+     1.6,
+     0.7,
+     "sash22"
+    ],
+    [
+     0.72,
+     0.95,
+     1.6,
+     0.7,
+     "sash22"
+    ]
+   ]
+  ],
+  "door": {
+   "at": 0.2,
+   "colour": "#2b2f33",
+   "porch": "recess",
+   "type": "panel",
+   "steps": 2
+  },
+  "chimneys": 1,
+  "pots": 8,
+  "rooflights": 1,
+  "front": {
+   "boundary": "wallhedge",
+   "path": true,
+   "drive": true,
+   "surface": "block"
+  },
+  "extra": {
+   "eaves": "pairs of white console brackets",
+   "plaque": true
+  },
+  "shopfront": false
+ },
+ {
+  "id": "222_-262",
+  "note": "KartaView 518618805-809; confidence 0.85. East half, mirror image.",
+  "confidence": 0.85,
+  "style": "victorian",
+  "storeys": 2,
+  "floor": 0.4,
+  "eaves": 6.0,
+  "wall": "stock",
+  "roof": "slate",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 35,
+  "trim": "#f4f3ef",
+  "joinery": "#f4f3ef",
+  "wallColour": "#7a4c33",
+  "windows": {
+   "type": "sash22",
+   "colour": "#f2f0ea",
+   "w": 0.95,
+   "h": 1.75,
+   "lintel": "stone",
+   "sill": 0.8
+  },
+  "floors": [
+   [
+    [
+     0.32,
+     1.5,
+     1.8,
+     0.6,
+     "sash22"
+    ]
+   ],
+   [
+    [
+     0.28,
+     0.95,
+     1.6,
+     0.7,
+     "sash22"
+    ],
+    [
+     0.76,
+     0.95,
+     1.6,
+     0.7,
+     "sash22"
+    ]
+   ]
+  ],
+  "door": {
+   "at": 0.8,
+   "colour": "#2b2f33",
+   "porch": "recess",
+   "type": "panel",
+   "steps": 2
+  },
+  "chimneys": 0,
+  "front": {
+   "boundary": "wallhedge",
+   "path": true,
+   "drive": true,
+   "surface": "block"
+  },
+  "shopfront": false
+ },
+ {
+  "id": "230_-261",
+  "note": "KartaView 518618809-813; confidence 0.9. West half of a semi; tall corbelled stack with orange pots; yellow brick garden wall about 1.1 m.",
+  "confidence": 0.9,
+  "style": "victorian",
+  "storeys": 2,
+  "floor": 0.4,
+  "eaves": 6.0,
+  "wall": "stock",
+  "roof": "slate",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 35,
+  "trim": "#f4f3ef",
+  "joinery": "#f4f3ef",
+  "wallColour": "#855a38",
+  "windows": {
+   "type": "sash22",
+   "colour": "#f2f0ea",
+   "w": 0.95,
+   "h": 1.75,
+   "lintel": "stone",
+   "sill": 0.8
+  },
+  "floors": [
+   [
+    [
+     0.7,
+     1.5,
+     1.9,
+     0.6,
+     "sash22"
+    ]
+   ],
+   [
+    [
+     0.24,
+     0.95,
+     1.6,
+     0.7,
+     "sash22"
+    ],
+    [
+     0.72,
+     0.95,
+     1.6,
+     0.7,
+     "sash22"
+    ]
+   ]
+  ],
+  "door": {
+   "at": 0.2,
+   "colour": "#e8e6e0",
+   "porch": "recess",
+   "type": "panel",
+   "steps": 2
+  },
+  "chimneys": 1,
+  "pots": 9,
+  "rooflights": 2,
+  "front": {
+   "boundary": "wall",
+   "path": true,
+   "drive": true,
+   "surface": "block"
+  },
+  "extra": {
+   "eaves": "pairs of white console brackets",
+   "bargeboards": "white"
+  },
+  "shopfront": false
+ },
+ {
+  "id": "237_-260",
+  "note": "KartaView 518618813-817; confidence 0.9. East half; same house but red rubbed-brick heads with white keystones instead of white stone.",
+  "confidence": 0.9,
+  "style": "victorian",
+  "storeys": 2,
+  "floor": 0.4,
+  "eaves": 6.0,
+  "wall": "stock",
+  "roof": "slate",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 35,
+  "trim": "#f4f3ef",
+  "joinery": "#f4f3ef",
+  "wallColour": "#855a38",
+  "windows": {
+   "type": "sash22",
+   "colour": "#f2f0ea",
+   "w": 0.95,
+   "h": 1.75,
+   "lintel": "brick",
+   "sill": 0.8
+  },
+  "floors": [
+   [
+    [
+     0.3,
+     1.5,
+     1.9,
+     0.6,
+     "sash22"
+    ]
+   ],
+   [
+    [
+     0.28,
+     0.95,
+     1.6,
+     0.7,
+     "sash22"
+    ],
+    [
+     0.76,
+     0.95,
+     1.6,
+     0.7,
+     "sash22"
+    ]
+   ]
+  ],
+  "door": {
+   "at": 0.8,
+   "colour": "#e8e6e0",
+   "porch": "recess",
+   "type": "panel",
+   "steps": 2
+  },
+  "chimneys": 0,
+  "rooflights": 2,
+  "front": {
+   "boundary": "wall",
+   "path": true,
+   "drive": true,
+   "surface": "block"
+  },
+  "extra": {
+   "lintelColour": "#a4482c",
+   "keystones": "white"
+  },
+  "shopfront": false
+ },
+ {
+  "id": "245_-259",
+  "note": "KartaView 518618813-821; confidence 0.95. West half of a semi in yellow stock with cream surrounds, big arched porch; very wide stack with a row of cream and red pots; curved-top yellow brick wall 1.3 m.",
+  "confidence": 0.95,
+  "style": "victorian",
+  "storeys": 2,
+  "floor": 1.0,
+  "eaves": 6.9,
+  "wall": "stock",
+  "roof": "slate",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 35,
+  "trim": "#efe6c8",
+  "joinery": "#efe6c8",
+  "wallColour": "#8b6a39",
+  "windows": {
+   "type": "sash22",
+   "colour": "#f2f0ea",
+   "w": 0.95,
+   "h": 1.7,
+   "lintel": "surround",
+   "sill": 0.8
+  },
+  "floors": [
+   [
+    [
+     0.68,
+     1.5,
+     1.9,
+     0.6,
+     "sash22"
+    ]
+   ],
+   [
+    [
+     0.24,
+     0.95,
+     1.6,
+     0.7,
+     "sash22"
+    ],
+    [
+     0.72,
+     0.95,
+     1.6,
+     0.7,
+     "sash22"
+    ]
+   ]
+  ],
+  "door": {
+   "at": 0.2,
+   "colour": "#d9d3bf",
+   "porch": "recess",
+   "type": "panel",
+   "steps": 5
+  },
+  "chimneys": 1,
+  "pots": 12,
+  "rooflights": 1,
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "box"
+  },
+  "front": {
+   "boundary": "wall",
+   "path": true,
+   "drive": false
+  },
+  "extra": {
+   "dormerShape": "round-headed, lead-clad, white frame",
+   "eaves": "cream frieze with brackets",
+   "plaque": true
+  },
+  "shopfront": false
+ },
+ {
+  "id": "251_-256",
+  "note": "KartaView 518618817-825; confidence 0.9. Mirror half; tall stack on the east gable with red pots; birch in the front garden.",
+  "confidence": 0.9,
+  "style": "victorian",
+  "storeys": 2,
+  "floor": 1.0,
+  "eaves": 6.9,
+  "wall": "stock",
+  "roof": "slate",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 35,
+  "trim": "#efe6c8",
+  "joinery": "#efe6c8",
+  "wallColour": "#8b6a39",
+  "windows": {
+   "type": "sash22",
+   "colour": "#f2f0ea",
+   "w": 0.95,
+   "h": 1.7,
+   "lintel": "surround",
+   "sill": 0.8
+  },
+  "floors": [
+   [
+    [
+     0.32,
+     1.5,
+     1.9,
+     0.6,
+     "sash22"
+    ]
+   ],
+   [
+    [
+     0.28,
+     0.95,
+     1.6,
+     0.7,
+     "sash22"
+    ],
+    [
+     0.76,
+     0.95,
+     1.6,
+     0.7,
+     "sash22"
+    ]
+   ]
+  ],
+  "door": {
+   "at": 0.8,
+   "colour": "#d9d3bf",
+   "porch": "recess",
+   "type": "panel",
+   "steps": 5
+  },
+  "chimneys": 1,
+  "pots": 7,
+  "rooflights": 1,
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "box"
+  },
+  "front": {
+   "boundary": "wall",
+   "path": true,
+   "drive": true,
+   "surface": "gravel"
+  },
+  "extra": {
+   "dormerShape": "round-headed, lead-clad, white frame"
+  },
+  "shopfront": false
+ },
+ {
+  "id": "260_-256",
+  "note": "KartaView 518618821-829; confidence 0.95. Tall semi: dark sashes in white round-arched surrounds, full white bay down to the half-basement, white quoins, paired arched doors sharing a stair with white urns.",
+  "confidence": 0.95,
+  "style": "victorian",
+  "storeys": 2,
+  "floor": 1.7,
+  "eaves": 8.3,
+  "wall": "stock",
+  "wallColour": "#665039",
+  "roof": "slate",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 45,
+  "trim": "#f6f6f4",
+  "joinery": "#1f1f1f",
+  "quoins": true,
+  "windows": {
+   "type": "sash11",
+   "colour": "#1e1e1e",
+   "w": 0.95,
+   "h": 1.75,
+   "lintel": "surround",
+   "sill": 0.8
+  },
+  "dormers": {
+   "front": 2,
+   "rear": 0,
+   "kind": "box"
+  },
+  "shopfront": false,
+  "floors": [
+   [],
+   [
+    [
+     0.28,
+     1.0,
+     1.9,
+     0.7,
+     "sash11"
+    ],
+    [
+     0.8,
+     1.0,
+     1.9,
+     0.7,
+     "sash11"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.28,
+    "w": 3.0,
+    "floors": 1,
+    "kind": "cant"
+   }
+  ],
+  "door": {
+   "at": 0.83,
+   "colour": "#d8d8d6",
+   "porch": "recess",
+   "type": "panel",
+   "steps": 9
+  },
+  "chimneys": 1,
+  "pots": 7,
+  "front": {
+   "boundary": "wall",
+   "path": true,
+   "drive": true,
+   "surface": "gravel"
+  },
+  "extra": {
+   "windowHeads": "round",
+   "basementWindows": true,
+   "bayColour": "#f6f6f4",
+   "dormerShape": "round-headed"
+  }
+ },
+ {
+  "id": "265_-253",
+  "note": "KartaView 518618825-829; confidence 0.95. Mirror half; cream and red pots.",
+  "confidence": 0.95,
+  "style": "victorian",
+  "storeys": 2,
+  "floor": 1.7,
+  "eaves": 8.3,
+  "wall": "stock",
+  "wallColour": "#665039",
+  "roof": "slate",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 45,
+  "trim": "#f6f6f4",
+  "joinery": "#1f1f1f",
+  "quoins": true,
+  "windows": {
+   "type": "sash11",
+   "colour": "#1e1e1e",
+   "w": 0.95,
+   "h": 1.75,
+   "lintel": "surround",
+   "sill": 0.8
+  },
+  "dormers": {
+   "front": 2,
+   "rear": 0,
+   "kind": "box"
+  },
+  "shopfront": false,
+  "floors": [
+   [],
+   [
+    [
+     0.22,
+     1.0,
+     1.9,
+     0.7,
+     "sash11"
+    ],
+    [
+     0.72,
+     1.0,
+     1.9,
+     0.7,
+     "sash11"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.7,
+    "w": 3.0,
+    "floors": 1,
+    "kind": "cant"
+   }
+  ],
+  "door": {
+   "at": 0.17,
+   "colour": "#d8d8d6",
+   "porch": "recess",
+   "type": "panel",
+   "steps": 9
+  },
+  "chimneys": 1,
+  "pots": 7,
+  "front": {
+   "boundary": "wallrail",
+   "path": true,
+   "drive": false
+  },
+  "extra": {
+   "windowHeads": "round",
+   "basementWindows": true,
+   "bayColour": "#f6f6f4",
+   "dormerShape": "round-headed",
+   "gableCoping": "stone kneeler on the east gable"
+  }
+ },
+ {
+  "id": "274_-256",
+  "note": "KartaView 518618825-833; confidence 0.8. Low old brick cottage, pale blue door. Yellow golden shrub and brick pier at its west corner.",
+  "confidence": 0.8,
+  "style": "victorian",
+  "storeys": 2,
+  "eaves": 4.6,
+  "wall": "stock",
+  "wallColour": "#7b5a40",
+  "roof": "clay",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 35,
+  "windows": {
+   "type": "casement",
+   "colour": "#f4f4f2",
+   "w": 1.8,
+   "h": 1.1,
+   "lintel": "none",
+   "sill": 1.0
+  },
+  "floors": [
+   [
+    [
+     0.35,
+     2.0,
+     1.2,
+     0.8,
+     "casement"
+    ]
+   ],
+   [
+    [
+     0.4,
+     1.9,
+     1.0,
+     0.9,
+     "casement"
+    ]
+   ]
+  ],
+  "door": {
+   "at": 0.86,
+   "colour": "#8fb0d6",
+   "porch": "hood",
+   "type": "panel",
+   "steps": 0
+  },
+  "chimneys": 1,
+  "pots": 1,
+  "shopfront": false,
+  "front": {
+   "boundary": "fence",
+   "path": true,
+   "drive": false,
+   "surface": "slab"
+  },
+  "extra": {
+   "creeper": "wisteria or vine between the floors",
+   "fence": "brown timber pickets, 1.1 m",
+   "westGable": "brick, two small white casements"
+  }
+ },
+ {
+  "id": "281_-253",
+  "note": "KartaView 518618829-837; confidence 0.8. Listed timber cottage: very big steep red-brown clay roof sweeping low, pale lilac-grey render, clipped dark hedge about 1.8 m. One of the most recognisable shapes here.",
+  "confidence": 0.8,
+  "style": "plain",
+  "storeys": 2,
+  "eaves": 4.6,
+  "wall": "render",
+  "wallColour": "#cfcad2",
+  "roof": "clay",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 48,
+  "windows": {
+   "type": "sash22",
+   "colour": "#f2f0ea",
+   "w": 1.2,
+   "h": 1.4,
+   "lintel": "none",
+   "sill": 0.8
+  },
+  "floors": [
+   [],
+   [
+    [
+     0.28,
+     1.2,
+     1.4,
+     0.7,
+     "sash22"
+    ],
+    [
+     0.86,
+     1.2,
+     1.4,
+     0.7,
+     "sash22"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.36,
+    "w": 2.2,
+    "floors": 1,
+    "kind": "cant"
+   }
+  ],
+  "chimneys": 1,
+  "pots": 4,
+  "shopfront": false,
+  "front": {
+   "boundary": "hedge",
+   "path": true,
+   "drive": false
+  },
+  "extra": {
+   "roofColour": "#6a3a2a",
+   "westGable": "cream horizontal weatherboard above the neighbour roof",
+   "windowsBreakEaves": true
+  }
+ },
+ {
+  "id": "291_-253",
+  "note": "KartaView 518618829-841; confidence 0.95. Gable-fronted 3-storey building at the pavement; map calls it flat.",
+  "confidence": 0.95,
+  "style": "victorian",
+  "storeys": 3,
+  "eaves": 9.0,
+  "wall": "stock",
+  "wallColour": "#7c5836",
+  "roof": "slate",
+  "roofType": "gable",
+  "ridge": "across",
+  "pitch": 20,
+  "windows": {
+   "type": "sash11",
+   "colour": "#f2f0ea",
+   "w": 0.95,
+   "h": 1.7,
+   "lintel": "brick",
+   "sill": 0.7
+  },
+  "floors": [
+   [],
+   [
+    [
+     0.2,
+     0.95,
+     1.75,
+     0.8,
+     "sash11"
+    ],
+    [
+     0.52,
+     0.95,
+     1.75,
+     0.8,
+     "sash11"
+    ],
+    [
+     0.84,
+     0.95,
+     1.75,
+     0.8,
+     "sash11"
+    ]
+   ],
+   [
+    [
+     0.2,
+     0.95,
+     1.5,
+     0.7,
+     "sash11"
+    ],
+    [
+     0.52,
+     0.95,
+     1.5,
+     0.7,
+     "sash11"
+    ],
+    [
+     0.84,
+     0.95,
+     1.5,
+     0.7,
+     "sash11"
+    ]
+   ]
+  ],
+  "shopfront": [
+   {
+    "kind": 15,
+    "trade": "funeral",
+    "fasciaColour": "#ece8e0",
+    "letterColour": "#33353a",
+    "stallRiser": "cream timber panels",
+    "stallColour": "#e6dfc6",
+    "awning": null
+   }
+  ],
+  "chimneys": 0,
+  "joinery": "#1c1c1c",
+  "extra": {
+   "shopDoors": "side door at far left (.08), shop door at .62; cream pilasters, net half-curtains",
+   "westWall": "blank brick flank with one window, black pipes, vertical strip of white-painted brick at the front corner",
+   "flag": "angled pole at first floor"
+  },
+  "front": {
+   "boundary": "open"
+  }
+ },
+ {
+  "id": "304_-250",
+  "note": "KartaView 518618841-849; confidence 0.85. First of the listed 18th-century row on the bend.",
+  "confidence": 0.85,
+  "style": "plain",
+  "storeys": 2,
+  "eaves": 5.6,
+  "wall": "brown",
+  "wallColour": "#57403a",
+  "roof": "clay",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 45,
+  "joinery": "#26211f",
+  "shopfront": false,
+  "windows": {
+   "type": "sash22",
+   "colour": "#f4f4f2",
+   "w": 1.3,
+   "h": 1.6,
+   "lintel": "none",
+   "sill": 0.7
+  },
+  "floors": [
+   [
+    [
+     0.55,
+     1.4,
+     1.7,
+     0.6,
+     "sash22"
+    ],
+    [
+     0.85,
+     1.1,
+     1.7,
+     0.6,
+     "sash22"
+    ]
+   ],
+   [
+    [
+     0.15,
+     1.4,
+     1.75,
+     0.8,
+     "sash22"
+    ],
+    [
+     0.5,
+     1.3,
+     1.75,
+     0.8,
+     "sash22"
+    ],
+    [
+     0.85,
+     1.1,
+     1.75,
+     0.8,
+     "sash22"
+    ]
+   ]
+  ],
+  "door": {
+   "at": 0.18,
+   "colour": "#1d1d1f",
+   "porch": "hood",
+   "type": "panel",
+   "steps": 0
+  },
+  "chimneys": 1,
+  "pots": 2,
+  "front": {
+   "boundary": "wall",
+   "path": true,
+   "drive": false
+  },
+  "extra": {
+   "westGable": "exposed purple-brown brick gable with tumbled courses, lower 3 m painted white, a wisteria round the corner",
+   "creeper": "wisteria along the whole front at first-floor sill level"
+  }
+ },
+ {
+  "id": "311_-245",
+  "note": "KartaView 518618849-853; confidence 0.8. Wide white bracketed door hood.",
+  "confidence": 0.8,
+  "style": "plain",
+  "storeys": 2,
+  "eaves": 5.6,
+  "wall": "brown",
+  "wallColour": "#57403a",
+  "roof": "clay",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 45,
+  "joinery": "#26211f",
+  "shopfront": false,
+  "windows": {
+   "type": "sash66",
+   "colour": "#f4f4f2",
+   "w": 1.2,
+   "h": 1.6,
+   "lintel": "none",
+   "sill": 0.7
+  },
+  "floors": [
+   [
+    [
+     0.2,
+     1.2,
+     1.6,
+     0.6,
+     "sash66"
+    ],
+    [
+     0.8,
+     1.1,
+     1.6,
+     0.6,
+     "sash66"
+    ]
+   ],
+   [
+    [
+     0.1,
+     1.2,
+     1.75,
+     0.8,
+     "sash66"
+    ],
+    [
+     0.4,
+     1.2,
+     1.75,
+     0.8,
+     "sash66"
+    ],
+    [
+     0.9,
+     1.0,
+     1.75,
+     0.8,
+     "sash66"
+    ]
+   ]
+  ],
+  "door": {
+   "at": 0.5,
+   "colour": "#2a2a2c",
+   "porch": "hood",
+   "type": "panel",
+   "steps": 0
+  },
+  "chimneys": 1,
+  "pots": 2,
+  "dormers": {
+   "front": 2,
+   "rear": 0,
+   "kind": "box"
+  },
+  "front": {
+   "boundary": "hedge",
+   "path": true,
+   "drive": false
+  },
+  "extra": {
+   "blindWindows": "two white-painted blind panels on the first floor at .6 and .75",
+   "creeper": "wisteria",
+   "dormerShape": "small, flat lead roof",
+   "eaves": "deep black boxed gutter"
+  }
+ },
+ {
+  "id": "319_-238",
+  "note": "KartaView 518618853-857; confidence 0.85. Leaded two-light casements; stack with three orange pots at the east end.",
+  "confidence": 0.85,
+  "style": "plain",
+  "storeys": 2,
+  "eaves": 5.6,
+  "wall": "brown",
+  "wallColour": "#57403a",
+  "roof": "clay",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 45,
+  "joinery": "#26211f",
+  "shopfront": false,
+  "windows": {
+   "type": "leaded",
+   "colour": "#f4f4f2",
+   "w": 1.2,
+   "h": 1.4,
+   "lintel": "none",
+   "sill": 0.9
+  },
+  "floors": [
+   [
+    [
+     0.62,
+     1.2,
+     1.4,
+     0.7,
+     "leaded"
+    ],
+    [
+     0.9,
+     0.8,
+     1.2,
+     0.8,
+     "leaded"
+    ]
+   ],
+   [
+    [
+     0.12,
+     1.2,
+     1.4,
+     0.9,
+     "leaded"
+    ],
+    [
+     0.4,
+     1.2,
+     1.4,
+     0.9,
+     "leaded"
+    ],
+    [
+     0.68,
+     1.1,
+     1.4,
+     0.9,
+     "leaded"
+    ],
+    [
+     0.9,
+     0.8,
+     1.4,
+     0.9,
+     "leaded"
+    ]
+   ]
+  ],
+  "door": {
+   "at": 0.3,
+   "colour": "#2a2a2c",
+   "porch": "hood",
+   "type": "panel",
+   "steps": 0
+  },
+  "chimneys": 1,
+  "pots": 3,
+  "dormers": {
+   "front": 2,
+   "rear": 0,
+   "kind": "box"
+  },
+  "front": {
+   "boundary": "hedge",
+   "path": true,
+   "drive": false
+  },
+  "extra": {
+   "windowHeads": "ground floor segmental",
+   "creeper": "wisteria",
+   "hedge": "clipped dark hedge 1.7 m hard on the pavement"
+  }
+ },
+ {
+  "id": "323_-232",
+  "note": "KartaView 518618857-861; confidence 0.9. White-painted brick end house at the green, wall directly on the pavement; its blank flank faces the grass.",
+  "confidence": 0.9,
+  "style": "victorian",
+  "storeys": 2,
+  "eaves": 5.7,
+  "wall": "render",
+  "wallColour": "#eef0f0",
+  "roof": "slate",
+  "roofType": "keep",
+  "windows": {
+   "type": "sash66",
+   "colour": "#ffffff",
+   "w": 1.0,
+   "h": 1.5,
+   "lintel": "none",
+   "sill": 0.8
+  },
+  "floors": [
+   [
+    [
+     0.72,
+     1.8,
+     1.7,
+     0.6,
+     "casement"
+    ]
+   ],
+   [
+    [
+     0.3,
+     1.1,
+     1.5,
+     0.8,
+     "sash66"
+    ],
+    [
+     0.78,
+     0.9,
+     1.5,
+     0.8,
+     "sash66"
+    ]
+   ]
+  ],
+  "door": {
+   "at": 0.18,
+   "colour": "#121214",
+   "porch": "none",
+   "type": "panel",
+   "steps": 0
+  },
+  "chimneys": 0,
+  "joinery": "#1b1b1b",
+  "front": {
+   "boundary": "open"
+  },
+  "extra": {
+   "windowHeads": "door fanlight in a round arch",
+   "sills": "dark red-brown"
+  },
+  "shopfront": false
+ },
+ {
+  "id": "149_-318",
+  "note": "KartaView 518618765; confidence 0.85. dark glazed corner; fascia hidden. Dark red brick four-level Edwardian parade; the current render finish and flat 14 m top are wrong.",
+  "confidence": 0.85,
+  "style": "parade",
+  "storeys": 3,
+  "eaves": 10.0,
+  "wall": "red",
+  "wallColour": "#8c3a24",
+  "roof": "slate",
+  "trim": "#a4452b",
+  "joinery": "#f0eee6",
+  "windows": {
+   "type": "edwardian",
+   "colour": "#f0eee6",
+   "w": 1.0,
+   "h": 1.75,
+   "lintel": "brick",
+   "sill": 0.7
+  },
+  "band": true,
+  "chimneys": 1,
+  "pots": 6,
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "gable"
+  },
+  "floors": [
+   [],
+   [
+    [
+     0.25,
+     0.9,
+     1.75,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.5,
+     0.9,
+     1.75,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.75,
+     0.9,
+     1.75,
+     0.7,
+     "edwardian"
+    ]
+   ],
+   [
+    [
+     0.25,
+     0.9,
+     1.75,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.5,
+     0.9,
+     1.75,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.75,
+     0.9,
+     1.75,
+     0.7,
+     "edwardian"
+    ]
+   ]
+  ],
+  "extra": {
+   "attic": "flush brick gable w 3.0 m, h 3.3 m above the eaves at .3, three-light white window, terracotta panel in the triangular pediment, black iron window-guard brackets; slate mansard behind",
+   "firstFloor": "small moulded brick pediment over the wide window",
+   "pilasters": "brick strips between units",
+   "shopframe": "console brackets between fascias",
+   "roof": "dark slate mansard, ornamental iron cresting along the top; side street face has three white two-light dormers"
+  }
+ },
+ {
+  "id": "154_-316",
+  "note": "KartaView 518618765-777; confidence 0.7. fascia hidden by the mount. Dark red brick four-level Edwardian parade; the current render finish and flat 14 m top are wrong.",
+  "confidence": 0.7,
+  "style": "parade",
+  "storeys": 3,
+  "eaves": 10.0,
+  "wall": "red",
+  "wallColour": "#8c3a24",
+  "roof": "slate",
+  "trim": "#a4452b",
+  "joinery": "#f0eee6",
+  "windows": {
+   "type": "edwardian",
+   "colour": "#f0eee6",
+   "w": 1.0,
+   "h": 1.75,
+   "lintel": "brick",
+   "sill": 0.7
+  },
+  "band": true,
+  "chimneys": 1,
+  "pots": 6,
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "gable"
+  },
+  "floors": [
+   [],
+   [
+    [
+     0.3,
+     1.9,
+     1.75,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.78,
+     0.95,
+     1.75,
+     0.7,
+     "edwardian"
+    ]
+   ],
+   [
+    [
+     0.3,
+     1.9,
+     1.75,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.78,
+     0.95,
+     1.75,
+     0.7,
+     "edwardian"
+    ]
+   ]
+  ],
+  "extra": {
+   "attic": "flush brick gable w 3.0 m, h 3.3 m above the eaves at .3, three-light white window, terracotta panel in the triangular pediment, black iron window-guard brackets; slate mansard behind",
+   "firstFloor": "small moulded brick pediment over the wide window",
+   "pilasters": "brick strips between units",
+   "shopframe": "console brackets between fascias"
+  }
+ },
+ {
+  "id": "160_-315",
+  "note": "KartaView 518618765-777; confidence 0.7. black shopfront and awning, tables outside, box plants. Dark red brick four-level Edwardian parade; the current render finish and flat 14 m top are wrong.",
+  "confidence": 0.7,
+  "style": "parade",
+  "storeys": 3,
+  "eaves": 10.0,
+  "wall": "red",
+  "wallColour": "#8c3a24",
+  "roof": "slate",
+  "trim": "#a4452b",
+  "joinery": "#f0eee6",
+  "windows": {
+   "type": "edwardian",
+   "colour": "#f0eee6",
+   "w": 1.0,
+   "h": 1.75,
+   "lintel": "brick",
+   "sill": 0.7
+  },
+  "band": true,
+  "chimneys": 1,
+  "pots": 6,
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "gable"
+  },
+  "shopfront": [
+   {
+    "kind": 7,
+    "trade": "restaurant",
+    "fasciaColour": "#1b1a19",
+    "letterColour": "#f0ead8",
+    "stallRiser": "timber panels",
+    "stallColour": "#2a2a2a",
+    "awning": null
+   }
+  ],
+  "floors": [
+   [],
+   [
+    [
+     0.3,
+     1.9,
+     1.75,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.78,
+     0.95,
+     1.75,
+     0.7,
+     "edwardian"
+    ]
+   ],
+   [
+    [
+     0.3,
+     1.9,
+     1.75,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.78,
+     0.95,
+     1.75,
+     0.7,
+     "edwardian"
+    ]
+   ]
+  ],
+  "extra": {
+   "attic": "flush brick gable w 3.0 m, h 3.3 m above the eaves at .3, three-light white window, terracotta panel in the triangular pediment, black iron window-guard brackets; slate mansard behind",
+   "firstFloor": "small moulded brick pediment over the wide window",
+   "pilasters": "brick strips between units",
+   "shopframe": "console brackets between fascias"
+  }
+ },
+ {
+  "id": "166_-314",
+  "note": "KartaView 518618765-777; confidence 0.65. unit identity by angle only. Dark red brick four-level Edwardian parade; the current render finish and flat 14 m top are wrong.",
+  "confidence": 0.65,
+  "style": "parade",
+  "storeys": 3,
+  "eaves": 10.0,
+  "wall": "red",
+  "wallColour": "#8c3a24",
+  "roof": "slate",
+  "trim": "#a4452b",
+  "joinery": "#f0eee6",
+  "windows": {
+   "type": "edwardian",
+   "colour": "#f0eee6",
+   "w": 1.0,
+   "h": 1.75,
+   "lintel": "brick",
+   "sill": 0.7
+  },
+  "band": true,
+  "chimneys": 1,
+  "pots": 6,
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "gable"
+  },
+  "shopfront": [
+   {
+    "kind": 8,
+    "trade": "food",
+    "fasciaColour": "#191817",
+    "letterColour": "#f0ead8",
+    "stallRiser": "timber panels",
+    "stallColour": "#2a2a2a",
+    "awning": "black"
+   }
+  ],
+  "floors": [
+   [],
+   [
+    [
+     0.3,
+     1.9,
+     1.75,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.78,
+     0.95,
+     1.75,
+     0.7,
+     "edwardian"
+    ]
+   ],
+   [
+    [
+     0.3,
+     1.9,
+     1.75,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.78,
+     0.95,
+     1.75,
+     0.7,
+     "edwardian"
+    ]
+   ]
+  ],
+  "extra": {
+   "attic": "flush brick gable w 3.0 m, h 3.3 m above the eaves at .3, three-light white window, terracotta panel in the triangular pediment, black iron window-guard brackets; slate mansard behind",
+   "firstFloor": "small moulded brick pediment over the wide window",
+   "pilasters": "brick strips between units",
+   "shopframe": "console brackets between fascias"
+  }
+ },
+ {
+  "id": "172_-312",
+  "note": "KartaView 518618765; confidence 0.65. unit identity by angle only. Dark red brick four-level Edwardian parade; the current render finish and flat 14 m top are wrong.",
+  "confidence": 0.65,
+  "style": "parade",
+  "storeys": 3,
+  "eaves": 10.0,
+  "wall": "red",
+  "wallColour": "#8c3a24",
+  "roof": "slate",
+  "trim": "#a4452b",
+  "joinery": "#f0eee6",
+  "windows": {
+   "type": "edwardian",
+   "colour": "#f0eee6",
+   "w": 1.0,
+   "h": 1.75,
+   "lintel": "brick",
+   "sill": 0.7
+  },
+  "band": true,
+  "chimneys": 1,
+  "pots": 6,
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "gable"
+  },
+  "shopfront": [
+   {
+    "kind": 7,
+    "trade": "cafe",
+    "fasciaColour": "#ece8df",
+    "letterColour": "#2a2a2a",
+    "stallRiser": "timber panels",
+    "stallColour": "#2a2a2a",
+    "awning": "cream striped, projecting"
+   }
+  ],
+  "floors": [
+   [],
+   [
+    [
+     0.3,
+     1.9,
+     1.75,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.78,
+     0.95,
+     1.75,
+     0.7,
+     "edwardian"
+    ]
+   ],
+   [
+    [
+     0.3,
+     1.9,
+     1.75,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.78,
+     0.95,
+     1.75,
+     0.7,
+     "edwardian"
+    ]
+   ]
+  ],
+  "extra": {
+   "attic": "flush brick gable w 3.0 m, h 3.3 m above the eaves at .3, three-light white window, terracotta panel in the triangular pediment, black iron window-guard brackets; slate mansard behind",
+   "firstFloor": "small moulded brick pediment over the wide window",
+   "pilasters": "brick strips between units",
+   "shopframe": "console brackets between fascias"
+  }
+ },
+ {
+  "id": "177_-311",
+  "note": "KartaView 518618765-773; confidence 0.55. unit identity by angle only. Dark red brick four-level Edwardian parade; the current render finish and flat 14 m top are wrong.",
+  "confidence": 0.55,
+  "style": "parade",
+  "storeys": 3,
+  "eaves": 10.0,
+  "wall": "red",
+  "wallColour": "#8c3a24",
+  "roof": "slate",
+  "trim": "#a4452b",
+  "joinery": "#f0eee6",
+  "windows": {
+   "type": "edwardian",
+   "colour": "#f0eee6",
+   "w": 1.0,
+   "h": 1.75,
+   "lintel": "brick",
+   "sill": 0.7
+  },
+  "band": true,
+  "chimneys": 1,
+  "pots": 6,
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "gable"
+  },
+  "shopfront": [
+   {
+    "kind": 7,
+    "trade": "restaurant",
+    "fasciaColour": "#3a2a22",
+    "letterColour": "#f0ead8",
+    "stallRiser": "timber panels",
+    "stallColour": "#2a2a2a",
+    "awning": "dark brown"
+   }
+  ],
+  "floors": [
+   [],
+   [
+    [
+     0.3,
+     1.9,
+     1.75,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.78,
+     0.95,
+     1.75,
+     0.7,
+     "edwardian"
+    ]
+   ],
+   [
+    [
+     0.3,
+     1.9,
+     1.75,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.78,
+     0.95,
+     1.75,
+     0.7,
+     "edwardian"
+    ]
+   ]
+  ],
+  "extra": {
+   "attic": "flush brick gable w 3.0 m, h 3.3 m above the eaves at .3, three-light white window, terracotta panel in the triangular pediment, black iron window-guard brackets; slate mansard behind",
+   "firstFloor": "small moulded brick pediment over the wide window",
+   "pilasters": "brick strips between units",
+   "shopframe": "console brackets between fascias"
+  }
+ },
+ {
+  "id": "184_-310",
+  "note": "KartaView 518618765-777; confidence 0.65. one storey taller: brick front runs up to a round-headed gable, square brick flank visible above the neighbours (OSM: 4 levels). Dark red brick four-level Edwardian parade; the current render finish and flat 14 m top are wrong.",
+  "confidence": 0.65,
+  "style": "parade",
+  "storeys": 4,
+  "eaves": 13.2,
+  "wall": "red",
+  "wallColour": "#8c3a24",
+  "roof": "slate",
+  "trim": "#a4452b",
+  "joinery": "#f0eee6",
+  "windows": {
+   "type": "edwardian",
+   "colour": "#f0eee6",
+   "w": 1.0,
+   "h": 1.75,
+   "lintel": "brick",
+   "sill": 0.7
+  },
+  "band": true,
+  "chimneys": 1,
+  "pots": 6,
+  "dormers": {
+   "front": 0,
+   "rear": 0,
+   "kind": "gable"
+  },
+  "parapet": 0.6,
+  "shopfront": [
+   {
+    "kind": 7,
+    "trade": "restaurant",
+    "fasciaColour": "#262422",
+    "letterColour": "#f0ead8",
+    "stallRiser": "timber panels",
+    "stallColour": "#2a2a2a",
+    "awning": null
+   }
+  ],
+  "floors": [
+   [],
+   [
+    [
+     0.3,
+     1.9,
+     1.75,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.78,
+     0.95,
+     1.75,
+     0.7,
+     "edwardian"
+    ]
+   ],
+   [
+    [
+     0.3,
+     1.9,
+     1.75,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.78,
+     0.95,
+     1.75,
+     0.7,
+     "edwardian"
+    ]
+   ],
+   [
+    [
+     0.3,
+     1.9,
+     1.75,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.78,
+     0.95,
+     1.75,
+     0.7,
+     "edwardian"
+    ]
+   ]
+  ],
+  "extra": {
+   "attic": "round-headed brick gable instead of a triangular one"
+  }
+ },
+ {
+  "id": "189_-309",
+  "note": "KartaView 518618773; confidence 0.5. blue awning, unit by angle. Dark red brick four-level Edwardian parade; the current render finish and flat 14 m top are wrong.",
+  "confidence": 0.5,
+  "style": "parade",
+  "storeys": 3,
+  "eaves": 10.0,
+  "wall": "red",
+  "wallColour": "#8c3a24",
+  "roof": "slate",
+  "trim": "#a4452b",
+  "joinery": "#f0eee6",
+  "windows": {
+   "type": "edwardian",
+   "colour": "#f0eee6",
+   "w": 1.0,
+   "h": 1.75,
+   "lintel": "brick",
+   "sill": 0.7
+  },
+  "band": true,
+  "chimneys": 1,
+  "pots": 6,
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "gable"
+  },
+  "shopfront": [
+   {
+    "kind": 13,
+    "trade": "pet",
+    "fasciaColour": "#24323f",
+    "letterColour": "#f0ead8",
+    "stallRiser": "timber panels",
+    "stallColour": "#2a2a2a",
+    "awning": "blue"
+   }
+  ],
+  "floors": [
+   [],
+   [
+    [
+     0.3,
+     1.9,
+     1.75,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.78,
+     0.95,
+     1.75,
+     0.7,
+     "edwardian"
+    ]
+   ],
+   [
+    [
+     0.3,
+     1.9,
+     1.75,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.78,
+     0.95,
+     1.75,
+     0.7,
+     "edwardian"
+    ]
+   ]
+  ],
+  "extra": {
+   "attic": "flush brick gable w 3.0 m, h 3.3 m above the eaves at .3, three-light white window, terracotta panel in the triangular pediment, black iron window-guard brackets; slate mansard behind",
+   "firstFloor": "small moulded brick pediment over the wide window",
+   "pilasters": "brick strips between units",
+   "shopframe": "console brackets between fascias"
+  }
+ },
+ {
+  "id": "195_-307",
+  "note": "KartaView 518618773-781; confidence 0.5. yellow awning under a red fascia, unit by angle. Dark red brick four-level Edwardian parade; the current render finish and flat 14 m top are wrong.",
+  "confidence": 0.5,
+  "style": "parade",
+  "storeys": 3,
+  "eaves": 10.0,
+  "wall": "red",
+  "wallColour": "#8c3a24",
+  "roof": "slate",
+  "trim": "#a4452b",
+  "joinery": "#f0eee6",
+  "windows": {
+   "type": "edwardian",
+   "colour": "#f0eee6",
+   "w": 1.0,
+   "h": 1.75,
+   "lintel": "brick",
+   "sill": 0.7
+  },
+  "band": true,
+  "chimneys": 1,
+  "pots": 6,
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "gable"
+  },
+  "shopfront": [
+   {
+    "kind": 3,
+    "trade": "clothes",
+    "fasciaColour": "#8d2a22",
+    "letterColour": "#f0ead8",
+    "stallRiser": "timber panels",
+    "stallColour": "#2a2a2a",
+    "awning": "yellow"
+   }
+  ],
+  "floors": [
+   [],
+   [
+    [
+     0.3,
+     1.9,
+     1.75,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.78,
+     0.95,
+     1.75,
+     0.7,
+     "edwardian"
+    ]
+   ],
+   [
+    [
+     0.3,
+     1.9,
+     1.75,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.78,
+     0.95,
+     1.75,
+     0.7,
+     "edwardian"
+    ]
+   ]
+  ],
+  "extra": {
+   "attic": "flush brick gable w 3.0 m, h 3.3 m above the eaves at .3, three-light white window, terracotta panel in the triangular pediment, black iron window-guard brackets; slate mansard behind",
+   "firstFloor": "small moulded brick pediment over the wide window",
+   "pilasters": "brick strips between units",
+   "shopframe": "console brackets between fascias"
+  }
+ },
+ {
+  "id": "201_-306",
+  "note": "KartaView 518618785-793; confidence 0.4. mostly behind trees. Dark red brick four-level Edwardian parade; the current render finish and flat 14 m top are wrong.",
+  "confidence": 0.4,
+  "style": "parade",
+  "storeys": 3,
+  "eaves": 10.0,
+  "wall": "red",
+  "wallColour": "#8c3a24",
+  "roof": "slate",
+  "trim": "#a4452b",
+  "joinery": "#f0eee6",
+  "windows": {
+   "type": "edwardian",
+   "colour": "#f0eee6",
+   "w": 1.0,
+   "h": 1.75,
+   "lintel": "brick",
+   "sill": 0.7
+  },
+  "band": true,
+  "chimneys": 1,
+  "pots": 6,
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "gable"
+  },
+  "shopfront": [
+   {
+    "kind": 3,
+    "trade": "clothes",
+    "fasciaColour": "#262422",
+    "letterColour": "#f0ead8",
+    "stallRiser": "timber panels",
+    "stallColour": "#2a2a2a",
+    "awning": null
+   }
+  ],
+  "floors": [
+   [],
+   [
+    [
+     0.3,
+     1.9,
+     1.75,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.78,
+     0.95,
+     1.75,
+     0.7,
+     "edwardian"
+    ]
+   ],
+   [
+    [
+     0.3,
+     1.9,
+     1.75,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.78,
+     0.95,
+     1.75,
+     0.7,
+     "edwardian"
+    ]
+   ]
+  ],
+  "extra": {
+   "attic": "flush brick gable w 3.0 m, h 3.3 m above the eaves at .3, three-light white window, terracotta panel in the triangular pediment, black iron window-guard brackets; slate mansard behind",
+   "firstFloor": "small moulded brick pediment over the wide window",
+   "pilasters": "brick strips between units",
+   "shopframe": "console brackets between fascias"
+  }
+ },
+ {
+  "id": "207_-305",
+  "note": "KartaView 518618793; confidence 0.5. behind trees; the map gives this unit a lower orange body, the photos show the same red parade. Dark red brick four-level Edwardian parade; the current render finish and flat 14 m top are wrong.",
+  "confidence": 0.5,
+  "style": "parade",
+  "storeys": 3,
+  "eaves": 10.0,
+  "wall": "red",
+  "wallColour": "#8c3a24",
+  "roof": "slate",
+  "trim": "#a4452b",
+  "joinery": "#f0eee6",
+  "windows": {
+   "type": "edwardian",
+   "colour": "#f0eee6",
+   "w": 1.0,
+   "h": 1.75,
+   "lintel": "brick",
+   "sill": 0.7
+  },
+  "band": true,
+  "chimneys": 1,
+  "pots": 6,
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "gable"
+  },
+  "shopfront": [
+   {
+    "kind": 7,
+    "trade": "cafe",
+    "fasciaColour": "#1f1f1f",
+    "letterColour": "#f0ead8",
+    "stallRiser": "timber panels",
+    "stallColour": "#2a2a2a",
+    "awning": null
+   }
+  ],
+  "floors": [
+   [],
+   [
+    [
+     0.3,
+     1.9,
+     1.75,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.78,
+     0.95,
+     1.75,
+     0.7,
+     "edwardian"
+    ]
+   ],
+   [
+    [
+     0.3,
+     1.9,
+     1.75,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.78,
+     0.95,
+     1.75,
+     0.7,
+     "edwardian"
+    ]
+   ]
+  ],
+  "extra": {
+   "attic": "flush brick gable w 3.0 m, h 3.3 m above the eaves at .3, three-light white window, terracotta panel in the triangular pediment, black iron window-guard brackets; slate mansard behind",
+   "firstFloor": "small moulded brick pediment over the wide window",
+   "pilasters": "brick strips between units",
+   "shopframe": "console brackets between fascias"
+  }
+ },
+ {
+  "id": "212_-304",
+  "note": "KartaView 518618793-797; confidence 0.6. pale grey-green front, big panes. Dark red brick four-level Edwardian parade; the current render finish and flat 14 m top are wrong.",
+  "confidence": 0.6,
+  "style": "parade",
+  "storeys": 3,
+  "eaves": 10.0,
+  "wall": "red",
+  "wallColour": "#8c3a24",
+  "roof": "slate",
+  "trim": "#a4452b",
+  "joinery": "#f0eee6",
+  "windows": {
+   "type": "edwardian",
+   "colour": "#f0eee6",
+   "w": 1.0,
+   "h": 1.75,
+   "lintel": "brick",
+   "sill": 0.7
+  },
+  "band": true,
+  "chimneys": 1,
+  "pots": 6,
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "gable"
+  },
+  "shopfront": [
+   {
+    "kind": 8,
+    "trade": "food",
+    "fasciaColour": "#c9ccc6",
+    "letterColour": "#333333",
+    "stallRiser": "timber panels",
+    "stallColour": "#2a2a2a",
+    "awning": null
+   }
+  ],
+  "floors": [
+   [],
+   [
+    [
+     0.3,
+     1.9,
+     1.75,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.78,
+     0.95,
+     1.75,
+     0.7,
+     "edwardian"
+    ]
+   ],
+   [
+    [
+     0.3,
+     1.9,
+     1.75,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.78,
+     0.95,
+     1.75,
+     0.7,
+     "edwardian"
+    ]
+   ]
+  ],
+  "extra": {
+   "attic": "flush brick gable w 3.0 m, h 3.3 m above the eaves at .3, three-light white window, terracotta panel in the triangular pediment, black iron window-guard brackets; slate mansard behind",
+   "firstFloor": "small moulded brick pediment over the wide window",
+   "pilasters": "brick strips between units",
+   "shopframe": "console brackets between fascias"
+  }
+ },
+ {
+  "id": "218_-303",
+  "note": "KartaView 518618793-797; confidence 0.65. end unit: dark multi-pane shop window; slate mansard with iron cresting as on 149_-318. Dark red brick four-level Edwardian parade; the current render finish and flat 14 m top are wrong.",
+  "confidence": 0.65,
+  "style": "parade",
+  "storeys": 3,
+  "eaves": 10.0,
+  "wall": "red",
+  "wallColour": "#8c3a24",
+  "roof": "slate",
+  "trim": "#a4452b",
+  "joinery": "#f0eee6",
+  "windows": {
+   "type": "edwardian",
+   "colour": "#f0eee6",
+   "w": 1.0,
+   "h": 1.75,
+   "lintel": "brick",
+   "sill": 0.7
+  },
+  "band": true,
+  "chimneys": 1,
+  "pots": 6,
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "gable"
+  },
+  "shopfront": [
+   {
+    "kind": 11,
+    "trade": "vet",
+    "fasciaColour": "#3f5a37",
+    "letterColour": "#f0ead8",
+    "stallRiser": "timber panels",
+    "stallColour": "#2a2a2a",
+    "awning": null
+   }
+  ],
+  "floors": [
+   [],
+   [
+    [
+     0.3,
+     1.9,
+     1.75,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.78,
+     0.95,
+     1.75,
+     0.7,
+     "edwardian"
+    ]
+   ],
+   [
+    [
+     0.3,
+     1.9,
+     1.75,
+     0.7,
+     "edwardian"
+    ],
+    [
+     0.78,
+     0.95,
+     1.75,
+     0.7,
+     "edwardian"
+    ]
+   ]
+  ],
+  "extra": {
+   "attic": "flush brick gable w 3.0 m, h 3.3 m above the eaves at .3, three-light white window, terracotta panel in the triangular pediment, black iron window-guard brackets; slate mansard behind",
+   "firstFloor": "small moulded brick pediment over the wide window",
+   "pilasters": "brick strips between units",
+   "shopframe": "console brackets between fascias",
+   "roof": "dark slate mansard, ornamental iron cresting along the top; side street face has three white two-light dormers"
+  }
+ },
+ {
+  "id": "237_-298",
+  "note": "KartaView 518618801-805; confidence 0.9. Corner of Kingston Lane.",
+  "confidence": 0.9,
+  "style": "parade",
+  "storeys": 2,
+  "eaves": 6.9,
+  "wall": "red",
+  "wallColour": "#a14a2b",
+  "roof": "slate",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 55,
+  "trim": "#f3f0ea",
+  "joinery": "#f3f0ea",
+  "quoins": true,
+  "windows": {
+   "type": "edwardian",
+   "colour": "#f3f0ea",
+   "w": 1.1,
+   "h": 1.7,
+   "lintel": "stone",
+   "sill": 0.6
+  },
+  "floors": [
+   [],
+   [
+    [
+     0.12,
+     0.9,
+     1.6,
+     0.7,
+     "edwardian"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.55,
+    "w": 2.6,
+    "floors": 2,
+    "kind": "cant",
+    "gable": true
+   }
+  ],
+  "chimneys": 1,
+  "pots": 3,
+  "shopfront": [
+   {
+    "kind": 12,
+    "trade": "repair",
+    "fasciaColour": "#17181a",
+    "letterColour": "#f2f2f2",
+    "stallRiser": "white painted",
+    "stallColour": "#eeeeea",
+    "awning": null
+   }
+  ],
+  "front": {
+   "boundary": "open"
+  },
+  "extra": {
+   "attic": "wide brick gable with a clipped flat top, white coping on the slopes and white quoin blocks, white four-light window",
+   "firstFloor": "white timber canted oriel with a segmental white pediment above it (starts at first floor, not at the ground)",
+   "pilasters": "red and white striped piers with big white console brackets at fascia level",
+   "corner": "chamfered corner door in an arched white frame, white shopfront wraps round into Kingston Lane, plain red flank above, tall red stack with 3 pots"
+  }
+ },
+ {
+  "id": "243_-294",
+  "note": "KartaView 518618801-805; confidence 0.85. Dark shopfront, bench and bike stands outside.",
+  "confidence": 0.85,
+  "style": "parade",
+  "storeys": 2,
+  "eaves": 6.9,
+  "wall": "red",
+  "wallColour": "#a14a2b",
+  "roof": "slate",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 55,
+  "trim": "#f3f0ea",
+  "joinery": "#f3f0ea",
+  "quoins": true,
+  "windows": {
+   "type": "edwardian",
+   "colour": "#f3f0ea",
+   "w": 1.1,
+   "h": 1.7,
+   "lintel": "stone",
+   "sill": 0.6
+  },
+  "floors": [
+   [],
+   []
+  ],
+  "bays": [
+   {
+    "at": 0.5,
+    "w": 2.6,
+    "floors": 2,
+    "kind": "cant",
+    "gable": true
+   }
+  ],
+  "chimneys": 1,
+  "pots": 4,
+  "shopfront": [
+   {
+    "kind": 5,
+    "trade": "charity",
+    "fasciaColour": "#1a1816",
+    "letterColour": "#bfae86",
+    "stallRiser": "dark timber",
+    "stallColour": "#1f1c1a",
+    "awning": null
+   }
+  ],
+  "front": {
+   "boundary": "open"
+  },
+  "extra": {
+   "attic": "wide brick gable with a clipped flat top, white coping on the slopes and white quoin blocks, white four-light window",
+   "firstFloor": "white timber canted oriel with a segmental white pediment above it (starts at first floor, not at the ground)",
+   "pilasters": "red and white striped piers with big white console brackets at fascia level"
+  }
+ },
+ {
+  "id": "249_-292",
+  "note": "KartaView 518618801-805; confidence 0.8. Red pillar box in front; the weeping birch hides most of it.",
+  "confidence": 0.8,
+  "style": "parade",
+  "storeys": 2,
+  "eaves": 6.9,
+  "wall": "red",
+  "wallColour": "#a14a2b",
+  "roof": "slate",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 55,
+  "trim": "#f3f0ea",
+  "joinery": "#f3f0ea",
+  "quoins": true,
+  "windows": {
+   "type": "edwardian",
+   "colour": "#f3f0ea",
+   "w": 1.1,
+   "h": 1.7,
+   "lintel": "stone",
+   "sill": 0.6
+  },
+  "floors": [
+   [],
+   []
+  ],
+  "bays": [
+   {
+    "at": 0.5,
+    "w": 2.6,
+    "floors": 2,
+    "kind": "cant",
+    "gable": true
+   }
+  ],
+  "chimneys": 0,
+  "shopfront": [
+   {
+    "kind": 13,
+    "trade": "art",
+    "fasciaColour": "#1c1f1e",
+    "letterColour": "#cfc6b0",
+    "stallRiser": "dark timber",
+    "stallColour": "#1f1c1a",
+    "awning": null
+   }
+  ],
+  "front": {
+   "boundary": "open"
+  },
+  "extra": {
+   "attic": "wide brick gable with a clipped flat top, white coping on the slopes and white quoin blocks, white four-light window",
+   "firstFloor": "white timber canted oriel with a segmental white pediment above it (starts at first floor, not at the ground)",
+   "pilasters": "red and white striped piers with big white console brackets at fascia level"
+  }
+ },
+ {
+  "id": "260_-292",
+  "note": "KartaView 518618813-821; confidence 0.85. Late-20th-century block with one restaurant across the whole ground floor.",
+  "confidence": 0.85,
+  "style": "modern",
+  "storeys": 3,
+  "eaves": 10.2,
+  "wall": "red",
+  "wallColour": "#8a3f2d",
+  "roof": "slate",
+  "roofType": "hip",
+  "pitch": 40,
+  "trim": "#d9d0b4",
+  "joinery": "#e9e6dc",
+  "windows": {
+   "type": "modern",
+   "colour": "#e9e6dc",
+   "w": 1.4,
+   "h": 1.9,
+   "lintel": "none",
+   "sill": 0.1
+  },
+  "floors": [
+   [],
+   [
+    [
+     0.1,
+     0.9,
+     1.2,
+     0.9,
+     "modern"
+    ],
+    [
+     0.3,
+     1.5,
+     2.0,
+     0.1,
+     "modern"
+    ],
+    [
+     0.5,
+     1.5,
+     2.0,
+     0.1,
+     "modern"
+    ],
+    [
+     0.7,
+     1.5,
+     2.0,
+     0.1,
+     "modern"
+    ],
+    [
+     0.9,
+     1.2,
+     1.5,
+     0.6,
+     "modern"
+    ]
+   ],
+   [
+    [
+     0.1,
+     0.9,
+     1.2,
+     0.9,
+     "modern"
+    ],
+    [
+     0.3,
+     1.5,
+     2.0,
+     0.1,
+     "modern"
+    ],
+    [
+     0.5,
+     1.5,
+     2.0,
+     0.1,
+     "modern"
+    ],
+    [
+     0.7,
+     1.5,
+     2.0,
+     0.1,
+     "modern"
+    ],
+    [
+     0.9,
+     1.2,
+     1.5,
+     0.6,
+     "modern"
+    ]
+   ]
+  ],
+  "dormers": {
+   "front": 2,
+   "rear": 0,
+   "kind": "box"
+  },
+  "chimneys": 0,
+  "shopfront": [
+   {
+    "kind": 7,
+    "trade": "restaurant",
+    "fasciaColour": "#1b1b1b",
+    "letterColour": "#e8dfc8",
+    "stallRiser": "glazed to the ground",
+    "stallColour": "#1b1b1b",
+    "awning": "white, three long awnings side by side"
+   },
+   {
+    "kind": 7,
+    "trade": "restaurant",
+    "fasciaColour": "#1b1b1b",
+    "letterColour": "#e8dfc8",
+    "stallRiser": "glazed to the ground",
+    "stallColour": "#1b1b1b",
+    "awning": "white, three long awnings side by side"
+   },
+   {
+    "kind": 7,
+    "trade": "restaurant",
+    "fasciaColour": "#1b1b1b",
+    "letterColour": "#e8dfc8",
+    "stallRiser": "glazed to the ground",
+    "stallColour": "#1b1b1b",
+    "awning": "white, three long awnings side by side"
+   }
+  ],
+  "front": {
+   "boundary": "open"
+  },
+  "extra": {
+   "centreWall": "cream render #cdbf9d over the middle 60 %, red brick at both ends",
+   "balconies": "black steel Juliet balconies on the cream part"
+  }
+ },
+ {
+  "id": "275_-285",
+  "note": "KartaView 518618813-829; confidence 0.85. West half of a small old red pair.",
+  "confidence": 0.85,
+  "style": "parade",
+  "storeys": 2,
+  "eaves": 6.9,
+  "wall": "red",
+  "wallColour": "#7e3526",
+  "roof": "clay",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 35,
+  "trim": "#ece9e2",
+  "joinery": "#ece9e2",
+  "parapet": 0.4,
+  "windows": {
+   "type": "sash11",
+   "colour": "#f2f0ea",
+   "w": 0.8,
+   "h": 1.7,
+   "lintel": "none",
+   "sill": 0.8
+  },
+  "chimneys": 0,
+  "floors": [
+   [],
+   [
+    [
+     0.3,
+     0.8,
+     1.7,
+     0.7,
+     "sash11"
+    ],
+    [
+     0.7,
+     0.8,
+     1.7,
+     0.7,
+     "sash11"
+    ]
+   ]
+  ],
+  "shopfront": [
+   {
+    "kind": 1,
+    "trade": "hair",
+    "fasciaColour": "#1c1b1a",
+    "letterColour": "#efe7d2",
+    "stallRiser": "dark timber",
+    "stallColour": "#1c1b1a",
+    "awning": null
+   }
+  ],
+  "front": {
+   "boundary": "open"
+  },
+  "extra": {
+   "gable": "one shared wide low brick gable with sloping shoulders over both units (275 and 278), stone roundel in the middle, white cornice under it",
+   "westFlank": "white-painted brick, picnic benches in the yard beside it"
+  }
+ },
+ {
+  "id": "278_-284",
+  "note": "KartaView 518618813-829; confidence 0.85. East half.",
+  "confidence": 0.85,
+  "style": "parade",
+  "storeys": 2,
+  "eaves": 6.9,
+  "wall": "red",
+  "wallColour": "#7e3526",
+  "roof": "clay",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 35,
+  "trim": "#ece9e2",
+  "joinery": "#ece9e2",
+  "parapet": 0.4,
+  "windows": {
+   "type": "sash11",
+   "colour": "#f2f0ea",
+   "w": 0.8,
+   "h": 1.7,
+   "lintel": "none",
+   "sill": 0.8
+  },
+  "chimneys": 0,
+  "floors": [
+   [],
+   [
+    [
+     0.3,
+     0.8,
+     1.7,
+     0.7,
+     "sash11"
+    ],
+    [
+     0.7,
+     0.8,
+     1.7,
+     0.7,
+     "sash11"
+    ]
+   ]
+  ],
+  "shopfront": [
+   {
+    "kind": 6,
+    "trade": "takeaway",
+    "fasciaColour": "#1a1715",
+    "letterColour": "#d8c79a",
+    "stallRiser": "dark timber",
+    "stallColour": "#1c1b1a",
+    "awning": null
+   }
+  ],
+  "front": {
+   "boundary": "open"
+  },
+  "extra": {
+   "gable": "one shared wide low brick gable with sloping shoulders over both units (275 and 278), stone roundel in the middle, white cornice under it",
+   "westFlank": "white-painted brick, picnic benches in the yard beside it"
+  }
+ },
+ {
+  "id": "297_-284",
+  "note": "KartaView 518618821-837; confidence 0.85. 1980s-90s office block. The clock tower is a landmark; the game has a flat rendered box.",
+  "confidence": 0.85,
+  "style": "postwar",
+  "storeys": 3,
+  "eaves": 9.8,
+  "wall": "brown",
+  "wallColour": "#79583a",
+  "roof": "clay",
+  "roofType": "hip",
+  "pitch": 42,
+  "trim": "#cdbd94",
+  "joinery": "#f0eee8",
+  "windows": {
+   "type": "sash22",
+   "colour": "#f0eee8",
+   "w": 1.0,
+   "h": 1.7,
+   "lintel": "stone",
+   "sill": 0.8
+  },
+  "floors": [
+   [
+    [
+     0.12,
+     3.0,
+     2.8,
+     0.3,
+     "steel"
+    ],
+    [
+     0.37,
+     3.0,
+     2.8,
+     0.3,
+     "steel"
+    ],
+    [
+     0.62,
+     3.0,
+     2.8,
+     0.3,
+     "steel"
+    ]
+   ],
+   [
+    [
+     0.1,
+     2.6,
+     1.6,
+     0.8,
+     "sash22"
+    ],
+    [
+     0.36,
+     2.0,
+     1.6,
+     0.8,
+     "sash22"
+    ],
+    [
+     0.62,
+     2.6,
+     1.6,
+     0.8,
+     "sash22"
+    ]
+   ],
+   [
+    [
+     0.1,
+     2.6,
+     1.6,
+     0.8,
+     "sash22"
+    ],
+    [
+     0.36,
+     2.0,
+     1.6,
+     0.8,
+     "sash22"
+    ],
+    [
+     0.62,
+     2.6,
+     1.6,
+     0.8,
+     "sash22"
+    ]
+   ]
+  ],
+  "dormers": {
+   "front": 2,
+   "rear": 0,
+   "kind": "gable"
+  },
+  "chimneys": 0,
+  "shopfront": false,
+  "front": {
+   "boundary": "open"
+  },
+  "extra": {
+   "tower": {
+    "at": 0.93,
+    "w": 4.6,
+    "wall": "#b58d4c",
+    "note": "square yellow-brick clock tower at the west front corner, about 15 m, red brick string courses, white round clock with black numerals, pyramid clay roof with finial"
+   },
+   "gable": "gabled bay at .36 rising one storey, stone coping and roundel, two sash windows",
+   "arches": "wide round and segmental brick arches with glazing on the ground floor, stone springers",
+   "eaves": "deep white boxed eaves"
+  }
+ },
+ {
+  "id": "311_-280",
+  "note": "KartaView 518618837-841; confidence 0.75. White single-storey convenience store; the map gives this 13.9 m of stock brick, which is wrong. Two white volumes seen, boundary with 319_-272 assumed.",
+  "confidence": 0.75,
+  "style": "parade",
+  "storeys": 1,
+  "eaves": 5.4,
+  "wall": "render",
+  "wallColour": "#e9eaea",
+  "roof": "felt",
+  "roofType": "flat",
+  "parapet": 0.8,
+  "chimneys": 0,
+  "shopfront": [
+   {
+    "kind": 8,
+    "trade": "food",
+    "fasciaColour": "#1d1c1e",
+    "letterColour": "#e06a2a",
+    "stallRiser": "white painted",
+    "stallColour": "#e9eaea",
+    "awning": null
+   }
+  ],
+  "front": {
+   "boundary": "open"
+  },
+  "extra": {
+   "parapet": "stepped white Art Deco parapet with horizontal mouldings",
+   "glazing": "tall shop window with white glazing bars"
+  }
+ },
+ {
+  "id": "319_-272",
+  "note": "KartaView 518618837-841; confidence 0.7. Lower half of the same shop towards Langham Road (map: 8.8 m gabled).",
+  "confidence": 0.7,
+  "style": "parade",
+  "storeys": 1,
+  "eaves": 4.2,
+  "wall": "render",
+  "wallColour": "#e9eaea",
+  "roof": "felt",
+  "roofType": "flat",
+  "parapet": 0.5,
+  "chimneys": 0,
+  "shopfront": [
+   {
+    "kind": 8,
+    "trade": "food",
+    "fasciaColour": "#1d1c1e",
+    "letterColour": "#f2f2f2",
+    "stallRiser": "glazed to the ground",
+    "stallColour": "#1d1c1e",
+    "awning": null
+   }
+  ],
+  "front": {
+   "boundary": "open"
+  },
+  "extra": {
+   "parapet": "lower continuation of the same moulded parapet"
+  }
+ },
+ {
+  "id": "352_-246",
+  "note": "KartaView 518618841-861; confidence 0.9. Cream link block in the Cloister Court group, slight bend in the front; clipped 1.3 m hedge along the pavement.",
+  "confidence": 0.9,
+  "style": "modern",
+  "storeys": 2,
+  "eaves": 5.2,
+  "wall": "render",
+  "wallColour": "#ece6cf",
+  "roof": "clay",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 42,
+  "windows": {
+   "type": "casement",
+   "colour": "#efece2",
+   "w": 1.7,
+   "h": 1.2,
+   "lintel": "none",
+   "sill": 0.9
+  },
+  "floors": [
+   [
+    [
+     0.15,
+     1.0,
+     1.2,
+     0.9,
+     "casement"
+    ],
+    [
+     0.5,
+     1.7,
+     1.2,
+     0.9,
+     "casement"
+    ],
+    [
+     0.82,
+     1.7,
+     1.2,
+     0.9,
+     "casement"
+    ]
+   ],
+   [
+    [
+     0.15,
+     1.0,
+     1.2,
+     0.9,
+     "casement"
+    ],
+    [
+     0.32,
+     0.5,
+     0.7,
+     1.3,
+     "casement"
+    ],
+    [
+     0.52,
+     1.8,
+     1.2,
+     0.9,
+     "casement"
+    ],
+    [
+     0.84,
+     1.7,
+     1.2,
+     0.9,
+     "casement"
+    ]
+   ]
+  ],
+  "chimneys": 0,
+  "front": {
+   "boundary": "hedge",
+   "drive": false
+  },
+  "extra": {
+   "roofColour": "#4e403a",
+   "surrounds": "buff stone sills and mullions"
+  },
+  "shopfront": false
+ },
+ {
+  "id": "364_-258",
+  "note": "KartaView 518618837-853; confidence 0.85. Closes the view along the High Street at the bend, with the brick church gable behind it.",
+  "confidence": 0.85,
+  "style": "modern",
+  "storeys": 2,
+  "eaves": 5.4,
+  "wall": "orange",
+  "wallColour": "#a4603a",
+  "roof": "clay",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 45,
+  "windows": {
+   "type": "casement",
+   "colour": "#4b2a22",
+   "w": 1.4,
+   "h": 1.1,
+   "lintel": "soldier",
+   "sill": 1.0
+  },
+  "floors": [
+   [
+    [
+     0.85,
+     0.8,
+     1.1,
+     1,
+     "casement"
+    ]
+   ],
+   [
+    [
+     0.15,
+     1.6,
+     1.1,
+     1,
+     "casement"
+    ],
+    [
+     0.4,
+     0.8,
+     1.2,
+     1,
+     "casement"
+    ],
+    [
+     0.85,
+     0.8,
+     1.1,
+     1,
+     "casement"
+    ]
+   ]
+  ],
+  "dormers": {
+   "front": 2,
+   "rear": 0,
+   "kind": "gable"
+  },
+  "rooflights": 2,
+  "chimneys": 0,
+  "front": {
+   "boundary": "hedge",
+   "drive": false
+  },
+  "extra": {
+   "centre": {
+    "at": 0.55,
+    "w": 3.0,
+    "note": "gabled brick bay with a three-storey red-framed glazed oriel, white panels between the floors"
+   },
+   "porches": "low tiled lean-to porches",
+   "roofColour": "#4e403a"
+  },
+  "shopfront": false
+ },
+ {
+  "id": "364_-210",
+  "note": "KartaView 518618849-893; confidence 0.95. Four-level curved range of flats right behind the pavement (at .. seen from the street, left = north). Map has it 7.5 m high and as stock brick; pink gabled bays are what a local remembers.",
+  "confidence": 0.95,
+  "style": "modern",
+  "storeys": 3,
+  "eaves": 9.0,
+  "wall": "brown",
+  "wallColour": "#a9824f",
+  "roof": "clay",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 45,
+  "trim": "#cfb68c",
+  "joinery": "#6a4a38",
+  "windows": {
+   "type": "casement",
+   "colour": "#6a4a38",
+   "w": 1.2,
+   "h": 1.2,
+   "lintel": "stone",
+   "sill": 0.9
+  },
+  "floors": [
+   [
+    [
+     0.14,
+     1.2,
+     1.2,
+     0.9,
+     "casement"
+    ],
+    [
+     0.22,
+     1.2,
+     1.2,
+     0.9,
+     "casement"
+    ],
+    [
+     0.38,
+     1.2,
+     1.2,
+     0.9,
+     "casement"
+    ],
+    [
+     0.46,
+     1.2,
+     1.2,
+     0.9,
+     "casement"
+    ],
+    [
+     0.62,
+     1.2,
+     1.2,
+     0.9,
+     "casement"
+    ],
+    [
+     0.72,
+     1.2,
+     1.2,
+     0.9,
+     "casement"
+    ],
+    [
+     0.88,
+     1.2,
+     1.2,
+     0.9,
+     "casement"
+    ]
+   ],
+   [
+    [
+     0.14,
+     1.2,
+     1.2,
+     0.9,
+     "casement"
+    ],
+    [
+     0.22,
+     1.2,
+     1.2,
+     0.9,
+     "casement"
+    ],
+    [
+     0.38,
+     1.2,
+     1.2,
+     0.9,
+     "casement"
+    ],
+    [
+     0.46,
+     1.2,
+     1.2,
+     0.9,
+     "casement"
+    ],
+    [
+     0.62,
+     1.2,
+     1.2,
+     0.9,
+     "casement"
+    ],
+    [
+     0.72,
+     1.2,
+     1.2,
+     0.9,
+     "casement"
+    ],
+    [
+     0.88,
+     1.2,
+     1.2,
+     0.9,
+     "casement"
+    ]
+   ],
+   [
+    [
+     0.14,
+     1.2,
+     1.2,
+     0.9,
+     "casement"
+    ],
+    [
+     0.22,
+     1.2,
+     1.2,
+     0.9,
+     "casement"
+    ],
+    [
+     0.38,
+     1.2,
+     1.2,
+     0.9,
+     "casement"
+    ],
+    [
+     0.46,
+     1.2,
+     1.2,
+     0.9,
+     "casement"
+    ],
+    [
+     0.62,
+     1.2,
+     1.2,
+     0.9,
+     "casement"
+    ],
+    [
+     0.72,
+     1.2,
+     1.2,
+     0.9,
+     "casement"
+    ],
+    [
+     0.88,
+     1.2,
+     1.2,
+     0.9,
+     "casement"
+    ]
+   ]
+  ],
+  "bays": [
+   {
+    "at": 0.06,
+    "w": 3.4,
+    "floors": 3,
+    "kind": "square",
+    "gable": true
+   },
+   {
+    "at": 0.3,
+    "w": 3.4,
+    "floors": 3,
+    "kind": "square",
+    "gable": true
+   },
+   {
+    "at": 0.8,
+    "w": 3.4,
+    "floors": 3,
+    "kind": "square",
+    "gable": true
+   }
+  ],
+  "dormers": {
+   "front": 6,
+   "rear": 0,
+   "kind": "gable"
+  },
+  "chimneys": 0,
+  "front": {
+   "boundary": "laurel",
+   "drive": false
+  },
+  "extra": {
+   "bays": {
+    "wall": "pale pink render #e6c3b4",
+    "quoins": "toothed yellow brick edges",
+    "windows": "white casements, one per floor, middle of the bay",
+    "note": "bays run a storey above the eaves to a coped gable, open porch below at the pavement; first two measured, position of further ones guessed"
+   },
+   "surrounds": "buff stone",
+   "flank": "north end plain red-brown brick with tall gable"
+  },
+  "shopfront": false
+ },
+ {
+  "id": "435_-93",
+  "note": "KartaView 518618917-929; confidence 0.9. Large bright yellow-stock block beyond the signals, seen straight ahead from Ferry Road. Red wall letter box in the garden wall.",
+  "confidence": 0.9,
+  "style": "victorian",
+  "storeys": 3,
+  "eaves": 9.8,
+  "wall": "stock",
+  "wallColour": "#a57d45",
+  "roof": "slate",
+  "roofType": "hip",
+  "pitch": 25,
+  "trim": "#ece6d6",
+  "joinery": "#f2efe6",
+  "windows": {
+   "type": "sash11",
+   "colour": "#f2f0ea",
+   "w": 1.0,
+   "h": 1.6,
+   "lintel": "none",
+   "sill": 0.8
+  },
+  "floors": [
+   [
+    [
+     0.2,
+     2.0,
+     2.0,
+     0.6,
+     "sash11"
+    ],
+    [
+     0.55,
+     1.0,
+     1.8,
+     0.6,
+     "sash11"
+    ],
+    [
+     0.82,
+     1.6,
+     2.0,
+     0.6,
+     "sash11"
+    ]
+   ],
+   [
+    [
+     0.2,
+     2.0,
+     1.8,
+     0.6,
+     "sash11"
+    ],
+    [
+     0.5,
+     1.0,
+     1.7,
+     0.6,
+     "sash11"
+    ],
+    [
+     0.82,
+     1.6,
+     1.8,
+     0.6,
+     "sash11"
+    ]
+   ],
+   [
+    [
+     0.15,
+     0.8,
+     1.6,
+     0.7,
+     "sash11"
+    ],
+    [
+     0.26,
+     0.8,
+     1.6,
+     0.7,
+     "sash11"
+    ],
+    [
+     0.5,
+     0.8,
+     1.6,
+     0.7,
+     "sash11"
+    ],
+    [
+     0.77,
+     0.8,
+     1.6,
+     0.7,
+     "sash11"
+    ],
+    [
+     0.88,
+     0.8,
+     1.6,
+     0.7,
+     "sash11"
+    ]
+   ]
+  ],
+  "chimneys": 2,
+  "pots": 4,
+  "front": {
+   "boundary": "wallhedge",
+   "drive": true
+  },
+  "extra": {
+   "windowHeads": "round-arched pairs on the top floor",
+   "flank": "five sashes per floor on the Manor Road face, two stacks"
+  },
+  "shopfront": false
+ },
+ {
+  "id": "427_-100",
+  "note": "KartaView 518618925-929; confidence 0.8. Low slate-roofed annexe along Manor Road; the map has it flat and 4.2 m.",
+  "confidence": 0.8,
+  "style": "victorian",
+  "storeys": 1,
+  "eaves": 2.8,
+  "wall": "stock",
+  "wallColour": "#94703f",
+  "roof": "slate",
+  "roofType": "hip",
+  "pitch": 25,
+  "chimneys": 0,
+  "front": {
+   "boundary": "open"
+  },
+  "extra": {
+   "front": "timber gates between brick piers, green cabinet"
+  },
+  "shopfront": false
+ },
+ {
+  "id": "446_-87",
+  "note": "KartaView 518618917-929; confidence 0.65. Row of tall semis with white gables down Ferry Road; seen from 60 m or more.",
+  "confidence": 0.65,
+  "style": "victorian",
+  "storeys": 3,
+  "eaves": 8.6,
+  "wall": "stock",
+  "wallColour": "#a57d45",
+  "roof": "slate",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 40,
+  "trim": "#f6f4ee",
+  "joinery": "#f6f4ee",
+  "bays": [
+   {
+    "at": 0.35,
+    "w": 2.6,
+    "floors": 2,
+    "kind": "cant",
+    "gable": true
+   }
+  ],
+  "chimneys": 1,
+  "pots": 6,
+  "front": {
+   "boundary": "wallhedge",
+   "path": true
+  },
+  "extra": {
+   "gable": "white-painted steep front gable per house, white window surrounds"
+  },
+  "shopfront": false
+ },
+ {
+  "id": "451_-83",
+  "note": "KartaView 518618917-929; confidence 0.65. Row of tall semis with white gables down Ferry Road; seen from 60 m or more.",
+  "confidence": 0.65,
+  "style": "victorian",
+  "storeys": 3,
+  "eaves": 8.6,
+  "wall": "stock",
+  "wallColour": "#a57d45",
+  "roof": "slate",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 40,
+  "trim": "#f6f4ee",
+  "joinery": "#f6f4ee",
+  "bays": [
+   {
+    "at": 0.35,
+    "w": 2.6,
+    "floors": 2,
+    "kind": "cant",
+    "gable": true
+   }
+  ],
+  "chimneys": 1,
+  "pots": 6,
+  "front": {
+   "boundary": "wallhedge",
+   "path": true
+  },
+  "extra": {
+   "gable": "white-painted steep front gable per house, white window surrounds"
+  },
+  "shopfront": false
+ },
+ {
+  "id": "456_-121",
+  "note": "KartaView 518618909-929; confidence 0.55. White house behind timber fence and hedge east of the junction; match to this footprint by bearing only.",
+  "confidence": 0.55,
+  "style": "thirties",
+  "storeys": 1,
+  "eaves": 2.9,
+  "wall": "render",
+  "wallColour": "#e4e4e0",
+  "roof": "slate",
+  "roofType": "gable",
+  "pitch": 40,
+  "chimneys": 1,
+  "pots": 2,
+  "front": {
+   "boundary": "fence"
+  },
+  "extra": {
+   "roof": "long sweep down to about 2.5 m, white gable facing the junction"
+  },
+  "shopfront": false
+ }
+]

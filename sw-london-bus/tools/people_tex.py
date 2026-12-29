@@ -26,8 +26,8 @@ def skin(file, tone=(1, 1, 1), beard=0., stubble=0., scalp=None, lips=0., seed=0
     """head tile. The face looks along +x in the texture, chin to the right"""
     i = img(f'{MHDATA}/skins/{file}', HEAD, (size[0], size[1]))[..., :3]; l = lin(i) * tone; h, w = l.shape[:2]; y, x = np.mgrid[0:h, 0:w]; u, v = x / w, y / h; r = np.random.RandomState(seed)
     # jaw and lip region in tile space: mouth near (.60, .50), chin near .78
-    jaw = np.clip(1 - np.abs((v - .5) / .29) ** 2.6, 0, 1) * np.clip((u - .47 - .55 * np.abs(v - .5) ** 1.5) / .07, 0, 1) * np.clip((.99 - u) / .16, 0, 1); mouth = np.exp(-(((u - .585) / .038) ** 2 + ((v - .5) / .085) ** 2) ** 1.5); jaw *= 1 - .95 * mouth
-    n = .75 + .25 * gf(r.randn(h, w), .7) * 2.4; amt = np.clip(jaw * (beard + stubble * .35) * n, 0, .93)[..., None]; dark = np.array([.030, .022, .017]) if scalp is None else np.array(scalp); l = l * (1 - amt) + dark * amt
+    jaw = np.clip(1 - np.abs((v - .5) / .29) ** 2.6, 0, 1) * np.clip((u - .53 - .60 * np.abs(v - .5) ** 1.5) / .07, 0, 1) * np.clip((.99 - u) / .16, 0, 1); mouth = np.exp(-(((u - .585) / .038) ** 2 + ((v - .5) / .085) ** 2) ** 1.5); jaw *= 1 - .95 * mouth
+    n = .9 + .1 * gf(r.randn(h, w), .5) * 2; amt = np.clip(jaw * (beard * .8 + stubble * .3) * n, 0, .8)[..., None]; dark = np.array([.030, .022, .017]) if scalp is None else np.array(scalp); l = l * (1 - amt) + dark * amt
     l *= 1 + .035 * gf(r.randn(h, w, 1), (.6, .6, 0)) * 2; return Tile(srgb(np.clip(l, 0, 1)))
 def skin_crop(file, crop, size, tone=(1, 1, 1)): return Tile(srgb(np.clip(lin(img(f'{MHDATA}/skins/{file}', crop, size)[..., :3]) * tone, 0, 1)))
 def hair(name, size=(208, 208), dark=1.):

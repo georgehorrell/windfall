@@ -43,7 +43,8 @@ def rim(part, poly, prof, col='#0b0b0c', rough=.6, metal=0, deg=38, uv=None, vmi
 def mir(p): return affinity.scale(p, -1, 1, origin=(0, 0))
 def fl(x0, x1, v0, v1, side, r=.06): a, b = sorted((float(X(x0, side)), float(X(x1, side)))); return rrect(a, v0, b, v1, r)
 
-GREEN, CREAM, TEAL, BLACK, RUB = '#0b4436', '#efe5c9', '#2f8f78', '#08090a', '#0d0d0e'
+# RED is deeper than the finished colour looks: the game's tone curve lifts sunlit paint, and a brighter or yellower red goes pink or orange there
+RED, SKIRT, BLACK, RUB = '#9c0812', '#131315', '#08090a', '#0d0d0e'; SKV = .405
 # ---- openings, all in (s, v)
 _low = lambda w, v0, k: [(q, v0 + k * abs(q) ** 2.6) for q in np.linspace(-w, w, 25)]
 WS = rpoly([*_low(1.44, 1.055, .072), (1.40, 2.44), (-1.40, 2.44)], .08)
@@ -64,10 +65,6 @@ GLZ = [WS, DEST, UWS, *UP, *LO, DW, RW, RNUM, *SBL.values()]; HOLES = unary_unio
 def outline():
     """bottom edge of the skirt, lifting slightly under the overhangs"""
     s = np.linspace(-L, L, 401); v = .27 + .05 * np.clip(1 - np.abs(s) / 1.2, 0, 1) ** 1 + .05 * np.clip((np.abs(s) - L + 1.5) / 1.5, 0, 1); return Polygon([*zip(s, v), (L, VT), (-L, VT)])
-def wave(d=0.):
-    """livery edge: high along the front three quarters, sweeping down to the tail like a river bank"""
-    a = np.linspace(0, L, 300); t = np.clip((a - X(.6)) / (L - SR - .25 - X(.6)), 0, 1); w = t * t * t * (t * (6 * t - 15) + 10); v = 2.935 - (2.935 - 1.86) * w + .03 * np.sin(w * math.pi * 2); 
-    q = Polygon([*zip(-a[::-1], v[::-1]), *zip(a[1:], v[1:]), (L, 9), (-L, 9)]); return q.buffer(d, quad_segs=6) if d else q
 def body(paint, trim):
     shell = outline().difference(HOLES).buffer(0); pal = []
     band = unary_union([sbox(float(X(4.62)), 2.95, float(X(-4.84)), 3.81), sbox(-float(X(-4.84)), 2.95, -float(X(4.62)), 3.81), rrect(-1.62, 2.96, 1.62, 3.84, .1), sbox(1.3, 2.95, float(X(4.5)), 3.81), sbox(-float(X(4.5)), 2.95, -1.3, 3.81)])
@@ -77,16 +74,16 @@ def body(paint, trim):
         a, b = sorted((float(X(x0, sd)), float(X(x1, sd)))); lb.append(rrect(a, v0, b, 2.285, .06) if x0 < 4 else rpoly([(a, v0 - .1), (float(X(4.24)), v0 - .1), (float(X(4.12)), v0 + .06), (b, v0 + .03), (b, 2.285), (float(X(3.34)), 2.285), (float(X(3.34)), 2.41), (a, 2.41)], .04))
     mask = rpoly([*_low(1.60, 1.0, .060), (1.60, 2.80), (1.45, 2.925), (-1.45, 2.925), (-1.60, 2.80)], .09)
     blk = unary_union([band, *lb, mask, *[g.buffer(.03) for g in (RW, RNUM, *SBL.values())]]); blk = unary_union([blk, affinity.translate(blk, -2 * L, 0)])
-    cr = wave().difference(blk); te = wave(.115).difference(wave(.05)).difference(blk); gr = shell.difference(unary_union([wave(), te, blk]))
+    sk = sbox(-L, 0, L, SKV); red = shell.difference(unary_union([sk, blk]))
     uv = lambda V: np.c_[np.minimum(np.abs(V[:, 0]) / L, 1), np.where(V[:, 0] >= 0, 0, .5) + np.clip((4.1 - V[:, 1]) / 3.9, .002, .998) * .5]
     uv2 = lambda V: uv(np.c_[V[:, 0] * 1, V[:, 1]])
     for z in (sbox(-L, 0, 0, 9), sbox(0, 0, L, 9)):
         f = (lambda V: np.c_[np.minimum(np.abs(V[:, 0]) / L, 1), (0 if z.centroid.x > 0 else .5) + np.clip((4.1 - V[:, 1]) / 3.9, .002, .998) * .5])
-        for g, c, r in ((gr, GREEN, .22), (cr.intersection(shell), CREAM, .24), (te.intersection(shell), TEAL, .22), (blk.intersection(shell), BLACK, .12)): skin(paint, g.intersection(z), 0, c, r, uv=f)
+        for g, c, r in ((red, RED, .22), (sk.intersection(shell), SKIRT, .55), (blk.intersection(shell), BLACK, .12)): skin(paint, g.intersection(z), 0, c, r, uv=f)
     # roof cap, scaled in from the top of the cove
     s = np.array(sorted(set(np.round(np.r_[GF[np.abs(GF) < SF], GS, GR[:-1], -GS, -GR[:-1], -SF, SF, L - SR, SR - L], 4)))); s = s[s > -L + .001]; s = np.r_[s, L] if s[-1] < L - .01 else s
     r, n = S(s, np.full(len(s), VT)); k = np.array([1, .9, .7, .4, 0.]); P = np.stack([np.c_[.03 + (r[:, 0] - .03) * (1 - (1 - q) * .22), r[:, 1] + .062 * (1 - q * q), r[:, 2] * q] for q in k]); N = unit(np.stack([np.c_[n[:, 0] * q, np.ones(len(s)), n[:, 2] * q] if q < 1 else n for q in k]))
-    V, T = grid(P, wrap_v=True); paint.add(V, T[:, ::-1] if np.cross(V[T[0, 1]] - V[T[0, 0]], V[T[0, 2]] - V[T[0, 0]])[1] < 0 else T, CREAM, .3, N=N.reshape(-1, 3), uv=(.5, .003))
+    V, T = grid(P, wrap_v=True); paint.add(V, T[:, ::-1] if np.cross(V[T[0, 1]] - V[T[0, 0]], V[T[0, 2]] - V[T[0, 0]])[1] < 0 else T, RED, .3, N=N.reshape(-1, 3), uv=(.5, .003))
     # window rubbers and reveals
     for g in GLZ: rim(trim, g, [(-.001, .0005), (.004, .0025), (.009, -.004), (.011, -.045)] if g not in (DEST, RNUM) else [(-.001, .0005), (.004, .001), (.006, -.003)], RUB, .5)
     for d in DOORS: rim(trim, d, [(-.012, .0), (-.008, .006), (.006, .004), (.010, -.10)], RUB, .55)
@@ -163,7 +160,7 @@ def fittings(trim, detail):
 MIRR = {}
 def mirrors(arms, lamp, trim):
     eye = A(*EYE)
-    for key, c, arm in (('L', A(5.78, 2.02, -1.37), [(5.14, 2.70, -1.02), (5.38, 2.78, -1.12), (5.68, 2.72, -1.29), (5.815, 2.56, -1.37), (5.815, 2.20, -1.37)]), ('R', A(5.20, 1.93, 1.52), [(4.84, 2.62, 1.24), (4.96, 2.68, 1.36), (5.14, 2.62, 1.49), (5.23, 2.46, 1.52), (5.23, 2.10, 1.52)])):
+    for key, c, arm in (('L', A(5.78, 2.02, -1.37), [(5.14, 2.70, -1.02), (5.38, 2.78, -1.12), (5.68, 2.72, -1.29), (5.815, 2.56, -1.37), (5.815, 2.20, -1.37)]), ('R', A(5.78, 1.95, 1.37), [(5.14, 2.70, 1.02), (5.38, 2.78, 1.12), (5.68, 2.72, 1.29), (5.815, 2.56, 1.37), (5.815, 2.13, 1.37)])):
         n = unit(unit(eye - c) + unit(A(-1, -.02, 0))); M = frame(c, np.cross(A(0, 1, 0), n), A(0, 1, 0)); w, h = .115, .215
         arms.add(*tube(bez(arm, 6), .019, 10), '#101112', .45); trim.push(M)
         # housing: superellipse shell, deeper at the back
@@ -213,10 +210,10 @@ def lod(p):
     q = lambda g, t=.012: unary_union([h.simplify(t) for h in polys(g)]); two = lambda g: unary_union([g, affinity.translate(g, -2 * L, 0), affinity.translate(g, 2 * L, 0)])
     sh = outline().simplify(.004).difference(unary_union([q(h, .03) for h in ARCH])); win = q(unary_union([UWS, WS, *UP, *LO, DW, *[d.buffer(-.05) for d in DOORS]]), .02); win = win.difference(unary_union([sbox((d.bounds[0] + d.bounds[2]) / 2 - .03, 0, (d.bounds[0] + d.bounds[2]) / 2 + .03, 3) for d in DOORS])); win = two(unary_union([win, q(RW, .02)]))
     trimk = two(unary_union([rrect(-1.6, 1.02, 1.6, 2.93, 0), sbox(float(X(4.62)), 2.95, float(X(-4.84)), 3.81), sbox(-float(X(-4.84)), 2.95, -float(X(4.62)), 3.81), sbox(-1.62, 2.96, 1.62, 3.84), *[q(d.buffer(.03), .02) for d in DOORS], *[sbox(*g.buffer(.03).bounds) for g in (*LO, DW, *TL, RNUM, GRL, FGR)]]))
-    x1, x2 = float(X(2.42)), float(X(-.30, -1)); ads = [(sbox(x1 - 1.976, 2.425, x1 + 1.976, 2.805), '#a02a20'), (sbox(x2 - 1.67, 2.36, x2 + 1.67, 2.86), '#e6dcc4'), (sbox(L - .6, 1.17, L + .6, 1.71), '#f0c23a')]; adu = two(unary_union([g for g, _ in ads])); lam = [(q(HL, .02), '#cfd6da'), (q(mir(HL), .02), '#cfd6da'), *[(g.buffer(-.02).simplify(.03), '#8c0c0c') for g in TL], (sbox(-.265, .557, .265, .673), '#e6e4dc'), (sbox(L - .265, .922, L + .265, 1.038), '#e2b40c'), (sbox(-1.02, 2.53, 1.02, 2.85), '#2a1604'), (sbox(L - .31, 2.465, L + .31, 2.755), '#2a1604')]; lu = two(unary_union([g for g, _ in lam])); cw = wave().simplify(.02)
-    rest = sh.difference(unary_union([win, trimk, adu, lu])); skin(p, rest.intersection(cw), 0, CREAM, .3); skin(p, rest.difference(cw), 0, GREEN, .28); skin(p, trimk.intersection(sh).difference(unary_union([win, lu, adu])), 0, '#08090a', .2); skin(p, win.intersection(sh).difference(adu), 0, '#12181b', .05)
+    x1, x2 = float(X(2.42)), float(X(-.30, -1)); ads = [(sbox(x1 - 1.976, 2.425, x1 + 1.976, 2.805), '#14294e'), (sbox(x2 - 1.67, 2.36, x2 + 1.67, 2.86), '#e6dcc4'), (sbox(L - .6, 1.17, L + .6, 1.71), '#f0c23a')]; adu = two(unary_union([g for g, _ in ads])); lam = [(q(HL, .02), '#cfd6da'), (q(mir(HL), .02), '#cfd6da'), *[(g.buffer(-.02).simplify(.03), '#8c0c0c') for g in TL], (sbox(-.265, .557, .265, .673), '#e6e4dc'), (sbox(L - .265, .922, L + .265, 1.038), '#e2b40c'), (sbox(-1.02, 2.53, 1.02, 2.85), '#2a1604'), (sbox(L - .31, 2.465, L + .31, 2.755), '#2a1604')]; lu = two(unary_union([g for g, _ in lam]))
+    rest = sh.difference(unary_union([win, trimk, adu, lu])); sk = sbox(-9, 0, 2 * L, SKV); skin(p, rest.difference(sk), 0, RED, .28); skin(p, rest.intersection(sk), 0, SKIRT, .6); skin(p, trimk.intersection(sh).difference(unary_union([win, lu, adu])), 0, '#08090a', .2); skin(p, win.intersection(sh).difference(adu), 0, '#12181b', .05)
     for g, c in ads + lam: skin(p, g, 0, c, .35)
-    s = np.unique(np.round(np.r_[GF, X(4.5), X(0), X(-4.9), -X(4.5), -X(0), -X(-4.9), GR, -GR], 3)); s = s[s > -L + .01]; r, _ = S(s, np.full(len(s), VT)); V, T = grid(np.stack([r, np.c_[r[:, 0] * .8, r[:, 1] + .06, r[:, 2] * 0]]), wrap_v=True); p.add(V, T if np.cross(V[T[0, 1]] - V[T[0, 0]], V[T[0, 2]] - V[T[0, 0]])[1] > 0 else T[:, ::-1], CREAM, .3)
+    s = np.unique(np.round(np.r_[GF, X(4.5), X(0), X(-4.9), -X(4.5), -X(0), -X(-4.9), GR, -GR], 3)); s = s[s > -L + .01]; r, _ = S(s, np.full(len(s), VT)); V, T = grid(np.stack([r, np.c_[r[:, 0] * .8, r[:, 1] + .06, r[:, 2] * 0]]), wrap_v=True); p.add(V, T if np.cross(V[T[0, 1]] - V[T[0, 0]], V[T[0, 2]] - V[T[0, 0]])[1] > 0 else T[:, ::-1], RED, .3)
     GF, GS, GR, GV, GVS = k
     for x0, x1 in ((-5.2, -3.4), (-2.2, 2.2), (3.4, 4.85)): p.add(*rbox((x1 - x0, .02, 2.2), 0, 1, ((x0 + x1) / 2, .30, 0)), '#050505', .9)
     for x in (AXF, AXR):
@@ -233,7 +230,7 @@ def wipers():
     return r
 
 import bus_decal
-LED = dict(front=(0, 0, 200, 32), side=(0, 34, 84, 16), rear=(90, 34, 60, 28), saloon=(0, 64, 160, 16)); LEDW, LEDH = 256, 96
+LED = dict(front=(0, 0, 200, 32), side=(0, 34, 168, 32), rear=(172, 34, 60, 28), saloon=(0, 68, 160, 16)); LEDW, LEDH = 256, 96
 def ledrect(k): x, y, w, h = LED[k]; return lambda a, b: np.c_[(x + a * w) / LEDW, (y + (1 - b) * h) / LEDH]       # a left to right, b upwards
 def displays(led, trim):
     for k, sc, v0, v1, hw, g in (('front', 0, 2.527, 2.853, 1.02, DEST), ('rear', L, 2.465, 2.755, .31, RNUM), ('side', None, 2.43, 2.59, .42, SBL[1]), ('side', None, 2.43, 2.59, .42, SBL[-1])):
@@ -247,9 +244,9 @@ def decals(p):
     X1, X2 = lambda x: float(X(x, 1)), lambda x: float(X(x, -1))
     put('tea', X1(-3.35 + 5.0), 2.62, .98) if 0 else put('tea', X1(-3.45), 2.61, .46) if 0 else None
     put('estate', X2(-.30), 2.615, 1); put('tea', X1(2.42), 2.615, .76); put('radio', L, 1.44)
-    put('logo', X1(-.55), .92); put('logo', X2(1.85), .985, .8); put('logoG', L, 2.17); put('logo', ZF(0), .87, .62)
-    put('fleet', ZF(-.62), .60, .8); put('fleet', X1(3.9), 1.03, .8); put('fleet', X2(-1.35), 1.0, .8); put('fleetG', L - .80, 2.62, .8)
+    put('logo', X1(-.55), .94, .70); put('logo', X2(1.85), .985, .64); put('logo', L, 2.17, .66); put('logo', ZF(0), .87, .50)
+    put('fleet', ZF(-.62), .60, .8); put('fleet', X1(3.9), 1.03, .8); put('fleet', X2(-1.35), 1.0, .8); put('fleet', L - .80, 2.62, .8)
     put('plateF', 0, .615, 1, .0125); put('plateF', L, .98, 1, .0125); put('legal', X2(1.42), .50); put('give', L + .72, 2.62)
-    put('clean', X1(-3.6), 2.62, 1.); put('clean', X2(-3.75), 2.62, 1.); put('web', X1(-.55), .74, .8)
+    put('clean', X1(-3.6), 2.62, 1.); put('clean', X2(-3.75), 2.62, 1.); put('web', X1(-.55), .79, .7)
     put('push', X2(4.83), 1.34, .8, .004); put('cctv', X2(4.86), 1.10, .7, .002); put('chair', X2(.52), 1.02, .8); put('clear', X2(3.43 - .32), 1.14, .7) if 0 else None; put('noentry', X2(-1.14), 1.22, .8)
     put('exit', L, 3.09, .8, .002) if 0 else None; put('finger', L + .55, .66 + .32, .0001) if 0 else put('finger', X1(-4.2), 1.27, .7, .0008); put('tyre', X1(2.8), 1.112); put('tyre', X2(2.8), 1.112); put('tyre', X1(-2.8), 1.112); put('tyre', X2(-2.8), 1.112); put('fuel', X1(-3.17), .89)

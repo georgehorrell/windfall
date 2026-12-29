@@ -4,7 +4,7 @@ Riverside Buses: a realistic south-west London bus simulator for an iPhone mirro
 
 First milestone: R68 inbound, Teddington Lock (stop index 19) to York Street / Twickenham (index 26), drive line s of about 6030 to 8500 m. Everything is data-driven for all 12 route directions, so nothing may be hard-coded to that stretch, but tune and look there first. Broad Street (index 16) next.
 
-Setting: early November. Low sun, trees part bare and part gold, damp leaves in gutters. Driving is on the LEFT. Invented operator "Riverside Buses", deep river-green and cream livery, invented shop names. No TfL roundel, no Johnston, no real brands, no real people.
+Setting: early November. Low sun, trees part bare and part gold, damp leaves in gutters. Driving is on the LEFT. Invented operator "Riverside Buses", London-bus red livery with cream lettering (menus and stop flags stay river-green and cream), invented shop names. No TfL roundel, no Johnston, no real brands, no real people.
 
 ## Frame
 - World: metres, x east, y north. three.js: X = x, Y = up, Z = -y. Heading h: radians anticlockwise from east.

@@ -10,9 +10,9 @@ export function createMirrors(ctx, drive) {
   function build(bus) {
     tier = ctx.quality.tier; const k = [.62, 1, 1.5][tier] || 1; let g = bus.mirrors; if (!g) { if (!bus.anchors?.mirrorL) return; own ||= {}; g = own; for (const [id, a, w, h] of [['L', 'mirrorL', .22, .42], ['R', 'mirrorR', .22, .42], ['saloon', 'mirrorSaloon', .34, .16]]) if (!g[id] && bus.anchors[a]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, h)); q.position.set(...bus.anchors[a]); q.lookAt(...bus.anchors.eye); (bus.body || bus.root).add(q); g[id] = q; } }
     set = {}; for (const id in VIEW) {
-      const mesh = g[id]; if (!mesh) continue; T[id]?.dispose(); mesh.geometry.computeBoundingBox(); const s = mesh.geometry.boundingBox.getSize(new THREE.Vector3()), d = [s.x, s.y, s.z].sort((a, b) => b - a), asp = mesh.userData.aspect || (id === 'saloon' ? Math.max(d[0], d[1]) / Math.min(d[0], d[1]) : Math.min(d[0], d[1]) / Math.max(d[0], d[1])), H = Math.round((id === 'saloon' ? 128 : 320) * k), W = Math.round(H * asp);
+      const mesh = g[id]; if (!mesh) continue; const old = T[id]; mesh.geometry.computeBoundingBox(); const s = mesh.geometry.boundingBox.getSize(new THREE.Vector3()), d = [s.x, s.y, s.z].sort((a, b) => b - a), asp = mesh.userData.aspect || (id === 'saloon' ? Math.max(d[0], d[1]) / Math.min(d[0], d[1]) : Math.min(d[0], d[1]) / Math.max(d[0], d[1])), H = Math.round((id === 'saloon' ? 128 : 320) * k), W = Math.round(H * asp);
       const rt = T[id] = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, generateMipmaps: false, minFilter: THREE.LinearFilter, samples: tier > 1 ? 2 : 0 }); rt.texture.wrapS = THREE.RepeatWrapping; rt.texture.repeat.set(-1, 1); rt.texture.offset.set(1, 0);
-      mesh.material = new THREE.MeshBasicMaterial({ map: rt.texture, color: 0xe4e8ea, fog: false }); set[id] = { rt, mesh, asp, ready: false };
+      const mat = new THREE.MeshBasicMaterial({ map: rt.texture, color: 0xe4e8ea, fog: false }); set[id] = { rt, mesh, asp, mat, old, ready: false };
       if (id !== 'saloon' && !mesh.userData.rim) { const c = mesh.geometry.boundingBox.getCenter(new THREE.Vector3()), rim = mesh.userData.rim = new THREE.Mesh(mesh.geometry, new THREE.MeshStandardMaterial({ color: 0x101214, roughness: .6, side: THREE.DoubleSide })); rim.scale.set(1.13, 1.07, 1); rim.position.set(-c.x * .13, -c.y * .07, -.006); mesh.add(rim); mesh.userData.size = mesh.scale.clone(); }
     }
   }
@@ -29,7 +29,8 @@ export function createMirrors(ctx, drive) {
     const old = renderer.getRenderTarget(), au = renderer.shadowMap.autoUpdate, nu = renderer.shadowMap.needsUpdate, mw = scene.matrixWorldAutoUpdate, tm = renderer.toneMapping, inside = bus.setView; for (const k in set) set[k].mesh.visible = false; const gv = glass && glass.visible; if (glass) glass.visible = false;
     if (inside) bus.setView(id === 'saloon' ? 'saloon' : 'mirror'); renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = false; scene.matrixWorldAutoUpdate = false; renderer.toneMapping = THREE.NoToneMapping;
     trim(id); const i0 = renderer.info.render, t0 = renderer.info.autoReset ? 0 : i0.triangles, c0 = renderer.info.autoReset ? 0 : i0.calls;
-    try { renderer.setRenderTarget(s.rt); renderer.clear(); renderer.render(scene, cam); s.ready = true; s.tris = i0.triangles - t0; s.calls = i0.calls - c0; } catch (e) { ctx.warn('mirror', e); }
+    try { renderer.setRenderTarget(s.rt); renderer.clear(); renderer.render(scene, cam); if (!s.ready) { if (s.old) { s.mesh.material.dispose(); s.old.dispose(); s.old = null; } s.mesh.material = s.mat; s.ready = true; }   // keep what was there until the first picture is in
+      s.tris = i0.triangles - t0; s.calls = i0.calls - c0; } catch (e) { ctx.warn('mirror', e); }
     for (const o of hid) o.visible = true; hid.length = 0; renderer.setRenderTarget(old); renderer.shadowMap.autoUpdate = au; renderer.shadowMap.needsUpdate = nu; scene.matrixWorldAutoUpdate = mw; renderer.toneMapping = tm; if (inside) bus.setView(b.cam); for (const k in set) set[k].mesh.visible = true; if (glass) glass.visible = gv;
   }
 

@@ -144,7 +144,7 @@ def _(): b = BODY(1, .26, .45, .45, .5, WHITE, 19); c = outer(b, 'blazer', ease=
 @variant('pupil_g', sex='f', pal='school', bot='tights', kid=1)
 def _(): b = BODY(0, .24, .45, .45, .5, (.2, .3, .5), 20); c = outer(b, 'blazer', ease=.019, sleeve=.016, hem=.05, seed=21, slot=SK, flare=0); y = b.J[0, 1] + .06; return b, head_parts(b, 'yf2', SAF, hair='ponytail01', brow='eyebrow007', seed=20, flat=.09) + [c, skirt(b, y, b.J[B['calf_l'], 1] + .07, 'pleat', ACC, 420, .22, .006), leggings(b, push=.002), shoes(b, 'black')] + rucksack(b, c, s=.95)
 @variant('kid', sex='f', pal='kid', bot='dark', kid=1, small=1)
-def _(): b = BODY(.3, .085, .5, .55, .5, (.2, .2, .6), 31); c = outer(b, 'puffer', ease=.022, sleeve=.018, quilt=.008, rows=.055, seed=31, hem=.05); return b, head_parts(b, 'yf', hair='bob01', eyes='brown', brow='eyebrow006', seed=31, cut=BEAN) + [c, collar(b, c, .035, t='ribbed'), leggings(b, push=.006), shoes(b, 'trainer2')] + beanie(b, pom=True)
+def _(): b = BODY(.3, .085, .5, .55, .5, (.2, .2, .6), 31); c = outer(b, 'puffer', ease=.022, sleeve=.018, quilt=.008, rows=.055, seed=31, hem=.05); return b, head_parts(b, 'yf', hair='short02', eyes='brown', brow='eyebrow006', seed=31, cut=BEAN) + [c, collar(b, c, .035, t='ribbed'), leggings(b, push=.006), shoes(b, 'trainer2')] + beanie(b, pom=True)
 # ---- scripted figures
 @variant('rower_m', sex='m', pal='rower', bot='navy', special=1)
 def _(): b = BODY(1, .48, .8, .45, .68, WHITE, 21); c = outer(b, 'lycra', ease=.008, sleeve=.007, slim=True, seed=22, wrinkle=.002, flare=0, tris=1500); return b, head_parts(b, 'ym', hair='short03', eyes='blue', brow='eyebrow003', stubble=.4, seed=21) + [c, collar(b, c, .035, r=.008), leggings(b, 700, push=.003), shoes(b, 'trainer')]
@@ -227,7 +227,7 @@ def build(name):
     f, meta = V_[name]; t0 = time.time(); b, parts = f(); isp = meta.get('prop')
     if not isp and not meta.get('animal'):                             # legs stop just inside a long coat or skirt, so they can never poke through it
         lo = min([p.V[b.arm(p.W) < .3][:, 1].min() for p in parts if p.name in ('coat', 'skirt') and (b.arm(p.W) < .3).any()], default=9)
-        if lo < b.J[0, 1] - .10: parts = [p if p.slot != BOT else p.keep(p.V[p.F].mean(1)[:, 1] < lo + .055) for p in parts]
+        if lo < 9: parts = [p if p.slot != BOT else p.keep(p.V[p.F].mean(1)[:, 1] < lo + (.055 if lo < b.J[0, 1] - .10 else .03)) for p in parts]
     AV = np.concatenate([p.V for p in parts]); AF = np.concatenate([p.F + o for p, o in zip(parts, np.cumsum([0] + [len(p.V) for p in parts]))]); tree = bvh(AV, AF); out = []
     for p in parts:                                                    # drop what can never be seen, then thin to budget
         if not isp and p.name not in ('eye',) and p.slot != HAIR and len(p.F) > 200:

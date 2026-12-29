@@ -11,16 +11,12 @@ S = Place(); R = S.routes; shapely.prepare(R); out = collections.defaultdict(lis
 put = lambda x, y, *a: out[f'{math.floor(x / 250)}_{math.floor(y / 250)}'].append([a[0], round(x, 2), round(y, 2), *a[1:]])
 gap = lambda x, y, r: all((x - a) ** 2 + (y - b) ** 2 > r * r for a, b in near)
 # ---- houses: two storeys, a straight front, garden deep enough for the outer standards
-tops = {}
-for c in load('data/buildings.json.gz')['cells'].values():
-    for b in c:
-        for p in b:
-            if len(p) > 9 and len(p[9]) >= 6 and p[0] < 25: q = Polygon(xy(p[9])).centroid; tops[round(q.x), round(q.y)] = max(x[1] for x in b) / 10
+FR = load('game/data/buildings/fronts.json.gz')['fronts']; ok = lambda g: [FR[i] for i in S.ft.query(g.buffer(1)) if g.distance(S.fr[i][0]) < .7]
 C = []
 for g in S.B:
     if not 42 < g.area < 130 or g.distance(R) > 28: continue
-    c = g.centroid; H = tops.get((round(c.x), round(c.y)), 0)
-    if not 7 < H < 10.5: continue
+    c = g.centroid; own = ok(g); H = max([o[7] / 10 for o in own], default=0)
+    if any(o[6] for o in own) or not 4.8 < H < 6.6: continue
     mr = np.array(g.minimum_rotated_rectangle.exterior.coords)[:4]
     if g.area < .85 * g.minimum_rotated_rectangle.area: continue
     q = shapely.shortest_line(c, R); e = np.array(q.coords[1]) - [c.x, c.y]; m = [(mr[k] + mr[(k + 1) % 4]) / 2 - [c.x, c.y] for k in range(4)]; k = max(range(4), key=lambda k: m[k] @ e / np.hypot(*m[k])); f = m[k] / np.hypot(*m[k]); w = np.hypot(*(mr[(k + 1) % 4] - mr[k])); bays = int((w + .3) // 2.1)
@@ -32,7 +28,7 @@ for g in S.B:
 n = 0
 for u, M, f, bays, H in sorted(C, key=lambda c: c[0]):
     if not gap(*M, 520): continue
-    near.append(tuple(M)); n += 1; put(*M, 'scaffold', round(math.atan2(f[1], f[0]), 3), bays, round(min(5.6, H * .62), 1))
+    near.append(tuple(M)); n += 1; put(*M, 'scaffold', round(math.atan2(f[1], f[0]), 3), bays, round(min(6., H), 1))
 print('scaffolds', n, 'of', len(C))
 # ---- digs: 3.4 x 2 m of verge behind the footway
 T = collections.defaultdict(list)

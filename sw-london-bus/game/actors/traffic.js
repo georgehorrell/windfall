@@ -90,7 +90,7 @@ export async function create(ctx) {
     const H = { v, get x() { return v.x; }, get y() { return v.y; }, get h() { return v.h; }, set(p) { Object.assign(v, p); },
       release() {
         if (v.gone || !v.hold) return; v.hold = false; v.hz = false; v.ind = 0; v.noPass = false;
-        if (kind === 'works') { prop.light('a'); setTimeout(() => prop.light('g'), 1600); v.wid = .9; const q = 1.35; v.x += -Math.sin(h) * q; v.y += Math.cos(h) * q; prop.g.position.set(v.x, v.z, -v.y); v.off = true; return; }
+        if (kind === 'works') { prop.light('a'); setTimeout(() => prop && prop.light('g'), 1600); v.wid = .9; const q = 1.35; v.x += -Math.sin(h) * q; v.y += Math.cos(h) * q; prop.g.position.set(v.x, v.z, -v.y); v.off = true; return; }
         if (!model) { blocks.delete(v); v.gone = true; return; }
         const N = net(), at = N && N.laneAt && N.laneAt(v.x, v.y, v.h, 7); if (at && sim && at.lane.kind === 'road') { blocks.delete(v); const n = sim.spawn(model, at.lane, at.s, { v: 0, scripted: true }); Object.assign(n, { id: v.id, paint: v.paint, metal: v.metal, plate: v.plate, dirt: v.dirt, gpu: v.gpu, lod: v.lod, phase: v.phase, late: v.late, z: v.z, mesh: v.mesh, h: v.h, x: v.x, y: v.y }); n.lat = at.off; n.latT = n.bias; v.gpu = -1; v.mesh = null; v.gone = true; scripted.delete(v); H.v = n; } else H.remove();
       },

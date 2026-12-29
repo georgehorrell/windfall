@@ -47,6 +47,7 @@ export class Track {
       const q = s0 + i, h = L.smoothHeading(q, 2), k = this.kerbs(q, surf), o = clamp(this.shift(q) + this.user, -7, 7); L.at(q, p); const over = q < 0 ? q : q > L.length ? q - L.length : 0;
       HX[i] = Math.cos(h); HY[i] = Math.sin(h); X[i] = p.x - HY[i] * o + HX[i] * over; Y[i] = p.y + HX[i] * o + HY[i] * over; KL[i] = k[0] - o; KR[i] = k[1] + o;
     }
+    if (tight) for (const e of this.seen || []) if (!e.person && e.still && Math.abs(e.off - this.shift(e.s)) - e.ho > .9 && e.s > s - 6 && e.s < s0 + n + 4) { const mid = this.shift(e.s); for (let i = Math.max(0, Math.floor(e.s - e.hs - s0 - 1)); i <= Math.min(n, Math.ceil(e.s + e.hs - s0 + 1)); i++) { if (e.off < mid) KR[i] = Math.min(KR[i], -(e.off + e.ho) - .3 + mid + this.user); else KL[i] = Math.min(KL[i], e.off - e.ho - .3 - mid - this.user); } }   // in a tight corner, whoever is waiting for us counts as a kerb
     const wb = D.wheelbase, lock = lockAt(v, wb), rate = .7 / (1 + Math.max(0, v - 2) * .16) * ds / v, hw = D.track / 2 + .18;
     const lat = (i, x, y) => (x - X[i]) * -HY[i] + (y - Y[i]) * HX[i], walk = (i, x, y) => { while (i < n && (x - X[i]) * HX[i] + (y - Y[i]) * HY[i] > .5) i++; return i; };
     const run = (a, b, lim = 1e18) => {
@@ -73,7 +74,7 @@ export class Track {
       if (n.s >= s + 54 || n.s <= 0) continue;
       const rel = o.h - L.smoothHeading(n.s), c = Math.abs(Math.cos(rel)), q = Math.abs(Math.sin(rel)), person = isPerson(o.kind), len = o.len || .5, wid = o.wid || .5;
       const e = { o, s: n.s, off: n.off, hs: (len * c + wid * q) / 2, ho: (len * q + wid * c) / 2, v: (o.v || 0) * Math.cos(rel), person, still: Math.abs(o.v || 0) < .2 }; out.push(e);
-      const fixed = !person && e.still && (o.parked || /park|skip|barrier|cone|works|delivery/.test(o.kind || '') || this.waits && this.waits.get(o.id ?? o) > 14);
+      const fixed = !person && e.still && (o.parked || /^(parked|skip|barrier|cone|works)/.test(o.kind || '') || this.waits && this.waits.get(o.id ?? o) > 45);
       e.fixed = fixed; if (!fixed) continue;
       const base = this.dockAt(n.s), need = hw + e.ho + .55;
       if (Math.abs(e.off - base) < need) { const right = e.off - need, left = e.off + need, kl = this.kerbs(n.s, null); if (right < 0 && (e.off > -1.2 || kl[1] < 9 && -right + hw > kl[1])) { if (right > -5.5) this.avoid.push({ a: e.s - e.hs, b: e.s + e.hs, off: right }); } else if (left > 0 && left < 3) this.avoid.push({ a: e.s - e.hs, b: e.s + e.hs, off: left }); }
@@ -102,6 +103,7 @@ export function wantSpeed(tr, sim, s, o) {
       if (side < (on ? .3 + clamp(to, 0, 1.4) * 1.1 : .02) && gap < cg) { cg = gap; block = e.o; } if (block === e.o) cap(gap - 2, 0, 'person'); continue;
     }
     if (e.v < -1 && side < .25 && tr.avoid.some(a => a.a > s - 4)) { const a = tr.avoid.find(a => a.a > s - 4); cap(a.a - s - front - 7, 0, 'oncoming'); continue; }
+    if (e.fixed && gap < 14 && gap > -1 && Math.abs(e.off - (o.off || 0)) - e.ho - hw < .15) cap(gap - 1.2, .9, 'blocked');   // not round it yet: ease up
     if (side < .12 && !(e.fixed && tr.avoid.length && side > -.05)) cap(gap - 2.4 - (e.v > 1 ? .5 * e.v : 0), Math.max(0, e.v), e.v < .3 ? 'blocked' : 'follow');
   }
   return { v, why, a: slow ? -A : 0, person: why === 'person' ? block : null };

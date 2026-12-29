@@ -30,6 +30,7 @@ export async function createSheet(ctx) {
   sgn('keepleft', g => { disc(g, 58, '#1d4f9c'); g.save(); g.translate(60, 60); g.rotate(-Math.PI * .75); poly(g, [[-8, 34], [-8, -10], [-26, -10], [0, -42], [26, -10], [8, -10], [8, 34]], '#f1efe8'); g.restore(); });
   sgn('oneway', g => { g.fillStyle = '#1d4f9c'; g.fillRect(4, 4, 112, 112); poly(g, [[48, 108], [48, 50], [26, 50], [60, 10], [94, 50], [72, 50], [72, 108]], '#f1efe8'); });
   sgn('timetable', g => { g.fillStyle = '#f4f1e6'; g.fillRect(0, 0, 120, 120); g.fillStyle = GREEN; g.fillRect(0, 0, 120, 16); g.fillStyle = '#c4ccc4'; g.fillRect(5, 22, 110, 9); for (let r = 0; r < 10; r++) for (let c = 0; c < 8; c++) { g.fillStyle = r % 2 ? '#4a4f4c' : '#6e746f'; g.fillRect(7 + c * 13.6, 36 + r * 8, 8.5, 3.4); } });
+  warn('works', g => { g.beginPath(); g.arc(57, 52, 5, 0, 7); g.fill(); g.beginPath(); g.moveTo(56, 60); g.lineTo(49, 76); g.lineTo(43, 91); g.moveTo(49, 76); g.lineTo(58, 91); g.moveTo(55, 62); g.lineTo(66, 74); g.moveTo(46, 66); g.lineTo(74, 82); g.stroke(); poly(g, [[66, 92], [77, 78], [88, 92]], NAVY); });
   sgn('blank', (g, w, h) => { g.fillStyle = '#d8d6cc'; g.fillRect(0, 0, w, h); });
   sgn('bay', g => { g.fillStyle = '#f1efe8'; g.fillRect(14, 0, 92, 120); g.fillStyle = '#1d4f9c'; g.fillRect(24, 10, 36, 36); text('P', 42, 40, 36, '#f1efe8', { align: 'center' }); text('Permit', 60, 68, 21, NAVY, { align: 'center' }); text('holders', 60, 88, 21, NAVY, { align: 'center' }); text('only', 60, 108, 21, NAVY, { align: 'center' }); });
   /* ---- slots */

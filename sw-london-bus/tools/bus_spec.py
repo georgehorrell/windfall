@@ -28,9 +28,9 @@ def seats():
 
 def spec():
     return dict(
-        dims=dict(length=FRONT - REAR, width=HALF_W * 2, height=HEIGHT, wheelbase=WB, frontOverhang=FRONT - AXF, rearOverhang=AXR - REAR, wheelRadius=WHEEL_R, track=TRACK * 2, floor=FLOOR, upperFloor=UFLOOR, mirrorWidth=3.2),
+        dims=dict(length=FRONT - REAR, width=HALF_W * 2, height=HEIGHT, wheelbase=WB, frontOverhang=FRONT - AXF, rearOverhang=AXR - REAR, wheelRadius=WHEEL_R, track=TRACK * 2, floor=FLOOR, upperFloor=UFLOOR, mirrorWidth=3.05),
         anchors=dict(
-            eye=EYE, wheel=WHEEL, wheelTilt=WTILT, wheelRadius=WRAD, mirrorL=(5.78, 2.02, -1.37), mirrorR=(5.20, 1.93, 1.52), mirrorSaloon=(5.03, 2.27, .02),
+            eye=EYE, wheel=WHEEL, wheelTilt=WTILT, wheelRadius=WRAD, mirrorL=(5.78, 2.02, -1.37), mirrorR=(5.78, 1.95, 1.37), mirrorSaloon=(5.03, 2.27, .02),
             doorFront=dict(x=sum(FD) / 2, y=FLOOR, z=-1.275, width=1.05), doorRear=dict(x=sum(CD) / 2, y=FLOOR, z=-1.275, width=1.15),
             readerCard=(3.98, 1.36, -.06), saloonCam=(4.95, 2.12, -.1), camChase=(-13.5, 4.6, 0),
             wipers=((5.44, 1.012, -.28), (5.36, 1.045, .94)),

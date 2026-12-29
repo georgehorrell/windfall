@@ -1,0 +1,2049 @@
+[
+ {
+  "id": "-916_-296",
+  "note": "Charles Court: postwar flats behind a lawn, brown-buff brick, white-framed casements, stacked balconies with metal rails and full-width glazed doors at the east end. Upper floors hidden by trees: three storeys and flat roof are a guess [confidence medium; KartaView ['515596449', '515596453']]",
+  "style": "postwar",
+  "storeys": 3,
+  "wall": "brown",
+  "wallColour": "#8a6a50",
+  "windows": {
+   "type": "upvc",
+   "colour": "#f0f0ec",
+   "w": 1.8,
+   "h": 1.3
+  },
+  "floors": [
+   [
+    [
+     0.12
+    ],
+    [
+     0.3,
+     1.0,
+     1.3
+    ],
+    [
+     0.42,
+     1.8,
+     1.3
+    ],
+    [
+     0.62,
+     1.6,
+     1.3
+    ],
+    [
+     0.75,
+     1.0,
+     1.3
+    ],
+    [
+     0.9,
+     2.4,
+     2.1,
+     0.1
+    ]
+   ],
+   [
+    [
+     0.12
+    ],
+    [
+     0.3,
+     1.0,
+     1.3
+    ],
+    [
+     0.42,
+     1.8,
+     1.3
+    ],
+    [
+     0.62,
+     1.6,
+     1.3
+    ],
+    [
+     0.75,
+     1.0,
+     1.3
+    ],
+    [
+     0.9,
+     2.4,
+     2.1,
+     0.1
+    ]
+   ],
+   [
+    [
+     0.12
+    ],
+    [
+     0.3,
+     1.0,
+     1.3
+    ],
+    [
+     0.42,
+     1.8,
+     1.3
+    ],
+    [
+     0.62,
+     1.6,
+     1.3
+    ],
+    [
+     0.75,
+     1.0,
+     1.3
+    ],
+    [
+     0.9,
+     2.4,
+     2.1,
+     0.1
+    ]
+   ]
+  ],
+  "door": {
+   "at": 0.52,
+   "type": "modern",
+   "colour": "#3a4038",
+   "porch": "canopy"
+  },
+  "front": {
+   "boundary": "wall",
+   "drive": true,
+   "path": true,
+   "surface": "tarmac"
+  }
+ },
+ {
+  "id": "-891_-314",
+  "note": "Oakhurst Close town houses, west block: ground and first floor red-brown brick, a continuous tiled pentice roof over the ground floor, set-back top storey hung in dark blue-grey slate with small white casements, low-pitch brown tiled roof, plain brick gable ends [confidence high; KartaView ['515596453', '515596465', '515596469', '515596473']]",
+  "style": "postwar",
+  "storeys": 3,
+  "eaves": 7.9,
+  "wall": "brown",
+  "wallColour": "#80503f",
+  "upperWall": {
+   "from": 2,
+   "wall": "tile",
+   "wallColour": "#49525c"
+  },
+  "roof": "clay",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 28,
+  "windows": {
+   "type": "casement",
+   "colour": "#efeee8",
+   "w": 1.3,
+   "h": 1.15
+  },
+  "floors": [
+   [
+    [
+     0.13,
+     2.0,
+     1.4
+    ],
+    [
+     0.5,
+     2.0,
+     1.4
+    ],
+    [
+     0.87,
+     2.0,
+     1.4
+    ]
+   ],
+   3,
+   3
+  ],
+  "door": {
+   "at": 0.31,
+   "type": "modern",
+   "colour": "#4a3426",
+   "porch": "canopy"
+  },
+  "trim": "#5a4534",
+  "chimneys": 0,
+  "front": {
+   "boundary": "hedge",
+   "drive": true,
+   "surface": "tarmac"
+  }
+ },
+ {
+  "id": "-873_-320",
+  "note": "Oakhurst Close town houses, east block, same build: ground and first floor red-brown brick, a continuous tiled pentice roof over the ground floor, set-back top storey hung in dark blue-grey slate with small white casements, low-pitch brown tiled roof, plain brick gable ends [confidence medium; KartaView ['515596453', '515596465', '515596469', '515596473']]",
+  "style": "postwar",
+  "storeys": 3,
+  "eaves": 7.9,
+  "wall": "brown",
+  "wallColour": "#80503f",
+  "upperWall": {
+   "from": 2,
+   "wall": "tile",
+   "wallColour": "#49525c"
+  },
+  "roof": "clay",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 28,
+  "windows": {
+   "type": "casement",
+   "colour": "#efeee8",
+   "w": 1.3,
+   "h": 1.15
+  },
+  "floors": [
+   [
+    [
+     0.13,
+     2.0,
+     1.4
+    ],
+    [
+     0.5,
+     2.0,
+     1.4
+    ],
+    [
+     0.87,
+     2.0,
+     1.4
+    ]
+   ],
+   3,
+   3
+  ],
+  "door": {
+   "at": 0.31,
+   "type": "modern",
+   "colour": "#4a3426",
+   "porch": "canopy"
+  },
+  "trim": "#5a4534",
+  "chimneys": 0,
+  "front": {
+   "boundary": "hedge",
+   "drive": true,
+   "surface": "tarmac"
+  }
+ },
+ {
+  "id": "-851_-320",
+  "note": "Large Victorian villa: bright yellow stock brick with red brick quoins, red and cream string bands, arcaded red eaves course; white painted lintels and sashes; white canted ground-floor bays with slate tops, arched white porch between; attic with a pair of sashes in the west gable and dormer in the front slope; brown-grey slate roof, tall chimney. Lower two-storey wing at the east end [confidence high; KartaView ['515596469', '515596473', '515596477', '515596481']]",
+  "style": "victorian",
+  "storeys": 2,
+  "eaves": 6.4,
+  "wall": "stock",
+  "wallColour": "#bd8d50",
+  "roof": "slate",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 40,
+  "windows": {
+   "type": "sash11",
+   "colour": "#f4f2ea",
+   "w": 1.05,
+   "h": 1.7,
+   "lintel": "stone"
+  },
+  "floors": [
+   [],
+   4
+  ],
+  "bays": [
+   {
+    "at": 0.25,
+    "w": 2.5,
+    "floors": 1,
+    "kind": "cant"
+   },
+   {
+    "at": 0.75,
+    "w": 2.5,
+    "floors": 1,
+    "kind": "cant"
+   }
+  ],
+  "door": {
+   "at": 0.5,
+   "type": "panel",
+   "porch": "hood"
+  },
+  "trim": "#f2efe6",
+  "joinery": "#f4f2ea",
+  "quoins": true,
+  "band": true,
+  "dormers": {
+   "front": 1,
+   "rear": 0,
+   "kind": "box"
+  },
+  "chimneys": 2,
+  "front": {
+   "boundary": "wallrail",
+   "drive": true,
+   "surface": "gravel"
+  }
+ },
+ {
+  "id": "-817_-333",
+  "note": "Elizabeth Court: postwar flats almost hidden by a deep belt of trees; one glimpse of continuous white-panelled window bands with dark glazing, orange-red brick between, flat roof [confidence medium; KartaView ['515596501']]",
+  "style": "postwar",
+  "storeys": 3,
+  "wall": "red",
+  "wallColour": "#9a5636",
+  "roofType": "flat",
+  "parapet": 0.3,
+  "windows": {
+   "type": "modern",
+   "colour": "#f2f2ee",
+   "w": 2.4,
+   "h": 1.5
+  },
+  "trim": "#f2f2ee",
+  "front": {
+   "boundary": "hedge",
+   "drive": true,
+   "surface": "tarmac"
+  }
+ },
+ {
+  "id": "-781_-350",
+  "note": "Two-storey yellow-brown stock villa with rendered-white toothed quoin surrounds to every window; three single sashes upstairs; wide white tripartite window or shallow bay on the ground floor with louvred shutters; dark slate hipped roof with deep eaves and two wide flat-topped dormers with paired white sashes; chimneys on the west flank and at the back [confidence high; KartaView ['515596509', '515596513', '515596517']]",
+  "style": "victorian",
+  "storeys": 2,
+  "eaves": 6.6,
+  "wall": "stock",
+  "wallColour": "#97713f",
+  "roof": "slate",
+  "roofType": "hip",
+  "pitch": 36,
+  "windows": {
+   "type": "sash11",
+   "colour": "#f4f4f0",
+   "w": 1.05,
+   "h": 1.75,
+   "lintel": "surround"
+  },
+  "floors": [
+   [
+    [
+     0.2,
+     2.2,
+     1.9,
+     0.5
+    ],
+    [
+     0.8,
+     2.2,
+     1.9,
+     0.5
+    ]
+   ],
+   [
+    [
+     0.2
+    ],
+    [
+     0.5
+    ],
+    [
+     0.8
+    ]
+   ]
+  ],
+  "trim": "#f4f4f0",
+  "joinery": "#f4f4f0",
+  "dormers": {
+   "front": 2,
+   "rear": 0,
+   "kind": "box"
+  },
+  "chimneys": 2,
+  "pots": 3,
+  "front": {
+   "boundary": "wallrail",
+   "drive": true,
+   "path": true,
+   "surface": "block"
+  }
+ },
+ {
+  "id": "-769_-360",
+  "note": "West half of a tall mirrored Victorian pair: three storeys over a basement, brown stock brick, heavy white stucco dressings. Ground: canted bay with white balustrade parapet; first: tripartite sash with ornate white pilasters; top: arched window under a white bracketed gabled half-dormer breaking the eaves. Round-arched rusticated white porch at the outer (west) end up about seven steps with white stepped cheeks [confidence high; KartaView ['515596517', '515596521', '515596525']]",
+  "style": "victorian",
+  "storeys": 3,
+  "wall": "stock",
+  "wallColour": "#806541",
+  "roof": "slate",
+  "floor": 1.25,
+  "windows": {
+   "type": "sash11",
+   "colour": "#f0eee6",
+   "w": 1.0,
+   "h": 1.75,
+   "lintel": "surround"
+  },
+  "trim": "#f3f1ea",
+  "joinery": "#f3f1ea",
+  "band": true,
+  "chimneys": 2,
+  "pots": 4,
+  "bays": [
+   {
+    "at": 0.72,
+    "w": 2.6,
+    "floors": 1,
+    "kind": "cant"
+   }
+  ],
+  "floors": [
+   [],
+   [
+    [
+     0.72,
+     2.2,
+     1.9
+    ]
+   ],
+   [
+    [
+     0.72,
+     1.5,
+     1.5
+    ]
+   ]
+  ],
+  "door": {
+   "at": 0.22,
+   "type": "panel",
+   "colour": "#5a4a3a",
+   "porch": "recess",
+   "steps": 7
+  },
+  "front": {
+   "boundary": "open",
+   "drive": true,
+   "surface": "block"
+  }
+ },
+ {
+  "id": "-763_-363",
+  "note": "East half of the pair, mirror image: bay to the west, arched porch at the east end with a tall round-arched stair window and a small top window above it [confidence high; KartaView ['515596521', '515596525']]",
+  "style": "victorian",
+  "storeys": 3,
+  "wall": "stock",
+  "wallColour": "#806541",
+  "roof": "slate",
+  "floor": 1.25,
+  "windows": {
+   "type": "sash11",
+   "colour": "#f0eee6",
+   "w": 1.0,
+   "h": 1.75,
+   "lintel": "surround"
+  },
+  "trim": "#f3f1ea",
+  "joinery": "#f3f1ea",
+  "band": true,
+  "chimneys": 2,
+  "pots": 4,
+  "bays": [
+   {
+    "at": 0.28,
+    "w": 2.6,
+    "floors": 1,
+    "kind": "cant"
+   }
+  ],
+  "floors": [
+   [],
+   [
+    [
+     0.28,
+     2.2,
+     1.9
+    ],
+    [
+     0.8,
+     0.8,
+     1.9
+    ]
+   ],
+   [
+    [
+     0.28,
+     1.5,
+     1.5
+    ],
+    [
+     0.8,
+     0.8,
+     1.2
+    ]
+   ]
+  ],
+  "door": {
+   "at": 0.8,
+   "type": "panel",
+   "colour": "#5a4a3a",
+   "porch": "recess",
+   "steps": 7
+  },
+  "front": {
+   "boundary": "hedge",
+   "drive": false,
+   "path": true,
+   "surface": "gravel"
+  }
+ },
+ {
+  "id": "-745_-367",
+  "note": "Large Victorian mansion block: two very tall storeys over a raised basement plus a slate mansard with pedimented brick dormers. Yellow stock with cream and grey rusticated quoins and striped voussoirs, round-arched sashes in groups of three (ground and first), stone sill bands, dentil cornice; central entrance with stone columns and wide steps [confidence high; KartaView ['515596533', '515596537']]",
+  "style": "victorian",
+  "storeys": 3,
+  "eaves": 10.6,
+  "floor": 1.4,
+  "wall": "stock",
+  "wallColour": "#b08a52",
+  "roof": "slate",
+  "windows": {
+   "type": "sash11",
+   "colour": "#e9f0f4",
+   "w": 1.05,
+   "h": 1.9,
+   "lintel": "brick"
+  },
+  "floors": [
+   [
+    0.08,
+    0.17,
+    0.26,
+    0.74,
+    0.83,
+    0.92
+   ],
+   [
+    0.08,
+    0.17,
+    0.26,
+    0.5,
+    0.74,
+    0.83,
+    0.92
+   ],
+   [
+    [
+     0.12,
+     0.9,
+     1.3
+    ],
+    [
+     0.22,
+     0.9,
+     1.3
+    ],
+    [
+     0.5,
+     0.9,
+     1.3
+    ],
+    [
+     0.78,
+     0.9,
+     1.3
+    ],
+    [
+     0.88,
+     0.9,
+     1.3
+    ]
+   ]
+  ],
+  "door": {
+   "at": 0.5,
+   "type": "panel",
+   "porch": "canopy",
+   "steps": 8
+  },
+  "trim": "#cfc2a2",
+  "quoins": true,
+  "band": true,
+  "dormers": {
+   "front": 0,
+   "rear": 0,
+   "kind": "gable"
+  },
+  "chimneys": 2,
+  "front": {
+   "boundary": "open",
+   "path": true,
+   "surface": "slab"
+  }
+ },
+ {
+  "id": "-724_-359",
+  "note": "Modern church and halls (OSM: Methodist church): mostly single storey, pale cream-yellow render, several steep monopitch and gabled dark slate roofs, one tall gable-ended volume with a full-height white-gridded window facing the road; a red-brick link behind. Low railing and dense shrubs in front [confidence high; KartaView ['515596533', '515596541', '515596545']]",
+  "style": "modern",
+  "storeys": 1,
+  "wall": "render",
+  "wallColour": "#e8d9a6",
+  "roof": "slate",
+  "windows": {
+   "type": "modern",
+   "colour": "#f0f0ea",
+   "w": 1.0,
+   "h": 1.3
+  },
+  "trim": "#4a4d52",
+  "front": {
+   "boundary": "hedge",
+   "path": true,
+   "surface": "slab"
+  }
+ },
+ {
+  "id": "-657_-386",
+  "note": "Sheltered-type flats on the Stanley Road corner: two storeys, warm buff brick with red-brick sills and a red string course, long low-pitch brown tiled roof with deep dark eaves. First floor: white casements in twos and threes, some with small iron Juliet rails; ground floor: small high-level horizontal white windows; a lean-to tiled pentice wraps the corner end; one white half-timbered gablet. High brick garden wall with ivy along Stanley Road [confidence high; KartaView ['518618393', '518618401', '518618405', '515596565', '515596569']]",
+  "style": "postwar",
+  "storeys": 2,
+  "eaves": 5.6,
+  "wall": "orange",
+  "wallColour": "#a9824f",
+  "roof": "clay",
+  "roofType": "keep",
+  "windows": {
+   "type": "casement",
+   "colour": "#f6f5ef",
+   "w": 1.5,
+   "h": 1.25
+  },
+  "floors": [
+   [
+    [
+     0.12,
+     1.5,
+     0.6,
+     1.5
+    ],
+    [
+     0.37,
+     1.5,
+     0.6,
+     1.5
+    ],
+    [
+     0.62,
+     0.9,
+     0.6,
+     1.5
+    ],
+    [
+     0.87,
+     1.9,
+     0.7,
+     1.3
+    ]
+   ],
+   [
+    [
+     0.12,
+     2.2,
+     1.4
+    ],
+    [
+     0.37,
+     1.5,
+     1.2
+    ],
+    [
+     0.62,
+     1.0,
+     1.2
+    ],
+    [
+     0.87,
+     1.5,
+     1.2
+    ]
+   ]
+  ],
+  "door": {
+   "at": 0.5,
+   "type": "modern",
+   "porch": "none"
+  },
+  "trim": "#9a4a34",
+  "joinery": "#3a2f28",
+  "band": true,
+  "chimneys": 0,
+  "front": {
+   "boundary": "wall",
+   "surface": "slab"
+  }
+ },
+ {
+  "id": "-642_-410",
+  "note": "Corner block of the parade, three storeys, buff brick, red-brick sills, hipped brown-tile roof with dark overhanging eaves. White square oriel windows on first and second floor with a white gablet over each stack: one on the face to Stanley Road, one at the east end of the face to the junction. Ground floor on the Stanley Road face is an open colonnade of round stone-coloured columns; shop glazing runs round the corner [confidence high; KartaView ['515596573', '515596577', '515596581', '518618405', '518618409', '518618413']]",
+  "style": "parade",
+  "storeys": 3,
+  "eaves": 9.3,
+  "wall": "orange",
+  "wallColour": "#a9824f",
+  "roof": "clay",
+  "roofType": "hip",
+  "pitch": 25,
+  "windows": {
+   "type": "casement",
+   "colour": "#f6f5ef",
+   "w": 1.0,
+   "h": 1.8,
+   "lintel": "none"
+  },
+  "floors": [
+   [],
+   [
+    [
+     0.12
+    ],
+    [
+     0.45
+    ],
+    [
+     0.8,
+     2.6,
+     1.4
+    ]
+   ],
+   [
+    [
+     0.12
+    ],
+    [
+     0.45
+    ],
+    [
+     0.8,
+     2.6,
+     1.4
+    ]
+   ]
+  ],
+  "trim": "#f4f2ea",
+  "joinery": "#3a2f28",
+  "chimneys": 0,
+  "shopfront": [
+   {
+    "kind": 3,
+    "fascia": "#f1efe6",
+    "trade": "curtain and fabric shop",
+    "frame": "#1f7a3f",
+    "stall": "green panel 0.4 m",
+    "awning": false,
+    "lettering": "#1f7a3f"
+   }
+  ]
+ },
+ {
+  "id": "-636_-418",
+  "note": "West half of a curved flat-fronted 1980s block, three storeys, buff brick; stone-coloured surrounds; pattern per floor: single tall window, group of three (narrow, wide, narrow), single; parapet with a red-brick capping band [confidence high; KartaView ['515596581', '518618413', '518618417']]",
+  "style": "parade",
+  "storeys": 3,
+  "eaves": 10,
+  "wall": "orange",
+  "wallColour": "#a9824f",
+  "roofType": "flat",
+  "parapet": 0.5,
+  "windows": {
+   "type": "casement",
+   "colour": "#f6f5ef",
+   "w": 0.95,
+   "h": 1.9,
+   "lintel": "stone"
+  },
+  "floors": [
+   [],
+   [
+    [
+     0.14,
+     0.95,
+     1.9
+    ],
+    [
+     0.4,
+     0.6,
+     1.5
+    ],
+    [
+     0.5,
+     1.0,
+     1.9
+    ],
+    [
+     0.6,
+     0.6,
+     1.5
+    ],
+    [
+     0.86,
+     0.95,
+     1.9
+    ]
+   ],
+   [
+    [
+     0.14,
+     0.95,
+     1.9
+    ],
+    [
+     0.4,
+     0.6,
+     1.5
+    ],
+    [
+     0.5,
+     1.0,
+     1.9
+    ],
+    [
+     0.6,
+     0.6,
+     1.5
+    ],
+    [
+     0.86,
+     0.95,
+     1.9
+    ]
+   ]
+  ],
+  "trim": "#b09a72",
+  "chimneys": 0,
+  "shopfront": [
+   {
+    "kind": 14,
+    "fascia": "#30343a",
+    "trade": "fitted kitchens or wardrobes showroom",
+    "frame": "#30343a",
+    "stall": "dark grey 0.4 m, brick piers",
+    "awning": false,
+    "lettering": "#f0f0ec"
+   }
+  ]
+ },
+ {
+  "id": "-630_-422",
+  "note": "East half of the same curved block, identical upper floors; a recessed lobby with one round stone column at the west end of the shop [confidence high; KartaView ['518618417', '518618421']]",
+  "style": "parade",
+  "storeys": 3,
+  "eaves": 10,
+  "wall": "orange",
+  "wallColour": "#a9824f",
+  "roofType": "flat",
+  "parapet": 0.5,
+  "windows": {
+   "type": "casement",
+   "colour": "#f6f5ef",
+   "w": 0.95,
+   "h": 1.9,
+   "lintel": "stone"
+  },
+  "floors": [
+   [],
+   [
+    [
+     0.14,
+     0.95,
+     1.9
+    ],
+    [
+     0.4,
+     0.6,
+     1.5
+    ],
+    [
+     0.5,
+     1.0,
+     1.9
+    ],
+    [
+     0.6,
+     0.6,
+     1.5
+    ],
+    [
+     0.86,
+     0.95,
+     1.9
+    ]
+   ],
+   [
+    [
+     0.14,
+     0.95,
+     1.9
+    ],
+    [
+     0.4,
+     0.6,
+     1.5
+    ],
+    [
+     0.5,
+     1.0,
+     1.9
+    ],
+    [
+     0.6,
+     0.6,
+     1.5
+    ],
+    [
+     0.86,
+     0.95,
+     1.9
+    ]
+   ]
+  ],
+  "trim": "#b09a72",
+  "chimneys": 0,
+  "shopfront": [
+   {
+    "kind": 11,
+    "fascia": "#efeee8",
+    "trade": "optician",
+    "frame": "#5b2a6b",
+    "stall": "buff brick 0.8 m under the west window, purple panel elsewhere",
+    "awning": false,
+    "lettering": "#4a3a55"
+   }
+  ]
+ },
+ {
+  "id": "-623_-426",
+  "note": "Three storeys, buff brick under a pitched brown roof with dark overhanging eaves; stacked white square oriels with small iron rails at the east end of first and second floor, single casement to the west [confidence high; KartaView ['518618421', '518618425']]",
+  "style": "parade",
+  "storeys": 3,
+  "eaves": 9.3,
+  "wall": "orange",
+  "wallColour": "#a9824f",
+  "roof": "clay",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 28,
+  "windows": {
+   "type": "casement",
+   "colour": "#f6f5ef",
+   "w": 1.0,
+   "h": 1.7
+  },
+  "floors": [
+   [],
+   [
+    [
+     0.22
+    ],
+    [
+     0.72,
+     2.6,
+     1.4
+    ]
+   ],
+   [
+    [
+     0.22
+    ],
+    [
+     0.72,
+     2.6,
+     1.4
+    ]
+   ]
+  ],
+  "trim": "#9a4a34",
+  "joinery": "#3a2f28",
+  "chimneys": 0,
+  "shopfront": [
+   {
+    "kind": 14,
+    "fascia": "#f4f4f0",
+    "trade": "shutters and blinds",
+    "frame": "#f4f4f0",
+    "stall": "white 0.3 m",
+    "awning": false,
+    "lettering": "#2c5aa8"
+   }
+  ]
+ },
+ {
+  "id": "-616_-428",
+  "note": "London stock, three storeys, plain parapet, two sash bays with red-brick segmental heads and no stucco; the exposed west flank is patchy ochre render with brick quoins [confidence high; KartaView ['518618425', '518618429']]",
+  "style": "parade",
+  "storeys": 3,
+  "eaves": 9.6,
+  "roofType": "flat",
+  "parapet": 0.6,
+  "wall": "stock",
+  "wallColour": "#7a613c",
+  "windows": {
+   "type": "sash11",
+   "colour": "#f0eee6",
+   "w": 1.1,
+   "h": 1.9,
+   "lintel": "brick"
+  },
+  "floors": [
+   [],
+   [
+    0.27,
+    0.73
+   ],
+   [
+    [
+     0.27,
+     1.0,
+     1.4
+    ],
+    [
+     0.73,
+     1.0,
+     1.4
+    ]
+   ]
+  ],
+  "chimneys": 0,
+  "shopfront": [
+   {
+    "kind": 5,
+    "fascia": "#f2f1ec",
+    "trade": "charity shop, light blue sign panel",
+    "frame": "#f2f1ec",
+    "stall": "almost none, full-height glass",
+    "awning": false,
+    "lettering": "#2f9fc4"
+   }
+  ]
+ },
+ {
+  "id": "-610_-424",
+  "note": "Part of the uniform Victorian row 13 to 23: three storeys of London stock, parapet with thin pale coping, two sashes per floor in cream stucco surrounds [confidence high; KartaView ['518618429', '518618433']]",
+  "style": "parade",
+  "storeys": 3,
+  "eaves": 9.6,
+  "roofType": "flat",
+  "parapet": 0.6,
+  "wall": "stock",
+  "wallColour": "#80633f",
+  "windows": {
+   "type": "sash11",
+   "colour": "#f0eee6",
+   "w": 1.1,
+   "h": 1.9,
+   "lintel": "surround"
+  },
+  "floors": [
+   [],
+   [
+    0.27,
+    0.73
+   ],
+   [
+    [
+     0.27,
+     1.0,
+     1.4
+    ],
+    [
+     0.73,
+     1.0,
+     1.4
+    ]
+   ]
+  ],
+  "trim": "#ece6d6",
+  "chimneys": 0,
+  "shopfront": [
+   {
+    "kind": 3,
+    "fascia": "#c0242a",
+    "trade": "carpet shop",
+    "frame": "#b3202a",
+    "stall": "red panel 0.5 m",
+    "awning": false,
+    "lettering": "#f2f2ec"
+   }
+  ]
+ },
+ {
+  "id": "-606_-431",
+  "note": "Same Victorian row [confidence high; KartaView ['518618433']]",
+  "style": "parade",
+  "storeys": 3,
+  "eaves": 9.6,
+  "roofType": "flat",
+  "parapet": 0.6,
+  "wall": "stock",
+  "wallColour": "#80633f",
+  "windows": {
+   "type": "sash11",
+   "colour": "#f0eee6",
+   "w": 1.1,
+   "h": 1.9,
+   "lintel": "surround"
+  },
+  "floors": [
+   [],
+   [
+    0.27,
+    0.73
+   ],
+   [
+    [
+     0.27,
+     1.0,
+     1.4
+    ],
+    [
+     0.73,
+     1.0,
+     1.4
+    ]
+   ]
+  ],
+  "trim": "#ece6d6",
+  "chimneys": 0,
+  "shopfront": [
+   {
+    "kind": 6,
+    "fascia": "#26221f",
+    "trade": "kebab and barbecue takeaway with hanging lit sign",
+    "frame": "#2a2622",
+    "stall": "pale panel 0.6 m",
+    "awning": false,
+    "lettering": "#c8322c"
+   }
+  ]
+ },
+ {
+  "id": "-600_-430",
+  "note": "Same Victorian row; window boxes at first floor [confidence high; KartaView ['518618437']]",
+  "style": "parade",
+  "storeys": 3,
+  "eaves": 9.6,
+  "roofType": "flat",
+  "parapet": 0.6,
+  "wall": "stock",
+  "wallColour": "#80633f",
+  "windows": {
+   "type": "sash11",
+   "colour": "#f0eee6",
+   "w": 1.1,
+   "h": 1.9,
+   "lintel": "surround"
+  },
+  "floors": [
+   [],
+   [
+    0.27,
+    0.73
+   ],
+   [
+    [
+     0.27,
+     1.0,
+     1.4
+    ],
+    [
+     0.73,
+     1.0,
+     1.4
+    ]
+   ]
+  ],
+  "trim": "#ece6d6",
+  "chimneys": 0,
+  "shopfront": [
+   {
+    "kind": 13,
+    "fascia": "#27306e",
+    "trade": "photographic shop",
+    "frame": "#c79a35",
+    "stall": "low, dark",
+    "awning": "retracted, white cassette",
+    "lettering": "#f2f2ec"
+   }
+  ]
+ },
+ {
+  "id": "-595_-432",
+  "note": "Same Victorian row; raised brick pilaster strips at the party lines [confidence high; KartaView ['518618437', '518618441']]",
+  "style": "parade",
+  "storeys": 3,
+  "eaves": 9.6,
+  "roofType": "flat",
+  "parapet": 0.6,
+  "wall": "stock",
+  "wallColour": "#80633f",
+  "windows": {
+   "type": "sash11",
+   "colour": "#f0eee6",
+   "w": 1.1,
+   "h": 1.9,
+   "lintel": "surround"
+  },
+  "floors": [
+   [],
+   [
+    0.27,
+    0.73
+   ],
+   [
+    [
+     0.27,
+     1.0,
+     1.4
+    ],
+    [
+     0.73,
+     1.0,
+     1.4
+    ]
+   ]
+  ],
+  "trim": "#ece6d6",
+  "chimneys": 0,
+  "shopfront": [
+   {
+    "kind": 5,
+    "fascia": "#f2f3f4",
+    "trade": "charity shop",
+    "frame": "#6aa6d8",
+    "stall": "light blue 0.4 m",
+    "awning": false,
+    "lettering": "#2456a8"
+   }
+  ]
+ },
+ {
+  "id": "-588_-431",
+  "note": "Same Victorian row; separate white panelled door to the flats at the west end [confidence high; KartaView ['518618441']]",
+  "style": "parade",
+  "storeys": 3,
+  "eaves": 9.6,
+  "roofType": "flat",
+  "parapet": 0.6,
+  "wall": "stock",
+  "wallColour": "#80633f",
+  "windows": {
+   "type": "sash11",
+   "colour": "#f0eee6",
+   "w": 1.1,
+   "h": 1.9,
+   "lintel": "surround"
+  },
+  "floors": [
+   [],
+   [
+    0.27,
+    0.73
+   ],
+   [
+    [
+     0.27,
+     1.0,
+     1.4
+    ],
+    [
+     0.73,
+     1.0,
+     1.4
+    ]
+   ]
+  ],
+  "trim": "#ece6d6",
+  "chimneys": 0,
+  "shopfront": [
+   {
+    "kind": 11,
+    "fascia": "#22242a",
+    "trade": "nail bar",
+    "frame": "#30343a",
+    "stall": "grey 0.4 m",
+    "awning": false,
+    "lettering": "#d23a34"
+   }
+  ]
+ },
+ {
+  "id": "-582_-425",
+  "note": "Last stock-brick house of the row, warmer yellow-brown brick; modern replacement window lights at first floor. The game has this one as two storeys: it is three [confidence high; KartaView ['518618441', '518618445']]",
+  "style": "parade",
+  "storeys": 3,
+  "eaves": 9.6,
+  "roofType": "flat",
+  "parapet": 0.6,
+  "wall": "stock",
+  "wallColour": "#94693a",
+  "windows": {
+   "type": "sash11",
+   "colour": "#f0eee6",
+   "w": 1.1,
+   "h": 1.9,
+   "lintel": "surround"
+  },
+  "floors": [
+   [],
+   [
+    0.27,
+    0.73
+   ],
+   [
+    [
+     0.27,
+     1.0,
+     1.4
+    ],
+    [
+     0.73,
+     1.0,
+     1.4
+    ]
+   ]
+  ],
+  "trim": "#ece6d6",
+  "chimneys": 0,
+  "shopfront": [
+   {
+    "kind": 11,
+    "fascia": "#1f2023",
+    "trade": "pharmacy with a green lit cross on a bracket",
+    "frame": "#1f2023",
+    "stall": "none",
+    "awning": false,
+    "lettering": "#c9cac8"
+   }
+  ]
+ },
+ {
+  "id": "-577_-426",
+  "note": "Three storeys, smooth pinkish-cream render, flat parapet, steel-type casements in pairs with small panes, two per floor. The game has this one as two storeys [confidence high; KartaView ['518618445', '518618449']]",
+  "style": "parade",
+  "storeys": 3,
+  "eaves": 9.6,
+  "roofType": "flat",
+  "parapet": 0.6,
+  "wall": "render",
+  "wallColour": "#dccbb4",
+  "windows": {
+   "type": "steel",
+   "colour": "#f2f0ea",
+   "w": 1.7,
+   "h": 1.4,
+   "lintel": "none"
+  },
+  "floors": [
+   [],
+   [
+    0.27,
+    0.73
+   ],
+   [
+    [
+     0.27,
+     1.0,
+     1.4
+    ],
+    [
+     0.73,
+     1.0,
+     1.4
+    ]
+   ]
+  ],
+  "trim": "#e6d9c4",
+  "chimneys": 0,
+  "shopfront": [
+   {
+    "kind": 15,
+    "fascia": "#33363a",
+    "trade": "funeral director",
+    "frame": "#4c4f45",
+    "stall": "grey-green 0.4 m",
+    "awning": false,
+    "lettering": "#e0e0da"
+   }
+  ]
+ },
+ {
+  "id": "-573_-433",
+  "note": "Three storeys, cool white render, parapet; two plain two-light casements per floor [confidence high; KartaView ['518618445', '518618449']]",
+  "style": "parade",
+  "storeys": 3,
+  "eaves": 9.6,
+  "roofType": "flat",
+  "parapet": 0.6,
+  "wall": "render",
+  "wallColour": "#e2e2e0",
+  "windows": {
+   "type": "upvc",
+   "colour": "#f2f2ee",
+   "w": 1.15,
+   "h": 1.8,
+   "lintel": "none"
+  },
+  "floors": [
+   [],
+   [
+    0.27,
+    0.73
+   ],
+   [
+    [
+     0.27,
+     1.0,
+     1.4
+    ],
+    [
+     0.73,
+     1.0,
+     1.4
+    ]
+   ]
+  ],
+  "trim": "#e8e8e4",
+  "chimneys": 0,
+  "shopfront": [
+   {
+    "kind": 7,
+    "fascia": "#2a78c4",
+    "trade": "Italian restaurant, dark red second strip under the fascia",
+    "frame": "#1c1d2c",
+    "stall": "dark 0.5 m",
+    "awning": false,
+    "lettering": "#22222c"
+   }
+  ]
+ },
+ {
+  "id": "-568_-435",
+  "note": "Three storeys, off-white stained render, two deep-set sashes per floor, plain parapet [confidence high; KartaView ['518618449', '518618453']]",
+  "style": "parade",
+  "storeys": 3,
+  "eaves": 9.6,
+  "roofType": "flat",
+  "parapet": 0.6,
+  "wall": "render",
+  "wallColour": "#e3dccd",
+  "windows": {
+   "type": "sash11",
+   "colour": "#f0eee6",
+   "w": 1.1,
+   "h": 1.9,
+   "lintel": "none"
+  },
+  "floors": [
+   [],
+   [
+    0.27,
+    0.73
+   ],
+   [
+    [
+     0.27,
+     1.0,
+     1.4
+    ],
+    [
+     0.73,
+     1.0,
+     1.4
+    ]
+   ]
+  ],
+  "trim": "#e3dccd",
+  "chimneys": 0,
+  "shopfront": [
+   {
+    "kind": 7,
+    "fascia": "#35302a",
+    "trade": "cafe or bar",
+    "frame": "#2a2622",
+    "stall": "dark panelled 0.6 m",
+    "awning": "retracted",
+    "lettering": "#6a625a"
+   }
+  ]
+ },
+ {
+  "id": "-562_-431",
+  "note": "Three storeys, off-white lined render, two narrow windows per floor, continuous moulded cornice shared with the house to the east [confidence high; KartaView ['518618449', '518618453']]",
+  "style": "parade",
+  "storeys": 3,
+  "eaves": 9.6,
+  "roofType": "flat",
+  "parapet": 0.6,
+  "wall": "render",
+  "wallColour": "#e0d8c8",
+  "windows": {
+   "type": "sash11",
+   "colour": "#f0eee6",
+   "w": 0.95,
+   "h": 1.9,
+   "lintel": "none"
+  },
+  "floors": [
+   [],
+   [
+    0.27,
+    0.73
+   ],
+   [
+    [
+     0.27,
+     1.0,
+     1.4
+    ],
+    [
+     0.73,
+     1.0,
+     1.4
+    ]
+   ]
+  ],
+  "trim": "#e0d8c8",
+  "chimneys": 0,
+  "shopfront": [
+   {
+    "kind": 7,
+    "fascia": "#e4e6e2",
+    "trade": "coffee and dog accessories, old recessed-entry timber front",
+    "frame": "#c3cfa0",
+    "stall": "pale green 0.5 m",
+    "awning": false,
+    "lettering": "#3a3a38"
+   }
+  ]
+ },
+ {
+  "id": "-555_-428",
+  "note": "Three storeys, grey-beige lined stucco with rusticated quoins on the exposed east corner and a heavy cornice; three windows per floor. The game has a low red-brick building with a pitched roof here [confidence high; KartaView ['518618453', '518618457']]",
+  "style": "parade",
+  "storeys": 3,
+  "eaves": 9.6,
+  "roofType": "flat",
+  "parapet": 0.6,
+  "wall": "render",
+  "wallColour": "#c9b99a",
+  "windows": {
+   "type": "upvc",
+   "colour": "#eceae4",
+   "w": 1.1,
+   "h": 1.8,
+   "lintel": "none"
+  },
+  "floors": [
+   [],
+   [
+    [
+     0.2,
+     1.9,
+     1.8
+    ],
+    [
+     0.5
+    ],
+    [
+     0.8
+    ]
+   ],
+   [
+    0.2,
+    0.5,
+    0.8
+   ]
+  ],
+  "trim": "#c9b99a",
+  "chimneys": 0,
+  "quoins": true,
+  "shopfront": [
+   {
+    "kind": 10,
+    "fascia": "#222a52",
+    "trade": "running and sports shop",
+    "frame": "#222a52",
+    "stall": "navy 0.4 m",
+    "awning": false,
+    "lettering": "#f0f0ee"
+   }
+  ]
+ },
+ {
+  "id": "-793_-390",
+  "note": "Edwardian red-brick house, two storeys and attic, with curved Dutch gables in dark red brick edged in moulded brick, white sashes and white casements, red-brown tiled roof. Only the gable top and part of the ground floor show past the camera mount [confidence medium; KartaView ['515596501', '515596509', '515596513']]",
+  "style": "edwardian",
+  "storeys": 2,
+  "eaves": 6.0,
+  "wall": "red",
+  "wallColour": "#96492f",
+  "roof": "clay",
+  "roofType": "gable",
+  "ridge": "along",
+  "pitch": 45,
+  "windows": {
+   "type": "edwardian",
+   "colour": "#f2f0ea",
+   "w": 1.5,
+   "h": 1.6
+  },
+  "trim": "#f2f0ea",
+  "front": {
+   "boundary": "wallhedge",
+   "path": true,
+   "surface": "slab"
+  }
+ },
+ {
+  "id": "-766_-399",
+  "note": "Corner house of Coleshill Road: cream or white rendered gable with white bargeboards and a finial, brown-red tiled roof, tall white-painted chimney with four pots; close-boarded fence with a big clipped hedge above [confidence medium; KartaView ['515596509', '515596517', '515596521', '515596525']]",
+  "style": "edwardian",
+  "storeys": 2,
+  "wall": "render",
+  "wallColour": "#e6dfd0",
+  "roof": "clay",
+  "windows": {
+   "type": "edwardian",
+   "colour": "#f4f2ec"
+  },
+  "joinery": "#f4f2ec",
+  "trim": "#f4f2ec",
+  "chimneys": 2,
+  "pots": 4,
+  "front": {
+   "boundary": "hedge",
+   "path": true
+  }
+ },
+ {
+  "id": "-752_-403",
+  "note": "Red-brick house with a blue-grey slate roof and white-boarded gable to the road; lower part hidden [confidence low; KartaView ['515596521', '515596525', '515596529']]",
+  "style": "edwardian",
+  "storeys": 2,
+  "wall": "red",
+  "wallColour": "#8d4a35",
+  "roof": "slate",
+  "joinery": "#f0eee8",
+  "front": {
+   "boundary": "wall",
+   "path": true
+  }
+ },
+ {
+  "id": "-640_-450",
+  "note": "Corner of Queen's Road: three storeys, plain dark red-brown brick with brighter red dressings at corners and heads, blunt chamfered corner, flat roof behind a dark coping, small irregular white windows (two bays to Broad Street, scattered singles to Queen's Road). Ground floor is painted cream render with big plain windows [confidence high; KartaView ['515596565', '515596577', '515596585', '515596589', '518618413']]",
+  "style": "parade",
+  "storeys": 3,
+  "eaves": 10,
+  "wall": "red",
+  "wallColour": "#6f3d2c",
+  "roofType": "flat",
+  "parapet": 0.4,
+  "windows": {
+   "type": "upvc",
+   "colour": "#eceae4",
+   "w": 0.95,
+   "h": 1.5,
+   "lintel": "brick"
+  },
+  "floors": [
+   [],
+   [
+    0.27,
+    0.73
+   ],
+   [
+    0.27,
+    0.73
+   ]
+  ],
+  "trim": "#e6dccb",
+  "chimneys": 0,
+  "shopfront": [
+   {
+    "kind": 15,
+    "fascia": "#c8272d",
+    "trade": "betting shop (east unit)",
+    "frame": "#e6dccb",
+    "stall": "none",
+    "awning": false,
+    "lettering": "#f2f2ee"
+   },
+   {
+    "kind": 15,
+    "fascia": "#e6dccb",
+    "trade": "closed shop, blinds down, wraps the corner",
+    "frame": "#e6dccb",
+    "stall": "cream render 0.5 m",
+    "awning": false,
+    "closed": true
+   }
+  ]
+ },
+ {
+  "id": "-632_-451",
+  "note": "Low white house between two taller ones: two storeys, white painted render with a moulded cornice, tall first-floor sashes, and two dark box dormers behind the parapet [confidence high; KartaView ['515596585', '518618413', '518618417']]",
+  "style": "parade",
+  "storeys": 2,
+  "eaves": 6.8,
+  "wall": "render",
+  "wallColour": "#e9e7e1",
+  "parapet": 0.4,
+  "roof": "slate",
+  "windows": {
+   "type": "sash11",
+   "colour": "#f4f4f0",
+   "w": 1.0,
+   "h": 1.9,
+   "lintel": "stone"
+  },
+  "floors": [
+   [],
+   [
+    0.2,
+    0.5,
+    0.8
+   ]
+  ],
+  "trim": "#f0eee8",
+  "dormers": {
+   "front": 2,
+   "rear": 0,
+   "kind": "box"
+  },
+  "chimneys": 0,
+  "shopfront": [
+   {
+    "kind": 7,
+    "fascia": "#24262a",
+    "trade": "restaurant, dark timber front",
+    "frame": "#24262a",
+    "stall": "dark panelled",
+    "awning": false,
+    "lettering": "#e8e4d8"
+   }
+  ]
+ },
+ {
+  "id": "-625_-454",
+  "note": "Victorian, three storeys, orange-brown brick, slate roof with several rooflights and the west gable exposed above its neighbour. A covered carriage arch (white-painted sides, the passage to the mews) takes the east third of the ground floor, with single windows over it; the shop has a triple window above. White fascia on moulded brackets [confidence high; KartaView ['518618417', '518618421', '518618425']]",
+  "style": "parade",
+  "storeys": 3,
+  "eaves": 9.2,
+  "wall": "orange",
+  "wallColour": "#8b5638",
+  "roof": "slate",
+  "windows": {
+   "type": "sash11",
+   "colour": "#efeee8",
+   "w": 1.05,
+   "h": 1.6,
+   "lintel": "brick"
+  },
+  "floors": [
+   [],
+   [
+    [
+     0.2
+    ],
+    [
+     0.55,
+     0.45,
+     1.6
+    ],
+    [
+     0.68
+    ],
+    [
+     0.81,
+     0.45,
+     1.6
+    ]
+   ],
+   [
+    [
+     0.2
+    ],
+    [
+     0.68
+    ]
+   ]
+  ],
+  "rooflights": 3,
+  "chimneys": 0,
+  "shopfront": [
+   {
+    "kind": 1,
+    "fascia": "#f0f0ec",
+    "trade": "hairdresser",
+    "frame": "#f0f0ec",
+    "stall": "white 0.5 m",
+    "awning": false,
+    "lettering": "#22242a"
+   }
+  ]
+ },
+ {
+  "id": "-618_-455",
+  "note": "East end house of the same Victorian terrace: triple sash (narrow, wide, narrow) on the first floor, single above, chimney on the east end wall, corbelled eaves return; original black timber shopfront with arched lights and cornice. Its brick east flank stands clear above the low shops [confidence high; KartaView ['518618421', '518618425', '518618429']]",
+  "style": "parade",
+  "storeys": 3,
+  "eaves": 9.2,
+  "wall": "orange",
+  "wallColour": "#8b5638",
+  "roof": "slate",
+  "windows": {
+   "type": "sash11",
+   "colour": "#efeee8",
+   "w": 1.05,
+   "h": 1.6,
+   "lintel": "brick"
+  },
+  "floors": [
+   [],
+   [
+    [
+     0.3,
+     0.45,
+     1.6
+    ],
+    [
+     0.5
+    ],
+    [
+     0.7,
+     0.45,
+     1.6
+    ]
+   ],
+   [
+    [
+     0.5
+    ]
+   ]
+  ],
+  "chimneys": 1,
+  "shopfront": [
+   {
+    "kind": 12,
+    "fascia": "#17181b",
+    "trade": "vape shop",
+    "frame": "#17181b",
+    "stall": "black panelled 0.6 m",
+    "awning": false,
+    "lettering": "#d8d4c8"
+   }
+  ]
+ },
+ {
+  "id": "-614_-460",
+  "note": "SINGLE STOREY lock-up shop, fascia close to the parapet, old brick or stone pilasters between units [confidence high; KartaView ['518618425', '518618429']]",
+  "style": "parade",
+  "storeys": 1,
+  "eaves": 4.3,
+  "roofType": "flat",
+  "parapet": 0.3,
+  "wall": "brown",
+  "wallColour": "#6e5846",
+  "chimneys": 0,
+  "shopfront": [
+   {
+    "kind": 5,
+    "fascia": "#86bcc4",
+    "trade": "charity shop",
+    "frame": "#26306a",
+    "stall": "navy panelled 0.8 m",
+    "awning": false,
+    "lettering": "#24304a"
+   }
+  ]
+ },
+ {
+  "id": "-609_-463",
+  "note": "SINGLE STOREY lock-up shop, fascia close to the parapet, old brick or stone pilasters between units [confidence high; KartaView ['518618429', '518618433']]",
+  "style": "parade",
+  "storeys": 1,
+  "eaves": 4.3,
+  "roofType": "flat",
+  "parapet": 0.3,
+  "wall": "brown",
+  "wallColour": "#6e5846",
+  "chimneys": 0,
+  "shopfront": [
+   {
+    "kind": 6,
+    "fascia": "#5a3322",
+    "trade": "fish and chip restaurant",
+    "frame": "#c9c4b8",
+    "stall": "pale 0.6 m",
+    "awning": false,
+    "lettering": "#d6a23e"
+   }
+  ]
+ },
+ {
+  "id": "-603_-456",
+  "note": "SINGLE STOREY lock-up shop, fascia close to the parapet, old brick or stone pilasters between units. The game shows an 8.8 m gabled house here [confidence high; KartaView ['518618429', '518618433']]",
+  "style": "parade",
+  "storeys": 1,
+  "eaves": 4.3,
+  "roofType": "flat",
+  "parapet": 0.3,
+  "wall": "brown",
+  "wallColour": "#6e5846",
+  "chimneys": 0,
+  "shopfront": [
+   {
+    "kind": 6,
+    "fascia": "#5fb7b4",
+    "trade": "Asian takeaway or cafe",
+    "frame": "#3f8f8c",
+    "stall": "turquoise 0.5 m",
+    "awning": "navy, scalloped, half out",
+    "lettering": "#a8283c"
+   }
+  ]
+ },
+ {
+  "id": "-595_-457",
+  "note": "SINGLE STOREY lock-up shop, fascia close to the parapet, old brick or stone pilasters between units. The game shows an 8.8 m gabled house here (OSM also says one level) [confidence high; KartaView ['518618433', '518618437']]",
+  "style": "parade",
+  "storeys": 1,
+  "eaves": 4.3,
+  "roofType": "flat",
+  "parapet": 0.3,
+  "wall": "brown",
+  "wallColour": "#6e5846",
+  "chimneys": 0,
+  "shopfront": [
+   {
+    "kind": 3,
+    "fascia": "#33363a",
+    "trade": "clothes or homeware shop",
+    "frame": "#8f8d84",
+    "stall": "grey 0.5 m",
+    "awning": false,
+    "lettering": "#d8d8d2"
+   }
+  ]
+ },
+ {
+  "id": "-589_-458",
+  "note": "SINGLE STOREY lock-up shop, fascia close to the parapet, old brick or stone pilasters between units. The game shows a 9.8 m building here (OSM also says one level) [confidence high; KartaView ['518618433', '518618437']]",
+  "style": "parade",
+  "storeys": 1,
+  "eaves": 4.3,
+  "roofType": "flat",
+  "parapet": 0.3,
+  "wall": "brown",
+  "wallColour": "#6e5846",
+  "chimneys": 0,
+  "shopfront": [
+   {
+    "kind": 15,
+    "fascia": "#263f8a",
+    "trade": "bank or building society branch",
+    "frame": "#263f8a",
+    "stall": "stone 0.6 m",
+    "awning": false,
+    "lettering": "#f0f0f4"
+   }
+  ]
+ },
+ {
+  "id": "-570_-479",
+  "note": "Large 1970s supermarket, the landmark of the street: dark purplish-brown brick; ground floor glazed and set back under a deep dark flat canopy fascia; blank brick first floor divided by thin vertical joints; one continuous ribbon of white-framed obscured glazing the whole 34 m length; above it a steep dark tiled mansard with a rail along its top. White rendered fin at the west front corner, big blank brown flank standing over the low shops [confidence high; KartaView ['518618417', '518618433', '518618437', '518618441', '518618445', '518618449', '518618453']]",
+  "style": "modern",
+  "storeys": 3,
+  "eaves": 9.6,
+  "wall": "brown",
+  "wallColour": "#4d3b32",
+  "roofType": "flat",
+  "parapet": 1.6,
+  "windows": {
+   "type": "modern",
+   "colour": "#e9e9e6",
+   "w": 4.5,
+   "h": 1.35
+  },
+  "floors": [
+   [],
+   [],
+   [
+    [
+     0.071,
+     4.6,
+     1.35,
+     0.55
+    ],
+    [
+     0.214,
+     4.6,
+     1.35,
+     0.55
+    ],
+    [
+     0.357,
+     4.6,
+     1.35,
+     0.55
+    ],
+    [
+     0.5,
+     4.6,
+     1.35,
+     0.55
+    ],
+    [
+     0.643,
+     4.6,
+     1.35,
+     0.55
+    ],
+    [
+     0.786,
+     4.6,
+     1.35,
+     0.55
+    ],
+    [
+     0.929,
+     4.6,
+     1.35,
+     0.55
+    ]
+   ]
+  ],
+  "trim": "#e4e2dc",
+  "chimneys": 0,
+  "shopfront": [
+   {
+    "kind": 8,
+    "fascia": "#3c3f42",
+    "trade": "supermarket, one unit the full width, entrance towards the west end",
+    "frame": "#3c3f42",
+    "stall": "brown brick 0.4 m",
+    "awning": "flat dark canopy 1.5 m deep",
+    "lettering": "#c8372f"
+   }
+  ]
+ }
+]

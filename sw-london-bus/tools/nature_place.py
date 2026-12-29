@@ -30,8 +30,11 @@ class Place:
         s.rd = STRtree(w.spoly + s.patch); s.rpoly = w.spoly + s.patch
         s.routes = shapely.union_all([LineString(xy(r['line'])).simplify(1) for r in w.routes.values()])
         r = json.load(open(os.path.join(ROOT, 'tools/ground_river.json'))); s.river = shapely.union_all([Polygon(xy(p[0]), [xy(h) for h in p[1:]]).buffer(0) for p in r['polys']]); shapely.prepare(s.river)
-        s.parks = {n: (k, Polygon(GP.xy(o)).buffer(0)) for n, (k, o) in GP.PARKS.items()}; t = load('data/trees.json.gz'); s.raw = [(a / 10, b / 10, t['kinds'][k]) for a, b, k in t['trees']]
-        s.out = collections.defaultdict(lambda: dict(t=[], f=[], s=[])); s.pts = collections.defaultdict(list)
+        s.parks = {n: (k, Polygon(o).buffer(0)) for n, (k, o) in GP.PARKS.items()}; t = load('data/trees.json.gz'); s.raw = [(a / 10, b / 10, t['kinds'][k]) for a, b, k in t['trees']]
+        s.fr = []
+        for x0, y0, x1, y1, tk, _, shop, _, bd in load('game/data/buildings/fronts.json.gz')['fronts']:
+            a, b = np.array([x0, y0]) / 10, np.array([x1, y1]) / 10; t = (b - a) / (np.hypot(*(b - a)) + 1e-9); n = np.array([t[1], -t[0]]) * (tk / 10 + .5); s.fr.append((Point(*(a + b) / 2), Polygon([a - t * .4, b + t * .4, b + t * .4 + n, a - t * .4 + n]).buffer(0), shop, bd))
+        s.ft = STRtree([q[0] for q in s.fr]); s.out = collections.defaultdict(lambda: dict(t=[], f=[], s=[])); s.pts = collections.defaultdict(list)
     # ---- queries
     def road(s, x, y, r=12):
         """(distance to the carriageway, direction to it); negative inside"""
@@ -100,7 +103,7 @@ class Place:
                 k += s.tree(x, y, sp, float(r.uniform(*size)), 4)
         return k
     def parks_(s):
-        LL = lambda *p: LineString(GP.xy(p)); n = 0
+        LL = lambda *p: LineString([((a + .3303651730674809) * 69288.23952559766, (b - 51.43007020084984) * 111319.49079327358) for a, b in p]); n = 0
         # Chestnut Avenue, Bushy Park: the drive from Teddington Gate down to the Diana fountain and Hampton Court Gate, four rows either side in Wren's plan, here three
         av = LL((-.3352, 51.4215), (-.3357, 51.4100), (-.3360, 51.4062))
         for o in (11, 24, 37): n += s.row(av, o, 12.5, 'chestnut' if o < 30 else 'lime', (.95, 1.15), o) + s.row(av, -o, 12.5, 'chestnut' if o < 30 else 'lime', (.95, 1.15), -o + 99)
@@ -133,9 +136,12 @@ class Place:
         main = [(t, g) for t, g in near if t.get('highway') in MAINHW]; Z = shapely.union_all([g.buffer(width(t) / 2 + 4.6) for t, g in main]) if main else Polygon()
         if main: T = shapely.union_all([F, BU]).buffer(3, quad_segs=2).buffer(-3.05, quad_segs=2).intersection(Z); F = shapely.union_all([F, *[p for p in polys(T.buffer(-.2).buffer(.2)) if p.area > 3]])
         FE = F.boundary; used = F.union(SK); shapely.prepare(F); o = s.out[f'{cx}_{cy}']; rel = lambda p: [round((p[0] - cx * 250) * 10), round((p[1] - cy * 250) * 10)]
+        fr = [s.fr[i] for i in s.ft.query(BB)]; FC = shapely.union_all([a for *_, a, sh, _ in fr if sh] or [Polygon()]); shapely.prepare(FC)      # shop forecourts stay open
         for g in sorted(bi, key=lambda g: (round(g.centroid.x, 1), round(g.centroid.y, 1))):
             if g.area < 38 or g.area > 900: continue
-            c = g.centroid; d = g.distance(F)
+            c = g.centroid; d = g.distance(F); own = [s.fr[i] for i in s.ft.query(g.buffer(1)) if g.distance(s.fr[i][0]) < .7]
+            if any(o_[2] for o_ in own): continue
+            say = next((o_[3] for o_ in own if o_[3]), '')                    # a surveyed boundary beats the guess
             if not .4 < d < 15: continue
             mr = np.array(g.minimum_rotated_rectangle.exterior.coords)[:4]; q = shapely.shortest_line(c, FE); e = np.array(q.coords[1]) - np.array([c.x, c.y]); e /= np.hypot(*e) + 1e-9
             m = [(mr[k] + mr[(k + 1) % 4]) / 2 - [c.x, c.y] for k in range(4)]; k = max(range(4), key=lambda k: m[k] @ e / np.hypot(*m[k])); a, bb = mr[k], mr[(k + 1) % 4]; f = m[k] / np.hypot(*m[k])
@@ -149,17 +155,17 @@ class Place:
             l = max(runs, key=lambda l: l.length); t = np.array([-f[1], f[0]]); v = np.array(l.coords)[-1] - np.array(l.coords)[0]
             if v @ t > 0: l = l.reverse()                                  # left to right seen from the road, which is along -t
             # neighbours share a style more often than not
-            ns = hsh(c.x // 45, c.y // 45, 9); u = ns if hsh(c.x, 5) < .55 else hsh(c.x * 3, c.y); ty = 0 if u < .38 else 1 if u < .56 else 2 if u < .68 else 3 if u < .83 else 4 if u < .91 else 5; seed = int(hsh(c.x, c.y, 2) * 256); ht = [6 + seed % 4, 6 + seed % 3, 12 + seed % 7, 5 + seed % 2, 9 + seed % 3, 14 + seed % 6][ty]
+            ns = hsh(c.x // 45, c.y // 45, 9); u = ns if hsh(c.x, 5) < .55 else hsh(c.x * 3, c.y); ty = 0 if u < .38 else 1 if u < .56 else 2 if u < .68 else 3 if u < .83 else 4 if u < .91 else 5; ty = FT.index(say) if say in FT else ty; seed = int(hsh(c.x, c.y, 2) * 256); ht = [6 + seed % 4, 6 + seed % 3, 12 + seed % 7, 5 + seed % 2, 9 + seed % 3, 14 + seed % 6][ty]
             L = l.length; gap = min(3.1, L * .55) if drive else 1.05; at = (L - gap - .25 if h * 37 % 1 < .5 else .25) if drive else (.35 if h * 91 % 1 < .5 else L - gap - .35)
             inset = lambda q: np.array(q) - f * .17
             for s0, s1 in ((0, at), (at + gap, L)):
                 if s1 - s0 < .45: continue
                 z = shapely.ops.substring(l, s0 + .02, s1 - .02).simplify(.06); pts = [inset(q) for q in z.coords]
-                if any(block.contains(Point(*q)) for q in pts): continue
+                if say == 'open' or any(block.contains(Point(*q)) or FC.contains(Point(*q)) for q in pts): continue
                 o['f'].append([ty, ht, seed] + [v for q in pts for v in rel(q)])
             # side boundary towards the neighbour, one per house
             e0 = np.array(l.coords)[-1] - f * .17; b1 = e0 - f * max(0, d - .5)
-            if d > 2.2 and L > 3 and not block.contains(Point(*b1)) and BU.distance(Point(*b1)) < 2 and not F.contains(Point(*(e0 - f * .3))): o['f'].append([[0, 2, 2, 4, 4, 5][ty], [6, 11, 11, 10, 10, 14][ty], seed ^ 85] + rel(b1) + rel(e0))
+            if d > 2.2 and L > 3 and say != 'open' and not FC.contains(Point(*e0)) and not FC.contains(Point(*b1)) and not block.contains(Point(*b1)) and BU.distance(Point(*b1)) < 2 and not F.contains(Point(*(e0 - f * .3))): o['f'].append([[0, 2, 2, 4, 4, 5][ty], [6, 11, 11, 10, 10, 14][ty], seed ^ 85] + rel(b1) + rel(e0))
             # planting: against the wall, under the bay, a small tree now and then
             rr = np.random.default_rng(seed + int(c.x * 10) % 9999)
             for _ in range(int(rr.integers(1, 4 if drive else 6))):

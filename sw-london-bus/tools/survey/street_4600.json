@@ -1,0 +1,2141 @@
+{
+ "about": "R68 inbound road line s 4600 to 5000 (Hampton Road, the Stanley Road / Queen's Road junction, west end of Broad Street, Teddington). Positions in world metres; s along data/routes.json.gz R68 in; off = metres left (+) or right (-) of that line. Estimates from windscreen photos are good to about 2 to 4 m unless source is osm.",
+ "sources": "KartaView frames (c) KartaView contributors, CC BY-SA 4.0: 515596441 to 515596593 and 518618393 to 518618473. Items marked osm: (c) OpenStreetMap contributors, ODbL. Both car runs head east, so everything is seen from the west; the right side is partly hidden by the camera mount.",
+ "drive_s": "game drive s = road s minus about 9 m here",
+ "carriageway": [
+  {
+   "s0": 4600,
+   "s1": 4650,
+   "width": 10.5,
+   "lanes": 2,
+   "confidence": "medium",
+   "note": "two lanes with a hatched centre strip (white diagonal stripes, broken edges); widened for a central refuge at s 4641; double yellow lines on the left"
+  },
+  {
+   "s0": 4650,
+   "s1": 4770,
+   "width": 8.5,
+   "lanes": 2,
+   "confidence": "medium",
+   "note": "two lanes, widely spaced centre dashes; no edge line on the right; double yellows at junction mouths on the left; dark worn asphalt, leaf litter in the gutters in autumn"
+  },
+  {
+   "s0": 4770,
+   "s1": 4840,
+   "width": 9,
+   "lanes": 2,
+   "confidence": "medium",
+   "note": "short-dash centre line; double yellow at the left kerb; bus stop cages with thick yellow line and road lettering, left about s 4812 to 4838, right about s 4824 to 4855"
+  },
+  {
+   "s0": 4840,
+   "s1": 4880,
+   "width": 10,
+   "lanes": 3,
+   "confidence": "high",
+   "note": "opposing flows part around a hatched taper that grows into the island at s 4870; ahead lane left, right-turn lane beginning beyond the stop line"
+  },
+  {
+   "s0": 4880,
+   "s1": 4925,
+   "width": null,
+   "confidence": "high",
+   "note": "signal junction: straight-ahead lane plus a right-turn lane with turn arrows into Queen's Road; separate Stanley Road arm joins from the north-west; three paved islands with kerbs"
+  },
+  {
+   "s0": 4925,
+   "s1": 4965,
+   "width": 9.5,
+   "lanes": 2,
+   "confidence": "high",
+   "note": "road bends right then left (a visible S); hatched triangle after the last island; parking bays both sides; double yellows round the left bend"
+  },
+  {
+   "s0": 4965,
+   "s1": 5005,
+   "width": 9,
+   "lanes": 2,
+   "confidence": "high",
+   "note": "zigzag white lines both sides and at the centre leading to the signalled crossing at s 4998"
+  }
+ ],
+ "footways": [
+  {
+   "side": "left",
+   "s0": 4600,
+   "s1": 4632,
+   "width": 2,
+   "confidence": "high",
+   "note": "pale concrete slabs set BEHIND a 3 m grass verge with street trees; low brown brick wall of Charles Court behind; two yellow and black temporary marker posts in the verge"
+  },
+  {
+   "side": "left",
+   "s0": 4632,
+   "s1": 4770,
+   "width": 2.5,
+   "confidence": "high",
+   "note": "grey concrete slab paving, dropped kerbs at drives; granite kerbs"
+  },
+  {
+   "side": "right",
+   "s0": 4650,
+   "s1": 4750,
+   "width": 3.5,
+   "confidence": "high",
+   "note": "bare earth and grass strip under the trees next to the kerb, heavy leaf litter, path behind"
+  },
+  {
+   "side": "left",
+   "s0": 4770,
+   "s1": 4870,
+   "width": 2.5,
+   "confidence": "high",
+   "note": "slabs, with a wide mown lawn behind it in front of the mansion block (s 4790 to 4812)"
+  },
+  {
+   "side": "right",
+   "s0": 4800,
+   "s1": 4880,
+   "width": 3,
+   "confidence": "medium",
+   "note": "slabs; picket fence and hedge of the hospital grounds behind"
+  },
+  {
+   "side": "both",
+   "s0": 4905,
+   "s1": 5000,
+   "width": 3.8,
+   "confidence": "high",
+   "note": "small brown-grey block and slab paving, mottled, laid right up to the shopfronts; kerbs pale granite; tactile paving at all crossings"
+  }
+ ],
+ "islands": [
+  {
+   "kind": "refuge",
+   "at": [
+    -905.7,
+    -339.1
+   ],
+   "s": 4641,
+   "off": 0,
+   "confidence": "high",
+   "note": "small kerbed central refuge: grey steel post with a round blue keep-left sign on a tall pole and a white and yellow lit bollard; uncontrolled crossing place (osm agrees)",
+   "length": 5,
+   "width": 1.6
+  },
+  {
+   "kind": "traffic island",
+   "at": [
+    -684,
+    -414.5
+   ],
+   "s": 4875.0,
+   "off": -3.4,
+   "confidence": "high",
+   "note": "kerbed brick-paved splitter island at the first stop line: tall signal post with 4-light head, yellow and white lit keep-left bollard at the nose, dark green posts and rails along its south side",
+   "length": 18,
+   "width": 3.5
+  },
+  {
+   "kind": "traffic island",
+   "at": [
+    -664,
+    -421.5
+   ],
+   "s": 4897.0,
+   "off": -3.6,
+   "confidence": "high",
+   "note": "paved nose with yellow keep-left bollard and signal head, start of the Queen's Road right-turn split",
+   "length": 12,
+   "width": 3
+  },
+  {
+   "kind": "traffic island",
+   "at": [
+    -641,
+    -433
+   ],
+   "s": 4923.1,
+   "off": -4.0,
+   "confidence": "high",
+   "note": "long narrow paved island between the two directions of Broad Street, from the junction to about s 4935, dark green round-topped posts linked by two rails along it, white and yellow bollards at both ends, signal posts",
+   "length": 22,
+   "width": 2.5
+  }
+ ],
+ "crossings": [
+  {
+   "kind": "signalled pedestrian crossing",
+   "at": [
+    -675.0,
+    -413.2
+   ],
+   "s": 4883.6,
+   "off": 0.0,
+   "road": [
+    "Hampton Road"
+   ],
+   "source": "osm",
+   "confidence": "high",
+   "note": "studs, dropped kerbs, red or buff tactile paving"
+  },
+  {
+   "kind": "signalled pedestrian crossing",
+   "at": [
+    -672.5,
+    -406.7
+   ],
+   "s": 4883.8,
+   "off": 6.9,
+   "road": [
+    "Stanley Road"
+   ],
+   "source": "osm",
+   "confidence": "high",
+   "note": "studs, dropped kerbs, red or buff tactile paving"
+  },
+  {
+   "kind": "signalled pedestrian crossing",
+   "at": [
+    -668.1,
+    -404.4
+   ],
+   "s": 4887.0,
+   "off": 10.6,
+   "road": [
+    "Stanley Road"
+   ],
+   "source": "osm",
+   "confidence": "high",
+   "note": "studs, dropped kerbs, red or buff tactile paving"
+  },
+  {
+   "kind": "signalled pedestrian crossing",
+   "at": [
+    -673.4,
+    -422.8
+   ],
+   "s": 4888.5,
+   "off": -8.5,
+   "road": [
+    "Hampton Road"
+   ],
+   "source": "osm",
+   "confidence": "high",
+   "note": "studs, dropped kerbs, red or buff tactile paving"
+  },
+  {
+   "kind": "signalled pedestrian crossing",
+   "at": [
+    -660.5,
+    -440.3
+   ],
+   "s": 4907.6,
+   "off": -19.5,
+   "road": [
+    "Queen's Road"
+   ],
+   "source": "osm",
+   "confidence": "high",
+   "note": "studs, dropped kerbs, red or buff tactile paving"
+  },
+  {
+   "kind": "signalled pedestrian crossing",
+   "at": [
+    -646.8,
+    -435.4
+   ],
+   "s": 4919.2,
+   "off": -8.9,
+   "road": [
+    "Broad Street"
+   ],
+   "source": "osm",
+   "confidence": "high",
+   "note": "studs, dropped kerbs, red or buff tactile paving"
+  },
+  {
+   "kind": "signalled pedestrian crossing",
+   "at": [
+    -652.3,
+    -451.0
+   ],
+   "s": 4921.7,
+   "off": -25.2,
+   "road": [
+    "Queen's Road"
+   ],
+   "source": "osm",
+   "confidence": "high",
+   "note": "studs, dropped kerbs, red or buff tactile paving"
+  },
+  {
+   "kind": "signalled pedestrian crossing",
+   "at": [
+    -637.1,
+    -430.6
+   ],
+   "s": 4925.4,
+   "off": 0.0,
+   "road": [
+    "Broad Street"
+   ],
+   "source": "osm",
+   "confidence": "high",
+   "note": "studs, dropped kerbs, red or buff tactile paving"
+  },
+  {
+   "kind": "signalled pedestrian crossing",
+   "at": [
+    -567.4,
+    -446.8
+   ],
+   "s": 4998.5,
+   "off": 0.0,
+   "road": [
+    "Broad Street"
+   ],
+   "source": "osm",
+   "confidence": "high",
+   "note": "studs, dropped kerbs, red or buff tactile paving"
+  }
+ ],
+ "signals": [
+  {
+   "kind": "signal stop line",
+   "at": [
+    -682.9,
+    -411.2
+   ],
+   "s": 4875.4,
+   "off": 0.0,
+   "road": [
+    "Hampton Road"
+   ],
+   "source": "osm",
+   "confidence": "high"
+  },
+  {
+   "kind": "signal stop line",
+   "at": [
+    -673.3,
+    -396.7
+   ],
+   "s": 4880.5,
+   "off": 16.3,
+   "road": [
+    "Stanley Road"
+   ],
+   "source": "osm",
+   "confidence": "high"
+  },
+  {
+   "kind": "signal stop line",
+   "at": [
+    -670.1,
+    -424.8
+   ],
+   "s": 4892.7,
+   "off": -9.1,
+   "road": [
+    "Hampton Road"
+   ],
+   "source": "osm",
+   "confidence": "high"
+  },
+  {
+   "kind": "signal stop line",
+   "at": [
+    -666.2,
+    -421.5
+   ],
+   "s": 4895.0,
+   "off": -4.5,
+   "road": [
+    "Queens Road"
+   ],
+   "source": "osm",
+   "confidence": "high"
+  },
+  {
+   "kind": "signal stop line",
+   "at": [
+    -652.5,
+    -428.9
+   ],
+   "s": 4911.1,
+   "off": -5.8,
+   "road": [
+    "Queens Road"
+   ],
+   "source": "osm",
+   "confidence": "high"
+  },
+  {
+   "kind": "signal stop line",
+   "at": [
+    -659.1,
+    -446.9
+   ],
+   "s": 4913.8,
+   "off": -24.9,
+   "road": [
+    "Queen's Road"
+   ],
+   "source": "osm",
+   "confidence": "high"
+  },
+  {
+   "kind": "signal stop line",
+   "at": [
+    -652.4,
+    -448.0
+   ],
+   "s": 4920.3,
+   "off": -22.6,
+   "road": [
+    "Queen's Road"
+   ],
+   "source": "osm",
+   "confidence": "high"
+  },
+  {
+   "kind": "signal stop line",
+   "at": [
+    -639.5,
+    -429.3
+   ],
+   "s": 4922.7,
+   "off": 0.0,
+   "road": [
+    "Broad Street"
+   ],
+   "source": "osm",
+   "confidence": "high"
+  },
+  {
+   "kind": "signal stop line",
+   "at": [
+    -637.7,
+    -437.4
+   ],
+   "s": 4928.2,
+   "off": -6.2,
+   "road": [
+    "Broad Street"
+   ],
+   "source": "osm",
+   "confidence": "high"
+  },
+  {
+   "kind": "signal crossing pair",
+   "at": [
+    -567.4,
+    -446.8
+   ],
+   "s": 4998.5,
+   "off": 0.0,
+   "confidence": "high",
+   "note": "two posts, left head at the kerb by the coffee shop and right head in front of the supermarket, dark green posts, white-edged black backing boards, yellow push-button boxes"
+  }
+ ],
+ "signal_style": "dark green round posts, black heads; left-turn prohibition shown as a lit round sign under the green on the Hampton Road and Stanley Road heads; some green arrows (ahead)",
+ "railings": [
+  {
+   "kind": "post and rail",
+   "line": [
+    [
+     -661,
+     -402.5
+    ],
+    [
+     -655,
+     -409
+    ],
+    [
+     -649.5,
+     -415
+    ],
+    [
+     -646,
+     -419
+    ]
+   ],
+   "height": 1.1,
+   "colour": "#22352f",
+   "confidence": "high",
+   "note": "guard rail along the left kerb in front of the corner shop: stout dark green posts with ball or ring tops about 2 m apart and two tubular rails; cycle stands just behind (osm: 10 at -640,-423)"
+  },
+  {
+   "kind": "post and rail",
+   "line": [
+    [
+     -684,
+     -416
+    ],
+    [
+     -676,
+     -418
+    ],
+    [
+     -668,
+     -422
+    ]
+   ],
+   "height": 1.1,
+   "colour": "#22352f",
+   "confidence": "medium",
+   "note": "same rail along the island"
+  },
+  {
+   "kind": "post and rail",
+   "line": [
+    [
+     -650,
+     -430
+    ],
+    [
+     -641,
+     -434.5
+    ],
+    [
+     -632,
+     -438
+    ]
+   ],
+   "height": 1.1,
+   "colour": "#22352f",
+   "confidence": "high",
+   "note": "same rail along the Broad Street island"
+  }
+ ],
+ "boundaries": [
+  {
+   "kind": "wall",
+   "s0": 4612,
+   "s1": 4634,
+   "off": 8.5,
+   "line": [
+    [
+     -931.4,
+     -323.2
+    ],
+    [
+     -923.7,
+     -325.3
+    ],
+    [
+     -914.1,
+     -327.9
+    ],
+    [
+     -910.2,
+     -328.9
+    ]
+   ],
+   "confidence": "high",
+   "note": "Charles Court: low brown brick wall 0.7 m with raised piers, lawn and parked cars behind",
+   "height": 0.7,
+   "colour": "#7d6652"
+  },
+  {
+   "kind": "hedge",
+   "line": [
+    [
+     -906.7,
+     -332.5
+    ],
+    [
+     -902.8,
+     -333.5
+    ]
+   ],
+   "height": 2.2,
+   "confidence": "high",
+   "note": "tall ivy-covered hedge and short brick wall at the corner of the drive, round the foot of the big plane"
+  },
+  {
+   "kind": "picket fence",
+   "line": [
+    [
+     -902.8,
+     -333.5
+    ],
+    [
+     -899.3,
+     -334.5
+    ]
+   ],
+   "height": 1.2,
+   "colour": "#5a4a3c",
+   "source": "osm+photo",
+   "confidence": "high"
+  },
+  {
+   "kind": "hedge",
+   "line": [
+    [
+     -899.3,
+     -334.5
+    ],
+    [
+     -887.1,
+     -337.8
+    ]
+   ],
+   "height": 1.4,
+   "source": "osm+photo",
+   "confidence": "high",
+   "note": "clipped beech-like hedge, brownish"
+  },
+  {
+   "kind": "close-boarded fence",
+   "line": [
+    [
+     -882.3,
+     -339.1
+    ],
+    [
+     -872.5,
+     -341.8
+    ]
+   ],
+   "height": 1.5,
+   "colour": "#6b5644",
+   "source": "osm+photo",
+   "confidence": "high",
+   "note": "multi-stemmed trees grow in front of it"
+  },
+  {
+   "kind": "wall with railings",
+   "line": [
+    [
+     -869.9,
+     -342.5
+    ],
+    [
+     -851.6,
+     -347.8
+    ]
+   ],
+   "height": 1.6,
+   "colour": "#7c6250",
+   "source": "osm+photo",
+   "confidence": "high",
+   "note": "villa: brown brick wall with red-brick plinth and coping course, taller piers topped by stone BALLS, black railings between, double gates"
+  },
+  {
+   "kind": "evergreen hedge and shrubs",
+   "s0": 4690,
+   "s1": 4745,
+   "off": 8,
+   "line": [
+    [
+     -856.4,
+     -345.1
+    ],
+    [
+     -846.8,
+     -347.9
+    ],
+    [
+     -837.2,
+     -350.7
+    ],
+    [
+     -827.7,
+     -353.5
+    ],
+    [
+     -818.0,
+     -356.2
+    ],
+    [
+     -808.4,
+     -358.9
+    ],
+    [
+     -803.5,
+     -360.3
+    ]
+   ],
+   "confidence": "high",
+   "note": "dark continuous belt of holly, laurel and ivy under tall trees; black sign board for the flats and a white name sign at the drive",
+   "height": 3
+  },
+  {
+   "kind": "panelled brick wall",
+   "line": [
+    [
+     -857.1,
+     -364.2
+    ],
+    [
+     -838.3,
+     -370.1
+    ],
+    [
+     -831.8,
+     -371.9
+    ],
+    [
+     -809.5,
+     -378.8
+    ]
+   ],
+   "height": 2,
+   "source": "osm+photo",
+   "confidence": "high",
+   "colour": "#7a3b2a",
+   "note": "right side: red-brick panels between cream painted or stone piers and coping, about 3 m bays, broken by an entrance with white gate piers: very recognisable"
+  },
+  {
+   "kind": "low wall",
+   "s0": 4722,
+   "s1": 4745,
+   "off": -8,
+   "line": [
+    [
+     -830.1,
+     -369.4
+    ],
+    [
+     -822.4,
+     -371.6
+    ],
+    [
+     -812.8,
+     -374.3
+    ],
+    [
+     -808.1,
+     -375.7
+    ]
+   ],
+   "confidence": "medium",
+   "note": "right side: grass verge, then low dark brick wall with shrubs over it",
+   "height": 0.8
+  },
+  {
+   "kind": "wall with railings and hedge",
+   "s0": 4744,
+   "s1": 4762,
+   "off": 7.5,
+   "line": [
+    [
+     -804.7,
+     -360.5
+    ],
+    [
+     -798.8,
+     -362.3
+    ],
+    [
+     -789.3,
+     -365.2
+    ],
+    [
+     -787.3,
+     -365.8
+    ]
+   ],
+   "confidence": "high",
+   "note": "yellow-brown stock brick wall 0.9 m, banded square piers 1.4 m, black railings with laurel hedge behind, black iron pedestrian gate; a round clipped brown bush at its west end by the exit drive",
+   "height": 1.5,
+   "colour": "#97713f"
+  },
+  {
+   "kind": "open forecourt",
+   "s0": 4766,
+   "s1": 4778,
+   "off": 7,
+   "line": [
+    [
+     -783.7,
+     -367.4
+    ],
+    [
+     -779.8,
+     -368.6
+    ],
+    [
+     -772.2,
+     -370.9
+    ]
+   ],
+   "confidence": "high",
+   "note": "block-paved forecourt of the tall pair, short brick piers at the kerb line, wheelie bins"
+  },
+  {
+   "kind": "fence with clipped hedge",
+   "line": [
+    [
+     -770.7,
+     -385.2
+    ],
+    [
+     -748.4,
+     -393.9
+    ]
+   ],
+   "height": 2.6,
+   "confidence": "high",
+   "note": "right side east of Coleshill Road: brown close-boarded fence, dense dark hedge rising above it, street name plate low on the fence"
+  },
+  {
+   "kind": "railing with shrubs",
+   "s0": 4812,
+   "s1": 4842,
+   "off": 7,
+   "line": [
+    [
+     -739.9,
+     -383.3
+    ],
+    [
+     -732.5,
+     -386.2
+    ],
+    [
+     -723.1,
+     -389.8
+    ],
+    [
+     -713.8,
+     -393.5
+    ],
+    [
+     -712.0,
+     -394.3
+    ]
+   ],
+   "confidence": "high",
+   "note": "church frontage: low black railing with dense mixed shrubs and lavender-like planting up to 1.5 m",
+   "height": 1.1
+  },
+  {
+   "kind": "picket fence and hedge",
+   "s0": 4806,
+   "s1": 4853,
+   "off": -7,
+   "line": [
+    [
+     -750.6,
+     -394.1
+    ],
+    [
+     -746.9,
+     -395.6
+    ],
+    [
+     -737.6,
+     -399.2
+    ],
+    [
+     -728.3,
+     -402.8
+    ],
+    [
+     -719.0,
+     -406.5
+    ],
+    [
+     -709.7,
+     -410.2
+    ],
+    [
+     -706.9,
+     -411.3
+    ]
+   ],
+   "confidence": "high",
+   "note": "hospital grounds: weathered vertical picket fence about 1.1 m, clipped dark hedge behind; gap at the war memorial and at the two drive mouths (s 4822, 4858)",
+   "height": 1.2,
+   "colour": "#54483a"
+  },
+  {
+   "kind": "railing on low wall",
+   "s0": 4860,
+   "s1": 4880,
+   "off": -8,
+   "line": [
+    [
+     -700.7,
+     -414.8
+    ],
+    [
+     -689.7,
+     -418.1
+    ],
+    [
+     -680.6,
+     -419.9
+    ]
+   ],
+   "confidence": "medium",
+   "note": "dark vertical railings on a low brick wall towards the Queen's Road corner; small fire hydrant or notice plate on the wall",
+   "height": 1.5
+  },
+  {
+   "kind": "brick garden wall",
+   "line": [
+    [
+     -690,
+     -354
+    ],
+    [
+     -666.7,
+     -394
+    ]
+   ],
+   "height": 1.6,
+   "source": "osm+photo",
+   "confidence": "high",
+   "colour": "#a07c50",
+   "note": "buff brick along Stanley Road with an ivy hedge on top of its north part"
+  }
+ ],
+ "trees": [
+  {
+   "kind": "tree",
+   "at": [
+    -935,
+    -322.5
+   ],
+   "s": 4608.4,
+   "off": 8.3,
+   "confidence": "high",
+   "note": "maple in the grass verge, clear stem 2.5 m, already yellow at the end of September",
+   "species": "Norway maple (probable)",
+   "height": 11,
+   "crown": 8
+  },
+  {
+   "kind": "tree",
+   "at": [
+    -926,
+    -318
+   ],
+   "s": 4615.9,
+   "off": 15.0,
+   "confidence": "medium",
+   "note": "purple-leaved tree on the lawn of the flats",
+   "species": "purple plum or copper beech",
+   "height": 9,
+   "crown": 8
+  },
+  {
+   "kind": "tree",
+   "at": [
+    -904.6,
+    -331.1
+   ],
+   "s": 4639.8,
+   "off": 8.0,
+   "confidence": "high",
+   "note": "huge London plane with pale flaking trunk forking at 3 m, overhangs the whole road: the landmark tree of this stretch (osm position)",
+   "species": "London plane",
+   "height": 22,
+   "crown": 18,
+   "girth": "very large"
+  },
+  {
+   "kind": "tree",
+   "at": [
+    -921,
+    -329
+   ],
+   "s": 4623.6,
+   "off": 5.6,
+   "confidence": "medium",
+   "note": "young thin street tree in the verge",
+   "species": "unknown broadleaf",
+   "height": 5,
+   "crown": 2.5
+  },
+  {
+   "kind": "tree",
+   "at": [
+    -890,
+    -333
+   ],
+   "s": 4654.3,
+   "off": 10.2,
+   "confidence": "high",
+   "note": "dense round dark glossy evergreen in the town-house gardens, a pair",
+   "species": "magnolia or evergreen, unsure",
+   "height": 8,
+   "crown": 8
+  },
+  {
+   "kind": "tree",
+   "at": [
+    -884,
+    -328
+   ],
+   "s": 4658.7,
+   "off": 16.7,
+   "confidence": "medium",
+   "note": "cedar-like layered conifer behind the town houses",
+   "species": "cedar",
+   "height": 14,
+   "crown": 10
+  },
+  {
+   "kind": "tree group",
+   "at": [
+    -877,
+    -341.5
+   ],
+   "s": 4669.2,
+   "off": 5.7,
+   "confidence": "high",
+   "note": "four or five slim stems from one line in front of the fence, light crowns over the pavement",
+   "species": "ash or lime regrowth",
+   "height": 11,
+   "crown": 9,
+   "count": 5
+  },
+  {
+   "kind": "tree belt",
+   "s0": 4690,
+   "s1": 4744,
+   "off": 11,
+   "line": [
+    [
+     -855.6,
+     -342.2
+    ],
+    [
+     -845.9,
+     -345.0
+    ],
+    [
+     -836.3,
+     -347.8
+    ],
+    [
+     -826.9,
+     -350.6
+    ],
+    [
+     -817.2,
+     -353.3
+    ],
+    [
+     -807.6,
+     -356.0
+    ],
+    [
+     -803.7,
+     -357.2
+    ]
+   ],
+   "confidence": "high",
+   "note": "continuous tall mixed belt (holly, sycamore, ivy-clad stems) that hides the flats completely",
+   "species": "mixed",
+   "height": 14,
+   "spacing": 6
+  },
+  {
+   "kind": "tree",
+   "at": [
+    -894.5,
+    -350.7
+   ],
+   "s": 4655,
+   "off": -8,
+   "confidence": "medium",
+   "note": "yellow-leaved tree on the right, seen from far off",
+   "species": "robinia or maple",
+   "height": 11,
+   "crown": 9
+  },
+  {
+   "kind": "tree",
+   "at": [
+    -874.3,
+    -356.5
+   ],
+   "s": 4676,
+   "off": -8,
+   "confidence": "medium",
+   "note": "large tree inside the right-hand grounds",
+   "species": "broadleaf",
+   "height": 15,
+   "crown": 12
+  },
+  {
+   "kind": "tree",
+   "at": [
+    -853.6,
+    -360.5
+   ],
+   "s": 4697,
+   "off": -6,
+   "confidence": "high",
+   "note": "big sycamore or lime standing on the kerb strip in front of the panelled wall, clear trunk",
+   "species": "lime or sycamore",
+   "height": 16,
+   "crown": 12
+  },
+  {
+   "kind": "tree",
+   "at": [
+    -833.7,
+    -367.4
+   ],
+   "s": 4718,
+   "off": -7,
+   "confidence": "medium",
+   "note": "large dark tree overhanging the right lane",
+   "species": "horse chestnut (probable)",
+   "height": 14,
+   "crown": 12
+  },
+  {
+   "kind": "tree",
+   "at": [
+    -816.9,
+    -370.6
+   ],
+   "s": 4735,
+   "off": -5.5,
+   "confidence": "high",
+   "note": "young street tree in the pavement",
+   "species": "cherry or hornbeam",
+   "height": 5,
+   "crown": 3
+  },
+  {
+   "kind": "tree",
+   "at": [
+    -807.4,
+    -373.3
+   ],
+   "s": 4745,
+   "off": -5.5,
+   "confidence": "high",
+   "note": "second young street tree",
+   "species": "cherry or hornbeam",
+   "height": 6,
+   "crown": 3.5
+  },
+  {
+   "kind": "tree",
+   "at": [
+    -793.3,
+    -378.6
+   ],
+   "s": 4760,
+   "off": -6.5,
+   "confidence": "high",
+   "note": "upright bushy tree by the corner",
+   "species": "unknown",
+   "height": 8,
+   "crown": 4.5
+  },
+  {
+   "kind": "tree",
+   "at": [
+    -802.9,
+    -358.4
+   ],
+   "s": 4745,
+   "off": 10,
+   "confidence": "medium",
+   "note": "small horse chestnut in the villa garden",
+   "species": "horse chestnut",
+   "height": 7,
+   "crown": 5
+  },
+  {
+   "kind": "tree",
+   "at": [
+    -782.3,
+    -366.3
+   ],
+   "s": 4767,
+   "off": 8.5,
+   "confidence": "high",
+   "note": "dark spreading horse chestnut between the villa and the tall pair, hides the west half from the west",
+   "species": "horse chestnut",
+   "height": 8,
+   "crown": 8
+  },
+  {
+   "kind": "tree",
+   "at": [
+    -759.9,
+    -373.9
+   ],
+   "s": 4790,
+   "off": 8.5,
+   "confidence": "high",
+   "note": "tall weeping silver birch between the tall pair and the mansion block, with shrubs at its foot",
+   "species": "silver birch",
+   "height": 16,
+   "crown": 7
+  },
+  {
+   "kind": "tree",
+   "at": [
+    -754.5,
+    -376.5
+   ],
+   "s": 4796,
+   "off": 8,
+   "confidence": "medium",
+   "note": "dark conifer or yew right in front of the mansion block",
+   "species": "yew (probable)",
+   "height": 9,
+   "crown": 5
+  },
+  {
+   "kind": "tree",
+   "at": [
+    -734.3,
+    -385.4
+   ],
+   "s": 4818,
+   "off": 7,
+   "confidence": "high",
+   "note": "large glossy evergreen magnolia on the lawn, rust-backed leaves, 0.3 m trunk",
+   "species": "Magnolia grandiflora",
+   "height": 8,
+   "crown": 7
+  },
+  {
+   "kind": "tree",
+   "at": [
+    -751.3,
+    -396.0
+   ],
+   "s": 4806,
+   "off": -9,
+   "confidence": "high",
+   "note": "tall dark layered conifer in the hospital grounds",
+   "species": "cedar or fir",
+   "height": 14,
+   "crown": 10
+  },
+  {
+   "kind": "tree",
+   "at": [
+    -729.0,
+    -404.7
+   ],
+   "s": 4830,
+   "off": -9,
+   "confidence": "high",
+   "note": "dense round-headed tree behind the right bus shelter",
+   "species": "maple or lime",
+   "height": 10,
+   "crown": 9
+  },
+  {
+   "kind": "tree",
+   "at": [
+    -710.8,
+    -413.0
+   ],
+   "s": 4850,
+   "off": -10,
+   "confidence": "high",
+   "note": "conical dark evergreen by the flagpole",
+   "species": "holm oak or yew",
+   "height": 8,
+   "crown": 6
+  },
+  {
+   "kind": "tree",
+   "at": [
+    -688.1,
+    -420.4
+   ],
+   "s": 4872,
+   "off": -10,
+   "confidence": "high",
+   "note": "brown-leaved broadleaf on the Queen's Road corner",
+   "species": "hawthorn or oak, unsure",
+   "height": 11,
+   "crown": 9
+  },
+  {
+   "kind": "tree",
+   "at": [
+    -714.9,
+    -390.9
+   ],
+   "s": 4838,
+   "off": 9,
+   "confidence": "high",
+   "note": "light arching tree by the lamp column east of the left shelter",
+   "species": "cherry",
+   "height": 7,
+   "crown": 7
+  },
+  {
+   "kind": "tree",
+   "at": [
+    -708.5,
+    -388.1
+   ],
+   "s": 4843,
+   "off": 14,
+   "confidence": "high",
+   "note": "green: mature lime or maple with low crown",
+   "species": "lime or maple",
+   "height": 11,
+   "crown": 10
+  },
+  {
+   "kind": "tree",
+   "at": [
+    -699.0,
+    -388.6
+   ],
+   "s": 4852,
+   "off": 17,
+   "confidence": "high",
+   "note": "green, second row",
+   "species": "lime or maple",
+   "height": 10,
+   "crown": 9
+  },
+  {
+   "kind": "tree",
+   "at": [
+    -696.4,
+    -398.3
+   ],
+   "s": 4858,
+   "off": 9,
+   "confidence": "high",
+   "note": "green, close to the path",
+   "species": "maple",
+   "height": 11,
+   "crown": 10
+  },
+  {
+   "kind": "tree",
+   "at": [
+    -689.8,
+    -386.9
+   ],
+   "s": 4860,
+   "off": 22,
+   "confidence": "medium",
+   "note": "dark purple-leaved tree on the green",
+   "species": "copper beech or purple maple",
+   "height": 11,
+   "crown": 8
+  },
+  {
+   "kind": "tree",
+   "at": [
+    -687.4,
+    -394.1
+   ],
+   "s": 4868,
+   "off": 16,
+   "confidence": "high",
+   "note": "green, by the benches",
+   "species": "maple",
+   "height": 11,
+   "crown": 9
+  },
+  {
+   "kind": "tree",
+   "at": [
+    -680.2,
+    -400.5
+   ],
+   "s": 4876,
+   "off": 11,
+   "confidence": "high",
+   "note": "last tree at the point of the green by the signals",
+   "species": "maple",
+   "height": 9,
+   "crown": 8
+  }
+ ],
+ "green": {
+  "polygon": [
+   [
+    -715.7,
+    -392.8
+   ],
+   [
+    -695.4,
+    -401.3
+   ],
+   [
+    -680.2,
+    -405.6
+   ],
+   [
+    -684,
+    -404
+   ],
+   [
+    -694,
+    -384
+   ],
+   [
+    -707,
+    -366
+   ],
+   [
+    -716,
+    -376
+   ]
+  ],
+  "confidence": "medium",
+  "note": "triangular public green between Hampton Road and Stanley Road: worn mown grass, low brick or concrete edging 0.2 m, a border of lavender and shrubs along the Hampton Road side, dark metal benches facing in, black litter bins. No buildings on it, so the flats across Stanley Road show through the trunks"
+ },
+ "lamp_columns": {
+  "type": "tall tapered steel column about 10 m, dark green lower part fading to grey, single short horizontal outreach arm with a small flat lantern; no heritage lamps",
+  "items": [
+   {
+    "kind": "lamp",
+    "at": [
+     -930.4,
+     -338.5
+    ],
+    "s": 4617,
+    "off": -6,
+    "confidence": "medium",
+    "note": "right"
+   },
+   {
+    "kind": "lamp",
+    "at": [
+     -887.8,
+     -338.6
+    ],
+    "s": 4658,
+    "off": 5.5,
+    "confidence": "high",
+    "note": "left, dark green, by the town houses"
+   },
+   {
+    "kind": "lamp",
+    "at": [
+     -850.6,
+     -360.8
+    ],
+    "s": 4700,
+    "off": -5.5,
+    "confidence": "medium",
+    "note": "right"
+   },
+   {
+    "kind": "lamp",
+    "at": [
+     -813.9,
+     -360.0
+    ],
+    "s": 4735,
+    "off": 5.5,
+    "confidence": "high",
+    "note": "left, carries a round 20 sign"
+   },
+   {
+    "kind": "lamp",
+    "at": [
+     -795.8,
+     -376.5
+    ],
+    "s": 4757,
+    "off": -5.2,
+    "confidence": "high",
+    "note": "right"
+   },
+   {
+    "kind": "lamp",
+    "at": [
+     -765.8,
+     -375.3
+    ],
+    "s": 4785,
+    "off": 5,
+    "confidence": "high",
+    "note": "left, carries the blue hospital H sign with small plate"
+   },
+   {
+    "kind": "lamp",
+    "at": [
+     -758.3,
+     -389.0
+    ],
+    "s": 4797,
+    "off": -5,
+    "confidence": "medium",
+    "note": "right, brown"
+   },
+   {
+    "kind": "lamp",
+    "at": [
+     -716.4,
+     -394.6
+    ],
+    "s": 4838,
+    "off": 5,
+    "confidence": "high",
+    "note": "left, carries a no-left-turn sign"
+   },
+   {
+    "kind": "lamp",
+    "at": [
+     -702.6,
+     -411.4
+    ],
+    "s": 4857,
+    "off": -5.5,
+    "confidence": "high",
+    "note": "right"
+   },
+   {
+    "kind": "lamp",
+    "at": [
+     -679.1,
+     -421.4
+    ],
+    "s": 4882,
+    "off": -9,
+    "confidence": "high",
+    "note": "right"
+   },
+   {
+    "kind": "lamp",
+    "at": [
+     -664,
+     -404
+    ],
+    "s": 4890.2,
+    "off": 12.5,
+    "confidence": "high",
+    "note": "left corner by the Stanley Road crossing"
+   },
+   {
+    "kind": "lamp",
+    "at": [
+     -645,
+     -421
+    ],
+    "s": 4913.9,
+    "off": 4.7,
+    "confidence": "medium",
+    "note": "left, by the kitchens shop, also parking-zone sign plate"
+   },
+   {
+    "kind": "lamp",
+    "at": [
+     -623.3,
+     -445.5
+    ],
+    "s": 4945,
+    "off": -5.5,
+    "confidence": "high",
+    "note": "right, dark green"
+   },
+   {
+    "kind": "lamp",
+    "at": [
+     -590.5,
+     -440.2
+    ],
+    "s": 4975,
+    "off": 5,
+    "confidence": "high",
+    "note": "left, by the white restaurant"
+   },
+   {
+    "kind": "lamp",
+    "at": [
+     -566.3,
+     -452.4
+    ],
+    "s": 5000,
+    "off": -5.5,
+    "confidence": "high",
+    "note": "right, east end of the supermarket, hanging flower basket beyond"
+   }
+  ]
+ },
+ "bus_stops": [
+  {
+   "name_from_osm": "Teddington Memorial Hospital",
+   "side": "left",
+   "at": [
+    -729.3,
+    -388.5
+   ],
+   "s": 4823.8,
+   "off": 5.9,
+   "source": "osm+photo",
+   "confidence": "high",
+   "note": "tall silver flag post with red roundel west of the shelter; shelter is the older dark bronze and brown framed type with a flat projecting roof, solid lower side panels, red perch bench, lit ceiling, notice in the middle panel; litter bin just east"
+  },
+  {
+   "name_from_osm": "Teddington Memorial Hospital",
+   "side": "right",
+   "at": [
+    -722.1,
+    -404
+   ],
+   "s": 4836.2,
+   "off": -5.8,
+   "source": "osm+photo",
+   "confidence": "high",
+   "note": "same bronze shelter backing on the hospital fence, flag post at its east side"
+  },
+  {
+   "kind": "dolphin stop or notice post",
+   "at": [
+    -751.7,
+    -380.5
+   ],
+   "s": 4800,
+   "off": 5.3,
+   "confidence": "low",
+   "note": "single white post with a small white plate in front of the mansion block (parking or bus notice)"
+  }
+ ],
+ "memorials": [
+  {
+   "kind": "war memorial",
+   "at": [
+    -715.5,
+    -408.1
+   ],
+   "s": 4843.8,
+   "off": -7.2,
+   "confidence": "high",
+   "note": "Teddington War Memorial, Grade II: pale stone on two wide steps with flanking low walls, in a gap in the hospital hedge facing the road, slatted wooden bench beside it (osm position); three slim bollards in front",
+   "height": 4
+  }
+ ],
+ "furniture": [
+  {
+   "kind": "pillar box",
+   "at": [
+    -697.7,
+    -402.5
+   ],
+   "s": 4858.3,
+   "off": 4.6,
+   "source": "osm+photo",
+   "confidence": "high",
+   "note": "bright red cylindrical box (George V type, osm) at the edge of the green, right beside the pavement: a local would miss it"
+  },
+  {
+   "kind": "flagpole",
+   "at": [
+    -712.3,
+    -411.4
+   ],
+   "s": 4848,
+   "off": -9,
+   "confidence": "high",
+   "note": "tall white pole in the hospital garden, higher than the trees",
+   "height": 11
+  },
+  {
+   "kind": "sign board",
+   "at": [
+    -745.0,
+    -396.3
+   ],
+   "s": 4812,
+   "off": -7,
+   "confidence": "high",
+   "note": "blue and white hospital board on two posts at the first drive"
+  },
+  {
+   "kind": "sign board",
+   "at": [
+    -703.5,
+    -413.7
+   ],
+   "s": 4857,
+   "off": -8,
+   "confidence": "high",
+   "note": "small white board on a post at the second drive"
+  },
+  {
+   "kind": "hospital H sign",
+   "at": [
+    -765.8,
+    -375.3
+   ],
+   "s": 4785,
+   "off": 5,
+   "confidence": "high",
+   "note": "blue square on the lamp column"
+  },
+  {
+   "kind": "bench",
+   "at": [
+    -719.2,
+    -408.3
+   ],
+   "s": 4840.5,
+   "off": -8.7,
+   "source": "osm",
+   "confidence": "high"
+  },
+  {
+   "kind": "bench",
+   "at": [
+    -712.7,
+    -410.8
+   ],
+   "s": 4847.4,
+   "off": -8.6,
+   "source": "osm",
+   "confidence": "high"
+  },
+  {
+   "kind": "waste_basket",
+   "at": [
+    -711.2,
+    -408.0
+   ],
+   "s": 4847.8,
+   "off": -5.5,
+   "source": "osm",
+   "confidence": "high"
+  },
+  {
+   "kind": "bench",
+   "at": [
+    -711.7,
+    -414.5
+   ],
+   "s": 4849.7,
+   "off": -11.7,
+   "source": "osm",
+   "confidence": "high"
+  },
+  {
+   "kind": "bicycle_parking",
+   "at": [
+    -697.8,
+    -418.6
+   ],
+   "s": 4864.2,
+   "off": -10.4,
+   "source": "osm",
+   "confidence": "high"
+  },
+  {
+   "kind": "bench",
+   "at": [
+    -680.0,
+    -404.7
+   ],
+   "s": 4877.0,
+   "off": 6.9,
+   "source": "osm",
+   "confidence": "high"
+  },
+  {
+   "kind": "bench",
+   "at": [
+    -678.5,
+    -402.9
+   ],
+   "s": 4878.1,
+   "off": 9.0,
+   "source": "osm",
+   "confidence": "high"
+  },
+  {
+   "kind": "waste_basket",
+   "at": [
+    -677.7,
+    -406.0
+   ],
+   "s": 4879.5,
+   "off": 6.1,
+   "source": "osm",
+   "confidence": "high"
+  },
+  {
+   "kind": "waste_basket",
+   "at": [
+    -655.2,
+    -411.2
+   ],
+   "s": 4901.1,
+   "off": 9.4,
+   "source": "osm",
+   "confidence": "high"
+  },
+  {
+   "kind": "bicycle_parking",
+   "at": [
+    -640.3,
+    -423.4
+   ],
+   "s": 4919.1,
+   "off": 4.8,
+   "source": "osm",
+   "confidence": "high"
+  },
+  {
+   "kind": "bicycle_parking",
+   "at": [
+    -573.3,
+    -441.7
+   ],
+   "s": 4992.3,
+   "off": 4.7,
+   "source": "osm",
+   "confidence": "high"
+  },
+  {
+   "kind": "bicycle_parking",
+   "at": [
+    -571.5,
+    -451.8
+   ],
+   "s": 4994.8,
+   "off": -5.3,
+   "source": "osm",
+   "confidence": "high"
+  },
+  {
+   "kind": "estate agent boards",
+   "at": [
+    -912.5,
+    -329.9
+   ],
+   "s": 4632,
+   "off": 7,
+   "confidence": "medium",
+   "note": "several boards on posts were up; change all the time, 1 to 3 along this side is right"
+  },
+  {
+   "kind": "litter bin",
+   "at": [
+    -657,
+    -405
+   ],
+   "s": 4896.9,
+   "off": 14.3,
+   "confidence": "high",
+   "note": "black, inside the guard rail"
+  },
+  {
+   "kind": "litter bin",
+   "at": [
+    -650,
+    -438.5
+   ],
+   "s": 4917.8,
+   "off": -13.1,
+   "confidence": "high",
+   "note": "large black bin at the Queen's Road corner"
+  },
+  {
+   "kind": "street name plate",
+   "at": [
+    -655.3,
+    -442.3
+   ],
+   "s": 4915,
+   "off": -19,
+   "confidence": "medium",
+   "note": "white plate on two short legs in front of the corner building"
+  },
+  {
+   "kind": "direction sign",
+   "at": [
+    -633.4,
+    -441.0
+   ],
+   "s": 4934,
+   "off": -7,
+   "confidence": "medium",
+   "note": "back of a large grey direction sign on two posts facing the other way"
+  },
+  {
+   "kind": "parking zone sign",
+   "at": [
+    -651.8,
+    -415.8
+   ],
+   "s": 4906,
+   "off": 6.5,
+   "confidence": "high",
+   "note": "white plate, blue and red no-waiting roundel"
+  },
+  {
+   "kind": "finger sign",
+   "at": [
+    -591.5,
+    -440.1
+   ],
+   "s": 4974,
+   "off": 5,
+   "confidence": "high",
+   "note": "two white direction plates (car park, North Lane) on the lamp column"
+  },
+  {
+   "kind": "pay and display machine",
+   "at": [
+    -593.5,
+    -439.7
+   ],
+   "s": 4972,
+   "off": 5.3,
+   "confidence": "high",
+   "note": "slim black with a blue P"
+  },
+  {
+   "kind": "pay and display machine",
+   "at": [
+    -616.4,
+    -447.7
+   ],
+   "s": 4950,
+   "off": -5.5,
+   "confidence": "high",
+   "note": "slim black with a blue P"
+  },
+  {
+   "kind": "cycle stands",
+   "s0": 4966,
+   "s1": 4998,
+   "off": -5.6,
+   "line": [
+    [
+     -600.6,
+     -450.0
+    ],
+    [
+     -596.2,
+     -450.4
+    ],
+    [
+     -586.3,
+     -451.1
+    ],
+    [
+     -576.3,
+     -451.8
+    ],
+    [
+     -568.3,
+     -452.4
+    ]
+   ],
+   "confidence": "high",
+   "note": "row of pale steel hoops, with a narrow waist (lollipop or tear-drop shape), in front of the supermarket, usually full",
+   "count": 10,
+   "spacing": 3
+  },
+  {
+   "kind": "cycle stand",
+   "at": [
+    -593.5,
+    -440.4
+   ],
+   "s": 4972,
+   "off": 4.6,
+   "confidence": "high",
+   "note": "single hoop"
+  },
+  {
+   "kind": "cycle stand",
+   "at": [
+    -577.6,
+    -441.5
+   ],
+   "s": 4988,
+   "off": 4.6,
+   "confidence": "high",
+   "note": "single hoop"
+  },
+  {
+   "kind": "telephone or cable cabinet",
+   "at": [
+    -566.6,
+    -441.3
+   ],
+   "s": 4999,
+   "off": 5.5,
+   "confidence": "medium",
+   "note": "black street cabinet and a bin in front of the sports shop"
+  },
+  {
+   "kind": "A-boards",
+   "at": [
+    -570.6,
+    -441.6
+   ],
+   "s": 4995,
+   "off": 5,
+   "confidence": "medium",
+   "note": "pavement boards outside several shops"
+  }
+ ],
+ "parking": [
+  {
+   "kind": "parking bay",
+   "s0": 4752,
+   "s1": 4792,
+   "off": 4.2,
+   "line": [
+    [
+     -797.9,
+     -366.0
+    ],
+    [
+     -790.2,
+     -368.3
+    ],
+    [
+     -780.6,
+     -371.3
+    ],
+    [
+     -771.0,
+     -374.2
+    ],
+    [
+     -761.4,
+     -377.9
+    ],
+    [
+     -759.6,
+     -378.6
+    ]
+   ],
+   "confidence": "medium",
+   "note": "cars parked half in the left lane in front of the villa and the tall pair; no marked bay visible"
+  },
+  {
+   "kind": "parking bay",
+   "s0": 4943,
+   "s1": 4970,
+   "off": 3.6,
+   "line": [
+    [
+     -620.2,
+     -436.7
+    ],
+    [
+     -615.2,
+     -438.7
+    ],
+    [
+     -605.3,
+     -440.1
+    ],
+    [
+     -595.6,
+     -441.2
+    ]
+   ],
+   "confidence": "high",
+   "note": "marked bay in front of the carpet shop to the nail bar, solid white outline; full in every frame",
+   "spaces": 5
+  },
+  {
+   "kind": "parking bay",
+   "s0": 4938,
+   "s1": 4964,
+   "off": -3.8,
+   "line": [
+    [
+     -628.3,
+     -440.4
+    ],
+    [
+     -626.6,
+     -441.4
+    ],
+    [
+     -616.2,
+     -446.1
+    ],
+    [
+     -606.3,
+     -447.4
+    ],
+    [
+     -602.3,
+     -447.9
+    ]
+   ],
+   "confidence": "high",
+   "note": "marked pay bay in front of the five low shops, full in every frame",
+   "spaces": 5
+  },
+  {
+   "kind": "street-side parking",
+   "source": "osm",
+   "confidence": "medium",
+   "at": [
+    -716.3,
+    -421.6
+   ],
+   "note": "paid spaces round the hospital drive loop"
+  }
+ ],
+ "side_roads": [
+  {
+   "name": "Gloucester Road / Stanton Avenue mouth",
+   "s": 4600,
+   "side": "left",
+   "confidence": "medium",
+   "note": "wide splayed mouth with granite setts at the kerb radius"
+  },
+  {
+   "name": "Oakhurst Close",
+   "s": 4662,
+   "side": "left",
+   "confidence": "high",
+   "note": "street name plate on a low board"
+  },
+  {
+   "name": "drive of the flats",
+   "s": 4744,
+   "side": "left",
+   "confidence": "high",
+   "note": "exit only: white sign on a short post"
+  },
+  {
+   "name": "Coleshill Road",
+   "s": 4781,
+   "side": "right",
+   "confidence": "high"
+  },
+  {
+   "name": "Stableyard Mews passage",
+   "s": 4947,
+   "side": "right",
+   "source": "osm+photo",
+   "confidence": "high",
+   "note": "runs THROUGH the ground floor of building -625_-454 (about 2.6 m wide, white side walls)"
+  }
+ ],
+ "temporary": [
+  "roadworks with orange barriers at s 4700 to 4712 left and white sheeting on scaffolding along Queen's Road (building -643_-463) were there on the day only: do not model"
+ ],
+ "would_be_missed": [
+  "the giant plane at s 4642 and the yellow-leaved verge maple",
+  "the red pillar box and the open green with its trees and benches",
+  "the war memorial and white flagpole on the hospital side",
+  "dark green post-and-rail guard rails and the islands at the junction",
+  "the oriel windows and green shopfront of the corner parade",
+  "the brown 1970s supermarket with ribbon window, mansard and canopy",
+  "the row of five one-storey shops in front of its blank flank",
+  "the panelled red-brick wall with cream piers on the right at s 4695 to 4745",
+  "the brick piers with stone balls at s 4680 to 4696"
+ ]
+}

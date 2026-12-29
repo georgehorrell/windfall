@@ -7,7 +7,7 @@ def F(w, s): return ImageFont.truetype(IN % w, s)
 def disp(w, s):
     f = f'/usr/share/fonts/opentype/inter/InterDisplay-{w}.otf'; return ImageFont.truetype(f if os.path.exists(f) else IN % w, s)
 def serif(s, b=True, i=False): return ImageFont.truetype(f"/usr/share/fonts/truetype/crosextra/Caladea-{'BoldItalic' if b and i else 'Bold' if b else 'Italic' if i else 'Regular'}.ttf", s)
-CREAM, GREEN, TEAL = (239, 229, 201), (11, 68, 54), (47, 143, 120)
+CREAM = (239, 229, 201)
 S = 3                                                                # supersampling
 def fit(d, box, t, fn, fill, anchor='mm', lo=6):
     x0, y0, x1, y1 = box; s = int((y1 - y0) * 1.3)
@@ -27,8 +27,8 @@ def txt(t, col, w='SemiBold', an='mm', bg=None):
         for i, l in enumerate(L): f_ = lambda s: F(w, min(s, q)); fit(d, (W_ * .03, H_ * i / len(L), W_ * .97, H_ * (i + .94) / len(L)), l, f_, col, an)
     return f
 def ad_tea(d, w, h):
-    d.rectangle((0, 0, w, h), fill=(168, 41, 32)); d.rectangle((0, h * .9, w, h), fill=(236, 214, 170))
-    cx, cy = h * 1.15, h * .52; d.ellipse((cx - h * .62, cy - h * .62, cx + h * .62, cy + h * .62), fill=(222, 92, 52))
+    d.rectangle((0, 0, w, h), fill=(20, 41, 78)); d.rectangle((0, h * .9, w, h), fill=(236, 214, 170))
+    cx, cy = h * 1.15, h * .52; d.ellipse((cx - h * .62, cy - h * .62, cx + h * .62, cy + h * .62), fill=(214, 138, 44))
     d.rounded_rectangle((cx - h * .30, cy - h * .16, cx + h * .22, cy + h * .30), h * .09, fill=(250, 246, 236)); d.arc((cx + h * .12, cy - h * .10, cx + h * .42, cy + h * .20), -95, 95, fill=(250, 246, 236), width=int(h * .06)); d.ellipse((cx - h * .30, cy - h * .21, cx + h * .22, cy - h * .11), fill=(110, 46, 18))
     for k in (-.14, 0, .14): d.line([(cx + h * (k - .04 + .035 * math.sin(t * 6)), cy - h * (.24 + t * .16)) for t in np.linspace(0, 1, 20)], fill=(255, 236, 214), width=int(h * .025))
     fit(d, (h * 2.1, h * .08, w * .60, h * .84), 'Stronger than your signal.', lambda s: serif(s), (255, 244, 224), 'lm'); fit(d, (w * .66, h * .12, w * .97, h * .58), 'PUDDLEGATE', lambda s: disp('Black', s), (255, 214, 120), 'rm'); fit(d, (w * .66, h * .56, w * .97, h * .82), 'proper tea since breakfast', lambda s: F('MediumItalic', s), (255, 236, 214), 'rm')
@@ -45,15 +45,15 @@ def icon_chair(d, w, h):
     d.rounded_rectangle((0, 0, w - 1, h - 1), h * .1, fill=(24, 74, 160)); c = (255, 255, 255); d.ellipse((w * .40, h * .12, w * .54, h * .26), fill=c); d.line([(w * .47, h * .28), (w * .48, h * .54), (w * .68, h * .54), (w * .76, h * .76)], fill=c, width=int(h * .075), joint='curve'); d.arc((w * .24, h * .40, w * .66, h * .84), 50, 260, fill=c, width=int(h * .065)); d.line([(w * .48, h * .39), (w * .64, h * .39)], fill=c, width=int(h * .06))
 def btn(d, w, h): d.ellipse((2, 2, w - 3, h - 3), fill=(20, 22, 24)); d.ellipse((w * .12, h * .12, w * .88, h * .88), outline=(60, 210, 120), width=int(w * .06)); d.polygon([(w * .26, h * .5), (w * .44, h * .34), (w * .44, h * .66)], fill=(60, 210, 120)); d.polygon([(w * .74, h * .5), (w * .56, h * .34), (w * .56, h * .66)], fill=(60, 210, 120))
 def finger(t):
-    def f(d, w, h): fit(d, (0, 0, w, h), t, lambda s: serif(s, True, True), (16, 62, 50))
+    def f(d, w, h): fit(d, (0, 0, w, h), t, lambda s: serif(s, True, True), (104, 10, 16))
     return f
-def leafy(d, w, h): d.ellipse((h * .08, h * .1, h * .9, h * .92), outline=TEAL, width=int(h * .07)); waves(d, h * .24, h * .3, h * .5, h * .4, TEAL, 2, .12); fit(d, (h * 1.15, h * .04, w, h * .5), 'Quieter. Cleaner.', lambda s: F('Bold', s), GREEN, 'lm'); fit(d, (h * 1.15, h * .5, w, h * .94), 'Still stuck behind a bin lorry.', lambda s: F('Medium', s), GREEN, 'lm')
+def leafy(d, w, h): d.ellipse((h * .08, h * .1, h * .9, h * .92), outline=CREAM, width=int(h * .07)); waves(d, h * .24, h * .3, h * .5, h * .4, CREAM, 2, .12); fit(d, (h * 1.15, h * .04, w, h * .5), 'Quieter. Cleaner.', lambda s: F('Bold', s), CREAM, 'lm'); fit(d, (h * 1.15, h * .5, w, h * .94), 'Still stuck behind a bin lorry.', lambda s: F('Medium', s), CREAM, 'lm')
 FLEET = 'RD2417'
 ITEMS = dict(                                                        # name: (metres w, h, pixels per metre, painter)
-    tea=(5.2, .50, 300, ad_tea), estate=(3.35, .50, 300, ad_estate), radio=(1.20, .54, 400, ad_radio), logo=(1.75, .24, 430, logo(CREAM, (110, 196, 172))), logoG=(1.50, .21, 430, logo(GREEN, TEAL)), clean=(1.35, .17, 430, leafy),
-    fleet=(.46, .10, 480, txt(FLEET, CREAM, 'Bold')), fleetG=(.46, .10, 480, txt(FLEET, GREEN, 'Bold')), plateF=(.50, .098, 560, txt('RB26 TDN', (14, 14, 14), 'Bold')), legal=(.62, .15, 620, txt('Riverside Buses Ltd, Ferry Road Garage, Teddington\nUnladen 12,480 kg   Seats 40 up, 28 down   Standing 26\nHeight 4.30 m (14 ft 1 in)   Max speed 50 mph', CREAM, 'Medium', 'lm')),
+    tea=(5.2, .50, 300, ad_tea), estate=(3.35, .50, 300, ad_estate), radio=(1.20, .54, 400, ad_radio), logo=(1.75, .24, 430, logo(CREAM, CREAM)), clean=(1.35, .17, 430, leafy),
+    fleet=(.46, .10, 480, txt(FLEET, CREAM, 'Bold')), plateF=(.50, .098, 560, txt('RB26 TDN', (14, 14, 14), 'Bold')), legal=(.62, .15, 620, txt('Riverside Buses Ltd, Ferry Road Garage, Teddington\nUnladen 12,480 kg   Seats 40 up, 28 down   Standing 26\nHeight 4.30 m (14 ft 1 in)   Max speed 50 mph', CREAM, 'Medium', 'lm')),
     push=(.11, .11, 900, btn), cctv=(.16, .16, 700, icon_cam), chair=(.20, .20, 700, icon_chair), clear=(.42, .10, 600, txt('Please stand clear\nof the doors', (240, 240, 236), 'SemiBold')), exit=(.46, .09, 520, txt('EMERGENCY EXIT', (250, 250, 250), 'Bold', bg=(12, 122, 62))), noentry=(.24, .10, 600, txt('Exit only', (240, 240, 236), 'Bold', bg=(170, 26, 26))),
-    finger=(.85, .13, 420, finger('also available in clean')), tyre=(.16, .035, 700, txt('8.5 BAR', CREAM, 'SemiBold')), fuel=(.12, .05, 800, txt('DIESEL\nONLY', CREAM, 'Bold')), give=(.44, .13, 520, txt('Let us out?\nLovely. Thank you.', GREEN, 'Bold')), web=(.95, .10, 480, txt('riversidebuses.example', CREAM, 'SemiBold')), card=(.24, .16, 640, txt('Cards only\nNo cash, no IOUs', (250, 250, 250), 'Bold', bg=(24, 74, 160))))
+    finger=(.85, .13, 420, finger('also available in clean')), tyre=(.16, .035, 700, txt('8.5 BAR', CREAM, 'SemiBold')), fuel=(.12, .05, 800, txt('DIESEL\nONLY', CREAM, 'Bold')), give=(.44, .13, 520, txt('Let us out?\nLovely. Thank you.', CREAM, 'Bold')), web=(.95, .10, 480, txt('riversidebuses.example', CREAM, 'SemiBold')), card=(.24, .16, 640, txt('Cards only\nNo cash, no IOUs', (250, 250, 250), 'Bold', bg=(24, 74, 160))))
 def layout():
     r, x, y, row = {}, 4, 4, 0
     for k, (w, h, p, f) in sorted(ITEMS.items(), key=lambda i: -i[1][1] * i[1][2]):
