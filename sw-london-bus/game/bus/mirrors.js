@@ -7,13 +7,13 @@ const WIPE = [0, 3.1, 1.25], R = Math.PI / 180;                      // seconds 
 const VIEW = { L: { fov: 54, yaw: 7.5, pitch: -15, side: -1, far: 60 }, R: { fov: 48, yaw: 7.5, pitch: -9, side: 1, far: 75 }, saloon: { fov: 46, yaw: 0, pitch: -9, side: 0, far: 14 }, rear: { fov: 58, yaw: 0, pitch: -24, side: 0, far: 45 } };   // rear: the reversing camera, shown in the saloon mirror's glass
 export function createMirrors(ctx, drive) {
   const { THREE, renderer, scene } = ctx, b = ctx.state.bus, cam = new THREE.PerspectiveCamera(50, 1, .1, 80); cam.matrixAutoUpdate = false; const view = new THREE.Matrix4(), frustum = new THREE.Frustum(); let n = 0, turn = 0, set = null, tier = -1, own = null, was = '';
-  const T = {}, dir = new THREE.Vector3(), up = new THREE.Vector3(), pos = new THREE.Vector3(), m = new THREE.Matrix4(), look = new THREE.Vector3(), hid = [], shown = [], hidLater = [], slim = createSlim(ctx); let avg = 1 / 60, slow = 0, res = 1, boost = 15;
+  const T = {}, dir = new THREE.Vector3(), up = new THREE.Vector3(), pos = new THREE.Vector3(), m = new THREE.Matrix4(), look = new THREE.Vector3(), hid = [], shown = [], hidLater = [], slim = createSlim(ctx); let skipped = 0, avg = 1 / 60, slow = 0, res = 1, boost = 15, warm = 0;
   const hide = o => { if (o && o.visible) { o.visible = false; hid.push(o); } }, show = o => { o.visible = true; shown.push(o); };
   function build(bus) {
     tier = ctx.quality.tier; const k = ([.62, 1, 1.5][tier] || 1) * res; let g = bus.mirrors; if (!g) { if (!bus.anchors?.mirrorL) return; own ||= {}; g = own; for (const [id, a, w, h] of [['L', 'mirrorL', .22, .42], ['R', 'mirrorR', .22, .42], ['saloon', 'mirrorSaloon', .34, .16]]) if (!g[id] && bus.anchors[a]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, h)); q.position.set(...bus.anchors[a]); q.lookAt(...bus.anchors.eye); (bus.body || bus.root).add(q); g[id] = q; } }
     set = {}; for (const id in VIEW) {
       const mesh = g[id]; if (!mesh) continue; const old = T[id]; mesh.geometry.computeBoundingBox(); const s = mesh.geometry.boundingBox.getSize(new THREE.Vector3()), d = [s.x, s.y, s.z].sort((a, b) => b - a), asp = mesh.userData.aspect || (id === 'saloon' ? Math.max(d[0], d[1]) / Math.min(d[0], d[1]) : Math.min(d[0], d[1]) / Math.max(d[0], d[1])), H = Math.round((id === 'saloon' ? 128 : 320) * k), W = Math.round(H * asp);
-      const rt = T[id] = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, generateMipmaps: false, minFilter: THREE.LinearFilter, samples: tier ? 4 : 0 }); rt.texture.wrapS = THREE.RepeatWrapping; rt.texture.repeat.set(-1, 1); rt.texture.offset.set(1, 0);
+      const rt = T[id] = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, generateMipmaps: false, minFilter: THREE.LinearFilter, samples: tier ? 4 : 0, resolveDepthBuffer: false }); rt.texture.wrapS = THREE.RepeatWrapping; rt.texture.repeat.set(-1, 1); rt.texture.offset.set(1, 0);
       const mat = new THREE.MeshBasicMaterial({ map: rt.texture, color: 0xe4e8ea, fog: false }); set[id] = { rt, mesh, asp, mat, old, ready: false };
       if (id !== 'saloon' && !mesh.userData.rim) { const c = mesh.geometry.boundingBox.getCenter(new THREE.Vector3()), rim = mesh.userData.rim = new THREE.Mesh(mesh.geometry, new THREE.MeshBasicMaterial({ color: 0x08090a, fog: false, side: THREE.DoubleSide })); rim.scale.set(1.13, 1.07, 1); rim.position.set(-c.x * .13, -c.y * .07, -.006); mesh.add(rim); mesh.userData.size = mesh.scale.clone(); }
     }
@@ -26,7 +26,8 @@ export function createMirrors(ctx, drive) {
   }
   let wh = null; const wheels = (id, on) => { wh ||= ctx.mods.bus.root.getObjectByName('wheels'); if (wh?.isBatchedMesh) for (let i = id === 'L' ? 1 : 0; i < 4; i += 2) try { wh.setVisibleAt(i, on); } catch { /* a wheel fewer */ } };   // only the pair on this side
   function draw(id, bus) {
-    const s = set[id]; if (!s) return; if (id === 'saloon' && b.reversing) id = 'rear'; const v = VIEW[id], M = (bus.body || bus.root).matrixWorld, a = id === 'rear' ? [-(bus.dims?.length || 10.4) / 2 - .05, 2.75, 0] : bus.anchors[{ L: 'mirrorL', R: 'mirrorR', saloon: 'mirrorSaloon' }[id]];
+    const s = set[id]; if (!s) return; if (!s.ready) scene.updateMatrixWorld();   // the very first picture comes before the scene has ever been drawn
+     if (id === 'saloon' && b.reversing) id = 'rear'; const v = VIEW[id], M = (bus.body || bus.root).matrixWorld, a = id === 'rear' ? [-(bus.dims?.length || 10.4) / 2 - .05, 2.75, 0] : bus.anchors[{ L: 'mirrorL', R: 'mirrorR', saloon: 'mirrorSaloon' }[id]];
     pos.set(a[0] - (id === 'saloon' ? .06 : .02), a[1], a[2] + v.side * .04); const y = v.yaw * R, p = v.pitch * R; dir.set(-Math.cos(y) * Math.cos(p), Math.sin(p), v.side * Math.sin(y) * Math.cos(p)); look.copy(pos).add(dir); up.set(0, 1, 0);
     m.lookAt(pos, look, up).setPosition(pos); cam.matrix.multiplyMatrices(M, m); cam.matrixWorld.copy(cam.matrix); cam.matrixWorldInverse.copy(cam.matrixWorld).invert(); cam.matrixWorldNeedsUpdate = false; cam.fov = v.fov; cam.aspect = s.asp; cam.far = v.far; cam.near = id === 'saloon' ? .05 : .12; cam.updateProjectionMatrix();
     const old = renderer.getRenderTarget(), au = renderer.shadowMap.autoUpdate, nu = renderer.shadowMap.needsUpdate, mw = scene.matrixWorldAutoUpdate, tm = renderer.toneMapping, inside = bus.setView; for (const k in set) set[k].mesh.visible = false; const gv = glass && glass.visible; if (glass) glass.visible = false;
@@ -69,8 +70,10 @@ export function createMirrors(ctx, drive) {
       if (dt > 0 && dt < .2) avg += (dt - avg) * .05;
       // a struggling phone gets smaller mirror pictures first, never slower ones
       slow = avg > .029 ? slow + dt : Math.max(0, slow - dt); if (slow > 4 && res > .6) { slow = 0; res *= .8; build(bus); }
+      if (warm < 4) { warm++; for (const id in set) draw(id, bus); return; }   // light and fog settle during the first frames
       for (const id in set) if (!set[id].ready) return draw(id, bus);
       // One small picture every frame, never none and never two: an even cost, so no hitching. The outside pair share the frames (30 Hz each); the saloon mirror moves little and gets one frame in twelve.
+      if (skipped = (skipped + 1) % (ctx.quality.mirrorEvery || 1)) return;   // fx/quality.js asks for fewer pictures on a struggling machine
       n++; view.multiplyMatrices(ctx.camera.projectionMatrix, ctx.camera.matrixWorldInverse); frustum.setFromProjectionMatrix(view);
       const seen = id => set[id] && frustum.intersectsObject(set[id].mesh), out = ['L', 'R'].filter(seen);
       if (n % (b.reversing ? 3 : 12) === 0 && seen('saloon')) return draw('saloon', bus);
