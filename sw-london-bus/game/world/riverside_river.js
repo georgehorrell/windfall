@@ -65,12 +65,13 @@ export async function create(ctx) {
     const o = new THREE.Mesh(g, m); o.receiveShadow = true; o.renderOrder = 2; o.name = 'riverside foam'; o.userData.own = [m]; return o;
   }
   /* ---- the woods, on the trees module's own sprite sheet; trees it already has stand aside for nothing: ours step back */
-  const WOOD = [3, 3, 6, 2, 2, 13, 9, 9, 4, 11, 8, 3, 7, 11, 2], ISLE = [9, 9, 9, 3, 2, 6, 11, 11, 13, 9, 7], BUSH = [11, 12, 13, 9, 3, 11, 12, 6], HUE = [[.62, 1.12, .6], [.78, 1.12, .62], [.56, .98, .55], [1.02, 1.02, .72], [.66, 1.2, .6]];
+  const WOOD = [3, 3, 6, 2, 2, 13, 9, 9, 4, 11, 8, 3, 7, 11, 2], ISLE = [9, 9, 9, 3, 2, 6, 11, 11, 13, 9, 7], BUSH = [11, 12, 13, 9, 3, 11, 12, 6], HUE = [[.62, .8, .55], [.82, .86, .6], [.52, .66, .5], [1, .92, .7], [.72, .84, .56]];
   function woods() {
     const sp = ctx.mods.nature?.species; if (!sp) return null; const T = [], a = base.trees, top = far.reduce((q, p) => q + p[2], 0) / far.length;
     for (let i = 0; i < a.length; i += 4) {
       const x = a[i] / 10, y = a[i + 1] / 10, h = a[i + 2] / 10, bush = a[i + 3], r = rng(i * 7919 + 13), e = on(far, x), d = y - e[1], isle = d < -4, g = height(x, y), z = isle ? (x < 500 ? 5.75 : 5.6) : d < 15 ? e[2] + .2 : lerp(e[2] + .3, g, clamp((d - 15) / 18, 0, 1));
       const S = (bush ? BUSH : isle ? ISLE : WOOD), s = Math.min(sp.length - 1, S[r() * S.length | 0]), c = HUE[r() * 5 | 0], v = .72 + r() * .36, k = (h * (isle ? 1.22 : 1.12) + .8) / sp[s].h, w = sp[s].w * (bush ? 1.5 + r() * .5 : clamp(1.35 - h * .018, .9, 1.3)); T.push({ x, y: -y, z: z - (bush ? h * .16 : .15), k, yaw: r() * 6.283, s, w, h: sp[s].h * 1.01, c: [c[0] * v, c[1] * v, c[2] * v], d: 0, off: false });
+      if (!bush && h > 7) { const s = BUSH[r() * BUSH.length | 0], v = .5 + r() * .22, c = HUE[r() * 3 | 0], q = h * (.5 + r() * .12); T.push({ x: x + (r() - .5) * 3, y: -y - .5, z: z - h * .06, k: q / sp[s].h, yaw: r() * 6.283, s, w: sp[s].w * (1.7 + r() * .6), h: sp[s].h * 1.01, c: [c[0] * v, c[1] * v, c[2] * v], d: 0, off: false }); }   // undergrowth: a riverside wood is closed to the ground, no sky between the trunks
     }
     const n = T.length, g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0]), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.userData.shared = true;
     const at = ['iA', 'iB', 'iT'].map(k => { const b = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, b); return b; }), m = new THREE.Mesh(g, farMaterial()); m.receiveShadow = true; m.renderOrder = -6; m.name = 'riverside trees'; m.frustumCulled = false;

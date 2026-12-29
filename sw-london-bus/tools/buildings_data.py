@@ -97,7 +97,8 @@ SHOPS = {'Broad Street': None, 'High Street': None, 'Church Street': (0, 1700, 4
 MAIN = {'Broad Street', 'High Street', 'King Street', 'York Street', 'London Road', 'Heath Road', 'George Street', 'Hill Street', 'The Quadrant', 'Clarence Street', 'Eden Street', 'Upper Richmond Road West', 'Church Street', 'Church Road', 'Thames Street', 'Sheen Road', 'Kew Road'}
 # landmarks: name, a point inside the footprint, whether everything touching it goes too
 SPECIAL = [('stalbans', 410, -207), ('stmary', 352, -170), ('bank', -370, -446), ('zinc', -392, -421), ('fork', 167, 1844), ('crescent', 154, 1892), ('arcade', 3, 1694), ('lodge', -103, 1345), ('grotto', -178, 1246), ('white51', -17, 762),
-    ('school', -88, 1330, (-76.7, 1331.4), (-73, 1337.5), (-78, 1342))]   # further points: other parts of the footprint that the model takes in; the rest of it stays
+    ('school', -88, 1330, (-76.7, 1331.4), (-73, 1337.5), (-78, 1342)),
+    ('terrace', 234, 29.5, (231, 37.5), (228, 45.5), (225, 53.5), (222.1, 61.5), (219.1, 69.5), (216.1, 77.4)), ('oriel', 214, 1913)]   # further points: other parts of the footprint that the model takes in; the rest of it stays
 
 LF = {}                                                      # laser survey of the roofs, by place in the source
 for r_ in rd('data/survey/roofs.json.gz')['buildings']:
@@ -651,6 +652,7 @@ for o in bodies:
     zlo = min(gz) - z0 - .5
     if id(o) in gone:
         name, o0 = gone[id(o)]
+        if name == 'terrace' and f is not None and f.code >= 3: fronts.append([dm(f.a[0]), dm(f.a[1]), dm(f.b[0]), dm(f.b[1]), min(255, dm(f.kerb)), o.style, 0, dm(o.eaves), getattr(o, 'ov', {}).get('front', {}).get('boundary', '')])   # its gardens still need walls
         if o is not o0: continue
         cells[o.key].append([o.style, o.wall, o.roof, o.seed, int(z0 * 100), dm(min(gz) - z0 - .5), dm(o.base), dm(o.eaves), 1, 0, [v for x, y in o.ring for v in (dm(x - X), dm(y - Y))], [], [], [], name, 0, [X, Y]]); continue
     W = []

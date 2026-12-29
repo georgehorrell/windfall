@@ -26,7 +26,7 @@ export class Track {
   nud(k) {
     let v = this.nc.get(k); if (v !== undefined) return v; if (!this.surf) return 0; let sum = 0, w = 0, sure = true;
     const near = q => { let u = this.vc.get(q); if (u === undefined) { const e = this.kerbs(q, this.surf); if (!this.kerb.has(clamp(q, 0, Math.round(this.line.length)))) { sure = false; return 0; } const M = 1.72, l = Math.max(0, M - e[0]), r = Math.max(0, M - e[1]); u = l && r ? (e[0] - e[1]) / 2 : r - l; this.vc.set(q, u); } return u; };
-    const J = Math.abs(this.curv(k)) < .03 ? 6 : 3;                    // on the straight the nose is at an island well before the middle is
+    let J = 6; for (let d = -12; d <= 6; d += 2) if (Math.abs(this.curv(k + d)) > .04) J = 3;                    // on the straight the nose is at an island well before the middle is
     for (let d = -6; d <= 6; d++) { let m = 0; for (let j = -J; j <= J; j++) { const u = near(k + d + j); if (Math.abs(u) > Math.abs(m)) m = u; } const g = 7 - Math.abs(d); sum += m * g; w += g; }
     v = clamp(sum / w, -1.9, 1.9); if (sure) this.nc.set(k, v); return v;
   }
