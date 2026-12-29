@@ -40,5 +40,6 @@ export function createLamps(ctx) {
     const r = ctx.renderer, old = r.getRenderTarget(), ac = r.autoClear, cc = r.getClearColor(col), ca = r.getClearAlpha(), sm = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; r.autoClear = false; r.setRenderTarget(rt); r.setClearColor(0, 0); r.clear(true, false, false); r.render(scene, cam); r.setRenderTarget(old); r.setClearColor(cc, ca); r.autoClear = ac; r.shadowMap.autoUpdate = sm;
   }
   const col = new THREE.Color();
-  return { update, setLights, rt, get count() { return n; } };
+  const prepare = () => { const r = ctx.renderer, old = r.getRenderTarget(); r.setRenderTarget(rt); r.compile(scene, cam); r.setRenderTarget(old); };      // in daylight nothing is drawn, so the shader would otherwise be built at dusk
+  return { update, prepare, setLights, rt, get count() { return n; } };
 }

@@ -76,6 +76,8 @@ export async function create(ctx) {
     const at = ['iA', 'iB', 'iT'].map(k => { const b = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, b); return b; }), M = farMaterial(), m = new THREE.Mesh(g, M); M.depthWrite = true; M.alphaTest = .3; m.receiveShadow = true; m.renderOrder = -6; /* writes depth: otherwise the hazed trees behind the wood are painted over it, sky-coloured */ m.name = 'riverside trees'; m.frustumCulled = false;
     const c = new THREE.Mesh(g, new THREE.MeshBasicMaterial()); c.castShadow = true; c.customDepthMaterial = farDepth(); c.layers.set(3); c.frustumCulled = false; c.name = 'riverside tree shadows'; m.userData.own = [m.material]; c.userData.own = [c.material, c.customDepthMaterial]; return { T, g, at, m, c, p: new THREE.Vector3(1e9, 0, 0), sig: -1 };
   }
+  /* one small piece of each, kept for good: their shaders are ready before the lock comes near and stay when it is left behind */
+  ctx.rehearse?.(() => { const G = new THREE.Group(), M = farMaterial(), t = new THREE.Mesh(new THREE.PlaneGeometry(.1, .1), M); t.geometry.deleteAttribute('uv'); M.depthWrite = true; M.alphaTest = .3; t.receiveShadow = true; G.add(foam([[0, 0, 1, 0, 0, 1, 1, 0, 4, 1]]), t); return G; });
   function sortWoods(w, p) {
     const N = ctx.mods.nature?.trees; let sig = 0; if (N) for (const [k, l] of N) sig += l.length + k.length; if (sig === w.sig && (p.x - w.p.x) ** 2 + (p.z - w.p.z) ** 2 < 144) return;
     if (sig !== w.sig) { w.sig = sig; const near = []; if (N) for (const k of ['1_0', '2_0', '3_0', '3_-1', '1_1', '2_1']) for (const t of N.get(k) || []) near.push(t); for (const t of w.T) t.off = near.some(q => Math.abs(q.x - t.x) < 3.6 && Math.abs(q.y - t.y) < 3.6); }

@@ -288,8 +288,8 @@ def analyse(o):
                 if w is not o and w.q.intersects(P) and w.base < .5 and w.eaves > o.base + 1.2 or (w is not o and w.upper and abs(w.base - o.base) < 1 and w.q.intersects(P)): z = max(z, w.eaves)
             cov.append(z)
         c = sum(z > 0 for z in cov) / k; e.cov = c
-        if c >= .75: e.low = min(z for z in cov if z > 0); e.code = 1 if o.top > e.low + .25 else 0
-        if c >= .75 and (not cov[0] or not cov[-1]) and (1 - c) * l > .7 and o.base < .5: e.code = 1; e.low = 0      # the neighbour stands further back or forward: the end of this wall is in the open
+        if c >= .75 and (not cov[0] or not cov[-1]) and (1 - c) * l > .7 and o.base < .05: e.code = 1; e.low = .1      # the neighbour stands further back or forward: the end of this wall is in the open (0.1: no gutter on it)
+        elif c >= .75: e.low = min(z for z in cov if z > 0); e.code = 1 if o.top > e.low + .25 else 0
         elif c > .15: e.code = 1; e.part = True
         hid = e.code == 1 and l > 2.4 and o.top - max(e.low, o.base) > 2.2
         if e.code != 2 and not hid or l < 1.2: continue

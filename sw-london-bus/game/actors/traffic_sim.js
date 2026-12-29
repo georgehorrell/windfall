@@ -64,7 +64,7 @@ export function busPose(D, s, off, b, o) {
   const f = D.at(Math.min(D.length, s + 2.9), V3), fx = f.x, fy = f.y, g = D.at(Math.max(0, s - 2.9), V3), h = Math.atan2(fy - g.y, fx - g.x), mid = b.mid || 0, c = Math.cos(h), q = Math.sin(h);
   o.x = (fx + g.x) / 2 + c * mid - q * off; o.y = (fy + g.y) / 2 + q * mid + c * off; o.h = h; o.len = b.len; o.wid = b.wid; o.s = s; return o;
 }
-const V3 = {}, V4 = {}, V5 = {}, SA = {}, SB = {}, PR = {};
+const V3 = {}, V4 = {}, V5 = {}, SA = {}, SB = {}, PR = {}, OLD = {};
 const inRect = (r, x, y, m) => { const dx = x - r.x, dy = y - r.y, c = r.c, s = r.q; return Math.abs(dx * c + dy * s) < r.len / 2 + m && Math.abs(-dx * s + dy * c) < r.wid / 2 + m; };
 
 export class Sim {
@@ -113,7 +113,7 @@ export class Sim {
     const begs = v.wait > 9;
     for (const id of conf(t, this.net)) {
       const c = N.get(id); if (!c) continue; const cl = this.claims.get(id);
-      if (cl) for (const o of cl) if (o !== v && !(mine && mine.includes(c)) && !this.after(o, v, c)) { v.why = 'claim'; v.blk = o; return false; }
+      if (cl) for (const o of cl) if (o !== v && !(o.lead === v && o.still > 5) && !(mine && mine.includes(c)) && !this.after(o, v, c)) { v.why = 'claim'; v.blk = o; return false; }
       if (t.yield === 'signal' && c.yield === 'signal' && c.signal && t.signal && c.signal.id === t.signal.id && (c.signal.group !== t.signal.group)) continue;
       const pr = c.prio - t.prio, ring = t.yield === 'ring'; if (pr < 0 || pr === 0 && !(t.turn === 'r' && c.turn !== 'r') && !ring) { if (!(this.begs.get(id) && dist > 7 && v.polite)) continue; }
       if (pr <= 0 && !ring && this.begs.get(id) && dist > 7 && v.polite && v.wait < 4) { v.why = 'courtesy'; return false; }
@@ -178,15 +178,16 @@ export class Sim {
   /* everything the bus's body will cover in the next few seconds, as a row of rectangles with the time it gets there */
   plan() {
     this._due = undefined;
-    const b = this.bus, D = this.env.route, out = this.sweep = []; if (!b || b.atStop && b.v < .3 || b.idle > 7 && !b.pullOut) return; const v0 = Math.max(0, b.v), go = Math.max(v0, 2.2), look = clamp(16 + v0 * 4.2, 20, 48);
+    const b = this.bus, D = this.env.route, out = this.sweep = []; if (!b || b.atStop && b.v < .3 || b.idle > 7 && b.v < .12 && !b.pullOut) return; const v0 = Math.max(0, b.v), go = Math.max(v0, 2.2), look = clamp(16 + v0 * 4.2, 20, 48);
     const add = (o, d) => { o.d = d; o.t = v0 > 2.2 ? d / v0 : d < 1 ? 0 : d / (v0 * .5 + go * .5); o.c = Math.cos(o.h); o.q = Math.sin(o.h); o.len = b.len; o.wid = b.wid; out.push(o); };
     let on = false; if (D) { const n = D.nearest(b.rx ?? b.x, b.ry ?? b.y, b.s, 40); on = Math.abs(n.off) < 4.5 && Math.cos(D.smoothHeading(n.s) - b.h) > .75;
       if (on) { let end = look; for (const v of this.v) { if ((v.x - b.x) ** 2 + (v.y - b.y) ** 2 > 2500 || v.v > 1 || Math.cos(v.h - b.h) < .3) continue; const m = D.nearest(v.x, v.y, n.s + 20, 32); if (Math.abs(m.off - n.off) < 1.7 && m.s > n.s && Math.cos(v.h - D.smoothHeading(m.s)) > .7) end = Math.min(end, Math.max(0, m.s - v.len / 2 - n.s - b.len / 2)); } const g = this.env.busStop ? this.env.busStop(n.s) : 1e9; end = Math.min(end, Math.max(0, g)); const he = wrapAngle(b.h - busPose(D, n.s, 0, b, V5).h); for (let d = 0; d <= end; d += 1.6) { const o = busPose(D, n.s + d, n.off * Math.exp(-d / 12), b, {}), e = he * Math.exp(-d / 9), mid = b.mid || 0; o.x += (Math.cos(o.h + e) - Math.cos(o.h)) * mid; o.y += (Math.sin(o.h + e) - Math.sin(o.h)) * mid; o.h += e; add(o, d); } } }
     // and where the wheels are pointing right now, in case the driver has other ideas
     const k = Math.tan(b.lock || 0) / 5.8; if (!on || v0 > 1.5) { let x = b.x, y = b.y, h = b.h; const L = on ? v0 * 1.5 : Math.max(6, v0 * 3); for (let d = 0; d <= L; d += 1.2) { add({ x, y, h }, d); h += k * 1.2; x += Math.cos(h) * 1.2; y += Math.sin(h) * 1.2; } }
   }
+  followed(v) { const b = this.bus; if (!b || !v.lane.route || (b.x - v.x) ** 2 + (b.y - v.y) ** 2 > 1200) return false; const q = v.lane.line.nearest(b.x, b.y); return Math.abs(q.off) < 1.6 && q.s > .5 && q.s < v.s - 5; }      // is the bus behind it in the same lane?
   busDue(s) {                                                          // is the bus about to come round that bend?
-    const b = this.bus; if (!b || b.s === undefined || b.atStop && b.v < .3 || b.idle > 7 && !b.pullOut) return false; const d = s - b.s; if (d < -14 || d > 60) return false; const q = this._due ??= this.env.busStop ? this.env.busStop(b.s) : 1e9; return q > d - 14;
+    const b = this.bus; if (!b || b.s === undefined || b.atStop && b.v < .3 || b.idle > 7 && b.v < .12 && !b.pullOut) return false; const d = s - b.s; if (d < -14 || d > 60) return false; const q = this._due ??= this.env.busStop ? this.env.busStop(b.s) : 1e9; return q > d - 14;
   }
   /* how far along its path may v go before it is in the bus's way? 1e9 = all clear */
   yieldTo(v, pts, n) {
@@ -194,7 +195,7 @@ export class Sim {
     const c = Math.cos(v.h), s = Math.sin(v.h), nose = v.len / 2, bc = Math.cos(b.h), bs = Math.sin(b.h), fwd = -(bx * bc + by * bs), side = Math.abs(bx * bs - by * bc), same = Math.cos(v.h - b.h);
     if (same > .6 && fwd < -b.len / 2 + 1 && side < 6) return 1e9;                             // behind it: ordinary following
     if (same > -.3 && v.lane.kind === 'turn' && (b.idle || 0) > 1.5 && fwd > (b.len + v.len) / 2 - .6) return 1e9;      // already in the junction ahead of a standing bus: clear it
-    if (v.lane.route && bx * bx + by * by < 1200) { const q = v.lane.line.nearest(b.x, b.y); if (Math.abs(q.off) < 1.6 && q.s > .5 && q.s < v.s - 5) return 1e9; }      // the bus is following it along its own lane: drive on, however wide the bus swings
+    if (this.followed(v)) return 1e9;                                    // drive on, however wide the bus swings
     let inNow = null; for (const r of sw) if ((r.x - v.x) ** 2 + (r.y - v.y) ** 2 < 90 && sat(v, r, SA).d > -.12) { inNow = r; v.deep = SA.d; break; }
     if (inNow) { const a = Math.cos(v.h - inNow.h); v.inWay = a < -.3 ? 2 : 1; const off = -(v.x - inNow.x) * inNow.q + (v.y - inNow.y) * inNow.c; if (a > .5) { if (same > .6 && side < 1.9 && fwd > (b.len + v.len) / 2 - .6 && b.v < 5) return 1e9; if (fwd > 1.5 && v.v > Math.max(.8, b.v - 1.5) && !(v.lead && v.lead !== b && v.gap < 4)) return 1e9; if (v.two === 1 && fwd > 0 || b.v < (Math.abs(off) < 1.25 ? 2 : .5) && fwd > (b.len + v.len) / 2 - .6) return 1e9; if (Math.abs(off) < 1.25 && (v.v > .3 || fwd > b.len / 2 + v.len / 2 + 4)) return 1e9; v.inWay = 0; return fwd > b.len / 2 + v.len / 2 + 14 && v.v > b.v ? 1e9 : 0; } if (a >= -.3) { const idle = b.v < .3 && (b.idle || 0) > 2.5, away = (v.x - inNow.x) * c + (v.y - inNow.y) * s > .5; if (idle || away || v.deep > .6 && v.v > .8 && inNow.t > 1 || v.deep > 1.4 && inNow.t > 2.5) return 1e9; v.inWay = 0; return 0; } }
     let q0 = -1, q1 = 0, tb = 1e9, along = 0; const m = v.wid / 2 + (v.two === 1 ? .55 : .38);
@@ -240,7 +241,7 @@ export class Sim {
     for (;;) {
       if (l.kind === 'road') {
         if (l.signals) for (const g of l.signals) { const D = d + g.s - this.setback(l, g) - nose; const Dr = d + g.s - nose; if (Dr < -.8 || D > look + 25) continue; const st = this.net.signals[g.id].state(g.group), T = D > -.5 ? D : Dr;
-          if (st === 'g' && D > -.5 && D - T < .1 && g._bs != null && g._bk > 2 && this.busDue(g._bs)) { follow(Math.max(0, D) + .3, 0, .5, .8); why = why || 'forbus'; continue; }
+          if (st === 'g' && D > -.5 && D - T < .1 && g._bs != null && g._bk > 2 && this.busDue(g._bs) && !this.followed(v)) { follow(Math.max(0, D) + .3, 0, .5, .8); why = why || 'forbus'; continue; }
           const bk = g._bk || 0, L0 = bk > 2 && v.lead;                 // keep the bus's swing clear: cross the held-back line only when there is room to go right through
           if (st === 'g' && D > -.5 && L0 && L0.lane && L0.v < 2.5 && Math.cos(L0.h - v.h) > .3 && hyp(L0.x - v.x, L0.y - v.y) < Dr + v.len / 2 + L0.len + 4) { follow(Math.max(0, D) + .3, 0, .5, .8); why = why || 'forbus'; continue; }
           if (bk > 2 && D < -.5 && Dr > 0 && st !== 'g' && v.go !== g) { if (st === 'a' && Dr / Math.max(v.v, 2.5) < 2.6 && !(L0 && L0.v < 2)) v.go = g; else { follow(.2, 0, .5, .8); why = why || 'red'; continue; } }
@@ -287,7 +288,7 @@ export class Sim {
       }
     }
     const yd = this.yieldTo(v, pts, n);
-    if (yd < .4 && v.v < .3 && bus && bus.v > .4 && v.two !== 1 && !v.rev && !v.phys) this.nipBack(v);
+    if ((yd < .4 || v.inWay === 2 && yd < 4) && v.v < .3 && bus && bus.v > .4 && v.two !== 1 && !v.rev && !v.phys) this.nipBack(v);
     if (yd < 1e8) { v.yielding = 1; if (yd < .4) { _f[0] = Math.min(_f[0], v.v > .3 ? -5.5 : -1); } else follow(yd, 0, .3, .5); why = why || 'yield'; if (v.shift && v.shift.o !== bus) { v.shift = null; v.latT = v.bias; } } else v.yielding = 0;
     if (v.inWay === 2) this.giveRoom(v, dt); else if (v.inWay === 0 && v.gr) { v.gr = 0; if (!v.tk && !v.shift && !v.sq) v.latT = v.bias; }
     if (v.two === 1 && bus) this.hugKerb(v, bus, dt, lower);
@@ -305,7 +306,7 @@ export class Sim {
   }
   aim(v) { const hi = v.hi ?? 2, lo = v.shift ? -9 : v.lo ?? -9; if (v.beside) return Math.min(v.lat, hi); return lo > hi ? (lo + hi) / 2 : clamp(v.latT, lo, hi); }
   nipBack(v) {                                                          // stopped with a corner where the bus is about to swing: back up a little, if that gets clear of it
-    let need = 0; const c = Math.cos(v.h), s = Math.sin(v.h); for (const back of [0, 1.7, 2.8, 4]) { PR.x = v.x - c * back; PR.y = v.y - s * back; PR.h = v.h; PR.len = v.len; PR.wid = v.wid; let hit = false; for (const r of this.sweep) if (r.t > .5 && (r.x - PR.x) ** 2 + (r.y - PR.y) ** 2 < 120 && sat(PR, r, SA).d > -.15) { hit = true; break; } if (!hit) { need = back; break; } }
+    let need = 0; const c = Math.cos(v.h), s = Math.sin(v.h); for (const back of [0, 1.7, 2.8, 4]) { PR.x = v.x - c * back; PR.y = v.y - s * back; PR.h = v.h; PR.len = v.len; PR.wid = v.wid; let hit = false; for (const r of this.sweep) if (r.t > .5 && (r.x - PR.x) ** 2 + (r.y - PR.y) ** 2 < 120 && sat(PR, r, SA).d > -.35) { hit = true; break; } if (!hit) { need = back; break; } }
     if (need && this.behind(v, need + 1) >= need && this.backOff(v, need + .1, true)) { v.forBus = true; this.stats.reversed++; if (v.claim) this.lapse(v); }
   }
   noseAhead(v) { const c = Math.cos(v.h), s = Math.sin(v.h); for (const o of this.hash.near(v.x, v.y, 8, [])) { if (o === v || Math.cos(o.h - v.h) < .5) continue; const dx = o.x - v.x, dy = o.y - v.y; if (Math.abs(dy * c - dx * s) < 3.5 && dx * c + dy * s + o.len / 2 > v.len / 2) return false; } return true; }
@@ -399,11 +400,11 @@ export class Sim {
   blocked(v, ds) {
     const c = Math.cos(v.h), s = Math.sin(v.h), dl = clamp(this.aim(v) - v.lat, -1, 1) * Math.min(.05, Math.abs(ds) * .5), g = ds + Math.sign(ds) * .1; PR.x = v.x + c * g - s * dl; PR.y = v.y + s * g + c * dl; PR.h = v.h + (v.steer || 0) * ds / v.wb; PR.len = v.len; PR.wid = v.wid;
     const try1 = (o, m) => { if (o === v || o === v.ghost || o.dead) return false; if (v.still > 4 && o !== this.bus && o.still > 4 && o.lane && this.waitsOn(o) === v && (o.lead === v && v.lead !== o || !(Math.cos(o.h - v.h) > .5 && (o.x - v.x) * c + (o.y - v.y) * s > -.2) && !(this.waitsOn(v) === o && v.byT > this.time - .5 && o.byT > this.time - .5 && o.id < v.id))) m = -.6; if (v.still > 3 && o !== this.bus && (o.two === 1 || v.two === 1) && (v.x - o.x) * c + (v.y - o.y) * s > 0 && Math.cos(o.h - v.h) > .6) return false; const d = sat(PR, o, SA).d; return d > -m && d > sat(v, o, SB).d + 1e-4; };
-    const B0 = this.bus, away = ds > 0 && B0 && Math.cos(B0.h - v.h) > .7 && (v.x - B0.x) * Math.cos(B0.h) + (v.y - B0.y) * Math.sin(B0.h) > (v.two ? -.25 : .3) * B0.len && sat(v, B0, SB).d > -.02;      // touching, ahead of the bus and driving away from it: let it
+    const B0 = this.bus, away = ds > 0 && B0 && offNose(v, B0, v.h) && sat(v, B0, SB).d > -.02;      // touching, ahead of the bus and driving away from it: let it
     if (this.bus && !away && try1(this.bus, v.squeeze > this.time ? -Math.max(.3, sat(v, this.bus, SB).d + .15) : Math.cos(this.bus.h - v.h) > .7 && (v.x - this.bus.x) * c + (v.y - this.bus.y) * s > 0 ? 0 : v.two === 1 ? .04 : this.bus.v < .5 ? .32 : .18)) { v.byBus = this.time; return true; } for (const o of this.hash.near(v.x, v.y, v.len / 2 + 1.2, _n2)) if (try1(o, v.still > 9 && this.env.hidden(v) ? -.4 : -.1)) { v.by = o; v.byT = this.time; return true; } for (const o of this.env.blocks) if ((o.x - v.x) ** 2 + (o.y - v.y) ** 2 < 144 && try1(o, .04)) return true; return false;
   }
   move(v, ds, dt) {
-    const b = this.bus, near = b && ds && (b.x - v.x) ** 2 + (b.y - v.y) ** 2 < 144, ox = v.x, oy = v.y, oh = v.h, os = v.s, ol = v.lat, or = v.latR, was = near ? sat(v, b, SB).d : 0, lane0 = v.lane;
+    const b = this.bus, near = b && ds && (b.x - v.x) ** 2 + (b.y - v.y) ** 2 < 144, ox = v.x, oy = v.y, oh = v.h, os = v.s, ol = v.lat, or = v.latR, was = near ? sat(v, b, SB).d : 0, lane0 = v.lane; if (near) { OLD.x = ox; OLD.y = oy; OLD.two = v.two; }
     if (ds && this.blocked(v, ds)) { ds = 0; v.v = 0; v.a = 0; v.stops = (v.stops || 0) + 1; }
     v.s += ds; while (v.s < 0 && ds < 0 && v.hist[0]) { v.path.unshift(v.lane); v.lane = v.hist.shift(); if (v.lane._len === undefined) caps(v.lane); v.s += v.lane._len; v.prevLane = v.hist[0]; } while (v.s > v.lane._len) { const n = v.path.shift(); if (!n) { v.s = v.lane._len; v.gone = true; break; } v.s -= v.lane._len; v.prevLane = v.lane; v.hist.unshift(v.lane); if (v.hist.length > 4) v.hist.pop(); v.lane = n; v.path.length < 2 && this.extend(v); if (v.two || true) { const nb = v.two ? Math.max(0, n.width / 2 - (v.two === 1 ? .75 : 1.2)) : v.bias; v.bias = nb; if (!v.shift && !v.sq && !v.tk) v.latT = nb; } }
     if (v.claim && v.claim.length) for (let i = v.claim.length - 1; i >= 0; i--) { const c = v.claim[i]; if (c !== v.lane && !v.path.includes(c)) { if (!(v.lane.kind === 'road' && v.s < v.len / 2 + .5 && v.prevLane === c)) { v.claim.splice(i, 1); const s = this.claims.get(c.id); if (s) { s.delete(v); if (!s.size) this.claims.delete(c.id); } } } }
@@ -413,9 +414,11 @@ export class Sim {
     l.line.at(s, V2); const fx = V2.x - Math.sin(V2.h) * v.lat, fy = V2.y + Math.cos(V2.h) * v.lat, fh = l.line.smoothHeading(s, 1.5); l = v.lane; s = v.s - v.wb / 2; k = 0; while (s < 0 && v.hist[k]) { l = v.hist[k++]; s += l._len; }
     let bx = 0, by = 0; if (s < 0) { bx = Math.cos(l.line.at(0, V2).h) * s; by = Math.sin(V2.h) * s; } l.line.at(s, V2); const lr = v.latR = damp(v.latR ?? v.lat, v.lat, Math.min(6, Math.abs(v.v) / v.wb), dt), gx = V2.x + bx - Math.sin(V2.h) * lr, gy = V2.y + by + Math.cos(V2.h) * lr, h = Math.atan2(fy - gy, fx - gx);
     v.steer = damp(v.steer, clamp(wrapAngle(fh - h) * 1.6, -.6, .6), 8, dt); v.turnIn = v.turnIn ? damp(v.turnIn, 0, Math.min(3, Math.abs(v.v) * .6), dt) : 0; v.h = h + v.turnIn; v.x = (fx + gx) / 2; v.y = (fy + gy) / 2; v.roll += ds / v.R;
-    if (near && v.lane === lane0 && !(ds > 0 && was > -.02 && Math.cos(b.h - oh) > .7 && (ox - b.x) * Math.cos(b.h) + (oy - b.y) * Math.sin(b.h) > (v.two ? -.25 : .3) * b.len)) { const d = sat(v, b, SA).d; if (d > (v.squeeze > this.time ? Math.max(.3, was + .15) : v.two === 1 ? -.03 : Math.cos(b.h - v.h) > .7 && (v.x - b.x) * Math.cos(v.h) + (v.y - b.y) * Math.sin(v.h) > 0 ? 0 : -.25) && d > was + 1e-5) { v.x = ox; v.y = oy; v.h = oh; v.s = os; v.lat = ol; v.latR = or; v.v = 0; v.a = 0; v.byBus = this.time; } }      // whatever the path says, never a step closer to the bus than a hand's breadth
+    if (near && v.lane === lane0 && !(ds > 0 && was > -.02 && offNose(OLD, b, oh))) { const d = sat(v, b, SA).d; if (d > (v.squeeze > this.time ? Math.max(.3, was + .15) : v.two === 1 ? -.03 : Math.cos(b.h - v.h) > .7 && (v.x - b.x) * Math.cos(v.h) + (v.y - b.y) * Math.sin(v.h) > 0 ? 0 : -.25) && d > was + 1e-5) { v.x = ox; v.y = oy; v.h = oh; v.s = os; v.lat = ol; v.latR = or; v.v = 0; v.a = 0; v.byBus = this.time; } }      // whatever the path says, never a step closer to the bus than a hand's breadth
   }
 }
+/* is v ahead of the bus and heading away from it? Then it may always drive on, even while touching. */
+const offNose = (v, b, h) => { const c = Math.cos(b.h - h), f = (v.x - b.x) * Math.cos(b.h) + (v.y - b.y) * Math.sin(b.h); return c > .7 && f > (v.two ? -.25 : .3) * b.len || c > .3 && f > .45 * b.len; };
 const _spare = [], _noMap = new Map(), _none = [], _near = [], _n2 = [], _pts = new Float64Array(900), _f = new Float64Array(5);      // _f: acceleration so far, speed, own acceleration, share of the wanted speed to the 4th, headway
 function follow(gap, vl, s0 = 2, T = _f[4]) { const V = _f[1], A = _f[2], f = _f[3], ss = s0 + Math.max(0, V * T + V * (V - vl) / (2 * Math.sqrt(A * 2))), g = Math.max(gap, .15), a = A * (1 - Math.min(1, f * f * f * f) - (ss / g) * (ss / g)); if (a < _f[0]) { _f[0] = a; return true; } return false; }
 const lower = a => { if (a < _f[0]) _f[0] = a; };

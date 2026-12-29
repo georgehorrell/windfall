@@ -29,6 +29,8 @@ export function areasOf(stops) {
 }
 
 export async function create(ctx) {
+  /* the cones of the road works event are the one thing on the script's list whose shader nothing else uses (tools/shader_sweep.mjs lists them) */
+  if (ctx.rehearse && ctx.THREE) ctx.rehearse(() => { const T = ctx.THREE, g = new T.PlaneGeometry(.1, .1); g.setAttribute('color', new T.BufferAttribute(new Float32Array(12), 3)); const m = new T.InstancedMesh(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: .55 }), 1); m.setMatrixAt(0, new T.Matrix4()); m.castShadow = true; return m; });
   const LINES = parseLines(), CHATS = parseChats(), byTag = {}; for (const l of LINES) (byTag[l.tag] ||= []).push(l);
   const rand = ctx.rand || Math.random, bus = ctx.state.bus, env = ctx.state.env, force = ctx.q && ctx.q.get && ctx.q.get('enc');
   const pickOf = a => a[Math.floor(rand() * a.length)];

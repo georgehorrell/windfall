@@ -18,4 +18,8 @@ Building facts between Teddington Lock and Twickenham, and the hand-made models 
 - Wikimedia Commons / Geograph, CC BY-SA 2.0: Eirian Evans (Twickenham Road terrace, 2653716)
 - the other photographs named in the notes of `tools/survey/overrides_6100.json`, `6800`, `7500` and `8150`
 
+Shapes corrected later (storeys, roofs, gables, bays, windows) from these photographs, page numbers of Wikimedia Commons. None is included in the game:
+- Wikimedia Commons / Geograph, CC BY-SA 2.0: David Hillas (158358103), Steve Daniels (130038628), David Howard (125940497), Stacey Harris (106342665, 106342653), Jim Osley (113139840, 113147923), Oast House Archive (13640989), Peter Trimming (105705940, 105713622), Graeme Smith (108920252), Philip Halling (190746434)
+- Wikimedia Commons, CC BY-SA 4.0: Paul the Archivist (93752489)
+
 About 1,370 houses and blocks within 150 m of the R68 that the first building data lacked: outlines (c) OpenStreetMap contributors, ODbL 1.0. Their heights and roof shapes, and the eaves, ridges and roof forms of about 3,500 others along the route: Environment Agency laser survey, (c) Environment Agency copyright and/or database right 2012, 2022, Open Government Licence v3.0 (`tools/buildings_lidar.py`).

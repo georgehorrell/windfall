@@ -4,6 +4,7 @@ import { createHud } from './hud.js';
 import { Shift, timetable } from './game-shift.js';
 import { initSettings, settingsOut, store } from './ui-kit.js';
 import { pending } from '../core/assets.js';
+import { state as line } from '../core/fetch.js';
 import { clamp } from '../core/geo.js';
 
 /* Turn on to offer every route, direction and length from the title screen. ?full does the same for one visit. */
@@ -11,7 +12,7 @@ export const FULL_ROUTES = false;
 const FIRST = [{ route: 'R68-in', from: 19, to: 26, name: 'Teddington Lock to Twickenham' }, { route: 'R68-in', from: 16, to: 26, name: 'Broad Street to Twickenham' }];
 
 const bus = window.__bus, SHOT = bus && bus.q.has('shot');
-if (bus && !SHOT) { const L = loading(); L.set(.12); let n = 0; bus.on('load', d => { if (d.what === 'map') L.set(.12 * d.p, 'map'); else { n++; L.set(.12 + .33 * clamp(d.p, 0, 1), d.what); } }); bus.on('fatal', () => L.fail('Something would not load. Check the connection and open the game again.')); }
+if (bus && !SHOT) { const L = loading(); L.set(.12); let n = 0; bus.on('load', d => { if (d.what === 'map') L.set(.12 * d.p, 'map'); else { n++; L.set(.12 + .33 * clamp(d.p, 0, 1), d.what); } }); let seen = -1, since = 0; const watch = setInterval(() => { const k = n + pending.done * 100; if (window.__started || L.e.classList.contains('ready') || L.e.classList.contains('fail')) return clearInterval(watch); if (k !== seen) { seen = k; since = 0; } else if (++since >= 10) L.slow(`Slow connection, ${(line.bytes / 1e6).toFixed(0)} MB so far`); }, 1000); bus.on('fatal', () => L.fail('Something would not load. Check the connection.')); }
 
 export async function create(ctx) {
   initSettings(ctx); const input = ctx.mods.input, sound = () => ctx.mods.sound, drive = () => ctx.mods.drive, S = ctx.settings;
@@ -45,6 +46,7 @@ export async function create(ctx) {
     ctx.emit('shift:start', { shift: shift.pub }); ctx.emit('cam', { cam: b.cam });
     shift.spawn(shift.pub.next); shift.spawn(shift.pub.next + 1); if (shift.next0) shift.startAtStop();
     if (!o.instant) { menu.veil(true, 'Bringing the bus round'); ctx.hold = true; await within(ctx.stream.settle(b.x, b.y, b.h, () => {}, true), 25); await shaders(); ctx.hold = false; }
+    if (ctx.missing.length) { ctx.emit('toast', { text: 'Some things did not load. Open the game again on a better connection' }); ctx.missing.length = 0; }
     coach = S.tips && !store.get('coached', false) && !SHOT ? new Coach() : null; lull = 0;
     menu.hide(); setPhase('drive'); if (!o.instant) { await new Promise(r => setTimeout(r, 120)); menu.veil(false); say(`${e.hour < 12 ? 'Morning' : e.hour < 17 ? 'Afternoon' : 'Evening'}, ${r.route}. Control here. Leave when you're ready.`); }
     return shift;
@@ -130,10 +132,11 @@ export async function create(ctx) {
 
   /* ---------- opening ---------- */
   document.body.dataset.phase = ctx.phase; if (!SHOT) scene();
+  const had = !!navigator.serviceWorker?.controller; if (had) offline(ctx);      // a returning player: look for a new version at once, so it can be swapped in behind the loading screen. The first time, keeping files for later waits until the game is up
   ctx.on('ready', async () => {
     ctx.emit('settings', settingsOut(ctx)); document.body.dataset.phase = ctx.phase; if (SHOT) return;
     const L = loading(), b = ctx.state.bus, base = pending.done; const tick = p => { const a = pending.total > base ? (pending.done - base) / (pending.total - base) : 1; L.set(.45 + .55 * (.8 * p + .2 * a), p < .5 ? 'Laying out Teddington' : p < .85 ? 'Filling the high street' : 'Sweeping up the leaves'); };
-    ctx.hold = true; await within(ctx.stream.settle(b.x, b.y, b.h, tick, true), 60); await shaders(); ctx.hold = false; ctx.emit('loaded', {}); L.ready(); offline(ctx);
+    ctx.hold = true; await within(ctx.stream.settle(b.x, b.y, b.h, tick, true), 60); await shaders(); ctx.hold = false; ctx.emit('loaded', {}); L.ready(); if (!had) offline(ctx);
     let went = false; function go() { if (went) return; went = true; input.captures.splice(input.captures.indexOf(any), 1); try { const s = sound(); if (s && s.unlock) s.unlock(); } catch (e) { ctx.warn('unlock', e); } awake(); L.gone(); menu.title(); window.__started = true; }
     const any = () => { go(); return true; }; input.captures.unshift(any); L.e.addEventListener('click', go);
     addEventListener('keydown', go, { once: true }); if (ctx.q.has('autostart')) go();

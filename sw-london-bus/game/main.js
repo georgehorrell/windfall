@@ -1,6 +1,7 @@
 import { initAssets } from './core/assets.js';
 import * as THREE from 'three';
 import { loadBase } from './core/data.js';
+import { steadyFetch } from './core/fetch.js';
 import { askEarly } from './core/early.js';
 import { Streamer } from './core/stream.js';
 
@@ -24,11 +25,13 @@ const MODULES = [
   ['script', () => import('./play/script.js')],
   ['game', () => import('./play/game.js')],
 ];
+const NEEDED = new Set(['input', 'light', 'ground', 'net', 'buildings', 'bus', 'drive', 'game']);      // without one of these there is no game: say so instead of opening half of it
+steadyFetch();
 const DEV = q.has('dev') || q.has('shot');
 const handlers = {};
 const warned = new Set();
 const ctx = window.__bus = {
-  THREE, q, dev: DEV, mods: {}, phase: 'boot', time: 0, quality: { tier: 1, scale: 1 },
+  THREE, q, dev: DEV, mods: {}, missing: [], phase: 'boot', time: 0, quality: { tier: 1, scale: 1 },
   on(t, f) { (handlers[t] ||= []).push(f); return () => handlers[t].splice(handlers[t].indexOf(f), 1); },
   emit(t, d) { for (const f of handlers[t] || []) try { f(d); } catch (e) { ctx.warn(t, e); } },
   warn(w, e) { const k = w + (e && e.message); if (warned.has(k)) return; warned.add(k); console.error('[' + w + ']', e && e.stack || e); },
@@ -47,15 +50,16 @@ async function boot() {
   ctx.scene = new THREE.Scene(); ctx.camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, .08, 2500); ctx.scene.add(ctx.camera);
   addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight, false); ctx.camera.aspect = innerWidth / innerHeight; ctx.camera.updateProjectionMatrix(); ctx.emit('resize'); });
   ctx.stream = new Streamer(ctx);
+  const code = Promise.all(MODULES.map(async ([n, f]) => {                 // first, because the loading screen is in one of them
+    if (only && !only.includes(n) || skip.includes(n)) return null;
+    try { return [n, await f()]; } catch (e) { ctx.warn('import ' + n, e); return null; }
+  })); await import('./play/game.js').catch(() => {});
   ctx.data = await loadBase(p => ctx.emit('load', { what: 'map', p }));
   if (!only) askEarly(ctx);
   const order = [];
-  const got = await Promise.all(MODULES.map(async ([n, f]) => {
-    if (only && !only.includes(n) || skip.includes(n)) return null;
-    try { return [n, await f()]; } catch (e) { ctx.warn('import ' + n, e); return null; }
-  }));
+  const got = await code;
   for (const g of got) if (g) {
-    try { const m = await g[1].create(ctx); ctx.mods[g[0]] = m; order.push([g[0], m]); if (m.loadCell) { m.name ||= g[0]; ctx.stream.add(m); } } catch (e) { ctx.warn('create ' + g[0], e); }
+    try { const m = await g[1].create(ctx); ctx.mods[g[0]] = m; order.push([g[0], m]); if (m.loadCell) { m.name ||= g[0]; ctx.stream.add(m); } } catch (e) { ctx.warn('create ' + g[0], e); if (NEEDED.has(g[0]) && !DEV && !only) throw e; ctx.missing.push(g[0]); }
     ctx.emit('load', { what: g[0], p: order.length / got.length });
   }
   if (!ctx.mods.light) { ctx.scene.background = new THREE.Color(0x9fb4c4); ctx.scene.add(new THREE.HemisphereLight(0xcfdcec, 0x55504a, 2)); const s = new THREE.DirectionalLight(0xffe9c8, 3); s.position.set(1, .7, .6); ctx.scene.add(s); }

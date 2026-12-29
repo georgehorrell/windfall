@@ -71,7 +71,7 @@ export async function create(ctx) {
     setTier(n) { if (n === Q.tier) return; Q.tier = n; },
   };
   ctx.on('bus:placed', () => { snap = true; }); ctx.on('shift:start', () => { snap = true; }); ctx.on('settings', s => { Q.control.settings(s); });
-  const rate = +(q.get('rate') ?? 1), prime = createPrimer(ctx);
+  const rate = +(q.get('rate') ?? 1), prime = createPrimer(ctx); ctx.rehearse(lamps.prepare);
 
   function weather(dt) {
     const W = WEATHER[env.weather] || WEATHER.clear; if (snap) { for (const k of KEYS) w[k] = W[k]; env.wet = w.wet; }
