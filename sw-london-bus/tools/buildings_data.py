@@ -11,7 +11,8 @@ body = [style, wall, roof, seed, z0_cm, bottom, base, eaves, storeys, flags, wal
  flags: 1 shop, 2 end of terrace or semi, 4 in a terrace, 8 flat roof, 16 upper part of another body, 32 rear part, 64 roof made of overlapping wings
  two more items: overrides for the mesher (or 0), and the plot in front [metres from the front wall to the back of the footway x 10, height of the footway above z0 in cm, start and end of the gap in the garden wall along the front wall (-1, -1: there is no wall yet)]; flag 64 adds the outline [[x,y]...]
 
-OVERRIDES  tools/buildings_overrides.json : a list of facts read from photographs. Every field is optional except "at" (or "id").
+OVERRIDES  three sources, later ones win field by field: tools/survey/overrides_*.json (2019 street photographs; for one building in two files the higher confidence counts),
+ tools/buildings_detail.json (what a camera view showed that the survey could not say) and tools/buildings_overrides.json (corrections by hand). Each is a list of facts read from photographs. Every field is optional except "at" (or "id").
  at        [x, y] any point inside the footprint, world metres.   id  "x_y", the id printed by  tools/buildings_data.py --list  (tools/buildings_r68.json)
  to        [x, y] a second point: the entry applies to every building whose centre is within 9 m of the line from at to to (a terrace)
  note      free text, e.g. which photo it came from
@@ -27,8 +28,13 @@ OVERRIDES  tools/buildings_overrides.json : a list of facts read from photograph
  trim      "#.." stonework or painted dressings;  joinery "#.." frames, bargeboards;  quoins true;  band true (string course)
  dormers   {"front": n, "rear": n, "kind": "gable|box"};  rooflights n;  chimneys n (0 = none);  pots n
  shopfront false | [{"name": "...from signs.json", "kind": n}, ...] one per unit left to right
+ mansard   {"h": m, "in": m, "flank": true}  steep slopes on the open sides with a hidden flat top;  atticWindows [at...] or atticEvery m, atticKind flat|gable;  zinc true
+ gables    [{"at", "w", "up": wall above the eaves, "rise", "shape": tri|clip|round|shaped, "cap": stone|wood, "capColour", "wall", "wallColour", "win": [n, w, h, height above the eaves], "panel": "#..", "proj": m}]
+ worldGables the same with "p": [x, y] on any wall;  bays also take "from": first floor of an oriel, "colour", "panel", "gableWall", "top": "pediment"
+ cornice, piers, finials, parapetColour, bandColour "#..";  render_band ["#..", height];  centre {"from", "to", "wall", "wallColour"};  turret {"at", "r", "h"};  tower {"at", "w", "h", "wall"}
+ heads "round" or "round1" (first floor only);  timber "#..";  basement 1;  roofColour "#..";  dormers.w m, dormers.kind gable|box|round;  front_wall [[x, y], [x, y]] the wall that floors, bays and door describe;  maxrise m
  front     {"boundary": "wall|wallhedge|hedge|wallrail|fence|laurel|open", "drive": true, "path": true, "surface": "block|gravel|tarmac|slab"}   (boundary is passed on in fronts.json.gz)"""
-import sys, os, glob, json, gzip, math, collections, zlib, numpy as np
+import sys, os, re, glob, json, gzip, math, collections, zlib, numpy as np
 from shapely.geometry import Polygon, LineString, Point, MultiPolygon
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
@@ -38,7 +44,7 @@ ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.pat
 rd = lambda p: json.load(gzip.open(os.path.join(ROOT, p)))
 B = rd('data/buildings.json.gz'); R = rd('data/roads.json.gz'); SF = rd('data/surface.json.gz'); RT = rd('data/routes.json.gz')
 if QUICK:
-    _l = rd('game/data/drives.json.gz')['R68-in']['line']; _g = LineString([(_l[i] / 10, _l[i + 1] / 10) for i in range(0, len(_l), 2)]); _p = [_g.interpolate(s_) for s_ in range(4900, 9000, 20)]
+    _l = rd('game/data/drives.json.gz')['R68-in']['line']; _g = LineString([(_l[i] / 10, _l[i + 1] / 10) for i in range(0, len(_l), 2)]); _p = [_g.interpolate(s_) for s_ in range(3800, 9000, 20)]
     KEEP = {'%d_%d' % ((p.x + a) // 250, (p.y + b) // 250) for p in _p for a in (-90, 0, 90) for b in (-90, 0, 90)}; near = {'%d_%d' % (int(k.split('_')[0]) + i, int(k.split('_')[1]) + j) for k in KEEP for i in (-1, 0, 1) for j in (-1, 0, 1)}; B['cells'] = {k: v for k, v in B['cells'].items() if k in near}
 OUT = os.path.join(ROOT, 'game/data/buildings'); os.makedirs(OUT, exist_ok=True)
 tj = json.load(open(os.path.join(ROOT, 'game/data/terrain.json'))); T = np.frombuffer(gzip.open(os.path.join(ROOT, 'game/data/terrain.i16.gz')).read(), '<i2').reshape(tj['height'], tj['width'])
@@ -72,7 +78,7 @@ SHOPS = {'Broad Street': None, 'High Street': None, 'Church Street': (0, 1700, 4
  'Priory Road': None, 'Milton Road': None, 'Ashley Road': None, 'Richmond Road': (300, 1950, 1300, 2700), 'St Margarets Road': (900, 2400, 1700, 3000), 'Saint Margarets Road': (900, 2400, 1700, 3000), 'Sandycombe Road': None, 'Church Lane': None, 'Lower Richmond Road': None, 'Castelnau': None, 'Barnes High Street': None}
 MAIN = {'Broad Street', 'High Street', 'King Street', 'York Street', 'London Road', 'Heath Road', 'George Street', 'Hill Street', 'The Quadrant', 'Clarence Street', 'Eden Street', 'Upper Richmond Road West', 'Church Street', 'Church Road', 'Thames Street', 'Sheen Road', 'Kew Road'}
 # landmarks: name, a point inside the footprint, whether everything touching it goes too
-SPECIAL = [('stalbans', 410, -207), ('stmary', 352, -170)]
+SPECIAL = [('stalbans', 410, -207), ('stmary', 352, -170), ('bank', -370, -446), ('zinc', -392, -421)]
 
 # ---- bodies
 class Body: pass
@@ -103,7 +109,7 @@ def gable(ps, a, ev, H):
     return o
 def hip(ps, ev, H):                                          # planes from every side of a convex outline
     q = Polygon(ps); h = q.convex_hull
-    if h.area > q.area * 1.12: return None
+    if h.area > q.area * 1.05 or h.area > q.area + 5: return None
     E = orient(h.simplify(.25)); n = len(E)
     if n > 9: return None
     L = []
@@ -346,9 +352,11 @@ for o in bodies:
 print('styles', dict(cnt))
 
 # ---- facts from photographs
+CHECKED = (3840, 4200, 4600, 5000, 5380, 5760)               # sections the checkers have signed off; add 6100, 6800, 7500, 8150 when they are
 def survey():                                                # facts from the 2019 street photographs, then tools/buildings_detail.json, then hand corrections
     best = {}; conf = lambda o: max([v.get('confidence') or 0 for v in (o, o.get('survey') or {}, o.get('extra') or {})]); pre = []
     for f in sorted(glob.glob(os.path.join(ROOT, 'tools/survey/overrides_*.json'))):
+        if int(re.findall(r'\d+', os.path.basename(f))[0]) not in CHECKED: continue
         try: d = json.load(open(f))
         except ValueError as e: print('unreadable', f, e); continue
         for o in d:
@@ -362,15 +370,40 @@ STYLES = dict(victorian=VIC, edwardian=EDW, thirties=THIRTIES, postwar=POSTWAR, 
 FLOOR = {VIC: 3.0, EDW: 2.9, THIRTIES: 2.65, POSTWAR: 2.7, PARADE: 3.2, MODERN: 2.9, SHED: 2.6, PLAIN: 3.0}
 bido = lambda o: '%d_%d' % (round(o.q.centroid.x), round(o.q.centroid.y)); tr = STRtree([o.q for o in bodies]); idx = {bido(o): o for o in bodies}; used = 0
 SIGNK = [v[1] for v in json.load(open(os.path.join(ROOT, 'game/assets/buildings/signs.json')))]; SIGNN = [v[0] for v in json.load(open(os.path.join(ROOT, 'game/assets/buildings/signs.json')))]
+def rim(o, d, h, flank=False): return any(rim1(o, d, h, flank, t) for t in (.35, .8, 1.5))
+def rim1(o, d, h, flank, tol):                                 # slopes rising d metres inwards from the open sides, with a flat top nobody sees: mansards, and roofs too deep for a ridge
+    q = o.q.simplify(tol); q = q if q.geom_type == 'Polygon' and q.area > .9 * o.q.area else o.q; R_ = orient(q); n = len(R_); sl = []
+    for i in range(n):
+        a, b = R_[i], R_[(i + 1) % n]; L = LineString([a, b]); w = 0
+        for e in o.E:
+            if e.code >= 2 or flank and e.code == 1: w += LineString([e.a, e.b]).buffer(.4).intersection(L).length
+        sl.append(w > .5 * L.length)
+    for _ in range(6):
+        W = []
+        for i in range(n):
+            p, v, r = R_[i - 1], R_[i], R_[(i + 1) % n]; D = []
+            for (a, b), k in (((p, v), sl[i - 1]), ((v, r), sl[i])): l = math.dist(a, b); D.append(((b[1] - a[1]) / l, -(b[0] - a[0]) / l, d if k else 0.))
+            (a1, b1, d1), (a2, b2, d2) = D; c = a1 * b2 - a2 * b1
+            if abs(c) < .12: m = max(d1, d2); W.append((v[0] - a1 * m, v[1] - b1 * m))
+            else: W.append((v[0] + (-d1 * b2 + d2 * b1) / c, v[1] + (-a1 * d2 + a2 * d1) / c))
+        t = Polygon(W); ok = t.is_valid and t.area > 2 and t.exterior.is_ccw and o.q.buffer(.5).contains(t) and all((W[(i + 1) % n][0] - W[i][0]) * (R_[(i + 1) % n][0] - R_[i][0]) + (W[(i + 1) % n][1] - W[i][1]) * (R_[(i + 1) % n][1] - R_[i][1]) > -1e-6 for i in range(n))
+        if ok: break
+        d *= .72; h *= .86
+    if not ok or not any(sl): return False
+    ev = o.eaves; o.roofs = [[(*R_[i], ev), (*R_[(i + 1) % n], ev), (*W[(i + 1) % n], ev + h), (*W[i], ev + h)] for i in range(n) if sl[i]] + [[(*w, ev + h) for w in W]]
+    o.multi = False; o.kind = 'hipped'; o.top = ev + h; o.rim = True; return True
 def retop(o, ov):
     rt_ = ov.get('roofType', 'keep'); had = bool(o.roofs)
     if 'eaves' in ov or 'storeys' in ov:
         e = ov.get('eaves') or ov['storeys'] * FLOOR[o.style] + (.25 if o.style in (VIC, EDW) else .1); d = e - o.eaves; o.roofs = [[(x, y, z + d) for x, y, z in g] for g in o.roofs]; o.rg = [tuple((x, y, z + d) for x, y, z in s) for s in o.rg] if o.rg else o.rg; o.eaves = e; o.top += d
+    if ov.get('mansard'): M = ov['mansard']; o.ov['rim'] = 1; return rim(o, M.get('in', 1.1), M.get('h', 3), M.get('flank', False)) or print('mansard failed', bido(o))
     if rt_ == 'keep' and 'pitch' not in ov: return
     p = ov.get('pitch', 35); f = o.front; a = math.atan2(f.b[1] - f.a[1], f.b[0] - f.a[0]) if f is not None else o.ang
     if ov.get('ridge') == 'across': a += math.pi / 2
     if rt_ == 'flat': o.roofs = []; o.multi = False; o.kind = 'flat'; o.top = o.eaves; return
     c = (-math.sin(a), math.cos(a)); s = [x * c[0] + y * c[1] for x, y in o.ring]; rise = (max(s) - min(s)) / 2 * math.tan(math.radians(p)); o.multi = False
+    if (rise > ov.get('maxrise', 5.2) or o.q.area < .8 * o.q.minimum_rotated_rectangle.area) and o.q.area > 60 and rim(o, 3.8 / math.tan(math.radians(p)), 3.8): return
+    rise = min(rise, ov.get('maxrise', 5.2))
     if rt_ == 'hip' or rt_ == 'keep' and o.kind == 'hipped':
         g = hip(o.ring, o.eaves, min(rise, 6))
         if g: o.roofs = g; o.kind = 'hipped'; o.top = o.eaves + rise
@@ -378,6 +411,28 @@ def retop(o, ov):
     else: o.roofs = gable(o.ring, a, o.eaves, rise); o.kind = 'gabled'; o.top = o.eaves + rise; o.ang = a
 for o in bodies:                                             # two floors need more height than the source gives many small houses
     if not o.upper and not o.rear and not o.shop and o.bid not in stacked and o.style in (VIC, EDW, THIRTIES) and 3.7 < o.eaves < 5.1 and o.q.area > 42 and o.front is not None and near110.contains(o.q.centroid): retop(o, dict(eaves=5.2 if o.style == THIRTIES else 5.6))
+HEX = re.compile('#[0-9a-fA-F]{6}'); NAMED = dict(black='#1c1c1e', white='#efeeea', cream='#e8dfc6', grey='#8c8f92', navy='#1f2a4c', blue='#2b57a0', green='#2c5a3e', red='#a8302a', yellow='#dcb43c', turquoise='#5fb7b4', brown='#5a4030', maroon='#5c2226', striped=None)
+def colour(t):
+    m = HEX.search(str(t or ''))
+    if m: return m.group(0)
+    return next((v for w in re.findall('[a-z]+', str(t or '').lower()) for k, v in NAMED.items() if w == k and v), 0)
+def polish(o, ov):                                           # free-text survey fields -> the few the mesher understands
+    x = ov.get('extra') or {}; sv = ov.get('survey') or {}; O = o.ov; pre = O.get; el = x.get('elevation')
+    for k in ('extra', 'survey', 'confidence', 'elevation', 'mansardNote'): O.pop(k, None)
+    rc = x.get('roofColour') or sv.get('roofColour')
+    if rc and HEX.search(str(rc)): O['roofColour'] = HEX.search(rc).group(0)
+    if str(x.get('windowHeads', '')).startswith('round') and 'top floor' not in str(x['windowHeads']): O['heads'] = 'round'
+    if 'round' in str(x.get('dormerShape', '')): O['dormers'] = {**O.get('dormers', {}), 'kind': 'round'}
+    if x.get('basementWindows'): O['basement'] = 1
+    if 'mansard' in str(x.get('roof', '')) and 'mansard' not in O and 'mansard' not in ov: O['mansard'] = ov['mansard'] = dict(h=3.2, **{'in': 1.5})
+    el = ov.get('front_wall') or (isinstance(el, dict) and el.get('wall'))
+    if el:
+        a, b = el[0], el[-1]; m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); e = min((e for e in o.E if e.l > 1.5), key=lambda e: math.dist(e.m, m) + abs(e.l - math.dist(a, b)) * .3, default=None)
+        if e is not None:
+            if e.code < 3: e.code = 4; e.kerb = kerb(Point(e.m)); e.street = o.front.street if o.front is not None else ''
+            o.front = e
+    sf = ov.get('shopfront')
+    if isinstance(sf, list): O['sf'] = [[colour(u.get('fasciaColour') or u.get('fascia') or (sv.get('fascia') if len(sf) == 1 or not isinstance(sv.get('fascia'), list) else 0)), colour(u.get('letterColour') or u.get('lettering')), colour(u.get('frame')), colour(u.get('stallColour') or u.get('stall') or sv.get('stallRiser')), (colour(u.get('awning') or sv.get('awning')) or '#4a4c50') if (u.get('awning') or sv.get('awning')) and not re.search('retracted|none|strip$|cassette', str(u.get('awning') or sv.get('awning'))) else 0, 1 if 'strip' in str(u.get('awning')) else 0] for u in sf]
 lost = []
 for ov in OV:
     if 'to' in ov: ln = LineString([ov['at'], ov['to']]); hit = [bodies[j] for j in tr.query(ln.buffer(9)) if bodies[j].q.centroid.distance(ln) < 9]
@@ -388,6 +443,7 @@ for ov in OV:
     used += 1
     for o in hit:
         o.ov = {**getattr(o, 'ov', {}), **{k: v for k, v in ov.items() if k not in ('at', 'to', 'id', 'note')}}
+        polish(o, ov)
         if 'style' in ov: o.style = STYLES[ov['style']]
         if 'wall' in ov: o.wall = WALLS[ov['wall']]
         if 'roof' in ov: o.roof = dict(slate=SLATE, clay=CLAY, felt=FELT)[ov['roof']]
@@ -479,6 +535,7 @@ for o in bodies:
         cells[o.key].append([o.style, o.wall, o.roof, o.seed, int(z0 * 100), dm(min(gz) - z0 - .5), dm(o.base), dm(o.eaves), 1, 0, [v for x, y in o.ring for v in (dm(x - X), dm(y - Y))], [], [], [], name]); continue
     W = []
     for e in o.E:
+        if e is f and hasattr(o, 'ov'): o.ov['fi'] = len(W)
         if e.code == 0 or e.l < .04: continue
         prof = []
         if o.rp:
@@ -496,15 +553,15 @@ for o in bodies:
         for i in range(len(h)): a, b = h[i], h[(i + 1) % len(h)]; W.append([dm(a[0] - X), dm(a[1] - Y), dm(b[0] - X), dm(b[1] - Y), 2, dm(o.base), 0])
     rg = o.rg if o.multi else ridges(o) if o.rp else []; ch = []
     if o.style in (VIC, EDW, THIRTIES, PARADE) and not o.upper and not o.rear and o.q.area > 34 and o.eaves > 4.4:
-        lv = [(p, q) for p, q in rg if abs(p[2] - q[2]) < .3 and max(p[2], q[2]) > o.top - .5]
+        lv = [] if getattr(o, 'rim', 0) else [(p, q) for p, q in rg if abs(p[2] - q[2]) < .3 and max(p[2], q[2]) > o.top - .5]
         if lv:
             p, q = max(lv, key=lambda s: math.dist(s[0][:2], s[1][:2])); l = math.dist(p[:2], q[:2]); d = ((q[0] - p[0]) / l, (q[1] - p[1]) / l)
             if d[0] * .8 + d[1] < 0: p, q, d = q, p, (-d[0], -d[1])
             ends = [(p, d)] + ([(q, (-d[0], -d[1]))] if (o.nb == 0 or l > 9) and o.style != PARADE else [])
             for e_, u in ends: k = .35 if l > 2 else 0; ch.append([dm(e_[0] + u[0] * k - X), dm(e_[1] + u[1] * k - Y), dm(e_[2]), round(math.degrees(math.atan2(u[0], -u[1]))) % 180, 2 + o.seed % 5 if o.style != THIRTIES else 1 + o.seed % 3])
-        elif f is not None and o.nb: # flat or butterfly: stack on the party wall
-            pw = [e for e in o.E if e.code < 2 and e.l > 4]
-            if pw: e = pw[0]; ch.append([dm(e.m[0] - e.n[0] * .3 - X), dm(e.m[1] - e.n[1] * .3 - Y), dm(o.eaves + .3), round(math.degrees(math.atan2(e.b[1] - e.a[1], e.b[0] - e.a[0]))) % 180, 3 + o.seed % 4])
+        elif f is not None and (o.nb or getattr(o, 'rim', 0)): # flat or butterfly: stack on the party wall
+            pw = [e for e in o.E if e.code < (3 if getattr(o, 'rim', 0) else 2) and e.l > 4]
+            if pw: e = pw[0]; ch.append([dm(e.m[0] - e.n[0] * .3 - X), dm(e.m[1] - e.n[1] * .3 - Y), dm((o.top if getattr(o, 'rim', 0) else o.eaves) + .3), round(math.degrees(math.atan2(e.b[1] - e.a[1], e.b[0] - e.a[0]))) % 180, 3 + o.seed % 4])
     n = getattr(o, 'ov', {}).get('storeys') or (1 if o.eaves - o.base < 4.5 and not o.shop else 0) or max(1, round(o.eaves - o.base) and round((o.eaves - o.base) / {VIC: 3.0, EDW: 2.9, THIRTIES: 2.65, POSTWAR: 2.75, PARADE: 3.15, MODERN: 2.9, SHED: 2.8}.get(o.style, 2.9)))
     fl = (1 if o.shop else 0) | (2 if o.nb == 1 else 0) | (4 if o.nb >= 1 else 0) | (0 if o.rp or o.multi else 8) | (64 if o.multi else 0) | (16 if o.upper else 0) | (32 if o.rear else 0)
     flatring = [] if o.rp or o.multi else [[v for x, y in o.ring for v in (dm(x - X), dm(y - Y), dm(o.eaves))]]

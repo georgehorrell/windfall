@@ -1,0 +1,1719 @@
+[
+{
+"id": "149_-318",
+"mansard": {
+"h": 3.4,
+"in": 1.5
+},
+"parapet": 0,
+"band": true,
+"gables": [
+{
+"at": 0.3,
+"w": 3.0,
+"up": 1.3,
+"rise": 1.9,
+"cap": "stone",
+"capColour": "#8a3a2c",
+"win": [
+3,
+0.62,
+1.35,
+0.15
+],
+"panel": "#b0583e"
+}
+],
+"atticWindows": [
+0.78
+],
+"pilasters": true,
+"wallColour": "#7d3428",
+"cornice": "#e6e0d0"
+},
+{
+"id": "154_-316",
+"mansard": {
+"h": 3.4,
+"in": 1.5
+},
+"parapet": 0,
+"band": true,
+"gables": [
+{
+"at": 0.3,
+"w": 3.0,
+"up": 1.3,
+"rise": 1.9,
+"cap": "stone",
+"capColour": "#8a3a2c",
+"win": [
+3,
+0.62,
+1.35,
+0.15
+],
+"panel": "#b0583e"
+}
+],
+"atticWindows": [
+0.78
+],
+"pilasters": true,
+"wallColour": "#7d3428",
+"cornice": "#e6e0d0"
+},
+{
+"id": "160_-315",
+"mansard": {
+"h": 3.4,
+"in": 1.5
+},
+"parapet": 0,
+"band": true,
+"gables": [
+{
+"at": 0.3,
+"w": 3.0,
+"up": 1.3,
+"rise": 1.9,
+"cap": "stone",
+"capColour": "#8a3a2c",
+"win": [
+3,
+0.62,
+1.35,
+0.15
+],
+"panel": "#b0583e"
+}
+],
+"atticWindows": [
+0.78
+],
+"pilasters": true,
+"wallColour": "#7d3428",
+"cornice": "#e6e0d0"
+},
+{
+"id": "166_-314",
+"mansard": {
+"h": 3.4,
+"in": 1.5
+},
+"parapet": 0,
+"band": true,
+"gables": [
+{
+"at": 0.3,
+"w": 3.0,
+"up": 1.3,
+"rise": 1.9,
+"cap": "stone",
+"capColour": "#8a3a2c",
+"win": [
+3,
+0.62,
+1.35,
+0.15
+],
+"panel": "#b0583e"
+}
+],
+"atticWindows": [
+0.78
+],
+"pilasters": true,
+"wallColour": "#7d3428",
+"cornice": "#e6e0d0"
+},
+{
+"id": "172_-312",
+"mansard": {
+"h": 3.4,
+"in": 1.5
+},
+"parapet": 0,
+"band": true,
+"gables": [
+{
+"at": 0.3,
+"w": 3.0,
+"up": 1.3,
+"rise": 1.9,
+"cap": "stone",
+"capColour": "#8a3a2c",
+"win": [
+3,
+0.62,
+1.35,
+0.15
+],
+"panel": "#b0583e"
+}
+],
+"atticWindows": [
+0.78
+],
+"pilasters": true,
+"wallColour": "#7d3428",
+"cornice": "#e6e0d0"
+},
+{
+"id": "177_-311",
+"mansard": {
+"h": 3.4,
+"in": 1.5
+},
+"parapet": 0,
+"band": true,
+"gables": [
+{
+"at": 0.3,
+"w": 3.0,
+"up": 1.3,
+"rise": 1.9,
+"cap": "stone",
+"capColour": "#8a3a2c",
+"win": [
+3,
+0.62,
+1.35,
+0.15
+],
+"panel": "#b0583e"
+}
+],
+"atticWindows": [
+0.78
+],
+"pilasters": true,
+"wallColour": "#7d3428",
+"cornice": "#e6e0d0"
+},
+{
+"id": "189_-309",
+"mansard": {
+"h": 3.4,
+"in": 1.5
+},
+"parapet": 0,
+"band": true,
+"gables": [
+{
+"at": 0.3,
+"w": 3.0,
+"up": 1.3,
+"rise": 1.9,
+"cap": "stone",
+"capColour": "#8a3a2c",
+"win": [
+3,
+0.62,
+1.35,
+0.15
+],
+"panel": "#b0583e"
+}
+],
+"atticWindows": [
+0.78
+],
+"pilasters": true,
+"wallColour": "#7d3428",
+"cornice": "#e6e0d0"
+},
+{
+"id": "195_-307",
+"mansard": {
+"h": 3.4,
+"in": 1.5
+},
+"parapet": 0,
+"band": true,
+"gables": [
+{
+"at": 0.3,
+"w": 3.0,
+"up": 1.3,
+"rise": 1.9,
+"cap": "stone",
+"capColour": "#8a3a2c",
+"win": [
+3,
+0.62,
+1.35,
+0.15
+],
+"panel": "#b0583e"
+}
+],
+"atticWindows": [
+0.78
+],
+"pilasters": true,
+"wallColour": "#7d3428",
+"cornice": "#e6e0d0"
+},
+{
+"id": "201_-306",
+"mansard": {
+"h": 3.4,
+"in": 1.5
+},
+"parapet": 0,
+"band": true,
+"gables": [
+{
+"at": 0.3,
+"w": 3.0,
+"up": 1.3,
+"rise": 1.9,
+"cap": "stone",
+"capColour": "#8a3a2c",
+"win": [
+3,
+0.62,
+1.35,
+0.15
+],
+"panel": "#b0583e"
+}
+],
+"atticWindows": [
+0.78
+],
+"pilasters": true,
+"wallColour": "#7d3428",
+"cornice": "#e6e0d0"
+},
+{
+"id": "207_-305",
+"mansard": {
+"h": 3.4,
+"in": 1.5
+},
+"parapet": 0,
+"band": true,
+"gables": [
+{
+"at": 0.3,
+"w": 3.0,
+"up": 1.3,
+"rise": 1.9,
+"cap": "stone",
+"capColour": "#8a3a2c",
+"win": [
+3,
+0.62,
+1.35,
+0.15
+],
+"panel": "#b0583e"
+}
+],
+"atticWindows": [
+0.78
+],
+"pilasters": true,
+"wallColour": "#7d3428",
+"cornice": "#e6e0d0"
+},
+{
+"id": "212_-304",
+"mansard": {
+"h": 3.4,
+"in": 1.5
+},
+"parapet": 0,
+"band": true,
+"gables": [
+{
+"at": 0.3,
+"w": 3.0,
+"up": 1.3,
+"rise": 1.9,
+"cap": "stone",
+"capColour": "#8a3a2c",
+"win": [
+3,
+0.62,
+1.35,
+0.15
+],
+"panel": "#b0583e"
+}
+],
+"atticWindows": [
+0.78
+],
+"pilasters": true,
+"wallColour": "#7d3428",
+"cornice": "#e6e0d0"
+},
+{
+"id": "218_-303",
+"mansard": {
+"h": 3.4,
+"in": 1.5
+},
+"parapet": 0,
+"band": true,
+"gables": [
+{
+"at": 0.3,
+"w": 3.0,
+"up": 1.3,
+"rise": 1.9,
+"cap": "stone",
+"capColour": "#8a3a2c",
+"win": [
+3,
+0.62,
+1.35,
+0.15
+],
+"panel": "#b0583e"
+}
+],
+"atticWindows": [
+0.78
+],
+"pilasters": true,
+"wallColour": "#7d3428",
+"cornice": "#e6e0d0"
+},
+{
+"id": "184_-310",
+"parapet": 0,
+"mansard": {
+"h": 2.2,
+"in": 1.5
+},
+"gables": [
+{
+"at": 0.45,
+"w": 3.6,
+"up": 1.2,
+"rise": 1.8,
+"shape": "round",
+"cap": "stone",
+"capColour": "#d8cdb4",
+"win": [
+2,
+0.8,
+1.3,
+0.15
+]
+}
+],
+"band": true,
+"wallColour": "#7d3428"
+},
+{
+"id": "237_-298",
+"gables": [
+{
+"at": 0.55,
+"w": 5.4,
+"up": 0.0,
+"rise": 3.0,
+"shape": "clip",
+"cap": "stone",
+"capColour": "#efede6",
+"win": [
+4,
+0.55,
+1.25,
+0.35
+]
+}
+],
+"piers": "#efede6",
+"bandColour": "#efede6",
+"wallColour": "#94402f"
+},
+{
+"id": "243_-294",
+"gables": [
+{
+"at": 0.55,
+"w": 5.4,
+"up": 0.0,
+"rise": 3.0,
+"shape": "clip",
+"cap": "stone",
+"capColour": "#efede6",
+"win": [
+4,
+0.55,
+1.25,
+0.35
+]
+}
+],
+"piers": "#efede6",
+"bandColour": "#efede6",
+"wallColour": "#94402f"
+},
+{
+"id": "249_-292",
+"gables": [
+{
+"at": 0.55,
+"w": 5.4,
+"up": 0.0,
+"rise": 3.0,
+"shape": "clip",
+"cap": "stone",
+"capColour": "#efede6",
+"win": [
+4,
+0.55,
+1.25,
+0.35
+]
+}
+],
+"piers": "#efede6",
+"bandColour": "#efede6",
+"wallColour": "#94402f"
+},
+{
+"id": "237_-298",
+"bays": [
+{
+"at": 0.55,
+"w": 2.7,
+"floors": 2,
+"kind": "cant",
+"from": 1,
+"colour": "#efede6",
+"top": "pediment"
+}
+]
+},
+{
+"id": "243_-294",
+"bays": [
+{
+"at": 0.5,
+"w": 2.7,
+"floors": 2,
+"kind": "cant",
+"from": 1,
+"colour": "#efede6",
+"top": "pediment"
+}
+]
+},
+{
+"id": "249_-292",
+"bays": [
+{
+"at": 0.5,
+"w": 2.7,
+"floors": 2,
+"kind": "cant",
+"from": 1,
+"colour": "#efede6",
+"top": "pediment"
+}
+]
+},
+{
+"id": "-438_-474",
+"roofType": "keep",
+"mansard": {
+"h": 3.6,
+"in": 2.6
+},
+"parapet": 0,
+"bays": [
+{
+"at": 0.5,
+"w": 2.7,
+"floors": 3,
+"kind": "cant",
+"from": 1,
+"colour": "#efeee8",
+"panel": "#d9d4c6",
+"gable": true,
+"gableWall": "#efeee8",
+"proj": 0.75
+}
+],
+"wallColour": "#7a3a2e",
+"pilasters": true,
+"dormers": {
+"front": 0,
+"rear": 0
+}
+},
+{
+"id": "-432_-470",
+"roofType": "keep",
+"mansard": {
+"h": 3.6,
+"in": 2.6
+},
+"parapet": 0,
+"bays": [
+{
+"at": 0.5,
+"w": 2.7,
+"floors": 3,
+"kind": "cant",
+"from": 1,
+"colour": "#efeee8",
+"panel": "#d9d4c6",
+"gable": true,
+"gableWall": "#efeee8",
+"proj": 0.75
+}
+],
+"wallColour": "#7a3a2e",
+"pilasters": true,
+"dormers": {
+"front": 0,
+"rear": 0
+}
+},
+{
+"id": "-426_-469",
+"roofType": "keep",
+"mansard": {
+"h": 3.6,
+"in": 2.6
+},
+"parapet": 0,
+"bays": [
+{
+"at": 0.5,
+"w": 2.7,
+"floors": 3,
+"kind": "cant",
+"from": 1,
+"colour": "#efeee8",
+"panel": "#d9d4c6",
+"gable": true,
+"gableWall": "#efeee8",
+"proj": 0.75
+}
+],
+"wallColour": "#7a3a2e",
+"pilasters": true,
+"dormers": {
+"front": 0,
+"rear": 0
+}
+},
+{
+"id": "-419_-470",
+"roofType": "keep",
+"mansard": {
+"h": 3.6,
+"in": 2.6
+},
+"parapet": 0,
+"bays": [
+{
+"at": 0.5,
+"w": 2.7,
+"floors": 3,
+"kind": "cant",
+"from": 1,
+"colour": "#efeee8",
+"panel": "#d9d4c6",
+"gable": true,
+"gableWall": "#efeee8",
+"proj": 0.75
+}
+],
+"wallColour": "#7a3a2e",
+"pilasters": true,
+"dormers": {
+"front": 0,
+"rear": 0
+}
+},
+{
+"id": "-414_-467",
+"mansard": {
+"h": 3.0,
+"in": 1.6
+},
+"parapet": 0.5,
+"wallColour": "#6b3a2f"
+},
+{
+"id": "-411_-462",
+"mansard": {
+"h": 3.0,
+"in": 1.6
+},
+"parapet": 0.5,
+"wallColour": "#6b3a2f"
+},
+{
+"id": "-402_-460",
+"mansard": {
+"h": 4.2,
+"in": 3.0
+},
+"parapet": 0,
+"gables": [
+{
+"at": 0.16,
+"w": 4.2,
+"up": 0.3,
+"rise": 3.2,
+"cap": "stone",
+"capColour": "#d9cfb8",
+"win": [
+2,
+0.7,
+1.4,
+0.3
+]
+},
+{
+"at": 0.84,
+"w": 4.2,
+"up": 0.3,
+"rise": 3.2,
+"cap": "stone",
+"capColour": "#d9cfb8",
+"win": [
+2,
+0.7,
+1.4,
+0.3
+]
+}
+],
+"bays": [
+{
+"at": 0.16,
+"w": 3.0,
+"floors": 2,
+"kind": "cant",
+"from": 1,
+"colour": "#efeee8"
+},
+{
+"at": 0.84,
+"w": 3.0,
+"floors": 2,
+"kind": "cant",
+"from": 1,
+"colour": "#efeee8"
+}
+],
+"band": true,
+"trim": "#ddd2b8"
+},
+{
+"id": "-474_-434",
+"eaves": 7.3,
+"storeys": 2,
+"parapet": 0,
+"roofType": "keep",
+"mansard": {
+"h": 3.1,
+"in": 1.0,
+"flank": false
+},
+"zinc": true,
+"atticEvery": 2.9,
+"atticKind": "flat",
+"render_band": [
+"#cfc6b2",
+0.95
+],
+"wallColour": "#8d5a43"
+},
+{
+"id": "-463_-434",
+"eaves": 7.3,
+"storeys": 2,
+"parapet": 0,
+"roofType": "keep",
+"mansard": {
+"h": 3.1,
+"in": 1.0,
+"flank": false
+},
+"zinc": true,
+"atticEvery": 2.9,
+"atticKind": "flat",
+"render_band": [
+"#cfc6b2",
+0.95
+],
+"wallColour": "#8d5a43"
+},
+{
+"id": "-455_-435",
+"eaves": 7.3,
+"storeys": 2,
+"parapet": 0,
+"roofType": "keep",
+"mansard": {
+"h": 3.1,
+"in": 1.0,
+"flank": false
+},
+"zinc": true,
+"atticEvery": 2.9,
+"atticKind": "flat",
+"render_band": [
+"#cfc6b2",
+0.95
+],
+"wallColour": "#8d5a43"
+},
+{
+"id": "-445_-434",
+"eaves": 7.3,
+"storeys": 2,
+"parapet": 0,
+"roofType": "keep",
+"mansard": {
+"h": 3.1,
+"in": 1.0,
+"flank": false
+},
+"zinc": true,
+"atticEvery": 2.9,
+"atticKind": "flat",
+"render_band": [
+"#cfc6b2",
+0.95
+],
+"wallColour": "#8d5a43"
+},
+{
+"id": "-432_-431",
+"eaves": 7.3,
+"storeys": 2,
+"parapet": 0,
+"roofType": "keep",
+"mansard": {
+"h": 3.1,
+"in": 1.0,
+"flank": false
+},
+"zinc": true,
+"atticEvery": 2.9,
+"atticKind": "flat",
+"render_band": [
+"#cfc6b2",
+0.95
+],
+"wallColour": "#8d5a43"
+},
+{
+"id": "-462_-473",
+"mansard": {
+"h": 4.0,
+"in": 1.7
+},
+"parapet": 0,
+"gables": [
+{
+"at": 0.5,
+"w": 3.4,
+"up": 1.5,
+"rise": 1.3,
+"shape": "shaped",
+"cap": "stone",
+"capColour": "#eceae2",
+"wall": "render",
+"wallColour": "#eae7dd",
+"win": [
+3,
+0.62,
+1.5,
+0.2
+]
+}
+],
+"dormers": {
+"front": 0,
+"rear": 0
+},
+"piers": "#e4ddca"
+},
+{
+"id": "-459_-468",
+"mansard": {
+"h": 4.0,
+"in": 1.7
+},
+"parapet": 0,
+"gables": [
+{
+"at": 0.5,
+"w": 3.4,
+"up": 1.5,
+"rise": 1.3,
+"shape": "shaped",
+"cap": "stone",
+"capColour": "#eceae2",
+"wall": "render",
+"wallColour": "#eae7dd",
+"win": [
+3,
+0.62,
+1.5,
+0.2
+]
+}
+],
+"dormers": {
+"front": 0,
+"rear": 0
+},
+"piers": "#e4ddca"
+},
+{
+"id": "-453_-474",
+"mansard": {
+"h": 4.0,
+"in": 1.7
+},
+"parapet": 0,
+"gables": [
+{
+"at": 0.5,
+"w": 3.4,
+"up": 1.6,
+"rise": 1.25,
+"cap": "wood",
+"capColour": "#eceae2",
+"panel": "#eceae2",
+"win": [
+2,
+0.85,
+1.5,
+0.2
+]
+}
+],
+"dormers": {
+"front": 0,
+"rear": 0
+},
+"piers": "#e4ddca",
+"wallColour": "#74352b"
+},
+{
+"id": "-447_-471",
+"maxrise": 4.4,
+"pitch": 50,
+"gables": [
+{
+"at": 0.5,
+"w": 2.2,
+"up": 0.8,
+"rise": 1.2,
+"shape": "shaped",
+"cap": "stone",
+"capColour": "#e8e2d2",
+"win": [
+1,
+0.8,
+1.0,
+0.1
+]
+}
+],
+"dormers": {
+"front": 0,
+"rear": 0
+},
+"wallColour": "#7a4334"
+},
+{
+"id": "-525_-465",
+"mansard": {
+"h": 2.9,
+"in": 3.4
+},
+"parapet": 0.75,
+"parapetColour": "#ddd6c4",
+"finials": "#ddd6c4",
+"dormers": {
+"front": 1,
+"rear": 0,
+"kind": "box",
+"w": 2.5
+},
+"wallColour": "#84382c",
+"chimneys": 1
+},
+{
+"id": "-521_-465",
+"mansard": {
+"h": 2.9,
+"in": 3.4
+},
+"parapet": 0.75,
+"parapetColour": "#ddd6c4",
+"finials": "#ddd6c4",
+"dormers": {
+"front": 1,
+"rear": 0,
+"kind": "box",
+"w": 2.5
+},
+"wallColour": "#84382c",
+"chimneys": 1
+},
+{
+"id": "-516_-463",
+"mansard": {
+"h": 2.9,
+"in": 3.4
+},
+"parapet": 0.75,
+"parapetColour": "#ddd6c4",
+"finials": "#ddd6c4",
+"dormers": {
+"front": 1,
+"rear": 0,
+"kind": "box",
+"w": 2.5
+},
+"wallColour": "#84382c",
+"chimneys": 1
+},
+{
+"id": "-510_-464",
+"mansard": {
+"h": 2.9,
+"in": 3.4
+},
+"parapet": 0.75,
+"parapetColour": "#ddd6c4",
+"finials": "#ddd6c4",
+"dormers": {
+"front": 1,
+"rear": 0,
+"kind": "box",
+"w": 2.5
+},
+"wallColour": "#84382c",
+"chimneys": 1
+},
+{
+"id": "-479_-465",
+"mansard": {
+"h": 2.9,
+"in": 3.4
+},
+"parapet": 0.75,
+"parapetColour": "#ddd6c4",
+"finials": "#ddd6c4",
+"dormers": {
+"front": 1,
+"rear": 0,
+"kind": "box",
+"w": 2.5
+},
+"wallColour": "#84382c",
+"chimneys": 1
+},
+{
+"id": "-474_-465",
+"mansard": {
+"h": 2.9,
+"in": 3.4
+},
+"parapet": 0.75,
+"parapetColour": "#ddd6c4",
+"finials": "#ddd6c4",
+"dormers": {
+"front": 1,
+"rear": 0,
+"kind": "box",
+"w": 2.5
+},
+"wallColour": "#84382c",
+"chimneys": 1
+},
+{
+"id": "-469_-465",
+"mansard": {
+"h": 2.9,
+"in": 3.4
+},
+"parapet": 0.75,
+"parapetColour": "#ddd6c4",
+"finials": "#ddd6c4",
+"dormers": {
+"front": 1,
+"rear": 0,
+"kind": "box",
+"w": 2.5
+},
+"wallColour": "#84382c",
+"chimneys": 1
+},
+{
+"id": "-339_-434",
+"parapet": 0,
+"mansard": {
+"h": 1.6,
+"in": 2.2
+},
+"gables": [
+{
+"at": 0.5,
+"w": 99,
+"up": 0.35,
+"rise": 1.7,
+"cap": "stone",
+"capColour": "#dcd0b6"
+}
+],
+"band": true
+},
+{
+"id": "-332_-430",
+"mansard": {
+"h": 3.6,
+"in": 2.8
+},
+"dormers": {
+"front": 1,
+"rear": 0,
+"kind": "gable",
+"w": 2.3
+},
+"parapet": 0,
+"band": true,
+"cornice": "#e6e0d0"
+},
+{
+"id": "-327_-428",
+"mansard": {
+"h": 3.6,
+"in": 2.8
+},
+"dormers": {
+"front": 1,
+"rear": 0,
+"kind": "gable",
+"w": 2.3
+},
+"parapet": 0,
+"band": true,
+"cornice": "#e6e0d0"
+},
+{
+"id": "-322_-426",
+"mansard": {
+"h": 3.6,
+"in": 2.8
+},
+"dormers": {
+"front": 1,
+"rear": 0,
+"kind": "gable",
+"w": 2.3
+},
+"parapet": 0,
+"band": true,
+"cornice": "#e6e0d0"
+},
+{
+"id": "-353_-440",
+"mansard": {
+"h": 3.0,
+"in": 1.5
+},
+"parapet": 0,
+"roofColour": "#4a3d36",
+"wallColour": "#63402f"
+},
+{
+"id": "-316_-423",
+"mansard": {
+"h": 3.4,
+"in": 2.6
+},
+"parapet": 0,
+"turret": {
+"at": 0.05,
+"r": 1.35,
+"h": 3.2
+},
+"cornice": "#e6e0d0"
+},
+{
+"id": "297_-284",
+"mansard": {
+"h": 3.6,
+"in": 4.5
+},
+"parapet": 0,
+"tower": {
+"at": 0.93,
+"w": 4.6,
+"h": 13.6,
+"wall": "#b58d4c"
+},
+"gables": [
+{
+"at": 0.36,
+"w": 5.2,
+"up": 1.2,
+"rise": 2.6,
+"cap": "stone",
+"capColour": "#d9cfb8",
+"win": [
+2,
+0.9,
+1.4,
+0.3
+]
+}
+]
+},
+{
+"id": "275_-285",
+"gables": [
+{
+"at": 0.5,
+"w": 99,
+"up": 0.5,
+"rise": 0.9,
+"shape": "clip",
+"cap": "stone",
+"capColour": "#e8e4d8"
+}
+]
+},
+{
+"id": "278_-284",
+"gables": [
+{
+"at": 0.5,
+"w": 99,
+"up": 0.5,
+"rise": 0.9,
+"shape": "clip",
+"cap": "stone",
+"capColour": "#e8e4d8"
+}
+]
+},
+{
+"id": "281_-253",
+"maxrise": 7,
+"pitch": 52,
+"roofColour": "#6a3a2a",
+"wallColour": "#c9c4cb"
+},
+{
+"id": "291_-253",
+"maxrise": 6
+},
+{
+"id": "364_-210",
+"mansard": {
+"h": 3.6,
+"in": 4.2
+},
+"dormers": {
+"front": 2,
+"rear": 0,
+"kind": "gable"
+},
+"roofColour": "#5f4236",
+"balconies": 0,
+"worldGables": [
+{
+"p": [
+344.8,
+-230.5
+],
+"w": 4.4,
+"up": 0.4,
+"rise": 2.2,
+"cap": "wood",
+"capColour": "#e4e0d6",
+"wall": "render",
+"wallColour": "#e0bfb0",
+"win": [
+1,
+1.15,
+1.25,
+-1.3
+],
+"proj": 0.6,
+"rows": 2
+},
+{
+"p": [
+350.9,
+-218.9
+],
+"w": 4.4,
+"up": 0.4,
+"rise": 2.2,
+"cap": "wood",
+"capColour": "#e4e0d6",
+"wall": "render",
+"wallColour": "#e0bfb0",
+"win": [
+1,
+1.15,
+1.25,
+-1.3
+],
+"proj": 0.6,
+"rows": 2
+}
+]
+},
+{
+"id": "260_-292",
+"centre": {
+"from": 0.2,
+"to": 0.8,
+"wall": "render",
+"wallColour": "#cdbf9d"
+}
+},
+{
+"id": "170_-280",
+"cornice": "#efeee8",
+"maxrise": 4.6
+},
+{
+"id": "178_-278",
+"cornice": "#efeee8",
+"maxrise": 4.6
+},
+{
+"id": "185_-276",
+"cornice": "#efeee8",
+"maxrise": 4.6
+},
+{
+"id": "193_-274",
+"cornice": "#efeee8",
+"maxrise": 4.6
+},
+{
+"id": "352_-246",
+"mansard": {
+"h": 3.8,
+"in": 4.4
+},
+"roofColour": "#5f4236",
+"wallColour": "#a5613e",
+"windows": {
+"type": "upvc",
+"colour": "#f0eee8",
+"w": 1.2,
+"h": 1.2,
+"lintel": "none"
+}
+},
+{
+"id": "21_-330",
+"mansard": {
+"h": 3.2,
+"in": 2.6
+},
+"parapet": 0,
+"wallColour": "#8a3c2c",
+"gables": [
+{
+"at": 0.5,
+"w": 3.4,
+"up": 1.9,
+"rise": 2.0,
+"cap": "stone",
+"capColour": "#e0d4ba",
+"win": [
+2,
+0.8,
+1.45,
+0.25
+]
+}
+],
+"dormers": {
+"front": 0,
+"rear": 0
+},
+"cornice": "#ddd2b8"
+},
+{
+"id": "26_-327",
+"mansard": {
+"h": 3.2,
+"in": 2.6
+},
+"parapet": 0,
+"wallColour": "#8a3c2c",
+"gables": [
+{
+"at": 0.5,
+"w": 3.4,
+"up": 1.9,
+"rise": 2.0,
+"cap": "stone",
+"capColour": "#e0d4ba",
+"win": [
+2,
+0.8,
+1.45,
+0.25
+]
+}
+],
+"dormers": {
+"front": 0,
+"rear": 0
+},
+"cornice": "#ddd2b8"
+},
+{
+"id": "33_-339",
+"mansard": {
+"h": 3.2,
+"in": 2.6
+},
+"parapet": 0,
+"wallColour": "#8a3c2c",
+"gables": [
+{
+"at": 0.5,
+"w": 3.4,
+"up": 1.9,
+"rise": 2.0,
+"cap": "stone",
+"capColour": "#e0d4ba",
+"win": [
+2,
+0.8,
+1.45,
+0.25
+]
+}
+],
+"dormers": {
+"front": 0,
+"rear": 0
+},
+"cornice": "#ddd2b8"
+},
+{
+"id": "37_-329",
+"mansard": {
+"h": 3.2,
+"in": 2.6
+},
+"parapet": 0,
+"wallColour": "#8a3c2c",
+"gables": [
+{
+"at": 0.5,
+"w": 3.4,
+"up": 1.9,
+"rise": 2.0,
+"cap": "stone",
+"capColour": "#e0d4ba",
+"win": [
+2,
+0.8,
+1.45,
+0.25
+]
+}
+],
+"dormers": {
+"front": 0,
+"rear": 0
+},
+"cornice": "#ddd2b8"
+},
+{
+"id": "43_-332",
+"mansard": {
+"h": 3.2,
+"in": 2.6
+},
+"parapet": 0,
+"wallColour": "#8a3c2c",
+"gables": [
+{
+"at": 0.5,
+"w": 3.4,
+"up": 1.9,
+"rise": 2.0,
+"cap": "stone",
+"capColour": "#e0d4ba",
+"win": [
+2,
+0.8,
+1.45,
+0.25
+]
+}
+],
+"dormers": {
+"front": 0,
+"rear": 0
+},
+"cornice": "#ddd2b8"
+},
+{
+"id": "48_-329",
+"mansard": {
+"h": 3.2,
+"in": 2.6
+},
+"parapet": 0,
+"wallColour": "#8a3c2c",
+"gables": [
+{
+"at": 0.5,
+"w": 3.4,
+"up": 1.9,
+"rise": 2.0,
+"cap": "stone",
+"capColour": "#e0d4ba",
+"win": [
+2,
+0.8,
+1.45,
+0.25
+]
+}
+],
+"dormers": {
+"front": 0,
+"rear": 0
+},
+"cornice": "#ddd2b8"
+},
+{
+"id": "54_-327",
+"mansard": {
+"h": 3.2,
+"in": 2.6
+},
+"parapet": 0,
+"wallColour": "#8a3c2c",
+"gables": [
+{
+"at": 0.5,
+"w": 3.4,
+"up": 1.9,
+"rise": 2.0,
+"cap": "stone",
+"capColour": "#e0d4ba",
+"win": [
+2,
+0.8,
+1.45,
+0.25
+]
+}
+],
+"dormers": {
+"front": 0,
+"rear": 0
+},
+"cornice": "#ddd2b8"
+},
+{
+"id": "59_-328",
+"mansard": {
+"h": 3.2,
+"in": 2.6
+},
+"parapet": 0,
+"wallColour": "#8a3c2c",
+"gables": [
+{
+"at": 0.5,
+"w": 3.4,
+"up": 1.9,
+"rise": 2.0,
+"cap": "stone",
+"capColour": "#e0d4ba",
+"win": [
+2,
+0.8,
+1.45,
+0.25
+]
+}
+],
+"dormers": {
+"front": 0,
+"rear": 0
+},
+"cornice": "#ddd2b8"
+},
+{
+"id": "0_-305",
+"heads": "round1",
+"bandColour": "#a8492c"
+},
+{
+"id": "4_-305",
+"heads": "round1",
+"bandColour": "#a8492c"
+},
+{
+"id": "8_-304",
+"heads": "round1",
+"bandColour": "#a8492c"
+},
+{
+"id": "100_-322",
+"mansard": {
+"h": 2.7,
+"in": 1.8
+},
+"parapet": 0.25,
+"dormers": {
+"front": 2,
+"rear": 0,
+"kind": "box",
+"w": 1.1
+}
+},
+{
+"id": "106_-327",
+"mansard": {
+"h": 2.7,
+"in": 1.8
+},
+"parapet": 0.25,
+"dormers": {
+"front": 2,
+"rear": 0,
+"kind": "box",
+"w": 1.1
+}
+},
+{
+"id": "111_-320",
+"mansard": {
+"h": 2.7,
+"in": 1.8
+},
+"parapet": 0.25,
+"dormers": {
+"front": 2,
+"rear": 0,
+"kind": "box",
+"w": 1.1
+}
+},
+{
+"id": "119_-323",
+"timber": "#26201c",
+"gables": [
+{
+"at": 0.76,
+"w": 4.3,
+"up": 0.2,
+"rise": 3.4,
+"cap": "wood",
+"capColour": "#26201c",
+"wall": "render",
+"wallColour": "#e8e4d8",
+"win": [
+2,
+0.7,
+1.2,
+0.3
+]
+}
+],
+"maxrise": 4
+},
+{
+"id": "126_-321",
+"timber": "#26201c",
+"wall": "render",
+"wallColour": "#ece8dc",
+"maxrise": 4
+},
+{
+"id": "130_-288",
+"gables": [
+{
+"at": 0.5,
+"w": 3.5,
+"up": 1.5,
+"rise": 0.12,
+"shape": "clip",
+"cap": "stone",
+"capColour": "#efeee8",
+"wall": "render",
+"wallColour": "#efeee8"
+}
+],
+"cornice": "#efeee8"
+},
+{
+"id": "-148_-312",
+"parapetColour": "#d8ccae",
+"gables": [
+{
+"at": 0.5,
+"w": 3.4,
+"up": 0.7,
+"rise": 0.6,
+"cap": "stone",
+"capColour": "#d8ccae",
+"wall": "render",
+"wallColour": "#d8ccae"
+}
+]
+},
+{
+"id": "-138_-311",
+"parapetColour": "#d8ccae",
+"gables": [
+{
+"at": 0.5,
+"w": 3.4,
+"up": 0.7,
+"rise": 0.6,
+"cap": "stone",
+"capColour": "#d8ccae",
+"wall": "render",
+"wallColour": "#d8ccae"
+}
+]
+},
+{
+"id": "-127_-311",
+"parapetColour": "#d8ccae",
+"gables": [
+{
+"at": 0.5,
+"w": 3.4,
+"up": 0.7,
+"rise": 0.6,
+"cap": "stone",
+"capColour": "#d8ccae",
+"wall": "render",
+"wallColour": "#d8ccae"
+}
+]
+}
+]
