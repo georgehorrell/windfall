@@ -1,5 +1,5 @@
 """Stage 1 of the net bake: the path a careful driver takes along each route direction.
-python3 tools/net_drives.py [route ids]   writes game/data/drives.json.gz and prints the swept-path check."""
+python3 tools/net_drives.py [route ids]   writes game/data/drives.json.gz and prints the swept-path check ('patch' only redoes the extra carriageway)."""
 import sys,time
 from net_common import *
 from scipy.ndimage import distance_transform_edt,gaussian_filter1d
@@ -51,6 +51,7 @@ def road(W,b):
     if FILLET:                                                   # only next to real junction nodes, so medians stay
         J=[p for p in W.jn.query(box(*b).buffer(12))]
         if J: z=shapely.union_all([W.jp[i].buffer(13) for i in J]); f=s.buffer(FILLET,quad_segs=4).buffer(-FILLET,quad_segs=4).intersection(z); s=shapely.union_all([s,Polygon() if f.is_empty else f])
+    if s.intersects(W.sv.U): s=s.difference(W.sv.U)                # refuges stand, however small
     return shapely.geometry.MultiPolygon([s]) if s.geom_type=='Polygon' else s
 def junctions(W):
     deg=collections.defaultdict(set); at={}
@@ -133,7 +134,7 @@ def bake(W,F,r,log=True,stopfix=True):
     # headings of a lightly smoothed centreline; trust falls where the centreline has a corner
     CS=smooth(C,np.ones(n),30.,30.); h=head(CS,2); hr=head(C,3); turn=np.abs(np.angle(np.exp(1j*(hr-np.roll(hr,6)))));turn[:6]=0
     corner=gaussian_filter1d((np.roll(turn,-3)>.35).astype(float),4)*4; w=1/(1+TRUST*np.clip(corner,0,1))
-    o=gaussian_filter1d(off,6)
+    o=W.sv.steer(C,h,gaussian_filter1d(off,6))
     # ease in to the kerb at stops
     st=[]; cur=0
     for (_,_,x,y,s) in r['stops']:
@@ -200,6 +201,7 @@ def patches(W,D):
     n=save('game/data/net/patch.json.gz',[[dm(c) for q in p.exterior.coords[:-1] for c in q] for p in g]); print('patches',len(g),'area',round(u.area),'m2',n,'bytes',dict(rep))
 def main(ids=None):
     W=World(); junctions(W); F=Sdf(W); cache(F); out={}; p=os.path.join(ROOT,'game/data/drives.json.gz')
+    if ids==['patch']: patches(W,load('game/data/drives.json.gz')); return
     if os.path.exists(p): out=load('game/data/drives.json.gz')
     for id in ids or W.routes:
         r=W.routes[id]; t=time.time(); Q,C,d,st,lim,hist=bake(W,F,r); s,v,H=check(W,Q,F)

@@ -3,8 +3,8 @@ import * as THREE from 'three';
 import { tex } from '../core/assets.js';
 /*            layer, metres per tile, roughness, normal strength,  tint r g b (linear multiplier on the photo) */
 const KINDS = [
-  [0, 1.9, .93, 1.0, 1.0, 1.0, 1.0],       // road
-  [1, 2.6, .95, .8, .92, .92, .92],        // service road
+  [0, 1.5, .9, .55, .58, .58, .6],         // road: dark, close-graded, smooth
+  [1, 2.6, .93, .7, .68, .68, .69],        // service road
   [1, 1.7, .8, .5, 2.05, 2.0, 1.92],      // granite kerb
   [2, 2.4, .92, .4, 1.12, 1.11, 1.07],         // concrete flags 0.6 m
   [3, 3.6, .86, .5, 1.02, .99, .93],         // town paving
@@ -48,8 +48,8 @@ float gRough; vec3 gN; float gFlat;`)
   a *= vT; float ro = vRough0 * (.86 + .28 * nr.z), nk = vG.w;
   float m = (n1.b - .5) * .9 + (n2.r - .5) * .35;
   if (road) {
-    a *= .74 + .3 * vG.y; a *= 1. + m * .5;                              // streets were resurfaced in different years
-    a *= 1. + wear * .42; ro -= max(wear, 0.) * .14;
+    a *= .84 + .2 * vG.y; a *= 1. + m * .32;                              // streets were resurfaced in different years
+    a *= 1. + wear * .26; ro -= max(wear, 0.) * .14;
     float g = (1. - smoothstep(.02, .55, d + (n2.b - .5) * .35)); a = mix(a, a * vec3(.42, .39, .34), g * .85);      // silt along the channel
   } else if (grass) {
     a = mix(a, a * vec3(1.25, 1.1, .85), smoothstep(.4, .9, n1.r + (n2.g - .5) * .5) * .6); a *= .78 + .5 * n2.b;
@@ -93,7 +93,7 @@ uniform highp sampler2DArray uAlb, uNrm; uniform sampler2D uNoise, uIron; unifor
   if (k < 1.5) {                                                         // thermoplastic: cracked, scuffed, thin over the stones
     float lum = g.r / .16; a = k < .5 ? vec3(.62, .61, .57) : vec3(.60, .37, .045); a *= .72 + .28 * smoothstep(.2, .8, n1.r); a *= .9 + .12 * lum;
     float w = .22 + (1. - r) * .3 + (n1.g - .5) * .5; al = smoothstep(w - .1, w + .1, n2.g * .55 + n1.b * .3 + .32 / max(lum, .5) * .55); ro = .62;
-  } else if (k < 2.5) { float h = fract(r * 5.3); a = texture(uAlb, vec3(vW / 1.6, h > .5 ? 1. : 0.)).rgb * (.42 + .75 * r) * mix(vec3(1.), vec3(.92, .96, 1.04), h); a *= .9 + .2 * n1.r; al = .94; ro = .9; }
+  } else if (k < 2.5) { float h = fract(r * 5.3); a = texture(uAlb, vec3(vW / 1.6, h > .5 ? 1. : 0.)).rgb * (.36 + .3 * r) * mix(vec3(1.), vec3(.92, .96, 1.04), h); a *= .9 + .2 * n1.r; al = .94; ro = .9; }
   else if (k < 3.5) { a = vec3(.017, .017, .018); al = smoothstep(.12, .3, n2.r * .7 + n1.g * .3) * .85; ro = .38; }
   else if (k < 8.5) { float t = k > 6.5 ? 3. : k - 4.; vec2 uv = vD.yz; if (k > 6.5) uv = fract(vD.yz * vec2(2., 2.)); uv = clamp(uv, .004, .996); vec4 q = textureGrad(uIron, (uv + vec2(mod(t, 2.), floor(t / 2.))) * .5, dFdx(vD.yz) * .5, dFdy(vD.yz) * .5); a = q.rgb; al = q.a; ro = .5;
     if (k > 6.5) { a *= k > 7.5 ? vec3(.5, .2, .16) : vec3(.95, .8, .5); a *= .75 + .4 * n1.r; ro = .85; al = 1.; } else { a = mix(a, a * vec3(1.35, .95, .65), smoothstep(.5, .8, n1.b)); a *= .8 + .4 * n1.g; } }

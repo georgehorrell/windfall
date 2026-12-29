@@ -112,7 +112,10 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
             while f+k*per<u-.3:
                 p=f+k*per; q=min(u,p+on); k+=1; m=max(1,math.ceil((q-p)/6))
                 for j in range(m):
-                    a=pt(g,p+(q-p)*j/m,of); b=pt(g,p+(q-p)*(j+1)/m,of); c=((a[0]+b[0])/2,(a[1]+b[1])/2)
+                    a=pt(g,p+(q-p)*j/m,of); b=pt(g,p+(q-p)*(j+1)/m,of)
+                    if hw in MAINHW:
+                        t_=math.atan2(b[1]-a[1],b[0]-a[0]); z=s.w.sv.mid([a,b],t_); a,b=[(P[0]-math.sin(t_)*v,P[1]+math.cos(t_)*v) for P,v in((a,z[0]),(b,z[1]))]
+                    c=((a[0]+b[0])/2,(a[1]+b[1])/2)
                     if o.own(*c) and not shapely.contains_xy(CZ,*c) and inS(*c): o.seg(2,a,b,wd,WHITE,r)
         # roundels, arrows, patches, covers
         lim=str(t.get('maxspeed','20 mph'))
@@ -144,6 +147,26 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
         if main and rn(3)<.75:                                 # the joint where two widths of surfacing meet
             n_=int(L/5); of=.35 if rn(4)<.5 else -.4
             for j in range(n_): o.seg(1,pt(g,j*5,of+.05*math.sin(j*1.7)),pt(g,j*5+5,of+.05*math.sin(j*1.7+1.7)),.035,TAR,90)
+    # ---- marked bays, and the hatching that leads up to a refuge
+    sv=s.w.sv; DP=sv.DEPTH; BY=[]
+    def path(ps,wd,col,r=190,on=0,gap=0):
+        for a,b in zip(ps,ps[1:]):
+            c=((a[0]+b[0])/2,(a[1]+b[1])/2)
+            if o.own(*c) and inS(*c) and not shapely.contains_xy(CZ,*c): o.seg(2,a,b,wd,col,r)
+    for sd,a,b in sv.bays:
+        g=sv.band(sd,[(a,sv.kerb(sd,a)),((a+b)/2,sv.kerb(sd,(a+b)/2)),(b,sv.kerb(sd,b))]); ln=lambda u:sv.kerb(sd,u)-DP
+        if not g.intersects(BB): continue
+        BY.append(g.buffer(1.2)); e=lambda u,v:sv.at(u,sd*v)[:2]
+        for u in np.arange(a,b-.4,1.5): path([e(u,ln(u)),e(min(b,u+.9),ln(u))],.09,WHITE)
+        for u in(a,b): path([e(u,ln(u)),e(u,ln(u)+DP-.3)],.09,WHITE)
+    BY=shapely.union_all(BY) if BY else Polygon(); shapely.prepare(BY)
+    for q in sv.islands((x0-20,y0-20,x0+270,y0+270)):
+        c_,s_=math.cos(q['h']),math.sin(q['h']); P=lambda u,v:(q['x']+c_*u-s_*v,q['y']+s_*u+c_*v); l,w=q['len']/2,q['wid']/2
+        for d in(1,-1):
+            if shapely.distance(CZ,Point(q['x'],q['y']))<14: continue      # zig-zags run here
+            for sg in(1,-1): path([P(d*(l+.5+k*2),sg*(w*(1-k/5)+.1)) for k in range(6)],.1,WHITE)
+            for k in range(1,5): v=w*(1-(k-.3)/5); path([P(d*(l+.4+k*2-.9),-v),P(d*(l+.4+k*2-.2),v)],.15,WHITE)
+        for sg in(1,-1): path([P(u,sg*(w+.22)) for u in np.linspace(-l,l,4)],.1,WHITE)
     # ---- mouths
     for m in M:
         if m['rank']<2 or signalled(m['x'],m['y'],12): continue
@@ -236,7 +259,8 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
                 if r==0:                                       # gullies about every 25 m
                     q=math.floor(hsh(round(c[k][0]*4),round(c[k][1]*4))*7)
                     if q==0 and L>1.2: o.rect(3,x,y,math.atan2(*(c[k+1]-c[k])[::-1]),.5,.42,GULLY,int(hsh(x*9,y*9)*255))
-                if shapely.contains_xy(CZ,x,y) or shapely.contains_xy(CG,x,y): continue
+                if shapely.contains_xy(CZ,x,y) or shapely.contains_xy(CG,x,y) or shapely.contains_xy(BY,x,y): continue
+                if len(sv.IT.query(Point(x,y).buffer(.9),'intersects')): continue
                 town=s.town_at(j); nm=s.links[j][1].get('name','x'); dm=min((math.hypot(m['x']-x,m['y']-y) for m in M if m['rank']>=2),default=99)
                 yes=town>.45 or dm<11 or (hw in MAINHW and hsh(sum(map(ord,nm)),round(s.links[j][0]))<.45)
                 if yes and len(slots) and dm>8 and np.hypot(slots[:,0]-x,slots[:,1]-y).min()<4.2: yes=False

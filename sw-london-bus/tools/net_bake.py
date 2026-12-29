@@ -64,6 +64,7 @@ class Net:
                 o.tile=tile
         N.near=shapely.union_all([g.simplify(6) for g in N.dr.values()]); N.n250=shapely.union_all([x.simplify(15).buffer(250,quad_segs=3) for x in N.dr.values()]); shapely.prepare(N.n250)
         N.onr={abs(i) for r in W.routes.values() for _,i in r['links']}
+        N.on68={abs(i) for k in('R68-in','R68-out') for _,i in W.routes[k]['links']}
         N.res=[]                                                  # reserved polygons nothing may stand in
     def f(N,x,y):
         if len(N.F.a)>6000: N.F.a.clear(); N.F.ix.clear()
@@ -126,7 +127,7 @@ class Net:
             pts.append(tuple(a[-1])); w.append(w[-1]); e.C=np.array(pts); e.w=gaussian_filter1d(np.array(w,float),2) if len(w)>3 else np.array(w,float)
             e.s=np.r_[0,np.cumsum(np.hypot(*np.diff(e.C,axis=0).T))]; e.L=e.s[-1]; e.h=ND.head(gaussian_filter1d(e.C,1,axis=0,mode='nearest') if len(e.C)>6 else e.C)
             l=W.links[e.ch[0][0]]; e.a=l[1] if e.ch[0][1]>0 else l[2]; l=W.links[e.ch[-1][0]]; e.b=l[2] if e.ch[-1][1]>0 else l[1]
-            e.route=any(i in N.onr for i,_ in e.ch); e.name=t.get('name') or ''; e.ring=t.get('junction') in('roundabout','circular'); e.lim=int(num(t.get('maxspeed')) or 20); e.park=[0,0]
+            e.route=any(i in N.onr for i,_ in e.ch); e.r68=any(i in N.on68 for i,_ in e.ch); e.name=t.get('name') or ''; e.ring=t.get('junction') in('roundabout','circular'); e.lim=int(num(t.get('maxspeed')) or 20); e.park=[0,0]
             N.at[e.a]=e.C[0]; N.at[e.b]=e.C[-1]; N.arms[e.a].append((n,0)); N.arms[e.b].append((n,1))
         # how far each end is set back so that lanes stop short of the crossing road
         for e in N.E:
@@ -201,7 +202,7 @@ class Net:
                 back=tr
                 if cr:
                     s=tr+2.4 if z==0 else e.L-tr-2.4; p,h,w=N.pt(e,s)
-                    if N.crossok(p,h,w,6,bool(e.ow)): N.cross.append(dict(id=len(N.cross),x=p[0],y=p[1],h=h,width=3.0,len=w,kind='signal',signal=S['id'],e=e.id,s=s)); back=tr+5.4
+                    if N.crossok(p,h,w,6,bool(e.ow)) or e.r68 and w>5 and N.crossok(*N.kerbs(p,h,w)[:1],h,N.kerbs(p,h,w)[1],3,bool(e.ow)): p,w=N.kerbs(p,h,w); N.cross.append(dict(id=len(N.cross),x=p[0],y=p[1],h=h,width=3.0,len=w,kind='signal',signal=S['id'],e=e.id,s=s)); back=tr+5.4
                     else: cr=False
                 if a['inn']:
                     back=min(back+(.6 if not cr else 0),tr+max(.3,room-1)); s=back if z==0 else e.L-back; p,h,w=N.pt(e,s); d=-1 if z==0 else 1; hd=h if d>0 else h+math.pi
@@ -216,7 +217,7 @@ class Net:
                         o=N.off(*q)
                         if o and not any(math.hypot(o[0]-u['x'],o[1]-u['y'])<1.3 and abs(ang(u['h'],hd+math.pi))<1 for u in S['heads']): S['heads'].append(dict(x=o[0],y=o[1],h=hd+math.pi,group=a['g'],ped=cr and not far,far=far))
             N.sig.append(S)
-        for x,y,r,nm in SIGNALS:
+        for x,y,r,nm in [q for q in SIGNALS if not any(math.hypot(q[0]-a,q[1]-b)<12 for a,b in N.W.sv.NOSIG)]+N.W.sv.SIG:
             k=[ids[i] for i in np.where(np.hypot(P[:,0]-x,P[:,1]-y)<r)[0]]; k=[n for n in k if len(N.arms[n])>2]
             if not k: print('  no junction at',nm); continue
             add(k,nm)
@@ -228,7 +229,7 @@ class Net:
         # stand-alone crossings: the source splits a road where a footpath crosses it
         W=N.W; cand=[]; jn=STRtree([Point(N.at[n]) for n in N.arms if len(N.arms[n])>2]); pol=STRtree([Point(p['x'],p['y']) for p in N.pole.values()]); 
         for e in N.E:
-            if not e.route or e.ring: continue
+            if not e.route or e.ring or e.r68: continue          # along the R68 only what is really there
             s=0
             for (i,d),(j,_) in zip(e.ch,e.ch[1:]):
                 s+=LineString(xy(W.links[i][4])).length; l=W.links[i]; n=l[2] if d>0 else l[1]
@@ -241,16 +242,26 @@ class Net:
         # and mid-link fallbacks near stops where nothing is marked
         for p in N.pole.values():
             for e in N.E:
-                if not e.route or e.ring or abs(e.C[len(e.C)//2][0]-p['x'])>260 or abs(e.C[len(e.C)//2][1]-p['y'])>260: continue
+                if not e.route or e.ring or e.r68 or abs(e.C[len(e.C)//2][0]-p['x'])>260 or abs(e.C[len(e.C)//2][1]-p['y'])>260: continue
                 q=np.array([p['x'],p['y']])-24*np.array([math.cos(p['h']),math.sin(p['h'])]); d=np.hypot(*(e.C-q).T); k=int(np.argmin(d))
                 if d[k]>8 or not 12<e.s[k]<e.L-12: continue
                 c,h,w=N.pt(e,e.s[k]); 
                 if jn.query_nearest(Point(c),return_distance=True)[1][0]>20 and pol.query_nearest(Point(c),return_distance=True)[1][0]>14 and N.crossok(c,h,w,9): cand.append((60+H(p['key'])*200,e,e.s[k],c,h,w))
-        cand.sort(key=lambda c:c[0])
-        for sc,e,s,p,h,w in cand:
+        cand.sort(key=lambda c:c[0]); real=[]; ET=STRtree([LineString(e.C) for e in N.E])
+        for x,y,k in N.W.sv.crossings():
+            q=Point(x,y); b=None
+            for i in ET.query(q.buffer(3.2)):
+                e=N.E[i]; g=LineString(e.C); s=g.project(q); d=g.distance(q)+(0 if e.rk>=2 else 2)-(1.5 if e.route else 0)
+                if e.L>5 and 1.8<s<e.L-1.8 and g.distance(q)<3.2 and (b is None or d<b[0]): b=(d,e,s)
+            if not b or k=='signal' and any(math.hypot(S['x']-x,S['y']-y)<48 for S in N.sig[:nj]): continue
+            _,e,s=b; p,h,w=N.pt(e,s)
+            if any(math.hypot(c[3][0]-p[0],c[3][1]-p[1])<(5 if e.ow and c[1].ow else 15) for c in real) or any(math.hypot(c['x']-p[0],c['y']-p[1])<12 for c in N.cross): continue
+            real.append((k,e,s,p,h,w))
+        for sc,e,s,p,h,w in real+cand:
             ce=centre(*p); gap=130 if ce else 300
-            if any(math.hypot(c['x']-p[0],c['y']-p[1])<gap for c in N.cross) or any(math.hypot(c['x']-p[0],c['y']-p[1])<70 for c in N.sig): continue
-            sg=e.rk>=5 or e.lim>=30 and H('k',round(p[0]))<.8 or H('k',round(p[0]))<.42 or w>9; c=dict(id=len(N.cross),x=p[0],y=p[1],h=h,width=3.0 if sg else 3.4,len=w,kind='signal' if sg else 'zebra',signal=None,e=e.id,s=s)
+            if not isinstance(sc,str) and any(math.hypot(c['x']-p[0],c['y']-p[1])<gap for c in N.cross) or any(math.hypot(c['x']-p[0],c['y']-p[1])<70 for c in N.sig): continue
+            p,w=N.kerbs(p,h,w)
+            sg=sc=='signal' if isinstance(sc,str) else e.rk>=5 or e.lim>=30 and H('k',round(p[0]))<.8 or H('k',round(p[0]))<.42 or w>9; c=dict(id=len(N.cross),x=p[0],y=p[1],h=h,width=3.0 if sg else 3.4,len=w,kind='signal' if sg else 'zebra',signal=None,e=e.id,s=s)
             if sg:
                 S=dict(id=len(N.sig),name=(e.name or 'Road')+' crossing',x=p[0],y=p[1],heads=[],lines=[],kind='crossing',n=1,ped=True,green=[30]); c['signal']=S['id']
                 for d in(1,-1):
@@ -289,6 +300,11 @@ class Net:
                 for i in hits(c['x'],c['y'],c['h'],c['len']/2+.5,True): u=(c['x']-Q[i][0])*math.cos(h[i])+(c['y']-Q[i][1])*math.sin(h[i]); b.append([i*sc+u,c['id']])
             a.sort(); N.rsig[id]=[x for i,x in enumerate(a) if i==0 or x[0]-a[i-1][0]>4]; b.sort(); N.rcross[id]=b
             print(f'   {id}: signals {len(N.rsig[id])} crossings {len(b)}')
+    def kerbs(N,p,h,w):
+        """middle and width of the road between its real kerbs, bays and all"""
+        l=np.array([-math.sin(h),math.cos(h)]); u=w/2-.4+np.arange(0,4.4,.1); o=[]
+        for sd in(1,-1): v=N.f(p[0]+l[0]*sd*u,p[1]+l[1]*sd*u)[0]; j=int(np.argmax(v<0)) if (v<0).any() else 4; o.append(float(u[j]))
+        return p+l*(o[0]-o[1])/2,o[0]+o[1]
     def crossok(N,p,h,w,clear,half=False):
         """straight kerbs both sides and footway to land on"""
         l=np.array([-math.sin(h),math.cos(h)]); f=np.array([math.cos(h),math.sin(h)]); o=np.arange(-clear/2,clear/2+.1,1.); X=[];Y=[]
@@ -309,6 +325,7 @@ class Net:
                     os.append(os[-1]); o=gaussian_filter1d(np.array(os[:len(e.s)],float),3,mode='nearest')
                     pl,pr=(e.park if d>0 else e.park[::-1])        # parked cars push the running lanes over
                     if (pl or pr) and not e.ow: rem=e.w-pl-pr; o=(pr-pl)/2+np.minimum(rem,7.2)/4
+                    if e.r68: hh=np.r_[e.h,np.full(max(0,len(e.s)-len(e.h)),e.h[-1])][:len(e.s)]; o=N.W.sv.steer(e.C,hh+(0 if d>0 else math.pi),o)
                     s0,s1=e.trim[0],e.L-e.trim[1]; sm=np.r_[s0,e.s[(e.s>s0+.8)&(e.s<s1-.8)],s1]; X=np.interp(sm,e.s,e.C[:,0]); Y=np.interp(sm,e.s,e.C[:,1]); hh=np.interp(sm,e.s,np.unwrap(e.h)); oo=np.interp(sm,e.s,o)*d
                     P=np.c_[X-np.sin(hh)*oo,Y+np.cos(hh)*oo][::d]; P=np.array(LineString(P).simplify(.07).coords)
                     l=dict(id=len(N.lane),e=e.id,d=d,k=k,n=n,P=P,L=LineString(P).length,next=[],sig=0,cross=[],stops=[],lw=min(split(e.t,e.d0*d)[1],3.6)); by[e.id,d,k]=l; N.lane.append(l)

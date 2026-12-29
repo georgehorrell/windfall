@@ -47,6 +47,14 @@ class Bake:
         s.river=[Polygon(xy(p[0]),[xy(h) for h in p[1:]]).buffer(0) for p in r['polys']]; s.rc=cKDTree(np.array(r['centre'])/10); s.rl=np.array(r['level'])
         s.routes=[LineString(xy(x['line'])) for x in w.routes.values()]; s.corr=shapely.union_all([g.simplify(2) for g in s.routes])
         t=load('data/trees.json.gz'); s.trees=np.array([q[:2] for q in t['trees']])/10; s.trk=cKDTree(s.trees)
+        s.oag=[]; s.oak=[]; KA={'landuse=grass':LAWN,'leisure=garden':LAWN,'landuse=village_green':LAWN,'leisure=playground':TARMAC,'landuse=forest':ROUGH,'natural=wood':ROUGH,'natural=grassland':ROUGH,'natural=scrub':SOIL,'natural=shrubbery':SOIL,'landuse=flowerbed':SOIL}
+        try: OS=load('data/survey/osm_r68.json.gz')
+        except Exception: OS=dict(areas=[],parking=[])
+        for a,k in [(a,KA.get(a.get('kind'))) for a in OS['areas']]+[(a,TARMAC) for a in OS['parking']]:
+            for q in a.get('poly',[]) if k is not None else []:
+                g=Polygon(xy(q[0]),[xy(h) for h in q[1:]]).buffer(0)
+                if 12<g.area<20000: s.oag.append(g.simplify(.15)); s.oak.append(k)
+        s.oa=STRtree(s.oag)
         s.town={}; s.townm={}; s.mouths=s.find_mouths()
         s.mt=STRtree([Point(m['x'],m['y']) for m in s.mouths])
         try: s.netix=load('game/data/net/index.json.gz')
@@ -127,6 +135,7 @@ class Bake:
             near6=S.buffer(.62); st=[p for p in polys(S.buffer(22,quad_segs=10).buffer(-22,quad_segs=10).difference(S.buffer(.01))) if p.area<9 and near6.contains(p)]
             if st: S=shapely.union_all([S,*[p.buffer(.03) for p in st]],grid_size=.01)
         S=close(S,3.2,5.); S=shapely.union_all(polys(S.buffer(.01))) if not S.is_empty else S
+        if S.intersects(s.w.sv.U): S=S.difference(s.w.sv.U)   # refuges
         near=[int(i) for i in s.lt.query(BB)]
         svc=[s.links[i][2].buffer(width(s.links[i][1])/2) for i in near if s.hw[i] in('service','track')]
         named=[i for i in near if s.hw[i] not in('service','track')]
@@ -140,13 +149,16 @@ class Bake:
             hw=s.hw[i]; g=s.links[i][2]; w=width(s.links[i][1])/2; e=2.7 if hw in MAINHW else 2.1
             if hw=='living_street': e=1.6
             fw.append(g.buffer(w+e,quad_segs=6))
+        sb=[g for g in s.w.sv.strips if g.intersects(BB)]; fw+=[g.buffer(2.7,quad_segs=4) for g in sb]     # the footway keeps its width beside a bay
         F=shapely.union_all(fw) if fw else Polygon()
         F=close(F,2.5,14.); 
         bi=[s.B[i] for i in s.bt.query(BB)]
+        pv=[g for g in s.w.sv.paved if g.intersects(BB)]
+        if pv: F=F.union(shapely.union_all(pv).difference(shapely.union_all(bi) if bi else Polygon()).buffer(-.05).buffer(.05))
         main=[i for i in named if s.hw[i] in MAINHW or s.town_at(i)>.45]
         T=Polygon()
         if main and bi:                                      # paving runs up to the shopfronts where buildings stand close
-            Z=shapely.union_all([s.links[i][2].buffer(width(s.links[i][1])/2+(8.5 if s.town_at(i)>.45 else 4.6)) for i in main])
+            Z=shapely.union_all([s.links[i][2].buffer(width(s.links[i][1])/2+(8.5 if s.town_at(i)>.45 else 4.6)) for i in main]+[g.buffer(6) for g in sb])
             U=F.union(shapely.union_all(bi)); T=U.buffer(3,quad_segs=2).buffer(-3.05,quad_segs=2).intersection(Z)
             T=shapely.union_all([p for p in polys(T.buffer(-.2).buffer(.2)) if p.area>3])
         F=F.union(T).simplify(.05)
@@ -158,17 +170,29 @@ class Bake:
         BU=shapely.union_all(bi) if bi else Polygon()
         if FE is not None:
             for g in sorted(bi,key=lambda g:(round(g.centroid.x,1),round(g.centroid.y,1))):
-                if g.area<38 or g.area>900 or not g.intersects(BB): continue
-                c=g.centroid; d=g.distance(F)
-                if not .4<d<15: continue
+                if g.area<38 or g.area>5000 or not g.intersects(BB): continue
+                c=g.centroid; d=g.distance(F); big=g.area>300
+                if not .4<d<(24 if big else 15): continue
                 mr=np.array(g.minimum_rotated_rectangle.exterior.coords)[:4]; q=shapely.shortest_line(c,FE); e=np.array(q.coords[1])-np.array([c.x,c.y]); e/=np.hypot(*e)+1e-9
                 m=[(mr[k]+mr[(k+1)%4])/2-[c.x,c.y] for k in range(4)]; k=max(range(4),key=lambda k:m[k]@e/np.hypot(*m[k])); a,bb_=mr[k],mr[(k+1)%4]; f=m[k]/np.hypot(*m[k])
                 st=Polygon([a-f*1.,bb_-f*1.,bb_+f*(d+4),a+f*(d+4)]).difference(used)
                 st=[p for p in polys(st) if p.area>4 and p.distance(g)<.3]
                 if not st: continue
-                h=hsh(c.x*10,c.y*10); big=g.area>300
-                kind=(TARMAC if h<.5 else FLAGS if h<.75 else LAWN) if big else (BRICK if h<.36 else GRAVEL if h<.46 else FLAGS if h<.62 else LAWN if h<.86 else CONC if h<.93 else SOIL)
-                ang=math.atan2(f[1],f[0]); p=st[0].simplify(.05); plots.append((kind,p,ang,int(hsh(c.x,7)*255))); used=used.union(p)
+                h=hsh(c.x*10,c.y*10); u=hsh(c.x*10,c.y*10,77); ti=int(hsh(c.x,7)*255); ang=math.atan2(f[1],f[0]); p=st[0].simplify(.05); used=used.union(p); w=bb_-a; W_=np.hypot(*w); w=w/(W_+1e-9)
+                strip=lambda x0,x1,y0,y1:Polygon([a+w*x0-f*1.+f*y0,a+w*x1-f*1.+f*y0,a+w*x1-f*1.+f*y1,a+w*x0-f*1.+f*y1]).intersection(p)
+                if big: plots.append((TARMAC if h<.42 else FLAGS if h<.6 else BRICK if h<.72 else LAWN,p,ang,ti)); base=None
+                elif h<.36: plots.append((BRICK if u<.62 else TARMAC if u<.85 else CONC,p,ang,ti)); base=None       # the whole front given over to cars
+                elif h<.46: plots.append((GRAVEL,p,ang,ti)); base=None
+                else: base=FLAGS if u<.34 else GRAVEL if u<.52 else SOIL if u<.7 else LAWN; plots.append((base,p,ang,ti))
+                if W_>3.4:                                       # beds along the wall and the front, a path to the door
+                    dep=d+1.; add=[]
+                    if base is not None and d>1.6:
+                        if base!=SOIL: add+=[strip(0,W_,dep-.85,dep+4),strip(0 if u*7%1<.5 else W_-.7,.7 if u*7%1<.5 else W_,0,dep)]
+                        x=W_*(.22 if h*13%1<.5 else .78); add2=strip(x-.55,x+.55,0,dep+4)
+                    elif d>4 and not big: add+=[strip(0 if u*7%1<.5 else W_-.6,.6 if u*7%1<.5 else W_,0,dep)]; add2=None
+                    else: add2=None
+                    for z in add: plots+=[(SOIL,q,ang,ti) for q in polys(z) if q.area>.3]
+                    if add2 is not None: plots+=[(BRICK if u*31%1<.45 else FLAGS,q,ang,ti) for q in polys(add2) if q.area>.3]
         NB=BU.buffer(16) if bi else Polygon()
         # ---- the arrangement: every boundary plus the tile grid, noded once, so neighbours share vertices
         dr=s.drops(cx,cy,S)
@@ -176,6 +200,7 @@ class Bake:
         def ln(g):
             if g is not None and not g.is_empty: L.append(g if g.geom_type.endswith('LineString') else g.boundary)
         ln(shapely.segmentize(S,6.)); ln(shapely.segmentize(SK,6.)); ln(F); ln(W); ln(SV)
+        for a in s.oa.query(BB): ln(s.oag[a])
         for _,p in parks: ln(p.simplify(.2))
         for _,p,_,_ in plots: ln(p)
         if not NB.is_empty: ln(NB.simplify(.8).difference(deck))
@@ -190,6 +215,11 @@ class Bake:
         inside=lambda g:shapely.contains_xy(g,rx,ry) if not g.is_empty else np.zeros(n,bool)
         kind=np.full(n,ROUGH); ang=np.zeros(n); tint=np.full(n,128)
         inb=inside(NB); kind[inb]=LAWN
+        tl=[s.links[i][2].buffer(48) for i in named if s.town_at(i)>.45]
+        if tl:                                               # behind the shops: yards, bins and staff parking, not lawn
+            Y=shapely.union_all(tl); ky=inside(Y)&inb; kind[ky]=TARMAC
+        for a in s.oa.query(BB):                             # mapped car parks, greens and gardens
+            i=inside(s.oag[a]); kind[i]=s.oak[a]
         for k,p in parks: kind[inside(p)&~inb]=ROUGH if k=='park' else LAWN
         for k,p,a,t in plots: i=inside(p); kind[i]=k; ang[i]=a; tint[i]=t
         IF=inside(F); 
@@ -372,4 +402,6 @@ if __name__=='__main__':
         tot+=n or 0; print(k,n,i,flush=True)
         if q%25==24: index()
     print('total',tot)
+    from net_common import World
+    json.dump([[round(q['x'],2),round(q['y'],2),round(q['h'],3),q['len'],q['wid'],q['lit'],q['sign']] for q in World().sv.isl],open(os.path.join(OUT,'refuges.json'),'w'),separators=(',',':'))
     index()

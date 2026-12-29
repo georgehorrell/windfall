@@ -6,6 +6,7 @@ import { tex } from '../core/assets.js';
 import { CELL, cellKey, toCell } from '../core/geo.js';
 import { decode, build } from './ground_cell.js';
 import { createBridges } from './ground_bridges.js';
+import { createStreet } from './ground_street.js';
 import { shadeGround, shadeDecals, shadeWater } from './ground_shade.js';
 
 const KIND = ['road', 'road', 'foot', 'foot', 'foot', 'foot', 'garden', 'garden', 'grass', 'grass', 'garden', 'garden', 'garden'];   // raster value -> contract kind
@@ -26,7 +27,7 @@ export async function create(ctx) {
   const far = shadeGround(new THREE.MeshStandardMaterial(), U, blank), spare = [], waterMat = shadeWater(new THREE.MeshStandardMaterial(), U);
   const decalMat = await shadeDecals(ctx, U).catch(e => (ctx.warn('ground decals', e), null));
 
-  const bridges = createBridges(ctx, far);
+  const bridges = createBridges(ctx, far), street = createStreet(ctx, U, await fetch('data/ground/refuges.json').then(r => r.json()).catch(() => []));
   // ---- cell data
   let worker = null, wid = 0; const jobs = new Map();
   async function startWorker() {
@@ -72,7 +73,7 @@ export async function create(ctx) {
       if (!c.mat) { c.mat = spare.pop() || shadeGround(new THREE.MeshStandardMaterial(), U, t); c.mat.userData.field.value = t; }
       add(c.geo.ground, c.mat, 'ground'); if (c.geo.water) add(c.geo.water, waterMat, 'water'); if (!lod && c.geo.decal) add(c.geo.decal, decalMat, 'paint').renderOrder = 1;
     } else { const r = sheet(c); z0 = r.z0; add(r.g, far, 'ground'); }
-    for (const b of bridges.build(cx, cy, lod)) { b.position.y = -z0; b.updateMatrix(); grp.add(b); }
+    for (const b of bridges.build(cx, cy, lod).concat(lod ? [] : street.build(cx, cy) || [])) { b.position.y = -z0; b.updateMatrix(); grp.add(b); }
     grp.position.set(X0, z0, -Y0); grp.updateMatrixWorld(true); grp.matrixAutoUpdate = false; for (const m of grp.children) m.matrixAutoUpdate = false;
     return grp;
   }

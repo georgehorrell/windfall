@@ -21,7 +21,10 @@ def sides(N,e):
     """both kerbs of an edge at 1 m steps: position, outward normal, is it a real kerb, footway depth"""
     s=np.arange(.5,max(1,e.L-.4),1.); X=np.interp(s,e.s,e.C[:,0]); Y=np.interp(s,e.s,e.C[:,1]); w=np.interp(s,e.s,e.w); h=np.interp(s,e.s,np.unwrap(e.h)); o={}
     for sd in(1,-1):
-        nx,ny=-np.sin(h)*sd,np.cos(h)*sd; x,y=X+nx*w/2,Y+ny*w/2; v1=N.f(x+nx*.4,y+ny*.4)[0]; v0=N.f(x-nx*.5,y-ny*.5)[0]; ok=(v1<-.12)&(v0>.12)
+        nx,ny=-np.sin(h)*sd,np.cos(h)*sd; x,y=X+nx*w/2,Y+ny*w/2
+        if e.r68:                                                # a kerb set back behind a bay or round a refuge
+            u=np.arange(0,4.3,.15); V=np.stack([N.f(x+nx*(z+.12),y+ny*(z+.12))[0] for z in u]); j=np.where((V<0).any(0),np.argmax(V<0,0),0); x=x+nx*u[j]; y=y+ny*u[j]
+        v1=N.f(x+nx*.4,y+ny*.4)[0]; v0=N.f(x-nx*.5,y-ny*.5)[0]; ok=(v1<-.12)&(v0>.12)
         D=np.array([.45,.8,1.2,1.6,2.,2.5,3.,3.6,4.4,5.5,7,8.5,10]); dep=np.zeros(len(s)); go=ok.copy()
         for d in D: go&=(N.f(x+nx*d,y+ny*d)[0]<-.2)&(N.b(x+nx*d,y+ny*d)>.22); dep[go]=d
         # house frontage: how far to the first building
@@ -44,7 +47,15 @@ def parking(N):
     stz=[]
     for p in N.pole.values():
         f=np.array([math.cos(p['h']),math.sin(p['h'])]); stz.append(LineString([(p['x']-f[0]*24,p['y']-f[1]*24),(p['x']+f[0]*8,p['y']+f[1]*8)]).buffer(3.2))
-    rt=reserve(N); st=STRtree(stz); T=collections.defaultdict(list); used=Hash(8); N.slots=Hash(10); nk=nd=0
+    rt=reserve(N); st=STRtree(stz); T=collections.defaultdict(list); used=Hash(8); N.slots=Hash(10); nk=nd=nb=0
+    sv=N.W.sv; arms=[LineString(e.C).buffer(float(e.w.mean())/2+1.2) for e in N.E if not e.r68]; at=STRtree(arms)
+    for sd,a,b in sv.bays:                                       # the marked bays of the high streets, mostly full
+        m=int((b-a)//5.7)
+        for i in range(m):
+            L=[4.2,4.5,4.4,4.8,4.3,5.2][int(H('bay',a,sd,i)*6)]; u=a+(b-a)*(i+.5)/m; x,y,h=sv.at(u,sd*(sv.kerb(sd,u)-1.08)); hd=h if (sd>0)!=(H('brev',a,sd,i)<.12) else h+math.pi; g=Point(x,y).buffer(2.5)
+            if any(arms[k].intersects(g) for k in at.query(g)): continue
+            if H('bfree',a,sd,i)<.9 and clear(x,y,hd,L,N,st,stz,lines,ct,cr): T[int(x//CELL),int(y//CELL)].append([x,y,hd+(H('bs',a,i)-.5)*.03,1,L]); used.add(x,y); nb+=1
+    print('parking bays',nb)
     for e in e0:
         if not near.intersects(LineString(e.C)): e.sd=None; continue
         e.sd=sides(N,e); nm=e.name; w=float(np.median(e.w)); two=e.w.min()>=7.4

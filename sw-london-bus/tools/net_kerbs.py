@@ -1,0 +1,93 @@
+"""What the real R68 streets have and the source map does not: marked parking bays, refuges and islands, the places of signals and crossings.
+Read by World in net_common.py, so drives, lanes, parking, furniture and ground all see the same road.
+Measured from tools/survey/street_*.json (photographs, aerials) and data/survey (OpenStreetMap). s = metres along the R68 inbound line of data/routes.json.gz, off + = left of it.
+Bays lie outside the running lanes; an island pushes the lanes and the kerbs apart."""
+import math,json,gzip,os
+import numpy as np, shapely, shapely.ops
+from shapely.geometry import LineString,Polygon,Point
+DEPTH=2.1                                                         # of a bay inside the kerb
+def tab(t): return np.array([[float(v) for v in q.split(':')] for q in t.split()]).T
+# measured on the vertical photographs (0.2 m a pixel) straightened along the line: s:metres from the line to the kerb, left and right
+KERB={1:tab("""4997:3.4 5003:4.3 5009:4.9 5012:5.4 5033:5.4 5036:4 5057:4 5059:5.5 5077:5.5 5080:4 5135:3.8 5215:3.8 5240:4 5256:4.7 5262:4.4 5270:3.6 5282:4.1 5300:4 5318:4.4 5330:5.4 5342:5.2 5352:4.4 5362:5.4 5400:5.4 5412:4.4 5425:3.8
+ 5444:3.8 5447:5.9 5476:5.9 5479:5 5483:5.5 5496:5.5 5500:4.6 5534:4.6 5538:5.2 5570:5.3 5600:5.5 5650:5.6 5654:4.1 5700:4 5725:4.3 5760:5 5770:5 5774:5.9 5808:6 5815:6.3 5870:6.6 5902:6 5918:5.4 5934:6.7 5946:6.2 5960:5 6022:5.2 6040:4.5 6090:4.4 6104:3.4"""),
+ -1:tab("""4997:3.4 5044:3.9 5047:5.8 5077:5.8 5082:5.5 5087:6.3 5117:6.3 5122:5.6 5160:5.6 5185:6 5226:6.3 5250:6.2 5264:5.6 5280:5.6 5288:6.4 5300:5.6 5312:5.9 5322:4.6 5335:4.3 5345:5.8 5352:6.5 5388:6.6 5396:5.4 5410:4.5 5426:3.8
+ 5436:3.9 5439:5.6 5470:5.6 5473:4 5534:4.2 5537:5.7 5562:5.7 5575:5.4 5590:5.3 5608:4.9 5650:4.9 5654:3.9 5700:3.7 5745:3.7 5755:4 5770:4.2 5776:4.4 5900:4.3 5916:3.9 5936:4.3 5952:5 5990:4.9 6018:4.4 6030:4 6092:4 6104:3.4""")}
+# the painted middle of the road, + left of the line (none where the ring roads take over)
+MID=tab("4975:0 5005:-.4 5220:-.4 5262:0 5318:0 5332:.6 5341:.4 5349:0 5425:0 5445:-.1 5560:-.2 5600:0 5650:.3 5662:.7 5755:.7 5780:1 5945:1 5990:.7 6045:.5 6095:0")
+# side (1 left, -1 right), from, to: marked bays, cars parked in line
+BAYS=[(1,5012,5033),(1,5059,5077),(-1,5047,5077),(-1,5087,5112),(-1,5195,5226),(-1,5439,5470),(1,5447,5476),(1,5483,5496),(1,5539,5570),(-1,5539,5562),(-1,5577,5590),(1,5584,5598),(1,5622,5650),(-1,5609,5650),
+ (-1,5779,5820),(1,5815,5901),(-1,5836,5900),(-1,5956,6015)]
+# s, off, length, width, lit bollards (0 none, 1 at the near end, 2 both), keep-left sign
+ISL=[(4641,0,5,1.6,2,1),(5152,-.4,5,1.6,1,0),(5189,-.4,5,1.6,2,0),(5250,-.4,9,1.8,2,1),(5284,-.7,3.4,1.2,2,1),(5312,-2.6,6,2.2,2,0),(5338,.6,4,1.6,2,1),(5386,-1.,5,1.8,2,1),(5519,-.2,4,1.6,2,1),(5755,.7,4,1.6,2,1)]
+# side, from, to, metres from the line to the back of the paving, where it is wider than the usual footway
+PAVED=[(1,5136,5160,15.),(1,5168,5232,9.8),(1,5232,5292,9.),(1,5296,5352,10.),(-1,5168,5262,8.),(-1,5284,5345,9.3),(1,5384,5420,9.),(-1,5760,5930,8.5),(1,5760,5900,8.),(1,5985,6085,5.6)]
+# junctions the game had signals at and the street does not, and the reverse
+NOSIG=[(-245,-360),(-2049,-1940),(-182,1038),(812,2376),(1962,3349)]
+SIG=[(-398,-441,30,'Broad Street / Church Road'),(1861,3481,22,'George Street / The Square')]
+# seen on photographs where the map has only "marked"
+SEEN=[(-180.0,-326.0,'signal')]
+def load(p):
+    with gzip.open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),p)) as f: return json.load(f)
+class Survey:
+    NOSIG,SIG,DEPTH=NOSIG,SIG,DEPTH
+    def __init__(v,routes):
+        a=np.array(routes['R68-in']['line'],float).reshape(-1,2)/10; v.L=LineString(a); n=int(v.L.length); v.P=np.array([v.L.interpolate(i).coords[0] for i in range(n+1)])
+        v.ML=shapely.ops.substring(v.L,MID[0][0],MID[0][-1]); v.strips=[]; v.isl=[]; v.bays=[]; v.paved=[v.band(sd,[(a,d),(b,d)]) for sd,a,b,d in PAVED]
+        v.bays=list(BAYS)
+        for sd,(S,K) in KERB.items():
+            for i in range(0,len(S)-1,6): v.strips.append(v.band(sd,list(zip(S[i:i+7],K[i:i+7]))))
+        for s,o,l,w,lit,sign in ISL:
+            x,y,h=v.at(s,o); c,q=math.cos(h),math.sin(h); r=w/2-.02
+            v.isl.append(dict(x=x,y=y,h=h,len=l,wid=w,lit=lit,sign=sign,s=s,poly=LineString([(x-c*(l/2-r),y-q*(l/2-r)),(x+c*(l/2-r),y+q*(l/2-r))]).buffer(r,quad_segs=4)))
+            for sd in(1,-1):                                      # room for a bus on either side
+                e=w/2+o*sd+3.55
+                if e>3.45: v.strips.append(v.band(sd,[(s-l/2-13,3.3),(s-l/2-1,e),(s+l/2+1,e),(s+l/2+13,3.3)]))
+        v.U=shapely.union_all([i['poly'] for i in v.isl]); v.IT=shapely.STRtree([i['poly'] for i in v.isl])
+    def kerb(v,sd,s): return float(np.interp(s,*KERB[sd]))
+    def mid(v,C,h,sgn=1):
+        """how far the painted middle lies to the left of points C with headings h (0 off the R68 or across it)"""
+        C=np.asarray(C,float).reshape(-1,2); h=np.broadcast_to(h,len(C)); o=np.zeros(len(C)); near=shapely.distance(v.ML,shapely.points(C))<4.5
+        for k in np.where(near)[0]:
+            s=v.L.project(Point(C[k]),); 
+            if not MID[0][0]<s<MID[0][-1]: continue
+            c=math.cos(v.at(s)[2]-h[k]); o[k]=np.interp(s,*MID)*(np.sign(c) if abs(c)>.8 else 0)
+        return o
+    def at(v,s,off=0.):
+        """point and heading, corners of the source line eased"""
+        f=lambda u:np.array([np.interp(u,np.arange(len(v.P)),v.P[:,0]),np.interp(u,np.arange(len(v.P)),v.P[:,1])]); a,b=f(s-3),f(s+3); h=math.atan2(b[1]-a[1],b[0]-a[0]); p=(f(s-1.5)+f(s)+f(s+1.5))/3; return p[0]-math.sin(h)*off,p[1]+math.cos(h)*off,h
+    def band(v,sd,prof):
+        S=[p[0] for p in prof]; W=[p[1] for p in prof]; u=np.unique(np.r_[S,np.arange(math.ceil(S[0]),S[-1],2.)]); e=[v.at(q,sd*np.interp(q,S,W))[:2] for q in u]; i=[v.at(q,0)[:2] for q in u]; return Polygon(e+i[::-1]).buffer(0)
+    def islands(v,b):
+        return [v.isl[i] for i in v.IT.query(shapely.box(*b))]
+    def steer(v,C,h,o):
+        """offsets o (left of travel) from a centreline C with headings h, moved over so that a vehicle keeps left of every refuge"""
+        o=np.array(o,float); o+=v.mid(C,h)
+        for q in v.islands((C[:,0].min()-9,C[:,1].min()-9,C[:,0].max()+9,C[:,1].max()+9)):
+            c,s=math.cos(q['h']),math.sin(q['h']); dx,dy=C[:,0]-q['x'],C[:,1]-q['y']; u=dx*c+dy*s; t=-dx*s+dy*c; k=int(np.argmin(np.hypot(dx,dy)))
+            if abs(u[k])>3 or abs(t[k])>6: continue
+            f=1 if math.cos(h[k]-q['h'])>0 else -1; near=np.hypot(dx,dy)<q['len']/2+18; want=q['wid']/2+1.68-f*t; z=np.clip((q['len']/2+15-np.abs(u))/12,0,1)*near; z=z*z*(3-2*z); o+=np.maximum(0,want-o)*z
+        return o
+    def crossings(v):
+        """x, y, kind of every signalled or zebra crossing mapped on or beside the road, halves of a divided road apart"""
+        o=[(x,y,k) for x,y,k in SEEN]
+        for c in load('data/survey/osm_r68.json.gz')['crossings']:
+            if c['kind'] in('signal','zebra') and abs(c.get('off',9999))<(20 if c['kind']=='signal' else 260): o.append((c['x']/10,c['y']/10,c['kind']))
+        return o
+def main():
+    """python3 tools/net_kerbs.py, after net_survey.py: whatever stands on the measured carriageway goes back behind its kerb"""
+    import glob
+    from net_common import World,load,save
+    from net_drives import road,junctions
+    W=World(); junctions(W); W.buildings(); Z=shapely.union_all(W.sv.strips).buffer(6); shapely.prepare(Z); n=0
+    for f in sorted(glob.glob('game/data/net/t_*.json.gz')):
+        d=load(f); hit=False
+        for cx,cy,L in d['furn']:
+            if not Z.intersects(shapely.box(cx*250,cy*250,cx*250+250,cy*250+250)): continue
+            R=road(W,(cx*250-20,cy*250-20,cx*250+270,cy*250+270)); shapely.prepare(R); free=shapely.box(cx*250-19,cy*250-19,cx*250+269,cy*250+269).difference(R.buffer(.45)).difference(shapely.union_all([W._b[i] for i in W.btree.query(shapely.box(cx*250-20,cy*250-20,cx*250+270,cy*250+270))]).buffer(.15)).difference(W.sv.U.buffer(3))
+            for r in L:
+                p=Point(r[1],r[2])
+                if r[0] in('belisha','nameplate') or not Z.contains(p) or not R.contains(p) or W.sv.U.distance(p)<.6: continue
+                q=shapely.shortest_line(p,free).coords[1]; print('  back to the kerb:',r[0],r[1],r[2],round(p.distance(Point(q)),1)); r[1],r[2]=round(q[0],2),round(q[1],2); hit=True; n+=1
+        if hit: save(f,d)
+    print(n,'moved')
+if __name__=='__main__': main()

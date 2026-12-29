@@ -25,6 +25,9 @@ class World:
         # the extract has no surface south of the river: give the synthetic links one
         for l in w.links.values():
             if w.tags[l[3]].get('synthetic'): w.spoly.append(LineString(xy(l[4])).buffer(4.6 if 'Bridge' in w.tags[l[3]]['name'] else 4.2)); w.sgrade.append(0); w.sband.append(0)
+        # what photographs and surveys of the R68 add: parking bays, room round the refuges, the refuges themselves
+        import net_kerbs; w.sv=net_kerbs.Survey(w.routes)
+        for g in w.sv.strips: w.spoly.append(g); w.sgrade.append(0); w.sband.append(0)
         w.stree=STRtree(w.spoly)
         w._b=None
     def tag(w,i): return w.tags[w.links[abs(i)][3]]
@@ -32,7 +35,9 @@ class World:
         """union of the carriageway inside a bounding box, hairline gaps closed"""
         bb=box(*b); g=[w.spoly[i] for i in w.stree.query(bb)]
         g=[shapely.clip_by_rect(x,*b) for x in g if x.intersects(bb)]
-        return shapely.union_all([x if x.is_valid else x.buffer(0) for x in g],grid_size=.01).buffer(.12,quad_segs=2).buffer(-.12,quad_segs=2) if g else Polygon()
+        if not g: return Polygon()
+        g=shapely.union_all([x if x.is_valid else x.buffer(0) for x in g],grid_size=.01).buffer(.12,quad_segs=2).buffer(-.12,quad_segs=2)
+        return g.difference(w.sv.U) if g.intersects(w.sv.U) else g
     def buildings(w):
         if w._b is None:
             w._b=[]
