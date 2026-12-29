@@ -57,24 +57,24 @@ export async function create(ctx) {
   /* ---------- speech: one voice at a time ---------- */
   let queue = [], talkT = 0, quiet = 0, own = false;
   const durOf = t => clamp(1.5 + t.length * .056, 2.4, 7.6);
-  function say(who, text, { pri = 0, kind, ttl = 6, delay = 0 } = {}) {
+  function say(who, text, { pri = 0, kind, ttl = 6, delay = 0, once = false } = {}) {
     if (who === 'Control') kind = 'control';
-    queue.push({ who, text: fill(text), kind: kind || 'passenger', pri, ttl, delay }); queue.sort((a, b) => b.pri - a.pri);
+    queue.push({ who, text: fill(text), kind: kind || 'passenger', pri, ttl, delay, once }); queue.sort((a, b) => b.pri - a.pri);
   }
   const busyTalk = p => talkT > 0 || queue.some(q => q.pri >= p);
-  function react(tags, { chance = 1, pri = 1, ttl = 4, gap = 7, delay = .5 } = {}) {
+  function react(tags, { chance = 1, pri = 1, ttl = 4, gap = 20, delay = .5 } = {}) {
     if (!run || rand() > chance || enc && enc.open || run.react < gap || busyTalk(pri)) return false;
     const l = pick(...[].concat(tags)); if (!l) return false; run.react = 0; say(l.who, l.text, { pri, ttl, delay }); return true;
   }
   function speech(dt) {
-    talkT -= dt; quiet = talkT > 0 ? 0 : quiet + dt; run.react += dt;
+    talkT -= dt; quiet = talkT > 0 ? 0 : quiet + dt; run.react += dt; run.crash += dt;
     for (const q of queue) { q.delay -= dt; if (q.delay <= 0 && talkT <= 0) q.ttl -= dt * (q.pri >= 3 ? 0 : 1); }
     queue = queue.filter(q => q.ttl > 0);
     if (talkT > 0 || enc && enc.open) return;
     const i = queue.findIndex(q => q.delay <= 0); if (i < 0) return; const q = queue.splice(i, 1)[0], dur = durOf(q.text);
     talkT = dur + .35; quiet = 0; own = true; ctx.emit('say', { who: q.who, text: q.text, kind: q.kind, dur }); own = false;
   }
-  ctx.on('say', d => { if (!own && d && d.text) { talkT = Math.max(talkT, Math.min(4, durOf(d.text))); quiet = 0; } });
+  ctx.on('say', d => { if (!own && d && d.text) { if (d.kind === 'control') queue = queue.filter(q => q.kind !== 'control' || !q.once); talkT = Math.max(talkT, Math.min(4, durOf(d.text))); quiet = 0; } });
 
   /* ---------- encounters ---------- */
   let enc = null;                                            // the one in progress: {e, node, phase, t, open, handle, s, stop}
@@ -102,7 +102,7 @@ export async function create(ctx) {
   const sumW = (area, stop, road) => ENCOUNTERS.reduce((a, e) => a + weight(e, area, stop, road), 0);
   /* Slots are stop numbers. A slot that passes unused stays owed and is spent at the next chance. */
   function planSlots(from, to) {
-    const n = to - from - 1; if (n < 1) return []; const k = clamp(Math.round(n * .62), 1, 16), out = [];
+    const n = to - from - 1; if (n < 1) return []; const k = clamp(Math.round(n * .33), 1, 9), out = [];
     for (let i = 0; i < k; i++) { let s = from + 1 + Math.floor((i + .15 + rand() * .7) * n / k); while (out.includes(s)) s++; if (s < to) out.push(s); }
     return out;
   }
@@ -182,7 +182,7 @@ export async function create(ctx) {
     const r = sh && ctx.data && ctx.data.routes && ctx.data.routes[sh.route]; stopAll(); if (!r) { run = null; return; }
     H.n++; used = new Set(); seen = new Map(H.seen.map((k, i) => [k, i])); tally = newTally(); off = false;
     const from = sh.from ?? 0, to = sh.to ?? r.stops.length - 1;
-    run = { skip: new Set(), route: r, from, to, areas: areasOf(r.stops), slots: planSlots(from, to), done: new Set(), echoes: [], at: from, react: 9, sinceEnc: 0, count: 0, next: 25, radio: 50 + rand() * 60, still: 0, closed: 0, smooth: 0, late: 100, dist: 0, bridge: null };
+    run = { skip: new Set(), route: r, from, to, areas: areasOf(r.stops), slots: planSlots(from, to), done: new Set(), echoes: [], at: from, react: 20, crash: 99, sinceEnc: 0, count: 0, next: 40, radio: 80 + rand() * 90, still: 0, asked: false, closed: 0, smooth: 0, late: 100, dist: 0, bridge: null };
     try { const q = r.drive.nearest(1605, 3020); if (Math.abs(q.off) < 60) run.bridge = q.s; } catch (e) { /* no geometry: no swan */ }      // Richmond Bridge
     if (H.mail.length && H.mail[0].n < H.n) { const m = split(H.mail.shift().text); say(m[0], m[1], { pri: 3, ttl: 200, delay: 20 }); } save();
   }
@@ -192,42 +192,49 @@ export async function create(ctx) {
   let off = false, offT = 0, runner = null;
   const on = (t, f) => ctx.on(t, d => { if (run && ctx.phase === 'drive') f(d || {}); });
   on('doors:open', () => { const k = nearStop(); if (k !== null) atStop(k); });
-  on('passenger:board', d => { tally.boarded++; if (runner && d.person === runner.person && runner.person !== undefined) { runner = null; tally.runner++; react('runner:wait', { gap: 2, pri: 2 }); return; }
+  on('passenger:board', d => { tally.boarded++; if (runner && d.person === runner.person && runner.person !== undefined) { runner = null; tally.runner++; react('runner:wait', { chance: .8, gap: 2, pri: 2 }); return; }
     const h = env.hour, x = [isMatch() && 'board:match', env.rain > .2 && 'board:rain', (h > 21.5 || h < 5) && 'board:night', h > 6 && h < 9.5 && 'board:am'].filter(Boolean), r = rand();
-    react(r < .2 ? ['dest', 'board'] : x.length && r < .6 ? [pickOf(x), 'board'] : ['board'], { chance: .5, gap: 9, delay: .3 }); });
-  on('passenger:alight', () => react('alight', { chance: .28, gap: 10 }));
-  on('runner', d => { if (d.caught === true) { tally.runner++; react('runner:wait', { gap: 2, pri: 2 }); } else if (d.caught === false) react('runner:left', { gap: 2, pri: 2 }); else runner = { person: d.person, t: 30 }; });
-  on('stop:depart', () => { if (runner) { runner = null; react('runner:left', { gap: 2, pri: 2, delay: 1.5 }); } });
-  on('harsh', d => { tally.harsh++; run.smooth = 0; if (aboard()) react('harsh:' + (byTag['harsh:' + d.type] ? d.type : 'brake'), { chance: .75, pri: 2 }); });
-  on('kerb', () => { tally.kerb++; run.smooth = 0; if (aboard()) react('kerb', { chance: .8, pri: 2 }); });
-  on('collision', () => { tally.collision++; run.smooth = 0; react('collision', { pri: 3, gap: 3 }); });
-  on('redlight', () => { tally.red++; react('redlight', { pri: 2, gap: 3 }); });
-  on('overspeed', () => { tally.speed++; if (aboard()) react('overspeed', { chance: .4, gap: 25 }); });
-  on('stop:missed', () => { tally.missed++; if (aboard()) react('missed', { pri: 2, gap: 3 }); });
-  on('bell', () => react('bell', { chance: .07, gap: 20 }));
-  on('offroute', d => { if (!!d.on === off) return; off = !!d.on; offT = 14; if (off) { tally.off++; queue = queue.filter(q => q.pri > 3); } const l = pick(off ? 'offroute' : 'onroute'); if (l) say(l.who, l.text, { pri: 3, ttl: 12, delay: off ? 1 : .5 }); });
+    react(r < .2 ? ['dest', 'board'] : x.length && r < .6 ? [pickOf(x), 'board'] : ['board'], { chance: .16, gap: 18, delay: .3 }); });
+  on('passenger:alight', () => react('alight', { chance: .2, gap: 14 }));
+  on('runner', d => { if (d.caught === true) { tally.runner++; react('runner:wait', { chance: .8, gap: 2, pri: 2 }); } else if (d.caught === false) react('runner:left', { chance: .5, gap: 5, pri: 2 }); else runner = { person: d.person, t: 30 }; });
+  on('stop:depart', () => { if (runner) { runner = null; react('runner:left', { chance: .5, gap: 5, pri: 2, delay: 1.5 }); } });
+  on('harsh', d => { tally.harsh++; run.smooth = 0; if (aboard()) react('harsh:' + (byTag['harsh:' + d.type] ? d.type : 'brake'), { chance: .35, pri: 2, gap: 25 }); });
+  on('kerb', d => { tally.kerb++; run.smooth = 0; if (aboard() && (d.speed ?? 3) > 2) react('kerb', { chance: .55, pri: 2 }); });
+  on('collision', d => { tally.collision++; run.smooth = 0; if (aboard()) crash(d); });
+  /* A scrape gets one remark at most. Only a serious crash, or hitting somebody, gets two people talking. */
+  function crash({ kind = '', speed = 2 }) {
+    const person = /^person/.test(kind); if (enc && enc.open || run.crash < 20) return;
+    if (!person && speed < 4.5) { if (speed > 1 || kind === 'mirror') react(kind === 'mirror' ? 'collision:mirror' : 'collision', { chance: .7, pri: 2 }); return; }
+    queue = queue.filter(q => q.pri > 3); run.crash = run.react = 0; run.next = Math.max(run.next, 60);
+    [person ? 'collision:person' : 'collision:bad', person ? 'collision:help' : 'collision:after'].forEach((tag, i) => { const l = pick(tag); if (l) say(l.who, l.text, { pri: 3, ttl: 8, delay: .3 + i * 3.5 }); });
+  }
+  on('redlight', () => { tally.red++; if (aboard()) react('redlight', { chance: .7, pri: 2, gap: 8 }); });
+  on('overspeed', () => { tally.speed++; if (aboard()) react('overspeed', { chance: .3, gap: 45 }); });
+  on('stop:missed', () => { tally.missed++; if (aboard()) react(S().bell === false ? 'missed:wait' : 'missed', { chance: .7, pri: 2, gap: 3 }); });   // bell is up only when somebody wanted this stop
+  on('bell', () => react('bell', { chance: .04, gap: 30 }));
+  on('offroute', d => { if (!!d.on === off) return; off = !!d.on; offT = 18; if (off) { tally.off++; queue = queue.filter(q => q.pri > 3); } const l = pick(off ? 'offroute' : 'onroute'); if (l) say(l.who, l.text, { pri: 3, ttl: 12, delay: off ? 1 : .5, once: true }); });   // dropped if the shift's own control call covers it
   const nearStop = () => { let b = null, m = 28; for (const s of stops()) { const d = Math.abs(s.s - bus.s); if (d < m) { m = d; b = s.i; } } return b; };
 
   function chatter(dt) {
     const v = Math.abs(bus.v), sh = S() || {}, k = nearStop(), n = aboard(), late = sh.late || 0; run.next -= dt; run.radio -= dt; run.late += dt;
-    if (bus.horn && !run.horned) react('horn', { chance: .35, gap: 12, delay: 1 }); run.horned = bus.horn;
-    if (bus.kneel > .8 && !run.knelt) react('kneel', { chance: .6 }); run.knelt = bus.kneel > .8;
-    run.smooth = v > 3 ? run.smooth + dt : run.smooth; run.still = v < .2 && bus.doors < .1 ? run.still + dt : 0;
-    if (off) { offT -= dt; if (offT <= 0) { offT = 24; const l = rand() < .35 && n ? pick('offroute:pax', 'offroute') : pick('offroute', 'offroute:pax'); if (l) say(l.who, l.text, { pri: 3, ttl: 10 }); } return; }
+    if (bus.horn && !run.horned) react('horn', { chance: .2, gap: 40, delay: 1 }); run.horned = bus.horn;
+    if (bus.kneel > .8 && !run.knelt) react('kneel', { chance: .3, gap: 12 }); run.knelt = bus.kneel > .8;
+    run.smooth = v > 3 ? run.smooth + dt : run.smooth; run.still = v < .2 && bus.doors < .1 ? run.still + dt : 0; if (!run.still) run.asked = false;
+    if (off) { offT -= dt; if (offT <= 0) { offT = 40; const l = rand() < .5 && n ? pick('offroute:pax', 'offroute') : pick('offroute', 'offroute:pax'); if (l) say(l.who, l.text, { pri: 3, ttl: 10 }); } return; }
     if (enc && enc.phase !== 'wait' || busyTalk(0)) return;
-    if (n && run.still > 7 && run.still < 9 && k !== null && !run.done.has(k)) { react('doors', { gap: 15 }); return; }
-    if (n && run.still > 20 && (k === null || run.done.has(k))) { run.still = 6; react('idle', { gap: 15, chance: .7 }); return; }
-    if (n && run.smooth > 80) { run.smooth = 0; if (react('smooth', { gap: 12 })) return; }
-    if (quiet < 9 || v < 2 && bus.doors > .1) return;
+    if (n && !run.asked && run.still > 7 && k !== null && !run.done.has(k)) { run.asked = true; react('doors', { chance: .7, gap: 15 }); return; }
+    if (n && run.still > 30 && (k === null || run.done.has(k))) { run.still = -40; react('idle', { gap: 40, chance: .5 }); return; }
+    if (n && run.smooth > 240) { run.smooth = 0; if (react('smooth', { chance: .4, gap: 40 })) return; }
+    if (quiet < 15 || v < 2 && bus.doors > .1) return;
     if (run.radio <= 0) {
-      run.radio = 110 + rand() * 90; const tag = late > 180 && rand() < .5 ? 'radio:late' : late < -75 && rand() < .7 ? 'radio:early' : isMatch() && rand() < .4 ? 'radio:match' : sh.mood > 80 && rand() < .4 ? 'radio:praise' : 'radio';
+      run.radio = 200 + rand() * 160; const tag = late > 180 && rand() < .5 ? 'radio:late' : late < -75 && rand() < .7 ? 'radio:early' : isMatch() && rand() < .4 ? 'radio:match' : sh.mood > 80 && rand() < .4 ? 'radio:praise' : 'radio';
       const l = pick(tag, 'radio'); if (l) { say(l.who, l.text, { pri: 1, ttl: 8 }); return; }
     }
-    if (run.next > 0 || !n) return; run.next = 24 + rand() * 26;
+    if (run.next > 0 || quiet < 25 || !n) return; run.next = 55 + rand() * 35;
     const h = env.hour, w = env.weather, area = run.bridge !== null && Math.abs(run.bridge - bus.s) < 110 ? 'bridge' : run.areas[clamp(run.at + 1, 0, run.areas.length - 1)], r = rand();
-    if (r < .42) { const c = fresh(CHATS.filter(c => (!c.area || c.area.includes(area)) && (!c.hours || hourIn(h, c.hours)) && (!c.match || isMatch()) && (!c.weather || env.rain > .2))); if (c) { c.rows.forEach(l => say(l.who, l.text, { pri: 1, ttl: 60, kind: 'passenger' })); return; } }
-    if (r > .72 || area === 'bridge') { const l = pick('place:' + area); if (l) { say(l.who, l.text); return; } }
-    const t = [w === 'fog' ? 'fog' : env.rain > .2 ? 'rain' : w === 'clear' && h > 8 && h < 16.5 && 'clear', env.night > .5 && 'night', sh.standing > 4 && 'full', n < 4 && 'empty', run.late > 100 && (late > 180 ? 'late' : late < -75 && 'early')].filter(Boolean);
+    if (r < .5) { const c = fresh(CHATS.filter(c => (!c.area || c.area.includes(area)) && (!c.hours || hourIn(h, c.hours)) && (!c.match || isMatch()) && (!c.weather || env.rain > .2))); if (c) { c.rows.forEach(l => say(l.who, l.text, { pri: 1, ttl: 60, kind: 'passenger' })); return; } }
+    if (r > .75 || area === 'bridge') { const l = pick('place:' + area); if (l) { say(l.who, l.text); return; } }
+    const t = [w === 'fog' ? 'fog' : env.rain > .2 ? 'rain' : w === 'clear' && h > 8 && h < 16.5 && 'clear', env.night > .5 && 'night', sh.standing > 4 && 'full', n < 4 && 'empty', run.late > 200 && (late > 180 ? 'late' : late < -75 && 'early')].filter(Boolean);
     const tag = t.length ? pickOf(t) : 'place:' + area; if (tag === 'late' || tag === 'early') run.late = 0; const l = pick(tag, 'place:' + area); if (l) say(l.who, l.text);
   }
 

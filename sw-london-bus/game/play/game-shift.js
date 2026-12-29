@@ -99,7 +99,7 @@ export class Shift {
   overCarry(list, i) { for (const p of list) p.dest = Math.min(this.to, i + 1); this.score.fault('care', 10); this.score.note('bellIgnored'); this.take(-60, this.pub.bell ? 'Bell ignored' : 'Missed their stop', -10); }
   miss() {
     const i = this.pub.next, want = this.aboard.filter(p => p.dest <= i), wait = this.waiting[i] || 0, k = cleanStop(this.stops[i].name);
-    if (want.length || wait) { this.ctx.emit('stop:missed', { stop: i }); this.score.mark('stops', 0); this.score.note('missed'); if (want.length) this.overCarry(want, i); else this.take(-50, 'Passed people waiting', -6); this.ctx.emit('say', { who: 'Control', kind: 'control', text: want.length ? `You have gone past ${k}. Let them off at the next one, please.` : `There were people waiting at ${k}. Eyes open for the next stop.` }); }
+    if (want.length || wait) { this.ctx.emit('stop:missed', { stop: i }); this.score.mark('stops', 0); this.score.note('missed'); if (want.length) this.overCarry(want, i); else this.take(-50, 'Passed people waiting', -6); this.ctx.emit('say', { who: 'Control', kind: 'control', text: want.length ? `You've missed ${k}. Let them off at the next one, please.` : `You've gone past people waiting at ${k}.` }); }
     else this.give(10, 'Nobody waiting, straight on');
     // after a wander off route several stops may have gone by at once: one telling-off is enough
     const b = this.ctx.state.bus; let j = i + 1; while (j < this.to && this.stops[j].s - b.s - this.door < -24) { this.score.mark('stops', 0); this.score.note('missed'); for (const p of this.aboard) if (p.dest <= j) p.dest = j + 1; j++; }
@@ -124,7 +124,7 @@ export class Shift {
     /* signals: only if nobody else reports them */
     this.signal(b, v);
     /* on route */
-    const off = Math.abs(b.off || 0); this.off = off > 11 ? this.off + dt : Math.max(0, this.off - dt * 3); const away = c.mods.drive ? !!b.offroute : this.offOn ? off > 7 : this.off > 1.6; if (!this.offOn && away) { this.offOn = true; c.emit('offroute', { on: true }); this.fault('offroute', 8, -40, 'Off route', 20, -5); c.emit('say', { who: 'Control', kind: 'control', text: 'You have wandered off the route. Turn round when it is safe, or I can put you back on it.' }); } else if (this.offOn && !away) { this.offOn = false; this.off = 0; c.emit('offroute', { on: false }); c.emit('say', { who: 'Control', kind: 'control', text: 'That is you back on route. Carry on.' }); }
+    const off = Math.abs(b.off || 0); this.off = off > 11 ? this.off + dt : Math.max(0, this.off - dt * 3); const away = c.mods.drive ? !!b.offroute : this.offOn ? off > 7 : this.off > 1.6; if (!this.offOn && away) { this.offOn = true; c.emit('offroute', { on: true }); this.fault('offroute', 8, -40, 'Off route', 20, -5); c.emit('say', { who: 'Control', kind: 'control', text: "You're off route. Turn round when it's safe, or I can put you back on it." }); } else if (this.offOn && !away) { this.offOn = false; this.off = 0; c.emit('offroute', { on: false }); c.emit('say', { who: 'Control', kind: 'control', text: "OK, you're back on route." }); }
     /* stuck: no ground made for a while with nothing to wait for */
     if (Math.abs(b.s - this.farS) > 6) { this.farS = b.s; this.prog = 0; } else if (this.phase === 'run' || this.ready && b.doors < .05 && c.mods.input && c.mods.input.axes.throttle > .25) this.prog += dt * (c.mods.input && c.mods.input.axes.throttle > .25 && v < .3 ? 4 : 1);
     this.stuck = this.prog > 45;
@@ -155,7 +155,7 @@ export class Shift {
     if (!this.pub.bell && wants && d < Math.min(this.bellT, (this.stops[i].s - (this.stops[i - 1] ? this.stops[i - 1].s : 0)) * .6)) { this.pub.bell = true; this.ctx.emit('bell', { stop: i }); }
     if (d < 75 && !this.appr) { this.appr = { peak: 0 }; this.phaseHarsh = 0; }
     if (d < 45 && d > -30) { const m = this.aid = this.measure(i); if (this.still > .35 && m.along > -13 && m.along < 9 && m.gap < 5) { this.phase = 'atstop'; this.aid = null; this.serveBegin(i); return; } } else this.aid = null;
-    if (last) { if (d < -45 || d < -9 && this.still > 2.5) { this.score.mark('stops', .2); this.score.note('missed'); this.ctx.emit('say', { who: 'Control', kind: 'control', text: 'A little past the stand, but that will do. Everyone off here.' }); this.served += this.aboard.length; this.aboard.length = 0; this.finish(); } } else if (d < -24) this.miss();
+    if (last) { if (d < -45 || d < -9 && this.still > 2.5) { this.score.mark('stops', .2); this.score.note('missed'); this.ctx.emit('say', { who: 'Control', kind: 'control', text: "You're a bit past the stand. That's fine, let them off there." }); this.served += this.aboard.length; this.aboard.length = 0; this.finish(); } } else if (d < -24) this.miss();
   }
   finish() { if (this.done) return; const r = this.report(); this.end(); this.ctx.emit('shift:end', { report: r }); }
   report(early) {

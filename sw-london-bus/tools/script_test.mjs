@@ -76,7 +76,7 @@ for (let i = 0; i < N; i++) {
   (first ? short : full).push(L); L.enc.forEach(e => seen[e] = (seen[e] || 0) + 1); says += L.says; grades[L.rep.grade] = (grades[L.rep.grade] || 0) + 1; sample = L.rep;
 }
 const avg = a => (a.reduce((x, y) => x + y, 0) / a.length).toFixed(1), cs = short.map(l => l.count).sort((a, b) => a - b);
-check(cs[Math.floor(cs.length * .15)] >= 3, 'too few encounters on the first stretch: ' + cs); check(cs.at(-1) <= 5, 'too many on the first stretch');
+check(cs[Math.floor(cs.length * .15)] >= 1, 'too few encounters on the first stretch: ' + cs); check(cs.at(-1) <= 5, 'too many on the first stretch');
 /* what can appear on Teddington Lock to Twickenham */
 const a0 = new Set(areasOf(routes['R68-in'].stops).slice(20, 26)), fits = ENCOUNTERS.filter(e => !e.needs && (!e.area || e.area.some(a => a0.has(a)))).length; check(fits >= 12, 'only ' + fits + ' fit the first stretch');
 /* every choice and every timeout, one by one, on a parked bus */

@@ -43,7 +43,7 @@ export async function create(ctx) {
     shift.spawn(shift.pub.next); shift.spawn(shift.pub.next + 1); if (shift.next0) shift.startAtStop();
     if (!o.instant) { menu.veil(true, 'Bringing the bus round'); await within(ctx.stream.settle(b.x, b.y, b.h, () => {}, true), 25); }
     coach = S.tips && !store.get('coached', false) && !SHOT ? new Coach() : null; lull = 0;
-    menu.hide(); setPhase('drive'); if (!o.instant) { await new Promise(r => setTimeout(r, 120)); menu.veil(false); say(`Riverside control to R68. Good ${e.hour < 12 ? 'morning' : e.hour < 17 ? 'afternoon' : 'evening'}. You are clear to load when you are ready.`.replace('R68', 'route ' + r.route)); }
+    menu.hide(); setPhase('drive'); if (!o.instant) { await new Promise(r => setTimeout(r, 120)); menu.veil(false); say(`${e.hour < 12 ? 'Morning' : e.hour < 17 ? 'Afternoon' : 'Evening'}, ${r.route}. Control here. Leave when you're ready.`); }
     return shift;
   }
   const say = (text, who = 'Control', kind = 'control') => ctx.emit('say', { who, text, kind });
@@ -145,11 +145,11 @@ export async function create(ctx) {
 /* Plain, useful remarks from the log, for when the script module has none. */
 function remarks(r) {
   const l = r.log, out = [], c = Object.fromEntries(r.cats.map(x => [x.id, x.pct]));
-  if (l.person) out.push('Someone was knocked down. We will need to talk about that first.'); if (l.red) out.push(l.red > 1 ? `${l.red} red lights passed. They are not advice.` : 'One red light passed. It was seen.');
-  if (l.missed) out.push(l.missed > 1 ? `${l.missed} stops missed, with people at them.` : 'One stop missed. They have written in.'); if (l.harsh > 2) out.push('Brake earlier and lighter. The upstairs passengers have met one another.');
-  if (l.speeding) out.push('Keep an eye on the limit. Most of this route is twenty.'); if (l.kerb > 1) out.push('The nearside tyres have asked for a word about the kerbs.'); if (l.wide) out.push('Tuck in closer at the stops. It is a long step down from the road.');
-  if (c.smooth >= 85) out.push('A lovely smooth ride. Nobody spilt a thing.'); if (c.stops >= 85) out.push('Neat work at the stops, close in and level with the flag.'); if (c.time >= 85) out.push('Kept to time, which control noticed.'); if (l.courtesy) out.push('Good manners on the road. It costs nothing and it shows.');
-  if (!out.length) out.push('A steady shift. Same again tomorrow, please.'); return out.slice(0, 4);
+  if (l.person) out.push('You hit someone. We need to talk about that first.'); if (l.red) out.push(l.red > 1 ? `You went through ${l.red} red lights. That can\'t happen.` : 'You went through a red light. That can\'t happen again.');
+  if (l.missed) out.push(l.missed > 1 ? `You missed ${l.missed} stops.` : 'You missed a stop.'); if (l.harsh > 2) out.push('Brake earlier and more gently.');
+  if (l.speeding) out.push('Watch your speed. It\'s mostly twenty on that route.'); if (l.kerb > 1) out.push('You clipped the kerb more than once. Watch your nearside mirror as you pull in.'); if (l.wide) out.push('Pull in closer at the stops, so people can step straight onto the pavement.');
+  if (c.smooth >= 85) out.push('Smooth on the brakes. Well done.'); if (c.stops >= 85) out.push('Good work at the stops, nice and close in.'); if (c.time >= 85) out.push('You kept to time.'); if (l.courtesy) out.push('Thanks for being patient out there.');
+  if (!out.length) out.push('Good steady run. Same again tomorrow, please.'); return out.slice(0, 4);
 }
 
 /* Offline copy. A new version found while the start screen is up is swapped in at once; found later, it waits for the next launch. */
