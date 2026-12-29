@@ -33,6 +33,10 @@ OVERRIDES  three sources, later ones win field by field: tools/survey/overrides_
  worldGables the same with "p": [x, y] on any wall;  bays also take "from": first floor of an oriel, "colour", "panel", "gableWall", "top": "pediment"
  cornice, piers, finials, parapetColour, bandColour "#..";  render_band ["#..", height];  centre {"from", "to", "wall", "wallColour"};  turret {"at", "r", "h"};  tower {"at", "w", "h", "wall"}
  heads "round" or "round1" (first floor only);  timber "#..";  basement 1;  roofColour "#..";  dormers.w m, dormers.kind gable|box|round;  front_wall [[x, y], [x, y]] the wall that floors, bays and door describe;  maxrise m
+ arch      "#.." stone porch with an arched opening and steps;  strip {"colour", "sill", "h"} unbroken row of upper windows;  gallery [{"p": [x, y] on the wall, "from", "to", "wrapL", "wrapR"}] timber gallery;  overhang m (eaves)
+ yard      "hoarding" (black boards with posters, open behind) or "glass" (low brick wall with a glass screen and a white cube);  rail true (balustrade round a flat roof);  shopTo 0..1 (the shopfront stops there)
+ veranda   {"from", "to", "d": depth, "y0": height at the edge, "y1": at the wall, "posts": n, "colour"};  sides [{"wall": [[x, y], [x, y]], "floors", "bays", "door"}] other elevations
+ Entries with "op" (only in buildings_detail.json) change footprints first: drop, or cut along "line": the piece to its right ("left": to its left) becomes building "new"; "shop": true = one-storey shop, "h" metres high, in front of a set-back house
  front     {"boundary": "wall|wallhedge|hedge|wallrail|fence|laurel|open", "drive": true, "path": true, "surface": "block|gravel|tarmac|slab"}   (boundary is passed on in fronts.json.gz)"""
 import sys, os, re, glob, json, gzip, math, collections, zlib, numpy as np
 from shapely.geometry import Polygon, LineString, Point, MultiPolygon
@@ -43,6 +47,13 @@ LIST = '--list' in sys.argv; QUICK = '--r68' in sys.argv; sys.argv = [a for a in
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 rd = lambda p: json.load(gzip.open(os.path.join(ROOT, p)))
 B = rd('data/buildings.json.gz'); R = rd('data/roads.json.gz'); SF = rd('data/surface.json.gz'); RT = rd('data/routes.json.gz')
+# buildings another module draws instead (tools/survey/riverside_hide.json): "cell_x_cell_y:index" in data/buildings.json.gz. Emptied, not removed, so the other indices keep their meaning
+_hide = os.path.join(ROOT, 'tools/survey/riverside_hide.json'); HIDE = set(json.load(open(_hide))) if os.path.exists(_hide) else set(); _h = 0
+for _k in HIDE:
+    _c, _, _i = str(_k).rpartition(':')
+    if _c in B['cells'] and _i.isdigit() and int(_i) < len(B['cells'][_c]): B['cells'][_c][int(_i)] = []; _h += 1
+    else: print('hide list: no such building', _k)
+if HIDE: print('hidden for the riverside', _h, 'of', len(HIDE))
 if QUICK:
     _l = rd('game/data/drives.json.gz')['R68-in']['line']; _g = LineString([(_l[i] / 10, _l[i + 1] / 10) for i in range(0, len(_l), 2)]); _p = [_g.interpolate(s_) for s_ in range(3800, 9000, 20)]
     KEEP = {'%d_%d' % ((p.x + a) // 250, (p.y + b) // 250) for p in _p for a in (-90, 0, 90) for b in (-90, 0, 90)}; near = {'%d_%d' % (int(k.split('_')[0]) + i, int(k.split('_')[1]) + j) for k in KEEP for i in (-1, 0, 1) for j in (-1, 0, 1)}; B['cells'] = {k: v for k, v in B['cells'].items() if k in near}
@@ -213,6 +224,30 @@ for i, o in enumerate(bodies):
             else: o.q = d; o.ring = orient(d); o.holes = []
 print('duplicates dropped', len(dead)); bodies = [o for i, o in enumerate(bodies) if i not in dead]; tr = STRtree([o.q for o in bodies])
 
+# ---- footprints taken apart or removed, from tools/buildings_detail.json: {"op": "drop" | "cut", "at": [x, y] or "id", ...}
+_f = os.path.join(ROOT, 'tools/buildings_detail.json'); OPS = [d for d in (json.load(open(_f)) if os.path.exists(_f) else []) if 'op' in d]
+def nameof(o): return getattr(o, 'alias', None) or '%d_%d' % (round(o.q.centroid.x), round(o.q.centroid.y))
+def half(q, a, b, right):                                    # the part of q on one side of the endless line through a and b
+    l = math.dist(a, b); u = ((b[0] - a[0]) / l, (b[1] - a[1]) / l); k = -1 if right else 1; n = (-u[1] * k, u[0] * k); P = lambda s, t: (a[0] + u[0] * s + n[0] * t, a[1] + u[1] * s + n[1] * t)
+    r = q.intersection(Polygon([P(-500, 0), P(500, 0), P(500, 500), P(-500, 500)])); return max(r.geoms, key=lambda g: g.area) if hasattr(r, 'geoms') else r
+for d in OPS:
+    hit = [o for o in bodies if bool(d.get('upper')) == o.upper and (nameof(o) == d['id'] if 'id' in d else o.q.distance(Point(d['at'])) < .3)]
+    if d['op'] == 'drop': hit = [o for o in hit if o.q.area < d.get('max', 1e9)]
+    if not hit:
+        if not QUICK: print('op without a building', d)
+        continue
+    if d['op'] == 'drop': bodies = [o for o in bodies if o not in hit]; continue
+    o = max(hit, key=lambda o: o.q.area); name = nameof(o); a, b = d['line']; q1, q2 = half(o.q, a, b, True), half(o.q, a, b, False)     # the new piece lies to the right of the line, or to the left with "left"
+    if d.get('left'): q1, q2 = q2, q1
+    if q1.area < 3 or q2.area < 3: print('cut missed', d); continue
+    n = Body(); n.__dict__.update(o.__dict__); bid += 1; n.bid = bid; n.alias = d['new']; n.slab = o if d.get('shop') else None; o.alias = name
+    if d.get('shop'): o.front_of = n
+    for w, q in ((n, q1), (o, q2)):
+        q = q.simplify(d.get('tol', .1)); w.q = q; w.ring = orient(q); w.holes = []; w.roofs = []; w.rg = None; w.multi = False; w.kind = 'flat'; w.top = w.eaves; w.lone = False; w.cutpiece = True
+    if 'h' in d: n.top = n.eaves = d['h']
+    bodies.append(n)
+tr = STRtree([o.q for o in bodies])
+
 # ---- low-rise flat-roofed houses are nearly always wrong in the source: give them a roof
 def quadlike(q): m = q.minimum_rotated_rectangle; return q.area / max(m.area, .1) > .86
 fixed = 0
@@ -266,7 +301,7 @@ for o in bodies:
 stacked = {o.bid for o in bodies if o.upper}
 # deep single-storey shop blocks in the centres: the front range really stands two or three floors high
 for o in list(bodies):
-    if not (o.shop and o.kind == 'flat' and o.top < 6.6 and o.front.street in MAIN and o.area < 1400 and o.bid not in stacked): continue
+    if getattr(o, 'cutpiece', False) or not (o.shop and o.kind == 'flat' and o.top < 6.6 and o.front.street in MAIN and o.area < 1400 and o.bid not in stacked): continue
     rnd = zlib.crc32(('%s%d' % (o.front.street, int(o.front.m[0] // 28 + o.front.m[1] // 28))).encode()) % 100
     if rnd < 18: continue
     e = o.front; dep = 10.5; lvl = 2 if rnd < 45 else 3; h = lvl * 3.1 + .5
@@ -279,6 +314,7 @@ for o in list(bodies):
 bodies += new
 for o in bodies:
     o.fixed = False
+    if getattr(o, 'cutpiece', False): continue
     if o.kind == 'flat' and o.bid not in stacked and not o.upper and not o.rear and 32 < o.q.area < 210 and (2.4 if o.lone else 4.6) < o.top < 11.5 and quadlike(o.q) and (not o.shop or hash(str(o.q.centroid.x)) % 1 == 0 and len(o.ring) <= 6) and getattr(o, 'front', None) is not None:
         E = [(math.dist(a, b), a, b) for a, b in edges(o)]; f = o.front; a = math.atan2(f.b[1] - f.a[1], f.b[0] - f.a[0]); c = (-math.sin(a), math.cos(a)); s = [x * c[0] + y * c[1] for x, y in o.ring]; run = (max(s) - min(s)) / 2
         rise = min(run * math.tan(math.radians(34)), 3.6); joined = any(e.code in (0, 1) and e.l > 3 for e in o.E)
@@ -362,13 +398,13 @@ def survey():                                                # facts from the 20
         for o in d:
             k = str(o.get('id') or o.get('at'))
             if k not in best or conf(o) > conf(best[k]): best[k] = o
-    f = os.path.join(ROOT, 'tools/buildings_detail.json'); D = json.load(open(f)) if os.path.exists(f) else []
+    f = os.path.join(ROOT, 'tools/buildings_detail.json'); D = [d for d in json.load(open(f)) if 'op' not in d] if os.path.exists(f) else []
     f = os.path.join(ROOT, 'tools/buildings_overrides.json'); H = json.load(open(f)) if os.path.exists(f) else []
     return list(best.values()) + D + H
 OV = survey()
 STYLES = dict(victorian=VIC, edwardian=EDW, thirties=THIRTIES, postwar=POSTWAR, parade=PARADE, modern=MODERN, shed=SHED, plain=PLAIN); WALLS = dict(stock=STOCK, red=RED, orange=ORANGE, brown=BROWN, render=RENDER, pebble=PEBBLE, rag=RAG, concrete=CONC, ashlar=ASHLAR, tile=CLAY)
 FLOOR = {VIC: 3.0, EDW: 2.9, THIRTIES: 2.65, POSTWAR: 2.7, PARADE: 3.2, MODERN: 2.9, SHED: 2.6, PLAIN: 3.0}
-bido = lambda o: '%d_%d' % (round(o.q.centroid.x), round(o.q.centroid.y)); tr = STRtree([o.q for o in bodies]); idx = {bido(o): o for o in bodies}; used = 0
+bido = lambda o: '%d_%d' % (round(o.q.centroid.x), round(o.q.centroid.y)); tr = STRtree([o.q for o in bodies]); idx = {bido(o): o for o in bodies}; idx.update({o.alias: o for o in bodies if getattr(o, 'alias', None)}); used = 0
 SIGNK = [v[1] for v in json.load(open(os.path.join(ROOT, 'game/assets/buildings/signs.json')))]; SIGNN = [v[0] for v in json.load(open(os.path.join(ROOT, 'game/assets/buildings/signs.json')))]
 def rim(o, d, h, flank=False): return any(rim1(o, d, h, flank, t) for t in (.35, .8, 1.5))
 def rim1(o, d, h, flank, tol):                                 # slopes rising d metres inwards from the open sides, with a flat top nobody sees: mansards, and roofs too deep for a ridge
@@ -424,6 +460,7 @@ def polish(o, ov):                                           # free-text survey 
     if str(x.get('windowHeads', '')).startswith('round') and 'top floor' not in str(x['windowHeads']): O['heads'] = 'round'
     if 'round' in str(x.get('dormerShape', '')): O['dormers'] = {**O.get('dormers', {}), 'kind': 'round'}
     if x.get('basementWindows'): O['basement'] = 1
+    if HEX.search(str(x.get('bayColour', ''))) and O.get('bays'): O['bays'] = [{**b, 'colour': x['bayColour']} for b in O['bays']]
     if 'mansard' in str(x.get('roof', '')) and 'mansard' not in O and 'mansard' not in ov: O['mansard'] = ov['mansard'] = dict(h=3.2, **{'in': 1.5})
     el = ov.get('front_wall') or (isinstance(el, dict) and el.get('wall'))
     if el:
@@ -431,7 +468,9 @@ def polish(o, ov):                                           # free-text survey 
         if e is not None:
             if e.code < 3: e.code = 4; e.kerb = kerb(Point(e.m)); e.street = o.front.street if o.front is not None else ''
             o.front = e
-    sf = ov.get('shopfront')
+    for sd in ov.get('sides') or []:                         # other elevations: {"wall": [[x, y], [x, y]], "floors", "bays", "door", "wallColour"}
+        m = ((sd['wall'][0][0] + sd['wall'][1][0]) / 2, (sd['wall'][0][1] + sd['wall'][1][1]) / 2); e = min((e for e in o.E if e.l > 1.5), key=lambda e: math.dist(e.m, m)); e.side = {k: v for k, v in sd.items() if k != 'wall'}; e.code = max(e.code, 4); e.kerb = kerb(Point(e.m))
+    O.pop('sides', None); sf = ov.get('shopfront')
     if isinstance(sf, list): O['sf'] = [[colour(u.get('fasciaColour') or u.get('fascia') or (sv.get('fascia') if len(sf) == 1 or not isinstance(sv.get('fascia'), list) else 0)), colour(u.get('letterColour') or u.get('lettering')), colour(u.get('frame')), colour(u.get('stallColour') or u.get('stall') or sv.get('stallRiser')), (colour(u.get('awning') or sv.get('awning')) or '#4a4c50') if (u.get('awning') or sv.get('awning')) and not re.search('retracted|none|strip$|cassette', str(u.get('awning') or sv.get('awning'))) else 0, 1 if 'strip' in str(u.get('awning')) else 0] for u in sf]
 lost = []
 for ov in OV:
@@ -441,7 +480,14 @@ for ov in OV:
     hit = [o for o in hit if o.q.area > 24 or 'to' not in ov]
     if not hit: lost.append(ov.get('id') or ov.get('at')); continue
     used += 1
-    for o in hit:
+    jobs = []
+    for o in hit:                                            # a shop standing forward of its house takes the shopfront, the house keeps the rest
+        sl = getattr(o, 'front_of', None)
+        if sl is not None and ov.get('shopfront'):
+            jobs.append((sl, {**{k: ov[k] for k in ('wall', 'wallColour', 'trim', 'shopfront', 'survey') if k in ov}, 'style': 'parade', 'storeys': 1, 'eaves': sl.eaves, 'roofType': 'flat', 'parapet': .25, 'floors': [[]], 'chimneys': 0}))
+            jobs.append((o, {**ov, 'shopfront': False, 'floors': [[]] + list(ov.get('floors') or [[], 2])[1:], 'front': {'boundary': 'open', 'path': False, 'drive': False}}))
+        else: jobs.append((o, ov))
+    for o, ov in jobs:
         o.ov = {**getattr(o, 'ov', {}), **{k: v for k, v in ov.items() if k not in ('at', 'to', 'id', 'note')}}
         polish(o, ov)
         if 'style' in ov: o.style = STYLES[ov['style']]
@@ -450,6 +496,14 @@ for ov in OV:
         if 'shopfront' in ov: o.shop = bool(ov['shopfront']) and o.front is not None
         if 'shopfront' in ov and ov['shopfront']: o.ov['shops'] = [SIGNN.index(u['name']) if u.get('name') in SIGNN else ([i for i, k in enumerate(SIGNK) if k == u.get('kind')] or [-1])[(int(o.q.centroid.x) + n_) % max(1, SIGNK.count(u.get('kind')))] for n_, u in enumerate(ov['shopfront'])]
         if not o.upper: retop(o, ov)
+def reparty(o):                                          # heights have changed since the walls were sorted: show again what now stands above a neighbour
+    for e in o.E:
+        if e.code != 0 or e.l < 1: continue
+        cov = []
+        for t in (.2, .5, .8):
+            P = Point(e.a[0] + (e.b[0] - e.a[0]) * t + e.n[0] * .45, e.a[1] + (e.b[1] - e.a[1]) * t + e.n[1] * .45); z = [(bodies[j].top, bodies[j].eaves) for j in tree2.query(P) if bodies[j] is not o and bodies[j].q.contains(P)]; cov.append(max(z, default=(0, 0)))
+        if min(cov)[0] > 0 and (o.top > min(cov)[0] + .6 and o.eaves > min(c[1] for c in cov) + .4): e.code = 1; e.low = min(c[1] for c in cov); e.over = o.eaves - e.low > 2.2 and e.l > 2.4
+tree2 = STRtree([o.q for o in bodies]); [reparty(o) for o in bodies if not o.upper]
 print('overrides', len(OV), 'used', used, '' if QUICK else ('no such building:', lost))
 # ---- write
 def roofz(o, x, y):
@@ -537,6 +591,7 @@ for o in bodies:
     for e in o.E:
         if e is f and hasattr(o, 'ov'): o.ov['fi'] = len(W)
         if e.code == 0 or e.l < .04: continue
+        if getattr(e, 'side', None): o.ov.setdefault('sides', {})[len(W)] = e.side
         prof = []
         if o.rp:
             ts = {0., 1.}
@@ -547,7 +602,7 @@ for o in bodies:
             P_ = [(t, roofz(o, e.a[0] + (e.b[0] - e.a[0]) * t - e.n[0] * .02, e.a[1] + (e.b[1] - e.a[1]) * t - e.n[1] * .02)) for t in sorted(ts)]
             if any(abs(z - o.eaves) > .25 for t, z in P_): prof = [v for t, z in P_ for v in (round(t * 100), dm(max(z, o.eaves if o.kind != 'pieces' else min(o.eaves, z))))]
         W.append([dm(e.a[0] - X), dm(e.a[1] - Y), dm(e.b[0] - X), dm(e.b[1] - Y), e.code, dm(e.low if e.code == 1 and not getattr(e, 'part', False) else o.base), min(255, dm(e.kerb)) if e.code >= 3 else int(getattr(e, 'over', False))] + prof); stat[e.code] += 1
-        if e.code >= 3 and e is f and not o.upper and o.style != SHED: fronts.append([dm(e.a[0]), dm(e.a[1]), dm(e.b[0]), dm(e.b[1]), min(255, dm(e.kerb)), o.style, int(o.shop), dm(o.eaves), getattr(o, 'ov', {}).get('front', {}).get('boundary', '')])
+        if e.code >= 3 and e is f and not o.upper and o.style != SHED and getattr(o, 'front_of', None) is None: fronts.append([dm(e.a[0]), dm(e.a[1]), dm(e.b[0]), dm(e.b[1]), min(255, dm(e.kerb)), o.style, int(o.shop), dm(o.eaves), getattr(o, 'ov', {}).get('front', {}).get('boundary', '')])
     for h in o.holes:
         h = h if not Polygon(h).exterior.is_ccw else h[::-1]
         for i in range(len(h)): a, b = h[i], h[(i + 1) % len(h)]; W.append([dm(a[0] - X), dm(a[1] - Y), dm(b[0] - X), dm(b[1] - Y), 2, dm(o.base), 0])
@@ -557,7 +612,9 @@ for o in bodies:
         if lv:
             p, q = max(lv, key=lambda s: math.dist(s[0][:2], s[1][:2])); l = math.dist(p[:2], q[:2]); d = ((q[0] - p[0]) / l, (q[1] - p[1]) / l)
             if d[0] * .8 + d[1] < 0: p, q, d = q, p, (-d[0], -d[1])
-            ends = [(p, d)] + ([(q, (-d[0], -d[1]))] if (o.nb == 0 or l > 9) and o.style != PARADE else [])
+            jp, jq = (sum(LineString([e.a, e.b]).buffer(1.2).contains(Point(v[:2])) for e in o.E if e.code in (0, 1) and e.l > 3) for v in (p, q))   # a stack stands on the party wall
+            if jq and not jp: p, q, d = q, p, (-d[0], -d[1])
+            ends = [(p, d)] + ([(q, (-d[0], -d[1]))] if o.nb == 0 or l > 9 or not (jp and jq) and l > 4.5 and o.style != PARADE else [])
             for e_, u in ends: k = .35 if l > 2 else 0; ch.append([dm(e_[0] + u[0] * k - X), dm(e_[1] + u[1] * k - Y), dm(e_[2]), round(math.degrees(math.atan2(u[0], -u[1]))) % 180, 2 + o.seed % 5 if o.style != THIRTIES else 1 + o.seed % 3])
         elif f is not None and (o.nb or getattr(o, 'rim', 0)): # flat or butterfly: stack on the party wall
             pw = [e for e in o.E if e.code < (3 if getattr(o, 'rim', 0) else 2) and e.l > 4]

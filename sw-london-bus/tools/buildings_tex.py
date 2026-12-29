@@ -6,10 +6,10 @@ from PIL import Image
 SRC, OUT = sys.argv[1:3]; N = 512
 # asset, crop (x0,y0,x1,y1 as a fraction), target mean sRGB (or None), how strongly to pull towards it, contrast
 L = [
- ('yellow_brick', None, (143, 122, 92), .8, .92),        # 0 London stock
- ('medieval_red_brick', None, (134, 80, 62), .7, .95),   # 1 Victorian red
- ('red_brick', None, (152, 92, 70), .7, .95),            # 2 Edwardian and inter-war red
- ('factory_brick', None, (138, 106, 84), .7, .9),        # 3 post-war brown
+ ('yellow_brick', None, (112, 84, 58), .9, 1.15),        # 0 London stock
+ ('medieval_red_brick', None, (124, 63, 45), .85, 1.1),   # 1 Victorian red
+ ('red_brick', None, (146, 72, 47), .85, 1.05),            # 2 Edwardian and inter-war red
+ ('factory_brick', None, (112, 79, 58), .85, 1.2),        # 3 post-war brown
  ('plastered_wall', None, (206, 203, 197), 1, 1.1),      # 4 render, paint, stone trim: tinted by vertex colour
  ('Gravel037', None, (196, 188, 172), 1, .7),            # 5 pebbledash
  ('rough_block_wall', None, (142, 134, 116), .8, .9),    # 6 ragstone
@@ -19,6 +19,7 @@ L = [
  ('concrete_wall_008', None, (170, 167, 160), 1, 1.0),   # 10 concrete
  ('sandstone_blocks_08', None, (196, 188, 170), .9, .8), # 11 ashlar
 ]
+MORTAR = {0: (.24, .36, .5), 1: (.36, .5, .45), 3: (.2, .32, .5)}   # layer: saturation of pure mortar, of pure brick, how much darker
 def load(a, k, crop):
     im = Image.open(f'{SRC}/{a}_{k}.jpg').convert('RGB'); w, h = im.size
     if w > h: im = Image.fromarray(np.concatenate([np.asarray(im)] * (w // h)))
@@ -32,6 +33,9 @@ A = np.zeros((N * len(L), N, 3), np.uint8); R = A.copy()
 for i, (a, crop, mean, k, con) in enumerate(L):
     d = load(a, 'd', crop)
     if a == 'roof_slates_02': g = d.mean(2, keepdims=True); d = g * np.array([1.16, .92, .86]) + (d - g) * .2
+    if i in MORTAR:                                       # old lime mortar is grey with soot, not white: from far off it must not wash the wall out
+        lo, hi, k_ = MORTAR[i]; mx = d.max(2); sat = (mx - d.min(2)) / np.maximum(mx, 1); w = np.clip((hi - sat) / (hi - lo), 0, 1) * np.clip((mx - 70) / 50, 0, 1); d = d * (1 - w[..., None] * k_)
+    if i < 4: g = d.mean((0, 1)); d = g + (d - g) * np.array([1.12, 1.0, .92])
     # take out broad light and dark patches so the tile does not show at a distance
     f = np.fft.fft2(d, axes=(0, 1)); fy = np.fft.fftfreq(N)[:, None] * N; fx = np.fft.fftfreq(N)[None] * N; m = np.hypot(fx, fy); f[(m > 0) & (m < 3.5)] *= .35; d = np.fft.ifft2(f, axes=(0, 1)).real
     mu = d.mean((0, 1)); d = (d - mu) * con + mu * (1 - k) + np.array(mean) * k

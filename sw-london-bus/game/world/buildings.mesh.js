@@ -102,5 +102,5 @@ export class Frame {
     }
   }
   /* reveals round an opening, going in by dep */
-  reveal(u0, u1, v0, v1, dep, m, sill = true) { this.side(u0, v0, v1, -dep, 0, 1, m, 120, 235); this.side(u1, v0, v1, -dep, 0, -1, m, 120, 235); this.level(v1, u0, u1, -dep, 0, -1, m, 70, 160); if (sill) this.level(v0, u0, u1, -dep, 0, 1, m, 150, 255); }
+  reveal(u0, u1, v0, v1, dep, m, sill = true) { this.side(u0, v0, v1, -dep, 0, 1, m, 75, 205); this.side(u1, v0, v1, -dep, 0, -1, m, 75, 205); this.level(v1, u0, u1, -dep, 0, -1, m, 40, 120); if (sill) this.level(v0, u0, u1, -dep, 0, 1, m, 150, 255); }
 }

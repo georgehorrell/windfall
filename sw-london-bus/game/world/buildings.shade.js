@@ -21,11 +21,11 @@ const float NS[12] = float[12](1.1, 1.0, 1.1, .9, .5, .8, 1.0, 1.0, 1.1, .7, .6,
       .replace('#include <map_fragment>', `
  int bl = int(vD.x + .5); float bs = vD.z; vec3 buv = vec3(vU / SC[bl], vD.x); buv.y = 1. - buv.y; vec4 bx = texture(tA, buv);
  vec3 btint = vC.rgb * 1.5; btint = pow(btint, vec3(2.2)); vec3 bc = bx.rgb * btint; float brough = vD.w > 0. ? vD.w / 255. : clamp(.35 + bx.a * .62, 0., 1.);
- if (vD.w > 0.) bc = mix(bc, btint * .604, .55); if (bl == 4) bc *= .84; if (bl == 1 || bl == 2) bc = mix(vec3(dot(bc, vec3(.35, .55, .1))), bc, .84);
+ if (vD.w > 0.) bc = mix(bc, btint * .604, .55); if (bl == 4) bc *= .84; if (bl < 4) { float bv = h21(floor(vec2(vU.x / .225 + .5 * mod(floor(vU.y / .075), 2.), vU.y / .075)) + bs); bc *= mix(1., .72 + .5 * bv, .55); }
  float m1 = vn(vU * .55 + bs), m2 = vn(vU * vec2(2.6, .42) + bs * 1.7), m3 = vn(vU * 7. + bs);
  bool wallish = bl < 7 || bl > 9; float hgt = vU.y;
  if (vD.y > 0.) {
-  float gk = vD.y / 255.; bc *= .86 + .24 * m1; bc *= 1. - gk * .22 * smoothstep(.45, .9, m2);                                  // streaks and patches
+  float gk = vD.y / 255.; bc *= .8 + .3 * m1; bc *= 1. - gk * .42 * smoothstep(.42, .85, m2);                                  // streaks and patches
   float damp = smoothstep(1.15 * (.55 + m1), .0, hgt); bc *= mix(vec3(1.), vec3(.62, .64, .56), damp * gk);                      // rising damp and splash by the pavement
   bc = mix(bc, bc * vec3(.72, .84, .6), smoothstep(.45, .05, hgt) * smoothstep(.45, .75, m3) * gk);                              // algae
  } else if (bl == 7 || bl == 8) {
