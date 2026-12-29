@@ -70,3 +70,9 @@ Wet roads and night: read `ctx.state.env` and expose the effect in your own mate
 - Staging handles, all feature-tested by script.js: `traffic.spawnScripted(kind, {route, s, hold:true})` -> {release(), remove()}: a blocker in the bus's lane at drive distance s; kinds 'lorry' (tall, stuck), 'parked' (double-parked, hazards), 'bus' (oncoming, nose to nose), 'works' (temporary lights, cones), and the animals 'stag', 'swan', 'deer', whose figures come from `people.actor(kind)`; traffic supplies the obstacle.
 - `people.actor(kind, {route, stop, board:true})` -> {release(), remove()}: a scripted figure at a stop who boards.
 - Event `sfx{name}`: 'parakeets','stag','choir','rugby','bark','bellspam','honk' (sound).
+- Bus transforms (drive.js writes them every frame, after bus.update): `root` = road plane (x, z, y, heading, slope); `root.body` = springs (heave, roll about x, pitch about z, kneel already included: the model must not kneel again). Wheels hang on root, everything else on body.
+- Extra state.bus fields written by drive: `lock` (road-wheel angle, rad, + left), `odo` (m), `wipe` (0..1 blade sweep, 0 parked, 110 deg arc), `rpm`, `load`, `gearNo`, `air` (bar), `pump`, `purge` (counter, air-dryer sneeze), `braking`.
+- `bus.mirrors` {L,R,saloon} meshes, UV 0..1, material replaced by drive. `bus.setView(cam)` takes 'cab','chase','road','upper' and 'mirror' (outside mirrors: exterior visible, hide nothing else). Optional `bus.windscreen` mesh = rain surface.
+- `buildings.blockedAt(x, y)` -> bool: cheap footprint test for near cells (collisions, cameras).
+- `obstaclesNear` items carry a stable `id`; `parked:true` on parked vehicles; kind starts 'person' for people; h rad, v m/s along h.
+- `drive`: `recover()`, `auto = true|false`, `gap()` = metres to the kerb, `setCam(name)`, `doorOffset`. During a shift game.js, not drive, emits redlight, offroute and overspeed.
