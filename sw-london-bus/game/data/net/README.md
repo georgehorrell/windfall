@@ -38,3 +38,8 @@ Every item: `{kind, x, y, h, ...}`. Everything is on the footway, clear of build
 
 ## Road cross-sections
 `surface.json` polygons are centrelines widened by a width from the tags; `tools/net_common.py` has `width(tags)`, `split(tags, dir)` (lanes each way) and `laneoff(tags, dir, k)` (offset of a lane centre from the centreline), so markings, traffic and the drive line agree. Small islands (< 70 m2) inside a roundabout ring are painted mini-roundabouts that a bus may overrun. Sharp junction corners have a kerb radius of at least 3 m. `patch.json.gz` lists extra carriageway polygons `[[x_dm, y_dm, ...], ...]` where the source widths are too small for a bus to turn: **union these into the road surface**.
+
+## Notes
+- About 64 lanes run out at the edge of the mapped area (`next` is empty): remove or turn round vehicles there.
+- Signals and crossings are not in the source data. They are placed by hand and by rule; timings are fixed-time (88 to 147 s cycles) with offsets along the route. Lone crossings run on demand from `crossing.busy`, with an occasional call of their own.
+- Rebuild: `python3 tools/net_drives.py [route ids]`, `python3 tools/net_bake.py`, then `python3 tools/net_verify.py` and `node tools/net_test.mjs`. Look at it with `python3 tools/net_plot.py out.png x0 y0 x1 y1 [px] [route,...|-]`.
