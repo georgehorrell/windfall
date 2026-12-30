@@ -61,7 +61,7 @@ def lower(sh, cl, lamp):
         for x in (-3.94, -2.82, -1.70, -.58, .54, 1.66, 2.78): sh.add(*tube([(x, CEIL - .006, sg * (AISLE + .02)), (x, HEAD + .006, sg * 1.18)], .004, 4, caps=False), '#8f918b', .6)
     for q in strips: b = q.bounds; slab(lamp, q, CEIL - .001, False, '#f6f1e4', .5, 2, uv=lambda V: li('low')); [sh.add(*rbox((b[2] - b[0] + .03, .012, .012), .003, 1, ((b[0] + b[2]) / 2, CEIL, z)), '#aeb0aa', .5) for z in (b[1] - .006, b[3] + .006)]
     # floor: low deck, short ramp, raised rear, yellow edges
-    fp = plan(.40, .075); ramp0, ramp1 = -1.04, -1.34
+    fp = plan(.40, .075).difference(unary_union([sbox(a, *sorted((s * z, s * 2))[:1], b, max(s * z, s * 2)) for a, b, z in ((2.18, 3.31, .62), (-3.44, -2.16, .33)) for s in (1, -1)])).difference(sbox(3.30, -2, 3.40, -.62)); ramp0, ramp1 = -1.04, -1.34      # open under the wheel boxes, or the floor shows through the wheels
     slab(sh, fp.intersection(sbox(ramp0, -2, 9, 2)), FLOOR, True, FLOORC, .75); slab(sh, fp.intersection(sbox(ramp1, -.31, ramp0, .31)), lambda x: FLOOR + (FLOOR_R - FLOOR) * np.clip((ramp0 - x) / (ramp0 - ramp1), 0, 1), True, '#46525b', .75, .2); slab(sh, fp.intersection(sbox(-9, -2, ramp1, 2)), FLOOR_R, True, FLOORC, .75)
     for s in (-1, 1): slab(sh, fp.intersection(sbox(ramp1, *sorted((s * .31, s * 2)[::1]), ramp0, 0) if 0 else sbox(ramp1, min(s * .31, s * 2), ramp0, max(s * .31, s * 2))), FLOOR_R, True, FLOORC, .75); wall(sh, [(ramp0, s * .31), (ramp0, s * 1.2)] if s < 0 else [(ramp0, 1.2), (ramp0, .31)], FLOOR, FLOOR_R, '#2b343c', .7, 2, two=True); sh.add(*rbox((.035, .006, .87), .002, 1, (ramp0 - .015, FLOOR_R + .002, s * .755)), NOSE, .6)
     for a, b in (FD, CD): sh.add(*rbox((b - a - .04, .006, .045), .002, 1, ((a + b) / 2, FLOOR + .003, -1.17)), NOSE, .55); sh.add(*rbox((b - a - .04, .004, .10), .001, 1, ((a + b) / 2, FLOOR + .002, -1.09)), '#8f9698', .45, 1)
@@ -94,7 +94,7 @@ def lower(sh, cl, lamp):
         elif x > -4.5: pedestal(sh, x, g[0]['y'], f, [q['z'] for q in g], -1 if s else 1)
     sh.add(*rbox((.46, .34, 2.34), .02, 1, (-4.66, BACK + .16, 0)), '#33393c', .55)
     # poles, ceiling rails, hanging loops, bells
-    PO = [(3.32, -.30, FLOOR), (3.36, -1.10, FLOOR), (2.22, -.26, FLOOR), (1.32, -.26, FLOOR), (.50, -.30, FLOOR), (.44, -1.06, FLOOR), (-1.0, -.30, FLOOR), (-1.02, -1.06, FLOOR), (.62, .46, FLOOR), (-.42, .46, FLOOR), (-1.9, .29, FLOOR_R), (-2.72, -.29, FLOOR_R), (-3.5, .29, FLOOR_R), (-4.28, -.29, FLOOR_R)]
+    PO = [(3.32, -.30, FLOOR), (3.36, -1.10, 1.10), (2.22, -.26, FLOOR), (1.32, -.26, FLOOR), (.50, -.30, FLOOR), (.44, -1.06, FLOOR), (-1.0, -.30, FLOOR), (-1.02, -1.06, FLOOR), (.62, .46, FLOOR), (-.42, .46, FLOOR), (-1.9, .29, FLOOR_R), (-2.72, -.29, FLOOR_R), (-3.5, .29, FLOOR_R), (-4.28, -.29, FLOOR_R)]
     for x, z, f in PO: pole(sh, x, z, f, CEIL)
     for z in (-.29, .30):
         x0_, x1_ = -4.4, 3.3; rail(sh, [(x0_, RY, z), (x1_, RY, z)], .015); [sh.add(*tube([(x, RY, z), (x, CEIL, z)], .012, 6, caps=False), YEL, .36) for x in ((-4.4, -3.1, -1.4, -.2, 1.0, 2.75, 3.3) if z > 0 else (-4.4, -3.5, -1.9, -.2, 3.3))]

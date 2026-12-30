@@ -8,7 +8,7 @@ def paint(out):
     W, H = 2048, 1024; Q = 2; rows = []; ss = (np.arange(W) + .5) / W * E.L; vv = E.PV0 - (np.arange(H // 2) + .5) / (H // 2) * E.PVH; s, v = np.meshgrid(ss, vv); X = E.SF + E.XS - s
     for k, sg in enumerate((1, -1)):
         im = Image.new('L', (W * Q, H // 2 * Q), 0); d = ImageDraw.Draw(im); pt = lambda a, b: (a * sg / E.L * W * Q, (E.PV0 - b) / E.PVH * H / 2 * Q)
-        def line(p, w=1, c=200): d.line([pt(a, b) for a, b in p], fill=c, width=w, joint='curve')
+        def line(p, w=2, c=215): d.line([pt(a, b) for a, b in p], fill=c, width=w, joint='curve')
         fx = lambda x: float(E.X(x, sg))
         for x in ((3.38, 2.16, 1.34, .0, -1.38, -2.16, -3.44, -4.84) if sg > 0 else (3.40, 2.16, 1.36, .42, -.98, -2.16, -3.44, -4.84)): line([(fx(x), .27), (fx(x), 2.33)])
         for x in (4.20, 1.36, -1.38, -4.10): line([(fx(x), 2.61), (fx(x), 2.785)])

@@ -81,10 +81,12 @@ def roof(paint, trim):
 def body(paint, trim):
     shell = outline().difference(HOLES).buffer(0); pal = []
     # one dark band of glass: round the front, along both sides over the doors, ending short of the rear corners
-    side = lambda sd: unary_union([rrect(*(lambda a, b: (a, SILLR - .03, b, 2.61))(*sorted((float(X(-1.0 if sd < 0 else -1.385, sd)), float(X(-4.84, sd))))), .06), sbox(*(lambda a, b: (a, SILL - .03, b, 2.61))(*sorted((float(X(3.42, sd)), float(X(.40 if sd < 0 else -1.385, sd)))))), sbox(*(lambda a, b: (a, 2.365, b, 2.61))(*sorted((sd * 1.5, float(X(-1.5, sd))))))])
-    cabw = rpoly([(1.45, 1.12), (float(X(4.24)), 1.12), (float(X(4.12)), 1.28), (float(X(3.40)), 1.24), (float(X(3.40)), 2.61), (1.45, 2.61)], .03)
+    BAND = V1 - .03                                                      # up to the start of the roof curve: only a thin red edge above
+    side = lambda sd: unary_union([rrect(*(lambda a, b: (a, SILLR - .03, b, BAND))(*sorted((float(X(-1.0 if sd < 0 else -1.385, sd)), float(X(-4.84, sd))))), .06), sbox(*(lambda a, b: (a, SILL - .03, b, BAND))(*sorted((float(X(3.42, sd)), float(X(.40 if sd < 0 else -1.385, sd)))))), sbox(*(lambda a, b: (a, 2.365, b, BAND))(*sorted((sd * 1.5, float(X(-1.5, sd))))))])
+    cabw = rpoly([(1.45, 1.12), (float(X(4.24)), 1.12), (float(X(4.12)), 1.28), (float(X(3.40)), 1.24), (float(X(3.40)), BAND), (1.45, BAND)], .03)
     mask = rpoly([*_low(1.60, 1.0, .060), (1.60, 2.70), (1.50, 2.90), (-1.50, 2.90), (-1.60, 2.70)], .09)
-    blk = unary_union([side(1), side(-1), cabw, mask, *[g.buffer(.03) for g in (RW, RNUM)]]); blk = unary_union([blk, affinity.translate(blk, -2 * L, 0)])
+    nose = rpoly([(1.44, 1.12), (.66, .795), (-.66, .795), (-1.44, 1.12)], .05)                # the black dips between the lamps
+    blk = unary_union([side(1), side(-1), cabw, mask, nose, *[g.buffer(.03) for g in (RW, RNUM)]]); blk = unary_union([blk, affinity.translate(blk, -2 * L, 0)])
     sk = sbox(-L, 0, L, SKV); red = shell.difference(unary_union([sk, blk]))
     uv = lambda V: np.c_[np.minimum(np.abs(V[:, 0]) / L, 1), np.where(V[:, 0] >= 0, 0, .5) + np.clip((PV0 - V[:, 1]) / PVH, .002, .998) * .5]
     uv2 = lambda V: uv(np.c_[V[:, 0] * 1, V[:, 1]])
@@ -213,21 +215,33 @@ def caster(p):
     global GF, GS, GR, GV, GVS; k = GF, GS, GR, GV, GVS; GF, GR = GF[::3], GR[::3]; GV = GVS = np.array([V1, V1 + RC * .6, V1 + RC * 1.1])
     g = outline().difference(unary_union([h.simplify(.02) for h in polys(HOLES)])); skin(p, g, -.02, '#000')
     GF, GS, GR, GV, GVS = k; s = np.linspace(-L, L, 41)[:-1]; r, _ = S(s, np.full(40, VT), -.02); V, T = grid(np.stack([r, np.c_[r[:, 0] * .8, r[:, 1] + .05, r[:, 2] * 0]]), wrap_v=True); p.add(V, T, '#000')
+def behind(win, decks, bars=True):
+    """what shows through the windows of a passing bus, painted on the glass: ceiling light, seat backs, poles. decks: (sill, head, x of the seats, pitch)"""
+    r = []; box = lambda x0, x1, a, b, sd: sbox(*sorted((float(X(x0, sd)), float(X(x1, sd))))[:1], a, max(float(X(x0, sd)), float(X(x1, sd))), b)
+    poles, seats, sky = [], [], []
+    for sill, head, xs, pitch in decks:
+        for sd in (1, -1):
+            sky.append(box(3.25, -4.75, head - .15, head - .04, sd)); poles.append(box(3.25, -4.75, head - .42, head - .395, sd))
+            for i, x in enumerate(np.arange(xs[0], xs[1], -pitch)):
+                seats.append(box(x, x - .30, sill, sill + .30 + .05 * (i % 2), sd)); poles += ([box(x - .02, x - .28, sill + .36, sill + .385, sd)] + ([box(x - .46, x - .49, sill, head - .40, sd)] if i % 2 else [])) if bars else []
+    left = win
+    for g, c in ((poles, '#8a6212'), (seats, '#356e60'), (sky, '#a3a69b')): g = unary_union(g).intersection(left); left = left.difference(g); r.append((g, c))
+    return left, r
 def lod(p):
     """under 5k triangles, one material, linear vertex colours, no texture: livery, glazing, doors, lamps, adverts, wheels, mirrors"""
     global GF, GS, GR, GV, GVS; k = GF, GS, GR, GV, GVS; a = np.array([0, .7, 1.05, 1.3, 1.5, 1.68]); GF = np.r_[-a[:0:-1], a]; GR = L - np.array([1.2, 1.05, .9, 0])[:]; GV = GVS = np.r_[1.7, V1, V1 + RC * np.array([.5, .95, 1.40])]
     q = lambda g, t=.012: unary_union([h.simplify(t) for h in polys(g)]); two = lambda g: unary_union([g, affinity.translate(g, -2 * L, 0), affinity.translate(g, 2 * L, 0)])
     sh = outline().simplify(.004).difference(unary_union([q(h, .03) for h in ARCH])); win = q(unary_union([WS, *LO, DW, *[d.buffer(-.05) for d in DOORS]]), .02); win = win.difference(unary_union([sbox((d.bounds[0] + d.bounds[2]) / 2 - .03, 0, (d.bounds[0] + d.bounds[2]) / 2 + .03, 3) for d in DOORS])); win = two(unary_union([win, q(RW, .02)]))
-    trimk = two(unary_union([rrect(-1.6, 1.02, 1.6, 2.90, 0), *[sbox(min(a, b), v, max(a, b), 2.61) for sd in (1, -1) for a, b, v in ((sd * 1.5, float(X(-4.84, sd)), 2.365), (float(X(3.40, sd)), float(X(.42 if sd < 0 else -1.385, sd)), SILL - .03), (float(X(-1.0 if sd < 0 else -1.385, sd)), float(X(-4.84, sd)), SILLR - .03))], *[q(d.buffer(.03), .02) for d in DOORS], *[sbox(*g.buffer(.03).bounds) for g in (*LO, DW, *TL, RNUM, GRL, FGR)]]))
+    trimk = two(unary_union([rrect(-1.6, 1.02, 1.6, 2.90, 0), rpoly([(1.44, 1.12), (.66, .795), (-.66, .795), (-1.44, 1.12)], .02), *[sbox(min(a, b), v, max(a, b), V1 - .03) for sd in (1, -1) for a, b, v in ((sd * 1.5, float(X(-4.84, sd)), 2.365), (float(X(3.40, sd)), float(X(.42 if sd < 0 else -1.385, sd)), SILL - .03), (float(X(-1.0 if sd < 0 else -1.385, sd)), float(X(-4.84, sd)), SILLR - .03))], *[q(d.buffer(.03), .02) for d in DOORS], *[sbox(*g.buffer(.03).bounds) for g in (*LO, DW, *TL, RNUM, GRL, FGR)]]))
     ads = [(sbox(L - .55, 1.13, L + .55, 1.62), '#f0c23a')]; adu = two(unary_union([g for g, _ in ads])); lam = [(q(HL, .02), '#cfd6da'), (q(mir(HL), .02), '#cfd6da'), *[(g.buffer(-.02).simplify(.03), '#8c0c0c') for g in TL], (sbox(-.265, .557, .265, .673), '#e6e4dc'), (sbox(L - .265, .922, L + .265, 1.038), '#e2b40c'), (sbox(-1.02, 2.53, 1.02, 2.85), '#2a1604'), (sbox(L - .31, 2.465, L + .31, 2.755), '#2a1604')]; lu = two(unary_union([g for g, _ in lam]))
-    rest = sh.difference(unary_union([win, trimk, adu, lu])); sk = sbox(-9, 0, 2 * L, SKV); skin(p, rest.difference(sk), 0, '#620104', .28); skin(p, rest.intersection(sk), 0, SKIRT, .6); skin(p, trimk.intersection(sh).difference(unary_union([win, lu, adu])), 0, '#08090a', .2); skin(p, win.intersection(sh).difference(adu), 0, '#12181b', .05)
+    rest = sh.difference(unary_union([win, trimk, adu, lu])); sk = sbox(-9, 0, 2 * L, SKV); skin(p, rest.difference(sk), 0, '#620104', .28); skin(p, rest.intersection(sk), 0, SKIRT, .6); skin(p, trimk.intersection(sh).difference(unary_union([win, lu, adu])), 0, '#08090a', .2); wl, bits = behind(win.intersection(sh).difference(unary_union([adu, lu])), ((SILL, HEADV, (2.0, -.9), .95), (SILLR + .02, HEADV, (-1.6, -4.7), .80))); skin(p, wl, 0, '#1d262a', .05); [skin(p, g, 0, c, .12) for g, c in bits]
     for g, c in ads + lam: skin(p, g, 0, c, .35)
     s = np.unique(np.round(np.r_[GF, X(4.5), X(0), X(-4.9), -X(4.5), -X(0), -X(-4.9), GR, -GR], 3)); s = s[s > -L + .01]; r, _ = S(s, np.full(len(s), VT)); V, T = grid(np.stack([r, np.c_[r[:, 0] * .8, r[:, 1] + .045, r[:, 2] * 0]]), wrap_v=True); p.add(V, T if np.cross(V[T[0, 1]] - V[T[0, 0]], V[T[0, 2]] - V[T[0, 0]])[1] > 0 else T[:, ::-1], '#620104', .3)
     GF, GS, GR, GV, GVS = k
     for x0, x1, w in ((-.06, 3.62, 1.56), (-3.10, -.92, 1.50)): p.add(*rbox((x1 - x0, HEIGHT - VTOP, w), 0, 1, ((x0 + x1) / 2, (HEIGHT + VTOP - .06) / 2, 0)), '#8b8a83', .55)
     for x0, x1 in ((-5.2, -3.4), (-2.2, 2.2), (3.4, 4.85)): p.add(*rbox((x1 - x0, .02, 2.2), 0, 1, ((x0 + x1) / 2, .30, 0)), '#050505', .9)
     for x in (AXF, AXR):
-        V = np.array([(x + .6 * math.cos(t), .49 + .6 * math.sin(t), z) for t in np.linspace(-.2, math.pi + .2, 9) for z in (-1.262, 1.262)]).reshape(9, 2, 3); V, T = grid(V); [p.add(V, t, '#060606', .95) for t in (T, T[:, ::-1])]
+        V = np.array([(x + .6 * math.cos(t), .49 + .6 * math.sin(t), z) for t in np.linspace(-.2, math.pi + .2, 9) for z in (-1.262, 1.262)]).reshape(9, 2, 3); V, T = grid(V); [p.add(V, t, '#060606', .95) for t in (T, T[:, ::-1])]; V = np.array([(x - .64, .24, 0), (x + .64, .24, 0), (x + .64, 1.12, 0), (x - .64, 1.12, 0)]); T = np.array([(0, 1, 2), (0, 2, 3)]); [p.add(V, t, '#060606', .95) for t in (T, T[:, ::-1])]        # no daylight from the arch on the other side
         for sg in (1, -1):
             p.push(T_(x, WHEEL_R, sg * 1.06) @ (np.eye(4) if sg > 0 else R_('y', 180))); V, T = lathe([(WHEEL_R, -.14), (WHEEL_R, .10), (.45, .135), (.31, .14)], 18); p.add(V, T, '#131313', .9); d = .085 if x > 0 else -.075; V, T = lathe([(.31, .14), (.27, .09), (.25, d), (.13, d)], 18); p.add(V, T, '#74787a', .45); V, T = lathe([(.13, d), (.12, d + .09), (0, d + .1)][::1], 10); p.add(V, T, '#1a201e', .5); p.pop()
     for key, sg in (('L', -1), ('R', 1)): m = MIRR[key]['m']; p.add(*rbox((.09, .46, .24), .02, 1, m[12:15]), '#0c0c0d', .4); p.add(*tube([(5.0, 2.66, sg * 1.1), (m[12] - .1, 2.72, m[14]), (m[12], 2.55, m[14]), (m[12], 2.2, m[14])], .02, 4), '#0c0c0d', .4)
