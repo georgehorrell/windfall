@@ -9,17 +9,17 @@ from shapely.geometry import Polygon, LineString, Point, box
 from shapely.strtree import STRtree
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from net_common import World, load, xy, width, ROOT
-import shapely.ops
+import shapely.ops, scipy.ndimage as ndi
 import ground_places as GP
 from nature_survey import Survey, TRUNK
 from ground_bake import polys, hsh, MAINHW
-SP = {n: i for i, n in enumerate('plane pollard lime maple birch cherry oak ash chestnut willow conifer evergreen small hornbeam'.split())}
+SP = {n: i for i, n in enumerate('plane pollard lime maple birch cherry oak ash chestnut willow conifer evergreen small hornbeam cedar'.split())}
 FT = ['wall', 'wallhedge', 'hedge', 'wallrail', 'fence', 'laurel', 'plate']
-SH = dict(plane=18.45, pollard=10.34, lime=15.23, maple=10.77, birch=12.58, cherry=7.04, oak=13.47, ash=17.18, chestnut=16.63, willow=12.46, conifer=9.55, evergreen=7.88, small=7.49, hornbeam=13.82)      # model heights, printed by nature_trees.py
+SH = dict(plane=19.59, pollard=9.93, lime=15.39, maple=11.01, birch=13.2, cherry=7.31, oak=14.15, ash=17.4, chestnut=17.36, willow=12.46, conifer=9.55, evergreen=7.92, small=7.73, hornbeam=14.15, cedar=17.4)      # model heights, printed by nature_trees.py
 MAP = {'Maple': [('maple', 7), ('hornbeam', 2)], 'Plane': [('plane', 6), ('pollard', 5)], 'Cypress': [('conifer', 1)], 'Chestnut/ Sweet Chestnut': [('chestnut', 1)], 'Other': [('small', 4), ('cherry', 3), ('maple', 2), ('ash', 1)], 'Apple': [('cherry', 1), ('small', 1)], 'Cherry': [('cherry', 4), ('small', 1)], 'Birch': [('birch', 1)],
   'Lime': [('lime', 6), ('pollard', 3)], 'Willow': [('willow', 1)], 'Hornbeam': [('hornbeam', 1)], 'Pine': [('conifer', 1)], 'Whitebeam': [('small', 1)], 'Hawthorn': [('small', 1)], 'Ash': [('ash', 1)], 'Oak': [('oak', 1)], 'Beech': [('oak', 1), ('lime', 1)], 'Black Locust': [('ash', 2), ('lime', 1)], 'Poplar': [('hornbeam', 1)], 'Hazel': [('small', 1)], 'Elm': [('lime', 1)], 'Alder': [('hornbeam', 2), ('birch', 1)], 'Pear': [('small', 2), ('cherry', 1)]}
-SW = dict(plane=9.4, pollard=4.6, lime=5.3, maple=5.3, birch=4.1, cherry=5., oak=8., ash=7.4, chestnut=9.7, willow=6.7, conifer=3., evergreen=3.2, small=2.8, hornbeam=4.)      # model half widths
-RAD = dict(plane=.42, pollard=.32, lime=.3, maple=.25, birch=.17, cherry=.17, oak=.4, ash=.3, chestnut=.42, willow=.4, conifer=.6, evergreen=.6, small=.15, hornbeam=.24)
+SW = dict(plane=7.7, pollard=4., lime=5.2, maple=5.2, birch=3.7, cherry=4.6, oak=7.4, ash=6.1, chestnut=8.7, willow=6.2, conifer=2.8, evergreen=3.1, small=2.9, hornbeam=4.2, cedar=10.)      # model half widths
+RAD = dict(plane=.42, pollard=.32, lime=.3, maple=.25, birch=.17, cherry=.17, oak=.4, ash=.3, chestnut=.42, willow=.4, conifer=.6, evergreen=.6, small=.15, hornbeam=.24, cedar=.7)
 def pick(w, u):
     t = sum(q for _, q in w) * u
     for n, q in w:
@@ -55,6 +55,7 @@ BARNES += [(2560, 2742, 1, 'ivy', 2.3, 12), (2743, 2776, 1, 11, 2.2, 0), (2778, 
 MORE33 = [(2558, 2864), (4655, 4679), (4802, 4850), (4898, 4938), (4995, 5043)]
 WOOD33 = [(2566, 2862, -1)]                          # woods right behind the footway in the same photos; no laser here, so the height is by eye
 AIR33 = [(4659, 8.5, 6), (4665, 8.5, 6.5), (4671, 9, 6), (4814, 8.2, 7), (4821, 8.4, 7.5), (4829, 8, 7), (4836, 8.4, 7.5), (4843, 8.2, 6.5)]      # crowns before the houses in the photograph of 2008: s, metres to the left, height by eye
+NEWKERBS = False                                     # tools/survey/manor.json fits the new kerbs at the crossroads: until those are in, only its trees that stand right under both
 class Place:
     def __init__(s):
         w = s.w = World(); s.B = list(w.buildings())
@@ -138,10 +139,10 @@ class Place:
         if gap and s.near(x, y, gap) or s.sv.bare.contains(Point(x, y)) or any((x - a) ** 2 + (y - b) ** 2 < r * r for a, b, r in GONE): return False
         q = s.road(x, y, 9); brg, kd = -1, 0
         if q and q[0] > 0: brg = int(round((math.atan2(q[2], q[1]) % (2 * math.pi)) / (2 * math.pi) * 256)) % 256; kd = int(round(q[0] * 10))
-        s.pts[int(x // 10), int(y // 10)].append((x, y)); cx, cy = math.floor(x / 250), math.floor(y / 250); s.out[f'{cx}_{cy}']['t'].append([round((x - cx * 250) * 10), round((y - cy * 250) * 10), SP[sp], int(size * 100), int(hsh(x * 10, y * 10) * 256), brg, kd] + ([int(100 * min(1.2, max(.9, wide * 1.3 / (SW[sp] * size))))] if wide else [])); return True
+        s.crowns.append((x, y, min(wide * 1.1, SW[sp] * size * 1.45) if wide else SW[sp] * size * .92)); s.pts[int(x // 10), int(y // 10)].append((x, y)); cx, cy = math.floor(x / 250), math.floor(y / 250); s.out[f'{cx}_{cy}']['t'].append([round((x - cx * 250) * 10), round((y - cy * 250) * 10), SP[sp], int(size * 100), int(hsh(x * 10, y * 10) * 256), brg, kd] + ([int(100 * min(1.45, max(.8, wide * 1.15 / (SW[sp] * size))))] if wide else [])); return True
     # ---- what the photos and the map show comes first; guesses keep away from it
     def known(s):
-        s.sv = Survey(s); s.kn = collections.defaultdict(list); n = moved = 0; s.canopy(); own = {}
+        s.crowns = []; s.sv = Survey(s); s.kn = collections.defaultdict(list); n = moved = 0; s.canopy(); own = {}
         if s.can:                                                       # each tree in a photo gets the measured tree that fits it best; a place read from a photo can be some metres out
             at = [(t, t['trunk'] if isinstance(t.get('trunk'), list) else (t['x'], t['y'])) for t in load('data/survey/trees.json.gz')['trees'] if s.seen(t['x'], t['y']) is not None]; q = []
             for i, (x, y, sp, H) in enumerate(s.sv.trees):
@@ -203,6 +204,7 @@ class Place:
         for d, o, h in AIR33:
             a_, b_ = s.D33.interpolate(d - .5), s.D33.interpolate(d + .5); x, y = a_.x + (a_.y - b_.y) * o, a_.y + (b_.x - a_.x) * o; sp = ('small', 'maple', 'evergreen')[int(d) % 3]; n += s.tree(x, y, sp, h / SH[sp], 2.) if s.bdist(x, y) > 1.6 and s.foot(x, y) > .8 else 0
         print('thickets beside the road', m, '| 33 west of Barnes', n - m)
+        s.fill()
         for ty, h, sd, P in s.sv.lines:
             g = LineString(P).difference(shapely.union_all([s.rpoly[i].buffer(.4) for i in s.rd.query(LineString(P).buffer(1))] + [q.buffer(.3) for i in s.bt.query(LineString(P).buffer(1.6)) for q in getattr(LineString(P).intersection(s.B[i].buffer(1.5)), 'geoms', [LineString(P).intersection(s.B[i].buffer(1.5))]) if q.length > 3] or [Polygon()]))      # not where a building stands right behind: that is its own wall
             for l in getattr(g, 'geoms', [g]):
@@ -213,6 +215,40 @@ class Place:
         for x, y, k, z, u in s.sv.beds: cx, cy = math.floor(x / 250), math.floor(y / 250); s.out[f'{cx}_{cy}']['s'].append([round((x - cx * 250) * 10), round((y - cy * 250) * 10), k, int(z * 10), u])
         print('planted from photos', len(s.sv.beds))
         s.kl = shapely.union_all([LineString(P) for *_, P in s.sv.lines]) if s.sv.lines else Polygon(); shapely.prepare(s.kl); print('known trees', n, 'of', len(s.sv.trees))
+    def fill(s):
+        """wherever the laser saw a crown and nothing stands yet, a tree of that height: the tallest first, each taking the ground its crown covers"""
+        n = lost = flat = 0; dirs = [(math.cos(a), math.sin(a)) for a in np.arange(0, 6.28, .7854)]
+        for c in s.can['maps']:
+            X0, Y0, W, H = c['x0'], c['y0'], c['w'], c['h']; h = np.where(c['top'] == 255, 0, c['top'] / 5.); free = np.ones((H, W), bool)
+            def win(x, y, r): return max(0, int(x - r - X0)), min(W, int(x + r - X0) + 2), max(0, int(y - r - Y0)), min(H, int(y + r - Y0) + 2)
+            def disc(x, y, r):
+                a, b, e, f = win(x, y, r)
+                return None if a >= b or e >= f else ((slice(e, f), slice(a, b)), (np.arange(a, b)[None] + X0 + .5 - x) ** 2 + (np.arange(e, f)[:, None] + Y0 + .5 - y) ** 2 < r * r)
+            for i in s.bt.query(box(X0, Y0, X0 + W, Y0 + H)):
+                g = s.B[i].buffer(1.6); a, e, b, f = g.bounds; a, b, e, f = max(0, int(a - X0)), min(W, int(b - X0) + 1), max(0, int(e - Y0)), min(H, int(f - Y0) + 1)
+                if a < b and e < f: gx, gy = np.meshgrid(np.arange(a, b) + X0 + .5, np.arange(e, f) + Y0 + .5); free[e:f, a:b] &= ~shapely.contains_xy(g, gx, gy)
+            for x, y, r in s.crowns:
+                q = disc(x, y, r) if X0 - 9 < x < X0 + W + 9 and Y0 - 9 < y < Y0 + H + 9 else None
+                if q: free[q[0]] &= ~q[1]
+            rough = np.abs(ndi.laplace(h)); h = np.where((h > 32) | (h < 3.6), 0, h); left = ndi.binary_opening((h > 0) & free, np.ones((3, 3))); J, I = np.nonzero(left)      # masts, wires and lamp posts are too thin to stay
+            for k in np.argsort(-h[J, I]):
+                j, i = J[k], I[k]
+                if not left[j, i]: continue
+                x, y = X0 + i + .5, Y0 + j + .5; t = h[j, i]; r = min(6., max(1.7, t * .3)); w, m = disc(x, y, r); m = m & left[w]; left[j, i] = False
+                if m.sum() < max(5, 1.1 * r * r): continue
+                if np.median(rough[w][m]) < .5: left[w] &= ~m; flat += 1; continue      # even on top: a roof the map does not have (roofs .4, crowns 1.1 in the middle)
+                e, f = np.nonzero(m); x, y = X0 + w[1].start + f.mean() + .5, Y0 + w[0].start + e.mean() + .5; t = float(np.percentile(h[w][m], 80)); u = hsh(x * 10, y * 10, 91); at = None
+                sp = pick([('conifer', 2), ('evergreen', 2), ('small', 3), ('birch', 1), ('cherry', 1)], u) if t < 6.5 else pick([('maple', 3), ('lime', 2), ('birch', 2), ('hornbeam', 1.5), ('ash', 1.5), ('evergreen', 1), ('conifer', .6)], u) if t < 12 else pick([('lime', 3), ('plane', 3), ('oak', 2.5), ('ash', 2), ('chestnut', 1.5), ('maple', 1)], u)
+                for d in (0, .35, .7, 1.05):                                # the trunk may stand to one side of what is left of the crown
+                    for a, b in dirs if d else [(0, 0)]:
+                        px, py = x + a * d * r, y + b * d * r; q = s.road(px, py, 9)
+                        if (not q or q[0] > RAD[sp] + .6) and s.foot(px, py) > .7 and s.bdist(px, py) > 1.2 + RAD[sp] and not s.near(px, py, 1.7) and not s.river.contains(Point(px, py)): at = px, py; break
+                    if at: break
+                left[w] &= ~m
+                if not at: lost += 1; continue
+                if s.tree(*at, sp, min(1.7, max(.35, t / SH[sp])), 0, r): n += 1; s.kn[int(at[0] // 10), int(at[1] // 10)].append(at)
+                else: lost += 1
+        print('crowns the laser saw and nothing stood for: planted', n, 'no place for a trunk', lost, 'roofs passed over', flat)
     def isknown(s, x, y, r): cx, cy = int(x // 10), int(y // 10); return any((a - x) ** 2 + (b - y) ** 2 < r * r for i in range(-1, 2) for j in range(-1, 2) for a, b in s.kn[cx + i, cy + j])
     # ---- the borough survey, nudged clear of traffic, doors and walls
     def street(s):
@@ -458,13 +494,37 @@ class Place:
                 keep.append(a)
             o['s'] = keep
         print('shrubs off the footway', n, 'from doors', door, '| trees off paths', moved, 'no room', stuck)
+    def manor(s):
+        """the crossroads in Teddington as measured for tools/survey/manor.json: inside its outlines that list replaces everything here but the undergrowth"""
+        f = ROOT + '/tools/survey/manor.json'
+        if not os.path.exists(f): return
+        d = json.load(open(f)); Z = shapely.union_all([Polygon(q).buffer(0) for q in d['clear']]); L = shapely.union_all([LineString(l[3]) for l in d['lines']]); shapely.prepare(Z); O = shapely.union_all([Polygon(q).buffer(0) for q in d.get('open', [])] or [Polygon()])
+        if not NEWKERBS:
+            fits = lambda x, y, sp: ((q := s.road(x, y)) is None or q[0] > RAD[sp] + .5) and s.foot(x, y) > RAD[sp] + .2 and s.bdist(x, y) > RAD[sp] + .4 and s.kl.distance(Point(x, y)) > .5
+            d['lines'] = []; n = len(d['trees']); d['trees'] = [t for t in d['trees'] if fits(*t[:3])]; print('trees that stand right under old and new kerbs', len(d['trees']), 'of', n); kept = 0; big = [(t[0], t[1]) for t in d['trees']]
+        for k, o in s.out.items():
+            cx, cy = map(int, k.split('_')); X, Y = cx * 250, cy * 250
+            if not Z.intersects(box(X, Y, X + 250, Y + 250)): continue
+            T, F = [], []
+            if NEWKERBS: o['s'] = [a for a in o['s'] if not Z.contains(Point(X + a[0] / 10, Y + a[1] / 10))]
+            for a in o['t']:
+                p = Point(X + a[0] / 10, Y + a[1] / 10); low = a[3] / 100 * SH[list(SP)[a[2]]] < 6.5
+                if not Z.contains(p) and all(math.hypot(p.x - t[0], p.y - t[1]) > 2.2 for t in d['trees']) or low and not O.contains(p) and (L.is_empty or L.distance(p) > 1.3) and all(math.hypot(p.x - u, p.y - v) > 1.8 for u, v in big): T.append(a); kept += Z.contains(p)
+            for a in o['f'] if NEWKERBS else []:
+                g = LineString([(X + a[i] / 10, Y + a[i + 1] / 10) for i in range(3, len(a) - 1, 2)]); g = g.difference(Z) if g.intersects(Z) else None
+                F += [a] if g is None else [a[:3] + [round((v - (Y if i % 2 else X)) * 10) for i, v in enumerate(np.array(l.coords).ravel())] for l in getattr(g, 'geoms', [g]) if l.length > .7]
+            o['t'], o['f'] = T, F if NEWKERBS else o['f']
+        for x, y, sp, H, r, *_ in d['trees']: s.tree(x, y, sp, H / SH[sp], 0, r)
+        for ty, h, sd, P in d['lines']:
+            l = LineString(P); X, Y = (math.floor(v / 250) * 250 for v in l.interpolate(.5, normalized=True).coords[0]); s.out[f'{X // 250}_{Y // 250}']['f'].append([ty, int(round(h * 10)), sd] + [round((v - (Y if i % 2 else X)) * 10) for i, v in enumerate(np.array(l.coords).ravel())])
+        print('Teddington crossroads: trees', len(d['trees']), 'lines', len(d['lines']), 'undergrowth kept', kept)
 def main():
     import shapely.ops
     s = Place(); s.known(); s.street(); s.parks_(); keys = sorted(s.keys())
     for i, k in enumerate(keys): s.fronts(*map(int, k.split('_')))
     s.gardens(); out = os.path.join(ROOT, 'game/data/nature'); os.makedirs(out, exist_ok=True); n = 0
     for f in os.listdir(out): os.remove(os.path.join(out, f))
-    s.fill33(); s.shops(); s.pavement()
+    s.fill33(); s.shops(); s.pavement(); s.manor()
     for k, o in s.out.items():
         b = gzip.compress(json.dumps(o, separators=(',', ':')).encode(), 9, mtime=0); n += len(b); open(f'{out}/{k}.json.gz', 'wb').write(b)
     json.dump(sorted(s.out), open(out + '/index.json', 'w')); C = collections.Counter(t[2] for o in s.out.values() for t in o['t']); print({n: C[i] for n, i in SP.items()}, sum(C.values()), 'fronts', sum(len(o['f']) for o in s.out.values()), 'shrubs', sum(len(o['s']) for o in s.out.values()), len(s.out), 'cells', n, 'bytes')

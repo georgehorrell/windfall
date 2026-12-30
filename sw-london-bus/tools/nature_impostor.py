@@ -1,7 +1,7 @@
 import sys, os, numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
-D, n = sys.argv[1], int(sys.argv[2]); TW, TH, K = 146, 256, 4; W = 2048; OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'game/assets/nature/')
+D, n = sys.argv[1], int(sys.argv[2]); TW, TH, K = 136, 256, 4; W = 2048; OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'game/assets/nature/')
 col = np.zeros((TH * 4, W, 4), np.float32); nor = np.zeros((TH * 4, W, 3), np.float32) + .5
 f = lambda a: a.reshape(TH, K, TW, K, -1).mean((1, 3))
 for i in range(n):

@@ -14,16 +14,16 @@ vec3 windAt( vec3 w, float sway, float flutter, float ph ) {
 }
 `;
 const VTX = /* glsl */`
-attribute vec4 aux; attribute vec3 iE; attribute vec4 iT; varying vec2 vQ; varying vec4 vA; varying vec4 vT; varying float vUp;
+attribute vec4 aux; attribute vec3 iE; attribute vec4 iT; varying vec2 vQ; varying vec4 vA; varying vec4 vT; varying float vUp, vCut;
 ` + WIND;
-/* branches never reach low over the carriageway: buses comb them back */
+/* branches never reach low over the carriageway: buses trim them. What hangs too low there is left out, card by card at a slightly different line (pushing it back drew the leaves into streaks) */
 const MOVE = /* glsl */`
-vQ = uv; vA = aux; vT = iT; vUp = position.y;
+vQ = uv; vA = aux; vT = iT; vUp = position.y; vCut = -1.;
 #ifdef USE_INSTANCING
 { vec3 o = instanceMatrix[ 3 ].xyz; vec3 w = ( instanceMatrix * vec4( transformed, 1. ) ).xyz, r = w - o; float k = length( iE.xy );
-  if ( k > 0. ) { vec2 e = iE.xy / k; float q = dot( r.xz, e ), lim = k + .2 + max( 0., r.y - 4.4 ) * 2.2; if ( q > lim ) r.xz -= e * ( q - lim ) * .92; }
+  if ( k > 0. ) { vec2 e = iE.xy / k; float q = dot( r.xz, e ), lim = k + .1 + max( 0., r.y - 4.6 - .5 * aux.w ) * 2.2; vCut = q - lim; }
   float s = instanceMatrix[ 1 ].y; r += windAt( w, aux.z * 1.1, aux.x * smoothstep( .05, .6, aux.z ), aux.w );
-  mat3 m = mat3( instanceMatrix ); transformed = ( r * m ) / dot( m[ 0 ], m[ 0 ] ); }
+  mat3 m = mat3( instanceMatrix ); transformed = ( r * m ) / vec3( dot( m[ 0 ], m[ 0 ] ), dot( m[ 1 ], m[ 1 ] ), dot( m[ 2 ], m[ 2 ] ) ); }      // width and height have their own scale
 #endif
 `;
 export const COVER = /* glsl */`
@@ -49,29 +49,29 @@ export function treeMaterial() {
   m.defines.THRU = '1.15'; m.onBeforeCompile = s => {
     Object.assign(s.uniforms, N);
     s.vertexShader = VTX + 'varying float vFade;\n' + after(s.vertexShader, 'begin_vertex', MOVE + '\nvFade = 1.;\n#ifdef USE_INSTANCING\nvFade = iE.z;\n#endif\n');
-    let f = 'varying vec2 vQ; varying vec4 vA, vT; varying float vFade, vUp; uniform sampler2D cards, bark, barkN; uniform float uWet;\n' + COVER + s.fragmentShader;
+    let f = 'varying vec2 vQ; varying vec4 vA, vT; varying float vFade, vUp, vCut; uniform sampler2D cards, bark, barkN; uniform float uWet;\n' + COVER + s.fragmentShader;
     f = swap(f, 'map_fragment', /* glsl */`
-      float isCard = step( .5, vA.x ), lodC = mipOf( vQ * 1280. ); float birch = step( .5, vQ.x ) * step( vQ.x, .6667 ) * ( 1. - isCard ), foot = birch * step( vUp, .75 + .45 * sin( vQ.x * 113. ) * sin( vQ.y * 9. + vQ.x * 40. ) + .25 * sin( vQ.y * 31. ) );      // an old birch is black and cracked at the foot: the oak strip, darkened
+      if ( vCut > 0. ) discard; float isCard = step( .5, vA.x ), lodC = mipOf( vQ * 1280. ); float birch = step( .5, vQ.x ) * step( vQ.x, .6667 ) * ( 1. - isCard ), foot = birch * step( vUp, .75 + .45 * sin( vQ.x * 113. ) * sin( vQ.y * 9. + vQ.x * 40. ) + .25 * sin( vQ.y * 31. ) );      // an old birch is black and cracked at the foot: the oak strip, darkened
       vec2 qb = vQ - vec2( foot * .33333, 0. ); vec4 tc = texture2D( cards, vQ ), tb = texture2D( bark, qb ); tb.rgb *= mix( vec3( 1. ), vec3( .5, .47, .45 ), foot ); tb.rgb = mix( tb.rgb, vec3( .085, .042, .03 ), birch * ( 1. - foot ) * smoothstep( .12, .3, vA.z ) * .85 );      // and red-brown in the thin twigs
       tb.rgb *= mix( vec3( 1. ), vec3( .66, .63, .58 ), step( .8333, vQ.x ) * ( 1. - isCard ) );      // maple and chestnut bark is a darker grey-brown in the photographs
       vec3 nb = vec3( texture2D( barkN, qb ).xy * 2. - 1., 0. ); nb.z = sqrt( max( 0., 1. - dot( nb.xy, nb.xy ) ) );
       float ca = tc.a * ( 1. + lodC * .32 ), cw = max( fwidth( ca ) * .6, .02 ); ca = clamp( ( ca - .42 ) / cw + .5, 0., 1. );
       float n0 = ign( gl_FragCoord.xy ); if ( vFade < 0. ? n0 < - vFade : n0 > vFade ) discard;      // coming in: grows with the fade; going out: the same dots, taken away
-      vec3 leaf = tc.rgb * vT.rgb; diffuseColor.rgb = mix( tb.rgb * mix( 1., .62, uWet ) * vT.w, leaf * mix( 1., .82, uWet ), isCard ); diffuseColor.a = mix( 1., ca, isCard ); if ( diffuseColor.a < .06 ) discard;`);
+      vec3 leaf = tc.rgb * vT.rgb * 1.08; diffuseColor.rgb = mix( tb.rgb * mix( 1., .62, uWet ) * vT.w, leaf * mix( 1., .82, uWet ), isCard ); diffuseColor.a = mix( 1., ca, isCard ); if ( diffuseColor.a < .06 ) discard;`);
     f = swap(f, 'roughnessmap_fragment', 'float roughnessFactor = mix( mix( .92, .62, uWet ), mix( .74, .45, uWet ), isCard );');
     f = after(f, 'normal_fragment_begin', `if ( isCard > .5 ) { normal = normalize( vNormal ); ${THROUGH} nonPerturbedNormal = normal; }
       else { vec3 q0 = dFdx( - vViewPosition ), q1 = dFdy( - vViewPosition ); vec2 s0 = dFdx( vQ * vec2( 6., 1. ) ), s1 = dFdy( vQ * vec2( 6., 1. ) ); vec3 P = cross( q1, normal ), Q = cross( normal, q0 ), T = P * s0.x + Q * s1.x, B = P * s0.y + Q * s1.y; float dt = max( dot( T, T ), dot( B, B ) ); if ( dt > 0. ) { float k = inversesqrt( dt ); normal = normalize( T * k * nb.x * 1.2 - B * k * nb.y * 1.2 + normal * max( nb.z, .3 ) ); } }`);
     f = swap(f, 'aomap_fragment', 'float glint = 1.;' + GLINT + 'float ao = vA.y; reflectedLight.indirectDiffuse *= ao; reflectedLight.indirectSpecular *= ao * ao * ( isCard > .5 ? .35 : .8 ); reflectedLight.directDiffuse *= mix( 1., ao, .35 ); reflectedLight.directSpecular *= mix( .6, .25 * glint, isCard );');
     s.fragmentShader = after(f, 'dithering_fragment', ALPHA_OUT);
-  }; m.customProgramCacheKey = () => 'tree4'; return m;
+  }; m.customProgramCacheKey = () => 'tree6'; return m;
 }
 export function treeDepth() {
   const m = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide }); m.onBeforeCompile = s => { Object.assign(s.uniforms, N);
-    s.vertexShader = VTX + after(s.vertexShader, 'begin_vertex', MOVE); s.fragmentShader = 'varying vec2 vQ; varying vec4 vA; uniform sampler2D cards;\n' + swap(s.fragmentShader, 'map_fragment', 'if ( vA.x > .5 && texture2D( cards, vQ ).a < .4 ) discard;'); };
-  m.customProgramCacheKey = () => 'treeD2'; return m;
+    s.vertexShader = VTX + after(s.vertexShader, 'begin_vertex', MOVE); s.fragmentShader = 'varying vec2 vQ; varying vec4 vA; varying float vCut; uniform sampler2D cards;\n' + swap(s.fragmentShader, 'map_fragment', 'if ( vCut > 0. || vA.x > .5 && texture2D( cards, vQ ).a < .4 ) discard;'); };
+  m.customProgramCacheKey = () => 'treeD4'; return m;
 }
 /* far trees. iA: x, y, z, scale. iB: yaw, species, half width, height */
-const COLS = 146 / 2048, IMP = /* glsl */`
+const COLS = 136 / 2048, IMP = /* glsl */`
 attribute vec4 iA, iB; attribute vec4 iT; varying vec2 vU0, vU1; varying float vMix; varying vec4 vT; varying vec3 vR, vC; varying float vFade;
 void imp( vec2 to, out vec3 p ) {
   vec3 right = vec3( to.y, 0., - to.x ); float c = cos( iB.x ), s = sin( iB.x ), a = atan( to.x * s + to.y * c, to.x * c - to.y * s ) / 1.5707963; a = mod( a + 4., 4. );
@@ -87,13 +87,13 @@ export function farMaterial() {
     let f = 'varying vec2 vU0, vU1; varying float vMix, vFade; varying vec4 vT; varying vec3 vR, vC; uniform sampler2D far, farN; uniform float uWet;\n' + COVER + s.fragmentShader;
     f = swap(f, 'map_fragment', 'vec4 t0 = texture2D( far, vU0, -.8 ), t1 = texture2D( far, vU1, -.8 ); float a0 = t0.a * ( 1. - vMix ), a1 = t1.a * vMix; vec4 t = vec4( ( t0.rgb * a0 + t1.rgb * a1 ) / max( a0 + a1, 1e-3 ), a0 + a1 ); float lodF = mipOf( vU0 * vec2( 1792., 896. ) ); t.a = clamp( t.a * ( 1.12 + .1 * lodF ), 0., 1. ) * vFade; if ( t.a < .015 ) discard; diffuseColor = vec4( t.rgb * mix( vec3( 1. ), vT.rgb, .8 ) * mix( 1., .8, uWet ), t.a );');
     f = after(f, 'normal_fragment_begin', `{ vec3 n = vec3( mix( texture2D( farN, vU0 ).xy, texture2D( farN, vU1 ).xy, vMix ) * 2. - 1., 0. ); n.z = sqrt( max( 0., 1. - dot( n.xy, n.xy ) ) ); normal = normalize( ( viewMatrix * vec4( vR * n.x + vec3( 0., n.y, 0. ) + vC * n.z, 0. ) ).xyz ); ${THROUGH} }`);
-    f = swap(f, 'aomap_fragment', 'float glint = 1.;' + GLINT + 'reflectedLight.indirectDiffuse *= .72; reflectedLight.indirectSpecular *= .3; reflectedLight.directDiffuse *= .86; reflectedLight.directSpecular *= .3 * glint;');
-    s.fragmentShader = f; }; m.customProgramCacheKey = () => 'far2'; return m;
+    f = swap(f, 'aomap_fragment', 'float glint = 1.;' + GLINT + 'reflectedLight.indirectDiffuse *= .72; reflectedLight.indirectSpecular *= .3; reflectedLight.directDiffuse *= .7; reflectedLight.directSpecular *= .3 * glint;');
+    s.fragmentShader = f; }; m.customProgramCacheKey = () => 'far4'; return m;
 }
 /* the wide shadow cascade sees each tree as one card turned to the sun */
 export function farDepth() {
   const m = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide }); m.onBeforeCompile = s => { Object.assign(s.uniforms, N);
     s.vertexShader = IMP + 'uniform vec3 uSun;\n' + s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed; vFade = 1.; imp( normalize( uSun.xz + vec2( 1e-4, 0. ) ), transformed );');
     s.fragmentShader = 'varying vec2 vU0, vU1; varying float vMix; uniform sampler2D far;\n' + swap(s.fragmentShader, 'map_fragment', 'if ( ( vMix < .5 ? texture2D( far, vU0 ).a : texture2D( far, vU1 ).a ) < .3 ) discard;'); };
-  m.customProgramCacheKey = () => 'farD1'; return m;
+  m.customProgramCacheKey = () => 'farD2'; return m;
 }

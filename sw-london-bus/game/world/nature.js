@@ -11,7 +11,7 @@ import { create as createSolid } from './nature_solid.js';
 import { N, RANGE, treeMaterial, treeDepth, farMaterial, farDepth } from './nature_mat.js';
 const CAP = [40, 90], FAR = 5200, A = 'assets/nature/';
 /* leaf colour spread per species: how far single trees drift towards green, straw or brown */
-const HUE = [[.96, 1, .8], [1.08, 1, .9], [.9, .92, .95], [1.12, .93, .8]];
+const HUE = [[.94, .98, .82], [.8, .96, .76], [.9, .95, .86], [1.14, .93, .8]];
 export async function create(ctx) {
   const root = new THREE.Group(); root.name = 'nature'; ctx.scene.add(root); root.matrixAutoUpdate = false;
   const [cards, bark, barkN, far, farN, bin, index] = await Promise.all([tex(A + 'cards.webp', { repeat: false }), tex(A + 'bark.webp'), tex(A + 'bark_n.webp', { srgb: false }), tex(A + 'far.webp', { repeat: false, aniso: 1 }), tex(A + 'far_n.webp', { srgb: false, repeat: false, aniso: 1 }), gz(A + 'trees.bin.gz'), fetch('data/nature/index.json').then(r => r.json())]);
@@ -39,7 +39,7 @@ export async function create(ctx) {
   const at = new THREE.Vector3(1e9, 0, 0), dir = new THREE.Vector3(), was = new THREE.Vector3(), pool = [];
   /* Each tree has a level L (0 detailed mesh, 1 plain mesh, 2 sprite). A change of level dissolves over FADE seconds: P is the old level, k how far along.
      Only the nearest few in view get the good meshes, so a wood costs no more than a street. Trees out of view keep the plain mesh for mirrors and shadows. */
-  const FADE = .45, NEAR = [[3, 14, 8, 45e3], [5, 24, 14, 72e3], [8, 40, 20, 140e3]], cost = (l, t) => sets[l][t.s].m.geometry.index.count / 3; let moving = [], meshes = [];
+  const FADE = .45, NEAR = [[3, 13, 7, 38e3], [5, 22, 12, 62e3], [8, 38, 18, 125e3]], cost = (l, t) => sets[l][t.s].m.geometry.index.count / 3; let moving = [], meshes = [];
   function pack() {
     const n0 = sets[0].map(() => 0), n1 = sets[1].map(() => 0), put = (l, t, f) => { const N = l ? n1 : n0, n = N[t.s], o = sets[l][t.s]; if (n >= CAP[l]) return; N[t.s]++; o.m.instanceMatrix.array.set(t.m, n * 16); o.e.array[n * 3] = t.ex; o.e.array[n * 3 + 1] = t.ey; o.e.array[n * 3 + 2] = f; o.t.array.set(t.c, n * 4); };
     for (const t of meshes) { if (t.L < 2) put(t.L, t, t.k); if (t.k < 1 && t.P < 2) put(t.P, t, -t.k - .002); }

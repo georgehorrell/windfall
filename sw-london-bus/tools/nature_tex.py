@@ -92,24 +92,27 @@ def bleed(c, al):
 L = lambda n, rot=0, mul=(1, 1, 1), sat=1., gam=1., **k: [tone(i, mul, sat, gam) for i in leaves(n, rot, **k)]
 yellow, tan, beech, oakl = L('007', 90, (.86, .78, .6), .72), L('008', 90, (.86, .8, .66), .8), L('011', 0, (.85, .76, .64), .85), L('012', 90, (.74, .66, .52), .8)
 heart = L('004', 0, (1.5, 1.25, .55), .75, .72); olive = L('006', 90, (.95, .95, .6)); mapl = L('028', 90, (.8, .75, .62), .62)
+_l = lambda i: float((lambda q: (q[..., :3].mean(-1) * q[..., 3]).sum() / q[..., 3].sum())(np.asarray(i).astype(np.float32))); mapl = sorted(mapl, key=_l)[len(mapl) // 2:]      # the darkest red-brown leaves read as holes
 willow = L('013', 0, (.95, 1.0, .72), .8, minarea=.002); ivy = L('017', 0, (.42, .52, .36), .9); box = L('002', 0, (.42, .55, .28), 1.05); laur = L('022', 0, (.33, .46, .2), .95); gl = L('003', 0, (.4, .5, .3)); con = L('019', 90, (.5, .62, .45), .75)
+# most leaves are still on and many still green: the same scans, toned
+gmap, goak, gheart, gbeech = L('028', 90, (.78, 1.06, .36), .5, .85), L('012', 90, (.68, .84, .32), .5), L('004', 0, (.72, .84, .4), .5, .85), L('011', 0, (.68, .88, .36), .45)
 grey, brown, red = (112, 102, 90), (96, 80, 66), (92, 66, 58)
 B = dict(bend=.5, wig=.05, droop=0., gap=[.055, .05, .06], lv=2, sub=.5, ang=.75, bare=.08, bark=grey, lang=.8, dens=0, size=.1, minw=.8)
 TILES = [  # (seed, [ (x, angle, length, radius) ], params)
     ('bare', 1, [(.5, .0, .95, .0065)], dict(B, bud=1)),
     ('whip', 2, [(.5, -.22, .9, .005), (.5, .04, .97, .006), (.5, .25, .88, .005), (.5, -.45, .6, .004), (.5, .5, .62, .004)], dict(B, sub=.28, lv=1, ang=.5, gap=[.09, .08], bend=.35)),
-    ('birch', 3, [(.42, .05, .97, .004), (.55, -.05, .92, .004), (.62, .1, .7, .003), (.36, -.12, .75, .003)], dict(B, sub=.34, ang=.5, gap=[.06, .07], bark=red, leaf=yellow, dens=.34, size=.055, leaflv=0, lang=1.2, hang=0, minw=.7)),
-    ('gold', 4, [(.5, 0, .9, .006)], dict(B, leaf=heart + yellow, dens=.62, size=.11, hang=.12, bark=brown)),
-    ('maple', 5, [(.5, 0, .88, .0065)], dict(B, leaf=mapl, dens=.55, size=.155, hang=.15, gap=[.075, .07, .07], bark=grey)),
-    ('oak', 6, [(.5, 0, .9, .0065)], dict(B, leaf=oakl, dens=.62, size=.105, bark=grey, sub=.55)),
-    ('rust', 7, [(.5, 0, .85, .009)], dict(B, leaf=tan + beech, dens=.5, size=.2, per=3, gap=[.11, .12], lv=1, sub=.5, hang=.35, bark=brown)),
+    ('birch', 3, [(.42, .05, .97, .004), (.55, -.05, .92, .004), (.62, .1, .7, .003), (.36, -.12, .75, .003)], dict(B, sub=.34, ang=.5, gap=[.06, .07], bark=red, leaf=yellow + gheart, dens=.8, size=.062, leaflv=0, lang=1.2, hang=0, minw=.7)),
+    ('gold', 4, [(.5, 0, .9, .006)], dict(B, leaf=gheart * 2 + heart + yellow[:3], dens=1, per=2, gap=[.05, .05, .055], size=.115, hang=.12, bark=brown)),
+    ('maple', 5, [(.5, 0, .88, .0065)], dict(B, leaf=gmap * 3 + mapl * 2, dens=1, per=2, size=.135, hang=.15, gap=[.05, .048, .05], sub=.55, bark=grey)),
+    ('oak', 6, [(.5, 0, .9, .0065)], dict(B, leaf=goak * 3 + oakl * 2, dens=1, per=2, size=.1, gap=[.05, .05, .055], bark=grey, sub=.55)),
+    ('rust', 7, [(.5, 0, .85, .009)], dict(B, leaf=gbeech * 3 + tan + beech, dens=.9, size=.17, per=3, gap=[.075, .08], lv=1, sub=.55, hang=.35, bark=brown)),
     ('willow', 8, [(.4, -.03, .97, .003), (.5, .03, .97, .003), (.6, .02, .95, .003), (.47, .12, .85, .003), (.55, -.13, .8, .003)], dict(B, lv=0, gap=[.028], leaf=willow, dens=.72, leaflv=0, size=.1, lang=.55, bark=(140, 128, 70))),
     ('conifer', 9, [(.5, 0, .82, .008)], dict(B, lv=1, gap=[.05, .05], sub=.62, ang=.8, leaf=con, dens=.9, size=.26, leaflv=0, lang=.55, bark=brown)),
     ('laurel', 10, [(.5, 0, .82, .007)], dict(B, lv=1, gap=[.06, .055], sub=.62, leaf=laur + gl, dens=1, per=2, size=.16, leaflv=0, bark=(80, 84, 52))),
     ('ivy', 11, [(.5, 0, .85, .004), (.5, .6, .6, .004), (.5, -.6, .6, .004)], dict(B, lv=1, gap=[.05, .05], sub=.5, leaf=ivy, dens=1, per=2, size=.12, leaflv=0, lang=1.2, bark=brown)),
     ('privet', 12, [(.5, 0, .85, .005), (.5, .45, .75, .004), (.5, -.45, .75, .004), (.5, .85, .5, .004), (.5, -.85, .5, .004)], dict(B, lv=1, gap=[.05, .045], sub=.42, leaf=box, dens=1, size=.11, leaflv=0, lang=.5, bark=brown)),
-    ('cherry', 13, [(.5, 0, .9, .007)], dict(B, leaf=[tone(i, (.95, .66, .56)) for i in tan] + yellow[:2], dens=.3, size=.12, hang=.3, bark=red, gap=[.06, .06, .07])),
-    ('dry', 14, [(.5, 0, .9, .006), (.5, .5, .6, .005), (.5, -.55, .6, .005)], dict(B, leaf=beech + olive, dens=.45, size=.09, bark=brown)),
+    ('cherry', 13, [(.5, 0, .9, .007)], dict(B, leaf=[tone(i, (.95, .66, .56)) for i in tan] + yellow[:2] + gbeech, dens=.85, size=.12, hang=.3, bark=red, gap=[.06, .06, .07])),
+    ('dry', 14, [(.5, 0, .9, .006), (.5, .5, .6, .005), (.5, -.55, .6, .005)], dict(B, leaf=beech[:3] + olive * 2 + gbeech, dens=1, size=.105, bark=brown)),
 ]
 def grass(seed):
     r = np.random.default_rng(seed); im = Image.new('RGBA', (S, S)); src = []
@@ -139,6 +142,7 @@ def main():
         q = np.asarray(im).copy(); b = 3 * SS; q[:b, :, 3] = 0; q[:, :b, 3] = 0; q[:, -b:, 3] = 0
         t = shrink(Image.fromarray(q), T, T); y, x = k // 4 * T, k % 4 * T; sheet[y:y + T, x:x + T] = t
     Image.fromarray((sheet * 255 + .5).astype(np.uint8), 'RGBA').resize((1280, 1280), Image.LANCZOS).save(OUT + '/cards.webp', quality=74, alpha_quality=90, method=6, exact=True)
+    if sys.argv[2:] == ['cards']: return
     # bark: strips 256 wide, 1024 long
     def load(p, w, h): return np.asarray(Image.open(p).convert('RGB').resize((w, h), Image.LANCZOS)).astype(np.float32) / 255
     a = SRC + '/ambientcg-materials-bark/'; H = SRC + '/polyhaven-textures-wood/'
