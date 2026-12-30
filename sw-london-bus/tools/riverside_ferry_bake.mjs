@@ -122,6 +122,14 @@ function gazebo(s, x, y, ang, col) { const F = s.spot(x, y, ang, height(x, y) + 
 function bench(s, x, y, ang, col = [126, 124, 118]) { // picnic bench
   const F = s.spot(x, y, ang, height(x, y) + .17), p = s.p; if (s.lod) { p.box(F, -.85, .85, .7, .74, -.38, .38, col, WOOD, 'FT'); return; } for (let k = 0; k < 4; k++) p.box(F, -.9, .9, .7, .74, -.38 + k * .195, -.2 + k * .195, col.map(v => v * (.92 + (k * 3 % 4) * .05)), WOOD, k === 3 ? 'FLRTB' : k ? 'LRTB' : 'KLRTB'); for (const e of [-1, 1]) { p.box(F, -.9, .9, .41, .45, e * .72 - .13, e * .72 + .13, col, WOOD, 'FLRTKB'); for (const u of [-.65, .65]) p.bar(F.at(u, 0, e * .68), F.at(u, .7, e * .25), .045, col.map(v => v * .85), WOOD, 4); } for (const u of [-.65, .65]) p.box(F, u - .02, u + .02, .32, .42, -.8, .8, col.map(v => v * .85), WOOD, 'LRTB'); }
 
+/* planted bed: dark soil, clumps of small leafy sprays packed close, flowers between them. Q(u, d) gives map x, y */
+function bed(s, Q, u0, u1, d0, d1, h, seed) {
+  s.slab([Q(u0, d0), Q(u0, d1), Q(u1, d1), Q(u1, d0)], .2, mat(L.PEBBLE, 62, 48, 36, 0, 0, seed)); const r = rng(seed * 97 + 5), w = u1 - u0, n = Math.max(2, Math.round(w / .4)), KIND = [[R.privet, [205, 215, 190]], [R.bush, [215, 222, 200]], [R.shrub, [220, 214, 196]], [R.laurel, [200, 210, 190]]];
+  for (let i = 0; i < n; i++) { const u = u0 + (i + .5) / n * w, d = (d0 + d1) / 2 + (r() - .5) * .16, t = h * (.7 + r() * .5), [reg, col] = KIND[(i * 3 + seed) % 4], fl = (i + seed) % 3 === 0, m = s.lod ? 2 : 14;
+    for (let k = 0; k < m; k++) { const a = s.lod ? k * 1.57 + .4 : k * 2.4 + r() * .5, e = s.lod ? 0 : .05 + .27 * Math.sqrt(k / m), q = Q(Math.min(u1, Math.max(u0, u + Math.cos(a) * e)), Math.min(d1, Math.max(d0, d + Math.sin(a) * e))), z = height(...q) + .16, g = s.lod ? .75 : .42 + r() * .16, up = s.lod ? 0 : Math.max(0, t - g) * (1 - .8 * k / m), v = 1.05 + r() * .3; s.p.card(s.at(q[0], q[1], z + up), g, s.lod ? t : g, a, fl && k % 3 === 1 ? R.flower : reg, (fl && k % 3 === 1 ? [235, 235, 230] : col).map(c => Math.min(255, c * v)), .1 + r() * .12, .6, r() < .5); }
+  }
+}
+
 /* ===== the three painted cottages ===== */
 function cottages(s) {
   const z = height(518, -63) + .5, p = s.p, rows = [[523.8, -56.1, 520.1, -59.6, [196, 218, 220], 14], [520.1, -59.6, 516.7, -62.9, [243, 243, 238], 12], [516.7, -62.9, 512.35, -66.95, [196, 200, 222], 10]], H = 4.75, D = 8.2;
@@ -135,7 +143,8 @@ function cottages(s) {
     const B = F.span(l, -D, 0, -D), C = new Face(s, B, { wall: m, trim: pw, type: W.SASH22 }); C.win(l / 2, 1, .8, 2.1).win(l / 2, .9, 3.2, 4.4); C.done(-1, H, m); if (!i) { const G = F.span(0, -D, 0, 0); G.rect(0, D, -1, H, 0, m); G.poly([0, H, D, H, D / 2, H + 1.75], 0, m); }
     gable(s, F, i ? 0 : -.12, l, -D, 0, H, 1.75, SLATE, .18); stack(s, F, l - .15, -D / 2, H + 1, H + 2.9, .6, 1.3, i === 1 ? STOCK(8, .8) : tint(L.RED, [138, 74, 54], 90, 6), 3);
     // front plot: gravel, low brick wall, planting
-    const Q = (u, d) => { const q = F.at(u, 0, d); return [q[0] + s.X0, -q[2] + s.Y0]; }; s.slab([Q(0, 0), Q(0, 4.6), Q(l, 4.6), Q(l, 0)], .16, mat(L.PEBBLE, 150, 140, 122, 0, 0, no)); const br = STOCK(no, .8); wallrun(s, [Q(du < l / 2 ? 1.5 : .1, 4.6), Q(du < l / 2 ? l - .1 : l - 1.5, 4.6)], .75, br, { piers: [Q(du < l / 2 ? 1.5 : l - 1.5, 4.6)], ang: 45 }); wallrun(s, [Q(.05, .3), Q(.05, 4.6)], .7, br); shrub(s, ...Q(wu, 1.2), 1.5, 1.1, R.bush, [215, 220, 205], s.lod ? 2 : 6); shrub(s, ...Q(l / 2, 3.6), 1.7, 1.2, i & 1 ? R.sprig : R.shrub, [225, 220, 205], s.lod ? 2 : 6);
+    const Q = (u, d) => { const q = F.at(u, 0, d); return [q[0] + s.X0, -q[2] + s.Y0]; }; s.slab([Q(0, 0), Q(0, 4.6), Q(l, 4.6), Q(l, 0)], .16, mat(L.PEBBLE, 150, 140, 122, 0, 0, no)); const br = STOCK(no, .8); wallrun(s, [Q(du < l / 2 ? 1.5 : .1, 4.6), Q(du < l / 2 ? l - .1 : l - 1.5, 4.6)], .75, br, { piers: [Q(du < l / 2 ? 1.5 : l - 1.5, 4.6)], ang: 45 }); wallrun(s, [Q(.05, .3), Q(.05, 4.6)], .7, br); const lo = du < l / 2 ? 1.7 : .3, hi = du < l / 2 ? l - .3 : l - 1.7;
+    bed(s, Q, lo, hi, 3.5, 4.42, .95, no); bed(s, Q, Math.max(.3, wu - 1.05), Math.min(l - .3, wu + 1.05), .12, .85, .85, no + 40);
   });
 }
 

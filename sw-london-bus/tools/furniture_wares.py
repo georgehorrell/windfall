@@ -46,6 +46,6 @@ for f in sorted(glob.glob(ROOT + '/game/data/net/t_*.json.gz')):
     for *_, L in json.load(gzip.open(f))['furn']:
         for r in L:
             p = Point(r[1], r[2])
-            if r[0] != 'lamp' or R.distance(p) > 45 or hsh(r[1] * 10, r[2] * 10, 330) > .26 or not len(T.query(p, 'dwithin', 9)): continue
+            if r[0] != 'lamp' or len(r) > 4 and r[4].get('style') == 'wall' or R.distance(p) > 45 or hsh(r[1] * 10, r[2] * 10, 330) > .26 or not len(T.query(p, 'dwithin', 9)): continue
             W.setdefault(f'{math.floor(r[1] / 250)}_{math.floor(r[2] / 250)}', []).append(['lampplate', r[1], r[2], r[3], 0, 0]); cnt['lampplate'] += 1
 b = gzip.compress(json.dumps({k: L for k, L in W.items() if L}, separators=(',', ':')).encode(), 9, mtime=0); open(F, 'wb').write(b); print(dict(cnt), len(b), 'bytes')

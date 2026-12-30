@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 import { gz, once } from '../core/data.js';
 import { tex } from '../core/assets.js';
+import { letGoOf } from '../core/letgo.js';
+import { swapIn } from '../core/later.js';
 import { cellKey, CELL, rng } from '../core/geo.js';
 import { decodeTrees } from './nature_trees.js';
 import { create as createGarden } from './nature_garden.js';
@@ -21,8 +23,9 @@ export async function create(ctx) {
   const mat = treeMaterial(), depth = treeDepth(), sets = [];
   for (const s of sp) s.lods.forEach((g, lod) => {
     const n = CAP[lod], m = new THREE.InstancedMesh(g, mat, n); m.name = 'tree ' + s.name + lod; m.frustumCulled = false; m.count = 0; m.visible = false; m.castShadow = m.receiveShadow = true; m.customDepthMaterial = depth; m.matrixAutoUpdate = false;
-    const e = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3), t = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); for (const a of [m.instanceMatrix, e, t]) a.setUsage(THREE.DynamicDrawUsage); g.setAttribute('iE', e); g.setAttribute('iT', t); root.add(m); (sets[lod] ||= []).push({ m, e, t });
+    const e = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3), t = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); for (const a of [m.instanceMatrix, e, t]) a.setUsage(THREE.DynamicDrawUsage); g.setAttribute('iE', e); g.setAttribute('iT', t); letGoOf(g, 'position', 'aux'); root.add(m); (sets[lod] ||= []).push({ m, e, t });
   });
+  if (sp.some(s => s.lods[0].userData.later)) ctx.later('trees', async () => { const more = decodeTrees(bin, await gz(A + 'trees_near.bin.gz')); await swapIn(ctx, more.map((s, i) => ({ busy: () => sets[0][i].m.count > 0, put() { const m = sets[0][i].m, o = m.geometry, g = s.lods[0]; g.setAttribute('iE', o.attributes.iE); g.setAttribute('iT', o.attributes.iT); g.userData.shared = true; letGoOf(g); for (const k of ['iE', 'iT']) o.deleteAttribute(k); o.dispose(); m.geometry = sp[i].lods[0] = g; dirty = true; } }))); });
   /* ---- far cards, and the same trees again as casters for the wide shadow cascade (layer 3) */
   const card = (mat, cap) => { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0]), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); const at = ['iA', 'iB', 'iT'].map(k => { const a = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); return a; }); g.instanceCount = 0; const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.matrixAutoUpdate = false; root.add(m); return { m, g, at }; };
   const farM = card(farMaterial(), FAR); farM.m.receiveShadow = true; farM.m.renderOrder = -5; farM.m.name = 'trees far';

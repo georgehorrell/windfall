@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { loadBase } from './core/data.js';
 import { steadyFetch } from './core/fetch.js';
 import { askEarly } from './core/early.js';
+import { createLater } from './core/later.js';
+import { letGoLater } from './core/letgo.js';
 import { Streamer } from './core/stream.js';
 
 const q = new URLSearchParams(location.search), only = q.get('only') && q.get('only').split(','), skip = (q.get('skip') || '').split(',');
@@ -42,6 +44,7 @@ const ctx = window.__bus = {
     shift: null,                                                   // {route, from, to, next, ...} owned by play/game.js
   },
 };
+createLater(ctx);
 async function boot() {
   const canvas = document.getElementById('gl');
   const renderer = ctx.renderer = new THREE.WebGLRenderer({ canvas, antialias: q.get('tier') === '0' || q.has('nopost'), powerPreference: 'high-performance', preserveDrawingBuffer: q.has('shot') });
@@ -69,10 +72,12 @@ async function boot() {
     ctx.time += dt; ctx.dt = dt;
     const b = ctx.state.bus;
     for (const [n, m] of order) if (m.update) try { m.update(dt, ctx.time); } catch (e) { ctx.warn('update ' + n, e); }
+    ctx.emit('later:frame');
     if (ctx.phase !== 'boot') ctx.stream.update(b.x, b.y, b.h);
     if (ctx.hold) return;                                                 // behind the loading screen there is nothing to see: leave the processor to the loading
     const L = ctx.mods.light; if (L && L.render) L.render(dt); else renderer.render(ctx.scene, ctx.camera);
   };
+  letGoLater(ctx, () => { const l = []; ctx.scene.traverse(o => { if (/^(people|cars|cars-glass|cars-shadow)$/.test(o.name)) l.push(o); }); return l; });
   ctx.phase = 'title'; ctx.emit('ready');
   if (q.has('shot')) { await shotSetup(); return; }
   let last = performance.now();
@@ -80,7 +85,7 @@ async function boot() {
 }
 /* ?shot&route=R68-in&s=5150&cam=chase&hour=15&weather=drizzle : a still scene with no menus, stepped by hand with __bus.step(dt). s is along the drive line. */
 async function shotSetup() {
-  const r = ctx.data.routes[q.get('route') || 'R68-in'], s = +(q.get('s') || r.stops[19].s - 40), b = ctx.state.bus;
+  const r = ctx.data.routes[q.get('route') || 'R68-in'], s = +(q.get('s') || r.stops[Math.min(+(q.get('from') || 19), r.stops.length - 1)].s - 40), b = ctx.state.bus;
   if (q.has('hour')) ctx.state.env.hour = +q.get('hour'); if (q.has('weather')) ctx.state.env.weather = q.get('weather'); if (q.has('cam')) b.cam = q.get('cam');
   if (ctx.mods.game && ctx.mods.game.startShift) await ctx.mods.game.startShift({ route: r.id, from: +(q.get('from') || 19), to: +(q.get('to') || 26), s, instant: true });
   else placeBus(r, s);

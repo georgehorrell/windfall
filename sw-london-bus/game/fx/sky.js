@@ -1,6 +1,7 @@
 /* The sky: scattering table + ray-marched cloud rows baked by tools/light_sky.py, combined here for any hour and weather. */
 import * as THREE from 'three';
 import { U } from './chunks.js';
+import { gz } from '../core/data.js';
 const N = 32, LUX = 128000, lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lum = c => .2126 * c[0] + .7152 * c[1] + .0722 * c[2];
 const LAT = 51.43 * Math.PI / 180, DEC = -15.8 * Math.PI / 180, NOON = 11.75;                                           // first week of November
 export function sunAt(hour) {
@@ -16,7 +17,7 @@ export const WEATHER = {
   fog: { ov: 1, dark: .8, ext: .0135, H: 60, hide: 1, wet: .35, rain: 0 },
 };
 export async function createSky(ctx) {
-  const dir = 'assets/sky/', meta = await (await fetch(dir + 'sky.json')).json(), raw = new Uint16Array(await (await fetch(dir + 'atm.bin')).arrayBuffer());
+  const dir = 'assets/sky/', meta = await (await fetch(dir + 'sky.json')).json(), raw = new Uint16Array(await gz(dir + 'atm.bin'));
   const L = new THREE.TextureLoader(), maps = await Promise.all([0, 1, 2].map(async i => { const t = await L.loadAsync(dir + 'clouds' + i + '.webp'); t.format = THREE.RedFormat; t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.wrapS = THREE.RepeatWrapping; t.userData.bytes = t.image.width * t.image.height; return t; }));
   const rowLen = 13 + N * N * 3, tab = new Float32Array(raw.length); for (let i = 0; i < raw.length; i++) tab[i] = THREE.DataUtils.fromHalfFloat(raw[i]);
   const atmData = new Uint16Array(N * N * 4), atm = new THREE.DataTexture(atmData, N, N, THREE.RGBAFormat, THREE.HalfFloatType); atm.minFilter = atm.magFilter = THREE.LinearFilter; atm.needsUpdate = true; U.fxAtm.value = atm;

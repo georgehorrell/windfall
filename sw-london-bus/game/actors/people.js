@@ -25,15 +25,15 @@ const ADULT = ['puffer_m', 'suit_m', 'hoodie_m', 'hivis_m', 'field_m', 'gilet_m'
 const GAIT = { m: ['walk_a', 'walk_b', 'walk_c'], f: ['walk_b', 'walk_c', 'walk_d'] }, IDLE = ['idle_a', 'idle_b', 'idle_c', 'idle_d', 'idle_e'];
 
 export async function create(ctx) {
-  const rig = await new Rig(ctx).load(), R = rng(ctx.q.has('seed') ? +ctx.q.get('seed') : 20251104), pick = a => a[R() * a.length | 0], people = new Set(), byId = new Map(); let nid = 1;
+  const rig = await new Rig(ctx).load(), R = rng(ctx.q.has('seed') ? +ctx.q.get('seed') : 20251104), pick = a => a[R() * a.length | 0], ready = a => rig.late.size ? a.filter(n => !rig.late.has(n)) : a, people = new Set(), byId = new Map(); let nid = 1;
   const eye = new THREE.Vector3(), m = new THREE.Matrix4(), pm = new THREE.Matrix4(), fr = new THREE.Frustum(), vp = new THREE.Matrix4(), sph = new THREE.Sphere();
   const W = {
-    ctx, rig, R, pick, people, ADULT, OLD, PUPIL, IDLE,
+    ctx, rig, R, pick, ready, people, ADULT, OLD, PUPIL, IDLE,
     z(x, y, water) { const g = ctx.mods.ground; if (g && g.surface) { const q = g.surface(x, y, W._s ||= {}); if (q && Number.isFinite(q.z)) return q.z; } const h = ctx.data.height(x, y); return Number.isFinite(h) ? h + (water ? 0 : .12) : 0; },
     road(x, y) { const g = ctx.mods.ground; if (!g || !g.surface) return false; const q = g.surface(x, y, W._s ||= {}); return q.kind === 'road'; },
     blocked(x, y) { const b = ctx.mods.buildings; return !!(b && b.blockedAt && b.blockedAt(x, y)); },
     hour: () => ((ctx.state.env.hour % 24) + 24) % 24, rain: () => ctx.state.env.rain || 0,
-    chooseVariant() { const h = W.hour(), school = h > 15 && h < 16.4 || h > 7.9 && h < 8.8, r = R(); if (school && r < .42) return pick(PUPIL); if (r > .9 && h > 8.5 && h < 19) return pick(OLD); return pick(ADULT); },
+    chooseVariant() { const h = W.hour(), school = h > 15 && h < 16.4 || h > 7.9 && h < 8.8, r = R(); if (school && r < .42) return pick(ready(PUPIL)); if (r > .9 && h > 8.5 && h < 19) return pick(ready(OLD)); return pick(ready(ADULT)); },
     make(name, o = {}) {
       name ||= W.chooseVariant(); let f = rig.add(name); if (!f) { if (!rig.free.length) return null; f = rig.add('puffer_m') || rig.add(rig.names[0]); if (!f) return null; }
       const e = f.v.meta, P = PAL, cols = { hair: pick(e.old ? P.grey : DARK.has(name) ? P.dark_hair : P.hair), top: pick(P[e.pal] || P.coat), bot: pick(P[e.bot === 'school' ? 'schoolb' : e.bot] || P.dark), acc: e.pal === 'gilet' ? pick(L(0x6a7480, 0xa8a090, 0x4a3038)) : e.kid ? P.schoolb[0] : pick(P.accent), bag: pick(P.bag), shoe: e.smart ? P.shoe[1] : pick(P.shoe) }; if (o.cols) for (const c in o.cols) cols[c] = C(o.cols[c]); rig.colour(f, cols);

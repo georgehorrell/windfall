@@ -42,7 +42,7 @@ export class Crowd {
     else p = W.make(); if (!p) return; this.join(p, L, s, W.R() < .5 ? 1 : -1); if (!first) { p.alpha = 0; }
     if (p.jog) return p;
     if (W.rain() > .12 && W.R() < .62 && !p.meta.kid) W.give(p, 'umbrella', 1, 'umbrella'); else this.habit(p);
-    if (k > .55 && k < .74 || p.meta.kid) { const c = day && !p.meta.kid && !p.meta.old && W.rig.variants.kid && W.R() < .32, m = W.make(c ? 'kid' : p.meta.kid ? W.pick(W.PUPIL) : p.meta.old ? W.pick(W.OLD) : null); if (m) { this.walkers.add(m); m.mate = p; p.mate = m; m.role = 'mate'; m.side = W.R() < .5 ? 1 : -1; m.alpha = p.alpha; p.pace = Math.min(p.pace, m.pace * (c ? 1.35 : 1.05)); m.x = p.x; m.y = p.y; m.h = p.h; if (!c) this.habit(m, .5); } }
+    if (k > .55 && k < .74 || p.meta.kid) { const c = day && !p.meta.kid && !p.meta.old && W.rig.variants.kid && W.R() < .32, m = W.make(c ? 'kid' : p.meta.kid ? W.pick(W.ready(W.PUPIL)) : p.meta.old ? W.pick(W.ready(W.OLD)) : null); if (m) { this.walkers.add(m); m.mate = p; p.mate = m; m.role = 'mate'; m.side = W.R() < .5 ? 1 : -1; m.alpha = p.alpha; p.pace = Math.min(p.pace, m.pace * (c ? 1.35 : 1.05)); m.x = p.x; m.y = p.y; m.h = p.h; if (!c) this.habit(m, .5); } }
     else if (k > .76 && k < (res ? .94 : .82) && W.rig.variants.dog && !p.meta.kid && day) { W.actors.dogFor(p); }
     return p;
   }

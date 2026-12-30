@@ -1,5 +1,6 @@
 // Buildings: streams per-cell meshes from the worker and shades them. Two materials: solid surfaces (photo-scanned texture arrays)
 // and detail (glass with rooms behind it, doors, shop signs), both MeshStandardMaterial so the light module's sky, fog and shadows apply.
+import { letGo } from '../core/letgo.js';
 import * as THREE from 'three';
 import { opaqueMaterial, detailMaterial } from './buildings.shade.js';
 import { cellKey, toCell } from '../core/geo.js';
@@ -31,7 +32,7 @@ export async function create(ctx) {
   wk.onmessage = e => { const f = wait.get(e.data.id); wait.delete(e.data.id); if (e.data.err) { ctx.warn('buildings.worker', new Error(e.data.err)); f && f(null); } else f && f(e.data.r); };
   wk.onerror = e => { ctx.warn('buildings.worker', new Error(e.message + ' ' + e.filename + ':' + e.lineno)); for (const f of wait.values()) f(null); wait.clear(); };
   wk.postMessage({ base: new URL('./', document.baseURI).href });
-  const attrs = s => { const A = { position: new THREE.BufferAttribute(s.p, 3), normal: new THREE.BufferAttribute(s.nr, 4, true), aUv: new THREE.BufferAttribute(s.uv, 2), aC: new THREE.BufferAttribute(s.c, 4, true), aD: new THREE.BufferAttribute(s.d, 4) }; if (s.s) A.aS = new THREE.BufferAttribute(s.s, 2); for (const k in s) if (s[k] && s[k].byteLength) stats.bytes += s[k].byteLength; stats.tris += s.i.length / 3; return A; };
+  const attrs = s => { const A = { position: new THREE.BufferAttribute(s.p, 3), normal: new THREE.BufferAttribute(s.nr, 4, true), aUv: new THREE.BufferAttribute(s.uv, 2), aC: new THREE.BufferAttribute(s.c, 4, true), aD: new THREE.BufferAttribute(s.d, 4) }; if (s.s) A.aS = new THREE.BufferAttribute(s.s, 2); for (const k in s) if (s[k] && s[k].byteLength) stats.bytes += s[k].byteLength; stats.tris += s.i.length / 3; letGo(A.normal, A.aUv, A.aC, A.aD, A.aS); return A; };
   /* One mesh for each square of a cell, all on the same vertex buffers with an index of their own, so what is behind the camera costs nothing. Triangles are sorted by size in the worker:
      faces under a pixel wide are left out by distance, and the shadow maps leave out the smallest too. */
   const eye = new THREE.Vector3(), mid = new THREE.Vector3();

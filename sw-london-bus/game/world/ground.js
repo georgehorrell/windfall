@@ -1,7 +1,8 @@
 /* Every surface you stand or drive on. Geometry, a kind raster and a field texture are baked per 250 m cell by tools/ground_bake.py;
    heights are added at load time (ground_cell.js, in a worker) from the same grid as ctx.data.height, so the ground can never disagree with anyone else. */
 import * as THREE from 'three';
-import { gz } from '../core/data.js';
+import { letGoOf } from '../core/letgo.js';
+import { gz, terrain } from '../core/data.js';
 import { tex } from '../core/assets.js';
 import { CELL, cellKey, toCell } from '../core/geo.js';
 import { decode, build } from './ground_cell.js';
@@ -31,7 +32,7 @@ export async function create(ctx) {
   // ---- cell data
   let worker = null, wid = 0; const jobs = new Map();
   async function startWorker() {
-    const tj = await (await fetch('data/terrain.json')).json(), H = new Int16Array(await gz('data/terrain.i16.gz')), w = ctx.worker('world/ground.worker.js');
+    const tj = await (await fetch('data/terrain.json')).json(), H = (await terrain(tj)).slice(), w = ctx.worker('world/ground.worker.js');
     w.onmessage = e => { const j = jobs.get(e.data.id); jobs.delete(e.data.id); if (j) e.data.o ? j[0](e.data.o) : j[1](new Error(e.data.err)); };
     w.onerror = e => { ctx.warn('ground worker', e.message || e); worker = null; for (const j of jobs.values()) j[1](new Error('worker')); jobs.clear(); };
     w.postMessage({ grid: { H, W: tj.width, HH: tj.height, x0: tj.x0, y1: tj.y1, st: tj.step, scale: tj.scale } }, [H.buffer]); worker = w;
@@ -52,7 +53,7 @@ export async function create(ctx) {
   // ---- geometry: one set per cell, shared by both levels of detail and freed when the cell goes
   function geom(p, extra) {
     const g = new THREE.BufferGeometry(), A = (n, a, s, norm) => { const t = new THREE.BufferAttribute(a, s, norm); g.setAttribute(n, t); return t; }; g.userData.shared = true;
-    A('position', p.P, 3); A('normal', p.N, 4, true); if (extra) A(extra, p.K, 4); g.setIndex(new THREE.BufferAttribute(p.I, 1)); g.computeBoundingSphere(); g.computeBoundingBox(); return g;
+    A('position', p.P, 3); A('normal', p.N, 4, true); if (extra) A(extra, p.K, 4); g.setIndex(new THREE.BufferAttribute(p.I, 1)); g.computeBoundingSphere(); g.computeBoundingBox(); return letGoOf(g, 'position', 'index');
   }
   /* the four quarters of a cell and the cell as a whole, all on the same buffers; pick() shows what the distance asks for */
   const shown = new Set(), NEAR = 62, WHOLE = 125, part = (g, [a, n], b) => { const q = new THREE.BufferGeometry(); for (const k in g.attributes) q.setAttribute(k, g.attributes[k]); q.setIndex(g.index); q.setDrawRange(a, n); q.boundingSphere = new THREE.Sphere(new THREE.Vector3(b[0], b[1], b[2]), b[3]); q.userData.shared = true; return q; };

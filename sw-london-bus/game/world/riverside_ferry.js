@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { gz } from '../core/data.js';
 import { tex } from '../core/assets.js';
+import { letGoOf } from '../core/letgo.js';
 import { cellKey, toCell } from '../core/geo.js';
 const DIR = 'assets/riverside_ferry/', CELLS = new Set(['1_-1', '2_-1']);
 
@@ -47,7 +48,7 @@ export async function create(ctx) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(scaled(A.position[0], 1 / 200), 3)); g.setAttribute('normal', new THREE.BufferAttribute(A.normal[0], 4, true));
     if (k === 'p') { g.setAttribute('uv', new THREE.BufferAttribute(A.uv[0], 2, true)); g.setAttribute('aC', new THREE.BufferAttribute(A.aC[0], 4, true)); g.setAttribute('aM', new THREE.BufferAttribute(A.aM[0], 4, true)); }
     else { g.setAttribute('aUv', new THREE.BufferAttribute(scaled(A.aUv[0], 1 / 256), 2)); g.setAttribute('aC', new THREE.BufferAttribute(A.aC[0], 4, true)); g.setAttribute('aD', new THREE.BufferAttribute(A.aD[0], 4)); if (A.aS) g.setAttribute('aS', new THREE.BufferAttribute(scaled(A.aS[0], 1 / 500), 2)); }
-    g.setIndex(new THREE.BufferAttribute(A.index, 1)); g.computeBoundingSphere(); return g;
+    g.setIndex(new THREE.BufferAttribute(A.index, 1)); return letGoOf(g);
   }
   return {
     name: 'riverside_ferry', order: 2, footprints: F, materials: { props },

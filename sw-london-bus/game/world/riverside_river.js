@@ -3,6 +3,7 @@
    Everything hangs on one home cell, in four pieces for culling. Borrows the buildings' and the ground's materials and the trees' sprite sheet, so it adds no textures. */
 import * as THREE from 'three';
 import { gz, gzJson } from '../core/data.js';
+import { letGoOf } from '../core/letgo.js';
 import { rng } from '../core/geo.js';
 import { shadeGround } from './ground_shade.js';
 import { farMaterial, farDepth } from './nature_mat.js';
@@ -17,7 +18,7 @@ function unpack(buf) {
   const p8 = ([at, len], T) => { const n = len / 4, b = new Uint8Array(buf, o + at, len), r = new Uint8Array(len); for (let c = 0; c < 4; c++) { let v = 0; for (let i = 0, q = c * n; i < n; i++, q++) { v = v + b[q] & 255; r[i * 4 + c] = v; } } return T ? new T(r.buffer) : r; };
   const idx = ([at, len], nv) => { const m = len / 3, b = new Uint8Array(buf, o + at, len), r = new (nv > 65535 ? Uint32Array : Uint16Array)(m); for (let i = 0; i < m; i++) { const z = b[i] | b[m + i] << 8 | b[2 * m + i] << 16; r[i] = (z >>> 1 ^ -(z & 1)) + (i % 3 ? r[i - 1] : i ? r[i - 3] : 0); } return r; };
   return { head, geom(s) { const g = new THREE.BufferGeometry(), A = (k, a, n, norm) => g.setAttribute(k, new THREE.BufferAttribute(a, n, norm)); A('position', p16(s.p, 3, 100), 3); A('normal', p8(s.nr, Int8Array), 4, true); A('aUv', p16(s.uv, 2, 50), 2); A('aC', p8(s.c), 4, true); A('aD', p8(s.d), 4); if (s.s) A('aS', p16(s.s, 2, 100), 2);
-    g.setIndex(new THREE.BufferAttribute(idx(s.i, s.n), 1)); const q = s.part; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(q[4], q[5], q[6]), q[7]); g.userData.shared = true; return g; } };
+    g.setIndex(new THREE.BufferAttribute(idx(s.i, s.n), 1)); const q = s.part; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(q[4], q[5], q[6]), q[7]); g.userData.shared = true; return letGoOf(g); } };
 }
 
 export async function create(ctx) {

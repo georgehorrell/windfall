@@ -79,7 +79,7 @@ def main(work):
     A=sp.csr_matrix((val,(r,ci)),(len(u),len(used))); idx=np.full(W*H,-1); idx[used]=np.arange(len(used)); reg=[]
     for d1 in(1,W):                                              # a little stiffness, so that nodes with few samples behave
         t=np.where((idx[np.clip(used-d1,0,W*H-1)]>=0)&(idx[np.clip(used+d1,0,W*H-1)]>=0))[0]; n=len(t); reg.append(sp.csr_matrix((np.r_[np.ones(n),-2*np.ones(n),np.ones(n)],(np.tile(np.arange(n),3),np.r_[idx[used[t]-d1],t,idx[used[t]+d1]])),(n,len(used))))
-    M=(A.T@A+1.5**2*sum(q.T@q for q in reg)+1e-3*sp.eye(len(used))).tocsr(); base=old.ravel()[used]; q=A.T@(z*w)+1e-3*base
+    M=(A.T@A+6.**2*sum(q.T@q for q in reg)+1e-3*sp.eye(len(used))).tocsr(); base=old.ravel()[used]; q=A.T@(z*w)+1e-3*base
     s,info=cg(M,q,x0=base,rtol=1e-8,maxiter=4000,M=sp.diags(1/M.diagonal())); print('cg',info)
     nx,ny=X0+st*(used%W),Y1-st*(used//W); d=tree.query(np.c_[nx,ny])[0]; t=np.clip((END-d)/(END-FULL),0,1); t=t*t*(3-2*t)
     new=old.copy().ravel(); new[used]=base*(1-t)+s*t; new=new.reshape(H,W); Z=np.round(new/m['scale'])

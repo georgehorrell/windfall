@@ -7,7 +7,9 @@ nice node tools/furniture_shops.mjs > data/shops.json.new; mv data/shops.json.ne
 nice python3 tools/nature_place.py | tail -2; nice python3 tools/furniture_works.py | tail -1; nice python3 tools/furniture_wares.py
 for i in 1 2 3 4 5 6; do nice node tools/nature_check.mjs --fix | tail -1 | tee data/.nature_fix; grep -q '^fixed 0' data/.nature_fix && break; done      # what a cut leaves behind is looked at again
 python3 tools/riverside_ferry_hide.py --nature      # last: what still stands where the Ferry Road module builds
+nice python3 tools/nature_paving.py --fix      # no shrub straight out of open paving, by the ground under it
 rm -f data/.nature_fix
+nice python3 tools/nature_stops.py --fix | tail -1      # no shelter, bench or waiting area in a hedge or wall
 for i in 1 2 3; do nice python3 tools/nature_swept.py --fix | tail -1; nice node tools/nature_check.mjs --fix | tail -1; nice python3 tools/nature_swept.py > /dev/null && break; done
 nice python3 tools/nature_swept.py > /dev/null || nice python3 tools/nature_swept.py --fix --last | tail -1
-nice python3 tools/nature_swept.py | tail -1; nice node tools/nature_check.mjs | tail -1; nice node tools/net_test.mjs | tail -1
+nice python3 tools/nature_stops.py | tail -4; nice python3 tools/nature_swept.py | tail -1; nice node tools/nature_check.mjs | tail -1; nice node tools/net_test.mjs | tail -1

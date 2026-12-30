@@ -15,7 +15,18 @@ FIX_LINES = [(5165, 5191, 5.3, PANELLED, 2.2, 0), (5265, 5285, 5.3, PLATE, 1.8, 
     # Victorian terrace: low brick wall, the steps, evergreens standing apart so that the doors show (Commons 110244565)
     *[(a, b, 5.3, WALL, .5, 165) for a, b in ((6334, 6343), (6344.5, 6354), (6355.5, 6364.5), (6366, 6374), (6375.5, 6383))], *[(a, a + w, 6.3, LAUREL, h, 77) for a, w, h in ((6335, 3.2, 2.1), (6351, 2.6, 1.7), (6361, 3.6, 2.), (6368.5, 4, 2.2), (6378, 4, 1.9))]]      # s0, s1, off, type, height, seed
 FIX_TREES = [(5285, 5302, 3, 28), (5803, 5822, 3, 13)]                                # no trees between s0 and s1, off0 to off1: not in the photos
-RENDER = 8
+RENDER, DARK, POSTRAIL = 8, 9, 10
+# the same, but measured from the back edge of the footway, so they follow the kerbs: (s0, s1, side, behind it, type, height, seed). Seen in Commons 189358040 (6150-6178), 8281801 (7852-7942), Mapillary 587866452505476, 337931095161432, 1241178766689243, 3219854241617772 (7532-7703)
+FIX_BACK = [(7232, 7262, 1, 0, WALL, 1.6, 199),      # buff brick wall behind the shelter of Michelham Gardens (street_6800.json)
+    (6150, 6161, -1, 0, DARK, 2.2, 3), (6165, 6178, -1, 0, HEDGE, 2.4, 40), (7532, 7562, 1, 0, POSTRAIL, .8, 0), (7583, 7703, -1, 0, WALLRAIL, 1.4, 223),
+    (7852, 7861, -1, 0, FENCE, 1.8, 13), (7862, 7873, -1, 0, WALL, 1.7, 45), (7877, 7892, -1, .2, HEDGE, 2.3, 116), (7893, 7905, -1, 0, FENCE, 1.9, 15), (7906, 7918, -1, 0, WALL, 1.9, 63), (7920, 7935, -1, .2, LAUREL, 2.4, 71),
+    (7875, 7884, 1, 0, WALL, .9, 165), (7888, 7898, 1, 0, WALL, .9, 167), (7902, 7914, 1, 0, WALL, .8, 161)]
+FIX_CLEAR += [(6144, 6182, -1), (7530, 7564, 1), (7583, 7704, -1), (7850, 7936, -1), (7874, 7918, 1)]
+# planting: s0, s1, side, from and to behind the footway, spacing, kinds (nature_garden_build.js), size from and to
+FIX_BEDS = [(6282, 6330, -1, .8, 4.5, 1.2, (9, 7, 5, 1, 6, 9), .7, 1.5), (6272, 6316, 1, .8, 2.4, 1.5, (6, 6, 5), 1.7, 2.5), (7506, 7537, -1, .8, 2.4, 1., (6, 5, 6, 3), 1.7, 2.6), (7583, 7703, -1, .8, 3.4, 1.1, (6, 5, 3, 2, 7, 6), 1.1, 2.3),
+    (7852, 7936, -1, .8, 2.2, 1.4, (6, 5, 8), 1.5, 2.5), *[(a, b, 1, .7, 2.2, 1.2, (5, 7, 8, 3, 0), .6, 1.3) for a, b in ((7875, 7884), (7888, 7898), (7902, 7914))]]
+FIX_RINGS = [(-191, 1041, 3.4, 1.7, 1.2)]                                      # raised bed of dry stone with yellow shrubs in the point of Waldegrave Road (Mapillary 2817765628531255): x, y, half length, half width, direction
+FIX_ROWS = [(6272, 6316, 1, 2.6, 4.2, ('conifer', 'evergreen', 'conifer'), 8, 12.5)]          # trees in a row: s0, s1, side, behind the footway, spacing, species, height from and to (Commons 130353326)
 def btype(k, note):
     t = (k + ' ' + note).lower(); w = 'wall' in k.lower() or 'brick' in k.lower()
     if 'close-boarded' in t or 'picket' in k or 'fence' in k: return FENCE
@@ -29,11 +40,11 @@ def seed(red=True, paint=None, pier=1, u=0.):
     c = [s for s in range(256) if (s % 5 < 3) == red and (paint is None or (s >> 2) % 6 == paint) and s % 9 and (not pier or s & 1)]; return c[int(u * .999 * len(c))]
 class Survey:
     def __init__(s, P):
-        s.P = P; r = next(q for q in P.w.routes.values() if q['route'] == 'R68' and q['dir'] == 'in'); s.L = LineString(xy(r['line'])); s.trees = []; s.lines = []; s.furn = []; s.zone = []; s.done = {1: [], -1: []}
+        s.P = P; r = next(q for q in P.w.routes.values() if q['route'] == 'R68' and q['dir'] == 'in'); s.L = LineString(xy(r['line'])); s.trees = []; s.lines = []; s.furn = []; s.zone = []; s.rails = []; s.done = {1: [], -1: []}
         for f in sorted(glob.glob(ROOT + '/tools/survey/street_*.json')):
             try: s.photo(json.load(open(f)))
             except Exception as e: print('survey', os.path.basename(f), type(e).__name__, e)
-        s.zonel = shapely.union_all([shapely.ops.substring(s.L, a, b) for a, b in s.zone]) if s.zone else LineString(); shapely.prepare(s.zonel); n = len(s.trees); s.osm(); s.fix(); print('survey: photo trees', n, 'map trees', len(s.trees) - n, 'boundaries', len(s.lines), 'furniture', len(s.furn), 'stretches', s.zone)
+        s.zonel = shapely.union_all([shapely.ops.substring(s.L, a, b) for a, b in s.zone]) if s.zone else LineString(); shapely.prepare(s.zonel); n = len(s.trees); s.osm(); s.fix(); print('guard rails', s.guard()); s.richmond(); print('survey: photo trees', n, 'map trees', len(s.trees) - n, 'boundaries', len(s.lines), 'furniture', len(s.furn), 'stretches', s.zone)
     # ---- geometry
     def frame(s, d, L=None): L = L or s.L; p, q = L.interpolate(max(0, d - .5)), L.interpolate(d + .5); t = np.array([q.x - p.x, q.y - p.y]); t /= np.hypot(*t) + 1e-9; p = L.interpolate(d); return np.array([p.x, p.y]), t, np.array([-t[1], t[0]])
     def back(s, d, sg, ex=.2):
@@ -75,6 +86,23 @@ class Survey:
             g = LineString(P).difference(Z); L += [(ty, h, sd, list(q.coords)) for q in getattr(g, 'geoms', [g]) if q.length > .6]
         s.lines = L
         for a, b, sg in FIX_CLEAR: s.done[sg].append((road(a), road(b)))
+        for a, b, sg, back, ty, h, sd in FIX_BACK:
+            k = len(s.lines); s.run(road(a), road(b), sg, ty, h, sd)
+            if back: s.lines[k:] = [(t, h_, d_, [tuple(np.array(q) + n * sg * back) for q in P for _, _, n in [s.frame(s.L.project(Point(*q)))]]) for t, h_, d_, P in s.lines[k:]]
+        s.beds = []
+        for a, b, sg, d0, d1, step, kinds, z0, z1 in FIX_BEDS:
+            for i, d in enumerate(np.arange(a, b, step * .55)):
+                q = s.back(road(d), sg)
+                if q is None: continue
+                n = s.frame(road(d))[2]; u = [hsh(d * 10, j, 71) for j in range(4)]; q = q + n * sg * (d0 + (d1 - d0) * u[0])
+                if s.P.bdist(*q) > .7 and s.P.foot(*q) > .35 and not any((q[0] - x) ** 2 + (q[1] - y) ** 2 < (step * .62) ** 2 for x, y, *_ in s.beds): s.beds.append((q[0], q[1], kinds[int(u[1] * len(kinds))], z0 + (z1 - z0) * u[2], int(u[3] * 255)))
+        for x, y, a, b, h in FIX_RINGS:
+            R = lambda u, v: (x + u * math.cos(h) - v * math.sin(h), y + u * math.sin(h) + v * math.cos(h)); s.lines.append((WALL, .6, 163, [R(-a, -b * .5), R(a, -b), R(a, b), R(-a, b * .5), R(-a, -b * .5)]))
+            s.beds += [(*R(u, v), 7 if hsh(u, v, 74) < .75 else 9, 1. + .4 * hsh(u, v, 75), int(255 * hsh(u, v, 76))) for u in np.arange(-a + .6, a - .3, .75) for v in (-b * .35, b * .35)]
+        for a, b, sg, back, step, sp, h0, h1 in FIX_ROWS:
+            for i, d in enumerate(np.arange(a, b, step)):
+                q = s.back(road(d), sg)
+                if q is not None: s.trees.append((*(q + s.frame(road(d))[2] * sg * (back + hsh(d, 72))), sp[i % len(sp)], h0 + (h1 - h0) * hsh(d, 73)))
         for a, b, off, ty, h, sd in FIX_LINES:
             g = LineString([tuple(p + n * off) for p, _, n in (s.frame(d, s.D) for d in np.linspace(a, b, max(2, int((b - a) / 2))))]).simplify(.08); s.lines.append((ty, h, sd, list(g.coords)))
     # ---- photo surveys: three hands, three layouts
@@ -123,16 +151,47 @@ class Survey:
                 for g in (1, -1): s.run(ss - 11, ss + 11, g, PLATE, 1.8, 0)
             elif k[0:1] == '#' or k in ('hedge', 'wall', 'fence', 'street_wall', 'low_wall', 'planters', 'raised_bed', 'railing', 'boundary'):
                 k = k.lstrip('#')
-                if 'open' in k or 'guard rail' in low: continue                                    # guard rails are furniture
+                if 'guard rail' in low + str(o.get('type', '')):                                   # guard rails are furniture, .35 m behind the kerb; open at crossings, stops and side roads
+                    if rng and 'may be gone' not in low: s.rails.append((*rng, sg))
+                    continue
+                if 'open' in k: continue
                 ty = btype(k, nt); h = o.get('height') or {WALL: .8, FENCE: 1.2, HEDGE: 1.5, LAUREL: 2}.get(ty, 1.1); red = not any(w in low + str(o.get('colour', '')) for w in ('stock', 'buff', 'yellow', '#5b46', '#a07c', '#7d66', 'render')); u = hsh(h * 7, (rng or (0,))[0], 5)
                 sd = seed(red, 1 if 'black' in low else 3 if 'dark' in low or 'weathered' in low else 5 if 'brown' in low or 'timber' in low else 2 if 'green' in low and ty == FENCE else None, ty in (WALL, WALLRAIL, WALLHEDGE), u)
-                if ty == WALL and 'render' in low and 'brick wall' not in low: ty = RENDER; sd = 2 if 'white' in low else 1 if 'tan' in low else 0
+                if ty == WALL and 'render' in low and 'brick wall' not in low: ty = RENDER; sd = (2 if 'white' in low else 1 if 'tan' in low else 0) + 3 * ('lattice' in low); h = 1.7 if sd > 2 else h
                 if rng: s.run(*rng, sg, ty, h, sd)
                 elif line and len(line) > 1:
                     a, b = pr(line[0]), pr(line[-1]); m = np.mean(np.array(line, float), 0); p, _, n = s.frame(pr(m)); o_ = float((m - p) @ n)
                     if abs(b - a) > .6 * LineString(line).length and abs(o_) < 15: s.run(a, b, 1 if o_ > 0 else -1, ty, h, sd)
                     else: s.lines.append((ty, h, sd, [tuple(q) for q in line]))
         return
+    def guard(s):
+        ix = json.load(gzip.open(ROOT + '/game/data/net/index.json.gz')); st = [(p[3], p[4], 8.) for p in ix['poles']] + [(c[0], c[1], c[4] / 2 + 1.5) for c in ix['crossings']]; s.stops = st; n = 0
+        for a, b, sg in s.rails:
+            for d in np.arange(a + 1, b, 1.99):
+                p, t, nn = s.frame(d); w = next((o for o in np.arange(2, 12, .1) if (s.P.road(*(p + nn * sg * o), 6) or (0,))[0] >= .35), None)
+                if w is None: continue
+                q = p + nn * sg * w; r = s.P.road(*q, 6)
+                if abs(r[1] * t[0] + r[2] * t[1]) > .35 * math.hypot(r[1], r[2]) or any(math.hypot(x - q[0], y - q[1]) < z for x, y, z in st): continue
+                n += s.put('guardrail', *q, back=.35, len=2, style='dark')
+        return n
+    def richmond(s):
+        """Hill Street: slim black bollards along both kerbs (Commons 172996280, 2025). George Street: no lamp columns, lanterns on the fronts (Commons 109263669, 141608310, 109263643)"""
+        s.hill, s.george = (shapely.ops.substring(s.D, a, b).buffer(12) for a, b in ((10524, 10640), (10676, 10880))); st = s.stops; n = [0, 0]
+        for d in np.arange(10528, 10620, 8.):
+            for sg in (1, -1):
+                p, t, nn = s.frame(d + sg * 1.5, s.D); w = next((o for o in np.arange(1.5, 12, .1) if (s.P.road(*(p + nn * sg * o), 6) or (0,))[0] >= .42), None)
+                if w is None: continue
+                q = p + nn * sg * w; r = s.P.road(*q, 6)
+                if abs(r[1] * t[0] + r[2] * t[1]) > .35 * math.hypot(r[1], r[2]) or any(math.hypot(x - q[0], y - q[1]) < z for x, y, z in st): continue
+                n[0] += s.put('bollard', *q, back=.42)
+        for i, d in enumerate(np.arange(10680, 10880, 17.)):
+            for o in (0, 2, -2, 4, -4, 6, -6):
+                sg = 1 if i % 2 else -1; p, t, nn = s.frame(d + o, s.D); e = p + nn * sg * 16; ray = LineString([tuple(p), tuple(e)]); H = [(s.P.B[k].exterior.intersection(ray), k) for k in s.P.bt.query(ray)]; H = [(Point(p).distance(g), k) for g, k in H if not g.is_empty]
+                if not H or min(H)[0] < 3: continue
+                w, k = min(H); q = p + nn * sg * w; a = p + t * .4 + nn * sg * 16; b_ = p + t * .4; g = s.P.B[k].exterior.intersection(LineString([tuple(b_), tuple(a)]))
+                if g.is_empty or abs(Point(b_).distance(g) - w) > .15: continue                    # a flat front, not a corner
+                h = math.atan2(-nn[1] * sg, -nn[0] * sg); s.furn.append(dict(kind='lamp', x=round(q[0], 2), y=round(q[1], 2), h=round(h, 3), style='wall', height=5.2, arm=.62, warm=.8, lux=30)); n[1] += 1; break
+        print('Richmond: bollards', n[0], 'wall lamps', n[1])
     # ---- the map, along the whole route
     def osm(s):
         d = json.load(gzip.open(ROOT + '/data/survey/osm_r68.json.gz')); T = [(a, b) for a, b, *_ in s.trees]; near = lambda x, y, r: any((a - x) ** 2 + (b - y) ** 2 < r * r for a, b in T)

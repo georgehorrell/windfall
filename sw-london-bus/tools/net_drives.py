@@ -45,7 +45,9 @@ OVER={'285-in':[[(2150,-1982.9),(2134,-1983.6),(2126,-1984.2),(2120,-1984.6),(20
 # left out of King Street, swinging wide of the corner and then between the refuge and the kerb
 LEFT=[(57.0,1726.0),(50.6,1723.9),(45.8,1721.6),(42.7,1718.6),(41.3,1714.8),(41.3,1710.9),(42.0,1708.0),(42.7,1705.3),(43.1,1702.8),(43.2,1699.5),(42.9,1695.2),(42.1,1690.9),(41.4,1687.7)]
 PAST=[(-260.7,-381.6),(-266.4,-386.9),(-271.4,-391.4),(-276.4,-395.9),(-281.8,-400.9),(-286.3,-405.0),(-290.4,-408.1),(-294.6,-410.5),(-300.6,-412.2),(-306.4,-413.6),(-312.9,-414.7),(-317.9,-415.9),(-320.7,-417.0),(-323.6,-418.2),(-326.4,-419.4),(-328.9,-420.3)]
+BRIDGE=[(-865.6, -2983.2), (-855.6, -2961.4), (-843.0, -2934.2), (-832.6, -2911.5), (-823.8, -2892.4)]     # Hampton Court Bridge, inbound: along the left lane of the real four-lane road, not the stand-in line the route is matched to
 def past(W):
+    OVER.setdefault('R68-in',[]).append(BRIDGE)
     for k in('R68-out','281-in','285-in','33-in'): OVER.setdefault(k,[]).append(PAST)
     for k in('R68-out','33-in'): OVER.setdefault(k,[]).append(LEFT)
 def road(W,b):

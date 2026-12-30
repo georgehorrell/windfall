@@ -8,11 +8,11 @@ function adpcm(b, n, p, i, out) {
   }
 }
 const breathe = () => new Promise(r => setTimeout(r, 0));
+import { gz } from '../core/data.js';
 export class Bank {
   constructor(ac) { this.ac = ac; this.info = {}; this.buf = {}; this.raw = {}; this.wait = {}; this.failed = false; }
   async load(url) {
-    const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status);
-    const ab = await r.arrayBuffer(), hl = new DataView(ab).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 4, hl))), base = 4 + hl; let t = performance.now();
+    const ab = await gz(url), hl = new DataView(ab).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 4, hl))), base = 4 + hl; let t = performance.now();
     for (const [k, e] of Object.entries(h.s)) {
       e.sr = h.sr; this.info[k] = e;
       if (e.c === 'a') { const b = this.ac.createBuffer(1, e.n, h.sr); adpcm(new Uint8Array(ab, base + e.at, e.len), e.n, e.p, e.i, b.getChannelData(0)); this.buf[k] = b; }

@@ -45,7 +45,7 @@ export async function create(ctx) {
     if (o.s !== undefined && Math.abs(shift.stops[next].s - shift.door - s) > 1.5) { shift.phase = 'run'; shift.here = Math.max(from, next - 1); shift.pub.next = next; shift.t = Math.max(0, shift.time[next].arr - 40); } else shift.next0 = true;
     ctx.emit('shift:start', { shift: shift.pub }); ctx.emit('cam', { cam: b.cam });
     shift.spawn(shift.pub.next); shift.spawn(shift.pub.next + 1); if (shift.next0) shift.startAtStop();
-    if (!o.instant) { menu.veil(true, 'Bringing the bus round'); ctx.hold = true; await within(ctx.stream.settle(b.x, b.y, b.h, () => {}, true), 25); await shaders(); ctx.hold = false; }
+    if (!o.instant) { menu.veil(true, 'Bringing the bus round'); ctx.hold = true; await within(ctx.stream.settle(b.x, b.y, b.h, () => {}, true), 90); await shaders(); ctx.hold = false; }
     if (ctx.missing.length) { ctx.emit('toast', { text: 'Some things did not load. Open the game again on a better connection' }); ctx.missing.length = 0; }
     coach = S.tips && !store.get('coached', false) && !SHOT ? new Coach() : null; lull = 0;
     menu.hide(); setPhase('drive'); if (!o.instant) { await new Promise(r => setTimeout(r, 120)); menu.veil(false); say(`${e.hour < 12 ? 'Morning' : e.hour < 17 ? 'Afternoon' : 'Evening'}, ${r.route}. Control here. Leave when you're ready.`); }
@@ -136,10 +136,17 @@ export async function create(ctx) {
   ctx.on('ready', async () => {
     ctx.emit('settings', settingsOut(ctx)); document.body.dataset.phase = ctx.phase; if (SHOT) return;
     const L = loading(), b = ctx.state.bus, base = pending.done; const tick = p => { const a = pending.total > base ? (pending.done - base) / (pending.total - base) : 1; L.set(.45 + .55 * (.8 * p + .2 * a), p < .5 ? 'Laying out Teddington' : p < .85 ? 'Filling the high street' : 'Sweeping up the leaves'); };
-    ctx.hold = true; await within(ctx.stream.settle(b.x, b.y, b.h, tick, true), 60); await shaders(); ctx.hold = false; ctx.emit('loaded', {}); L.ready(); if (!had) offline(ctx);
-    let went = false; function go() { if (went) return; went = true; input.captures.splice(input.captures.indexOf(any), 1); try { const s = sound(); if (s && s.unlock) s.unlock(); } catch (e) { ctx.warn('unlock', e); } awake(); L.gone(); menu.title(); window.__started = true; }
+    ctx.hold = true; await within(ctx.stream.settle(b.x, b.y, b.h, tick, true), 60); await shaders(); ctx.hold = false; ctx.emit('loaded', {}); L.ready(); if (!had) ctx.later('offline copy', () => offline(ctx));
+    let went = false; function go() { if (went) return; went = true; input.captures.splice(input.captures.indexOf(any), 1); try { const s = sound(); if (s && s.unlock) s.unlock(); } catch (e) { ctx.warn('unlock', e); } awake(); L.gone(); window.__started = true; const o = left(); setTimeout(() => { try { sessionStorage.removeItem(GONE + 'N'); } catch {} }, 60000); if (o) { menu.title(); begin(o).then(() => ctx.emit('toast', { text: 'Carrying on from where you were' })); } else menu.title(); }
     const any = () => { go(); return true; }; input.captures.unshift(any); L.e.addEventListener('click', go);
     addEventListener('keydown', go, { once: true }); if (ctx.q.has('autostart')) go();
+  });
+  /* A phone can take the graphics card away from a page left in the background. Nothing drawn before survives that, so the page starts again and the shift goes on from the same place. */
+  const GONE = 'riverside-gone', left = () => { try { const v = JSON.parse(sessionStorage.getItem(GONE)); sessionStorage.removeItem(GONE); return v && Date.now() - v.t < 36e5 && ctx.data.routes[v.route] ? v : null; } catch { return null; } };
+  if (!SHOT) ctx.renderer.domElement.addEventListener('webglcontextlost', () => {
+    const now = Date.now(), n = +(sessionStorage.getItem(GONE + 'N') || 0), o = shift && !shift.done && last ? { ...last, s: ctx.state.bus.s, from: Math.max(last.from, shift.pub.next - 1), t: now } : null; ctx.hold = true;
+    try { if (o) sessionStorage.setItem(GONE, JSON.stringify(o)); sessionStorage.setItem(GONE + 'N', n + 1); } catch {} if (n >= 3) return ctx.emit('fatal', new Error('graphics lost ' + n + ' times'));      // over and over: ask before trying again
+    const again = () => { if (document.hidden) return; document.removeEventListener('visibilitychange', again); setTimeout(() => location.reload(), 400); }; document.addEventListener('visibilitychange', again); again();
   });
   // Full screen and an awake screen, where the browser allows them. iPhones only do the second.
   let lock = null; const wake = async () => { try { if (!lock && navigator.wakeLock && !document.hidden) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => lock = null); } } catch {} };

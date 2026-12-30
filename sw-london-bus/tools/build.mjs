@@ -18,6 +18,7 @@ credits.push({ module: 'three.js', text: 'three.js, © 2010-2026 three.js author
 fs.mkdirSync(path.join(D, 'data'), { recursive: true }); fs.writeFileSync(path.join(D, 'data/credits.json'), JSON.stringify(credits));
 fs.writeFileSync(path.join(D, 'index.html'), fs.readFileSync(path.join(G, 'index.html'), 'utf8').replace(/<!--dev-->.*?<!--\/dev-->\n?/s, '').replace('src="main.js"', `src="main.js?v=${V}"`).replace('href="play/ui.css"', `href="play/ui.css?v=${V}"`));
 if (files.includes('pad.html')) fs.writeFileSync(path.join(D, 'pad.html'), fs.readFileSync(path.join(G, 'pad.html'), 'utf8').replace(/<!--dev-->.*?<!--\/dev-->\n?/s, '').replace('play/pad.css"', `play/pad.css?v=${V}"`).replace('play/pad-page.js"', `play/pad-page.js?v=${V}"`));
+(await import('child_process')).execFileSync(process.execPath, [path.join(ROOT, 'tools/split_packs.mjs'), D], { cwd: ROOT, stdio: 'inherit' });   // the closest shapes into files of their own, fetched while driving
 if (process.argv.includes('--textures')) (await import('child_process')).execFileSync(process.execPath, [path.join(ROOT, 'tools/light_textures.mjs'), '--dir', 'dist'], { cwd: ROOT, stdio: ['ignore', 'ignore', 'inherit'] });   // before the hashes, so the service worker knows the compressed files
 if (files.includes('sw.js')) {
   const hashes = Object.fromEntries(walk(D).map(f => [path.relative(D, f), crypto.createHash('sha1').update(fs.readFileSync(f)).digest('hex').slice(0, 10)]));

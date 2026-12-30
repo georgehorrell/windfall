@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { gz } from '../core/data.js';
 import { tex } from '../core/assets.js';
 import { clamp, hyp } from '../core/geo.js';
+import { swapIn } from '../core/later.js';
 export const NB = 28, PEL = 0, SP1 = 1, SP2 = 2, SP3 = 3, NECK = 4, HEAD = 5, ARM = [6, 13], LEG = [20, 24];     // arm: clavicle, upper, lower, hand, fingers, finger tips, thumb. [left, right]
 const COLS = 8, NS = NB + 2, W = NS * 3 + COLS, DEG = Math.PI / 180;                       // two more rows of bones hold the forearms' roll at the wrist, see hands()
 export const PAR = [-1, 0, 1, 2, 3, 4, 3, 6, 7, 8, 9, 10, 9, 3, 13, 14, 15, 16, 17, 16, 0, 20, 21, 22, 0, 24, 25, 26];
@@ -20,24 +21,34 @@ const PARS = /* glsl */`
 attribute vec4 aSi; attribute vec4 aSw; attribute vec4 aMisc; uniform highp sampler2D uBones; varying vec4 vTint; varying vec3 vSurf; varying float vSlot;
 mat4 figure(int row){ mat4 m = mat4(0.); for(int k = 0; k < 4; k++){ float w = aSw[k]; if(w > 0.){ int b = int(aSi[k] + .5) * 3; m[0] += w * texelFetch(uBones, ivec2(b, row), 0); m[1] += w * texelFetch(uBones, ivec2(b + 1, row), 0); m[2] += w * texelFetch(uBones, ivec2(b + 2, row), 0); } } return m; }
 `;
+/* undo the packing in tools/people_model.py write(): columns apart, differences, low and high bytes apart */
+function unpack(raw, o0, T, o, c, w, delta) { const out = new T(c), k = T.BYTES_PER_ELEMENT, m = c / w; o += o0; for (let j = 0, q = 0; j < w; j++) { let v = 0; for (let i = 0; i < m; i++, q++) { const x = k > 1 ? raw[o + q] | raw[o + c + q] << 8 : raw[o + q]; v = delta ? v + x : x; out[i * w + j] = v; } } return out; }
+/* one shape's lists. l.z: packed once more by tools/split_packs.mjs, a fifth smaller: whole numbers of the step they were rounded to, differences as 0 -1 1 -2 .., bones and weights a vertex at a time, corners counted back from the newest vertex */
+export const lists = (raw, o0, l) => {
+  if (!l.z) return { p: unpack(raw, o0, Int16Array, l.p, l.nv * 3, 3, true), n: unpack(raw, o0, Int8Array, l.n, l.nv * 4, 4, true), ao: unpack(raw, o0, Uint8Array, l.ao, l.nv, 1, true), uv: unpack(raw, o0, Uint16Array, l.uv, l.nv * 2, 2, true), si: unpack(raw, o0, Uint8Array, l.si, l.nv * 4, 4, false), sw: unpack(raw, o0, Uint8Array, l.sw, l.nv * 4, 4, false), ix: unpack(raw, o0, Uint16Array, l.ix, l.ni, 3, true) };
+  const zz = (T, o, c, w, two, k) => { const out = new T(c), m = c / w; o += o0; for (let j = 0, q = o; j < w; j++) { let v = 0; for (let i = 0; i < m; i++, q++) { const x = two ? raw[q] | raw[q + c] << 8 : raw[q]; v += x >>> 1 ^ -(x & 1); out[i * w + j] = j < 3 ? v * k : v; } } return out; };
+  const ix = new Uint16Array(l.ni); for (let i = 0, q = o0 + l.ix, h = 0; i < l.ni; i++, q++) { const c = raw[q] | raw[q + l.ni] << 8; ix[i] = h - c; if (!c) h++; }
+  return { p: zz(Int16Array, l.p, l.nv * 3, 3, true, 5), n: zz(Int8Array, l.n, l.nv * 4, 4, false, 6), ao: unpack(raw, o0, Uint8Array, l.ao, l.nv, 1, true), uv: zz(Uint16Array, l.uv, l.nv * 2, 2, true, 1), si: raw.slice(o0 + l.si, o0 + l.si + l.nv * 4), sw: raw.slice(o0 + l.sw, o0 + l.sw + l.nv * 4), ix };
+};
 export class Rig {
-  constructor(ctx, max = 150) { this.ctx = ctx; this.max = max; this.variants = {}; this.names = []; this.clips = {}; this.free = []; this.origin = V(); this.stat = { near: 0, mid: 0, far: 0, tris: 0 }; }
+  constructor(ctx, max = 150) { this.ctx = ctx; this.max = max; this.variants = {}; this.names = []; this.clips = {}; this.free = []; this.out = new Set(); this.origin = V(); this.stat = { near: 0, mid: 0, far: 0, tris: 0 }; }
   async load(extra = []) {
     const [buf, map, nrm] = await Promise.all([gz('assets/people/people.bin.gz'), tex('assets/people/atlas.webp', { repeat: false }), tex('assets/people/normal.webp', { srgb: false, repeat: false })]);
-    const n = new DataView(buf).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), o0 = 4 + n, raw = new Uint8Array(buf), arr = (T, o, c, w = 1, delta = true) => {         // undo the packing in tools/people_model.py write(): columns apart, differences, low and high bytes apart
-      const out = new T(c), k = T.BYTES_PER_ELEMENT, m = c / w; o += o0; for (let j = 0, q = 0; j < w; j++) { let v = 0; for (let i = 0; i < m; i++, q++) { const x = k > 1 ? raw[o + q] | raw[o + c + q] << 8 : raw[o + q]; v = delta ? v + x : x; out[i * w + j] = v; } } return out;
+    const n = new DataView(buf).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), o0 = 4 + n, raw = new Uint8Array(buf), arr = (T, o, c, w = 1, delta = true) => unpack(raw, o0, T, o, c, w, delta);
+    let nv = 0, ni = 0; const geos = [], late = this.late = new Map();        // late: figures whose closest shape comes in a second file; until then it is the middle one. The build writes that file (tools/split_packs.mjs)
+    const shape = (l, raw, o0, low) => {
+        const g = new THREE.BufferGeometry(), { p, n: N, ao, uv, si, sw, ix } = lists(raw, o0, l), P = new Float32Array(p.length), M = new Uint8Array(l.nv * 4);
+        for (let i = 0; i < p.length; i++) P[i] = p[i] * 4 / 32767; for (let i = 0; i < l.nv; i++) { M[4 * i] = Math.round(N[4 * i + 3] / 127 * 8) * 16; M[4 * i + 1] = ao[i]; if (low) low(P[3 * i + 1]); }
+        g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2, true));
+        g.setAttribute('aSi', new THREE.BufferAttribute(si, 4)); g.setAttribute('aSw', new THREE.BufferAttribute(sw, 4, true)); g.setAttribute('aMisc', new THREE.BufferAttribute(M, 4, true)); g.setIndex(new THREE.BufferAttribute(ix, 1)); return g;
     };
-    let nv = 0, ni = 0; const geos = [];
     for (const v of H.variants) { const first = geos.length;
       const J = new Float32Array(v.J.flat()), e = this.variants[v.name] = { ...v, meta: v, J, lod: [], id: this.names.length }; this.names.push(v.name);
       for (const l of v.lod) {
-        const g = new THREE.BufferGeometry(), p = arr(Int16Array, l.p, l.nv * 3, 3), P = new Float32Array(p.length), N = arr(Int8Array, l.n, l.nv * 4, 4), ao = arr(Uint8Array, l.ao, l.nv), M = new Uint8Array(l.nv * 4); let lo = 9;
-        for (let i = 0; i < p.length; i++) P[i] = p[i] * 4 / 32767; for (let i = 0; i < l.nv; i++) { M[4 * i] = Math.round(N[4 * i + 3] / 127 * 8) * 16; M[4 * i + 1] = ao[i]; lo = Math.min(lo, P[3 * i + 1]); }
-        g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(arr(Uint16Array, l.uv, l.nv * 2, 2), 2, true));
-        g.setAttribute('aSi', new THREE.BufferAttribute(arr(Uint8Array, l.si, l.nv * 4, 4, false), 4)); g.setAttribute('aSw', new THREE.BufferAttribute(arr(Uint8Array, l.sw, l.nv * 4, 4, false), 4, true)); g.setAttribute('aMisc', new THREE.BufferAttribute(M, 4, true)); g.setIndex(new THREE.BufferAttribute(arr(Uint16Array, l.ix, l.ni, 3), 1));
-        nv += l.nv; ni += l.ni; geos.push([e, g, l.ni / 3]); if (!e.lod.length && e.sole === undefined) e.sole = v.prop || v.animal ? 0 : Math.max(-.05, Math.min(0, lo));
+        nv += l.nv; ni += l.ni; if (l.later) { late.set(v.name, { l }); geos.push([e, null, l.ni / 3, l]); continue; }
+        let lo = 9; const g = shape(l, raw, o0, y => { if (y < lo) lo = y; }); geos.push([e, g, l.ni / 3]); e.sole ??= v.prop || v.animal ? 0 : Math.max(-.05, Math.min(0, lo));
       }
-      this.prep(e); if (e.limb) this.hands(e, geos.slice(first).map(q => q[1].attributes));
+      this.prep(e); if (e.limb) this.hands(e, geos.slice(first).filter(q => q[1]).map(q => q[1].attributes), v.tips);
     }
     for (const c of H.clips) this.clips[c.name] = { ...c, q: arr(Int16Array, c.q, c.n * NB * 4, NB * 4), r: Float32Array.from(arr(Int16Array, c.r, c.n * 3, 3), v => v / 20000) };
     for (const f of extra) for (const x of f(this)) { this.variants[x.name] = x.v; x.v.id = this.names.length; this.names.push(x.name); for (const g of x.geos) { nv += g.attributes.position.count; ni += g.index.count; geos.push([x.v, g, g.index.count / 3]); } }
@@ -62,7 +73,12 @@ export class Rig {
     const depth = new THREE.MeshDepthMaterial({ map, alphaTest: .5, side: THREE.DoubleSide }); if (THREE.RGBADepthPacking) depth.depthPacking = THREE.RGBADepthPacking;
     depth.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + PARS).replace('#include <begin_vertex>', 'mat4 fig = figure(int(getIndirectIndex(gl_DrawID) + .5)); vec4 fp = vec4(position, 1.); vec3 transformed = vec3(dot(fig[0], fp), dot(fig[1], fp), dot(fig[2], fp)); vTint = vec4(1.); vSurf = vec3(1.); vSlot = 0.;'); };
     const B = this.mesh = new THREE.BatchedMesh(this.max, nv, ni, mat); B.customDepthMaterial = depth; B.castShadow = B.receiveShadow = true; B.sortObjects = false; B.frustumCulled = false; B.name = 'people';
-    for (const [e, g, t] of geos) { g.computeBoundingSphere(); g.boundingSphere.radius += .35; const id = B.addGeometry(g); B.getBoundingSphereAt(id, new THREE.Sphere()); e.lod.push({ id, tris: t }); g.dispose(); }
+    const put = (g, f) => { g.computeBoundingSphere(); g.boundingSphere.radius += .35; const id = f(g); B.getBoundingSphereAt(id, new THREE.Sphere()); return id; };
+    geos.forEach(([e, g, t, l], i) => { const id = put(g || geos[i + 1][1], g => l ? B.addGeometry(g, l.nv, l.ni) : B.addGeometry(g)); e.lod.push({ id, tris: t }); if (l) late.get(e.name).e = e; }); for (const [, g] of geos) g?.dispose();
+    if (late.size) this.ctx.later('people', async () => {
+      const raw = new Uint8Array(await gz('assets/people/people_near.bin.gz'));
+      await swapIn(this.ctx, [...late.values()].map(({ l, e }) => ({ busy: () => this.showing(e), put: () => { const g = shape(l, raw, 0); if (e.limb) this.hands(e, [g.attributes], e.tips); put(g, g => B.setGeometryAt(e.lod[0].id, g)); this.inside._visibilityChanged = true; late.delete(e.name); g.dispose(); } })));
+    });
     for (let i = 0; i < this.max; i++) { const id = B.addInstance(geos.length ? 0 : 0); B.setVisibleAt(id, false); this.free.push(this.max - 1 - i); }
     // people in the bus hang on its body, so they move with it whatever draws when. Same buffers, own instance list
     const I = this.inside = new THREE.BatchedMesh(this.max, 3, 3, mat); I.geometry.dispose(); I.geometry = B.geometry; I._geometryInfo = B._geometryInfo; I._geometryCount = B._geometryCount; I._geometryInitialized = true; for (let i = 0; i < this.max; i++) I.setVisibleAt(I.addInstance(0), false);
@@ -79,11 +95,12 @@ export class Rig {
       return o;
     }));
   }
+  showing(v) { for (const f of this.out) if (f.v === v && f.vis && f.lod === 0) return true; return false; }
   add(name) {
     const v = this.variants[name]; if (!v || !this.free.length) return null; const row = this.free.pop();
-    const f = { v, row, L: new Float32Array(NB * 4), G: new Float32Array(NB * 4), P: new Float32Array(NB * 3), R: V(), col: null, fade: 1, glow: 0, lod: -1, vis: null, age: 0 }; for (let i = 0; i < NB; i++) f.L[4 * i + 3] = 1; this.colour(f, {}); return f;
+    const f = { v, row, L: new Float32Array(NB * 4), G: new Float32Array(NB * 4), P: new Float32Array(NB * 3), R: V(), col: null, fade: 1, glow: 0, lod: -1, vis: null, age: 0 }; for (let i = 0; i < NB; i++) f.L[4 * i + 3] = 1; this.colour(f, {}); this.out.add(f); return f;
   }
-  remove(f) { if (!f || f.gone) return; f.gone = true; this.hide(f); this.free.push(f.row); }
+  remove(f) { if (!f || f.gone) return; f.gone = true; this.out.delete(f); this.hide(f); this.free.push(f.row); }
   /* cols: linear rgb per slot name */
   colour(f, c) { this.rows.add(f.row); const o = (f.row * W + NS * 3) * 4, S = [null, c.skin || [1, 1, 1], c.hair, c.top, c.bot, c.acc, c.bag, c.shoe], D = this.data; for (let i = 1; i < 8; i++) { const k = S[i] || [.2, .2, .2], g = i === 1 ? 1 : 2.5; for (let j = 0; j < 3; j++) D[o + 4 * i + j] = k[j] * g; D[o + 4 * i + 3] = 1; } this.fx(f); }
   fx(f) { this.rows.add(f.row); const o = (f.row * W + NS * 3) * 4, D = this.data; D[o] = f.glow; D[o + 1] = f.glow; D[o + 3] = f.fade; }
@@ -171,12 +188,13 @@ export class Rig {
     this.dirty = true;
   }
   /* once per model, on its buffers: spread the roll of the forearm between elbow and wrist, lay the splayed fingers side by side, and note where the finger and thumb tips are */
-  hands(v, geos) {
+  /* tips: where finger and thumb end, worked out beforehand when the closest shape is not here yet */
+  hands(v, geos, tips) {
     const J = v.J, at = (o, b, q) => { va.set(J[3 * b], J[3 * b + 1], J[3 * b + 2]).sub(q); return [va.dot(o.f), va.dot(o.p), va.dot(o.th)]; };
     for (const o of v.limb[0]) {
       const i = o.i, wr = new THREE.Vector3(J[3 * i + 6], J[3 * i + 7], J[3 * i + 8]), el = new THREE.Vector3(J[3 * i + 3], J[3 * i + 4], J[3 * i + 5]), ax = wr.clone().sub(el), len = ax.length(); ax.multiplyScalar(1 / len); o.kn = at(o, i + 3, wr); o.md = at(o, i + 4, wr); o.tj = at(o, i + 5, wr); const f = o.f, p = o.p, th = o.th, e0 = el.dot(ax), plain = v.name === 'driver', k = o.k = o.kn[0] / .11, tip = [0, 0, 0, 0], tb = [0, 0, 0, 0];
       for (const g of geos) {
-        const P = g.position.array, N = g.normal.array, I = g.aSi.array, S = g.aSw.array, M = g.aMisc.array, first = g === geos[0], n = P.length / 3; if (first) { tip.fill(0); tb.fill(0); } ENDS.length = 0; const far = [0, 0, 0, 0];
+        const P = g.position.array, N = g.normal.array, I = g.aSi.array, S = g.aSw.array, M = g.aMisc.array, first = !tips && g === geos[0], n = P.length / 3; if (first) { tip.fill(0); tb.fill(0); } ENDS.length = 0; const far = [0, 0, 0, 0];
         for (let c = touched(I, S, n, i + 1, i + 5), at = 0; at < c; at++) {
           const q = LIST[at]; let lo = -1, free = -1, fw = 0, tw = 0; for (let s = 0; s < 4; s++) { const b = I[4 * q + s], c = S[4 * q + s]; if (!c) free = s; else if (b === i + 1) lo = s; else if (b === i + 3 || b === i + 4) fw += c; else if (b === i + 5) tw += c; }
           let X = P[3 * q], Y = P[3 * q + 1], Z = P[3 * q + 2];
@@ -204,6 +222,7 @@ export class Rig {
           for (let a = 0; a < ENDS.length; a += 5) { const c = (ENDS[a + 2] - far[b]) / l + 1; if (ENDS[a + 1] !== b || c <= 0) continue; const q = 3 * ENDS[a], w = .5 * c * c, dy = (y - ENDS[a + 3]) * w, dz = (z - ENDS[a + 4]) * w; P[q] += p.x * dy + th.x * dz; P[q + 1] += p.y * dy + th.y * dz; P[q + 2] += p.z * dy + th.z * dz; }
         }
       }
+      if (tips) { const t = tips[o.side]; o.tip = t.tip; o.tl = t.tl; o.thumb = new THREE.Vector3(...t.thumb); continue; }
       o.tip = tip[3] ? tip.map(q => q / tip[3]) : [.19 * k, .033 * k, .03 * k]; const T = tb[3] ? tb.map(q => q / tb[3]) : [.1 * k, .05 * k, .087 * k]; vb.copy(o.f).multiplyScalar(T[0] - o.tj[0]).addScaledVector(o.p, T[1] - o.tj[1]).addScaledVector(o.th, T[2] - o.tj[2]); o.tl = vb.length(); o.thumb = vb.clone().normalize();
     }
   }

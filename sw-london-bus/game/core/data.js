@@ -13,12 +13,16 @@ export async function gz(url) {
 export const gzJson = async url => JSON.parse(new TextDecoder().decode(await gz(url)));
 export const once = (url, f = gzJson) => { if (!cache.has(url)) { const p = f(url); cache.set(url, p); p.catch(() => cache.delete(url)); } return cache.get(url); };
 
+/* the ground's height grid. The build stores it as differences to both neighbours, low and high bytes apart: a third of the size */
+export const terrain = tj => once('data/terrain.i16.gz', async u => { const b = await gz(u); if (!tj.packed) return new Int16Array(b); const W = tj.width, n = W * tj.height, s = new Uint8Array(b), H = new Int16Array(n);
+  for (let i = 0; i < n; i++) { const z = s[i] | s[n + i] << 8, up = i >= W, l = i % W; H[i] = (z >>> 1 ^ -(z & 1)) + (l ? H[i - 1] : 0) + (up ? H[i - W] : 0) - (l && up ? H[i - W - 1] : 0); } return H; });
+
 export async function loadBase(progress) {
   let n = 0; const step = p => p.then(v => (progress(++n / 4), v));
-  const [routes, tj, hb, drives] = await Promise.all([
-    step(gzJson('data/routes.json.gz')), step(fetch('data/terrain.json').then(r => r.json())), step(gz('data/terrain.i16.gz')),
+  const tjson = fetch('data/terrain.json').then(r => r.json()), [routes, tj, H, drives] = await Promise.all([
+    step(gzJson('data/routes.json.gz')), step(tjson), step(tjson.then(terrain)),
     step(gzJson('data/drives.json.gz').catch(() => null))]);
-  const H = new Int16Array(hb), W = tj.width, HH = tj.height, st = tj.step;
+  const W = tj.width, HH = tj.height, st = tj.step;
   // Bare ground, bilinear. Everything baked offline uses exactly this function on exactly this grid.
   const height = (x, y) => {
     const u = clamp((x - tj.x0) / st, 0, W - 1.001), v = clamp((tj.y1 - y) / st, 0, HH - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * W + i;

@@ -118,6 +118,8 @@ class Place:
                 for a in np.arange(0, l.length, 40):                       # short runs, so each lands in its own cell
                     c = shapely.ops.substring(l, a, min(l.length, a + 40)); m = c.interpolate(.5, normalized=True); cx, cy = math.floor(m.x / 250), math.floor(m.y / 250)
                     if c.length > .4: s.out[f'{cx}_{cy}']['f'].append([ty, int(round(h * 10)), sd] + [int(round((v - (cx if i % 2 == 0 else cy) * 250) * 10)) for i, v in enumerate(np.array(c.coords).ravel())])
+        for x, y, k, z, u in s.sv.beds: cx, cy = math.floor(x / 250), math.floor(y / 250); s.out[f'{cx}_{cy}']['s'].append([round((x - cx * 250) * 10), round((y - cy * 250) * 10), k, int(z * 10), u])
+        print('planted from photos', len(s.sv.beds))
         s.kl = shapely.union_all([LineString(P) for *_, P in s.sv.lines]) if s.sv.lines else Polygon(); shapely.prepare(s.kl); print('known trees', n, 'of', len(s.sv.trees))
     def isknown(s, x, y, r): cx, cy = int(x // 10), int(y // 10); return any((a - x) ** 2 + (b - y) ** 2 < r * r for i in range(-1, 2) for j in range(-1, 2) for a, b in s.kn[cx + i, cy + j])
     # ---- the borough survey, nudged clear of traffic, doors and walls
@@ -233,6 +235,14 @@ class Place:
                 if drive and at - .4 < w * L < at + gap + .4: continue
                 if BU.distance(Point(*q)) < .25 or not p.contains(Point(*q)): continue
                 o['s'].append(rel(q) + [int(rr.integers(0, 5)), int(rr.uniform(5, 13)), int(rr.integers(0, 256))])
+            if s.routes.distance(ctr) < 45 and say != 'open':          # along the bus routes gardens are full: a bed behind the boundary, taller things in the corners and between the houses
+                rx = np.random.default_rng(seed * 7 + int(c.y * 10) % 9973); mix = [5, 6, 7, 8, 9, 5, 6, 0, 1, 3]; fav = mix[int(rx.integers(0, 10))]; mine = []
+                for _ in range(int(min(12, L * min(d, 5) / (5.5 if drive else 3.4)) * rx.uniform(.5, 1.25))):
+                    w = rx.random() * L; z = rx.random(); dd = rx.uniform(.55, .95) if z < .5 else d - rx.uniform(.5, .8) if z < .75 else rx.uniform(.6, max(.7, d - .6)); side = min(w, L - w)
+                    if at - .5 < w < at + gap + .5 or drive and dd > 1 and side > 1.2: continue
+                    q = np.array(l.interpolate(w).coords[0]) - f * dd; size = rx.uniform(.6, 1.15) if z < .75 else rx.uniform(.9, 2.) if side < 1.4 else rx.uniform(.5, 1.2)
+                    if BU.distance(Point(*q)) < .3 + size * .12 or not p.contains(Point(*q)) or FC.contains(Point(*q)) or block.distance(Point(*q)) < .35 + size * .2 or any((q[0] - a) ** 2 + (q[1] - b) ** 2 < .4 for a, b in mine): continue
+                    mine.append(q); o['s'].append(rel(q) + [fav if rx.random() < .4 else mix[int(rx.integers(0, 10))], int(size * 10), int(rx.integers(0, 256))])
             if d > 4 and rr.random() < .3:
                 q = np.array(l.interpolate(rr.uniform(.2, .8) * L).coords[0]) - f * min(d - 1.8, rr.uniform(1, 3))
                 if BU.distance(Point(*q)) > 1.7: s.tree(*q, pick([('small', 3), ('cherry', 3), ('evergreen', 2), ('birch', 1), ('conifer', .7)], float(rr.random())), float(rr.uniform(.5, .82)), 3.)
@@ -256,13 +266,29 @@ class Place:
                     if l.length > 1.5: F.append(a[:3] + [int(round((v - (cx if i % 2 == 0 else cy) * 250) * 10)) for i, v in enumerate(np.array(l.coords).ravel())])
             o['f'] = F
         print('boundaries cut back from shopfronts and buildings', n)
+    def pavement(s):
+        """no shrub on the road side of a wall, fence or hedge that stands within 4 m behind it: that is footway"""
+        G = []; n = 0
+        for k, o in s.out.items():
+            cx, cy = map(int, k.split('_')); G += [LineString(P) for a in o['f'] if len(P := [(cx * 250 + a[i] / 10, cy * 250 + a[i + 1] / 10) for i in range(3, len(a) - 1, 2)]) > 1]
+        T = STRtree(G)
+        for k, o in s.out.items():
+            cx, cy = map(int, k.split('_')); keep = []
+            for a in o['s']:
+                x, y = cx * 250 + a[0] / 10, cy * 250 + a[1] / 10; q = s.road(x, y, 8) if len(T.query(Point(x, y), 'dwithin', 4)) else None
+                if q and q[0] > 0:
+                    l = math.hypot(q[1], q[2]) or 1; u, v = q[1] / l, q[2] / l
+                    if len(T.query(LineString([(x, y), (x - u * 4, y - v * 4)]), 'intersects')) and not len(T.query(LineString([(x, y), (x + u * q[0], y + v * q[0])]), 'intersects')): n += 1; continue
+                keep.append(a)
+            o['s'] = keep
+        print('shrubs off the footway', n)
 def main():
     import shapely.ops
     s = Place(); s.known(); s.street(); s.parks_(); keys = sorted(s.keys())
     for i, k in enumerate(keys): s.fronts(*map(int, k.split('_')))
     s.gardens(); out = os.path.join(ROOT, 'game/data/nature'); os.makedirs(out, exist_ok=True); n = 0
     for f in os.listdir(out): os.remove(os.path.join(out, f))
-    s.shops()
+    s.shops(); s.pavement()
     for k, o in s.out.items():
         b = gzip.compress(json.dumps(o, separators=(',', ':')).encode(), 9, mtime=0); n += len(b); open(f'{out}/{k}.json.gz', 'wb').write(b)
     json.dump(sorted(s.out), open(out + '/index.json', 'w')); C = collections.Counter(t[2] for o in s.out.values() for t in o['t']); print({n: C[i] for n, i in SP.items()}, sum(C.values()), 'fronts', sum(len(o['f']) for o in s.out.values()), 'shrubs', sum(len(o['s']) for o in s.out.values()), len(s.out), 'cells', n, 'bytes')

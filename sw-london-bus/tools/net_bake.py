@@ -123,7 +123,7 @@ class Net:
         N.at={}; N.arms=collections.defaultdict(list)
         for n,e in enumerate(N.E):
             e.id=n; e.t=t=W.tag(e.ch[0][0]); e.d0=e.ch[0][1]; e.rk=el[e.ch[0][0]]; pts=[]; w=[]; o=[]; ol=[]
-            nf,_,nb=split(t,e.d0); e.nf,e.nb=nf,nb; ow=oneway(t)*e.d0; e.ow=ow
+            nf,_,nb=split(t,e.d0); nf,nb=(0,0) if e.ch[0][0]==9000001 else (nf,nb); e.nf,e.nb=nf,nb; ow=oneway(t)*e.d0; e.ow=ow
             for i,d in e.ch:
                 a=xy(W.links[i][4])[::d]; u=W.tag(i); g=LineString(a); m=max(1,int(round(g.length/2)))
                 for j in range(m): p=g.interpolate(j/m*g.length); pts.append((p.x,p.y)); w.append(width(u))
@@ -362,13 +362,13 @@ class Net:
         for ri,(S,Q,H) in enumerate(R):
             for a in range(0,len(S),50):
                 u=shapely.union_all(S[a:a+60])
-                for j in T.query(u.buffer(car+want+.1)): near[int(j),ri].append(a)
+                for j in T.query(u.buffer(car+want+.1)): (None if N.E[N.lane[j]['e']].ring else near[int(j),ri].append(a))
         jobs=[]
         for (j,ri),A in near.items():
             S,Q,H=R[ri]; c=sorted(A); run=[[c[0],c[0]]]
             for a in c[1:]: (run[-1].__setitem__(1,a) if a-run[-1][1]<=100 else run.append([a,a]))
             for a0,a1 in run: a0=max(0,a0-10); a1=min(len(Q),a1+80); jobs.append((j,Q[a0:a1],H[a0:a1],shapely.union_all(S[a0:a1])))
-        for it in range(3):
+        for it in range(3):          # lanes round a roundabout stay where they are
             need=[]
             for j,Q,H,u in jobs:
                 i,lat,par,same,nr=beside(Q,H,G[j]); m=par&nr
@@ -383,7 +383,7 @@ class Net:
                 d=M[q][None,:,:2]-P[:,None]; f=np.c_[np.cos(HH[j]),np.sin(HH[j])]; al=np.abs((d*f[:,None]).sum(2)); la=np.abs((d*LF[j][:,None]).sum(2)); ok=(la<1.1)&(np.cos(M[q][None,:,2]-HH[j][:,None])>.9)&(al<ease)
                 v=M[q][None,:,3]*ok*(.5+.5*np.cos(np.pi*np.minimum(al/ease,1))); add[j]=np.clip(v.max(1),0,None)+np.clip(v.min(1),None,0)
             for j,v in enumerate(add):
-                if v is None or not np.abs(v).max()>.03: continue
+                if v is None or not np.abs(v).max()>.03 or N.E[N.lane[j]['e']].ring: continue
                 amt[j]=np.clip(amt[j]+v,-top,top); s=np.sign(amt[j]); hi=np.zeros(len(s)); base=N.f(*P0[j].T)[0]; live=np.ones(len(s),bool)
                 for t in np.arange(.1,top+.01,.1):          # as far as leaves a hand's breadth between the car and the kerb, or no worse than before
                     q=P0[j]+LF[j]*(s*t)[:,None]; w=N.f(*q.T)[0]; live&=(w>car+.15)|(w>=base-.001); hi=np.where(live,t,hi)
@@ -408,7 +408,7 @@ class Net:
                     os.append(os[-1]); o=gaussian_filter1d(np.array(os[:len(e.s)],float),3,mode='nearest')
                     pl,pr=(e.park if d>0 else e.park[::-1])        # parked cars push the running lanes over
                     if (pl or pr) and not e.ow: rem=e.w-pl-pr; o=(pr-pl)/2+np.minimum(rem,7.2)/4
-                    if e.r68: hh=np.r_[e.h,np.full(max(0,len(e.s)-len(e.h)),e.h[-1])][:len(e.s)]; o=N.W.sv.steer(e.C,hh+(0 if d>0 else math.pi),o)
+                    if e.r68 and not e.ring: hh=np.r_[e.h,np.full(max(0,len(e.s)-len(e.h)),e.h[-1])][:len(e.s)]; o=N.W.sv.steer(e.C,hh+(0 if d>0 else math.pi),o)
                     s0,s1=e.trim[0],e.L-e.trim[1]; sm=np.r_[s0,e.s[(e.s>s0+.8)&(e.s<s1-.8)],s1]; X=np.interp(sm,e.s,e.C[:,0]); Y=np.interp(sm,e.s,e.C[:,1]); hh=np.interp(sm,e.s,np.unwrap(e.h)); oo=np.interp(sm,e.s,o)*d
                     P=np.c_[X-np.sin(hh)*oo,Y+np.cos(hh)*oo][::d]; P=np.array(LineString(P).simplify(.07).coords)
                     l=dict(id=len(N.lane),e=e.id,d=d,k=k,n=n,P=P,L=LineString(P).length,next=[],sig=0,cross=[],stops=[],lw=min(split(e.t,e.d0*d)[1],3.6)); by[e.id,d,k]=l; N.lane.append(l)
