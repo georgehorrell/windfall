@@ -41,6 +41,7 @@ OVERRIDES  three sources, later ones win field by field: tools/survey/overrides_
  decks     {"every": m along the front, "w", "d", "from", "colour"} stacks of solid-fronted balconies;  upperWall also takes "y": the height in metres where the finish changes
  wharf     {"brick", "d"} render towers with a brick middle and railed decks;  monos [{"q": [4 world points, low edge first], "z0", "z1"}] single-pitch metal roofs over a glazed storey
  fins      {"every", "w": glass width m, "sill", "top", "colour", "panel"} tall strips of glass from the first floor up on every street wall of a parade;  colonnade {"every", "kind": "col|arch", "y", "colour"};  canopy {"y", "h", "d", "colour"} on every street wall
+ belfry    {"p": [x, y], "w", "h", "a": turn, "colour": stone} a church: a square tower with pinnacles at p, and pointed windows with buttresses along the walls
  timber2   "#.." upright timbers on the second floor only;  windows.w also sets the evenly spaced upper windows of a parade
  bays "panelWall": brick kind of the apron (colour from "panel");  sides "finish": wall kind of that elevation;  gables "studs" "#..": timber framing, "low": height where the gable's wall starts, "depth" m of its roof
  Entries with "op" (only in buildings_detail.json) change footprints first: drop, or cut along "line": the piece to its right ("left": to its left) becomes building "new"; "shop": true = one-storey shop, "h" metres high, in front of a set-back house

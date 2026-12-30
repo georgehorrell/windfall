@@ -79,7 +79,7 @@ class House {
     const F = this.frame(w), code = w[4], from = w[5] / 10, prof = w.length > 7 ? w.slice(7) : null, len = w.len, top = this.eaves + this.par, bot = this.upper ? this.base : code === 1 && from > this.base + .2 ? from - .3 : this.bottom;
     let lo = this.eaves; if (prof) for (let i = 1; i < prof.length; i += 2) lo = Math.min(lo, prof[i] / 10); const H = prof ? lo : top; F.len = len; const hi = this.hi === 2 ? (code === 4 ? 3 : code === 3 ? 2 : 1) : 0; this.wh = hi === 1 && w[6] && code === 1 ? 2 : hi;
     let m = this.wall; if (code <= 2 && this.painted && this.wall.pb) m = this.wall = this.wall; // whole house painted, front and flank
-    if (this.ov.wharf && code >= 2 && len > 2.2) this.wharf(F, len, bot, H, hi, m); else if (code >= 3 && len > 1.6 && H - bot > 1.9) { this.street(F, len, bot, H, w, isFront, hi, m); if (isFront) this.deco(F, len, H); if (len > 3 && !this.upper) this.ground(F, len); } else if (code === 1 && !this.upper && len > 2.4 && H - from > 2.1 && this.style !== SHED && (w[6] || this.along(w))) this.over(F, len, bot, H, hi, m, from); else if (code === 2 && len > 2 && H - bot > 2 && this.style !== SHED) this.back(F, len, bot, H, hi, m); else if (code >= 3 && this.style === SHED) this.shed(F, len, bot, H, hi, m); else F.wall(0, len, bot, H, m, [], hi > 1 ? .3 : 0);
+    if (this.ov.belfry && code >= 2) this.back(F, len, bot, H, hi, m); else if (this.ov.wharf && code >= 2 && len > 2.2) this.wharf(F, len, bot, H, hi, m); else if (code >= 3 && len > 1.6 && H - bot > 1.9) { this.street(F, len, bot, H, w, isFront, hi, m); if (isFront) this.deco(F, len, H); if (len > 3 && !this.upper) this.ground(F, len); } else if (code === 1 && !this.upper && len > 2.4 && H - from > 2.1 && this.style !== SHED && (w[6] || this.along(w))) this.over(F, len, bot, H, hi, m, from); else if (code === 2 && len > 2 && H - bot > 2 && this.style !== SHED) this.back(F, len, bot, H, hi, m); else if (code >= 3 && this.style === SHED) this.shed(F, len, bot, H, hi, m); else F.wall(0, len, bot, H, m, [], hi > 1 ? .3 : 0);
     if (prof) { const q = [0, H]; q.push(len, H); for (let i = prof.length - 2; i >= 0; i -= 2) { const z = prof[i + 1] / 10; if (z > H + .02) q.push(prof[i] / 100 * len, z); } if (q.length > 4) { F.poly(q, 0, m); this.gableTrim(F, len, prof, code, hi, H); } }
     if (this.par) this.parapet(F, len, code, hi); if (this.ov.rail && this.hi && code !== 1 && len > .6) this.rail(F, len, this.eaves + this.par);
     for (const g of this.ov.worldGables || []) { const x = (g.p[0] - this.cx * 250) * 10 - w[0], y = (g.p[1] - this.cy * 250) * 10 - w[1], ux = (w[2] - w[0]) / len / 10, uy = (w[3] - w[1]) / len / 10, u = (x * ux + y * uy) / 10; if (Math.abs(y * ux - x * uy) < 9 && u > 0 && u < len) this.attic(F, len, this.eaves, { ...g, at: u / len }); }
@@ -233,6 +233,7 @@ class House {
   }
 
   back(F, len, bot, H, hi, m) {
+    if (this.ov.belfry) { this.nave(F, len, H, m); F.wall(0, len, bot, H, m, [], 0); return; }
     if (len > 5 && this.ns > 1 && !this.rear) { if (this.style === POSTWAR) return this.flats(F, len, bot, H, hi, m, false); if (this.style === MODERN) return this.modern(F, len, bot, H, hi, m, false); }
     if ((this.style === POSTWAR || this.style === MODERN) && len > 2 && len <= 5 && !this.rear) { const h = []; this.column(F, len / 2, Math.min(1.2, len - .9), H, h); F.wall(0, len, bot, H, m, h, hi && !this.par ? .3 : 0); return; }
     if (this.ns > 2 && len > 9 && !this.rear) {                 // long side of a tall block: windows stand over one another in rows
@@ -336,6 +337,7 @@ class House {
     if (!this.hi && this.ridges.length && !this.flat) return;
     const rg = clayOf(rm); if (rm.l === L.CLAY) { rg.r = rm.r * .92; rg.g = rm.g * .92; rg.b = rm.b * .92; rg.l = L.CLAY; }
     for (const e of this.ridges) { const a = this.P(e[0], e[1], e[2] / 10 - .05), b = this.P(e[3], e[4], e[5] / 10 - .05); beam(o, a, b, .24, .13, rg); }
+    if (this.ov.belfry) this.belfry(this.ov.belfry);
     if (this.flat) { if (this.hi === 2 && this.poly[0] && this.poly[0].length > 7 && !this.upper && this.style !== SHED) this.clutter(); return; }
     if (this.upper || this.style === SHED || this.style === MODERN && !this.ov.mansard && !this.ov.dormers) return;
     // dormers and rooflights on the larger slopes
@@ -489,7 +491,7 @@ class House {
     }
   }
   attic(F, len, H, g) {
-    const w = Math.min(g.w, len - .1), uc = clamp(g.at * len, w / 2 + .05, len - w / 2 - .05), a = uc - w / 2, b = uc + w / 2, d = (g.proj || 0) + .05, up = g.up || 0, y = H + up, rise = g.rise, wm = g.wall || g.wallColour ? this.tint(g.wall || 'red', g.wallColour) : this.wall, cm = paint(hex(g.capColour || '#ddd5c2'), 140, 60), wood = g.cap === 'wood', sh = g.shape;
+    const w = Math.min(g.w, len - .1), uc = clamp(g.at * len, w / 2 + .05, len - w / 2 - .05), a = uc - w / 2, b = uc + w / 2, d = (g.proj || 0) + .05, up = g.up || 0, y = H + up, rise = g.rise ?? w * .5, wm = g.wall || g.wallColour ? this.tint(g.wall || 'red', g.wallColour) : this.wall, cm = paint(hex(g.capColour || '#ddd5c2'), 140, 60), wood = g.cap === 'wood', sh = g.shape;
     let top; if (sh === 'round') top = Array.from({ length: 9 }, (_, k) => [uc + Math.cos(k / 8 * Math.PI) * w / 2, y + Math.sin(k / 8 * Math.PI) * rise]); else if (sh === 'clip') { const c = Math.min(w * .16, 1.1); top = [[b, y], [uc + c, y + rise], [uc - c, y + rise], [a, y]]; } else if (sh === 'shaped') top = [[b, y], [b - w * .1, y + rise * .32], [b - w * .24, y + rise * .4], [uc + w * .16, y + rise * .82], [uc, y + rise], [uc - w * .16, y + rise * .82], [a + w * .24, y + rise * .4], [a + w * .1, y + rise * .32], [a, y]]; else top = [[b, y], [uc, y + rise], [a, y]];
     const low = g.low ?? (g.proj ? this.fh(1) : H - .02); F.poly([a, low, b, low, ...top.flat()], d, wm); F.side(a, low, y, g.proj ? 0 : -.4, d, -1, wm); F.side(b, low, y, g.proj ? 0 : -.4, d, 1, wm); if (g.proj) F.level(low, a, b, 0, d, -1, wm, 120);
     // the roof behind it
@@ -515,6 +517,21 @@ class House {
     const p = F.at(u, H + 2, .35 - w / 2); beam(this.o, p, [p[0] + .001, p[1] + .9, p[2]], .07, .07, dk);
   }
   ring() { return this.outline || this.walls.map(w => [w[0], w[1]]); }
+  /* square church tower with corner pinnacles, standing at p (world metres) whatever the walls are; a = its turn */
+  belfry(t) {
+    const w = t.w, H = t.h, a = t.a || 0, c = Math.cos(a), s = Math.sin(a), px = t.p[0] - this.cx * 250 - 125, py = t.p[1] - this.cy * 250 - 125, m = this.wall, st = paint(hex(t.colour || '#d8c9a4'), 160, 50, this.seed & 255), dk = paint([44, 44, 48], 160), P = (u, v) => [px + u * c - v * s, py + u * s + v * c];
+    for (let k = 0; k < 4; k++) {
+      const q = [[-1, -1], [1, -1], [1, 1], [-1, 1]], A = P(q[k][0] * w / 2, q[k][1] * w / 2), n = q[(k + 1) % 4], B = P(n[0] * w / 2, n[1] * w / 2), F = new Frame(this.o, this.g, A[0], this.z0, -A[1], (B[0] - A[0]) / w, -(B[1] - A[1]) / w);
+      F.wall(0, w, this.bottom, H, m, [], 0); for (const y of [H * .45, H * .7, H - .5]) F.box(-.08, w + .08, y, y + .25, 0, .12, st, 'FLRTB');
+      for (const u of w > 5 ? [w * .33, w * .67] : [w / 2]) { F.rect(u - .5, u + .5, H - 4.4, H - 1.7, .03, dk); F.poly([u - .5, H - 1.7, u + .5, H - 1.7, u, H - .95], .03, dk); }
+      F.box(0, w, H, H + .7, -.3, 0, st, 'FTK'); F.box(-.35, .35, H - .4, H + 1.4, -.35, .35, st, 'FLRTK'); const e = F.at(0, H + 3.6, 0), r = [F.at(-.3, H + 1.4, .3), F.at(.3, H + 1.4, .3), F.at(.3, H + 1.4, -.3), F.at(-.3, H + 1.4, -.3)]; for (let i = 0; i < 4; i++) plane3(this.o, [r[i], r[(i + 1) % 4], e], st);
+      if (!k) { const R = [P(-w / 2, -w / 2), P(w / 2, -w / 2), P(w / 2, w / 2), P(-w / 2, w / 2)].map(v => [v[0], this.z0 + H, -v[1]]); plane3(this.o, R, dk); }
+    }
+  }
+  /* tall pointed windows between buttresses along a church's walls */
+  nave(F, len, H, m) {
+    const n = Math.max(1, Math.round(len / 4.2)), cw = len / n, dk = paint([58, 60, 66], 200), st = paint(hex(this.ov.belfry.colour || '#d8c9a4'), 160, 50, 90); if (len > 3) for (let k = 0; k < n; k++) { const u = (k + .5) * cw, y0 = 1.9, y1 = H - 2.2; if (y1 - y0 < 1) break; F.poly([u - .95, y0 - .12, u + .95, y0 - .12, u + .95, y1, u, y1 + 1.5, u - .95, y1], .02, st); F.poly([u - .75, y0, u + .75, y0, u + .75, y1, u, y1 + 1.2, u - .75, y1], .04, dk); if (k) F.box(k * cw - .25, k * cw + .25, this.bottom, H - .9, 0, .55, m, 'FLRT'); }
+  }
   clutter() {
     const q = this.poly[0]; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (let i = 0; i < q.length; i += 2) { x0 = Math.min(x0, q[i]); x1 = Math.max(x1, q[i]); y0 = Math.min(y0, q[i + 1]); y1 = Math.max(y1, q[i + 1]); } const A = (x1 - x0) * (y1 - y0), n = Math.min(6, A / 90 | 0);
     for (let k = 0; k < n; k++) { const x = x0 + (x1 - x0) * (.2 + this.r() * .6), y = y0 + (y1 - y0) * (.2 + this.r() * .6); if (!inside(q, x, y) || !inside(q, x + 1, y + 1) || !inside(q, x - 1, y - 1)) continue; const w = .8 + this.r() * 1.2, h = .5 + this.r() * .8, F = new Frame(this.o, this.g, x - 125 - w / 2, this.z0 + this.eaves, -(y - 125), 1, 0); F.box(0, w, 0, h, -w * .4, w * .4, this.r() < .5 ? paint([186, 188, 188], 110) : paint([150, 150, 146], 150), 'FLRTK'); }
