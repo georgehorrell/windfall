@@ -24,7 +24,7 @@ export class Streamer {
     }
     for (const [k, c] of this.cells) if (!keep.has(k)) {
       const X = (c.cx + .5) * CELL, Y = (c.cy + .5) * CELL;
-      if (hyp(X - x, Y - y) > (this.far + 1.6) * CELL) { for (const [p, e] of c.parts) this.drop(p, c, e); this.cells.delete(k); }
+      if (hyp(X - x, Y - y) > (this.far + 1.6) * CELL) { this.cells.delete(k); for (const [p, e] of c.parts) this.drop(p, c, e); }      // out of the list first: unloadCell asks whether the cell is still wanted
     }
     for (const w of want) for (const p of this.providers) {
       if (this.busy >= this.maxBusy) return;

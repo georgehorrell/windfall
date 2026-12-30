@@ -1,0 +1,19 @@
+/* Memory over the whole map: node tools/mem_tour.mjs [--dir game --laps 3 --step 250 --snap DIR --snapat 0,2]
+   The bus hops along all four routes, a few driven seconds at each place; after each tour it stands at the same place, garbage is collected through CDP twice, and the heap is read. */
+import { serve } from './serve.mjs'; import { createRequire } from 'module'; import fs from 'fs';
+process.on('unhandledRejection', e => { console.log('REJECT', String(e && (e.stack || e)).slice(0, 600)); process.exit(1); }); process.on('uncaughtException', e => { console.log('EXC', String(e && (e.stack || e)).slice(0, 600)); process.exit(1); });
+const { chromium } = createRequire('/')('playwright'); const a = process.argv, g = (k, d) => { const i = a.indexOf('--' + k); return i < 0 ? d : a[i + 1]; };
+const sv = await serve(0, g('dir', 'game')), b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-precise-memory-info'] });
+const p = await b.newPage({ viewport: { width: 320, height: 148 } }), cdp = await p.context().newCDPSession(p); p.on('pageerror', e => console.log('PAGEERROR', e.message)); await cdp.send('HeapProfiler.enable');
+const route = g('route', 'R68-in'), from = +g('from', 31), to = +g('to', 34), laps = +g('laps', 10), snap = g('snap', ''), at = (g('snapat', '3,' + laps)).split(',').map(Number);
+await p.goto(`http://127.0.0.1:${sv.port}/index.html?shot&nearonly&route=${route}&from=${from}&to=${to}`); await p.waitForFunction(() => document.title === 'SHOT READY', null, { timeout: 400000, polling: 500 });
+await p.evaluate(() => { const c = window.__bus; c.renderer.render = () => {}; if (c.mods.light) c.mods.light.render = () => {}; });
+const heap = async () => { await cdp.send('HeapProfiler.collectGarbage'); await p.waitForTimeout(300); await cdp.send('HeapProfiler.collectGarbage'); const m = await cdp.send('Runtime.getHeapUsage'), d = await cdp.send('Memory.getDOMCounters'); return { js: +(m.usedSize / 1e6).toFixed(2), buf: +((m.backingStorageSize || 0) / 1e6).toFixed(2), nodes: d.nodes, lis: d.jsEventListeners, ...await p.evaluate(() => { const c = window.__bus, i = c.renderer.info.memory; let n = 0; c.scene.traverse(() => n++); return { geo: i.geometries, tex: i.textures, scene: n }; }) }; };
+const save = async f => { const w = fs.createWriteStream(f), h = d => w.write(d.chunk); cdp.on('HeapProfiler.addHeapSnapshotChunk', h); await cdp.send('HeapProfiler.takeHeapSnapshot', { reportProgress: false }); cdp.off('HeapProfiler.addHeapSnapshotChunk', h); await new Promise(r => w.end(r)); };
+const home = () => p.evaluate(async () => { const c = window.__bus; await c.mods.game.startShift({ route: 'R68-in', from: 31, watch: true, instant: true, hour: 15.25, weather: 'clear' }); for (let i = 0; i < 90 || c.hold; i++) { c.step(1 / 30); await new Promise(r => setTimeout(r, 10)); } });
+await home(); console.log('start', JSON.stringify(await heap())); if (snap && at.includes(0)) await save(`${snap}/tour0.heapsnapshot`);
+for (let k = 1; k <= laps; k++) {
+  for (const r of ['R68-in', 'R68-out', '33-in', '33-out']) { const n = await p.evaluate(async o => { const c = window.__bus, D = c.mods.drive; await c.mods.game.startShift({ route: o.r, watch: true, instant: true, hour: 15.25, weather: 'clear' }); const L = D.route.drive.length; let n = 0; for (let s = 20; s < L - 60; s += o.step) { D.reset(s); n++; for (let i = 0; i < 90; i++) { c.step(1 / 30); if (i % 3 === 0) await new Promise(r => setTimeout(r, 4)); } } return n; }, { r, step: +g('step', 250) }); console.log('  tour', k, r, n, 'places', JSON.stringify(await heap())); }
+  await home(); console.log('tour', k, JSON.stringify(await heap())); if (snap && at.includes(k)) { await save(`${snap}/tour${k}.heapsnapshot`); console.log('snapshot', k); }
+}
+await b.close(); sv.close(); process.exit(0);
