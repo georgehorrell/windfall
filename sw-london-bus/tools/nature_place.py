@@ -32,24 +32,29 @@ EXTRA = [[(-514.4, -440), (-515.7, -423.8), (-513, -423.6), (-511.7, -439.8)]]  
 KIND = [(1959.9, 3463, 3, 'evergreen')]                                      # x, y, radius, species seen in a photo: holm oak beside the corner house in The Square, Richmond, green in summer and winter (Commons 138022995, 140829690)
 NOFENCE = [(515, -38, 9)]                                                 # the boathouse in Ferry Road: white wall straight on the pavement (Geograph 113222629)
 XR = (427, -129)                                                        # the crossroads in Teddington, s 6085
-def missing(): return [m for f in ('lidar', 'lidar_barnes') if os.path.exists(f'{ROOT}/tools/survey/{f}.json.gz') for m in load(f'tools/survey/{f}.json.gz')['missing']]
+def missing(): return [m for f in ('lidar', 'lidar_barnes', 'lidar_gaps') if os.path.exists(f'{ROOT}/tools/survey/{f}.json.gz') for m in load(f'tools/survey/{f}.json.gz')['missing']]
 # Castelnau and Rocks Lane, Barnes: front boundaries house by house from the Mapillary ride of 2026 by athuler (CC BY-SA 4.0). Metres on the 33 inbound, side (+1 left): (s0, s1, side, type, height, seed);
 # the gaps for gates and drives stay where the ground has them. Type numbers as in nature_survey.py; 'open' = no boundary
 # R68 s 0-3900: fronts the photos show open (centre of the house; the last is a row from one centre to another)
 OPEN = [(-962, -2633), (-1085, -2544), (-1736, -2080), (-1878, -2006), (-2079, -1928), (-2077, -1845), (-2027, -1669), (-2030, -1674), (-2006, -1641), (-1969, -1285), (-1965, -1297), (-1962, -1309), (-1960, -739), (-1922, -613), (-1928, -625), (-1801, -389), (-1744, -352), (-1728, -321)]; OPEN_ROW = ((-2039, -1708), (-2042, -1720))
 # the same for route 285 (metres on the 285 inbound). Right side: street photos of 2019 (KartaView, CC BY-SA 4.0). Left side: hidden in every photo, so a plain guess, SOFT below
-R285 = [(1386, 1412, -1, 0, 2.8, 199), (1418, 1436, -1, 4, 1.8, 12), (1438, 1456, -1, 0, 1.6, 160), (1530, 1580, -1, 8, .9, 2), (1600, 1626, -1, 1, 1.3, 160), (1650, 1812, -1, 4, 1.9, 12), (1814, 1866, -1, 8, 1.9, 2), (1868, 2128, -1, 2, 1.7, 40), (2130, 2198, -1, 0, .8, 160), (2200, 2222, -1, 4, 1.8, 12), (2224, 2296, -1, 0, .8, 163), (2298, 2356, -1, 0, 1.9, 160),
+R285 = [(1418, 1436, -1, 4, 1.8, 12), (1438, 1456, -1, 0, 1.6, 160), (1530, 1580, -1, 8, .9, 2), (1600, 1626, -1, 1, 1.3, 160), (1650, 1812, -1, 4, 1.9, 12), (1814, 1866, -1, 8, 1.9, 2), (1868, 2128, -1, 2, 1.7, 40), (2130, 2198, -1, 0, .8, 160), (2200, 2222, -1, 4, 1.8, 12), (2224, 2296, -1, 0, .8, 163), (2298, 2356, -1, 0, 1.9, 160),
     (2368, 2406, -1, 4, 2., 12), (2408, 2436, -1, 1, 1., 160), (2438, 2466, -1, 4, 1.8, 12), (2478, 2522, -1, 3, 1.1, 163), (2524, 2586, -1, 'open', 0, 0), (2590, 2634, -1, 8, .9, 2), (2636, 2696, -1, 1, .9, 163), (2700, 2794, -1, 11, 1.9, 0), (2796, 2926, -1, 0, .9, 163), (2928, 2944, -1, 4, 1.8, 12), (2946, 3112, -1, 11, 2., 0),
     (7478, 7526, -1, 0, 1.4, 199), (7528, 7576, -1, 0, .9, 160), (7588, 7636, -1, 4, 1.6, 12), (7638, 7690, -1, 1, .9, 199), (7692, 7750, -1, 0, 1.2, 199), (7752, 7792, -1, 8, 1.3, 1), (7794, 7838, -1, 0, 1.2, 160), (7850, 8424, -1, 4, 2.1, 9), (8428, 8452, -1, 0, 1.3, 160), (8454, 8476, -1, 8, 1.2, 2)]
 SOFT = [(0, .9, 163), (1, .9, 199), (2, 1.5, 40), (0, .8, 160), (3, .9, 161), (1, .8, 160), (2, 1.3, 163), (0, 1.1, 199)]
 for a0, b0 in ((1640, 3110), (6460, 8450)):
     while a0 < b0: k = a0 // 7; R285.append((a0, min(b0, a0 + 34 + k * 13 % 29), 1, *SOFT[k * 5 % 8])); a0 = R285[-1][1] + 1
-WITH285 = False                                       # the 285 waits for the houses there
+WITH285 = True
 if not WITH285: R285 = []
 BARNES = [(0, 118, 1, 'open', 0, 0), (118, 151, 1, 0, 1.9, 199), (151, 184, 1, 1, 2.3, 199), (184, 223, 1, 11, 1.7, 7), (223, 252, 1, 2, 2., 40), (252, 284, 1, 1, 1.9, 199), (284, 348, 1, 1, 1.4, 199), (348, 412, 1, 1, 1.6, 162), (412, 430, 1, 3, 1.3, 199), (430, 500, 1, 1, 1.5, 162), (500, 550, 1, 11, 1.7, 6), (550, 602, 1, 2, 2.4, 40),
     (602, 636, 1, 0, 1.5, 199), (636, 702, 1, 0, 1.5, 199), (702, 734, 1, 8, 1.4, 0), (734, 852, 1, 3, 1.4, 199), (852, 900, 1, 0, 1.1, 199), (900, 968, 1, 11, 1.6, 9), (968, 1014, 1, 1, 1.9, 199), (1014, 1048, 1, 1, 1.5, 199), (1048, 1098, 1, 0, 1.5, 199), (1098, 1152, 1, 2, 1.7, 40), (1152, 1240, 1, 'open', 0, 0),
     (0, 74, -1, 'open', 0, 0), (74, 100, -1, 2, .9, 40), (100, 152, -1, 'open', 0, 0), (152, 196, -1, 1, 1.1, 199), (196, 208, -1, 8, 1.3, 2), (208, 254, -1, 0, .9, 199), (254, 300, -1, 2, 1.2, 40), (300, 356, -1, 0, 1.1, 199), (356, 424, -1, 8, .8, 2), (424, 562, -1, 2, 1.3, 40), (562, 604, -1, 0, 1.2, 199), (680, 762, -1, 4, 1.7, 12), (762, 792, -1, 8, 1.2, 2),
     (792, 904, -1, 0, 1.1, 199), (904, 948, -1, 1, 1.2, 199), (948, 1050, -1, 1, 1.5, 199), (1050, 1152, -1, 0, 1.1, 199), (1156, 1296, -1, 'open', 0, 0), (1296, 1512, -1, 1, .8, 199), (1512, 1562, -1, 1, 1., 199), (1562, 1602, -1, 0, 1., 163), (1602, 1642, -1, 1, .9, 162)]
+# the same line further west. s 2560-2862: Mapillary, athuler, 2026, CC BY-SA 4.0 (1059141406968637 to 2058273378126126). s 4656-5043, left: the aerial photograph of 2008 shows front gardens with hedges and trees; the kind of boundary is a guess
+BARNES += [(2560, 2742, 1, 'ivy', 2.3, 12), (2743, 2776, 1, 11, 2.2, 0), (2778, 2838, 1, 3, 1.3, 199), (2842, 2862, 1, 1, 1.9, 160), (4656, 4678, 1, 1, .9, 199), (4803, 4849, 1, 2, 1.6, 40), (4899, 4917, 1, 8, .9, 1), (4927, 4937, 1, 2, 1.5, 40), (4996, 5042, 1, 1, .8, 163)]
+MORE33 = [(2558, 2864), (4655, 4679), (4802, 4850), (4898, 4938), (4995, 5043)]
+WOOD33 = [(2566, 2862, -1)]                          # woods right behind the footway in the same photos; no laser here, so the height is by eye
+AIR33 = [(4659, 8.5, 6), (4665, 8.5, 6.5), (4671, 9, 6), (4814, 8.2, 7), (4821, 8.4, 7.5), (4829, 8, 7), (4836, 8.4, 7.5), (4843, 8.2, 6.5)]      # crowns before the houses in the photograph of 2008: s, metres to the left, height by eye
 class Place:
     def __init__(s):
         w = s.w = World(); s.B = list(w.buildings())
@@ -99,7 +104,7 @@ class Place:
     # ---- s 0-8800: what the laser saw in 2022 (tools/nature_air.py) has the last word on whether a tree stands there, how high it is and how wide
     def canopy(s):
         s.can = dict(cut=0, dense={}, maps=[])
-        for f, strict in (('canopy_r68', True), *((('canopy_285a', True), ('canopy_285b', True)) if WITH285 else ()), ('canopy_33', False)):      # the 33 through Barnes has no first return of 2022: a council tree the laser does not show may still stand
+        for f, strict in (('canopy_r68', True), ('canopy_r68b', True), *((('canopy_285a', True), ('canopy_285b', True)) if WITH285 else ()), ('canopy_33', False)):      # the 33 through Barnes has no first return of 2022: a council tree the laser does not show may still stand
             if not os.path.exists(f'{ROOT}/data/survey/{f}.json.gz'): continue
             c = load(f'data/survey/{f}.json.gz'); c['top'] = np.frombuffer(base64.b64decode(c['top']), 'u1').reshape(c['h'], c['w']); c['strict'] = strict; s.can['maps'].append(c); s.can['dense'].update({(x, y): d for x, y, d in c['dense']})
     def seen(s, x, y, r=1.8, soft=False):
@@ -125,6 +130,7 @@ class Place:
         if d < .12 and sp in ('conifer', 'evergreen'): return pick([('birch', 2), ('small', 2), ('hornbeam', 1)], u) if r / H < .24 else pick([('maple', 3), ('cherry', 1 if H < 9 else 0), ('ash', 1)], u)
         return sp
     def tree(s, x, y, sp, size, gap=0., wide=None):
+        if math.hypot(x + 143.1, y - 984.9) < .5: x, y = x + 0.73, y + 0.32          # a street tree close to the path of the R68 outbound: a little further from the kerb
         top = s.seen(x, y, soft=True)
         if top is not None and wide is None:
             if top < 2.4: s.can['cut'] += 1; return False
@@ -155,7 +161,7 @@ class Place:
             if q and q[0] < clear - .1 or s.bdist(x, y) < .35: continue
             n += s.tree(x, y, sp, min(1.7, max(.4, H / SH[sp])), 0, wide); s.kn[int(x // 10), int(y // 10)].append((x, y))
         # crowns measured from the air (laser, 2022): real place and height for every tree within 120 m of the R68, gardens included
-        s.air = collections.defaultdict(list); a = [t for f in ('trees', 'trees_33', *(('trees_285a', 'trees_285b') if WITH285 else ())) if os.path.exists(f'{ROOT}/data/survey/{f}.json.gz') for t in load(f'data/survey/{f}.json.gz')['trees']]; m = 0; s.airn = bool(a); s.D33 = LineString(xy(load('game/data/drives.json.gz')['33-in']['line'])); s.D285 = LineString(xy(load('game/data/drives.json.gz')['285-in']['line'])); e285 = [shapely.ops.substring(s.D285, 890, 3120), shapely.ops.substring(s.D285, 6310, 8531)]; s.b285 = shapely.union_all([shapely.ops.substring(s.D285, 1380, 3112), shapely.ops.substring(s.D285, 6460, 8480)]).buffer(30, cap_style='flat'); shapely.prepare(s.b285); s.airz = shapely.union_all([s.sv.L.buffer(118), shapely.ops.substring(s.D33, 0, 2450).buffer(43), *[e.buffer(43) for e in e285 if WITH285]]); s.b33 = shapely.ops.substring(s.D33, 0, 1660).buffer(40); shapely.prepare(s.b33); shapely.prepare(s.airz)
+        s.air = collections.defaultdict(list); a = [t for f in ('trees', 'trees_33', *(('trees_285a', 'trees_285b') if WITH285 else ())) if os.path.exists(f'{ROOT}/data/survey/{f}.json.gz') for t in load(f'data/survey/{f}.json.gz')['trees']]; m = 0; s.airn = bool(a); s.D33 = LineString(xy(load('game/data/drives.json.gz')['33-in']['line'])); s.D285 = LineString(xy(load('game/data/drives.json.gz')['285-in']['line'])); e285 = [shapely.ops.substring(s.D285, 890, 3120), shapely.ops.substring(s.D285, 6310, 8531)]; s.b285 = shapely.union_all([shapely.ops.substring(s.D285, 1380, 3112), shapely.ops.substring(s.D285, 6460, 8480)]).buffer(30, cap_style='flat'); shapely.prepare(s.b285); s.airz = shapely.union_all([s.sv.L.buffer(118), shapely.ops.substring(s.D33, 0, 2450).buffer(43), *[e.buffer(43) for e in e285 if WITH285]]); s.b33 = shapely.union_all([shapely.ops.substring(s.D33, 0, 1660).buffer(40), *[shapely.ops.substring(s.D33, a, b).buffer(24, cap_style='flat') for a, b in MORE33]]); shapely.prepare(s.b33); shapely.prepare(s.airz)
         for t in sorted(a, key=lambda t: -t['h']):
             tr = t.get('trunk'); x, y = tr[:2] if isinstance(tr, list) else (t['x'], t['y']); H, w = t['h'], t['r']; s.air[int(x // 10), int(y // 10)].append((x, y))
             if H < 3.6 or t['conf'] < .6 or (w / H < .1 and 'street_tree' not in t) or s.isknown(x, y, min(6, max(2.6, w * .8))): continue
@@ -180,13 +186,23 @@ class Place:
                 if not (x < 414 and y > -152 or 412 < x < 456 and y < -144) or math.hypot(x - XR[0], y - XR[1]) > 58 or not q or not 4 < q[0] < 15 or s.foot(x, y) < 1.1 or s.bdist(x, y) < 3 or hsh(i, j, 63) > .5: continue
                 n += s.tree(x, y, pick([('evergreen', 6), ('small', 2), ('conifer', 1)], hsh(i, j, 64)), .5 + .4 * hsh(i, j, 65), 2.3); s.kn[int(x // 10), int(y // 10)].append((x, y))
         print('undergrowth at the crossroads', n); n = 0
-        for LN, d in [(s.D33, d) for d in np.arange(1640, 2450, 4.2)] + [(s.D68, d) for d in np.arange(1116, 1722, 4.2)] + [(s.D285, d) for a, b in ((1690, 2130), (2700, 3112), (7850, 8430)) if WITH285 for d in np.arange(a, b, 4.2)]:      # Barnes Common and Station Road, and Hampton Court Road between the two parks (Mapillary, RyanBush, 2026: woods on both sides): thickets wherever the laser saw something over head height
+        for LN, d in [(s.D33, d) for d in np.arange(1640, 2450, 4.2)] + [(s.D68, d) for a, b in ((1116, 1722), (8930, 9060), (9305, 9800), (10400, 10445), (12890, 13800)) for d in np.arange(a, b, 4.2)] + [(s.D285, d) for a, b in ((1690, 2130), (2700, 3112), (7850, 8430)) if WITH285 for d in np.arange(a, b, 4.2)]:      # Barnes Common and Station Road, and Hampton Court Road between the two parks (Mapillary, RyanBush, 2026: woods on both sides): thickets wherever the laser saw something over head height
             a_, b_ = LN.interpolate(d - 1), LN.interpolate(d + 1); nx, ny = (a_.y - b_.y) / 2, (b_.x - a_.x) / 2
             for o in np.arange(-25, 26, 4.2):
                 x, y = a_.x + nx * o + hsh(d, o, 81) * 2.6 - 1.3, a_.y + ny * o + hsh(d, o, 82) * 2.6 - 1.3; h = s.seen(x, y); q = s.road(x, y, 16)
-                if not h or h < 2.4 or s.foot(x, y) < 1.3 or s.bdist(x, y) < 3 or q and q[0] < 2.6 or s.isknown(x, y, 2.7): continue
+                if not h or h < 2.4 or s.foot(x, y) < 1.3 or s.bdist(x, y) < 3 or q and q[0] < 2.6 or s.isknown(x, y, 2.7) or LN is s.D68 and 8900 < d < 9900 and hsh(d, o, 85) > .35: continue
                 sp = pick([('small', 4), ('evergreen', 2), ('maple', 1.5), ('birch', 1)] if h < 7 else [('ash', 2), ('maple', 2), ('birch', 2), ('small', 1)], hsh(d, o, 83)); n += s.tree(x, y, sp, max(.35, min(1.5, h / SH[sp])), 2.6); s.kn[int(x // 10), int(y // 10)].append((x, y))
-        print('thickets beside the road', n)
+        m = n
+        for a, b, sg in WOOD33:
+            for d in np.arange(a, b, 3.6):
+                a_, b_ = s.D33.interpolate(d - 1), s.D33.interpolate(d + 1); nx, ny = (a_.y - b_.y) / 2 * sg, (b_.x - a_.x) / 2 * sg
+                for o in np.arange(8.5, 25, 3.8):
+                    x, y = a_.x + nx * o + hsh(d, o, 81) * 2.2 - 1.1, a_.y + ny * o + hsh(d, o, 82) * 2.2 - 1.1; q = s.road(x, y, 16); f = s.foot(x, y)
+                    if f < 1.3 or s.bdist(x, y) < 3 or q and q[0] < 2.6 or s.isknown(x, y, 2.5) or s.behind(x, y) not in (7, 8, 9, 10, 11): continue
+                    h = 4.5 + 4.5 * hsh(d, o, 84) if f < 6 else 7 + 4 * hsh(d, o, 84); sp = pick([('small', 4), ('evergreen', 2), ('maple', 1.5), ('birch', 1)] if h < 7 else [('ash', 2), ('maple', 2), ('birch', 1), ('small', 1)], hsh(d, o, 83)); n += s.tree(x, y, sp, max(.35, min(1.5, h / SH[sp])), 2.5); s.kn[int(x // 10), int(y // 10)].append((x, y))
+        for d, o, h in AIR33:
+            a_, b_ = s.D33.interpolate(d - .5), s.D33.interpolate(d + .5); x, y = a_.x + (a_.y - b_.y) * o, a_.y + (b_.x - a_.x) * o; sp = ('small', 'maple', 'evergreen')[int(d) % 3]; n += s.tree(x, y, sp, h / SH[sp], 2.) if s.bdist(x, y) > 1.6 and s.foot(x, y) > .8 else 0
+        print('thickets beside the road', m, '| 33 west of Barnes', n - m)
         for ty, h, sd, P in s.sv.lines:
             g = LineString(P).difference(shapely.union_all([s.rpoly[i].buffer(.4) for i in s.rd.query(LineString(P).buffer(1))] + [q.buffer(.3) for i in s.bt.query(LineString(P).buffer(1.6)) for q in getattr(LineString(P).intersection(s.B[i].buffer(1.5)), 'geoms', [LineString(P).intersection(s.B[i].buffer(1.5))]) if q.length > 3] or [Polygon()]))      # not where a building stands right behind: that is its own wall
             for l in getattr(g, 'geoms', [g]):
@@ -304,7 +320,7 @@ class Place:
             if v @ t > 0: l = l.reverse()                                  # left to right seen from the road, which is along -t
             # neighbours share a style more often than not
             ns = hsh(c.x // 45, c.y // 45, 9); u = ns if hsh(c.x, 5) < .55 else hsh(c.x * 3, c.y); ty = 0 if u < .38 else 1 if u < .56 else 2 if u < .68 else 3 if u < .83 else 4 if u < .91 else 5; ty = FT.index(say) if say in FT else ty; seed = int(hsh(c.x, c.y, 2) * 256); ht = [6 + seed % 4, 6 + seed % 3, 12 + seed % 7, 5 + seed % 2, 9 + seed % 3, 14 + seed % 6][ty]; tb = ty
-            if bn: tb, ht, seed = bn[0], int(round(bn[1] * 10)), bn[2]; ty = {8: 0, 11: 3}.get(tb, tb)
+            if bn: tb, ht, seed = bn[0], int(round(bn[1] * 10)), bn[2]; ty = {8: 0, 11: 3, 'ivy': 4}.get(tb, tb)
             L = l.length; gap = min(3.1, L * .55) if drive else 1.05; at = (L - gap - .25 if h * 37 % 1 < .5 else .25) if drive else (.35 if h * 91 % 1 < .5 else L - gap - .35)
             inset = lambda q: np.array(q) - f * .17
             for s0, s1 in ((0, at), (at + gap, L)):
@@ -370,7 +386,9 @@ class Place:
         for V.L, T in ((s.D33, BARNES), (s.D285, R285)):
             for a, b, sg, ty, h, sd in T:
                 if ty != 'open':
-                    for u, v in s.gates(V, a, b, sg): V.run(u, v, sg, ty, h, sd)
+                    for u, v in s.gates(V, a, b, sg):
+                        k = len(V.lines); V.run(u, v, sg, 4 if ty == 'ivy' else ty, h, sd)
+                        if ty == 'ivy': V.lines += [(2, h + .35, 40, list(g.coords)) for g in (LineString(P).parallel_offset(.55, 'left' if sg > 0 else 'right') for *_, P in V.lines[k:]) if g.geom_type == 'LineString' and g.length > 1]
         for ty, h, sd, P in V.lines:
             for a in np.arange(0, LineString(P).length, 40):
                 c = shapely.ops.substring(LineString(P), a, a + 40); m = c.interpolate(.5, normalized=True); cx, cy = math.floor(m.x / 250), math.floor(m.y / 250)

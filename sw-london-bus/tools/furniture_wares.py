@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from net_common import load, ROOT
 from ground_bake import hsh
 from nature_place import Place
-S = Place(); F = ROOT + '/game/assets/furniture/works.json.gz'; W = json.load(gzip.open(F)); NEW = ('lampplate', 'aboard', 'table', 'rack', 'planter', 'parasol'); cnt = collections.Counter(); R = S.routes; shapely.prepare(R)
+S = Place(); F = ROOT + '/game/assets/furniture/works.json.gz'; W = json.load(gzip.open(F)); NEW = ('lampplate', 'aboard', 'table', 'rack', 'planter', 'parasol', 'hanger'); cnt = collections.Counter(); R = S.routes; shapely.prepare(R)
 W = {k: [r for r in L if r[0] not in NEW] for k, L in W.items()}
 near = collections.defaultdict(list)
 def mark(x, y, r): near[int(x // 10), int(y // 10)].append((x, y, r))
@@ -52,4 +52,7 @@ for f in sorted(glob.glob(ROOT + '/game/data/net/t_*.json.gz')):
             p = Point(r[1], r[2])
             if r[0] != 'lamp' or len(r) > 4 and r[4].get('style') == 'wall' or R.distance(p) > 45 or hsh(r[1] * 10, r[2] * 10, 330) > .26 or not len(T.query(p, 'dwithin', 9)): continue
             W.setdefault(f'{math.floor(r[1] / 250)}_{math.floor(r[2] / 250)}', []).append(['lampplate', r[1], r[2], r[3], 0, 0]); cnt['lampplate'] += 1
+# ---- flower baskets on the walls of public houses, listed by whoever makes the walls: data/baskets.json = [[x, y, height of the rim above the ground, heading away from the wall in radians], ...]
+if os.path.exists(ROOT + '/data/baskets.json'):
+    for x, y, z, h in json.load(open(ROOT + '/data/baskets.json')): W.setdefault(f'{math.floor(x / 250)}_{math.floor(y / 250)}', []).append(['hanger', round(x, 2), round(y, 2), round(h, 3), round(z, 2), 0]); cnt['hanger'] += 1
 b = gzip.compress(json.dumps({k: L for k, L in W.items() if L}, separators=(',', ':')).encode(), 9, mtime=0); open(F, 'wb').write(b); print(dict(cnt), len(b), 'bytes')

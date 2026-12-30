@@ -22,6 +22,22 @@ FIX_BACK = [(7232, 7262, 1, 0, WALL, 1.6, 199),      # buff brick wall behind th
     (7852, 7861, -1, 0, FENCE, 1.8, 13), (7862, 7873, -1, 0, WALL, 1.7, 45), (7877, 7892, -1, .2, HEDGE, 2.3, 116), (7893, 7905, -1, 0, FENCE, 1.9, 15), (7906, 7918, -1, 0, WALL, 1.9, 63), (7920, 7935, -1, .2, LAUREL, 2.4, 71),
     (7875, 7884, 1, 0, WALL, .9, 165), (7888, 7898, 1, 0, WALL, .9, 167), (7902, 7914, 1, 0, WALL, .8, 161)]
 FIX_CLEAR += [(6144, 6182, -1), (7530, 7564, 1), (7583, 7704, -1), (7850, 7936, -1), (7874, 7918, 1)]
+# read by the buildings survey from photographs of 2019: dark brick wall with a white band and coping on the left, hedge and trees on the right
+FIX_CLEAR += [(4395, 4440, 1), (4477, 4534, -1)]
+FIX_BACK += [(4395.5, 4439.5, 1, .1, DARK, 1.6, 100), (4478, 4533, -1, .3, HEDGE, 2.2, 40)]
+# before the flats at s 2500 the laser of 2022 has something low and narrow behind the footway (1 to 1.5 m): taken for a hedge, no photo
+FIX_CLEAR += [(2484, 2516, 1)]
+FIX_BACK += [(2486, 2514, 1, 1.2, HEDGE, 1.4, 40)]
+# small trees in the paved court at s 3100, in square brick beds (Mapillary 288571409427312, dragma, 2014, CC BY-SA 4.0)
+COURT = [(3094, 9.8), (3101, 9.8)]
+# Kew Road, Old Deer Park side and the gardens opposite (Panoramax, winter pictures along s 13153-13892; Mapillary southglos, 2025, for s 12890-13130; laser of 2012 for the place)
+FIX_CLEAR += [(12888, 13126, 1), (13166, 13800, 1), (13816, 13882, 1), (13886, 13916, 1), (13178, 13392, -1), (13428, 13592, -1), (13600, 13692, -1)]
+FIX_BACK += [(12890, 13112, 1, .1, WALL, .7, 160), (13168, 13428, 1, .1, WALL, 1.1, 199), (13168, 13346, 1, .8, HEDGE, 2.4, 40), (13602, 13798, 1, .1, WALL, .5, 199), (13602, 13798, 1, .5, 11, 1.6, 0), (13818, 13880, 1, .1, FENCE, 2.2, 20), (13888, 13914, 1, .1, FENCE, 1.8, 20),
+    (13180, 13390, -1, .1, WALL, .9, 160), (13180, 13390, -1, .8, HEDGE, 2., 40), (13430, 13590, -1, .1, WALL, .9, 160), (13430, 13590, -1, .8, HEDGE, 2.1, 40), (13602, 13690, -1, .2, HEDGE, 1.9, 40)]
+DEER = [(12892, 13116, 1, 1.4, 3.4, ('conifer',), 8, 11), (13170, 13428, 1, 3., 4.6, ('evergreen', 'conifer', 'evergreen'), 6, 9), (13432, 13796, 1, 1.7, 3., ('conifer',), 9.5, 13), (13434, 13790, 1, 5., 4.2, ('conifer',), 9, 12)]      # close rows of dark conifers
+# green hoarding round the empty site beside Hampton Court Bridge: where the laser sees it, green as in Mapillary 1574343364151646 and 1043882968398314 (RyanBush, 2026, CC BY-SA 4.0)
+WHITE = [(6723.9, 6179.), (6733., 6193.)]      # white wall with black railings at the first stop of the 33 (place read from a photo by the ground survey)
+HOARDING = [(-862.1, -3042.7), (-862.1, -3029.9), (-859.9, -3021.3), (-854.7, -3011.), (-848.7, -3006.7)]
 # planting: s0, s1, side, from and to behind the footway, spacing, kinds (nature_garden_build.js), size from and to
 FIX_BEDS = [(6282, 6330, -1, .8, 4.5, 1.2, (9, 7, 5, 1, 6, 9), .7, 1.5), (6272, 6316, 1, .8, 2.4, 1.5, (6, 6, 5), 1.7, 2.5), (7506, 7537, -1, .8, 2.4, 1., (6, 5, 6, 3), 1.7, 2.6), (7583, 7703, -1, .8, 3.4, 1.1, (6, 5, 3, 2, 7, 6), 1.1, 2.3),
     (7852, 7936, -1, .8, 2.2, 1.4, (6, 5, 8), 1.5, 2.5), *[(a, b, 1, .7, 2.2, 1.2, (5, 7, 8, 3, 0), .6, 1.3) for a, b in ((7875, 7884), (7888, 7898), (7902, 7914))]]
@@ -42,7 +58,7 @@ WEST = [(425, 818, -1, .35, POSTS, 1., 1), (830, 856, -1, .35, POSTS, 1., 1), (8
     (626, 662, 1, 0, WALL, 1.9, 199), (664, 704, 1, 0, WALL, 1.6, 199), (710, 736, 1, 0, WALLHEDGE, 1.5, 199), (738, 764, 1, 0, WALL, 2., 199), (776, 842, 1, 0, None, 0, 0),
     (846, 886, 1, 0, HEDGE, 1.7, 40), (890, 926, 1, 0, WALL, 1.8, 199), (1002, 1032, 1, 0, WALL, 1.2, 163), (1036, 1062, 1, 0, DARK, 1., 0), (1066, 1110, 1, 0, RUBBLE, 1.7, 0), (1112, 1468, 1, 0, None, 0, 0), (1470, 1522, 1, .2, POSTS, .8, 1), (1524, 1722, 1, 0, None, 0, 0),
     (1502, 1610, -1, 0, IRON, 2.3, 10), (1612, 1762, -1, 0, WALL, 2.7, 199), (1774, 1796, -1, 0, WALL, 1.4, 199), (1799, 1894, -1, 0, WALL, 2.8, 199), (1726, 1744, 1, 0, WALL, 2.2, 199), (1746, 1800, 1, 0, WALL, 2., 198), (1832, 1896, 1, .3, IRON, 1.3, 0),
-    (2016, 2046, -1, 0, RENDER, 1.9, 2), (2632, 2928, -1, 0, WALL, 2.1, 199), (2640, 2920, 1, 0, HEDGE, 1.7, 40), (2976, 3084, -1, 0, WALL, 1.9, 199), (2972, 3052, 1, .4, POSTS, .6, 1), (3236, 3284, -1, 0, FENCE, 2.1, 12)]
+    (2016, 2046, -1, 0, RENDER, 1.9, 2), (2632, 2928, -1, 0, WALL, 2.1, 199), (2640, 2920, 1, 0, HEDGE, 1.7, 40), (2976, 3172, -1, 0, WALL, 1.9, 199), (2972, 3052, 1, .4, POSTS, .6, 1), (3236, 3284, -1, 0, FENCE, 2.1, 12)]
 WEST_BANK = [(898, 1118, -1), (1184, 1498, -1)]      # cobbled bank at the kerb with a grey timber fence on top, the footway behind it: s0, s1, side
 WEST_POSTS = [(128, 262, 3.1)]                       # Hampton Court Bridge: black posts along both kerbs, spacing
 # the same for the 33 through Barnes (metres on the 33 inbound; photos of 2026 by athuler, CC BY-SA 4.0): where no house front carries the boundary
@@ -121,7 +137,7 @@ class Survey:
         for x, y, a, b, h in FIX_RINGS:
             R = lambda u, v: (x + u * math.cos(h) - v * math.sin(h), y + u * math.sin(h) + v * math.cos(h)); s.lines.append((WALL, .6, 163, [R(-a, -b * .5), R(a, -b), R(a, b), R(-a, b * .5), R(-a, -b * .5)]))
             s.beds += [(*R(u, v), 7 if hsh(u, v, 74) < .75 else 9, 1. + .4 * hsh(u, v, 75), int(255 * hsh(u, v, 76))) for u in np.arange(-a + .6, a - .3, .75) for v in (-b * .35, b * .35)]
-        for a, b, sg, back, step, sp, h0, h1 in FIX_ROWS:
+        for a, b, sg, back, step, sp, h0, h1 in FIX_ROWS + DEER:
             for i, d in enumerate(np.arange(a, b, step)):
                 q = s.back(road(d), sg)
                 if q is not None: s.trees.append((*(q + s.frame(road(d))[2] * sg * (back + hsh(d, 72))), sp[i % len(sp)], h0 + (h1 - h0) * hsh(d, 73)))
@@ -258,7 +274,9 @@ class Survey:
                 w, k = min(H); q = p + nn * sg * w; a = p + t * .4 + nn * sg * 16; b_ = p + t * .4; g = s.P.B[k].exterior.intersection(LineString([tuple(b_), tuple(a)]))
                 if g.is_empty or abs(Point(b_).distance(g) - w) > .15: continue                    # a flat front, not a corner
                 h = math.atan2(-nn[1] * sg, -nn[0] * sg); s.furn.append(dict(kind='lamp', x=round(q[0], 2), y=round(q[1], 2), h=round(h, 3), style='wall', height=5.2, arm=.62, warm=.8, lux=30)); n[1] += 1; break
-        s.lines += PUBWALL
+        s.lines += PUBWALL; s.lines += [(ty, h, sd, [tuple(c) for c in np.array(q).reshape(-1, 2)]) for ty, h, sd, q in (load('data/survey/low.json.gz') if os.path.exists(ROOT + '/data/survey/low.json.gz') else [])]; s.lines += [(FENCE, 2.1, 9, HOARDING), (8, .8, 1, WHITE), (11, 1.5, 0, [(x - .3, y + .2) for x, y in WHITE])]
+        for d, o in COURT:
+            p, t, nn = s.frame(d, s.D); c = p + nn * o; s.trees.append((c[0], c[1], 'cherry', 5.2)); q = [tuple(c + t * u * .8 + nn * v * .8) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1))]; s.lines += [(WALL, .35, 160, [q[i], q[i + 1]]) for i in range(4)]
         L, done = s.L, s.done; s.L = LineString(xy(load('game/data/drives.json.gz')['33-in']['line'])); s.done = {1: [], -1: []}; m = len(s.lines)
         for a, b, sg, ty, h, sd in SHEEN: s.run(a, b, sg, ty, h, sd)
         s.lines.append((WALL, 2.4, 199, SHEEN_BEND)); g = LineString(SHEEN_BEND)

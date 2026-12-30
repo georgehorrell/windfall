@@ -1,6 +1,6 @@
 """What the laser saw of the street trees on the R68, drive line s 0-8800, for tools/nature_place.py. python3 tools/nature_air.py <work folder of tools/photo_aerial.py>
 Add 33 for route 33 through Barnes (s 0-2450): trees_33.json.gz and canopy_33.json.gz.
-Add 285a or 285b for the two ends of route 285 (s 880-3130, 6300-8531).
+Add 285a or 285b for the two ends of route 285 (s 880-3130, 6300-8531), r68b for the canopy of the R68 from Richmond to Kew (its trees are in trees.json.gz already).
 Writes data/survey/canopy_r68.json.gz: top = highest return of 2022 within 1 m, in steps of .2 m, one byte per metre (row 0 is the south edge, 255 = no data);
 dense = share of a crown where the last return is still in the crown. The winter laser goes through bare twigs, so dense crowns are evergreens and conifers.
 Source: Environment Agency LIDAR composite 2022, Open Government Licence v3.0."""
@@ -11,7 +11,7 @@ import scipy.ndimage as ndi
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from net_common import load, xy, ROOT
 import photo_aerial as P
-S0, S1, REACH = 0, 8800, 26; WHAT = sys.argv[2] if len(sys.argv) > 2 else 'r68'; B33 = WHAT == '33'; B285 = {'285a': (880, 3130), '285b': (6300, 8531)}.get(WHAT)
+S0, S1, REACH = 0, 8800, 26; WHAT = sys.argv[2] if len(sys.argv) > 2 else 'r68'; B33 = WHAT == '33'; B285 = {'285a': (880, 3130), '285b': (6300, 8531), 'r68b': (8740, 14539)}.get(WHAT)
 class Two(P.Cells):
     """Barnes has no first return of 2022 here: the higher of the April 2012 survey and the 2022 last return stands in for it. Neither tells a crown by what the laser saw under it,
     so a crown is what is uneven on top and stands clear of a building; below it the ground is taken as seen"""
@@ -26,7 +26,7 @@ class Two(P.Cells):
             if f is None: return None
             s.c[cx, cy, layer, 1] = f
         return s.c[cx, cy, layer, 1]
-LINE = LineString(xy(load('game/data/drives.json.gz')['33-in' if B33 else '285-in' if B285 else 'R68-in']['line'])); C = (Two if B33 else P.Cells)(sys.argv[1]); TREES = 'data/survey/trees.json.gz'
+LINE = LineString(xy(load('game/data/drives.json.gz')['33-in' if B33 else '285-in' if B285 and WHAT != 'r68b' else 'R68-in']['line'])); C = (Two if B33 else P.Cells)(sys.argv[1]); TREES = 'data/survey/trees.json.gz'
 if B285:                                                                 # route 285: trees and canopy, with the first return of 2022
     S0, S1, REACH = *B285, 45; TREES = f'data/survey/trees_{WHAT}.json.gz'; import net_common; P.REACH = REACH; w = net_common.World(); part = substring(LINE, S0, S1)
     got, solid = P.survey_trees(C, part, [b for b in w.buildings() if b.distance(part) < REACH + 60 and b.area], [p for p in w.spoly if p.distance(part) < REACH + 60], load('data/trees.json.gz'))
