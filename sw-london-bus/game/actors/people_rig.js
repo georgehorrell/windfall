@@ -54,19 +54,24 @@ export class Rig {
     for (const f of extra) for (const x of f(this)) { this.variants[x.name] = x.v; x.v.id = this.names.length; this.names.push(x.name); for (const g of x.geos) { nv += g.attributes.position.count; ni += g.index.count; geos.push([x.v, g, g.index.count / 3]); } }
     const D = this.data = new Float32Array(W * this.max * 4), T = this.tex = new THREE.DataTexture(D, W, this.max, THREE.RGBAFormat, THREE.FloatType); T.needsUpdate = true; this.rows = new Set(); this.sent = false; T.onUpdate = () => { this.sent = true; this.rows.clear(); };
     const mat = this.mat = new THREE.MeshStandardMaterial({ map, normalMap: nrm, normalScale: new THREE.Vector2(1, 1), roughness: 1, metalness: 0, side: THREE.DoubleSide, alphaTest: .5 });
-    const U = this.U = { uBones: { value: T } };
+    const U = this.U = { uBones: { value: T }, uSaloon: { value: 0 } };
     mat.onBeforeCompile = s => {
       Object.assign(s.uniforms, U);
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + PARS)
         .replace('#include <beginnormal_vertex>', /* glsl */`int figRow = int(getIndirectIndex(gl_DrawID) + .5); mat4 fig = figure(figRow); vec3 objectNormal = normalize(vec3(dot(fig[0].xyz, normal), dot(fig[1].xyz, normal), dot(fig[2].xyz, normal)));
           int slot = int(aMisc.x * 255. / 16. + .5); vTint = texelFetch(uBones, ivec2(${NS * 3} + slot, figRow), 0); if(slot == 0) vTint.rgb = vec3(1.); vTint.a = texelFetch(uBones, ivec2(${NS * 3}, figRow), 0).a; vSlot = float(slot); vSurf = vec3(aMisc.y, texelFetch(uBones, ivec2(${NS * 3}, figRow), 0).xy);`)
-        .replace('#include <begin_vertex>', 'vec4 fp = vec4(position, 1.); vec3 transformed = vec3(dot(fig[0], fp), dot(fig[1], fp), dot(fig[2], fp));');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vTint; varying vec3 vSurf; varying float vSlot;')
+        .replace('#include <begin_vertex>', 'vec4 fp = vec4(position, 1.); vec3 transformed = vec3(dot(fig[0], fp), dot(fig[1], fp), dot(fig[2], fp));')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nif(slot == 2) { vec4 hz = projectionMatrix * (mvPosition + vec4(0., 0., .008, 0.)); gl_Position.z = hz.z / hz.w * gl_Position.w; }');      // hair wins over the skin just under it, or foreheads break through close up
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vTint; varying vec3 vSurf; varying float vSlot; uniform float uSaloon;')
         .replace('#include <map_fragment>', /* glsl */`#include <map_fragment>
           if(vTint.a < .99 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) > vTint.a) discard;
           diffuseColor.rgb *= vTint.rgb; float isSkin = step(abs(vSlot - 1.), .5), isHair = step(abs(vSlot - 2.), .5), isShoe = step(6.5, vSlot);`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = isSkin > .5 ? .52 : isHair > .5 ? .55 : isShoe > .5 ? .42 : .88;')
         .replace('#include <aomap_fragment>', /* glsl */`float fao = mix(.25, 1., vSurf.x); reflectedLight.indirectDiffuse *= fao; reflectedLight.indirectSpecular *= fao * fao * (isSkin > .5 ? .7 : .5); reflectedLight.directDiffuse *= mix(.45, 1., smoothstep(0., .6, vSurf.x)); reflectedLight.directSpecular *= vSurf.x;
+          /* after dark the bus's own ceiling lights fall on whoever is inside it, less on the driver behind the cab door */
+          if (uSaloon > .01) { vec3 iw = (vec4(-vViewPosition, 0.) * viewMatrix).xyz + cameraPosition; vec2 ir = iw.xz - fxBus.xy; vec3 il = vec3(ir.x * fxBus.z - ir.y * fxBus.w, iw.y - fxBusDim.z, ir.x * fxBus.w + ir.y * fxBus.z);
+            float ii = (1. - smoothstep(fxBusDim.x - .25, fxBusDim.x - .1, abs(il.x))) * (1. - smoothstep(fxBusDim.y - .2, fxBusDim.y + .05, abs(il.z))) * step(.2, il.y) * step(il.y, fxBusDim.w); ii *= 1. - .85 * step(.3, il.z) * step(fxBusDim.x - 2.7, il.x);
+            reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1., .93, .82) * uSaloon * ii * fao * (.72 + .28 * inverseTransformDirection(normal, viewMatrix).y); }
           reflectedLight.indirectDiffuse += isSkin * diffuseColor.rgb * vec3(.10, .028, .014) * dot(reflectedLight.indirectDiffuse, vec3(1.));`)
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vSurf.z * vec3(.42, .58, .70) * (.25 + diffuseColor.rgb);');
     };
@@ -77,7 +82,7 @@ export class Rig {
     geos.forEach(([e, g, t, l], i) => { const id = put(g || geos[i + 1][1], g => l ? B.addGeometry(g, l.nv, l.ni) : B.addGeometry(g)); e.lod.push({ id, tris: t }); if (l) late.get(e.name).e = e; }); for (const [, g] of geos) g?.dispose();
     if (late.size) this.ctx.later('people', async () => {
       const raw = new Uint8Array(await gz('assets/people/people_near.bin.gz'));
-      await swapIn(this.ctx, [...late.values()].map(({ l, e }) => ({ busy: () => this.showing(e), put: () => { const g = shape(l, raw, 0); if (e.limb) this.hands(e, [g.attributes], e.tips); put(g, g => B.setGeometryAt(e.lod[0].id, g)); this.inside._visibilityChanged = true; late.delete(e.name); g.dispose(); } })));
+      await swapIn(this.ctx, [...late.values()].map(({ l, e }) => ({ busy: () => this.showing(e), put: () => { const g = shape(l, raw, 0); if (e.limb) this.hands(e, [g.attributes], e.tips); put(g, g => B.setGeometryAt(e.lod[0].id, g)); this.inside._visibilityChanged = true; late.delete(e.name); g.dispose(); } })), 4);      // four seconds and no more: the one still being shown may be talking to the driver, and the stand-in has a rough face
     });
     for (let i = 0; i < this.max; i++) { const id = B.addInstance(geos.length ? 0 : 0); B.setVisibleAt(id, false); this.free.push(this.max - 1 - i); }
     // people in the bus hang on its body, so they move with it whatever draws when. Same buffers, own instance list

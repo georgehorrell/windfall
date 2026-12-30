@@ -76,7 +76,7 @@ const NIGHT = /* glsl */`
     vec2 fxR = fxW.xz - fxBus.xy; vec3 fxL = vec3( fxR.x * fxBus.z - fxR.y * fxBus.w, fxW.y - fxBusDim.z, fxR.x * fxBus.w + fxR.y * fxBus.z );
     float fxIn = step( abs( fxL.x ), fxBusDim.x - .12 ) * step( abs( fxL.z ), fxBusDim.y - .10 ) * step( .25, fxL.y ) * step( fxL.y, fxBusDim.w - .15 );
     /* light that has bounced off lit streets plus town glow, so nothing outdoors at night is ever black */
-    float fxB = 1.3;
+    float fxB = 2.;
     if ( fxP.x > 0. && fxP.x < 1. && fxP.y > 0. && fxP.y < 1. ) {
       vec4 m = texture2D( fxLamp, fxP ); float fxQ = max( m.x, 1e-4 ); vec2 q = m.zw / fxQ; float up = sqrt( max( .06, 1. - dot( q, q ) ) );
       float hy = fxW.y - fxBusDim.z, edge = smoothstep( 0., .06, min( min( fxP.x, 1. - fxP.x ), min( fxP.y, 1. - fxP.y ) ) );
@@ -105,11 +105,11 @@ C.lights_fragment_begin = C.lights_fragment_begin.slice(0, DIR0) + '\n' + SUN + 
 C.lights_pars_begin += '\nuniform sampler2D fxLamp; uniform vec4 fxLampAt, fxBus, fxBusDim, fxBeam;\n';
 
 /* ---- wet-road reflections: define FX_WET on a MeshStandardMaterial and its mirror term looks into the last frame first ---- */
-export const R = { fxHist: { value: null }, fxHistVP: { value: new THREE.Matrix4() }, fxHistEye: { value: new THREE.Vector4(0, 0, 0, 0) } };
+export const R = { fxHist: { value: null }, fxHistVP: { value: new THREE.Matrix4() }, fxHistEye: { value: new THREE.Vector4(0, 0, 0, 0) }, fxHistNight: { value: 0 } };
 export const REFLECT = /* glsl */`
 #ifndef FX_REFLECT
 #define FX_REFLECT
-uniform sampler2D fxHist; uniform mat4 fxHistVP; uniform vec4 fxHistEye;
+uniform sampler2D fxHist; uniform mat4 fxHistVP; uniform vec4 fxHistEye; uniform float fxHistNight;
 /* five taps, each limited, so a thin branch or a lamp against the sky smears instead of sparkling */
 vec3 fxSoft( vec2 uv, float lod ) { vec2 o = exp2( lod ) * .75 / vec2( textureSize( fxHist, 0 ) ); vec3 m = vec3( fxHistEye.w );
   return ( min( textureLod( fxHist, uv, lod ).rgb, m ) * 2. + min( textureLod( fxHist, uv + vec2( 0., o.y * 2. ), lod ).rgb, m ) + min( textureLod( fxHist, uv - vec2( 0., o.y * 2. ), lod ).rgb, m ) + min( textureLod( fxHist, uv + vec2( o.x, 0. ), lod ).rgb, m ) + min( textureLod( fxHist, uv - vec2( o.x, 0. ), lod ).rgb, m ) ) / 6.; }
@@ -135,7 +135,9 @@ C.envmap_physical_pars_fragment += '\n#ifdef FX_WET\n' + REFLECT.replace('FX_REF
 C.lights_fragment_maps += /* glsl */`
 #if defined( FX_WET ) && defined( RE_IndirectSpecular )
   { vec3 fxWp = ( vec4( - vViewPosition, 0. ) * viewMatrix ).xyz + cameraPosition, fxRd = inverseTransformDirection( reflect( - geometryViewDir, normalize( mix( nonPerturbedNormal, geometryNormal, .07 ) ) ), viewMatrix );   /* mostly the smooth surface, or gravel turns lamps into sparkle */
-    if ( material.roughness < .6 ) { vec4 fxr = fxReflect( fxWp, normalize( fxRd ), material.roughness ); radiance = mix( radiance, fxr.rgb, fxr.a ); } }
+    if ( material.roughness < .6 ) { vec4 fxr = fxReflect( fxWp, normalize( fxRd ), material.roughness ); 
+      /* lamps and shop windows are drawn dimmer than life so that they keep their colour; on wet ground after dark their mirror image gets that back */
+      float fxm = max( fxr.r, max( fxr.g, fxr.b ) ); fxr.rgb *= max( 1., min( 1. + fxHistNight * smoothstep( .06, .5, fxm ), 1.6 / max( fxm, 1e-3 ) ) ); fxr.rgb *= min( 1., 2.4 / max( fxm, 1e-3 ) ); radiance = mix( radiance, fxr.rgb, fxr.a ); } }
 #endif
 `;
 

@@ -70,7 +70,7 @@ float gRough; vec3 gN; float gFlat; float gSoft, gBlade;`)
   float ld = leaf * (road ? .8 * (1. - smoothstep(.3, .95, d + (n2.b - .5) * .4)) + .03 : grass ? .85 : .2 + .75 * drift) + (road ? (1. - smoothstep(.05, .7, d)) * (.12 + leaf * .7) : grass ? .1 + leaf * .25 : leaf * .08) + (n2.a - .5) * .5 * step(.02, leaf) * (road ? 1. - smoothstep(.4, 1., d) : 1.);
   if (ld > .06 && vRot.z < .5 && k < 12.5) { vec2 lu = w / 1.35; float op = texture(uNrm, vec3(lu, 6.)).b, cut = 1. - texture2D(uNoise, w * .31).r * ld * 1.5; float q = smoothstep(cut, cut + .12, op); vec3 lc = texture(uAlb, vec3(lu, 6.)).rgb * vec3(.62, .62, .42); a = mix(a, lc * (.5 + .7 * n2.b), q); ro = mix(ro, .85, q); nk = mix(nk, .3, q); gSoft = max(gSoft, q); gBlade *= 1. - q; }
   // rain: dark, glossy, then standing water where it cannot drain
-  float por = road ? .5 : grass ? .72 : .55; a *= mix(1., por, uWet); ro = mix(ro, ro * (road ? .52 : grass ? .8 : .66), uWet);
+  float por = road ? .5 : grass ? .72 : .55; a *= mix(1., por, uWet); ro = mix(ro, ro * (road ? .34 : grass ? .8 : .5), uWet);
   gFlat = 0.;
   if (uWet > .01 && vRot.z < .5) { float low = ((road ? n2.g : n2.r) - .5) * 1.1 + (n1.a - .5) * .9 + (road ? (1. - smoothstep(.1, 1.3, d)) * .34 - wear * .3 : grass ? -1. : -.08) - (nr.x + nr.y - 1.) * .1;
     float px = length(fwidth(w)), e = .05 + px * .35, q = low - .30 - (1. - uWet) * .55, p = smoothstep(-e, e, q) * (1. - smoothstep(.15, .7, px) * .6); p *= smoothstep(.25, .5, uWet); ro = mix(ro, ro * .6, smoothstep(-.35, 0., q) * uWet); gFlat = p; a *= 1. - .45 * p; ro = mix(ro, .055, p); }

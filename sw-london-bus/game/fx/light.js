@@ -86,7 +86,7 @@ export async function create(ctx) {
     scene.environmentIntensity = clamp(st.lumSky / sky.baked.lumE, .5, 2) * (1.05 - .43 * w.ov);
     sd.copy(st.dir); if (sd.y < .035) { sd.y = .035; sd.normalize(); }
     env.sunDir.copy(st.dir); const sunL = .2126 * st.sun[0] + .7152 * st.sun[1] + .0722 * st.sun[2]; near.color.setRGB(st.sun[0], st.sun[1], st.sun[2]); near.intensity = 1; env.sunColor.copy(near.color);
-    env.night = st.night; L.on = sm(.42, .62, st.night); L.windows = sm(.12, .75, st.night);
+    env.night = st.night; L.on = sm(.42, .62, st.night); L.windows = sm(.12, .75, st.night); R.fxHistNight.value = 10 * L.on;
     /* luminances in cd/m2, squeezed so that night scenes keep colour in the lights */
     glow.window = soft(nits(130), 1.6) * (.25 + .75 * L.windows); glow.shop = soft(nits(260), 2.6); glow.lamp = L.on * soft(nits(9000), 14); glow.head = soft(nits(30000), 26); glow.tail = soft(nits(900), 3); glow.brake = soft(nits(5200), 9); glow.signal = soft(nits(4200), 8); glow.sign = soft(nits(1900), 3.4); glow.dash = soft(nits(60 + 240 * (1 - L.on)), .6);
     /* fog and streaming edge */

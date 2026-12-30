@@ -60,7 +60,10 @@ export function createMirrors(ctx, drive) {
     }` });
   function wetGlass(bus) { const parent = bus?.body || bus?.root; if (!parent) return; const w = bus.anchors?.wipers; if (w) w.forEach((a, i) => U.uPiv.value[i]?.set(a[2], a[1])); const src = bus.windscreen; let geo; if (src && src.geometry) geo = src.geometry; else { const x = (w ? w[0][0] : 5.44) - .17; geo = new THREE.PlaneGeometry(2.36, 1.62, 1, 1).rotateY(Math.PI / 2).translate(x, 1.86, 0); } glass = new THREE.Mesh(geo, mat()); if (src && src.geometry) { glass.position.copy(src.position); glass.quaternion.copy(src.quaternion); } glass.renderOrder = 20; glass.frustumCulled = false; parent.add(glass); glass.visible = false; }
   ctx.rehearse?.(() => { if (ctx.mods.bus && !glass) wetGlass(ctx.mods.bus); const G = new THREE.Group(), g = new THREE.PlaneGeometry(.1, .1), t = new THREE.DataTexture(new Uint8Array(4), 1, 1); t.needsUpdate = true; G.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: t, fog: false })), new THREE.Mesh(g, new THREE.MeshBasicMaterial({ fog: false, side: THREE.DoubleSide }))); return G; });   // and the mirrors themselves, which are made at the first look from the cab
+  /* a new shift: the glass as wet as the weather, and the wipers already going if it rains */
+  let fresh = 0; ctx.on('shift:start', () => { fresh = 3; });
   function rain(dt, bus) {
+    if (fresh && !--fresh) { const r = ctx.state.env.rain || 0; wetness = r; dry = 9; b.wipers = r > .6 ? 2 : r > .05 ? 1 : 0; }
     const e = ctx.state.env, set = b.wipers | 0; if (set || phase > 0) { const P = WIPE[set] || WIPE[1]; running = P; phase += dt / P; if (phase >= 1) phase = set ? phase % 1 : 0; dry = .5; } else { dry += dt; running = 0; }
     b.wipe = phase < .5 ? phase * 2 : 2 - phase * 2; b.wipePhase = phase; wetness += clamp((e.rain || 0) - wetness, -dt * .05, dt * .4); const on = b.cam === 'cab' && wetness > .01 && ctx.phase !== 'title' && ctx.phase !== 'menu'; if (glass) glass.visible = on; if (!on) return;
     if (!glass) wetGlass(bus); if (!glass) return;
