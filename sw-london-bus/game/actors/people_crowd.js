@@ -2,7 +2,7 @@
 import { Line, clamp, damp, wrapAngle, toCell, hyp } from '../core/geo.js';
 const G = 100, key = (a, b) => a * 4096 + b, RAD = { bench: .85, phone: .65, postbox: .42, cabinet: .6, bin: .4, wheelie: .5, cyclestand: .8, nameplate: .3, dirsign: .4 };
 const HOUR = [.06, .04, .03, .03, .04, .10, .28, .62, .95, .75, .72, .85, 1, .98, .88, 1, .98, 1, .95, .72, .55, .45, .36, .2, .06];
-const AT = {};
+const AT = {}, TWICK = [222, 1945];
 export class Crowd {
   constructor(W, data, riders) {
     Object.assign(this, { W, riders, paths: [], cells: new Map(), ends: new Map(), furn: new Map(), cross: null, t: 0, lx: 1e9, ly: 1e9, near: [], want: 0, walkers: new Set(), busy: new Set() });
@@ -33,7 +33,9 @@ export class Crowd {
     p.out[2] += dt; if (!this.goTo(p, p.out[0], p.out[1], 1.35, dt, .1) && p.out[2] < 12) return true; p.out = null; if (p.L && p.role === 'walk') { const n = this.line(p.L).nearest(p.x, p.y, p.s, 12); p.s = n.s; p.lat = p.latW = clamp(n.off, -9, 9); p.tick = 0; } return false;
   }
   /* ---- who is about */
-  hourly(h) { const i = Math.floor(h), t = h - i; return HOUR[i] * (1 - t) + HOUR[i + 1] * t; }
+  hourly(h) { const i = Math.floor(h), t = h - i; return (HOUR[i] * (1 - t) + HOUR[i + 1] * t) * (this.match() ? 1.8 : 1); }
+  match() { const c = this.W.ctx, s = c.state.shift, b = c.state.bus; return !!(s && s.match) && hyp(b.x - TWICK[0], b.y - TWICK[1]) < 1100; }                 // a match day, and near enough to the ground
+  fan() { return this.match() && this.W.R() < .45 ? this.W.pick(this.W.ready(['fan_m', 'fan_w'])) || null : null; }
   retarget(first) {
     const b = this.W.ctx.state.bus, x = b.x, y = b.y, R = 105, h = this.W.hour(); let sum = 0; this.near = []; for (const L of this.pathsNear(x, y, R)) { let n = 0; const P = L.p, l = P.length / 2; let m = 0; for (let i = 0; i < l; i += Math.max(1, l >> 4)) { n++; if (hyp(P[2 * i] - x, P[2 * i + 1] - y) < R) m++; } if (!m) continue; const w = L.busy / 100 * L.len * Math.max(.15, m / n); sum += w; this.near.push([L, w, sum]); }
     const cap = [24, 42, 60][this.W.ctx.quality.tier] ?? 42; this.sum = sum; this.want = Math.min(cap - Math.min(18, this.riders.onStreet()), Math.round(sum * .072 * this.hourly(h) * (this.W.rain() > .4 ? .7 : 1) + 2)); if (this.near.length && first) for (let i = 0; i < this.want * 5 && this.count() < this.want; i++) this.spawn(true);
@@ -46,7 +48,7 @@ export class Crowd {
     const h = W.hour(), res = L.busy < 30, k = W.R(), day = h > 7 && h < 19.5; let p;
     if (k < (res ? .09 : .035) && day && W.rig.variants.jogger_w) { p = W.make(W.R() < .6 ? 'jogger_w' : 'rower_m'); if (!p) return; p.jog = true; p.pace = 2.7 + W.R() * .5; }
     else if (k > .86 && L.busy > 45 && !W.rain()) { p = W.make(); if (!p) return; return this.stand(p, L, s, W.R() < .5); }
-    else p = W.make(); if (!p) return; this.join(p, L, s, W.R() < .5 ? 1 : -1); if (!first) { p.alpha = 0; }
+    else p = W.make(this.fan()); if (!p) return; this.join(p, L, s, W.R() < .5 ? 1 : -1); if (!first) { p.alpha = 0; }
     if (p.jog) return p;
     if (W.rain() > .12 && W.R() < .62 && !p.meta.kid) W.give(p, 'umbrella', 1, 'umbrella'); else this.habit(p);
     if (k > .55 && k < .74 || p.meta.kid) { const c = day && !p.meta.kid && !p.meta.old && W.rig.variants.kid && W.R() < .32, m = W.make(c ? 'kid' : p.meta.kid ? W.pick(W.ready(W.PUPIL)) : p.meta.old ? W.pick(W.ready(W.OLD)) : null); if (m) { this.walkers.add(m); m.mate = p; p.mate = m; m.role = 'mate'; m.side = W.R() < .5 ? 1 : -1; m.alpha = p.alpha; p.pace = Math.min(p.pace, m.pace * (c ? 1.35 : 1.05)); m.x = p.x; m.y = p.y; m.h = p.h; if (!c) this.habit(m, .5); } }

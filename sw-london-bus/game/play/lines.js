@@ -76,6 +76,10 @@ Student| Where do I change for Kingston?
 Man| This goes to {to}, yeah?
 Woman| Could you tell me when we get to the high street?
 Older man| Do I want the other side for {to}?
+Woman| Is this the right side for {to}?
+Man| Do you go past the station?
+Older man| Is it quicker to change?
+Tourist| How many stops to {to}?
 `,
 alight: `
 Cheers.
@@ -100,6 +104,16 @@ Man| Hang on, hang on, I'm getting off.
 Woman| Is this us? Yeah, this is us.
 Man| Sorry, this is me.
 Woman| Have you got everything? Where's your bag?
+Woman| Thank you. Night.
+Man| Cheers, thanks a lot.
+Woman| Lovely, thank you.
+Older woman| Thank you, dear.
+Man| Thanks, mind how you go.
+Teenager| Cheers, bye.
+Woman with a pushchair| Can someone get the front of this? Thank you.
+Older man| Give me a minute. I'm not very quick.
+Woman| Come on, before he shuts the doors.
+Man on phone| I'm just getting off now.
 `,
 'harsh:brake': `
 Whoa.
@@ -127,6 +141,11 @@ Older man| Let people sit down first.
 Teenager| I nearly fell over.
 Man standing| Sorry. Lost my balance.
 Woman| Someone's in a hurry.
+Man| Bloody hell, we're off.
+Older woman| Oh! I wasn't ready.
+Mum| Sit down before he goes. Too late.
+Woman| My coffee.
+Man standing| Give us a chance.
 `,
 'harsh:corner': `
 Ooh.
@@ -137,6 +156,12 @@ Older woman| Oh dear. Hold on.
 Teenager| Ow.
 Man| Watch it.
 Mum| Hold on tight.
+Man| That was a bit tight.
+Older man| Mind the corner.
+Woman| My bag's gone.
+Man standing| Sorry. That wasn't me, that was the bus.
+Woman| I feel a bit sick.
+Schoolgirl| Do that again!
 `,
 smooth: `
 Woman| Traffic's not bad today.
@@ -156,6 +181,10 @@ Woman on phone| Can you start without me? I'm still on the bus.
 Older man| They're never on time, these.
 Student| We should've got the earlier one.
 Woman| They won't see me if I'm late.
+Man| I could've walked it by now.
+Woman| Is there something going on up ahead?
+Older woman| The one before didn't turn up at all.
+Student| I've missed the start now.
 `,
 early: `
 Woman| Oh, we're early.
@@ -163,6 +192,8 @@ Man| We've made good time.
 Older woman| We'll only be sat there waiting now.
 Woman on phone| I'm nearly there. Are you ready?
 Man| I might get the earlier train.
+Older man| We're not normally here by now.
+Woman| Good. I can get a coffee.
 `,
 missed: `
 That was my stop.
@@ -200,6 +231,11 @@ Man| Bloody hell, careful.
 Teenager| Ow, my head.
 Older man| We're up on the pavement.
 Woman| That made me jump.
+Man| Was that us?
+Woman| Is the tyre all right?
+Older woman| What was that bump?
+Man standing| Bit close.
+Schoolboy| We went on the pavement!
 `,
 'runner:wait': `
 Runner| Thank you so much.
@@ -224,6 +260,10 @@ Woman| Did we just go through that?
 Older woman| That was a red light, wasn't it?
 Man| Oi!
 Older man| You've just gone through a red.
+Woman| Er, that was red.
+Man| Did he not see that?
+Teenager| He just went through a red light.
+Older man| There was a light there, driver.
 `,
 overspeed: `
 Woman| We're going a bit fast, aren't we?
@@ -232,6 +272,12 @@ Man| What's the limit along here?
 Older man| Slow down, will you?
 Mum| It's all right. Hold my hand.
 Teenager| We're actually flying.
+Woman| It's a twenty along here.
+Man| He's in a hurry.
+Older woman| What's the rush?
+Woman| There's a school along here, you know.
+Man on phone| We're going quite quick, actually. Ten minutes.
+Older man| There's a camera down here somewhere.
 `,
 horn: `
 Woman| What's the beeping for?
@@ -319,12 +365,20 @@ Older woman| No, I'm fine, I'm only going two stops.
 Teenager| I can't move.
 Woman| Sorry, is that your bag?
 Man| There's space at the back.
+Man| Can you all move down, please? There's loads of room.
+Woman| Can I sit there? Sorry. Thanks.
+Older man| You have it. I'm all right standing.
+Teenager| Someone's on my foot.
 `,
 empty: `
 Woman| It's dead today.
 Man| It was packed yesterday.
 Older man| Where is everybody?
 Woman| Let's sit at the front.
+Man| We've got it to ourselves.
+Woman| Is it always this quiet?
+Older woman| You can hear yourself think.
+Teenager| There's no one on here.
 `,
 rain: `
 Man| Look at that rain.
@@ -335,6 +389,14 @@ Woman| It didn't say rain.
 Teenager| I can't see anything out of this window.
 Older woman| We'll get soaked walking back.
 Man| It's meant to clear up later.
+Woman| My shoes are soaked.
+Man| I'm not going out in that again.
+Older woman| Is that your umbrella dripping?
+Woman| I only washed my hair this morning.
+Man| I should've brought a coat.
+Mum| Hood up when we get off.
+Woman| Can you shut that window? It's coming in.
+Older man| We needed it, I suppose.
 `,
 fog: `
 Woman| You can't see a thing.
@@ -342,6 +404,9 @@ Man| It's really thick, isn't it?
 Older man| Take it slowly in this.
 Woman| They'll be cancelling flights.
 Older woman| It was like this when I got up.
+Man| Where are we? I can't tell.
+Woman| Can he actually see where he's going?
+Man| I walked right past the stop in it.
 `,
 night: `
 Woman| I'm knackered.
@@ -351,6 +416,13 @@ Older woman| I don't like it getting dark so early.
 Man| I've got to be up at six.
 Young woman| What time do they shut?
 Young man| I'm starving.
+Woman| I'm going straight to bed.
+Man| Have you got your key?
+Woman on phone| I'm on the bus. Yeah. About ten minutes.
+Man| That was a good night, that.
+Woman| My feet are killing me.
+Man| I'm going to feel this tomorrow.
+Young woman| Is there anything open near you?
 `,
 clear: `
 Woman| It's turned out nice.
@@ -359,6 +431,14 @@ Older woman| I'm too hot in this coat.
 Man| We could walk the last bit.
 Woman| Sun's right in my eyes.
 Older man| It was meant to rain.
+Man| Not a cloud.
+Woman| It's nice when it's like this.
+Older woman| Cold in the shade, mind.
+Man| I can't see my phone, it's so bright.
+Older man| You can see for miles today.
+Woman| I'll sit this side, out of the sun.
+Woman| We should've eaten outside.
+Man| It'll be freezing tonight.
 `,
 'place:lock': `
 Woman| Shall we walk along the river after?
@@ -366,6 +446,12 @@ Man| Does it still flood down there?
 Woman| They were queuing out the door at that pub on Sunday.
 Boy| Can we go on the bridge?
 Older man| I used to fish down there.
+Woman| Is the café by the lock open?
+Man| Is that the footbridge?
+Older woman| The boats all went past here for Dunkirk.
+Woman| I'm not walking on that towpath in these shoes.
+Man| It's tidal up to here. After that it isn't.
+Mum| No, we're not feeding the swans. Not today.
 `,
 'place:teddington': `
 Woman| Didn't that use to be a bank?
@@ -376,6 +462,13 @@ Man| Is Bushy Park this way?
 Older man| That's the hospital, up there.
 Woman| I used to live just down that road.
 Mum| Do you want to go to the park or not?
+Woman| What's that going to be? It was a shoe shop.
+Man| Can you ring the bell? It's the next one.
+Older woman| I've got the hospital at three.
+Woman| Remind me to get milk.
+Man| There's another coffee place. That's about six now.
+Woman| Is the library open today?
+Older man| It's never as quiet as this at school time.
 `,
 'place:lab': `
 Man| What is that place?
@@ -383,6 +476,11 @@ Woman| That's the lab. My neighbour works there.
 Older man| They do the atomic clock in there.
 Man| It's massive. It goes right back to the park.
 Woman| Can you go in?
+Older woman| My husband did his apprenticeship there.
+Woman| Do they do tours?
+Boy| Is that where they keep the time?
+Man| They had an open day. It was good, actually.
+Woman| Is that the park wall?
 `,
 'place:strawberry': `
 Woman| Have you ever been in Strawberry Hill House?
@@ -391,6 +489,12 @@ Student| Is this the stop for uni?
 Student| I've not done the reading.
 Older woman| My friend volunteers at the house.
 Woman| We've just missed a train. It's half an hour now.
+Man| Is there parking at the university?
+Woman| We got married there. At the house.
+Student| I've got a lecture at two. I'm not going.
+Man| It's a nice little road, that.
+Older man| There used to be a pub on that corner.
+Student| Is it the next one for St Mary's?
 `,
 'place:twick': `
 Older man| There's a match on Saturday. You'll never get through Twickenham.
@@ -400,6 +504,12 @@ Woman| Can you just walk onto Eel Pie Island?
 Man| Do we get off here for the station?
 Older woman| It's always slow through here.
 Teenager| Can we get chips?
+Woman| Is that the river down there?
+Man| York House. They do weddings.
+Older woman| I used to get my wool in Church Street.
+Woman| We need to change here.
+Man| There's a statue garden down there. Naked ladies.
+Woman| Is the market on Saturdays?
 `,
 'place:marble': `
 Girl| Can we go to the playground?
@@ -408,6 +518,13 @@ Man| Is it free to go in, Marble Hill?
 Older man| They've done the house up nicely.
 Woman| I walk the dog over there.
 Man| I play football over there on Sundays.
+Woman| There's a café in the old stables.
+Man| The ferry goes over to Ham House.
+Girl| Is that the park with the big tree?
+Older woman| I never get off here. I should.
+Woman| Does the ferry take bikes?
+Man| It's a nice walk down to Richmond from here.
+Dad| Ten minutes at the playground. Then home.
 `,
 'place:bridge': `
 Tourist| Oh, look at the river.
@@ -415,6 +532,11 @@ Tourist| Quick, take a photo.
 Older man| It's the oldest one in London, this bridge.
 Woman| Is it high tide?
 Man| There's always a queue over here.
+Woman| Tide's right out.
+Man| It floods down there. You see the cars in it.
+Tourist| Is this the Thames?
+Older woman| I do like it over here.
+Man| Is that the pub that floods?
 `,
 'place:richmond': `
 Woman| Shall we just get off and walk?
@@ -424,6 +546,14 @@ Older woman| It's so expensive here now.
 Tourist| Is this for the deer park?
 Older man| We used to go to the theatre here.
 Woman| Shall we meet by the Green?
+Woman| Have you got the parking ticket?
+Man| I hate it here on a Saturday.
+Woman| Is that shop still there? The one with the lamps.
+Teenager| I'm meeting them outside the station.
+Older woman| I'll wait outside. You go in.
+Man| It's the Tube that's stuck, not the trains.
+Tourist| Where is the hill with the view?
+Woman| We could get the train from here.
 `,
 'place:kew': `
 Tourist| Which gate is it for the gardens?
@@ -433,12 +563,27 @@ Woman| I'm a member, I can get you in.
 Man| Bloody planes.
 Older woman| We went to the lights at Christmas. It was packed.
 Woman| Is this Kew Road?
+Man| Is it Kew Gardens or Kew Bridge you want?
+Woman| I'm only going to the retail park.
+Older man| The National Archives is down there.
+Woman| It's quicker to walk from here, honestly.
+Man| That junction's a nightmare.
+Older woman| They've got the orchids on.
 `,
 'place:sheen': `
 Man| Are the barriers down again?
 Older man| Are you getting off for the park?
 Mum| Shall we go and see the ducks?
 Woman| Traffic's awful since they shut Hammersmith Bridge.
+Woman| I'm only going to the post office.
+Man| Is it Mortlake you want, or Sheen?
+Older woman| The level crossing's always down.
+Woman| Are we near the park gate?
+Man| It's all estate agents along here.
+Older man| The boat race finishes just up there.
+Woman| You can't turn right there any more.
+Mum| No, the pond's the other way.
+Man| Is this still Sheen, or is it Barnes?
 `,
 'place:hamptonhill': `
 Woman| Which gate are we meeting at?
@@ -446,12 +591,25 @@ Older woman| We came to the theatre here. I can't remember what we saw.
 Man| Is the hardware shop still there?
 Mum| We might see the deer.
 Woman| I'd live here.
+Woman| Is the butcher's open on a Monday?
+Man| You can cut through to the park just there.
+Older man| I've lived here forty years.
+Woman| They do a nice breakfast in there.
+Teenager| There's literally nothing here.
+Woman| Did you see the stags last week? The noise of them.
 `,
 'place:hampton': `
 Woman| Is the pool open?
 Older man| That's the waterworks.
 Man| What's that little temple thing?
 Woman| Must be freezing, living on a boat.
+Woman| It's an outdoor pool. It's heated.
+Man| That's Garrick's house. The actor.
+Older woman| They had a swan on the road along here.
+Man| Is there still a ferry at Hampton?
+Mum| Can you see the boats?
+Woman| It's lovely along here till you get stuck.
+Older man| Those were all steam pumps, in there.
 `,
 'place:court': `
 Tourist| Is this the palace?
@@ -460,12 +618,22 @@ Woman| We came here with school.
 Man| Is it the last stop, Hampton Court?
 Older woman| I only want to see the gardens.
 Mum| Henry the Eighth lived there. You did him at school.
+Man| Is the ice rink up yet?
+Woman| There's a ghost in one of the corridors. They've got it on film.
+Tourist| How long do you need for the palace?
+Older man| Get off before the bridge if you want the station.
+Woman| Can you get to the park without paying?
 `,
 'place:fulwell': `
 Older man| That was a tram depot, that garage.
 Man| Is this Fulwell?
 Woman| He plays golf over there.
 Older man| My dad used to work at that bus garage.
+Woman| There's never anywhere to sit at that station.
+Man| Is it the garage we stop at?
+Older woman| It's all houses now, that side.
+Woman| My brother drives buses out of there.
+Man| It's two trains an hour from here.
 `,
 'place:stadium': `
 Man| There's the stadium.
@@ -553,6 +721,17 @@ Control| 490, is your ramp working now? OK. Thanks.
 Control| All drivers, lost phone. Check your seats at the end, please.
 Control| Nelson Road's down to one lane. Water works.
 Control| Radio check. Yeah, that's fine, thank you.
+Control| All drivers, set of keys found on the 281. If anyone asks.
+Control| 290, control. Can you check you've got the right blind up?
+Control| Ambulance on Heath Road. Give them some room, please.
+Control| R70, your next trip's cancelled. Come back to the garage, please.
+Control| All drivers, the lights are out at Hospital Bridge Road. Take care there.
+Control| 281, can you ring in when you get a break? Nothing urgent.
+Control| All drivers, scaffolding lorry on Staines Road. You can get past.
+Control| 267, you've got two behind you. Just carry on.
+Control| Sorry about that, somebody's leaning on their radio.
+Control| All drivers, roads might be slippery later. Take it steady.
+Control| 490, where are you now? OK. Thank you.
 `,
 'radio:late': `
 Control| {route}, you're running late. Make it up if you can, but don't rush.
@@ -560,11 +739,14 @@ Control| {route}, control. You're a few minutes down. Is it traffic?
 Control| {route}, you're down a few minutes. Just carry on.
 Control| {route}, you're behind time. There's another one not far behind you.
 Control| {route}, still showing late. Nothing you can do. Carry on.
+Control| {route}, there's a gap in front of you. You might be busy.
+Control| {route}, you're late. So's everyone. Carry on.
 `,
 'radio:early': `
 Control| {route}, you're running early. Wait at {next}, please.
 Control| {route}, control. You're ahead of time. Ease off a bit.
 Control| {route}, you're early. Hold at the next stop for a minute, please.
+Control| {route}, you're a bit ahead of time. Take it slowly.
 `,
 'radio:praise': `
 Control| {route}, you're doing fine. Thanks.
@@ -822,6 +1004,96 @@ Young man, two| I'll ring him.
 Woman| I shouldn't have had that last one.
 Her friend| Have you got work tomorrow?
 Woman| Nine o'clock.
+
+#area=court,hampton,hamptonhill
+Woman| Did you ever do the maze?
+Man| Once. We had to be let out.
+
+#area=court,hampton,hamptonhill
+Man| Is that the river again?
+Woman| It's the same river. It goes round.
+
+#area=court,hampton,hamptonhill
+Mum| What did you like best?
+Boy| The kitchen. And the toilets.
+
+#area=teddington,hamptonhill,lab
+#weather=rain
+Woman| Do you want to go through the park?
+Man| What, in this?
+Woman| It's only drizzle.
+
+#area=teddington,hamptonhill,lab
+Older woman| They've changed that shop again.
+Older man| What was it before?
+Older woman| I can't remember now.
+
+#area=kew,richmond
+Woman| Have you got the tickets?
+Man| I thought you had them.
+Woman| They're on your phone.
+
+#area=kew,richmond
+Man| It's one of those, isn't it, where you need a whole day.
+Woman| We've got till four.
+
+#area=richmond,sheen,kew
+Woman| Shall we get off and walk?
+Man| It's a mile and a half.
+Woman| We'd still be quicker.
+
+#area=richmond,sheen,kew
+Man| Is that a deer?
+Woman| That's a dog.
+
+#area=richmond,sheen,kew
+Woman on phone| I'm by the station. No, the other station.
+Woman on phone| North Sheen. Sorry. I'll come to you.
+
+#area=sheen
+Woman| Did you get the house?
+Man| No. Someone offered cash.
+Woman| Oh, I'm sorry.
+
+#area=sheen
+Older woman| Are the barriers down?
+Older man| They've been down ten minutes.
+Older woman| There hasn't even been a train.
+
+#area=sheen
+Mum| How was swimming?
+Girl| Cold.
+Mum| Did you put your face in?
+Girl| No.
+
+#area=marble,strawberry,twick
+Woman| Shall we get the ferry over?
+Man| Have you got any cash?
+Woman| No.
+Man| We'll walk round, then.
+
+#area=marble,strawberry,twick
+Man| Where did you park?
+Woman| I didn't. I'm on a bus.
+
+#area=lock,teddington,strawberry
+Man| Did they decide about the footbridge?
+Woman| It's still shut one side.
+Man| It's been like that ages.
+
+#area=lock,teddington,strawberry
+Woman| Is he still rowing?
+Older woman| Every morning. Six o'clock.
+Woman| Rather him than me.
+
+#area=fulwell,teddington
+Man| Are you on earlies this week?
+Woman| Lates. I'm on earlies next week.
+Man| I couldn't do it.
+
+#area=fulwell,teddington
+Woman| What did the doctor say?
+Older man| Come back in six weeks.
 
 #area=twick,strawberry,marble,stadium
 Man| Is there a match on this weekend?

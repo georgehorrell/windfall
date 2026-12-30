@@ -32,7 +32,7 @@ export async function create(ctx) {
   /* the cones of the road works event are the one thing on the script's list whose shader nothing else uses (tools/shader_sweep.mjs lists them) */
   if (ctx.rehearse && ctx.THREE) ctx.rehearse(() => { const T = ctx.THREE, g = new T.PlaneGeometry(.1, .1); g.setAttribute('color', new T.BufferAttribute(new Float32Array(12), 3)); const m = new T.InstancedMesh(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: .55 }), 1); m.setMatrixAt(0, new T.Matrix4()); m.castShadow = true; return m; });
   const LINES = parseLines(), CHATS = parseChats(), byTag = {}; for (const l of LINES) (byTag[l.tag] ||= []).push(l);
-  const rand = ctx.rand || Math.random, bus = ctx.state.bus, env = ctx.state.env, force = ctx.q && ctx.q.get && ctx.q.get('enc');
+  const rand = ctx.rand || Math.random, bus = ctx.state.bus, env = ctx.state.env; let force = ctx.q && ctx.q.get && ctx.q.get('enc');
   const pickOf = a => a[Math.floor(rand() * a.length)];
 
   /* ---------- memory between shifts ---------- */
@@ -82,7 +82,7 @@ export async function create(ctx) {
   let enc = null;                                            // the one in progress: {e, node, phase, t, open, handle, s, stop}
   const drops = [];                                          // staged things to clear away, with a deadline
   const hourIn = (h, w) => !w || (h >= w[0] && h <= w[1]) || (h + 24 >= w[0] && h + 24 <= w[1]);
-  const canStage = () => !!(ctx.mods.traffic && ctx.mods.traffic.spawnScripted);
+  const BEAST = new Set(['stag', 'deer', 'swan']), canStage = () => !!(ctx.mods.traffic && ctx.mods.traffic.spawnScripted);
   function weight(e, area, stop, road) {
     if (H.enc[e.id] === H.n || run.skip.has(e.id)) return 0;
     if (e.needs && !(H.flags[e.needs] < H.n)) return 0;
@@ -92,7 +92,7 @@ export async function create(ctx) {
     if (e.match !== undefined && e.match !== isMatch()) return 0;
     if (e.ahead && !stops().some((s, i) => i > stop && i <= run.to && e.ahead.test(s.name))) return 0;
     if (road ? e.at !== 'road' : e.at === 'road' && (!e.told || canStage())) return 0;
-    let w = e.w || 1; if (e.area) w *= 1.35;                 // local colour first
+    let w = e.w || 1; if (e.area) w *= 1.35; if (e.star && !H.enc[e.id]) w *= 2.5;                 // local colour first
     const last = H.enc[e.id]; if (last) { const gap = H.n - last, cool = e.cool ?? 3; w *= gap <= cool ? .02 : Math.min(1, .35 + gap / (cool * 3 + 3)); }
     return w;
   }
@@ -111,18 +111,19 @@ export async function create(ctx) {
   const owed = k => run.slots.length && run.slots[0] <= k;
   function begin(e, o) {
     enc = { e, node: 'start', phase: 'wait', t: 0, wait: o.wait ?? 2.2, open: null, ...o }; run.slots.shift(); run.sinceEnc = 0; run.count++;
-    H.enc[e.id] = H.n; save(); if (e.sfx) ctx.emit('sfx', { name: e.sfx }); ctx.emit('encounter', { id: e.id, on: true });
+    H.enc[e.id] = H.n; save(); if (e.sfx && !enc.beast) ctx.emit('sfx', { name: e.sfx }); ctx.emit('encounter', { id: e.id, on: true });
     if (e.at === 'stop' && e.actor && ctx.mods.people && ctx.mods.people.actor) try { enc.handle = ctx.mods.people.actor(e.actor, { route: run.route.id, stop: o.stop, board: true }); } catch (x) { ctx.warn('script actor', x); }
   }
   const letGo = h => { if (h) { try { h.release && h.release(); } catch (x) { ctx.warn('script release', x); } if (h.blocks) drops.push({ h, t: 25 }); } };   // a released actor is an ordinary passenger from then on
   function finish() {
-    if (!enc) return; const e = enc.e; if (enc.open) { const id = enc.open; enc.open = null; ctx.emit('dialog:end', { id }); }
+    if (!enc) return; const e = enc.e; if (enc.stay && enc.handle && enc.handle.decline) try { enc.handle.decline(); } catch (x) { ctx.warn('script decline', x); }                     // stay: they are not coming with us
+    if (enc.open) { const id = enc.open; enc.open = null; ctx.emit('dialog:end', { id }); }
     if (enc.answered && e.needs) { delete H.flags[e.needs]; } letGo(enc.handle); enc = null; save(); ctx.emit('encounter', { id: e.id, on: false });
   }
   const nodeOf = () => enc.told && enc.node === 'start' ? enc.e.told : enc.e[enc.node];
   function openDialog() {
     const n = nodeOf(); enc.open = enc.e.id + ':' + enc.node; enc.phase = 'ask'; enc.t = 0; talkT = 0; queue = queue.filter(q => q.pri >= 3);
-    ctx.emit('dialog', { id: enc.open, who: n[0], text: n[1], choices: n[2].map(c => ({ label: c.label })), timeout: 16 });
+    ctx.emit('dialog', { id: enc.open, who: n[0], text: n[1], choices: n[2].map(c => ({ label: c.label })), timeout: 16, road: !!enc.staged });
   }
   function answer(i, silent) {
     if (!enc || !enc.open) return; const n = nodeOf(), id = enc.open; let c = n[2][i]; if (!c) { c = n[2][n[2].length - 1]; silent = true; }
@@ -132,28 +133,31 @@ export async function create(ctx) {
     if (score && !(silent && score > 0)) ctx.emit('score', { delta: score, reason: score > 0 ? 'Good with people' : 'Could have gone better', tone: score > 0 ? 'good' : 'bad' });
     if (time && !enc.handle?.blocks) ctx.emit('time', { delta: time, reason: why });
     c.say.forEach(r => say(r[0], r[1], { pri: 4, ttl: 40 }));
-    if (c.set) H.flags[c.set] = H.n; if (c.clear) delete H.flags[c.clear]; if (c.mail) H.mail.push({ n: H.n, text: c.mail }); if (c.note) tally.notes.push(c.note);
+    if (c.stay === 'gone' && enc.handle && enc.handle.decline) enc.handle.decline('gone'); else enc.stay = c.stay;
+    if (c.free) { letGo(enc.handle); enc.handle = null; } if (c.set) H.flags[c.set] = H.n; if (c.clear) delete H.flags[c.clear]; if (c.mail) H.mail.push({ n: H.n, text: c.mail }); if (c.note) tally.notes.push(c.note);
     if (c.echo) run.echoes.push({ at: Math.min(run.at + c.echo.in, run.to - 1), ...c.echo });
+    enc.hold = clamp(2.5 + (time || 0) * .25, 3, 12.5);                                                                            // on the road the time a choice costs is spent for real
     enc.phase = 'reply'; enc.t = 0; enc.go = !silent && c.go || null; save();
   }
   ctx.on('dialog:choice', d => { if (enc && enc.open && d && d.id === enc.open) answer(d.index ?? -1, d.index < 0 || d.timeout); });
   function stepEncounter(dt) {
     if (!enc) return; const v = Math.abs(bus.v), talking = talkT > 0 || queue.some(q => q.pri >= 4); enc.t += dt; enc.life = (enc.life || 0) + dt;
-    if (enc.life > 180) { finish(); return; }                // whatever happened, it is over now
+    if (enc.life > 180 && !(enc.staged && enc.phase === 'wait')) { finish(); return; }                // whatever happened, it is over now
     if (enc.staged && enc.phase === 'wait') {
-      const d = enc.s - bus.s; if (d < -8 || enc.life > 150) { finish(); return; }
-      if (d > 45) { enc.near = 0; return; } enc.near = (enc.near || 0) + dt;
+      if (enc.beast && !enc.handle) { if ((enc.look = (enc.look || 0) - dt) <= 0) { enc.look = .25; putBeast(); } if (!enc) return; }
+      const d = enc.s - bus.s; if (d < -8 || enc.life > 400) { finish(); return; }
+      if (d > 45 || !enc.handle) { enc.near = 0; return; } if (!enc.near) enc.life = Math.min(enc.life, 60); enc.near = (enc.near || 0) + dt;
       if (v < 2 && bus.horn && enc.e.horn !== undefined) { openDialog(); answer(enc.e.horn); return; }
       if (v < .3) { enc.still = (enc.still || 0) + dt; if (enc.still > .8) openDialog(); } else enc.still = 0;
       if (enc.near > 60) finish(); return;
     }
     if (enc.phase === 'wait') {
       if (v > 1) { if (enc.t > .5) { run.slots.unshift(run.at); delete H.enc[enc.e.id]; run.skip.add(enc.e.id); run.count--; finish(); } return; }   // pulled away before it started: try again later
-      if (enc.t > enc.wait && talkT <= 0) openDialog(); else if (enc.t > 14) openDialog(); return;
+      if (enc.t > enc.wait && talkT <= 0 && (!enc.handle || enc.handle.there !== false || enc.t > 10)) openDialog(); else if (enc.t > 14) openDialog(); return;
     }
     if (enc.phase === 'ask') { if (v > 2.2) answer(-1, true); else if (enc.t > 17.5) answer(-1, true); return; }
     if (enc.phase === 'reply') {
-      if (enc.staged && !enc.freed && enc.t > 3) { enc.freed = true; letGo(enc.handle); enc.handle = null; }
+      if (enc.staged && !enc.freed) { if (enc.t < enc.hold) return; enc.freed = true; letGo(enc.handle); enc.handle = null; }
       if (talking && enc.t < 40) return;
       if (enc.go && v < .3 && enc.e[enc.go]) { enc.node = enc.go; enc.go = null; openDialog(); return; } finish();
     }
@@ -166,8 +170,19 @@ export async function create(ctx) {
     if (!br && !(owed(k + 1) && k + 1 < run.to || force && !run.forced)) return;
     const w = sumW(area, k + 1, true), o = sumW(run.areas[k + 1], k + 1, false); if (!w || rand() > (br ? .7 : 1.5 * w / (w + o)) && !force) return;
     const s = spot(a, b, br ? run.bridge : null); if (s === null) return; const e = choose(area, k + 1, true); if (!e) return;
+    if (BEAST.has(e.kind)) { if (!owed(k + 1)) run.slots.unshift(k + 1); begin(e, { staged: true, beast: true, handle: null, s, stop: k + 1, end: b }); return; }
     let h = null; try { h = ctx.mods.traffic.spawnScripted(e.kind, { route: run.route.id, s, hold: true }); } catch (x) { ctx.warn('script stage', x); } if (!h) return;
     if (!owed(k + 1)) run.slots.unshift(k + 1); begin(e, { staged: true, handle: { blocks: true, release: () => h.release && h.release(), remove: () => h.remove && h.remove() }, s, stop: k + 1 });
+  }
+  /* An animal walks into the road when the bus is close enough to see it, behind the car in front if there is one, so the driver has it in view and not the back of a queue. */
+  function putBeast() {
+    const T = ctx.mods.traffic, r = run.route, d = enc.s - bus.s; if (d > 125) return; let lead = Infinity;
+    try { for (const o of T.obstaclesNear ? T.obstaclesNear(bus.x, bus.y, 135) : []) { if (o.parked || !o.kind) continue; const q = r.drive.nearest(o.x, o.y, bus.s + 60, 90); if (Math.abs(q.off) < 1.7 && q.s > bus.s + 4 && q.s < lead) lead = q.s; } } catch (x) { ctx.warn('script lead', x); }
+    let at = null; if (lead > enc.s + 14) { if (d < 95) at = enc.s; } else if (lead - 14 - bus.s > 45 && enc.s - lead < 45) at = lead - 14; if (at === null && d < 50) at = enc.s; if (at === null) return;
+    let h = null, a = null; const ahead = enc.e.kind === 'swan' ? 7.5 : 3.5; try { h = T.spawnScripted(enc.e.kind, { route: r.id, s: at, hold: true }); } catch (x) { ctx.warn('script stage', x); } if (!h) { finish(); return; }
+    try { a = ctx.mods.people && ctx.mods.people.actor && ctx.mods.people.actor(enc.e.kind, { route: r.id, s: at + ahead, off: 3, herd: 9 }); if (a && a.walkTo) { const p = r.drive.at(at + ahead); a.walkTo(p.x, p.y); } } catch (x) { ctx.warn('script beast', x); }
+    enc.s = at; if (enc.e.sfx) ctx.emit('sfx', { name: enc.e.sfx });
+    enc.handle = { blocks: true, release: () => { h.release && h.release(); a && a.release && a.release(); }, remove: () => h.remove && h.remove() };   // the animal itself goes when it is out of sight
   }
   function spot(a, b, want) {                                 // clear road: away from stops, signals and crossings, and far enough ahead not to appear out of nothing
     const net = ctx.mods.net, id = run.route.id, ok = s => { if (s - a < 70 || b - s < 60 || s - bus.s < 75) return false; for (const f of ['nextSignal', 'nextCrossing']) { const q = net && net[f] && net[f](id, s - 45); if (q && q.s !== undefined && q.s < s + 30) return false; } return true; };
@@ -237,7 +252,7 @@ export async function create(ctx) {
     if (r < .5) { const c = fresh(CHATS.filter(c => (!c.area || c.area.includes(area)) && (!c.hours || hourIn(h, c.hours)) && (!c.match || isMatch()) && (!c.weather || env.rain > .2))); if (c) { c.rows.forEach(l => say(l.who, l.text, { pri: 1, ttl: 60, kind: 'passenger' })); return; } }
     if (r > .75 || area === 'bridge') { const l = pick('place:' + area); if (l) { say(l.who, l.text); return; } }
     const t = [w === 'fog' ? 'fog' : env.rain > .2 ? 'rain' : w === 'clear' && h > 8 && h < 16.5 && 'clear', env.night > .5 && 'night', sh.standing > 4 && 'full', n < 4 && 'empty', run.late > 200 && (late > 180 ? 'late' : late < -75 && 'early')].filter(Boolean);
-    const tag = t.length ? pickOf(t) : 'place:' + area; if (tag === 'late' || tag === 'early') run.late = 0; const l = pick(tag, 'place:' + area); if (l) say(l.who, l.text);
+    const tag = t.length && rand() < .55 ? pickOf(t) : 'place:' + area; if (tag === 'late' || tag === 'early') run.late = 0; const l = pick(tag, 'place:' + area); if (l) say(l.who, l.text);
   }
 
   function update(dt) {
@@ -269,6 +284,6 @@ export async function create(ctx) {
     return { grade: G, title: g[2], pct: Math.round(pct), headline: one(R.HEAD[G]), remarks: rem, text: rem.join(' '), quote: { who: q[0], text: q[1] }, notes: t.notes.slice() };
   }
 
-  return { update, report, linesFor: (tag, n = 1) => { const o = []; while (o.length < n) { const l = pick(tag); if (!l) break; o.push({ who: l.who, text: fill(l.text) }); } return o; },
+  return { update, report, force(id) { force = id; if (run) run.forced = false; },                                    // force: the test pages' way to ask for one encounter linesFor: (tag, n = 1) => { const o = []; while (o.length < n) { const l = pick(tag); if (!l) break; o.push({ who: l.who, text: fill(l.text) }); } return o; },
     get encounter() { return enc && { id: enc.e.id, phase: enc.phase }; }, get count() { return run ? run.count : 0; }, get plan() { return run && run.slots.slice(); }, history: H, tags: Object.keys(byTag) };
 }

@@ -112,11 +112,11 @@ export function createMenu(ctx, act) {
   function duty(p) {
     act.preview(p, duties);
     const mk = () => {
-      const r = ctx.data.routes[p.route], list = el('ol', { class: 'd-stops scroll' }), times = el('div'), sign = el('span');
+      const r = ctx.data.routes[p.route], rugby = r.stops.some(s => s.i >= p.from && s.i <= p.to && /^York Street/.test(s.name)), list = el('ol', { class: 'd-stops scroll' }), times = el('div'), sign = el('span');
       const draw = () => { const T = act.timetable(p); sign.textContent = 'Sign on ' + hhmm(duties.hour); list.replaceChildren(...r.stops.slice(p.from, p.to + 1).map(s => el('li', {}, el('time', {}, hhmm(duties.hour + (s.i === p.from ? T[s.i].dep : T[s.i].arr) / 3600)), el('i'), el('span', {}, cleanStop(s.name), cleanLetter(s.letter) ? el('small', {}, cleanLetter(s.letter)) : null)))); };
       const set = (k, v) => { duties = { ...duties, [k]: v }; store.set('duty', duties); act.preview(p, duties); draw(); }; draw();
       return panel('duty', el('div', { class: 'd-card' }, el('div', { class: 'd-head' }, routeChip(p.route), el('div', {}, el('b', {}, 'towards ' + r.to), sign)), list),
-        el('div', { class: 'd-side' }, head('Your duty', `${p.to - p.from + 1} stops, ${km(act.length(p))}, about ${act.minutes(p)} minutes`), el('div', { class: 'rows' }, row('Time', TIMES, () => duties.hour, v => set('hour', v), { wrap: true }), row('Weather', WEATHER, () => duties.weather, v => set('weather', v), { wrap: true })), btn('Start driving', () => act.start({ ...p, ...duties }), { id: 'go', first: true, class: 'hero' }), mkHints([['A', 'Start'], ['B', 'Back']])));
+        el('div', { class: 'd-side' }, head('Your duty', `${p.to - p.from + 1} stops, ${km(act.length(p))}, about ${act.minutes(p)} minutes`), el('div', { class: 'rows' }, row('Time', TIMES, () => duties.hour, v => set('hour', v), { wrap: true }), row('Weather', WEATHER, () => duties.weather, v => set('weather', v), { wrap: true }), rugby ? row('Match day', yn, () => !!duties.match, v => set('match', v), { note: 'Rugby at Twickenham' }) : null), btn('Start driving', () => act.start({ ...p, ...duties, match: rugby && !!duties.match }), { id: 'go', first: true, class: 'hero' }), mkHints([['A', 'Start'], ['B', 'Back']])));
     };
     show({ name: 'duty', e: mk(), back: () => { back(); act.preview(null); } });
   }

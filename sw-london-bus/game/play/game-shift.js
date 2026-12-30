@@ -3,7 +3,7 @@ import { clamp, rng, hash2 } from '../core/geo.js';
 import { Score, kerbMark, alignMark, lateMark } from './game-score.js';
 import { mph, cleanStop, hhmm } from './ui-kit.js';
 
-const DWELL = 22, FIRST = 28;
+const DWELL = 22, FIRST = 28, MATCH = /York Street|Poulett|Lebanon|Popes Grotto|Richmond Station|George Street/;   // where the crowd gets on after a match at Twickenham
 /* Arrival and departure times in seconds from sign-on. Pace allows for lights, traffic and a careful driver. */
 export function timetable(route, from, to) {
   const T = []; let t = 0;
@@ -13,6 +13,14 @@ export function timetable(route, from, to) {
   }
   return T;
 }
+
+/* What control says when something goes wrong. A run goes through each list from a random place, so nothing is heard twice until all of it has been. */
+const CONTROL = {
+  missed: [k => `You've missed ${k}. Let them off at the next one, please.`, k => `You didn't stop at ${k}. Somebody wanted that one.`, k => `Driver, that was ${k}. You've got people who needed to get off.`, k => `${k}, driver. You've gone past it. Next stop will have to do.`, k => `I've had a call about ${k}. Did you not hear the bell?`],
+  passed: [k => `You've gone past people waiting at ${k}.`, k => `There were people at ${k}, driver.`, k => `Did you see them at ${k}? They'll have to wait for the next one now.`, k => `You didn't pick up at ${k}. Please stop if they've got their hand out.`],
+  off: [() => "You're off route. Turn round when it's safe, or I can put you back on it.", () => "You've come off the route again. Turn round when you can, or ask me to put you back.", () => 'Driver, that\'s not the way. Find somewhere to turn, or I can put you back on it.', () => "You've gone wrong somewhere. I can put you back on the route if you're stuck."],
+  back: [() => "OK, you're back on route.", () => "That's it. You're back on it now.", () => 'Right, I can see you on the route again. Thanks.', () => "Good. Carry on from there."],
+};
 
 export class Shift {
   constructor(ctx, o) {
@@ -25,7 +33,7 @@ export class Shift {
     const df = anc && anc.doorFront; this.door = d(ctx.mods.drive && ctx.mods.drive.doorOffset) || d(df && (df.position ? df.position.x : df.x)) || this.front - 1.35;
     // riders: a busy, uneven little world. Everyone waiting has somewhere to be.
     const h = o.hour, peak = Math.exp(-((h - 8.3) ** 2) / 1.5) + Math.exp(-((h - 16.6) ** 2) / 5) + .35, big = /Lock|Broad|Richmond|York|Station|Kingston|Kew|Hammersmith/;
-    this.waiting = []; for (let i = o.from; i < o.to; i++) { let k = Math.round((big.test(r.stops[i].name) ? 4.2 : 1.7) * (peak + .25) * (.45 + this.R() * 1.1)); if (n <= 9 || i === o.from) k = Math.max(1, k); this.waiting[i] = clamp(k, 0, 10); }
+    this.waiting = []; for (let i = o.from; i < o.to; i++) { let k = Math.round((big.test(r.stops[i].name) ? 4.2 : 1.7) * (peak + .25) * (.45 + this.R() * 1.1) * (o.match && MATCH.test(r.stops[i].name) ? 2 : 1)); if (n <= 9 || i === o.from) k = Math.max(1, k); this.waiting[i] = clamp(k, 0, 10); }
     this.aboard = []; const start = Math.round(3 + this.R() * 6 * peak); for (let i = 0; i < start; i++) this.aboard.push({ ...this.rider(o.from), t: 60 });
     this.pub = ctx.state.shift = { route: o.route, from: o.from, to: o.to, next: o.from, served: [], late: 0, score: 0, mood: this.score.mood, aboard: this.aboard.length, standing: 0, bell: false, seed: o.seed, clock: o.hour, atStop: false, match: !!o.match };
     this.ex = null; this.spawned = new Set(); this.unsub = []; this.pull = null; this.appr = null; this.served = 0; this.boardedTotal = 0;
@@ -38,6 +46,7 @@ export class Shift {
     on('courtesy', e => { this.give(e.points || 30, e.reason || 'Courteous driving', 2); this.score.note('courtesy'); });
     on('bus:placed', () => { this.farS = 0; this.lastA = 0; this.quiet = 1.2; });
   }
+  control(key, k) { const l = CONTROL[key], c = this.ctl ||= {}; c[key] = c[key] === undefined ? this.R() * l.length | 0 : c[key] + 1; return l[c[key] % l.length](k); }
   end() { this.done = true; for (const f of this.unsub) f(); }
   rider(at) { const left = this.to - at; const k = left <= 1 ? 1 : 1 + Math.floor(Math.pow(this.R(), .8) * Math.min(left, 14)); return { dest: Math.min(this.to, at + k), t: 0, stands: this.R() < .12 }; }
   give(n, why, mood = 0) { this.ctx.emit('score', { delta: n, reason: why, tone: 'good' }); if (mood) this.ctx.emit('mood', { delta: mood, reason: why }); }
@@ -99,7 +108,7 @@ export class Shift {
   overCarry(list, i) { for (const p of list) p.dest = Math.min(this.to, i + 1); this.score.fault('care', 10); this.score.note('bellIgnored'); this.take(-60, this.pub.bell ? 'Bell ignored' : 'Missed their stop', -10); }
   miss() {
     const i = this.pub.next, want = this.aboard.filter(p => p.dest <= i), wait = this.waiting[i] || 0, k = cleanStop(this.stops[i].name);
-    if (want.length || wait) { this.ctx.emit('stop:missed', { stop: i }); this.score.mark('stops', 0); this.score.note('missed'); if (want.length) this.overCarry(want, i); else this.take(-50, 'Passed people waiting', -6); this.ctx.emit('say', { who: 'Control', kind: 'control', text: want.length ? `You've missed ${k}. Let them off at the next one, please.` : `You've gone past people waiting at ${k}.` }); }
+    if (want.length || wait) { this.ctx.emit('stop:missed', { stop: i }); this.score.mark('stops', 0); this.score.note('missed'); if (want.length) this.overCarry(want, i); else this.take(-50, 'Passed people waiting', -6); this.ctx.emit('say', { who: 'Control', kind: 'control', text: this.control(want.length ? 'missed' : 'passed', k) }); }
     else this.give(10, 'Nobody waiting, straight on');
     // after a wander off route several stops may have gone by at once: one telling-off is enough
     const b = this.ctx.state.bus; let j = i + 1; while (j < this.to && this.stops[j].s - b.s - this.door < -24) { this.score.mark('stops', 0); this.score.note('missed'); for (const p of this.aboard) if (p.dest <= j) p.dest = j + 1; j++; }
@@ -124,7 +133,7 @@ export class Shift {
     /* signals: only if nobody else reports them */
     this.signal(b, v);
     /* on route */
-    const off = Math.abs(b.off || 0); this.off = off > 11 ? this.off + dt : Math.max(0, this.off - dt * 3); const away = c.mods.drive ? !!b.offroute : this.offOn ? off > 7 : this.off > 1.6; if (!this.offOn && away) { this.offOn = true; c.emit('offroute', { on: true }); this.fault('offroute', 8, -40, 'Off route', 20, -5); c.emit('say', { who: 'Control', kind: 'control', text: "You're off route. Turn round when it's safe, or I can put you back on it." }); } else if (this.offOn && !away) { this.offOn = false; this.off = 0; c.emit('offroute', { on: false }); c.emit('say', { who: 'Control', kind: 'control', text: "OK, you're back on route." }); }
+    const off = Math.abs(b.off || 0); this.off = off > 11 ? this.off + dt : Math.max(0, this.off - dt * 3); const away = c.mods.drive ? !!b.offroute : this.offOn ? off > 7 : this.off > 1.6; if (!this.offOn && away) { this.offOn = true; c.emit('offroute', { on: true }); this.fault('offroute', 8, -40, 'Off route', 20, -5); c.emit('say', { who: 'Control', kind: 'control', text: this.control('off') }); } else if (this.offOn && !away) { this.offOn = false; this.off = 0; c.emit('offroute', { on: false }); c.emit('say', { who: 'Control', kind: 'control', text: this.control('back') }); }
     /* stuck: no ground made for a while with nothing to wait for */
     if (Math.abs(b.s - this.farS) > 6) { this.farS = b.s; this.prog = 0; } else if (this.phase === 'run' || this.ready && b.doors < .05 && c.mods.input && c.mods.input.axes.throttle > .25) this.prog += dt * (c.mods.input && c.mods.input.axes.throttle > .25 && v < .3 ? 4 : 1);
     this.stuck = this.prog > 45;
