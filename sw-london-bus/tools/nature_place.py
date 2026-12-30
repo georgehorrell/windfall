@@ -83,7 +83,7 @@ if os.environ.get('NO_AVENUE'): AVENUE, ISLAND, BEDS = AVENUE[:1], [], []; EDGES
 # nothing of ours inside or right before the landmark buildings (outlines from the buildings survey, 2026): strips either side of a line, and single plants (x, y, radius)
 KEEP_STRIP = [((3129.8, 4210.6), (3135, 4172.4)), ((3130, 4211.6), (3152.3, 4214.1)), ((3151.6, 4216.7), (3124.6, 4213.9)), ((3135.2, 4171.6), (3119.6, 4169.7)), ((3118.0, 4172.7), (3133, 4174.8))]      # footbridge at Manor Circus: its deck and stairs came back as crowns
 KEEP_AREA = [((-1122.7, -2520.1), (-1135.2, -2510.2), (-1140.8, -2517.7), (-1128.5, -2527.3)), ((6623, 6071.5), (6640.5, 6057), (6648, 6066), (6645, 6080), (6638, 6087))]      # canopies of the two petrol stations, Hampton Court Road and Castelnau: open tarmac 6 m round them
-KEEP_SPOT = [(357.1, -231.4, 1.5), (193, -278, 5), (3131.7, 4181.0, 1.5), (3131.6, 4176.4, 1.5), (3160.6, 4172.2, 1.2), (1868.6, 3473.1, 1.2), (1673.5, 3110.1, 1), (1663.4, 3106.6, 1), (1659.3, 3124.6, 1), (1673.2, 3131.9, 1), (1722.5, 3152.4, 3.5)]      # fire station doors, the store at the Quadrant, Tower House, the cinema at Richmond Bridge
+KEEP_SPOT = [(-624.7, -379.8, 3), (357.1, -231.4, 1.5), (193, -278, 5), (3131.7, 4181.0, 1.5), (3131.6, 4176.4, 1.5), (3160.6, 4172.2, 1.2), (1868.6, 3473.1, 1.2), (1673.5, 3110.1, 1), (1663.4, 3106.6, 1), (1659.3, 3124.6, 1), (1673.2, 3131.9, 1), (1722.5, 3152.4, 3.5)]      # fire station doors, the store at the Quadrant, Tower House, the cinema at Richmond Bridge
 KEEP_LINE = [((362, -1), (362, -1.2), 4.),((-765.8, -2834.1), (-769.7, -2840.1), .6), ((1723.2, 3146.4), (1723.2, 3151.8), 1.)]      # walls stop at the Trophy Gates; plain pavement before the cinema
 NEWKERBS = False                                     # tools/survey/manor.json fits the new kerbs at the crossroads: until those are in, only its trees that stand right under both
 def shop_yards(f=None):
@@ -91,9 +91,12 @@ def shop_yards(f=None):
     f = f or ROOT + '/tools/survey/shop_list.json'; A = []
     if not os.path.exists(f): return [], []
     d = json.load(open(f))
-    for q in d['shops']:
+    more = os.path.join(os.path.dirname(f), 'keep_clear.json')      # pubs and the like that are not shops but have no front garden
+    for q in d['shops'] + (json.load(open(more))['shops'] if os.path.exists(more) else []):
         a, b, n = np.array(q['front'][:2]), np.array(q['front'][2:]), np.array(q['out']); u = (b - a) / (np.hypot(*(b - a)) + 1e-9) * .5; k = max(1.5, q['kerb'])
         A.append(Polygon([a - u - n * .3, b + u - n * .3, b + u + n * k, a - u + n * k]).buffer(0))
+    g = os.path.join(os.path.dirname(f), 'shop_corners.json')      # the second street wall and the corner itself of the shops at corners
+    if os.path.exists(g): A += [Polygon(z['poly']).buffer(0) for z in json.load(open(g))['zones']]
     return A, [(q['x'], q['y']) for q in d['houses_again']]
 class Place:
     def __init__(s):
