@@ -35,6 +35,8 @@ XR = (427, -129)                                                        # the cr
 def missing(): return [m for f in ('lidar', 'lidar_barnes') if os.path.exists(f'{ROOT}/tools/survey/{f}.json.gz') for m in load(f'tools/survey/{f}.json.gz')['missing']]
 # Castelnau and Rocks Lane, Barnes: front boundaries house by house from the Mapillary ride of 2026 by athuler (CC BY-SA 4.0). Metres on the 33 inbound, side (+1 left): (s0, s1, side, type, height, seed);
 # the gaps for gates and drives stay where the ground has them. Type numbers as in nature_survey.py; 'open' = no boundary
+# R68 s 0-3900: fronts the photos show open (centre of the house; the last is a row from one centre to another)
+OPEN = [(-962, -2633), (-1085, -2544), (-1736, -2080), (-1878, -2006), (-2079, -1928), (-2077, -1845), (-2027, -1669), (-2030, -1674), (-2006, -1641), (-1969, -1285), (-1965, -1297), (-1962, -1309), (-1960, -739), (-1922, -613), (-1928, -625), (-1801, -389), (-1744, -352), (-1728, -321)]; OPEN_ROW = ((-2039, -1708), (-2042, -1720))
 BARNES = [(0, 118, 1, 'open', 0, 0), (118, 151, 1, 0, 1.9, 199), (151, 184, 1, 1, 2.3, 199), (184, 223, 1, 11, 1.7, 7), (223, 252, 1, 2, 2., 40), (252, 284, 1, 1, 1.9, 199), (284, 348, 1, 1, 1.4, 199), (348, 412, 1, 1, 1.6, 162), (412, 430, 1, 3, 1.3, 199), (430, 500, 1, 1, 1.5, 162), (500, 550, 1, 11, 1.7, 6), (550, 602, 1, 2, 2.4, 40),
     (602, 636, 1, 0, 1.5, 199), (636, 702, 1, 0, 1.5, 199), (702, 734, 1, 8, 1.4, 0), (734, 852, 1, 3, 1.4, 199), (852, 900, 1, 0, 1.1, 199), (900, 968, 1, 11, 1.6, 9), (968, 1014, 1, 1, 1.9, 199), (1014, 1048, 1, 1, 1.5, 199), (1048, 1098, 1, 0, 1.5, 199), (1098, 1152, 1, 2, 1.7, 40), (1152, 1240, 1, 'open', 0, 0),
     (0, 74, -1, 'open', 0, 0), (74, 100, -1, 2, .9, 40), (100, 152, -1, 'open', 0, 0), (152, 196, -1, 1, 1.1, 199), (196, 208, -1, 8, 1.3, 2), (208, 254, -1, 0, .9, 199), (254, 300, -1, 2, 1.2, 40), (300, 356, -1, 0, 1.1, 199), (356, 424, -1, 8, .8, 2), (424, 562, -1, 2, 1.3, 40), (562, 604, -1, 0, 1.2, 199), (680, 762, -1, 4, 1.7, 12), (762, 792, -1, 8, 1.2, 2),
@@ -56,8 +58,10 @@ class Place:
         s.fr = []
         for x0, y0, x1, y1, tk, _, shop, _, bd in load('game/data/buildings/fronts.json.gz')['fronts']:
             a, b = np.array([x0, y0]) / 10, np.array([x1, y1]) / 10; t = (b - a) / (np.hypot(*(b - a)) + 1e-9); n = np.array([t[1], -t[0]]) * (tk / 10 + .5); s.fr.append((Point(*(a + b) / 2), Polygon([a - t * .4, b + t * .4, b + t * .4 + n, a - t * .4 + n]).buffer(0), shop, bd))
+        z = shapely.union_all([*[Point(q).buffer(1.2) for q in OPEN], LineString(OPEN_ROW).buffer(1.5)]); op = [g for g in s.B if z.contains(g.centroid)]; print('open fronts', len(op), 'of', len(OPEN), '+ row')
+        s.fr = [(c, a, sh, 'open' if any(g.distance(c) < .7 for g in op) else bd) for c, a, sh, bd in s.fr]
         s.ft = STRtree([q[0] for q in s.fr]); s.out = collections.defaultdict(lambda: dict(t=[], f=[], s=[])); s.pts = collections.defaultdict(list)
-        s.sst = STRtree(s.w.sv.strips)
+        s.sst = STRtree(s.w.sv.strips); s.ras, s.shut = {}, None; s.D68 = LineString(xy(load('game/data/drives.json.gz')['R68-in']['line']))
     # ---- queries
     def road(s, x, y, r=12):
         """(distance to the carriageway, direction to it); negative inside"""
@@ -328,28 +332,33 @@ class Place:
             if os.path.exists(f): b = gzip.open(f).read(); w = struct.unpack('<11I', b[:44])[9]; r = np.frombuffer(b[len(b) - w - 250000:len(b) - w], 'u1').reshape(500, 500)
             s.ras[cx, cy] = r
         r = s.ras[cx, cy]; return 255 if r is None else int(r[int((y - cy * 250) * 2), int((x - cx * 250) * 2)])
+    def gates(s, V, a, b, sg):
+        """a wall from a to b along the line of V, side sg: the pieces that stay when drives and paths of the ground are left open; a front paved from side to side gets one gap of 3 m"""
+        if s.shut is None: s.shut = shapely.union_all([a_.buffer(.3) for _, a_, sh, bd in s.fr if sh or bd == 'open'] or [Polygon()]); shapely.prepare(s.shut)
+        D = np.arange(a, b, .5); K = []; out = []
+        for d in D:
+            q = V.back(d, sg); nn = V.frame(d)[2]
+            K.append(2 if q is None or s.shut.contains(Point(*q)) else int(s.behind(*(q + nn * sg * 1.2)) in (0, 1, 2, 3, 4, 5, 6, 12)))
+        i = 0
+        while i < len(K):                                                     # runs of paving
+            j = i
+            while j < len(K) and K[j] == K[i]: j += 1
+            if K[i] == 1 and j - i > 12: K[i:j] = [0] * 2 + [1] * 6 + [0] * (j - i - 8)
+            if K[i] == 1 and j - i < 2: K[i:j] = [0] * (j - i)
+            i = j
+        i = 0
+        while i < len(K):
+            j = i
+            while j < len(K) and (K[j] == 0) == (K[i] == 0): j += 1
+            if K[i] == 0 and j - i > 2: out.append((D[i], D[j - 1]))
+            i = j
+        return out
     def fill33(s):
         """Barnes: the walls of BARNES along the back of the footway, open where the ground has a drive or a path; a front paved from side to side gets one gap of 3 m"""
-        V, n, s.ras = s.sv, 0, {}; keep, V.L, V.lines, done, V.done = V.L, s.D33, [], V.done, {1: [], -1: []}; shut = shapely.union_all([a.buffer(.3) for c, a, sh, bd in s.fr if (sh or bd == 'open') and s.b33.contains(c)] or [Polygon()])
+        V, n = s.sv, 0; keep, V.L, V.lines, done, V.done = V.L, s.D33, [], V.done, {1: [], -1: []}
         for a, b, sg, ty, h, sd in BARNES:
-            if ty == 'open': continue
-            D = np.arange(a, b, .5); K = []
-            for d in D:
-                q = V.back(d, sg); nn = V.frame(d)[2]
-                K.append(2 if q is None or shut.contains(Point(*q)) else int(s.behind(*(q + nn * sg * 1.2)) in (0, 1, 2, 3, 4, 5, 6, 12)))
-            i = 0
-            while i < len(K):                                                 # runs of paving
-                j = i
-                while j < len(K) and K[j] == K[i]: j += 1
-                if K[i] == 1 and j - i > 12: K[i:j] = [0] * 2 + [1] * 6 + [0] * (j - i - 8)
-                if K[i] == 1 and j - i < 2: K[i:j] = [0] * (j - i)
-                i = j
-            i = 0
-            while i < len(K):
-                j = i
-                while j < len(K) and (K[j] == 0) == (K[i] == 0): j += 1
-                if K[i] == 0 and j - i > 2: V.run(D[i], D[j - 1], sg, ty, h, sd)
-                i = j
+            if ty != 'open':
+                for u, v in s.gates(V, a, b, sg): V.run(u, v, sg, ty, h, sd)
         for ty, h, sd, P in V.lines:
             for a in np.arange(0, LineString(P).length, 40):
                 c = shapely.ops.substring(LineString(P), a, a + 40); m = c.interpolate(.5, normalized=True); cx, cy = math.floor(m.x / 250), math.floor(m.y / 250)
@@ -381,16 +390,41 @@ class Place:
         for k, o in s.out.items():
             cx, cy = map(int, k.split('_')); G += [LineString(P) for a in o['f'] if len(P := [(cx * 250 + a[i] / 10, cy * 250 + a[i + 1] / 10) for i in range(3, len(a) - 1, 2)]) > 1]
         T = STRtree(G)
+        near, cut = s.D68, 0; PD = load('data/survey/paths.json.gz'); Q = [LineString([(a, b), (c, d)]).buffer(w / 200 + .12 if w else .7, cap_style='flat') for w, a, b, c, d in PD]; QT = STRtree(Q); near = near.union(s.D33); PL = STRtree([LineString([q[1:3], q[3:]]) for q in PD]); DL = STRtree([LineString([q[1:3], q[3:]]) for q in PD if not q[0]])
+        for k, o in s.out.items():                                             # no wall inside a house along the routes, none across a door path
+            cx, cy = map(int, k.split('_')); F = []
+            if near.distance(box(cx * 250, cy * 250, cx * 250 + 250, cy * 250 + 250)) > 45: continue
+            for a in o['f']:
+                g = LineString(P) if len(P := [(cx * 250 + a[i] / 10, cy * 250 + a[i + 1] / 10) for i in range(3, len(a) - 1, 2)]) > 1 else None
+                if g is None or near.distance(g) > 45: F.append(a); continue
+                z = [Q[i] for i in QT.query(g, 'intersects')] + [b for i in s.bt.query(g) if (b := s.B[i].buffer(-.05)).intersection(g).length > .5]
+                if not z: F.append(a); continue
+                cut += 1; d = g.difference(shapely.union_all(z))
+                F += [a[:3] + [round((v - (cx if i % 2 == 0 else cy) * 250) * 10) for i, v in enumerate(np.array(l.coords).ravel())] for l in getattr(d, 'geoms', [d]) if l.length > .7]
+            o['f'] = F
+        print('walls cut from houses and door paths', cut)
+        soft = lambda x, y: s.behind(x, y) not in (0, 1, 2, 3, 4, 5, 6, 12); door = moved = 0
+        for k, o in s.out.items():                                             # a tree in a front garden stands beside the path, not on it
+            cx, cy = map(int, k.split('_'))
+            for a in o['t']:
+                x, y = cx * 250 + a[0] / 10, cy * 250 + a[1] / 10
+                on = len(PL.query(Point(x, y), 'dwithin', .75)) > 0
+                if (soft(x, y) and not on) or s.routes.distance(Point(x, y)) > 55 or s.foot(x, y) < .8 or s.bdist(x, y) > 7: continue
+                w = [(e, u, v) for e in (.7, 1.1, 1.5, 1.9, 2.4) for h in range(12) for u, v in [(x + e * math.cos(h * .524), y + e * math.sin(h * .524))] if not len(PL.query(Point(u, v), 'dwithin', .8)) and soft(u, v) and soft(u + .4, v) and soft(u - .4, v) and s.bdist(u, v) > .9 and s.foot(u, v) > .6 and 0 <= u - cx * 250 < 250 and 0 <= v - cy * 250 < 250]
+                if w: a[0], a[1] = round((w[0][1] - cx * 250) * 10), round((w[0][2] - cy * 250) * 10); moved += 1
         for k, o in s.out.items():
             cx, cy = map(int, k.split('_')); keep = []
             for a in o['s']:
-                x, y = cx * 250 + a[0] / 10, cy * 250 + a[1] / 10; q = s.road(x, y, 8) if len(T.query(Point(x, y), 'dwithin', 4)) else None
+                x, y = cx * 250 + a[0] / 10, cy * 250 + a[1] / 10
+                if len(DL.query(Point(x, y), 'dwithin', .6)): door += 1; continue
+                if s.routes.distance(Point(x, y)) < 60 and s.bdist(x, y) < 1. and not all(soft(x + u, y + v) for u, v in ((.45, 0), (-.45, 0), (0, .45), (0, -.45))) and soft(x, y): door += 1; continue      # hard ground right before a house: a door
+                q = s.road(x, y, 8) if len(T.query(Point(x, y), 'dwithin', 4)) else None
                 if q and q[0] > 0:
                     l = math.hypot(q[1], q[2]) or 1; u, v = q[1] / l, q[2] / l
                     if len(T.query(LineString([(x, y), (x - u * 4, y - v * 4)]), 'intersects')) and not len(T.query(LineString([(x, y), (x + u * q[0], y + v * q[0])]), 'intersects')): n += 1; continue
                 keep.append(a)
             o['s'] = keep
-        print('shrubs off the footway', n)
+        print('shrubs off the footway', n, 'from doors', door, '| trees off paths', moved)
 def main():
     import shapely.ops
     s = Place(); s.known(); s.street(); s.parks_(); keys = sorted(s.keys())

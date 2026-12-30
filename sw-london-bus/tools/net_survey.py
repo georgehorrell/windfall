@@ -12,7 +12,7 @@ from nature_place import Place
 from nature_survey import Survey
 P = Place(); S = Survey(P); T = 1000; CELL = 250; cnt = collections.Counter()
 zone, shops, route = S.zonel.buffer(18), shapely.ops.substring(S.L, 4940, 5760).buffer(18), S.L.buffer(60); [shapely.prepare(g) for g in (zone, shops, route)]
-IN = [(zone, {'bollard', 'cyclestand', 'postbox', 'phone', 'guardrail', 'bench'}), (shops, {'wheelie'}), (route, {'postbox', 'phone', 'cyclestand'}), (S.hill, {'bollard'}), (S.george, {'lamp'})]
+IN = [(zone, {'bollard', 'cyclestand', 'postbox', 'phone', 'guardrail', 'bench'}), (shops, {'wheelie'}), (route, {'postbox', 'phone', 'cyclestand'}), (S.hill, {'bollard'}), (S.george, {'lamp'}), (S.bridge, {'lamp', 'bollard'})]
 NET = os.environ.get('NET_DIR', ROOT + '/game/data/net'); GF = os.environ.get('NET_GUESS', ROOT + '/data/net_guess.json.gz')      # other places for a trial
 new = collections.defaultdict(list); RL = shapely.STRtree([Point(o['x'], o['y']) for o in S.furn if o['kind'] == 'lamp']); old = json.load(gzip.open(GF)) if os.path.exists(GF) else {}; kept = {}
 for o in S.furn:

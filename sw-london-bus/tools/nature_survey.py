@@ -25,8 +25,10 @@ FIX_CLEAR += [(6144, 6182, -1), (7530, 7564, 1), (7583, 7704, -1), (7850, 7936, 
 # planting: s0, s1, side, from and to behind the footway, spacing, kinds (nature_garden_build.js), size from and to
 FIX_BEDS = [(6282, 6330, -1, .8, 4.5, 1.2, (9, 7, 5, 1, 6, 9), .7, 1.5), (6272, 6316, 1, .8, 2.4, 1.5, (6, 6, 5), 1.7, 2.5), (7506, 7537, -1, .8, 2.4, 1., (6, 5, 6, 3), 1.7, 2.6), (7583, 7703, -1, .8, 3.4, 1.1, (6, 5, 3, 2, 7, 6), 1.1, 2.3),
     (7852, 7936, -1, .8, 2.2, 1.4, (6, 5, 8), 1.5, 2.5), *[(a, b, 1, .7, 2.2, 1.2, (5, 7, 8, 3, 0), .6, 1.3) for a, b in ((7875, 7884), (7888, 7898), (7902, 7914))]]
+FIX_BEDS += [(616, 660, 1, .8, 3., 1.3, (6, 5, 9, 7, 6), 1.8, 3.), (666, 702, 1, .8, 3., 1.3, (6, 5, 9, 7), 1.7, 2.8), (712, 760, 1, .7, 2.4, 1.2, (6, 9, 5), 1.7, 2.5)]      # shrubs over the garden walls of Hampton Court Road (Mapillary, RyanBush, 2026)
 FIX_RINGS = [(-191, 1041, 3.4, 1.7, 1.2)]                                      # raised bed of dry stone with yellow shrubs in the point of Waldegrave Road (Mapillary 2817765628531255): x, y, half length, half width, direction
 FIX_ROWS = [(6272, 6316, 1, 2.6, 4.2, ('conifer', 'evergreen', 'conifer'), 8, 12.5)]          # trees in a row: s0, s1, side, behind the footway, spacing, species, height from and to (Commons 130353326)
+FIX_ROWS += [(620, 629, 1, 2.2, 3., ('evergreen',), 5.5, 7.)]      # the dark clump beside the white house
 # Sheen Road, metres along the drive line of the 33 inbound (Mapillary 273803621110441, 1163156070777332, 1442353169433997, 1068103236932929, 1357906461259842, 498373198023699, 2553373184956533, 4393044427395988): s0, s1, side, type, height, seed
 SHEEN = [(5996, 6012, -1, WALL, 1.9, 199), (6016, 6046, -1, HEDGE, 2., 40), (6050, 6085, -1, WALL, 1.4, 163), (6062, 6086, 1, WALLHEDGE, 1.1, 163), (6092, 6114, -1, WALLRAIL, 1.4, 161), (6203, 6217, -1, WALLRAIL, 1.7, 161), (6218, 6236, -1, WALLHEDGE, 1.2, 163)]
 # the corner of the public house in Cross Deep, s 7690 (Commons 110244223, 2011): the low forecourt wall runs on round the corner to a pier, then the entrance, then the wall of the terrace: x, y
@@ -35,12 +37,11 @@ SHEEN_BEND = [(2921.6, 3512.6), (2918.8, 3505.4), (2913.4, 3498.), (2906.2, 3491
 # s 0-5095, Hampton Court to Broad Street, from the Mapillary drive of 2 July 2026 (CC BY-SA 4.0) and the Commons photos in data/survey/street_photos.json.
 # (s0, s1, side, behind the footway, type, height, seed); type None = open ground, nothing invented there. IRON seed: height of the brick below in decimetres, +40 for red brick
 IRON, RUBBLE, BANK, POSTS = 11, 12, 13, 10
-WEST = [(425, 818, -1, .35, POSTS, 1., 1), (830, 856, -1, .35, POSTS, 1., 1), (858, 894, -1, .1, IRON, 2.1, 44), (440, 468, 1, 0, RENDER, 1., 2), (478, 512, 1, 0, WALLHEDGE, 1.2, 163), (522, 560, 1, 0, WALL, 1.5, 163),
+WEST = [(425, 818, -1, .35, POSTS, 1., 1), (830, 856, -1, .35, POSTS, 1., 1), (858, 894, -1, .1, IRON, 2.1, 44), (440, 468, 1, 0, RENDER, 1., 2), (478, 512, 1, 0, WALLHEDGE, 1.2, 163), (522, 560, 1, 0, WALL, 1.5, 163), (566, 612, 1, 0, FENCE, 1., 12), (615, 625, 1, 0, WALL, 1.4, 199),
     (626, 662, 1, 0, WALL, 1.9, 199), (664, 704, 1, 0, WALL, 1.6, 199), (710, 736, 1, 0, WALLHEDGE, 1.5, 199), (738, 764, 1, 0, WALL, 2., 199), (776, 842, 1, 0, None, 0, 0),
     (846, 886, 1, 0, HEDGE, 1.7, 40), (890, 926, 1, 0, WALL, 1.8, 199), (1002, 1032, 1, 0, WALL, 1.2, 163), (1036, 1062, 1, 0, DARK, 1., 0), (1066, 1110, 1, 0, RUBBLE, 1.7, 0), (1112, 1468, 1, 0, None, 0, 0), (1470, 1522, 1, .2, POSTS, .8, 1), (1524, 1722, 1, 0, None, 0, 0),
     (1502, 1610, -1, 0, IRON, 2.3, 10), (1612, 1762, -1, 0, WALL, 2.7, 199), (1774, 1796, -1, 0, WALL, 1.4, 199), (1799, 1894, -1, 0, WALL, 2.8, 199), (1726, 1744, 1, 0, WALL, 2.2, 199), (1746, 1800, 1, 0, WALL, 2., 198), (1832, 1896, 1, .3, IRON, 1.3, 0),
     (2016, 2046, -1, 0, RENDER, 1.9, 2), (2632, 2928, -1, 0, WALL, 2.1, 199), (2640, 2920, 1, 0, HEDGE, 1.7, 40), (2976, 3084, -1, 0, WALL, 1.9, 199), (2972, 3052, 1, .4, POSTS, .6, 1), (3236, 3284, -1, 0, FENCE, 2.1, 12)]
-WEST_ON = False                                        # the Hampton Court set waits for the buildings there
 WEST_BANK = [(898, 1118, -1), (1184, 1498, -1)]      # cobbled bank at the kerb with a grey timber fence on top, the footway behind it: s0, s1, side
 WEST_POSTS = [(128, 262, 3.1)]                       # Hampton Court Bridge: black posts along both kerbs, spacing
 # the same for the 33 through Barnes (metres on the 33 inbound; photos of 2026 by athuler, CC BY-SA 4.0): where no house front carries the boundary
@@ -108,8 +109,7 @@ class Survey:
         for a, b, sg, back, ty, h, sd in FIX_BACK:
             k = len(s.lines); s.run(road(a), road(b), sg, ty, h, sd)
             if back: s.lines[k:] = [(t, h_, d_, [tuple(np.array(q) + n * sg * back) for q in P for _, _, n in [s.frame(s.L.project(Point(*q)))]]) for t, h_, d_, P in s.lines[k:]]
-        if WEST_ON: s.west(road)
-        s.common()
+        s.west(road); s.common()
         s.beds = []
         for a, b, sg, d0, d1, step, kinds, z0, z1 in FIX_BEDS:
             for i, d in enumerate(np.arange(a, b, step * .55)):
@@ -142,11 +142,12 @@ class Survey:
         full = [w for w in WEST if w[4] is not None] + [(*b, 0, 0, 0, 0) for b in WEST_BANK]; Z = shapely.union_all([s.strip(a, b, *sorted((sg * 2.5, sg * 13))) for a, b, sg, *_ in WEST if not (sg < 0 and a in (425, 830))]); L = []
         for ty, h, sd, P in s.lines:
             g = LineString(P).difference(Z); L += [(ty, h, sd, list(q.coords)) for q in getattr(g, 'geoms', [g]) if q.length > .6]
-        s.lines = L
+        s.lines = L; n0 = len(L)
         for a, b, sg, back, ty, h, sd in WEST:
             a, b = road(a), road(b); s.done[sg].append((a, b))
             if ty is None: continue
-            k = len(s.lines); s.run(a, b, sg, ty, h, sd)
+            k = len(s.lines)
+            for u, v in (s.P.gates(s, a, b, sg) if sg > 0 and ty not in (IRON, POSTS) else [(a, b)]): s.run(u, v, sg, ty, h, sd)
             if back: s.lines[k:] = [(t, h_, d_, [tuple(np.array(q) + n * sg * back) for q in P for _, _, n in [s.frame(s.L.project(Point(*q)))]]) for t, h_, d_, P in s.lines[k:]]
         for a, b, sg in WEST_BANK:
             part = []
@@ -169,7 +170,7 @@ class Survey:
             for sg in (1, -1):
                 q = s.kerb(d, sg, 2.5)
                 if q is not None: nn = s.frame(d)[2]; s.furn.append(dict(kind='lamp', x=round(q[0], 2), y=round(q[1], 2), h=round(math.atan2(-nn[1] * sg, -nn[0] * sg), 3), style='heritage', height=4.6))
-        print('west: lines', len(s.lines) - len(L), 'bridge posts', n)
+        print('west: lines', len(s.lines) - n0, 'bridge posts', n)
     # ---- photo surveys: three hands, three layouts
     def photo(s, d):
         S = d.get('section', {}); z = S if isinstance(S, list) else S.get('s') if isinstance(S, dict) else None

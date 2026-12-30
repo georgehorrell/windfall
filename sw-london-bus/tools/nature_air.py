@@ -1,4 +1,4 @@
-"""What the laser saw of the street trees on the R68, drive line s 5095-8800, for tools/nature_place.py. python3 tools/nature_air.py <work folder of tools/photo_aerial.py>
+"""What the laser saw of the street trees on the R68, drive line s 0-8800, for tools/nature_place.py. python3 tools/nature_air.py <work folder of tools/photo_aerial.py>
 Add 33 for route 33 through Barnes (s 0-2450): trees_33.json.gz and canopy_33.json.gz.
 Writes data/survey/canopy_r68.json.gz: top = highest return of 2022 within 1 m, in steps of .2 m, one byte per metre (row 0 is the south edge, 255 = no data);
 dense = share of a crown where the last return is still in the crown. The winter laser goes through bare twigs, so dense crowns are evergreens and conifers.
@@ -10,7 +10,7 @@ import scipy.ndimage as ndi
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from net_common import load, xy, ROOT
 import photo_aerial as P
-S0, S1, REACH = 5095, 8800, 26; B33 = len(sys.argv) > 2 and sys.argv[2] == '33'
+S0, S1, REACH = 0, 8800, 26; B33 = len(sys.argv) > 2 and sys.argv[2] == '33'
 class Two(P.Cells):
     """Barnes has no first return of 2022 here: the higher of the April 2012 survey and the 2022 last return stands in for it. Neither tells a crown by what the laser saw under it,
     so a crown is what is uneven on top and stands clear of a building; below it the ground is taken as seen"""
