@@ -4,6 +4,7 @@ import math,collections,json,gzip,os
 import numpy as np, shapely
 from shapely.geometry import Polygon,LineString,Point,box
 from shapely.strtree import STRtree
+import ground_places as GP
 WHITE,YELLOW,PATCH,TAR,COVER,ROUND,GULLY,TACT,TACTR,BUFF,STUD=range(11)
 _G={}
 def glyphs(txt,h,w):
@@ -245,6 +246,13 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
         if ok(q): o.text(q[0],q[1],h-math.pi/2,'BUS STOP',.62,4.4,YELLOW,215)
     # ---- yellow lines beside the kerb, gullies
     kr=S.intersection(box(x0-3,y0-3,x0+253,y0+253)) if not S.is_empty else S
+    cell=box(x0,y0,x0+250,y0+250); noy=shapely.union_all([p for e,p in GP.along(GP.NOYELLOW)]); eds=[(e,p) for e,p in GP.along(GP.EDGE) if p.intersects(cell)]
+    for e,p in eds:                                             # solid white line of a cycle lane
+        for ls in shapely.get_parts(shapely.intersection(S.buffer(-e[4],quad_segs=3).simplify(.03).boundary,p)):
+            if ls.geom_type!='LineString' or ls.length<8: continue
+            c=np.array(shapely.segmentize(ls,6.).coords)
+            for a,b in zip(c,c[1:]):
+                if o.own((a[0]+b[0])/2,(a[1]+b[1])/2) and not shapely.contains_xy(CZ,*((a+b)/2)): o.seg(2,a,b,.15,WHITE,205)
     for r,ins in((0,.28),(1,.42)):
         B=S.buffer(-ins,quad_segs=3).simplify(.03).boundary
         for ls in shapely.get_parts(B):
@@ -259,7 +267,7 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
                 if r==0:                                       # gullies about every 25 m
                     q=math.floor(hsh(round(c[k][0]*4),round(c[k][1]*4))*7)
                     if q==0 and L>1.2: o.rect(3,x,y,math.atan2(*(c[k+1]-c[k])[::-1]),.5,.42,GULLY,int(hsh(x*9,y*9)*255))
-                if shapely.contains_xy(CZ,x,y) or shapely.contains_xy(CG,x,y) or shapely.contains_xy(BY,x,y): continue
+                if shapely.contains_xy(CZ,x,y) or shapely.contains_xy(CG,x,y) or shapely.contains_xy(BY,x,y) or shapely.contains_xy(noy,x,y): continue
                 if len(sv.IT.query(Point(x,y).buffer(.9),'intersects')): continue
                 town=s.town_at(j); nm=s.links[j][1].get('name','x'); dm=min((math.hypot(m['x']-x,m['y']-y) for m in M if m['rank']>=2),default=99)
                 yes=town>.45 or dm<11 or (hw in MAINHW and hsh(sum(map(ord,nm)),round(s.links[j][0]))<.45)

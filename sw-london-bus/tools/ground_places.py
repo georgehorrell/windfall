@@ -34,5 +34,30 @@ PAVED=[('TARMAC',.79,[(463,-13),(478,-34),(490,-47),(497,-56),(516,-47),(530,-42
  ('TARMAC',1.3,[(-893.5,-3033),(-897.5,-3045),(-900,-3060),(-901,-3090),(-907,-3090),(-907,-3062),(-903.5,-3045),(-899.5,-3031)]),      # service road before the shops opposite, grass between it and the main road
  ('FLAGS',1.3,[(-899.5,-3031),(-903.5,-3045),(-907,-3062),(-907,-3090),(-921,-3084),(-914,-3062),(-909,-3052),(-909,-3049),(-906.5,-3041),(-903.5,-3033),(-904,-3029)]),
  ('ROUGH',1.3,[(-861,-3000),(-845,-3000),(-845,-3055),(-858,-3057),(-858,-3037),(-865,-3016)]),      # fenced building site at the bridge end, and the footway before it
- ('FLAGS',1.3,[(-872,-3015),(-865,-3000),(-861,-3000),(-865,-3016),(-858,-3037),(-858,-3050),(-864,-3050),(-862,-3037)])]
+ ('FLAGS',1.3,[(-872,-3015),(-865,-3000),(-861,-3000),(-865,-3016),(-858,-3037),(-858,-3050),(-864,-3050),(-862,-3037)]),
+ ('FLAGS',1.3,[(-874,-2992),(-892,-2996),(-895,-3012),(-896,-3030),(-880,-3031),(-876,-3016)]),      # wide paving before the steps at the bridge end (photos 2026)
+ ('FLAGS',1.3,[(-862,-3000),(-852,-3000),(-850,-2987),(-858,-2985)]),
+ ('FLAGS',-1.36,[(-1980,-812),(-1964,-812),(-1960,-795),(-1956,-775),(-1980,-775)]),      # paved court with trees in brick beds
+ ('FLAGS',0,[(3653,3789),(3693,3789),(3693,3807),(3653,3807)]),
+ ('TOWN',0,[(2526.4,3579.5),(2519.5,3579.7),(2507.5,3578.9),(2483.7,3576.1),(2465.9,3573.4),(2434.5,3567.0),(2432.1,3578.7),(2463.5,3585.2),(2481.9,3588.0),(2506.3,3590.8),(2519.8,3591.7),(2526.8,3591.5)]),
+ ('FLAGS',.99,[(6722.4,6180),(6723.9,6179),(6733,6193),(6729,6195.5),(6722.6,6191.2),(6717.3,6183.2)])]      # paving up to the shops at 33-in s 6116-6190      # light paving before the corner building (air photo)
 if _o.path.exists(_f): PAVED+=[(k,a,[(x/10,y/10) for x,y in zip(q[::2],q[1::2])]) for k,a,q in _j.load(open(_f)).get('paved',[])]      # in front of Barnes' shops
+
+# footways and kerbside lines as photos of 2026 show them, along a drive line: (route, from, to metres, side l/r/b as driven, kind)
+FOOT=[('R68-out',12950,13040,'l','BRICK'),('R68-out',13040,13205,'l','FLAGS'),('R68-out',12860,14395,'r','TARMAC'),('R68-out',13205,13830,'l','TARMAC'),('R68-out',13830,13900,'l','FLAGS'),('R68-out',13900,14395,'l','TARMAC'),
+ ('33-in',1480,1600,'l','TARMAC'),('33-in',2060,2460,'b','TARMAC')]
+NOYELLOW=[('R68-out',13830,14395,'l')]          # none painted here
+EDGE=[('R68-out',13940,14285,'l',1.7)]           # a solid white line this far from the kerb: the cycle lane
+def along(it,w=14):
+    """[(entry, outline)] of the strip beside a drive line on the entry's side"""
+    import gzip,numpy as np
+    from shapely.geometry import LineString
+    from shapely.ops import substring
+    global _D
+    try: _D
+    except NameError: _D=_j.load(gzip.open(_o.path.join(_o.path.dirname(_o.path.abspath(__file__)),'../game/data/drives.json.gz')))
+    out=[]
+    for e in it:
+        l=substring(LineString((np.array(_D[e[0]]['line'],float).reshape(-1,2)/10).tolist()),e[1],e[2]).simplify(.1)
+        out.append((e,l.buffer(w,cap_style='flat') if e[3]=='b' else l.buffer(w if e[3]=='l' else -w,single_sided=True)))
+    return out

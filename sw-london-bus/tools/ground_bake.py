@@ -14,7 +14,7 @@ from scipy.spatial import cKDTree
 from PIL import Image,ImageDraw
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from net_common import World,load,xy,width,oneway,split,laneoff,ROOT
-import ground_places as GP, ground_paint as GPA
+import shapely.ops, ground_places as GP, ground_paint as GPA
 OUT=os.path.join(ROOT,'game/data/ground')
 ROAD,SERVICE,KERB,FLAGS,TOWN,TARMAC,BRICK,GRAVEL,LAWN,ROUGH,SOIL,BANK,CONC=range(13)
 MAINHW={'primary','secondary','trunk','tertiary','primary_link','trunk_link','secondary_link','tertiary_link'}
@@ -67,10 +67,13 @@ def ease(S):
         q=Polygon(ring(p.exterior.coords),[ring(h.coords) for h in p.interiors])
         out.append(q if q.is_valid else q.buffer(0))
     return shapely.union_all(out).simplify(.015)
+_j=os.path.join(ROOT,'tools/ground_joins.json'); JOINS=json.load(open(_j)) if os.path.exists(_j) else []; STATJ=[]
 class Bake:
     def __init__(s):
         w=s.w=World(); w.buildings(); s.B=list(w._b); f=os.path.join(ROOT,'tools/survey/lidar_barnes.json.gz')
         if os.path.exists(f): s.B+=[g for g in(Polygon(xy(b['parts'][0][9])).buffer(0) for b in json.load(gzip.open(f))['missing']) if not g.is_empty]        # Barnes, which the building source leaves out
+        f=os.path.join(ROOT,'tools/survey/lidar_gaps.json.gz')
+        if os.path.exists(f): s.B+=[g for g in(Polygon(xy(b['parts'][0][9])).buffer(0) for b in json.load(gzip.open(f))['missing']) if not g.is_empty]        # houses in neither map, traced from the laser heights
         s.bt=STRtree(s.B)
         s.links=[]; 
         for l in w.links.values():
@@ -254,6 +257,12 @@ class Bake:
                     for z in add: plots+=[(SOIL,q,ang,ti) for q in polys(z) if q.area>.3]
                     if add2 is not None: plots+=[(BRICK if u*31%1<.45 else FLAGS,q,ang,ti) for q in polys(add2) if q.area>.3]
                     if deep and base is not None and W_>5.5 and h<.7: r=u*53%1<.5; plots+=[((GRAVEL,TARMAC,BRICK,CONC)[int(h*1000)%4],q,ang,ti) for q in polys(strip(0 if r else W_-2.9,2.9 if r else W_,0,dep+4)) if q.area>.3]
+        for x,y,dx,dy,w in JOINS:                                # front paths and drives that would stop on grass or soil: carried on to the footway
+            if not(x0-8<x<x0+CELL+8 and y0-8<y<y0+CELL+8): continue
+            g=LineString([(x-dx*.7,y-dy*.7),(x+dx*7,y+dy*7)]); t=g.intersection(deck)
+            if t.is_empty: STATJ.append((round(x),round(y))); continue
+            e=g.project(Point(x,y))+Point(x,y).distance(t)+.1; q=shapely.ops.substring(g,0,e).buffer(w/2+.08,cap_style='flat').difference(deck)
+            plots+=[(FLAGS if w<1.6 else TARMAC,p,math.atan2(dy,dx),128) for p in polys(q) if p.area>.05]
         NB=BU.buffer(16) if bi else Polygon()
         # ---- the arrangement: every boundary plus the tile grid, noded once, so neighbours share vertices
         dr=s.drops(cx,cy,S)
@@ -264,6 +273,8 @@ class Bake:
         for a in s.oa.query(BB): ln(s.oag[a])
         for _,p in parks: ln(p.simplify(.2))
         paved=[(globals()[k],a,p) for k,a,p in((k,a,Polygon(o).buffer(0)) for k,a,o in GP.PAVED) if p.intersects(C)]
+        foot=[(globals()[e[4]],p) for e,p in GP.along(GP.FOOT) if p.intersects(C)]
+        for _,p in foot: ln(p.boundary.intersection(F))
         for _,p,_,_ in plots: ln(p)
         for _,_,p in paved: ln(p)
         if not NB.is_empty: ln(NB.simplify(.8).difference(deck))
@@ -294,6 +305,7 @@ class Bake:
                 i=ll[q[f]]; g=s.links[i][2]; u=g.project(Point(rx[f],ry[f])); a=g.interpolate(max(0,u-5)); c=g.interpolate(min(g.length,u+5)); ang[f]=math.atan2(c.y-a.y,c.x-a.x)
                 nm=sum(map(ord,s.links[i][1].get('name','x'))); tw=s.town_at(i)>.45
                 kind[f]=TOWN if tw else TARMAC if hsh(nm)<.42 and s.hw[i] not in MAINHW else FLAGS; tint[f]=int(hsh(nm,3)*255)
+        for k,p in foot: kind[inside(p)&IF]=k
         kind[inside(K)]=KERB; IS=inside(S); kind[IS]=ROAD; kind[IS&inside(SV)]=SERVICE
         if ll:
             for f in np.where(IS)[0]: tint[f]=int(hsh(s.links[ll[q[f]]][0]*0+sum(map(ord,s.links[ll[q[f]]][1].get('name','x'))),5)*255)

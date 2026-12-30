@@ -8,3 +8,4 @@ Surface textures by ambientCG, all CC0 1.0 (through the zuujis-cc0 mirrors), sca
 - Greens, woods, pitches and gardens of Barnes (tools/ground_barnes.py, tools/ground_barnes.json): © OpenStreetMap contributors, ODbL 1.0, through Overture Maps, release 2026-12-16.
 - Paving of the Hampton Court station forecourt (tools/ground_places.py): laid out by eye from Mapillary photographs by RyanBush, 2026 (CC BY-SA 4.0, reference only).
 - Greens, woods, pitches and gardens beside route 285 (tools/ground_greens.py, tools/ground_greens.json): © OpenStreetMap contributors, ODbL 1.0, through Overture Maps, release 2026-12-16.
+- Colours of road, paving and markings, slab sizes, and which footways are tarmac or slabs (game/world/ground_shade.js, tools/ground_slabs.py, tools/ground_places.py): measured and judged by eye against street photographs from Mapillary contributors (CC BY-SA 4.0, reference only; no photograph is used as a texture).

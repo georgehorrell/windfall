@@ -3,13 +3,13 @@ import * as THREE from 'three';
 import { tex } from '../core/assets.js';
 /*            layer, metres per tile, roughness, normal strength,  tint r g b (linear multiplier on the photo) */
 const KINDS = [
-  [0, 1.5, .9, .55, .58, .58, .6],         // road: dark, close-graded, smooth
-  [1, 2.6, .93, .7, .68, .68, .69],        // service road
+  [0, 1.5, .9, .55, .535, .585, .665],         // road: dark, close-graded, smooth
+  [1, 2.6, .93, .7, .64, .685, .74],        // service road
   [1, 1.7, .8, .5, 2.05, 2.0, 1.92],      // granite kerb
-  [2, 2.4, .92, .4, 1.12, 1.11, 1.07],         // concrete flags 0.6 m
+  [2, 2.4, .92, .4, 1.3, 1.3, 1.31],         // concrete flags, courses of 0.6 m (tools/ground_slabs.py)
   [3, 3.6, .86, .5, 1.02, .99, .93],         // town paving
-  [1, 2.3, .95, .8, .8, .8, .82],          // tarmac footway
-  [4, 1.05, .9, 1.0, 1.0, 1.0, 1.0],       // block paviors
+  [1, 2.3, .95, .8, .93, .95, .98],          // tarmac footway
+  [4, 1.05, .9, 1.0, .74, .86, .92],       // block paviors
   [0, 1.1, .97, 1.4, 1.42, 1.3, 1.08],      // gravel
   [5, 1.7, .95, .9, .82, .8, .86],        // lawn
   [5, 2.3, .97, 1.0, .92, .84, .8],        // rough grass
@@ -22,7 +22,7 @@ const KINDS = [
 ];
 const T0 = KINDS.map(k => `vec4(${k.slice(0, 4).map(v => v.toFixed(3))})`).join(','), T1 = KINDS.map(k => `vec3(${k.slice(4).map(v => v.toFixed(3))})`).join(','), NK = KINDS.length;
 /* Contrast of the photographed texture, by kind, raised to what ground-level photographs of London roads and pavements show; the mean brightness is kept. [gain, mean and variance of the layer's green] */
-const GAIN = [.45, .45, 0, .95, .95, .6], MEAN = [[.1653, .18], [.1551, .078], [.2488, .048], [.2736, .038]];
+const GAIN = [.24, .3, 0, .95, .95, .45], MEAN = [[.1653, .18], [.1551, .078], [0.2413, 0.016], [.2736, .038]];
 const T2 = KINDS.map((k, i) => { const c = GAIN[i] || 0, [m, v] = MEAN[k[0]] || [1, 0], n = 1 / (1 + c * v); return `vec2(${((1 - c) * n).toFixed(4)},${(c / m * n).toFixed(4)})`; }).join(',');
 const inject = (s, at, code, before) => s.replace(`#include <${at}>`, before ? code + `\n#include <${at}>` : `#include <${at}>\n` + code);
 
@@ -60,13 +60,14 @@ float gRough; vec3 gN; float gFlat; float gSoft, gBlade;`)
     if (k > 8.5) a = mix(a, a * vec3(.75, .8, .7), (1. - smoothstep(.3, .5, n1.g)));
   } else {
     a *= 1. + m * .45; a *= .82 + .3 * vG.y;
-    if (k > 2.5 && k < 4.5 || k == 13.) { vec2 sl = floor(k < 3.5 ? uv * 4. : uv * vec2(3.2, 8.6)); float h = fract(sin(dot(sl, vec2(41.3, 289.1))) * 9173.7); a *= .74 + .48 * h * h + .14 * h; }
+    if (k > 2.5 && k < 4.5 || k == 13.) { vec2 sl = floor(uv * vec2(3.2, 8.6)); if (k < 3.5) { float c = floor(uv.x * 4.), y = uv.y + fract(mod(c, 4.) * .7), r = fract(y); sl = vec2(c, floor(y) * 3. + step(.375, r) + step(.6875, r)); } float h = fract(sin(dot(sl, vec2(41.3, 289.1))) * 9173.7); a *= .74 + .48 * h * h + .14 * h; }
     if (k < 5.5) { a = mix(a, a * vec3(.62, .62, .56), smoothstep(.52, .8, n2.g) * .75); }
   }
   if (abs(k - 2.) < .5) { float s = abs(fract(vUvw.x / .915) - .5); a *= mix(.35, 1., (1. - smoothstep(.485, .5, s))); float h = fract(sin(floor(vUvw.x / .915) * 12.98) * 437.5); a *= (.82 + .3 * h) * vec3(.97, 1., 1.04); if (vRot.z > .5) a *= .8; }
   // fallen leaves
   gBlade = grass && k < 9.5 ? 1. : 0.; gSoft = grass ? 1. : 0.;
-  float ld = leaf * .85 + (road ? (1. - smoothstep(.05, .7, d)) * (.12 + leaf * .7) : grass ? .1 + leaf * .25 : leaf * .08) + (n2.a - .5) * .5 * step(.02, leaf);
+  float drift = smoothstep(.38, .62, n1.r + (n2.b - .5) * .3);                   // swept off the lanes by traffic; elsewhere they lie in drifts
+  float ld = leaf * (road ? .8 * (1. - smoothstep(.3, .95, d + (n2.b - .5) * .4)) + .03 : grass ? .85 : .2 + .75 * drift) + (road ? (1. - smoothstep(.05, .7, d)) * (.12 + leaf * .7) : grass ? .1 + leaf * .25 : leaf * .08) + (n2.a - .5) * .5 * step(.02, leaf) * (road ? 1. - smoothstep(.4, 1., d) : 1.);
   if (ld > .06 && vRot.z < .5 && k < 12.5) { vec2 lu = w / 1.35; float op = texture(uNrm, vec3(lu, 6.)).b, cut = 1. - texture2D(uNoise, w * .31).r * ld * 1.5; float q = smoothstep(cut, cut + .12, op); vec3 lc = texture(uAlb, vec3(lu, 6.)).rgb * vec3(.62, .62, .42); a = mix(a, lc * (.5 + .7 * n2.b), q); ro = mix(ro, .85, q); nk = mix(nk, .3, q); gSoft = max(gSoft, q); gBlade *= 1. - q; }
   // rain: dark, glossy, then standing water where it cannot drain
   float por = road ? .5 : grass ? .72 : .55; a *= mix(1., por, uWet); ro = mix(ro, ro * (road ? .52 : grass ? .8 : .66), uWet);
@@ -88,7 +89,7 @@ float gRough; vec3 gN; float gFlat; float gSoft, gBlade;`)
 #endif`);
     m.userData.shader = s;
   };
-  m.customProgramCacheKey = () => 'ground4'; return m;
+  m.customProgramCacheKey = () => 'ground5'; return m;
 }
 
 /* mode: 0 white, 1 yellow, 2 patch, 3 tar, 4 cover, 5 round cover, 6 gully, 7 buff blisters, 8 red blisters, 9 buff surfacing, 10 stud */
@@ -107,8 +108,8 @@ uniform highp sampler2DArray uAlb, uNrm; uniform sampler2D uNoise, uIron; unifor
       .replace('#include <map_fragment>', `
 { float k = floor(vD.x + .5); vec4 n1 = texture2D(uNoise, vW * .11), n2 = texture2D(uNoise, vW * .9); vec3 a = vec3(1.), g = texture(uAlb, vec3(vW / 1.9, 0.)).rgb; float al = 1., ro = .7, r = vD.w;
   if (k < 1.5) {                                                         // thermoplastic: cracked, scuffed, thin over the stones
-    float lum = g.r / .16; a = k < .5 ? vec3(.62, .61, .57) : mix(vec3(.56, .47, .17), vec3(.5, .39, .1), fract(r * 3.7) * .6 + n1.a * .4); a *= .72 + .28 * smoothstep(.2, .8, n1.r); a *= .9 + .12 * lum;
-    float w = .22 + (1. - r) * .3 + (n1.g - .5) * .5 + max(n1.b - .55, 0.) * .7; al = smoothstep(w - .1, w + .1, n2.g * .55 + n1.b * .3 + .32 / max(lum, .5) * .55); ro = .62;
+    float lum = g.r / .16; a = k < .5 ? vec3(.62, .61, .57) : mix(vec3(.49, .43, .25), vec3(.44, .35, .14), fract(r * 3.7) * .6 + n1.a * .4); a *= .72 + .28 * smoothstep(.2, .8, n1.r); a *= .9 + .12 * lum;
+    float w = (k < .5 ? .22 : .27) + (1. - r) * .3 + (n1.g - .5) * .5 + max(n1.b - .55, 0.) * .7; al = smoothstep(w - .1, w + .1, n2.g * .55 + n1.b * .3 + .32 / max(lum, .5) * .55); ro = .62;
   } else if (k < 2.5) { float h = fract(r * 5.3); a = texture(uAlb, vec3(vW / 1.6, h > .5 ? 1. : 0.)).rgb * .545 * (.3 + .95 * r) * mix(vec3(1.), vec3(.92, .96, 1.04), h); a *= .9 + .2 * n1.r; al = .94; ro = .9; }
   else if (k < 3.5) { a = vec3(.017, .017, .018); al = smoothstep(.12, .3, n2.r * .7 + n1.g * .3) * .85; ro = .38; }
   else if (k < 8.5) { float t = k > 6.5 ? 3. : k - 4.; vec2 uv = vD.yz; if (k > 6.5) uv = fract(vD.yz * vec2(2., 2.)); uv = clamp(uv, .004, .996); vec4 q = textureGrad(uIron, (uv + vec2(mod(t, 2.), floor(t / 2.))) * .5, dFdx(vD.yz) * .5, dFdy(vD.yz) * .5); a = q.rgb; al = q.a; ro = .5;
@@ -118,7 +119,7 @@ uniform highp sampler2DArray uAlb, uNrm; uniform sampler2D uNoise, uIron; unifor
   gRough = clamp(ro, .06, 1.); diffuseColor = vec4(a, al); }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gRough;');
   };
-  m.customProgramCacheKey = () => 'grounddecal3'; return m;
+  m.customProgramCacheKey = () => 'grounddecal4'; return m;
 }
 
 export function shadeWater(m, U) {
