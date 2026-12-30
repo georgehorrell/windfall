@@ -1,8 +1,8 @@
 // Where the bus ought to be: the reference path (drive line + pulling into stops + passing parked cars), a small predictive
 // steering controller used by both lane help and the autopilot, and the autopilot's right foot.
 import { clamp, wrapAngle } from '../core/geo.js';
-import { smooth, lockAt, DMAX, brakePedal, G, MPH } from './drive_sim.js';
-const isPerson = k => /person|ped|people|child|runner|walk/.test(k || '');
+import { smooth, lockAt, DMAX, brakeDecel, brakeHelp, climbHelp, G, MPH } from './drive_sim.js';
+const isPerson = k => /person|\bped|people|child|runner|walk/.test(k || '');   // not a moped
 export class Track {
   constructor(route, dims) { this.nc = new Map(); this.vc = new Map(); this.surf = null; this.r = route; this.line = route.drive; this.d = dims; this.kerb = new Map(); this.avoid = []; this.dock = null; this.dockW = 0; this.user = 0; this.d1 = 0; this.d2 = 0; this.kc = new Map(); }
   /* distance from the drive line to the left and right kerb at s; 9 = no kerb within reach */
@@ -138,11 +138,12 @@ export function wantSpeed(tr, sim, s, o) {
   }
   return { v, why, a: slow ? -A : 0, person: why === 'person' ? block : null };
 }
+const solve = (f, y) => { let lo = 0, hi = 1; for (let i = 0; i < 11; i++) { const m = (lo + hi) / 2; f(m) < y ? lo = m : hi = m; } return hi; };
 /* pedals for an acceleration demand */
 export function pedals(sim, want, dt, hold, ff = 0) {
   const e = want - sim.v; let a = clamp(e * 1.25 + ff * clamp(1 - e / .8, 0, 1), e < -2.8 ? -4.5 : -2.3, 1.6); if (want < .25 && sim.v < .6) return { throttle: 0, brake: hold ? .45 : .35 };
   const g = -(sim.grade || 0) * G, need = a - g + .1;
-  if (a > -.25 && need > 0) return { throttle: clamp(Math.pow(need * (12000 + 75 * sim.load) / Math.min(27500, 178000 / Math.max(1, sim.v)), .87), 0, 1), brake: 0 };
-  return { throttle: 0, brake: a < -.3 ? brakePedal(Math.max(0, -a + g - .45)) : 0 };
+  if (a > -.25 && need > 0) { const f = Math.min(27500, 178000 / Math.max(1, sim.v)) / (12000 + 75 * sim.load), up = Math.max(0, -g); return { throttle: solve(T => f * Math.pow(T, 1.15) + up * climbHelp(T, sim.v), need), brake: 0 }; }
+  return { throttle: 0, brake: a < -.3 && -a + g > .45 ? solve(p => brakeDecel(p) + Math.max(0, g) * brakeHelp(p, sim.v), -a + g - .45) : 0 };
 }
 export { isPerson };

@@ -23,3 +23,8 @@ Shapes corrected later (storeys, roofs, gables, bays, windows) from these photog
 - Wikimedia Commons, CC BY-SA 4.0: Paul the Archivist (93752489)
 
 About 1,370 houses and blocks within 150 m of the R68 that the first building data lacked: outlines (c) OpenStreetMap contributors, ODbL 1.0. Their heights and roof shapes, and the eaves, ridges and roof forms of about 3,500 others along the route: Environment Agency laser survey, (c) Environment Agency copyright and/or database right 2012, 2022, Open Government Licence v3.0 (`tools/buildings_lidar.py`).
+
+Richmond (The Square, The Quadrant, Hill Street, Sheen Road; `TOWN.clock` and `TOWN.nose` in `game/world/buildings.town.js`) and Twickenham east of Cross Deep, corrected from these photographs, page numbers of Wikimedia Commons. None is included in the game:
+- Wikimedia Commons / Geograph, CC BY-SA 2.0: Oxyman (13791894, 13785874, 13785875), Peter Whatley (32105617), David Martin (72728796), David Howard (106968933, 123143634, 138022995, 138023080), Eirian Evans (110244074), Malc McDonald (126424374, 126424386), Dave Bevis (126983333), Steve Daniels (130038709), Stefan Czapski (135746605), Richard Cooke (140829690), Jim Osley (107625045), Paul Gillett (113305579), Peter O'Connor aka anemoneprojectors (101478636)
+- Wikimedia Commons, CC BY-SA 4.0: Stevekeiretsu (62125983), The wub (125289011); CC BY 2.0: Matt Brown (133126602); CC0: Robert-brook (158676307, 159855405)
+Colours of about 1,310 tiled roofs, and the roof shapes of the blocks beside the river on Hill Street: Environment Agency vertical aerial photography, 2008, (c) Environment Agency copyright and/or database right, Open Government Licence v3.0.

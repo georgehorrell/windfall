@@ -3,13 +3,14 @@
 import * as THREE from 'three';
 import { gz } from '../core/data.js';
 import { tex } from '../core/assets.js';
+import { swapIn } from '../core/later.js';
 
 export const INST = 5;                                                 // texels per vehicle in the state texture
 export const PLATES = 64;                                              // 4 x 16 grid in plates.webp: white fronts, yellow rears, then four painted signs
 const Q = 1 / 4000;
 export async function loadModels(url = 'assets/cars/cars.bin.gz') {
-  const b = await gz(url), n = new Uint32Array(b, 0, 1)[0], head = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), base = 4 + n;
-  const geo = (e, lit) => {
+  const src = await gz(url), n = new Uint32Array(src, 0, 1)[0], head = JSON.parse(new TextDecoder().decode(new Uint8Array(src, 4, n)));
+  const geo = (e, b = src, base = 4 + n) => {
     const [op, on, oc, om, ou, oi] = e.o, N = e.n, P = new Int16Array(b, base + op, N * 4), p = new Float32Array(N * 3), a = new Float32Array(N * 3), D = new Int8Array(b, base + on, N * 4), r = (e.r[0] || 0) * Q;
     for (let i = 0; i < N; i++) { p[3 * i] = P[4 * i] * Q; p[3 * i + 1] = P[4 * i + 1] * Q; p[3 * i + 2] = P[4 * i + 2] * Q; a[3 * i] = P[4 * i + 3] * Q; a[3 * i + 1] = r; a[3 * i + 2] = D[4 * i + 3]; }
     const g = new THREE.BufferGeometry();
@@ -19,7 +20,9 @@ export async function loadModels(url = 'assets/cars/cars.bin.gz') {
     g.setIndex(new THREE.BufferAttribute(new Uint16Array(b, base + oi, e.i), 1)); g.computeBoundingBox(); g.computeBoundingSphere(); return g;
   };
   const lampsOf = g => { const p = g.attributes.position, a = g.attributes.aMat, L = {}; for (const [n, ch] of [['head', 2], ['tail', 3], ['ampL', 5], ['ampR', 6]]) for (const end of n === 'head' ? [1] : n === 'tail' ? [-1] : [1, -1]) { let c = 0, x = 0, y = 0, z = 0; for (let i = 0; i < p.count; i++) { if (Math.round(a.getW(i)) !== ch || p.getX(i) * end < .3 || (ch < 5 && p.getZ(i) > .02)) continue; c++; x += p.getX(i); y += p.getY(i); z += p.getZ(i); } if (c) L[n + (n[0] === 'a' ? end > 0 ? 'F' : 'B' : '')] = [x / c, y / c, -z / c]; } return L; };
-  for (const m of head.models) for (const l of m.lods) { l.body = geo(l.body); m.lamps ||= lampsOf(l.body); if (l.glass) l.glass = geo(l.glass); }
+  /* the build puts the closest bodies in a second file (tools/split_packs.mjs): until that is here the next shape stands in, in a space of the right size */
+  for (const m of head.models) m.lods.forEach((l, k) => { if (l.glass) l.glass = geo(l.glass); if (l.later) { l.near = l.body; l.body = geo(m.lods[k + 1].body); return; } l.body = geo(l.body); m.lamps ||= lampsOf(l.body); });
+  head.models.near = async () => { const b = await gz(url.replace('.bin', '_near.bin')); return e => geo(e, b, 0); };
   return head.models;
 }
 
@@ -124,7 +127,7 @@ function patch(mat, U, glass, hub) {
 export class Fleet {
   constructor(ctx, models, plates, max = 420) {
     this.ctx = ctx; this.models = models; this.max = max; let v = 0, i = 0, gv = 0, gi = 0;
-    for (const m of models) for (const l of m.lods) { v += l.body.attributes.position.count; i += l.body.index.count; if (l.glass) { gv += l.glass.attributes.position.count; gi += l.glass.index.count; } }
+    for (const m of models) for (const l of m.lods) { v += l.near ? l.near.n : l.body.attributes.position.count; i += l.near ? l.near.i : l.body.index.count; if (l.glass) { gv += l.glass.attributes.position.count; gi += l.glass.index.count; } }
     const W = 64, H = Math.ceil(max * INST / W); this.inst = new Float32Array(W * H * 4); this.tex = new THREE.DataTexture(this.inst, W, H, THREE.RGBAFormat, THREE.FloatType); this.tex.needsUpdate = true;
     this.U = { uInst: { value: this.tex }, uPlates: { value: plates }, uWet: { value: 0 }, uHub: { value: .78 } };
     const hi = ctx.quality.tier > 0, Mat = hi ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial;
@@ -137,7 +140,9 @@ export class Fleet {
     const C = this.cast = new THREE.BatchedMesh(max, cv, ci, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); C.castShadow = true; C.receiveShadow = C.frustumCulled = C.sortObjects = false; C.name = 'cars-shadow'; B.castShadow = false;
     const cull = C.onBeforeRender; C.onBeforeRender = function (r, scene, ...a) { if (scene) this._multiDrawCount = 0; else cull.call(this, r, scene, ...a); };
     this.cid = models.map(m => { const g = new THREE.BufferGeometry(); g.setAttribute('position', last(m).attributes.position); g.setIndex(last(m).index); return C.addGeometry(g); });
-    this.gid = models.map(m => m.lods.map(l => ({ body: B.addGeometry(l.body), glass: l.glass ? G.addGeometry(l.glass) : -1 })));
+    this.gid = models.map(m => m.lods.map(l => ({ body: l.near ? B.addGeometry(l.body, l.near.n, l.near.i) : B.addGeometry(l.body), glass: l.glass ? G.addGeometry(l.glass) : -1 })));
+    const late = models.flatMap((m, k) => m.lods.flatMap((l, j) => l.near ? [{ k, j, e: l.near }] : []));
+    if (late.length) ctx.later('cars', async () => { const make = await models.near(); await swapIn(ctx, late.map(({ k, j, e }) => ({ busy: () => this.items.some(t => t && t.kind === k && t.lod === j), put: () => B.setGeometryAt(this.gid[k][j].body, make(e)) }))); });
     this.free = []; this.items = [];
     for (let k = 0; k < max; k++) { B.addInstance(this.gid[0][0].body); G.addInstance(this.gid[0][0].glass); C.addInstance(this.cid[0]); C.setVisibleAt(k, false); B.setVisibleAt(k, false); G.setVisibleAt(k, false); this.free.push(max - 1 - k); }
     this.group = new THREE.Group(); this.group.add(B, G, C); this.extras();

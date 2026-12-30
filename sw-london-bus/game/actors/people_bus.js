@@ -134,7 +134,7 @@ export class Riders {
       if (p.pt === p.pts.length - 1) { const g = this.world([q[0], 0, q[2]]); v.set(g.x, W.z(g.x, g.y), -g.y); if (W.inv) v.applyMatrix4(W.inv); if (p.bz < A.doorRear.z + .1) p.by = damp(p.by, v.y, 9, dt); const y = p.by, r = this.walkIn(p, [q[0], p.by, q[2]], 1, dt, .08); p.by = y; if (r || p.pT > 30) { this.off.splice(this.off.indexOf(p), 1); this.leave(p); this.done(p); const C = Math.cos(b.h), S = Math.sin(b.h), o = this.world([q[0] + (W.R() - .5) * 1.6, 0, q[2] - .9 - W.R() * .5]); p.tx = o.x; p.ty = o.y; p.pT = 0; this.leaving.add(p); void C; void S; } continue; }
       if (this.walkIn(p, q, 1.05, dt, .08)) p.pt++;
     }
-    for (const p of [...this.leaving]) { if (p.gone) { this.leaving.delete(p); continue; } p.pT += dt; if (W.crowd.goTo(p, p.tx, p.ty, 1.15, dt, .12) || p.pT > 5) { this.leaving.delete(p); if (W.rain() > .12 && W.R() < .5) W.give(p, 'umbrella', 1, 'umbrella'); W.crowd.adopt(p); } }
+    for (const p of [...this.leaving]) { if (p.gone) { this.leaving.delete(p); continue; } p.pT += dt; if (Math.abs(b.v) > .3 && W.crowd.dodge(p, dt, b)) continue; if (W.crowd.goTo(p, p.tx, p.ty, 1.15, dt, .12) || p.pT > 5) { this.leaving.delete(p); if (W.rain() > .12 && W.R() < .5) W.give(p, 'umbrella', 1, 'umbrella'); W.crowd.adopt(p); } }
   }
   done(p) { this.W.ctx.emit('passenger:alight', { person: p }); if (this.offCb) try { this.offCb(p); } catch (e) { this.W.ctx.warn('alight cb', e); } }
   /* keep the number of figures in step with the shift's own count */

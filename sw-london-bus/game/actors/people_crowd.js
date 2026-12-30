@@ -87,17 +87,20 @@ export class Crowd {
   dodge(p, dt, b) {
     if (p.fall) return this.tumble(p, dt);
     const C = Math.cos(b.h), S = Math.sin(b.h), dx = p.x - b.x, dy = p.y - b.y, u = dx * C + dy * S, w0 = -dx * S + dy * C, g0 = Math.abs(w0) - 1.275, w = u > 3 ? w0 - clamp(Math.tan(b.lock || 0) * Math.min(u, 16) ** 2 / 11.2, -6, 6) : w0, g = Math.abs(w) - 1.275, v = Math.abs(b.v); p.aware = Math.max(0, (p.aware || 0) - dt); const shut = Math.max(b.doors || 0, b.doorRear || 0) < .3;   // doors shut: about to pull away, so keep well back
-    if (u > -7 && u < 7.5 + v * 1.8 && g < 1.05 && (v > .6 || g < (shut ? .95 : .22) && u < (shut ? 8 : 5.7) && u > -6.2)) {
-      const hot = g < .42 && v > .6 || g < .05 || p.role === 'cross' && p.cross && p.cross.on, sg = (g0 < .3 && u < 6.5 ? w0 : w) >= 0 ? 1 : -1; let vo = hot ? 3.4 : 1.15, nx = -S * sg, ny = C * sg; if (this.W.blocked(p.x + nx * .4, p.y + ny * .4)) { vo = hot && g < 0 ? 3.4 : 0; } p.x += nx * vo * dt; p.y += ny * vo * dt; if (g0 < .05 && u < 5.6 && u > -5.6) { p.x += nx * (.05 - g0) * Math.min(1, dt * 14); p.y += ny * (.05 - g0) * Math.min(1, dt * 14); }
+    const walks = p.role === 'cross' && p.cross && p.cross.on && u - 5.4 > 1.2 + v * .8 + v * v / 6;   // the bus is slowing for them: no need to jump
+    if (!walks && u > -7 && u < 7.5 + v * 1.8 && g < 1.05 && (v > .6 || g < (shut ? .95 : .22) && u < (shut ? 8 : 5.7) && u > -6.2)) {
+      const hot = g < .6 && v > .6 || g < .05 || p.role === 'cross' && p.cross && p.cross.on && g < .85, sg = (g0 < .3 && u < 6.5 ? w0 : w) >= 0 ? 1 : -1; let vo = hot ? 3.4 : 1.15, nx = -S * sg, ny = C * sg; if (this.W.blocked(p.x + nx * .4, p.y + ny * .4)) { vo = hot && g < 0 ? 3.4 : 0; } p.x += nx * vo * dt; p.y += ny * vo * dt; if (g0 < .05 && u < 5.6 && u > -5.6) { p.x += nx * (.05 - g0) * Math.min(1, dt * 14); p.y += ny * (.05 - g0) * Math.min(1, dt * 14); }
       const face = hot ? Math.atan2(ny, nx) : Math.atan2(-ny, -nx); p.h = wrapAngle(p.h + clamp(wrapAngle(face - p.h), -9 * dt, 9 * dt)); p.sp = hot ? 3 : vo ? -1.1 : 0; p.v = 0; p.dodging = .55; if (hot && !p.leap && g < .3) p.leap = .42; p.look = { x: 1, z: 0 }; p.aware = 1.6;
     } else if (!((p.dodging = (p.dodging || 0) - dt) > 0)) { p.lift = 0; p.leap = 0; if (v > 2.5 && u > 4 && u < 10 + v * 3 && g < 2.2 && p.role !== 'ride') { const a = wrapAngle(Math.atan2(-dy, -dx) - p.h); p.look = { x: Math.cos(a), z: -Math.sin(a) }; p.aware = .5; } return false; } else if (p.dodging < .4) p.sp = p.v = 0;
     if (p.leap > 0) { p.leap -= dt; p.lift = Math.max(0, Math.sin(Math.PI * clamp(p.leap / .42, 0, 1))) * .24; if (p.leap <= 0) { p.leap = -1; p.lift = 0; } } p.z = damp(p.z, this.W.z(p.x, p.y), 14, dt); if (p.L && p.role === 'walk') { const n = this.line(p.L).nearest(p.x, p.y, p.s, 12); p.s = n.s; p.lat = n.off; } return true;
   }
+  /* metres from the side of the bus, along the way it is steering; 9 when it is not near. Mirrors reach .3 and the nose swings wider than the wheels */
+  beside(x, y, b) { const C = Math.cos(b.h), S = Math.sin(b.h), dx = x - b.x, dy = y - b.y, u = dx * C + dy * S, w = -dx * S + dy * C; if (u < -7 || u > 8 + Math.abs(b.v) * 2) return 9; return Math.min(u < 6.5 ? Math.abs(w) : 9, Math.abs(u > 3 ? w - clamp(Math.tan(b.lock || 0) * Math.min(u, 16) ** 2 / 11.2, -6, 6) : w)) - 1.275; }
   /* look where we are going */
   ahead(p, l) {
     const W = this.W;
-    p.tick = .22 + W.R() * .08; const fast = p.vt > 2, at = (d, lat) => { const q = l.at(clamp(p.s + p.dir * d, 0, l.length)); return [q.x - Math.sin(q.h) * lat, q.y + Math.cos(q.h) * lat]; }, base = p.bias; let best = null, bc = 1e9;
-    for (const o of [0, .35, -.35, .7, -.7, 1.05, -1.05, 1.5]) { const lat = base + o; let c = Math.abs(o) + Math.abs(lat - p.lat) * .25; if (c >= bc) continue; for (const d of fast ? [1.4, 3] : [.75, 1.6]) { const [x, y] = at(d, lat); if (this.hard(x, y)) { c += 9; break; } const f = this.folk(p, x, y, .56); if (f) c += f.role === 'walk' && f.dir === p.dir && Math.abs(f.v) > .3 ? .8 : 3; } if (c < bc) { bc = c; best = lat; } }
+    p.tick = .22 + W.R() * .08; const fast = p.vt > 2, at = (d, lat) => { const q = l.at(clamp(p.s + p.dir * d, 0, l.length)); return [q.x - Math.sin(q.h) * lat, q.y + Math.cos(q.h) * lat]; }, base = p.bias, B = W.ctx.state.bus, near = hyp(p.x - B.x, p.y - B.y) < 26 && Math.abs(B.v) > .3; let best = null, bc = 1e9;
+    for (const o of [0, .35, -.35, .7, -.7, 1.05, -1.05, 1.5]) { const lat = base + o; let c = Math.abs(o) + Math.abs(lat - p.lat) * .25; if (c >= bc) continue; for (const d of fast ? [1.4, 3] : [.75, 1.6]) { const [x, y] = at(d, lat); if (this.hard(x, y)) { c += 9; break; } if (near && this.beside(x, y, B) < 1.15) c += 2; const f = this.folk(p, x, y, .56); if (f) c += f.role === 'walk' && f.dir === p.dir && Math.abs(f.v) > .3 ? .8 : 3; } if (c < bc) { bc = c; best = lat; } }
     p.latW = best ?? p.latW; const [x, y] = at(.5, p.latW), f = this.folk(p, x, y, .46); p.vt = bc >= 9 ? 0 : f ? Math.min(p.pace, Math.max(0, f.dir === p.dir ? f.v * .95 : .25)) : p.pace * (p.mate && p.mate.lag ? .7 : 1); p.stuck = p.vt < .1 ? (p.stuck || 0) + .25 : 0; if (p.stuck > 2.6) { p.dir *= -1; p.bias = -p.bias; p.stuck = 0; p.latW = p.bias; }
     if (p.xcool <= 0 && !p.jog && !p.dog) this.maybeCross(p);
   }
@@ -124,16 +127,26 @@ export class Crowd {
       p.xcool = 14; if (W.R() > .42) return; const f = (W.R() - .5) * (c.width - .9), ux = -Math.sin(c.h) * s, uy = Math.cos(c.h) * s, ox = Math.cos(c.h) * f, oy = Math.sin(c.h) * f; p.role = 'cross'; p.cross = { c, ax: x + ux * .95 + ox, ay: y + uy * .95 + oy, bx: c.x - ux * (c.len / 2 + 1.1) + ox, by: c.y - uy * (c.len / 2 + 1.1) + oy, on: false, t: 0, at: false }; return;
     }
   }
-  clear(c, b) {                                                          // nothing bearing down on the crossing
+  /* on a crossing and not yet in front of the bus: let it go by if its driver could no longer stop, or it is just pulling away */
+  yields(p, X, b) {
+    const v = Math.abs(b.v); if (v < .25) return false; const C = Math.cos(b.h), S = Math.sin(b.h), dx = p.x - b.x, dy = p.y - b.y, u = dx * C + dy * S; if (u < -6.5 || u > 40) return false;
+    const w = -dx * S + dy * C - (u > 3 ? clamp(Math.tan(b.lock || 0) * Math.min(u, 16) ** 2 / 11.2, -6, 6) : 0), to = -(X.bx - p.x) * S + (X.by - p.y) * C; if (w * to >= 0 || Math.abs(w) < 2.2 || Math.abs(w) > 4.2) return false; return b.v < 0 || u - 5.4 < 2.5 + v * .5 + v * v / 5;
+  }
+  /* the bus: far enough off to stop without a jolt, or standing, and its nose not already across the way over */
+  gives(X, b) {
+    const C = Math.cos(b.h), S = Math.sin(b.h), v = Math.abs(b.v), at = (x, y) => [(x - b.x) * C + (y - b.y) * S, Math.abs(-(x - b.x) * S + (y - b.y) * C)], [u, w] = at((X.ax + X.bx) / 2, (X.ay + X.by) / 2); if (u < -6.5 || w > hyp(X.ax - X.bx, X.ay - X.by) / 2 + 1.3) return true; const n = u - 5.4; return v < .15 ? n > .3 : n > 4 + v * .8 + v * v / 3.4;
+  }
+  clear(c, b, X) {                                                       // nothing bearing down on the crossing
     const T = this.W.ctx.mods.traffic, bad = (x, y, h, v, len) => { if (Math.abs(v) < .9) return false; const dx = c.x - x, dy = c.y - y, u = dx * Math.cos(h) + dy * Math.sin(h), w = Math.abs(-dx * Math.sin(h) + dy * Math.cos(h)); return u > -len / 2 - 1 && u - len / 2 < 4 + v * 2.2 && w < c.len / 2 + 1.5; };
-    if (bad(b.x, b.y, b.h, b.v, 11)) return false; if (T && T.obstaclesNear) for (const o of T.obstaclesNear(c.x, c.y, 26) || []) if (!o.parked && bad(o.x, o.y, o.h, o.v || 0, o.len || 4.4)) return false; return true;
+    if (!this.gives(X, b)) return false; if (T && T.obstaclesNear) for (const o of T.obstaclesNear(c.x, c.y, 26) || []) if (!o.parked && bad(o.x, o.y, o.h, o.v || 0, o.len || 4.4)) return false; return true;
   }
   crossing(p, dt, b) {
     const X = p.cross, c = X.c; X.t += dt; c.busy = true; this.busy.add(c);
     if (!X.on) {
       if (!X.at) { X.at = this.goTo(p, X.ax, X.ay, p.pace, dt, .12) || X.t > 5; return; } p.sp = p.v = 0; const h = Math.atan2(X.by - X.ay, X.bx - X.ax); p.h = wrapAngle(p.h + clamp(wrapAngle(h - p.h), -4 * dt, 4 * dt)); p.look = { x: .35, z: Math.sin(X.t * .9) };
-      const st = c.kind === 'signal' && c.state ? c.state() : 'g'; X.hold = (X.hold || 0) + dt; if (X.hold > .7 && (c.kind === 'signal' ? st === 'g' : true) && this.clear(c, b)) { X.on = true; X.t = 0; p.look = null; } else if (X.t > 60) { p.role = 'walk'; p.look = null; p.xcool = 20; this.adopt(p); } return;
+      const st = c.kind === 'signal' && c.state ? c.state() : 'g'; X.hold = (X.hold || 0) + dt; if (X.hold > .7 && (c.kind === 'signal' ? st === 'g' : true) && this.clear(c, b, X)) { X.on = true; X.t = 0; p.look = null; } else if (X.t > 60 || Math.abs(b.v) < .15 && !this.gives(X, b) && (X.shut = (X.shut || 0) + dt) > 5) { p.role = 'walk'; p.look = null; p.xcool = 20; this.adopt(p); } return;
     }
+    if (this.yields(p, X, b)) { X.t -= dt; X.wait = true; p.sp = p.v = 0; const a = wrapAngle(Math.atan2(b.y - p.y, b.x - p.x) - p.h); p.look = { x: Math.cos(a), z: -Math.sin(a) }; return; } if (X.wait) { X.wait = false; p.look = null; }
     const st = c.kind === 'signal' && c.state ? c.state() : 'g'; if (this.goTo(p, X.bx, X.by, Math.max(1.15, p.pace) * (st !== 'g' ? 1.35 : 1.05), dt, .15) || X.t > 25) { p.cross = null; this.adopt(p); p.xcool = 25; }
   }
 }

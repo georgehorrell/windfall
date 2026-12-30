@@ -27,6 +27,11 @@ FIX_BEDS = [(6282, 6330, -1, .8, 4.5, 1.2, (9, 7, 5, 1, 6, 9), .7, 1.5), (6272, 
     (7852, 7936, -1, .8, 2.2, 1.4, (6, 5, 8), 1.5, 2.5), *[(a, b, 1, .7, 2.2, 1.2, (5, 7, 8, 3, 0), .6, 1.3) for a, b in ((7875, 7884), (7888, 7898), (7902, 7914))]]
 FIX_RINGS = [(-191, 1041, 3.4, 1.7, 1.2)]                                      # raised bed of dry stone with yellow shrubs in the point of Waldegrave Road (Mapillary 2817765628531255): x, y, half length, half width, direction
 FIX_ROWS = [(6272, 6316, 1, 2.6, 4.2, ('conifer', 'evergreen', 'conifer'), 8, 12.5)]          # trees in a row: s0, s1, side, behind the footway, spacing, species, height from and to (Commons 130353326)
+# Sheen Road, metres along the drive line of the 33 inbound (Mapillary 273803621110441, 1163156070777332, 1442353169433997, 1068103236932929, 1357906461259842, 498373198023699, 2553373184956533, 4393044427395988): s0, s1, side, type, height, seed
+SHEEN = [(5996, 6012, -1, WALL, 1.9, 199), (6016, 6046, -1, HEDGE, 2., 40), (6050, 6085, -1, WALL, 1.4, 163), (6062, 6086, 1, WALLHEDGE, 1.1, 163), (6092, 6114, -1, WALLRAIL, 1.4, 161), (6203, 6217, -1, WALLRAIL, 1.7, 161), (6218, 6236, -1, WALLHEDGE, 1.2, 163)]
+# the corner of the public house in Cross Deep, s 7690 (Commons 110244223, 2011): the low forecourt wall runs on round the corner to a pier, then the entrance, then the wall of the terrace: x, y
+PUBWALL = [(WALL, .7, 163, [(-153.7, 1263.4), (-151.7, 1266.6), (-151.5, 1269.8), (-152.8, 1271.9), (-156.8, 1273.5), (-161.2, 1275.2)]), (WALL, 1.2, 163, [(-161.2, 1275.2), (-161.7, 1275.4)]), (WALL, 1.2, 163, [(-166.2, 1277.), (-166.7, 1277.2)]), (WALLRAIL, 1., 161, [(-166.7, 1277.2), (-179.5, 1281.6)])]
+SHEEN_BEND = [(2921.6, 3512.6), (2918.8, 3505.4), (2913.4, 3498.), (2906.2, 3491.), (2898.6, 3483.8), (2894., 3478.6)]      # high wall and a row of conifers on the bend that leaves Sheen Road to the south-west (the same Mapillary author, 2020)
 def btype(k, note):
     t = (k + ' ' + note).lower(); w = 'wall' in k.lower() or 'brick' in k.lower()
     if 'close-boarded' in t or 'picket' in k or 'fence' in k: return FENCE
@@ -183,7 +188,7 @@ class Survey:
                 if w is None: continue
                 q = p + nn * sg * w; r = s.P.road(*q, 6)
                 if abs(r[1] * t[0] + r[2] * t[1]) > .35 * math.hypot(r[1], r[2]) or any(math.hypot(x - q[0], y - q[1]) < z for x, y, z in st): continue
-                n[0] += s.put('bollard', *q, back=.42)
+                n[0] += s.put('bollard', *q, back=.42, style='heritage')
         for i, d in enumerate(np.arange(10680, 10880, 17.)):
             for o in (0, 2, -2, 4, -4, 6, -6):
                 sg = 1 if i % 2 else -1; p, t, nn = s.frame(d + o, s.D); e = p + nn * sg * 16; ray = LineString([tuple(p), tuple(e)]); H = [(s.P.B[k].exterior.intersection(ray), k) for k in s.P.bt.query(ray)]; H = [(Point(p).distance(g), k) for g, k in H if not g.is_empty]
@@ -191,6 +196,13 @@ class Survey:
                 w, k = min(H); q = p + nn * sg * w; a = p + t * .4 + nn * sg * 16; b_ = p + t * .4; g = s.P.B[k].exterior.intersection(LineString([tuple(b_), tuple(a)]))
                 if g.is_empty or abs(Point(b_).distance(g) - w) > .15: continue                    # a flat front, not a corner
                 h = math.atan2(-nn[1] * sg, -nn[0] * sg); s.furn.append(dict(kind='lamp', x=round(q[0], 2), y=round(q[1], 2), h=round(h, 3), style='wall', height=5.2, arm=.62, warm=.8, lux=30)); n[1] += 1; break
+        s.lines += PUBWALL
+        L, done = s.L, s.done; s.L = LineString(xy(load('game/data/drives.json.gz')['33-in']['line'])); s.done = {1: [], -1: []}; m = len(s.lines)
+        for a, b, sg, ty, h, sd in SHEEN: s.run(a, b, sg, ty, h, sd)
+        s.lines.append((WALL, 2.4, 199, SHEEN_BEND)); g = LineString(SHEEN_BEND)
+        for i, d in enumerate(np.arange(3, g.length, 4.5)):
+            p, q = g.interpolate(d - .5), g.interpolate(d + .5); u, w = (q.x - p.x), (q.y - p.y); z = 2.4 + hsh(d, 72); s.trees.append((q.x - w * z, q.y + u * z, ('conifer', 'conifer', 'evergreen')[i % 3], 9 + 4 * hsh(d, 73)))
+        s.L, s.done = L, done; print('Sheen Road: boundaries', len(s.lines) - m)
         print('Richmond: bollards', n[0], 'wall lamps', n[1])
     # ---- the map, along the whole route
     def osm(s):

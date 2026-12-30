@@ -49,7 +49,7 @@ export class Shift {
     if (this.phaseHarsh) this.phaseHarsh++; else this.phaseHarsh = 1;
     this.fault('harsh', st ? 7 : mild ? 2.5 : 4, st ? -35 : mild ? -10 : -20, w + (st ? ' with people standing' : ''), 3.5, st ? -7 : mild ? -2 : -4, 'smooth');
   }
-  hit(e) { const v = e.speed || 0, k = e.kind || ''; if (/person|ped|people|cycl/.test(k) && v > 1) this.fault('person', 45, -300, /cycl/.test(k) ? 'Struck a cyclist' : 'Struck a pedestrian', 8, -30); else if (/mirror/.test(k)) this.fault('mirror', 8, -40, 'Clipped a mirror', 5, -4); else this.fault('bump', v > 3 ? 18 : 9, v > 3 ? -120 : -50, v > 3 ? 'Collision' : 'Touched something', 5, v > 3 ? -15 : -6); }
+  hit(e) { const v = e.speed || 0, k = e.kind || ''; if (/person|ped|people|cycl/.test(k) && v > 1) this.fault('person', 45, -300, /cycl/.test(k) ? 'Struck a cyclist' : /moped/.test(k) ? 'Struck a moped rider' : 'Struck a pedestrian', 8, -30); else if (/mirror/.test(k)) this.fault('mirror', 8, -40, 'Clipped a mirror', 5, -4); else this.fault('bump', v > 3 ? 18 : 9, v > 3 ? -120 : -50, v > 3 ? 'Collision' : 'Touched something', 5, v > 3 ? -15 : -6); }
   red(id) { if (this.redSeen === id && this.redT > this.t - 20) return; this.redSeen = id; this.redT = this.t; this.quiet > 0 || (this.fault('red', 20, -150, 'Passed a red light', 4, -8)); }
 
   /* where the front door is against stop i: along > 0 is past the flag; gap is door edge to kerb in metres, or null when unknown */

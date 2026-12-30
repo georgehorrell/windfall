@@ -36,7 +36,7 @@ function stAlbans(h, F, lod) {
 }
 /* St Mary's: a low village church of old brick with a square battlemented west tower */
 function stMary(h, F, lod) {
-  const br = mat(L.RED, 158, 160, 158, 220, 0, 6), sr = mat(L.RED, 176, 168, 160, 200, 0, 8), stn = paint([214, 206, 186], 0, 120, 3), cl = mat(L.CLAY, 158, 156, 156, 0, 0, 5), sc = [214, 206, 186], lu = F.lu, ld = F.ld, T = 2.9, t0 = -lu, t1 = -lu + 2 * T, H = 10.6, aw = ld * 2 / 3, HE = 4.9, lo = -1;
+  const br = mat(L.RED, 158, 160, 158, 220, 0, 6), sr = mat(L.RED, 176, 168, 160, 200, 0, 8), stn = paint([214, 206, 186], 0, 120, 3), cl = mat(L.CLAY, 98, 104, 108, 0, 0, 5), sc = [214, 206, 186], lu = F.lu, ld = F.ld, T = 2.9, t0 = -lu, t1 = -lu + 2 * T, H = 10.6, aw = ld * 2 / 3, HE = 4.9, lo = -1;
   for (const [a, b, c, d] of [[t0, T, t1, T], [t1, T, t1, -T], [t1, -T, t0, -T], [t0, -T, t0, T]]) { const G = F.span(a, b, c, d), l = G.len; G.rect(0, l, lo, H, 0, sr, 255, 225); for (const v of [3.3, 6.5, H - .25]) G.box(-.06, l + .06, v, v + .28, 0, .09, stn, 'FTB');
     const arc = (c, y, w, h, R, m, d, full) => { const q = full ? [] : [c - w, y, c + w, y], n = 10; for (let k = 0; k <= n; k++) q.push(c + Math.cos(k / n * Math.PI * (full ? 2 : 1)) * w, y + (full ? 0 : h) + Math.sin(k / n * Math.PI * (full ? 2 : 1)) * R); G.poly(q, d, m); }, dk = paint([40, 38, 38], 200);
     arc(l / 2, 7.2, .78, 1.45, .78, stn, .03); arc(l / 2, 7.3, .58, 1.35, .58, dk, .05); if (!lod) for (let v = 7.4; v < 8.7; v += .26) G.box(l / 2 - .57, l / 2 + .57, v, v + .07, .04, .12, sr, 'FTB');      // round-headed louvred belfry opening

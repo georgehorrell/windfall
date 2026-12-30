@@ -1,10 +1,10 @@
 """Where everything that grows goes, and what fences the front gardens. python3 tools/nature_place.py [-j n]
 Reads data/{trees,buildings,surface,roads,routes}.json.gz, tools/ground_river.json, tools/ground_places.py (park outlines) and the rules of tools/ground_bake.py for footways and front plots, so walls sit on the back edge of the baked footway.
 Writes game/data/nature/<cx>_<cy>.json.gz and index.json. Cell file (dm, relative to the cell's south-west corner unless noted):
-  t: [x, y, species, height % , seed, road bearing 0..255 or -1, distance to the kerb dm] ... trees
+  t: [x, y, species, height % , seed, road bearing 0..255 or -1, distance to the kerb dm, (width %)] ... trees
   f: [type, height dm, seed, x0, y0, x1, y1, ...] boundary runs (types in FT), polyline left to right seen from the road
   s: [x, y, kind, size dm, seed] shrubs"""
-import sys, os, json, gzip, math, collections, numpy as np, shapely
+import sys, os, json, gzip, math, collections, base64, numpy as np, shapely
 from shapely.geometry import Polygon, LineString, Point, box
 from shapely.strtree import STRtree
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -18,6 +18,7 @@ FT = ['wall', 'wallhedge', 'hedge', 'wallrail', 'fence', 'laurel', 'plate']
 SH = dict(plane=18.45, pollard=10.34, lime=15.23, maple=10.77, birch=12.58, cherry=7.04, oak=13.47, ash=17.18, chestnut=16.63, willow=12.46, conifer=9.55, evergreen=7.88, small=7.49, hornbeam=13.82)      # model heights, printed by nature_trees.py
 MAP = {'Maple': [('maple', 7), ('hornbeam', 2)], 'Plane': [('plane', 6), ('pollard', 5)], 'Cypress': [('conifer', 1)], 'Chestnut/ Sweet Chestnut': [('chestnut', 1)], 'Other': [('small', 4), ('cherry', 3), ('maple', 2), ('ash', 1)], 'Apple': [('cherry', 1), ('small', 1)], 'Cherry': [('cherry', 4), ('small', 1)], 'Birch': [('birch', 1)],
   'Lime': [('lime', 6), ('pollard', 3)], 'Willow': [('willow', 1)], 'Hornbeam': [('hornbeam', 1)], 'Pine': [('conifer', 1)], 'Whitebeam': [('small', 1)], 'Hawthorn': [('small', 1)], 'Ash': [('ash', 1)], 'Oak': [('oak', 1)], 'Beech': [('oak', 1), ('lime', 1)], 'Black Locust': [('ash', 2), ('lime', 1)], 'Poplar': [('hornbeam', 1)], 'Hazel': [('small', 1)], 'Elm': [('lime', 1)], 'Alder': [('hornbeam', 2), ('birch', 1)], 'Pear': [('small', 2), ('cherry', 1)]}
+SW = dict(plane=9.4, pollard=4.6, lime=5.3, maple=5.3, birch=4.1, cherry=5., oak=8., ash=7.4, chestnut=9.7, willow=6.7, conifer=3., evergreen=3.2, small=2.8, hornbeam=4.)      # model half widths
 RAD = dict(plane=.42, pollard=.32, lime=.3, maple=.25, birch=.17, cherry=.17, oak=.4, ash=.3, chestnut=.42, willow=.4, conifer=.6, evergreen=.6, small=.15, hornbeam=.24)
 def pick(w, u):
     t = sum(q for _, q in w) * u
@@ -28,6 +29,7 @@ def pick(w, u):
 GONE = [(421, -130, 4), (505.4, -43, 3)]                                                  # x, y, radius: in the lists, but no laser flight sees a tree
 LOWHEDGE = [(-766, -372, 10), (-746, -378, 10)]                                # x, y, radius: basement windows behind (houses at s 4760-4800): hedges at most .9 m
 EXTRA = [[(-514.4, -440), (-515.7, -423.8), (-513, -423.6), (-511.7, -439.8)]]    # built forward of its footprint: cafe side front, s 5035
+KIND = [(1959.9, 3463, 3, 'evergreen')]                                      # x, y, radius, species seen in a photo: holm oak beside the corner house in The Square, Richmond, green in summer and winter (Commons 138022995, 140829690)
 NOFENCE = [(515, -38, 9)]                                                 # the boathouse in Ferry Road: white wall straight on the pavement (Geograph 113222629)
 XR = (427, -129)                                                        # the crossroads in Teddington, s 6085
 class Place:
@@ -74,37 +76,72 @@ class Place:
         return m
     def near(s, x, y, r):
         cx, cy = int(x // 10), int(y // 10); return any((a - x) ** 2 + (b - y) ** 2 < r * r for i in range(-1, 2) for j in range(-1, 2) for a, b in s.pts[cx + i, cy + j])
-    def tree(s, x, y, sp, size, gap=0.):
+    # ---- s 5095-8800: what the laser saw in 2022 (tools/nature_air.py) has the last word on whether a tree stands there, how high it is and how wide
+    def canopy(s):
+        f = 'data/survey/canopy_r68.json.gz'; s.can = c = load(f) if os.path.exists(f'{ROOT}/{f}') else None
+        if c: c['top'] = np.frombuffer(base64.b64decode(c['top']), 'u1').reshape(c['h'], c['w']); c['dense'] = {(x, y): d for x, y, d in c['dense']}; c['cut'] = 0
+    def seen(s, x, y, r=1.8):
+        """height of what stands here (middle value of the highest returns within 1 m of nine points), None where the survey does not reach"""
+        c = s.can
+        if not c: return None
+        i, j = int(math.floor(x - c['x0'])), int(math.floor(y - c['y0']))
+        if not (3 <= i < c['w'] - 3 and 3 <= j < c['h'] - 3) or c['top'][j, i] == 255: return None
+        k = int(r); q = c['top'][j - k:j + k + 1, i - k:i + k + 1]; q = q[q != 255]; return float(np.median(q)) / 5
+    def kin(s, sp, H, r, d, u):
+        """species group from the winter laser: a dense crown is evergreen, one it goes through is not"""
+        if d is None or H < 6: return sp
+        if d > .7 and sp not in ('conifer', 'evergreen'): return 'conifer' if r / H < .24 or H > 13 else 'evergreen'
+        if d < .12 and sp in ('conifer', 'evergreen'): return pick([('birch', 2), ('small', 2), ('hornbeam', 1)], u) if r / H < .24 else pick([('maple', 3), ('cherry', 1 if H < 9 else 0), ('ash', 1)], u)
+        return sp
+    def tree(s, x, y, sp, size, gap=0., wide=None):
+        top = s.seen(x, y)
+        if top is not None and wide is None:
+            if top < 2.4: s.can['cut'] += 1; return False
+            size = min(size, max(.35, top * 1.08 / SH[sp]))
         if gap and s.near(x, y, gap) or s.sv.bare.contains(Point(x, y)) or any((x - a) ** 2 + (y - b) ** 2 < r * r for a, b, r in GONE): return False
         q = s.road(x, y, 9); brg, kd = -1, 0
         if q and q[0] > 0: brg = int(round((math.atan2(q[2], q[1]) % (2 * math.pi)) / (2 * math.pi) * 256)) % 256; kd = int(round(q[0] * 10))
-        s.pts[int(x // 10), int(y // 10)].append((x, y)); cx, cy = math.floor(x / 250), math.floor(y / 250); s.out[f'{cx}_{cy}']['t'].append([round((x - cx * 250) * 10), round((y - cy * 250) * 10), SP[sp], int(size * 100), int(hsh(x * 10, y * 10) * 256), brg, kd]); return True
+        s.pts[int(x // 10), int(y // 10)].append((x, y)); cx, cy = math.floor(x / 250), math.floor(y / 250); s.out[f'{cx}_{cy}']['t'].append([round((x - cx * 250) * 10), round((y - cy * 250) * 10), SP[sp], int(size * 100), int(hsh(x * 10, y * 10) * 256), brg, kd] + ([int(100 * min(1.2, max(.9, wide * 1.3 / (SW[sp] * size))))] if wide else [])); return True
     # ---- what the photos and the map show comes first; guesses keep away from it
     def known(s):
-        s.sv = Survey(s); s.kn = collections.defaultdict(list); n = 0
-        for x, y, sp, H in s.sv.trees:
+        s.sv = Survey(s); s.kn = collections.defaultdict(list); n = moved = 0; s.canopy(); own = {}
+        if s.can:                                                       # each tree in a photo gets the measured tree that fits it best; a place read from a photo can be some metres out
+            at = [(t, t['trunk'] if isinstance(t.get('trunk'), list) else (t['x'], t['y'])) for t in load('data/survey/trees.json.gz')['trees'] if s.seen(t['x'], t['y']) is not None]; q = []
+            for i, (x, y, sp, H) in enumerate(s.sv.trees):
+                if s.seen(x, y) is not None: q += [(d + .3 * abs(t['h'] - H), i, j, d) for j, (t, p) in enumerate(at) for d in [min(math.hypot(p[0] - x, p[1] - y), math.hypot(t['x'] - x, t['y'] - y))] if d < 9]
+            took = set()
+            for _, i, j, d in sorted(q):
+                if i not in own and j not in took: own[i] = at[j] + (d,); took.add(j)
+        for i, (x, y, sp, H) in enumerate(s.sv.trees):
+            wide = None
+            if i in own:
+                t, p, d = own[i]; H, wide = t['h'], t['r']; sp = s.kin(sp, H, wide, s.can['dense'].get((t['x'], t['y'])), hsh(x * 10, y * 10, 5))
+                if d > 2.5: x, y = p; moved += 1
             q = s.road(x, y); clear = RAD[sp] + .3
             for _ in range(3):
                 if not q or q[0] >= clear or (abs(q[1]) + abs(q[2])) < 1e-6: break
                 l = math.hypot(q[1], q[2]); sg = -1 if q[0] > 0 else 1; m = clear - q[0] + .02; x += sg * q[1] / l * m; y += sg * q[2] / l * m; q = s.road(x, y)
             if q and q[0] < clear - .1 or s.bdist(x, y) < .35: continue
-            n += s.tree(x, y, sp, min(1.7, max(.4, H / SH[sp]))); s.kn[int(x // 10), int(y // 10)].append((x, y))
+            n += s.tree(x, y, sp, min(1.7, max(.4, H / SH[sp])), 0, wide); s.kn[int(x // 10), int(y // 10)].append((x, y))
         # crowns measured from the air (laser, 2022): real place and height for every tree within 120 m of the R68, gardens included
         s.air = collections.defaultdict(list); a = load('data/survey/trees.json.gz')['trees'] if os.path.exists(ROOT + '/data/survey/trees.json.gz') else []; m = 0; s.airn = bool(a); s.airz = s.sv.L.buffer(118); shapely.prepare(s.airz)
         for t in sorted(a, key=lambda t: -t['h']):
             tr = t.get('trunk'); x, y = tr[:2] if isinstance(tr, list) else (t['x'], t['y']); H, w = t['h'], t['r']; s.air[int(x // 10), int(y // 10)].append((x, y))
-            if H < 3.6 or t['conf'] < .6 or s.isknown(x, y, min(6, max(2.6, w * .8))): continue
+            if H < 3.6 or t['conf'] < .6 or (w / H < .1 and 'street_tree' not in t) or s.isknown(x, y, min(6, max(2.6, w * .8))): continue
             u = hsh(x * 10, y * 10, 5); k = t.get('street_tree'); fat = w / H
             sp = pick(MAP[k], hsh(x // 160, y // 160, 3) if k in ('Plane', 'Lime') else u) if k in MAP else pick([('conifer', 3), ('birch', 1.5), ('small', 1), ('evergreen', 1)], u) if fat < .17 else pick([('small', 3), ('cherry', 3), ('evergreen', 3), ('birch', 1)], u) if H < 7 else pick([('maple', 3), ('ash', 2), ('lime', 2), ('birch', 2), ('hornbeam', 1.5), ('evergreen', 1), ('conifer', .8)], u) if H < 13 else pick([('ash', 3), ('lime', 3), ('plane', 2), ('oak', 2), ('chestnut', 1.5), ('maple', 1)], u)
             if H >= 12 and k not in MAP and math.hypot(x - XR[0], y - XR[1]) < 72: sp = pick([('plane', 5), ('lime', 3), ('conifer', 1.2)], u)      # the crossroads: churchyard planes, limes and cedars (Commons 110246645, 141413837, 141438165)
+            z = s.can and s.seen(t['x'], t['y']) is not None
+            if z: sp = s.kin(sp, H, w, s.can['dense'].get((t['x'], t['y'])), u)
+            sp = next((k for a_, b_, r, k in KIND if (x - a_) ** 2 + (y - b_) ** 2 < r * r), sp)
             q = s.road(x, y); clear = RAD[sp] + .4
             if q and q[0] < clear:
                 if abs(q[1]) + abs(q[2]) < 1e-6 or q[0] < -4: continue      # only a crown over the road; its trunk is somebody else's
                 l = math.hypot(q[1], q[2]); sg = -1 if q[0] > 0 else 1; g_ = clear - q[0] + .05; x += sg * q[1] / l * g_; y += sg * q[2] / l * g_; q = s.road(x, y)
                 if q and q[0] < clear - .1: continue
             if s.bdist(x, y) < .4 + RAD[sp]: continue
-            m += s.tree(x, y, sp, min(1.8, max(.35, H / SH[sp]))); s.kn[int(x // 10), int(y // 10)].append((x, y))
-        print('trees measured from the air', m, 'of', len(a)); n = 0
+            m += s.tree(x, y, sp, min(1.8, max(.35, H / SH[sp])), 0, w if z else None); s.kn[int(x // 10), int(y // 10)].append((x, y))
+        print('trees measured from the air', m, 'of', len(a), '| photo trees matched', len(own), 'moved', moved); n = 0
         for i in range(-26, 27):                                          # and what the laser saw as one canopy: yew and holly under them, behind the hedges of the churchyard and the arts centre
             for j in range(-26, 27):
                 x, y = XR[0] + i * 2.6 + hsh(i, j, 61) * 1.8, XR[1] + j * 2.6 + hsh(i, j, 62) * 1.8; q = s.road(x, y, 16)
@@ -141,7 +178,7 @@ class Place:
             if bd < 3.5 and sp in ('plane', 'oak', 'chestnut'): sp = 'pollard' if sp == 'plane' else 'maple'
             if sp in ('plane', 'oak', 'chestnut', 'lime', 'ash') and bd < 6: size *= .8
             n += s.tree(x, y, sp, size, 1.6)
-        print('street trees', n, 'dropped', lost)
+        print('street trees', n, 'dropped', lost, '| nothing seen by the laser', s.can and s.can['cut'])
     def scatter(s, g, per, kinds, gap, seed, size=(.8, 1.15), fmin=1.5, bmin=4.):
         """per = m2 a tree"""
         r = np.random.default_rng(seed); x0, y0, x1, y1 = g.bounds; n = int((x1 - x0) * (y1 - y0) / per); X = r.uniform(x0, x1, n); Y = r.uniform(y0, y1, n); ok = shapely.contains_xy(g, X, Y); k = 0

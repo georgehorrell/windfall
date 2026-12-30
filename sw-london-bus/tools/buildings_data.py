@@ -11,7 +11,7 @@ body = [style, wall, roof, seed, z0_cm, bottom, base, eaves, storeys, flags, wal
          (hidden party walls are left out); profile = [t0..100,z,...] only when the top is not level
  roofs = [x,y,z,...] per plane; ridges = [x0,y0,z0,x1,y1,z1]; chimneys = [x,y,z,heading_deg,pots]
  flags: 1 shop, 2 end of terrace or semi, 4 in a terrace, 8 flat roof, 16 upper part of another body, 32 rear part, 64 roof made of overlapping wings
- two more items: overrides for the mesher (or 0), and the plot in front [metres from the front wall to the back of the footway x 10, height of the footway above z0 in cm, start and end of the gap in the garden wall along the front wall (-1, -1: there is no wall yet)]; flag 64 adds the outline [[x,y]...]
+ two more items: overrides for the mesher (or 0), and the plot in front [metres from the front wall to the back of the footway x 10, height of the footway above z0 in cm, start and end of the gap in the garden wall along the front wall (-1, -1: there is no wall yet), and on a slope the ground at the start and end of the wall and at the footway in front of them, cm above z0]; flag 64 adds the outline [[x,y]...]
 
 OVERRIDES  three sources, later ones win field by field: tools/survey/overrides_*.json (2019 street photographs; for one building in two files the higher confidence counts),
  tools/buildings_detail.json (what a camera view showed that the survey could not say) and tools/buildings_overrides.json (corrections by hand). Each is a list of facts read from photographs. Every field is optional except "at" (or "id").
@@ -26,7 +26,7 @@ OVERRIDES  three sources, later ones win field by field: tools/survey/overrides_
  windows   {"type": sash11|sash22|sash66|edwardian|casement|upvc|modern|steel|leaded, "colour": "#..", "w": m, "h": m, "lintel": none|stone|brick|surround|soldier, "sill": m above the floor}
  floors    [[...], ...] one list per floor from the ground up: a number (evenly spaced) or windows [at 0..1 from the left seen from the street, width m, height m, sill m, type]
  bays      [{"at": 0..1, "w": m, "floors": n, "kind": "cant|square|round", "gable": true}]
- door      {"at": 0..1, "colour": "#..", "porch": "recess|hood|canopy|none", "type": "panel|thirties|modern", "steps": n}
+ door      {"at": 0..1, "colour": "#..", "porch": "recess|hood|canopy|columns|none", "type": "panel|thirties|modern", "steps": n}
  trim      "#.." stonework or painted dressings;  joinery "#.." frames, bargeboards;  quoins true;  band true (string course)
  dormers   {"front": n, "rear": n, "kind": "gable|box"};  rooflights n;  chimneys n (0 = none);  pots n
  shopfront false | [{"name": "...from signs.json", "kind": n}, ...] one per unit left to right
@@ -34,10 +34,13 @@ OVERRIDES  three sources, later ones win field by field: tools/survey/overrides_
  gables    [{"at", "w", "up": wall above the eaves, "rise", "shape": tri|clip|round|shaped, "cap": stone|wood, "capColour", "wall", "wallColour", "win": [n, w, h, height above the eaves], "panel": "#..", "proj": m}]
  worldGables the same with "p": [x, y] on any wall;  bays also take "from": first floor of an oriel, "colour", "panel", "gableWall", "top": "pediment"
  cornice, piers, finials, parapetColour, bandColour "#..";  render_band ["#..", height];  centre {"from", "to", "wall", "wallColour"};  turret {"at", "r", "h"};  tower {"at", "w", "h", "wall"}
- heads "round" or "round1" (first floor only);  timber "#..";  basement 1;  roofColour "#..";  dormers.w m, dormers.kind gable|box|round;  front_wall [[x, y], [x, y]] the wall that floors, bays and door describe;  maxrise m
+ heads "round" or "round1" (first floor only);  timber "#..";  basement 1;  roofColour "#..";  dormers.w m, dormers.kind gable|box|round;  front_wall [[x, y], [x, y]] the wall that floors, bays and door describe;  maxrise m;  rim false = a plain gable or hip even over a deep or notched outline (otherwise such a roof gets a hidden flat top)
  arch      "#.." stone porch with an arched opening and steps;  strip {"colour", "sill", "h"} unbroken row of upper windows;  gallery [{"p": [x, y] on the wall, "from", "to", "wrapL", "wrapR"}] timber gallery;  overhang m (eaves)
  yard      "hoarding" (black boards with posters, open behind) or "glass" (low brick wall with a glass screen and a white cube);  rail true (balustrade round a flat roof);  shopTo 0..1 (the shopfront stops there)
  veranda   {"from", "to", "d": depth, "y0": height at the edge, "y1": at the wall, "posts": n, "colour"};  sides [{"wall": [[x, y], [x, y]], "floors", "bays", "door"}] other elevations
+ decks     {"every": m along the front, "w", "d", "from", "colour"} stacks of solid-fronted balconies;  upperWall also takes "y": the height in metres where the finish changes
+ wharf     {"brick", "d"} render towers with a brick middle and railed decks;  monos [{"q": [4 world points, low edge first], "z0", "z1"}] single-pitch metal roofs over a glazed storey
+ bays "panelWall": brick kind of the apron (colour from "panel");  sides "finish": wall kind of that elevation;  gables "studs" "#..": timber framing, "low": height where the gable's wall starts, "depth" m of its roof
  Entries with "op" (only in buildings_detail.json) change footprints first: drop, or cut along "line": the piece to its right ("left": to its left) becomes building "new"; "shop": true = one-storey shop, "h" metres high, in front of a set-back house
  front     {"boundary": "wall|wallhedge|hedge|wallrail|fence|laurel|open", "drive": true, "path": true, "surface": "block|gravel|tarmac|slab"}   (boundary is passed on in fronts.json.gz)"""
 import shapely, sys, os, re, glob, json, gzip, math, collections, zlib, numpy as np
@@ -100,11 +103,21 @@ MAIN = {'Broad Street', 'High Street', 'King Street', 'York Street', 'London Roa
 # landmarks: name, a point inside the footprint, whether everything touching it goes too
 SPECIAL = [('stalbans', 410, -207), ('stmary', 352, -170), ('bank', -370, -446), ('zinc', -392, -421), ('fork', 167, 1844), ('crescent', 154, 1892), ('arcade', 3, 1694), ('lodge', -103, 1345), ('grotto', -178, 1246), ('white51', -17, 762),
     ('school', -88, 1330, (-76.7, 1331.4), (-73, 1337.5), (-78, 1342)),
-    ('terrace', 234, 29.5, (231, 37.5), (228, 45.5), (225, 53.5), (222.1, 61.5), (219.1, 69.5), (216.1, 77.4)), ('oriel', 214, 1913)]   # further points: other parts of the footprint that the model takes in; the rest of it stays
+    ('terrace', 234, 29.5, (231, 37.5), (228, 45.5), (225, 53.5), (222.1, 61.5), (219.1, 69.5), (216.1, 77.4)), ('oriel', 214, 1913), ('clock', 1915, 3481, (1922, 3481)), ('nose', 1881, 3489)]   # further points: other parts of the footprint that the model takes in; the rest of it stays
 
 LF = {}                                                      # laser survey of the roofs, by place in the source
 for r_ in rd('data/survey/roofs.json.gz')['buildings']:
     if r_.get('conf', 0) >= .5 and 'ridge' in r_ and r_.get('open_share', 0) < .3: LF[r_['cell'], r_['i']] = r_
+TILE = []                                                    # how red each tiled roof is on the 2008 aerial photograph; the mean brown and the slope come from roofs also seen in street photographs
+for r_ in rd('data/survey/roofs.json.gz')['buildings']:
+    c_ = r_.get('colour')
+    if c_ and c_[0] >= c_[2] * .97 and r_.get('conf', 0) >= .5: TILE.append((r_['at'][0], r_['at'][1], c_[0] / c_[2], c_[1] / c_[2]))
+TILE = np.array(TILE)
+def tilecol(o):                                              # median of the roofs within 14 m, so that a terrace keeps one colour; 8 steps of red
+    c = o.q.centroid; k = (TILE[:, 0] - c.x) ** 2 + (TILE[:, 1] - c.y) ** 2 < 196
+    if not k.any(): return None
+    t = min(max((float(np.median(TILE[k, 2])) - .98) / .42, 0), 1); t = round(t * 7) / 7
+    return '#%02x%02x%02x' % tuple(int(round(a + (b - a) * t)) for a, b in zip((92, 80, 71), (134, 76, 56)))
 def lowblock(o):                                             # measured, and really one floor high all over
     r = LF.get(o.src); return o.src in ADDED or r is not None and r['ridge'] < 5.4 and not any(b['top'] > 6 for b in r.get('blocks', []))
 # ---- bodies
@@ -463,7 +476,7 @@ def retop(o, ov):
     if isinstance(ov.get('ridge'), (int, float)): a = math.radians(ov['ridge'])                                         # the ridge's own bearing, for a house behind that faces no street
     if rt_ == 'flat': o.roofs = []; o.multi = False; o.kind = 'flat'; o.top = o.eaves; return
     c = (-math.sin(a), math.cos(a)); s = [x * c[0] + y * c[1] for x, y in o.ring]; rise = (max(s) - min(s)) / 2 * math.tan(math.radians(p)); o.multi = False
-    if (rise > ov.get('maxrise', 5.2) or o.q.area < .8 * o.q.minimum_rotated_rectangle.area) and o.q.area > 60 and rim(o, 3.8 / math.tan(math.radians(p)), 3.8): return
+    if ov.get('rim') is not False and (rise > ov.get('maxrise', 5.2) or o.q.area < .8 * o.q.minimum_rotated_rectangle.area) and o.q.area > 60 and rim(o, 3.8 / math.tan(math.radians(p)), 3.8): return
     rise = min(rise, ov.get('maxrise', 5.2))
     if rt_ == 'hip' or rt_ == 'keep' and o.kind == 'hipped':
         g = hip(o.ring, o.eaves, min(rise, 6))
@@ -737,10 +750,14 @@ for o in bodies:
             A = np.array([[v[0] - X, v[1] - Y, 1] for v in g]); q_ = np.linalg.lstsq(A, np.array([v[2] for v in g]), rcond=None)[0]; h1 = float(q_ @ [c_[0] / 10, c_[1] / 10, 1]); h_ = h1 if h_ is None else max(h_, h1)
         if h_ is None: ch.remove(c_); stat['chimney without a roof'] += 1
         elif c_[2] / 10 - 1.25 > h_ - .2: c_.append(dm(c_[2] / 10 - 1.25 - h_ + .5)); stat['chimney made longer'] += 1
+    if o.roof == CLAY and tilecol(o) and 'roofColour' not in getattr(o, 'ov', {}): o.ov = {**getattr(o, 'ov', {}), 'roofColour': tilecol(o)}; stat['roof colour from the air'] += 1
     n = getattr(o, 'ov', {}).get('storeys') or (1 if o.eaves - o.base < 4.5 and not o.shop else 0) or max(1, round(o.eaves - o.base) and round((o.eaves - o.base) / {VIC: 3.0, EDW: 2.9, THIRTIES: 2.65, POSTWAR: 2.75, PARADE: 3.15, MODERN: 2.9, SHED: 2.8}.get(o.style, 2.9)))
     fl = (1 if o.shop else 0) | (2 if o.nb == 1 else 0) | (4 if o.nb >= 1 else 0) | (0 if o.rp or o.multi else 8) | (64 if o.multi else 0) | (16 if o.upper else 0) | (32 if o.rear else 0)
     flatring = [] if o.rp or o.multi else [[v for x, y in o.ring for v in (dm(x - X), dm(y - Y), dm(o.eaves))]]
     pl = plot(o, f, z0) if fw is not None else 0
+    if pl:                                                   # on a slope: the ground at the four corners of the plot too
+        c4 = [int(round((height(q[0] + f.n[0] * e, q[1] + f.n[1] * e) + r - z0) * 100)) for e, r in ((.3, 0), (pl[0] / 10, .1)) for q in (f.a, f.b)]
+        if max(abs(c4[0] - c4[1]), abs(c4[2] - c4[3])) > 15 or max(map(abs, c4[:2])) > 25: pl = pl[:4] + c4; stat['plot on a slope'] += 1
     if pl:                                                   # the garden is measured from this wall: say so when the mesher would guess another one
         g_ = max((w for w in W if w[4] >= 3), key=lambda w: math.hypot(w[2] - w[0], w[3] - w[1]) / 10 - w[6] * .02 + (2 if w[4] == 4 else 0), default=None)
         if g_ is not W[fw]: o.ov = {**getattr(o, 'ov', {}), 'fi': fw}; stat['front told'] += 1

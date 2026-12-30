@@ -12,6 +12,10 @@ export const lockAt = (v, L) => Math.min(DMAX, Math.atan(ALAT * L / Math.max(1, 
 /* pedal to deceleration, m/s2. Half pedal is a comfortable 2, the floor is an emergency stop */
 export const brakeDecel = p => 1.2 * p + 1.6 * p * p + 2.6 * p * p * p;
 export function brakePedal(a) { let lo = 0, hi = 1; for (let i = 0; i < 12; i++) { const m = (lo + hi) / 2; brakeDecel(m) < a ? lo = m : hi = m; } return hi; }
+/* Hills. Up: the drive gives the climb back while crawling, so the trigger pulls away as on the flat, and a quarter of it at speed, where the bus does slow down.
+   Down: any real press of the brake first takes up the slope, all of it near walking pace, two thirds at speed: the same press stops the bus a little later than on the flat. Both as a share of the slope's pull, 0..1 */
+export const climbHelp = (T, av) => smooth(.03, .16, T) * (1 - .75 * smooth(2, 8, av));
+export const brakeHelp = (p, av) => smooth(.02, .14, p) * (1 - .35 * smooth(2, 8, av));
 
 const tex = (x, y) => Math.sin(x * 2.9 + y * 1.7) * Math.sin(y * 3.3 - x * 1.1) * .0035 + Math.sin(x * .83 - y * .61) * .004 + Math.sin(x * 11 + y * 7.3) * Math.sin(y * 13 - x * 5) * .0014;
 
@@ -34,23 +38,24 @@ export class Sim {
     this.thr += (T - this.thr) * (1 - Math.exp(-H / (T > this.thr ? .28 : .1)));
     const pb = this.brk; this.brk += (B - this.brk) * (1 - Math.exp(-H / (B > this.brk ? .16 : .1)));
     if (T > .22 && !i.lock && this.hand && !i.keepHand) this.hand = false;
-    // gearbox
-    const g0 = this.gear, up = 1330 + 620 * this.thr, dn = 880 + 220 * this.thr, av = Math.abs(v);
+    const grade = this.wz ? clamp(((this.wz[0] + this.wz[1]) - (this.wz[2] + this.wz[3])) / 2 / L, -.15, .15) : 0, slope = -G * Math.sin(Math.atan(grade));
+    const climb = Math.max(0, -dir * slope), fall = Math.max(0, (v ? Math.sign(v) : dir) * slope), up8 = Math.min(1, climb / .75), dn8 = this.thr < .06 ? Math.min(1, fall / .75) : 0;   // up8, dn8: 1 on an 8% hill
+    // gearbox: hangs on to a lower gear uphill, and down a hill off the throttle
+    const g0 = this.gear, up = 1330 + 620 * this.thr + 240 * up8 + 380 * dn8, dn = [0, 0, 690, 820][Math.min(3, this.gear)] + 220 * this.thr + (this.gear > 2 ? 150 * (up8 + dn8) : 0), av = Math.abs(v);
     if (this.shift > 0) this.shift -= H; else { if (this.gear < 6 && !i.rev && av * RATIO[this.gear] > up) this.gear++; else if (this.gear > 1 && av * RATIO[this.gear] < dn) this.gear--; if (this.gear !== g0) this.shift = .32; }
     const slip = 650 + this.thr * 620 * (1 - Math.min(1, av / 3)), rt = Math.max(650, slip, av * RATIO[this.gear]);
     this.rpm += (rt - this.rpm) * (1 - Math.exp(-H / .13));
     // forces
-    const grade = this.wz ? clamp(((this.wz[0] + this.wz[1]) - (this.wz[2] + this.wz[3])) / 2 / L, -.15, .15) : 0;
     const dip = this.shift > 0 ? .72 : 1, drive = Math.min(F0, P0 / Math.max(1, av)) * Math.pow(this.thr, 1.15) * dip * (i.rev ? .5 * clamp((REV * (.35 + .65 * this.thr) - av) / .5, 0, 1) : 1);
     const engine = this.thr < .06 ? .42 * smooth(1.2, 5, av) : 0;    // engine braking / retarder, m/s2
     const roll = .075 + .0011 * av * av * 14000 / m * .35 + this.drag + (i.rev ? av > REV ? 1.2 : 0 : v < 0 ? 1.5 : 0), soft = this.brk < .8 ? .5 + .5 * smooth(0, 1.4, av) : 1;
-    const brakes = brakeDecel(this.brk) * soft + (this.hand ? 2.6 : 0), slope = -G * Math.sin(Math.atan(grade));
-    const push = dir * drive / m + slope;
+    const brakes = brakeDecel(this.brk) * soft + fall * brakeHelp(this.brk, av) + (this.hand ? 2.6 : 0);
+    const push = dir * (drive / m + climb * climbHelp(this.thr, av)) + slope;
     let nv, res = roll + engine + brakes;
     if (av < .04 && T < .04 && B < .5) this.hold = true;             // halt brake: she stays where she stops, on any gradient
     if (this.hold && T > .04 && !i.lock && push * dir > roll) this.hold = false;
     if (av < 1e-4 && (this.hold || Math.abs(push) <= res)) nv = 0;
-    else { if (this.hold && av < .04) nv = 0; else { nv = v + push * H; const r = res * H; nv = Math.abs(nv) <= r ? 0 : nv - Math.sign(nv) * r; } }
+    else { if (this.hold && av < .04) nv = 0; else { nv = v + push * H; const r = res * H; nv = Math.abs(nv) <= r ? 0 : nv - Math.sign(nv) * r; if (dir * v >= 0 && dir * nv < 0) { nv = 0; this.hold = true; } } }   // out of breath on a hill: she stops and holds, never rolls back
     const a = (nv - v) / H; this.v = nv; this.a += (a - this.a) * (1 - Math.exp(-H / .06)); this.grade = grade;
     // bicycle about the rear axle, with a little understeer and yaw lag
     const yr = nv * Math.tan(this.delta) / (L * (1 + .0022 * nv * nv)); this.yaw += (yr - this.yaw) * (1 - Math.exp(-H * (3 + 14 / (1 + av * .25)))); if (av < .3) this.yaw = yr;
@@ -59,7 +64,7 @@ export class Sim {
     if (this.vs || this.wk) { this.x -= Math.sin(this.h) * this.vs * H; this.y += Math.cos(this.h) * this.vs * H; this.h = wrapAngle(this.h + this.wk * H); this.vs -= Math.sign(this.vs) * Math.min(Math.abs(this.vs), 6.5 * H); this.wk -= Math.sign(this.wk) * Math.min(Math.abs(this.wk), 2.2 * H); }
     this.odo += nv * H;
     this.ax += (clamp(a / G, -1.2, 1.2) - this.ax) * (1 - Math.exp(-H / .12)); this.ay += (nv * this.yaw / G - this.ay) * (1 - Math.exp(-H / .12));
-    this.loadE += (this.thr * (this.shift > 0 ? .55 : 1) - this.loadE) * (1 - Math.exp(-H / .1));
+    this.loadE += (Math.min(1, this.thr * (1 + .5 * up8)) * (this.shift > 0 ? .55 : 1) - this.loadE) * (1 - Math.exp(-H / .1));
     // air system
     this.air -= Math.max(0, this.brk - pb) * .32; if (this.air < 8.2) this.pump = true; if (this.pump) { this.air += H * .16 * this.rpm / 900; if (this.air > 10) { this.pump = false; this.purged = (this.purged || 0) + 1; } } this.air = Math.max(5, this.air);
     // ground under each wheel, then the body on its springs

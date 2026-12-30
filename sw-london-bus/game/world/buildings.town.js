@@ -90,7 +90,7 @@ function crescent(h, b, lod) {
 
 /* The arcaded offices of the 1980s on the Heath Road corner: red brick over white round arches, dark boarded top floor, timbered corner gable with a clock */
 function arcade(h, b, lod) {
-  const K = kit(h, b, lod), { hi, at } = K, br = h.tint('red', '#87402e'), wm = paint([236, 233, 225], 120, 70, 3), bd = paint([58, 50, 46], 200, 60, 4), tl = h.tint('tile', '#7a4a38'), rf = h.tint('tile', '#5c463a'), dk = [58, 48, 42], lo = h.bottom - .2, H = 11.4, A = 4.9, D = 2.6;
+  const K = kit(h, b, lod), { hi, at } = K, br = h.tint('red', '#87402e'), wm = paint([236, 233, 225], 120, 70, 3), bd = paint([58, 50, 46], 200, 60, 4), tl = h.tint('rooftile', '#7a4a38'), rf = h.tint('rooftile', '#5c463a'), dk = [58, 48, 42], lo = h.bottom - .2, H = 11.4, A = 4.9, D = 2.6;
   const Q = [[27, 1682.4], [22.1, 1701.2], [16.1, 1704.6], [-7.6, 1698.3], [-23.2, 1694.7], [-20.2, 1680.3], [5.2, 1685.6], [6.9, 1677.2]].map(p => at(...p)), soff = paint([206, 202, 192], 160, 60);
   for (let e = 0; e < 4; e++) {
     const F = K.line(Q[e], Q[e + 1]), l = F.len, corner = e === 1, n = corner ? 1 : Math.round(l / 3.1), p = l / n, r = corner ? 1.95 : 1.28, vs = corner ? 2.75 : 2.95, holes = [];
@@ -113,14 +113,14 @@ function arcade(h, b, lod) {
     } else {                                                                   // Heath Road: blank brick, one row of paired windows, dark boards under the eaves
       for (let i = 0; i < n; i++) for (const s of [-.42, .42]) { const c = (i + .5) * p + s; K.win(F, top, c, .62, 6.7, 8, W.MODERN, dk, br); if (i % 3 !== 2) F.glass(c - .36, c + .36, 9.5, 10.75, .1, W.MODERN, dk, i * 3); } F.wall(0, l, A, 9, br, top); F.box(0, l, 9, 9.2, 0, .12, wm, 'FLRTB'); F.box(0, l, 9.2, H, 0, .08, bd, 'FLR'); if (hi) for (let u = .3; u < l; u += .3) F.rect(u, u + .03, 9.2, H, .085, paint([36, 31, 28], 200));
     }
-    if (!corner) { F.box(-.1, l + .1, H - .12, H + .06, 0, .5, bd, 'FLRTB'); K.roof(F, e === 0 ? -.3 : -.2, l + .2, -10, .5, H, 4.6, rf); if (e === 0 || e === 3) { const G = e === 0 ? F.span(0, -10, 0, 0) : F.span(l, 0, l, -10); G.poly([0, H, G.len, H, G.len / 2, H + 4.4], 0, br); } for (let i = 0; i < n; i += 2) { const c = (i + .9) * p; if (c > l - 1.4) continue; const G = F.span(c - 1.15, -.9, c + 1.15, -.9); G.poly([0, H + .7, 2.3, H + .7, 1.15, H + 2.5], 0, paint([222, 219, 210], 190, 60)); G.glass(.72, 1.58, H + .85, H + 1.6, .03, W.MODERN, dk, i); beam(h.o, G.at(-.1, H + .6, .08), G.at(1.15, H + 2.5, .08), .2, .2, bd); beam(h.o, G.at(1.15, H + 2.5, .08), G.at(2.4, H + .6, .08), .2, .2, bd); K.roof(G, -.1, 2.4, -2.4, .1, H + .7, 1.86, rf, true); } }
+    if (!corner) { F.box(-.1, l + .1, H - .12, H + .06, 0, .5, bd, 'FLRTB'); K.roof(F, e === 0 ? -.3 : -.2, l + .2, -10, .5, H, 4.6, rf); if (e === 0 || e === 3) { const G = e === 0 ? F.span(0, -10, 0, .5) : F.span(l, .5, l, -10); G.poly([0, H - .05, G.len, H - .05, G.len, H, G.len / 2, H + 4.58, 0, H], 0, br); } for (let i = 0; i < n; i += 2) { const c = (i + .9) * p; if (c > l - 1.4) continue; const G = F.span(c - 1.15, -.9, c + 1.15, -.9); G.poly([0, H + .7, 2.3, H + .7, 1.15, H + 2.5], 0, paint([222, 219, 210], 190, 60)); G.glass(.72, 1.58, H + .85, H + 1.6, .03, W.MODERN, dk, i); beam(h.o, G.at(-.1, H + .6, .08), G.at(1.15, H + 2.5, .08), .2, .2, bd); beam(h.o, G.at(1.15, H + 2.5, .08), G.at(2.4, H + .6, .08), .2, .2, bd); K.roof(G, -.1, 2.4, -2.4, .1, H + .7, 1.86, rf, true); } }
   }
   for (let e = 4; e < 8; e++) { const F = K.line(Q[e], Q[(e + 1) % 8]), holes = []; if (hi && F.len > 5) for (const v of [1, 4.4, 7.4]) for (let u = 1.6; u < F.len - 1; u += 3.2) K.win(F, holes, u, 1.4, v, v + 1.3, W.MODERN, dk, br); F.wall(0, F.len, lo, H, br, holes); } flat(h, Q, H, mat(L.FELT));
 }
 
 /* The school in the old riverside villa: orange brick on the footway, black and white timbering behind a pierced white parapet, a tower with a swept hat */
 function school(h, b, lod) {
-  const K = kit(h, b, lod), { hi, at } = K, br = h.tint('orange', '#a9553a'), st = paint([224, 216, 200], 170, 90, 3), wm = paint([234, 231, 222], 190, 90, 4), bk = paint(BLK, 170), tl = h.tint('tile', '#7a4a36'), sk = h.tint('stock', '#a88f70'), lo = h.bottom - .2;
+  const K = kit(h, b, lod), { hi, at } = K, br = h.tint('orange', '#a9553a'), st = paint([224, 216, 200], 170, 90, 3), wm = paint([234, 231, 222], 190, 90, 4), bk = paint(BLK, 170), tl = h.tint('rooftile', '#7a4a36'), sk = h.tint('stock', '#a88f70'), lo = h.bottom - .2;
   const S = K.line(at(-77.7, 1347.2), at(-92.6, 1327)), U = 10.2, Z = S.len, H = 9.7, sash = W.SASH22;
   const pierced = (F, a, z, v) => { F.box(a, z, v, v + .14, -.24, .04, st, 'FTK'); F.box(a, z, v + .72, v + .86, -.26, .06, st, 'FTBKLR'); if (!hi) { F.rect(a, z, v + .14, v + .72, 0, st, 200); return; } const n = Math.max(1, Math.round((z - a) / .58)), w = (z - a) / n; for (let i = 0; i < n; i++) { const c = a + (i + .5) * w; K.stick(F, c - w / 2, v + .14, c + w / 2, v + .72, .09, st, -.04); K.stick(F, c - w / 2, v + .72, c + w / 2, v + .14, .09, st, -.04); K.disc(F, c, v + .43, .13, -.03, st, 8); K.stick(F, a + i * w, v + .14, a + i * w, v + .72, .08, st, -.02); } };
   const pier = (F, u, v0, v1) => { F.box(u - .3, u + .3, v0, v1, -.36, .1, br, 'FLRK'); F.box(u - .36, u + .36, v1, v1 + .14, -.42, .16, st, 'FLRTBK'); };
@@ -150,7 +150,7 @@ function school(h, b, lod) {
 
 /* The black and white lodge across the road from the school: brick below, panels with curved braces above, one big gable to the road and one to the south */
 function lodge(h, b, lod) {
-  const K = kit(h, b, lod), { hi } = K, br = h.tint('red', '#8c4634'), wm = paint([236, 234, 226], 190, 90, 4), bk = paint(BLK, 170), tl = h.tint('tile', '#7a4c3a'), lo = h.bottom - .2, q = b[10], P = []; for (let i = 0; i < q.length; i += 2) P.push([q[i] / 10 - 125, -(q[i + 1] / 10 - 125)]);
+  const K = kit(h, b, lod), { hi } = K, br = h.tint('red', '#8c4634'), wm = paint([236, 234, 226], 190, 90, 4), bk = paint(BLK, 170), tl = h.tint('rooftile', '#7a4c3a'), lo = h.bottom - .2, q = b[10], P = []; for (let i = 0; i < q.length; i += 2) P.push([q[i] / 10 - 125, -(q[i + 1] / 10 - 125)]);
   const n = P.length; let f = 0, best = -1; for (let e = 0; e < n; e++) { const F = K.line(P[e], P[(e + 1) % n]), t = F.len * Math.max(0, F.nx * .85 + F.nz * .5); if (t > best) { best = t; f = e; } }
   const F = K.line(P[f], P[(f + 1) % n]), w = F.len; let D = 0; for (const p of P) D = Math.max(D, -((p[0] - F.x) * F.nx + (p[1] - F.z) * F.nz)); const E = 5.4, J = 2.7;
   const upper = (G, l, xs, mid) => {                                           // white panels with posts, rails and a curved brace in each corner
@@ -176,7 +176,7 @@ const hipped = (h, F, u0, u1, d0, d1, v, rise, m) => {
 };
 /* The public house on Cross Deep: a long brick front with white sashes, a steep tiled roof with five pointed dormers, a glazed bar on the forecourt and the lower hotel wing */
 TOWN.grotto = function (h, b, lod) {
-  const K = kit(h, b, lod), { hi, at } = K, br = h.tint('red', '#8a4735'), wm = paint([238, 236, 230], 130, 60, 3), tl = h.tint('tile', '#74503f'), gn = [70, 116, 98], gm = paint(gn, 90), lo = h.bottom - .2, E = 6.1;
+  const K = kit(h, b, lod), { hi, at } = K, br = h.tint('brown', '#7d5340'), wm = paint([238, 236, 230], 130, 60, 3), tl = h.tint('rooftile', '#5f4c3f'), gn = [70, 116, 98], gm = paint(gn, 90), lo = h.bottom - .2, E = 6.1;
   const F = K.line(at(-171.9, 1244.4), at(-166.2, 1266)), w = F.len, D = 12, wing = K.line(at(-176.9, 1222.8), at(-171.2, 1244.4)), S66 = W.SASH66;
   const walls = (G, l, d, rows, n) => { for (const [X, L_, m] of [[G, l, n], [G.span(l, 0, l, -d), d, 4], [G.span(l, -d, 0, -d), l, n], [G.span(0, -d, 0, 0), d, 4]]) { const holes = []; for (const [v0, v1, bw] of rows) for (let i = 0; i < m; i++) K.win(X, holes, (i + .5) * L_ / m, bw, v0, v1, S66, WHT, br, wm); X.wall(0, L_, lo, E, br, holes, .2); X.box(0, L_, E - .22, E, 0, .42, wm, 'FLRTB'); } };
   walls(F, w, D, [[.8, 2.5, 1.2], [3.75, 5.4, 1.08]], 8); hipped(h, F, -.45, w + .45, -D - .45, .45, E, 5.2, tl);
@@ -266,4 +266,53 @@ TOWN.oriel = function (h, b, lod) {
   const D = 9; K.roof(F, 0, len, -D, -.3, H + .3, 3, sl); K.roof(F, g0, g1, -4.6, 0, H, R, sl, true); K.disc(F, .3, H + 1.5, .3, -.1, st, 10); F.box(.14, .46, H + .98, H + 1.25, -.3, .02, st, 'FLRTK'); K.stack(F, 1.2, -2.2, H, H + 4.1, 1.9, br, 3);
   for (const [a, z] of [[F.span(0, -D, 0, 0), 0], [F.span(len, 0, len, -D), 1]]) { a.rect(0, D, lo, H + .3, 0, br); a.poly([0, H + .3, D, H + .3, (D + (z ? .3 : -.3)) / 2, H + 3.4], 0, br); }
   const back = [[222, 1912.1], [219.7, 1910.4], [221.8, 1907.4], [215.8, 1903], [213.8, 1905.5], [211.9, 1904.3], [203.8, 1914.4]].map(p => at(...p)), sk = mat(L.STOCK, 150, 146, 140, 170, 0, 5); K.line(at(222, 1912.1), at(214.4, 1923.5)).rect(0, 13.7, lo, 6.4, 0, sk); for (let i = 0; i + 1 < back.length; i++) { const S = K.line(back[i + 1], back[i]); S.rect(0, S.len, lo, 6.4, 0, sk); } flat(h, [at(214.4, 1923.5), at(203.8, 1914.4), ...back.slice(0, -1).reverse()], 6.4, mat(L.FELT)); F.span(len, -D, 0, -D).rect(0, len, 6.3, H + .3, 0, sk);
+};
+
+/* The old fire station on The Square in Richmond: two orange-red brick gables with a clock tower standing between them, a pyramid cap and a small red lantern under a spire */
+TOWN.clock = function (h, b, lod) {
+  const K = kit(h, b, lod), { hi, at } = K, br = h.tint('red', '#a85638'), st = paint([222, 208, 172], 170, 60, 3), wm = paint([232, 232, 230], 110, 30, 2), bk = paint([34, 36, 38], 120), sl = mat(L.SLATE, 120, 122, 128, 0, 0, 5), pk = paint([158, 74, 62], 120, 50, 4), lo = h.bottom - .2, DARK = [38, 44, 42], F = K.line(at(1911.2, 3478.1), at(1925.3, 3477.1)), w = F.len, D = 7.1;
+  const kerbs = (G, a, z, y, r, d) => { for (const [p, q] of [[a - .15, (a + z) / 2], [z + .15, (a + z) / 2]]) beam(h.o, G.at(p, y - .12, d), G.at(q, y + r + .08, d), .26, .2, st); };
+  { // one-storey gable with the wide shop window
+    const z = 6.6, c = 3.2, E = 3.4, R = 2.7, holes = [{ u0: c - 1.75, u1: c + 1.75, v0: .35, v1: 2.75 }]; F.wall(0, z, lo, E, br, holes, .2); F.glass(c - 1.75, c + 1.75, .35, 2.75, -.2, W.SHOP, DARK, 3, 4, 0); for (const u of [c - 1.75, c - .62, c + .54, c + 1.67]) F.box(u, u + .08, .35, 2.75, -.2, -.1, bk, 'FLR'); F.box(c - 2, c + 2, 2.75, 3.45, 0, .1, st, 'FLRTB'); F.box(c - 1.6, c + 1.6, 2.86, 3.3, .1, .13, paint([36, 58, 50], 90), 'FLRTB'); for (const u of [c - 2, c + 1.75]) F.box(u, u + .25, 1.9, 2.75, 0, .08, st, 'FLRB');
+    F.poly([0, E, z, E, z / 2, E + R], 0, br); K.disc(F, z / 2, E + .95, .5, .06, st); K.disc(F, z / 2, E + .95, .4, .08, bk); if (hi) for (const v of [.9, 1.8]) for (let i = 0; i < 4; i++) for (const u of [.15, z - .95]) F.box(u + i * .2, u + i * .2 + .1, v, v + .1, 0, .02, i & 1 ? bk : st, 'F');
+    K.roof(F, -.12, z + .1, -D, .12, E, R, sl, true); kerbs(F, 0, z, E, R, .1); const S = F.span(0, -D, 0, 0), B = F.span(w, -D, 0, -D); S.rect(0, D, lo, E, 0, br); B.rect(w - z, w, lo, E, 0, br); B.poly([w - z, E, w, E, w - z / 2, E + R], 0, br); for (const u of [1.6, 4.4]) S.glass(u - .5, u + .5, .9, 2.5, .03, W.SASH22, WHT, 9);
+  }
+  { // taller gable: white shopfront, two arched windows and a niche with stone heads
+    const a = 7.9, z = w, c = (a + z) / 2, E = 6.1, R = 4.1, holes = []; for (const e of [-1.35, 1.35]) { const t = K.arch(F, holes, c + e, .72, 5.35, 6.5, W.SASH11, WHT, br, st, .14); F.box(c + e - .5, c + e + .5, 5.2, 5.35, 0, .1, st, 'FLRTB'); if (hi) for (const u of [c + e - .56, c + e + .38]) F.box(u, u + .18, 5.35, 6.5, 0, .03, st, 'FLR'); }
+    F.poly([c - .36, 5.9, c + .36, 5.9, c + .36, 7.2, c, 7.9, c - .36, 7.2], .03, st); F.poly([c - .2, 6, c + .2, 6, c + .2, 7.1, c, 7.5, c - .2, 7.1], .05, br);
+    F.wall(a, z, lo, E, br, holes.map(o => ({ ...o, v1: Math.min(o.v1, E) })), .2); { const q = E + R, hw = (z - a) / 2, y = E + .95, e = hw * (1 - .95 / R); for (const s of [-1, 1]) F.poly(s < 0 ? [a, E, c - 1.72, E, c - 1.72, y, c - e, y] : [c + 1.72, E, z, E, c + e, y, c + 1.72, y], 0, br); F.poly([c - .98, E, c + .98, E, c + .98, y, c - .98, y], 0, br); F.poly([c - e, y, c + e, y, c, q], 0, br); }
+    F.box(a + .35, z - .35, 3.05, 3.7, 0, .22, wm, 'FLRTB'); for (const u of [a + .35, z - .75]) F.box(u, u + .4, lo, 3.05, 0, .16, wm, 'FLR'); F.box(a + .75, z - .75, lo, .5, 0, .08, wm, 'FT'); F.glass(a + .75, z - .75, .5, 3.05, .03, W.SHOP, [236, 236, 234], 8, 5, 0); for (let i = 1; i < 4; i++) { const u = a + .75 + (z - a - 1.5) * i / 4; F.box(u - .05, u + .05, .5, 3.05, .03, .1, wm, 'FLR'); } for (const u of [a + .5, c, z - .5]) K.disc(F, u, 4.25, .24, .05, st);
+    K.roof(F, a - .1, z + .12, -D, .12, E, R, sl, true); kerbs(F, a, z, E, R, .1); const S = F.span(z, 0, z, -D), T = F.span(a, -D, a, 0), B = F.span(w, -D, 0, -D); S.rect(0, D, lo, E, 0, br); T.rect(0, D, 2, E, 0, br); B.rect(0, z - a, lo, E, 0, br); B.poly([0, E, z - a, E, (z - a) / 2, E + R], 0, br); for (const u of [1.7, 5.2]) for (const v of [1.1, 4]) S.glass(u - .45, u + .45, v, v + 1.5, .03, W.SASH22, WHT, 11); K.stack(F, z - 1.2, -D * .6, E + 1, E + R + .9, 1.1, br, 3);
+  }
+  { // the tower
+    const a = 6, z = 9.3, d = -1.2, H = 12, B = F.span(a, d, z, d), l = z - a; F.box(6.5, 8, lo, 3.6, -1.4, -.3, br, 'FT'); F.glass(6.85, 7.65, .1, 2.3, -.27, W.DOORGLASS, [60, 40, 34], 4);
+    for (const [q, G] of [[0, B], [1, B.span(l, 0, l, -l)], [2, B.span(l, -l, 0, -l)], [3, B.span(0, -l, 0, 0)]]) {
+      G.rect(0, l, 0, H, 0, br); for (const e of [-.48, .48]) { G.poly([l / 2 + e - .3, 7, l / 2 + e + .3, 7, l / 2 + e + .3, 8.2, l / 2 + e, 8.65, l / 2 + e - .3, 8.2], .04, st); G.glass(l / 2 + e - .18, l / 2 + e + .18, 7.1, 8.15, .06, W.SASH11, WHT, q * 3); }
+      G.box(-.06, l + .06, 9.35, 9.75, 0, .08, st, 'FLRTB'); K.disc(G, l / 2, 10.85, .92, .06, st); K.disc(G, l / 2, 10.85, .76, .09, wm); if (hi) { for (let i = 0; i < 12; i++) { const t = i * Math.PI / 6; K.stick(G, l / 2 + Math.sin(t) * .56, 10.85 + Math.cos(t) * .56, l / 2 + Math.sin(t) * .7, 10.85 + Math.cos(t) * .7, .06, bk, .12); } } K.stick(G, l / 2, 10.85, l / 2 + .34, 10.62, .08, bk, .13); K.stick(G, l / 2, 10.85, l / 2 - .22, 11.38, .06, bk, .13);
+      if (hi) for (let i = 0; i < 9; i++) { const u = (i + .5) * l / 9; G.box(u - .09, u + .09, 11.8, 12.15, 0, .26, st, 'FLRB'); }
+    }
+    B.box(-.34, l + .34, 12.15, 12.45, -l - .34, .34, st, 'FLRTBK'); hipped(h, B, -.36, l + .36, -l - .36, .36, 12.45, 2.2, sl);
+    const c = l / 2, m = -l / 2; B.box(c - .5, c + .5, 13.7, 15.1, m - .5, m + .5, pk, 'FLRK'); for (const G of [B.span(c - .5, m + .5, c + .5, m + .5), B.span(c + .5, m + .5, c + .5, m - .5), B.span(c - .5, m - .5, c - .5, m + .5)]) G.poly([.28, 13.95, .72, 13.95, .72, 14.6, .5, 14.85, .28, 14.6], .02, bk); hipped(h, B, c - .62, c + .62, m - .62, m + .62, 15.1, 1.9, pk); B.box(c - .03, c + .03, 16.9, 18, m - .03, m + .03, bk, 'FLRK');
+  }
+};
+
+/* The round west end of the domed block on The Square in Richmond: a curved grey shopfront one floor high, behind it a cream drum of pedimented windows between two square shoulders, and a tall lead dome with an open lantern */
+TOWN.nose = function (h, b, lod) {
+  const K = kit(h, b, lod), { hi, at } = K, cr = paint([224, 214, 194], 170, 90, 5), wm = paint([234, 228, 212], 130, 60, 3), gn = [84, 90, 98], gm = paint(gn, 90), ld = paint([112, 118, 124], 110, 70, 6), rb = paint([92, 98, 104], 110), dk = paint([40, 44, 48], 120), lo = h.bottom - .2, [cx, cy] = at(1886.2, 3488.8), y0 = h.z0;
+  const path = K.curve([[1882.9, 3497.5], [1878.1, 3493.7], [1876.1, 3489.5], [1877.8, 3485.1], [1879.9, 3481.8]].map(p => at(...p)), 8), ring = (r, a0, a1, m) => Array.from({ length: m + 1 }, (_, i) => { const a = (a0 + (a1 - a0) * i / m) * Math.PI / 180; return [cx + Math.cos(a) * r, cy - Math.sin(a) * r]; });
+  for (let i = 0; i < path.length - 1; i++) {
+    const F = K.line(path[i], path[i + 1]), l = F.len; F.rect(0, l, lo, .5, .02, gm); if (i === 5) F.glass(.3, l - .3, .1, 2.9, .02, W.DOORGLASS, [170, 32, 36], 5); else F.glass(.12, l - .1, .5, 2.9, .02, W.SHOP, gn, i * 3 + 1, 3, 0); for (const u of [0, l - .16]) F.box(u, u + .16, lo, 3, 0, .12, gm, 'FLR');
+    F.box(0, l, 2.9, 3.15, 0, .3, gm, 'FTB'); F.box(0, l, 3.15, 4.05, 0, .2, gm, 'FTB'); F.box(-.03, l + .03, 4.05, 4.3, 0, .45, gm, 'FLRTB'); F.box(0, l, 4.3, 4.6, -.3, .02, cr, 'FTK');
+  }
+  flat(h, [...path, at(1887.9, 3488)].reverse(), 4.35, mat(L.FELT));
+  const D = ring(4.05, 76, 284, 8); for (let i = 0; i < 8; i++) {
+    const F = K.line(D[i], D[i + 1]), l = F.len, holes = []; if (i % 2) { K.win(F, holes, l / 2, .9, 6, 8.6, W.SASH11, [214, 214, 210], wm, wm); for (const u of [l / 2 - .66, l / 2 + .5]) F.box(u, u + .16, 6, 8.75, 0, .07, wm, 'FLR'); F.box(l / 2 - .74, l / 2 + .74, 8.75, 9, 0, .26, wm, 'FLRTB'); }
+    F.wall(0, l, 4.2, 11.7, cr, holes, .2); F.box(0, l, 5.7, 5.9, 0, .1, wm, 'FTB'); F.box(0, l, 9.7, 9.9, 0, .1, wm, 'FTB'); F.box(-.06, l + .06, 11.2, 11.6, 0, .42, wm, 'FTBLR'); F.box(0, l, 11.6, 12.1, -.2, .12, cr, 'FTK');
+  }
+  const n = hi ? 16 : 8, R = 3.85, H = 12, prof = [[1, 0], [1, .8], [.95, 1.8], [.84, 2.8], [.67, 3.7], [.45, 4.4], [.32, 4.7]], P = (k, q, e = 0) => { const a = k / n * 6.2832; return [cx + Math.cos(a) * (R * q[0] + e), y0 + H + q[1], cy - Math.sin(a) * (R * q[0] + e)]; };
+  for (let k = 0; k < n; k++) for (let j = 0; j + 1 < prof.length; j++) quad3(h.o, P(k, prof[j]), P(k + 1, prof[j]), P(k + 1, prof[j + 1]), P(k, prof[j + 1]), ld, [0, j, 2, j, 2, j + 1, 0, j + 1]);
+  if (hi) for (let k = 0; k < n; k += 2) for (let j = 0; j + 1 < prof.length; j++) beam(h.o, P(k, prof[j], .02), P(k, prof[j + 1], .02), .16, .12, rb);
+  if (hi) for (const a of [90, 135, 180, 225, 270]) { const r = (a + 11) * Math.PI / 180, q = [cx + Math.cos(r) * 3.75, cy - Math.sin(r) * 3.75], t = [-Math.sin(r), -Math.cos(r)], G = K.line([q[0] - t[0] * .5, q[1] - t[1] * .5], [q[0] + t[0] * .5, q[1] + t[1] * .5]); G.box(0, 1, H + .15, H + 1.7, -1, .1, rb, 'FLR'); G.poly([-.12, H + 1.7, 1.12, H + 1.7, .5, H + 2.2], .12, rb); G.glass(.2, .8, H + .35, H + 1.6, .13, W.SASH11, WHT, 4); }
+  const tier = (r0, r1, v0, v1, m) => { for (let k = 0; k < 8; k++) { const a = k / 8 * 6.2832, e = (k + 1) / 8 * 6.2832, q = (t, r, v) => [cx + Math.cos(t) * r, y0 + H + v, cy - Math.sin(t) * r]; quad3(h.o, q(a, r0, v0), q(e, r0, v0), q(e, r1, v1), q(a, r1, v1), m, [0, v0, .8, v0, .8, v1, 0, v1]); } };
+  tier(1.35, 1.35, 4.6, 4.95, ld); tier(1.35, .9, 4.95, 5, ld); tier(.8, .8, 5, 6, dk); for (let k = 0; k < 8; k++) { const a = k / 8 * 6.2832, x = cx + Math.cos(a) * 1.05, z = cy - Math.sin(a) * 1.05; beam(h.o, [x, y0 + H + 4.95, z], [x + .001, y0 + H + 6, z], .24, .24, ld); } tier(1.1, 1.5, 6, 6.1, ld); tier(1.5, 1.5, 6.1, 6.3, ld); tier(1.5, 1, 6.3, 6.45, ld); tier(1, .92, 6.45, 7, ld); tier(.92, .5, 7, 7.7, ld); tier(.5, .42, 7.7, 8.2, dk); tier(.55, .1, 8.2, 8.6, ld); beam(h.o, [cx, y0 + H + 8.5, cy], [cx + .001, y0 + H + 9.6, cy], .14, .14, ld);
 };
