@@ -1,6 +1,7 @@
 """Bakes the building surface arrays from CC0 photo scans (Poly Haven, ambientCG; see CREDITS.d/buildings.md).
 usage: python3 tools/buildings_tex.py <dir with <asset>_{d,n,r}.jpg at 1k> game/assets/buildings
-Writes albedo.webp (12 stacked 512 px layers) and nrm.webp (R,G = normal xy, OpenGL; B = roughness)."""
+Writes albedo.webp (12 stacked 512 px layers) and nrm.webp (R,G = normal xy, OpenGL; B = roughness).
+Note: layer 3 of the albedo.webp in the game (post-war brown) was corrected after this script and is not reproduced by it; keep that layer when you run it again."""
 import sys, os, numpy as np
 from PIL import Image
 SRC, OUT = sys.argv[1:3]; N = 512

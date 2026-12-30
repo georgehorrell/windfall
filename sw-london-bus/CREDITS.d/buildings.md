@@ -44,3 +44,8 @@ Hampton Court, Hampton and Hampton Hill (R68, first 3.8 km), corrected by eye. N
 93 houses and blocks beside the 285, 33 and R68 that neither map had: outlines, heights and roof shapes traced from the Environment Agency laser survey, (c) Environment Agency copyright and/or database right, Open Government Licence v3.0 (`tools/survey/lidar_gaps.json.gz`). The looks of eleven of them (285, s 2262-2318) and of the houses near them were read by eye from KartaView photographs, CC BY-SA 4.0, (c) KartaView contributors. No photograph is included in the game.
 
 One low building at the start of route 33 (Castelnau, s 12) was placed by eye from Mapillary photographs by athuler, CC BY-SA 4.0. Estate agents' boards and public house names are invented; their letters are set in Archivo Black and the sign fonts, SIL Open Font License.
+
+Landmarks along the R68 modelled by hand in `game/world/buildings.marks.js` (hotel, gates and lamps at Hampton Court, Garrick's Temple, York House, Richmond riverside, the Quadrant, Hill Street, Lower Mortlake Road, fire station and footbridge at Manor Circus, St John the Divine), read by eye from these photographs. None is included in the game:
+- Mapillary, CC BY-SA 4.0: RyanBush (2026), southglos (2025), alexanderar (2021), ecatmur (2014), trekviewed (2021), laye, JTX, peterneubauer
+- Wikimedia Commons: The wub, CC BY-SA 4.0 (York House, 109621137); Philip Halling / Geograph, CC BY-SA 2.0 (190749631)
+St Stephen's in East Twickenham, Montpelier Row and Teddington library had no photograph with an open licence: their outlines are (c) OpenStreetMap contributors, ODbL, and their heights from the Environment Agency laser survey; windows, doors and ornament are plain guesses.

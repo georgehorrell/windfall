@@ -117,7 +117,9 @@ MAIN = {'Broad Street', 'High Street', 'King Street', 'York Street', 'London Roa
 # landmarks: name, a point inside the footprint, whether everything touching it goes too
 SPECIAL = [('stalbans', 410, -207), ('stmary', 352, -170), ('bank', -370, -446), ('zinc', -392, -421), ('fork', 167, 1844), ('crescent', 154, 1892), ('arcade', 3, 1694), ('lodge', -103, 1345), ('grotto', -178, 1246), ('white51', -17, 762),
     ('school', -88, 1330, (-76.7, 1331.4), (-73, 1337.5), (-78, 1342)),
-    ('terrace', 234, 29.5, (231, 37.5), (228, 45.5), (225, 53.5), (222.1, 61.5), (219.1, 69.5), (216.1, 77.4)), ('oriel', 214, 1913), ('clock', 1915, 3481, (1922, 3481)), ('nose', 1881, 3489)]   # further points: other parts of the footprint that the model takes in; the rest of it stays
+    ('terrace', 234, 29.5, (231, 37.5), (228, 45.5), (225, 53.5), (222.1, 61.5), (219.1, 69.5), (216.1, 77.4)), ('oriel', 214, 1913), ('clock', 1915, 3481, (1922, 3481)), ('nose', 1881, 3489),
+    ('mitre', -838, -2836, (-838, -2836), (-830, -2824)), ('store', 1862, 3468, (1862, 3468), (1862, 3460)), ('firest', 3150, 4156), ('crown', 2664, 4030), ('white54', 2720, 4067), ('quadb', 2554, 3980), ('terr', 1640, 3170), ('redarch', 1653, 3150), ('tower', 1665, 3127), ('townhall', 1655, 3209), ('redcorner', 1660, 3236),
+    ('york', 424, 1960), ('temple', -2011, -1970), ('stjohn', 2079, 3797), ('ststephen', 1203, 2591), ('montp', 876, 2337), ('cinema', 1745, 3168), ('library', -278, -260)]   # further points: other parts of the footprint that the model takes in; the rest of it stays
 
 LF = {}                                                      # laser survey of the roofs, by place in the source
 for r_ in rd('data/survey/roofs.json.gz')['buildings']:
@@ -463,7 +465,7 @@ def survey():                                                # facts from the 20
     f = os.path.join(ROOT, 'tools/buildings_overrides.json'); H = json.load(open(f)) if os.path.exists(f) else []
     return list(best.values()) + D + H
 OV = survey()
-STYLES = dict(victorian=VIC, edwardian=EDW, thirties=THIRTIES, postwar=POSTWAR, parade=PARADE, modern=MODERN, shed=SHED, plain=PLAIN); WALLS = dict(stock=STOCK, red=RED, orange=ORANGE, brown=BROWN, render=RENDER, pebble=PEBBLE, rag=RAG, concrete=CONC, ashlar=ASHLAR, tile=CLAY)
+STYLES = dict(victorian=VIC, edwardian=EDW, thirties=THIRTIES, postwar=POSTWAR, parade=PARADE, modern=MODERN, shed=SHED, plain=PLAIN); WALLS = dict(stock=STOCK, red=RED, orange=ORANGE, brown=BROWN, render=RENDER, pebble=PEBBLE, rag=RAG, concrete=CONC, ashlar=ASHLAR, tile=CLAY, painted=ORANGE)
 FLOOR = {VIC: 3.0, EDW: 2.9, THIRTIES: 2.65, POSTWAR: 2.7, PARADE: 3.2, MODERN: 2.9, SHED: 2.6, PLAIN: 3.0}
 bido = lambda o: '%d_%d' % (round(o.q.centroid.x), round(o.q.centroid.y)); tr = STRtree([o.q for o in bodies]); idx = {bido(o): o for o in bodies}; idx.update({o.alias: o for o in bodies if getattr(o, 'alias', None)}); used = 0
 SIGNK = [v[1] for v in json.load(open(os.path.join(ROOT, 'game/assets/buildings/signs.json')))]; SIGNN = [v[0] for v in json.load(open(os.path.join(ROOT, 'game/assets/buildings/signs.json')))]
@@ -716,7 +718,7 @@ special = []
 for name, x, y, *more in SPECIAL:
     P = Point(x, y); hit = [o for o in bodies if o.q.distance(P) < .5]
     if not hit: print('special', name, 'NOT FOUND'); continue
-    o0 = max(hit, key=lambda o: o.q.area); b = [o for o in bodies if o.bid in {o.bid for o in hit}] if not more else [min(hit, key=lambda o: o.q.area)] + [o for p in more for o in bodies if o.q.contains(Point(p)) and o.q.area < 200]
+    o0 = max(hit, key=lambda o: o.q.area); b = [o for o in bodies if o.bid in {o.bid for o in hit}] if not more else [min(hit, key=lambda o: o.q.area)] + [o for p in more for o in bodies if o.q.contains(Point(p)) and o.q.area < 215]
     if more: o0 = b[0]
     special.append((name, o0, b)); print('special', name, 'area', round(o0.q.area), 'top', o0.top, 'parts', len(b))
 gone = {}
@@ -742,6 +744,22 @@ if added and not os.environ.get('BUILDINGS_OUT') or not os.path.exists(_f): open
 print('shop units', k, 'new shops', added)
 for name, o0, b in special:
     for i in b: gone[id(i)] = (name, o0)
+# things that stand free of any footprint: name, a small ring for the clash checks, and a function of the ground height giving their own numbers
+def free_(name, x, y, r, extra=None):
+    cx, cy = int(x // 250), int(y // 250); X, Y = cx * 250, cy * 250; z0 = height(x, y)
+    cells['%d_%d' % (cx, cy)].append([0, 0, 0, 7, int(round(z0 * 100)), 0, 0, 40, 1, 0, [v for a, b in ((-r, -r), (r, -r), (r, r), (-r, r)) for v in (dm(x + a - X), dm(y + b - Y))], [], [], [], name, 0, [X, Y], extra(z0) if extra else []])
+cm = lambda v: int(round(v * 100))
+free_('gates', -767.7, -2837.2, .6); free_('lantern', 1934.5, 3627.6, 1); free_('dome', 1896.4, 3489, 1.5)
+def lamps_(z0):                                              # on the parapet, 7.3 m from the middle of the deck; a second lamp stands outside the first at both ends
+    v = []
+    for t, k in ((25.4, 7.55), (25.4, 10.1), (50.5, 7.55), (89.5, 7.55), (114.6, 7.55), (114.6, 10.1)):
+        x, y = -818 - .4220 * (t - 17.7), -2889 - .9066 * (t - 17.7)
+        for s in (1, -1): v += [dm(x + s * .9066 * k), dm(y - s * .4220 * k), cm(height(x, y) + 1.05 - z0)]
+    return v
+free_('lamps', -846, -2949, 1.5, lamps_)
+def footbr_(z0):
+    road = max(height(3129.8 + 5.2 * t / 38, 4210.6 - 38.2 * t / 38) for t in range(39)); return [cm(road + 5.75 - z0), cm(height(3135, 4214) - z0), cm(height(3132.4, 4191.5) - z0), cm(height(3126, 4172) - z0)]
+free_('footbr', 3132.4, 4191.5, 1, footbr_)
 for o in bodies:
     c = o.q.centroid if o.bid is None else o.q.centroid; cx, cy = [int(v) for v in o.key.split('_')]; X, Y = cx * 250, cy * 250
     o.seed = zlib.crc32(('%.1f %.1f' % (c.x, c.y)).encode()) & 0xffff

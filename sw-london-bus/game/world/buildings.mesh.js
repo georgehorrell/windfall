@@ -98,7 +98,7 @@ export class Frame {
   poly(q, d, m, ao = 255) { const o = this.o, n = o.n, k = q.length / 2; o.room(k, k * 3); const s = this.uo + (m.sd || 0) * .37, P = []; for (let i = 0; i < k; i++) { this.put(o, q[2 * i], q[2 * i + 1], d, 0, 0, 1, s + q[2 * i], q[2 * i + 1], m, ao); P.push([q[2 * i], q[2 * i + 1], 0]); } const t = ear(P, 0, 0, 1); for (let i = 0; i < t.length; i += 3) o.tri(n + t[i], n + t[i + 1], n + t[i + 2]); }
   /* detail quad: windows, doors, signs. c = frame colour (sRGB 0..255), a and b are free bytes for the shader */
   glass(u0, u1, v0, v1, d, type, c, seed, a = 0, b = 0, d1 = d, code = 0) {
-    const o = this.g, n = o.n, w = u1 - u0, h = v1 - v0; if (w < .02 || h < .02) return; o.room(4, 6);
+    const o = this.g, n = o.n, w = u1 - u0, h = v1 - v0; if (w < .02 || h < .02) return; if (o.office && !b && (type === W.MODERN || type === W.STEEL)) b = 1; o.room(4, 6);
     const V = (u, v, e, tu, tv) => { const i = o.vert(this.x + this.ux * u + this.nx * e, this.y + v, this.z + this.uz * u + this.nz * e, this.nx, 0, this.nz, tu, tv, c[0], c[1], c[2], 255, type, seed & 255, a, b); o.s[2 * i] = w; o.s[2 * i + 1] = code || h; };
     V(u0, v0, d, 0, 0); V(u1, v0, d, w, 0); V(u1, v1, d1, w, h); V(u0, v1, d1, 0, h); o.tri(n, n + 1, n + 2); o.tri(n, n + 2, n + 3);
   }

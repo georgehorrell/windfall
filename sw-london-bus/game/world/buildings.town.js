@@ -1,10 +1,11 @@
 // Twickenham landmarks modelled by hand from street photographs: the stone bank and the white curved block at the top of King Street,
 // the arcaded offices on the Heath Road corner and the timbered school on Cross Deep. Points are world metres (x east, y north).
+import { MARKS } from './buildings.marks.js';
 import { L, W, Frame, mat, paint, plane3, quad3, beam } from './buildings.mesh.js';
 const PUB = 31, BLK = [40, 35, 33], WHT = [240, 238, 232];
 export const TOWN = { fork, crescent, arcade, school };
 
-function kit(h, b, lod) {
+export function kit(h, b, lod) {
   const [ox, oy] = b[16], at = (x, y) => [x - ox - 125, -(y - oy - 125)], hi = !lod, y0 = h.z0; let sd = h.seed & 63;
   const K = {
     at, hi, line(p, q) { const F = new Frame(h.o, h.g, p[0], y0, p[1], q[0] - p[0], q[1] - p[1]); F.len = Math.hypot(q[0] - p[0], q[1] - p[1]); return F; },
@@ -37,7 +38,7 @@ function kit(h, b, lod) {
     disc(F, c, v, r, d, m, n = hi ? 20 : 8) { const p = []; for (let k = 0; k < n; k++) p.push(c + Math.cos(k / n * 6.2832) * r, v + Math.sin(k / n * 6.2832) * r); F.poly(p, d, m); }
   }; return K;
 }
-const flat = (h, P, v, m) => plane3(h.o, P.map(p => [p[0], h.z0 + v, p[1]]), m);
+export const flat = (h, P, v, m) => plane3(h.o, P.map(p => [p[0], h.z0 + v, p[1]]), m);
 
 /* The bank between York Street and Church Street: cream Portland stone, a flat centre under a clock pediment, both sides swept back in a curve */
 function fork(h, b, lod) {
@@ -170,7 +171,7 @@ function lodge(h, b, lod) {
 TOWN.lodge = lodge;
 
 /* hipped roof over a rectangle of frame F */
-const hipped = (h, F, u0, u1, d0, d1, v, rise, m) => {
+export const hipped = (h, F, u0, u1, d0, d1, v, rise, m) => {
   const c = (d0 + d1) / 2, k = Math.min((d1 - d0) / 2, (u1 - u0) / 2 - .1), l = Math.hypot(k, rise), n = u1 - u0, w = d1 - d0, a = F.at(u0 + k, v + rise, c), z = F.at(u1 - k, v + rise, c), A = F.at(u0, v, d1), B = F.at(u1, v, d1), C = F.at(u1, v, d0), D = F.at(u0, v, d0);
   quad3(h.o, A, B, z, a, m, [0, 0, n, 0, n - k, l, k, l]); quad3(h.o, C, D, a, z, m, [0, 0, n, 0, n - k, l, k, l]); plane3(h.o, [B, C, z], m); plane3(h.o, [D, A, a], m);
 };
@@ -316,3 +317,4 @@ TOWN.nose = function (h, b, lod) {
   const tier = (r0, r1, v0, v1, m) => { for (let k = 0; k < 8; k++) { const a = k / 8 * 6.2832, e = (k + 1) / 8 * 6.2832, q = (t, r, v) => [cx + Math.cos(t) * r, y0 + H + v, cy - Math.sin(t) * r]; quad3(h.o, q(a, r0, v0), q(e, r0, v0), q(e, r1, v1), q(a, r1, v1), m, [0, v0, .8, v0, .8, v1, 0, v1]); } };
   tier(1.35, 1.35, 4.6, 4.95, ld); tier(1.35, .9, 4.95, 5, ld); tier(.8, .8, 5, 6, dk); for (let k = 0; k < 8; k++) { const a = k / 8 * 6.2832, x = cx + Math.cos(a) * 1.05, z = cy - Math.sin(a) * 1.05; beam(h.o, [x, y0 + H + 4.95, z], [x + .001, y0 + H + 6, z], .24, .24, ld); } tier(1.1, 1.5, 6, 6.1, ld); tier(1.5, 1.5, 6.1, 6.3, ld); tier(1.5, 1, 6.3, 6.45, ld); tier(1, .92, 6.45, 7, ld); tier(.92, .5, 7, 7.7, ld); tier(.5, .42, 7.7, 8.2, dk); tier(.55, .1, 8.2, 8.6, ld); beam(h.o, [cx, y0 + H + 8.5, cy], [cx + .001, y0 + H + 9.6, cy], .14, .14, ld);
 };
+Object.assign(TOWN, MARKS);

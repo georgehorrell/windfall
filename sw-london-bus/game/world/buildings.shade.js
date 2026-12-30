@@ -25,21 +25,22 @@ export function opaqueMaterial(U) {
 varying vec2 vU; varying vec4 vC; flat varying vec4 vD;${VARY}
 uniform sampler2DArray tA; uniform sampler2DArray tN; uniform sampler2D uN; uniform float uWet; uniform float uNight;${NOISE}
 const float SC[12] = float[12](1.95, 2.25, 1.5, 1.2, 2.2, 1.0, 3.0, 5.2, 2.6, 2.0, 2.4, 2.1);
-const float NS[12] = float[12](1.1, 1.0, 1.1, .9, .5, .8, 1.0, 1.0, 1.1, .7, .6, 1.2);`)
+const float NS[12] = float[12](1.1, 1.0, 1.1, .9, .85, .8, 1.0, 1.0, 1.1, .7, .6, 1.2);`)
       .replace('#include <map_fragment>', `
- int bl = int(vD.x + .5); float bs = vD.z; vec3 buv = vec3(vU / SC[bl], vD.x); buv.y = 1. - buv.y; vec4 bx = texture(tA, buv);
+ int bl = int(vD.x + .5); float bs = vD.z; vec3 buv = vec3(vU / SC[bl], vD.x); if (bl == 3) buv.x *= 1.25; buv.y = 1. - buv.y; vec4 bx = texture(tA, buv);
  vec3 btint = vC.rgb * 1.5; btint = pow(btint, vec3(2.2)); vec3 bc = bx.rgb * btint; float brough = vD.w > 0. ? vD.w / 255. : clamp(.35 + bx.a * .62, 0., 1.);
- if (vD.w > 0.) bc = mix(bc, btint * .604, .55); if (bl == 4) bc *= .84;
- if (bl == 1 || bl == 2) bc = mix(vec3(dot(bc, vec3(.2126, .7152, .0722))), bc, .7);                                            // the photographed red is fresher than any London front
- if (bl < 4) { float bv = h21(floor(vec2(vU.x / .225 + .5 * mod(floor(vU.y / .075), 2.), vU.y / .075)) + bs), px = fwidth(vU.y); bc *= mix(.97, .72 + .5 * bv, .55 * (1. - smoothstep(.02, .06, px))); }
+ bool pbk = bl < 4 && vD.w > 0.;                                                                                                // painted brick: one colour, with the courses showing through
+ if (pbk) bc = btint * .507 * mix(1., clamp(dot(bx.rgb, vec3(.2126, .7152, .0722)) / .11, .5, 1.5), .3); else if (vD.w > 0.) bc = mix(bc, btint * .604, .55); if (bl == 4) bc *= .84;
+ if (!pbk && (bl == 1 || bl == 2)) bc = mix(vec3(dot(bc, vec3(.2126, .7152, .0722))), bc, .7);                                            // the photographed red is fresher than any London front
+ if (bl < 4 && !pbk) { float bv = h21(floor(vec2(vU.x / .225 + .5 * mod(floor(vU.y / .075), 2.), vU.y / .075)) + bs), px = max(fwidth(vU.y), fwidth(vU.x) * .4); bc *= mix(.97, .72 + .5 * bv, .55 * (1. - smoothstep(.008, .022, px))); }
  bool roof = bl == 7 || bl == 8, wallish = bl < 7 || bl > 9; float hgt = vU.y;
  vec4 n1 = texture(uN, vU * .05 + bs * vec2(.37, .61)), n2 = texture(uN, (roof ? vU * .3 : vU * vec2(.16, .03)) + bs * vec2(.23, .71));
  if (vD.y > 0.) {
-  float gk = vD.y / 255., stain = bl > 3 && bl != 6 ? .11 : .42; bc *= .8 + .3 * n1.g; bc *= 1. - gk * stain * smoothstep(.42, .85, n2.r);       // patches, and streaks: strong on brick, faint on render
+  float gk = vD.y / 255., stain = pbk || bl > 3 && bl != 6 ? .2 : .42; bc *= .8 + .3 * n1.g; bc *= 1. - gk * stain * smoothstep(.42, .85, n2.r);       // patches, and streaks: strong on brick, faint on render
   float damp = 1. - smoothstep(0., 1.15 * (.55 + n1.g), hgt); bc *= mix(vec3(1.), vec3(.62, .64, .56), damp * gk);                // rising damp and splash by the pavement
   bc = mix(bc, bc * vec3(.72, .84, .6), (1. - smoothstep(.05, .45, hgt)) * smoothstep(.45, .75, n1.r) * gk);                      // algae
  } else if (roof) {
-  if (bl == 8) bc *= .7; bc *= .82 + .34 * n1.g; bc = mix(bc, vec3(.105, .115, .05), smoothstep(.56, .8, n1.r * .6 + n2.g * .45) * (bl == 8 ? .65 : .5));
+  if (bl == 8) bc *= .7; bc *= .82 + .34 * n1.g; bc = mix(bc, vec3(.105, .115, .05), smoothstep(.6, .85, n1.r * .6 + n2.g * .45) * (bl == 8 ? .28 : .3));
   bc *= .9 + .2 * h21(floor(vU / vec2(.3, .22)) + bs);
  } else if (bl == 9) { bc *= .7 + .55 * n1.g; bc = mix(bc, bc * .55, smoothstep(.6, .72, n1.b)); }
  bc *= mix(vec3(1.), vec3(vC.a), .92);
@@ -47,7 +48,7 @@ const float NS[12] = float[12](1.1, 1.0, 1.1, .9, .5, .8, 1.0, 1.0, 1.1, .7, .6,
  diffuseColor.rgb = bc;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = brough;')
       .replace('#include <normal_fragment_maps>', `
- { vec2 nx = texture(tN, buv).rg * 2. - 1.; nx *= NS[bl] * (vD.w > 0. ? .25 : 1.); normal = normalize(normalize(vT) * nx.x * faceDirection + normalize(vB) * nx.y * faceDirection + normal * sqrt(max(.05, 1. - dot(nx, nx)))); }`)
+ { vec2 nx = texture(tN, buv).rg * 2. - 1.; nx *= NS[bl] * (vD.w > 0. && bl > 3 ? .25 : 1.); normal = normalize(normalize(vT) * nx.x * faceDirection + normalize(vB) * nx.y * faceDirection + normal * sqrt(max(.05, 1. - dot(nx, nx)))); }`)
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.indirectDiffuse *= .35 + .65 * vC.a; reflectedLight.indirectSpecular *= vC.a * vC.a;');
   };
   m.customProgramCacheKey = () => 'bld-solid3'; return m;
