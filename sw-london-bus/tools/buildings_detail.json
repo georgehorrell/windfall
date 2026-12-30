@@ -720,48 +720,6 @@
 },
 {
 "op": "ring",
-"id": "-1728_-321",
-"ring": [
-[
--1719.5,
--316.9
-],
-[
--1733.7,
--313.2
-],
-[
--1736.8,
--325.1
-],
-[
--1722.6,
--328.8
-]
-],
-"note": "outline straightened by eye",
-"set": 24
-},
-{
-"op": "cut",
-"id": "-1728_-321",
-"line": [
-[
--1734.75,
--317.2
-],
-[
--1720.5,
--320.9
-]
-],
-"left": true,
-"new": "-1727_-315",
-"note": "brick house beside the theatre",
-"set": 24
-},
-{
-"op": "ring",
 "id": "-1519_-141",
 "ring": [
 [
@@ -1106,7 +1064,7 @@
 "op": "join",
 "id": "2860_4189",
 "with": [
-"2820_4173"
+"2827_4173"
 ],
 "name": "2840_4181",
 "tol": 0.3,
@@ -22282,33 +22240,6 @@
 "set": 24
 },
 {
-"id": "-1928_-625",
-"style": "victorian",
-"storeys": 2,
-"eaves": 6.2,
-"wall": "render",
-"wallColour": "#ece3c4",
-"trim": "#24262a",
-"roofType": "flat",
-"parapet": 0.7,
-"cornice": "#24262a",
-"windows": {
-"type": "sash22",
-"colour": "#f3f1ec",
-"w": 1.05,
-"h": 1.75,
-"lintel": "none",
-"sill": 0.7
-},
-"shopfront": false,
-"chimneys": 2,
-"front": {
-"boundary": "open"
-},
-"note": "PHOTO Wikimedia Commons, Hampton and Hampton Hill, already on file: cream public house with a flat parapet, black pub front and hanging baskets",
-"set": 24
-},
-{
 "id": "-1886_-535",
 "style": "victorian",
 "wall": "stock",
@@ -22507,61 +22438,6 @@
 "boundary": "open"
 },
 "note": "PHOTO Wikimedia Commons, Hampton and Hampton Hill, already on file: white painted brick public house, black pub front, wide shallow bays above",
-"set": 24
-},
-{
-"id": "-1728_-321",
-"style": "edwardian",
-"wall": "render",
-"wallColour": "#e6dcc0",
-"trim": "#f2ede0",
-"storeys": 1,
-"eaves": 8.0,
-"roof": "slate",
-"roofType": "gable",
-"ridge": "across",
-"chimneys": 0,
-"windows": {
-"type": "casement",
-"colour": "#f1efe8",
-"w": 1.6,
-"h": 4.2,
-"lintel": "none",
-"sill": 1.6
-},
-"heads": "round",
-"floors": [
-[
-[
-0.25,
-1.6,
-4.2,
-1.4
-],
-[
-0.5,
-1.6,
-4.6,
-1.4
-],
-[
-0.75,
-1.6,
-4.2,
-1.4
-]
-]
-],
-"door": {
-"at": 0.08,
-"porch": "canopy",
-"colour": "#8a2a2a",
-"type": "modern"
-},
-"front": {
-"boundary": "open"
-},
-"note": "PHOTO Wikimedia Commons, Hampton and Hampton Hill, already on file: small theatre: cream front with three tall round-headed windows under a wide gable",
 "set": 24
 },
 {
@@ -28189,26 +28065,6 @@
 ]
 },
 "note": "PHOTO, public houses, set 27: name on the band, painted sign and flower baskets (KartaView 2019, R68 s 3989-3999); the name is invented",
-"set": 27
-},
-{
-"id": "-1928_-625",
-"inn": {
-"name": 27,
-"board": "#1c1d1f",
-"letters": "#e0c98c",
-"y": 2.95,
-"hang": [
-0.04,
-3.7
-]
-},
-"fascia": {
-"y": 2.95,
-"h": 0.62,
-"colour": "#1c1d1f"
-},
-"note": "PHOTO, public houses, set 27: name on the black pub front, sign and baskets; the name is invented",
 "set": 27
 },
 {
@@ -60048,5 +59904,1171 @@
 "pots": 4,
 "note": "PHOTO Wikimedia Commons 161062277 (N Chadwick, 2023): long terrace of small houses, stock brick or painted, one sash upstairs, a small bay with its own roof below, rooflights, stacks between pairs",
 "set": 40
+},
+{
+"id": "-1886_-590",
+"style": "victorian",
+"storeys": 2,
+"eaves": 5.4,
+"wall": "render",
+"wallColour": "#ece2c0",
+"trim": "#26262a",
+"roofType": "flat",
+"parapet": 1.25,
+"cornice": "#26262a",
+"band": false,
+"shopfront": false,
+"windows": {
+"type": "sash22",
+"colour": "#f3f1ec",
+"w": 1.0,
+"h": 1.6,
+"lintel": "none",
+"sill": 0.75
+},
+"floors": [
+[
+0.1,
+0.3,
+0.62,
+0.84
+],
+[
+0.12,
+0.34,
+0.6,
+0.86
+]
+],
+"door": {
+"at": 0.47,
+"porch": "none",
+"colour": "#1f2022"
+},
+"dado": {
+"h": 0.85,
+"colour": "#232326"
+},
+"fascia": {
+"y": 2.85,
+"h": 0.62,
+"colour": "#1d1d20"
+},
+"inn": {
+"name": 32,
+"board": "#1d1d20",
+"letters": "#d9a441",
+"y": 2.85,
+"hang": [
+0.12,
+4.4
+]
+},
+"chimneys": 2,
+"pots": 4,
+"bays": [],
+"front": {
+"boundary": "open"
+},
+"note": "PHOTO Wikimedia Commons 114789228 (2012): public house, cream walls under a parapet with black bands, black front below",
+"set": 41
+},
+{
+"id": "-1995_-1625",
+"style": "victorian",
+"storeys": 3,
+"eaves": 8.6,
+"wall": "stock",
+"wallColour": "#6d5a49",
+"trim": "#f1efe8",
+"roof": "slate",
+"parapet": 0.8,
+"band": true,
+"course": "#5c4b3e",
+"windows": {
+"type": "sash66",
+"colour": "#f3f1ec",
+"w": 1.15,
+"h": 1.75,
+"lintel": "brick",
+"sill": 0.75
+},
+"floors": [
+[
+0.2,
+0.8
+],
+[
+0.2,
+0.5,
+0.8
+],
+[
+0.2,
+0.5,
+0.8
+]
+],
+"door": {
+"at": 0.5,
+"porch": "hood",
+"colour": "#f1efe8"
+},
+"bays": [],
+"chimneys": 2,
+"pots": 3,
+"front": {
+"boundary": "wall"
+},
+"note": "PHOTO Wikimedia Commons 138503599 (2020): listed house of dark brown brick, three storeys, parapet, three sashes to a floor, white doorway",
+"set": 41
+},
+{
+"id": "-1801_-389",
+"dado": {
+"h": 0.95,
+"colour": "#7d3428"
+},
+"floors": [
+[
+0.16,
+0.5,
+0.84
+],
+[
+0.2,
+0.5,
+0.8
+]
+],
+"door": {
+"at": 0.34,
+"porch": "none",
+"colour": "#23262a"
+},
+"gables": [
+{
+"at": 0.5,
+"w": 2.4,
+"shape": "clip",
+"up": 0.45,
+"rise": 0.45,
+"cap": "stone",
+"capColour": "#f1efe9"
+}
+],
+"chimneys": 2,
+"pots": 2,
+"note": "PHOTO Wikimedia Commons 107196691 (2008): white inn: red tiles below the windows, parapet with a raised middle, brown brick flank",
+"set": 41
+},
+{
+"id": "-1788_-379",
+"style": "victorian",
+"storeys": 1,
+"wall": "render",
+"wallColour": "#ece6cc",
+"trim": "#ece6cc",
+"roofType": "flat",
+"parapet": 0.3,
+"shopfront": false,
+"windows": {
+"type": "sash66",
+"colour": "#f3f1ec",
+"w": 1.0,
+"h": 1.2,
+"lintel": "none",
+"sill": 0.75
+},
+"bays": [],
+"door": {
+"at": 0.75,
+"porch": "none",
+"colour": "#e9e6da"
+},
+"chimneys": 0,
+"note": "PHOTO Wikimedia Commons 107196691 (2008): low cream front part of the cottage beside the inn, small white windows, no shop",
+"set": 41
+},
+{
+"id": "-1792_-385",
+"style": "victorian",
+"storeys": 1,
+"wall": "render",
+"wallColour": "#ece6cc",
+"trim": "#ece6cc",
+"roofType": "flat",
+"parapet": 0.3,
+"shopfront": false,
+"windows": {
+"type": "sash66",
+"colour": "#f3f1ec",
+"w": 1.0,
+"h": 1.2,
+"lintel": "none",
+"sill": 0.75
+},
+"bays": [],
+"door": null,
+"chimneys": 0,
+"note": "PHOTO Wikimedia Commons 107196691 (2008): low cream front part of the cottage beside the inn, small white windows, no shop",
+"set": 41
+},
+{
+"id": "-1793_-377",
+"wall": "render",
+"wallColour": "#ece6cc",
+"trim": "#ece6cc",
+"shopfront": false,
+"note": "PHOTO Wikimedia Commons 107196691 (2008): cream painted cottage behind its low front part",
+"set": 41
+},
+{
+"id": "-1785_-361",
+"style": "victorian",
+"storeys": 2,
+"wall": "stock",
+"wallColour": "#86694c",
+"trim": "#d8cfba",
+"roof": "slate",
+"roofType": "hip",
+"windows": {
+"type": "sash22",
+"colour": "#f3f1ec",
+"w": 1.0,
+"h": 1.6,
+"lintel": "brick",
+"sill": 0.75
+},
+"heads": "round1",
+"bays": [],
+"chimneys": 2,
+"pots": 2,
+"note": "PHOTO Wikimedia Commons 107196691 (2008): brown brick house, two storeys, low slate roof",
+"set": 41
+},
+{
+"id": "-1738_-253",
+"style": "victorian",
+"storeys": 3,
+"wall": "render",
+"wallColour": "#eeece4",
+"upperWall": {
+"from": 1,
+"wall": "stock",
+"wallColour": "#a58652"
+},
+"trim": "#eeece4",
+"roof": "slate",
+"roofType": "hip",
+"windows": {
+"type": "sash66",
+"colour": "#f3f1ec",
+"w": 1.05,
+"h": 1.7,
+"lintel": "brick",
+"sill": 0.75
+},
+"bays": [],
+"gables": [],
+"chimneys": 1,
+"pots": 6,
+"front": {
+"boundary": "wallrail"
+},
+"note": "PHOTO Wikimedia Commons 51612439: yellow-brown brick house, white painted ground floor, hipped slate roof with wide eaves, a broad stack of many pots",
+"set": 41
+},
+{
+"id": "-2016_-1659",
+"balustrade": {
+"from": 0.27,
+"to": 0.73,
+"colour": "#f0eee6"
+},
+"lantern": {
+"at": 0.5,
+"d": -4.2,
+"r": 1.05,
+"h": 2.6,
+"y": 2.2,
+"colour": "#c9d3d6"
+},
+"note": "PHOTO Wikimedia Commons 154816059: white balustrade over the red middle and an eight-sided louvred turret with a weather vane",
+"set": 41
+},
+{
+"id": "1522_2973",
+"style": "edwardian",
+"storeys": 5,
+"wall": "red",
+"wallColour": "#a9502f",
+"trim": "#ece8dc",
+"bandColour": "#ece8dc",
+"roof": "slate",
+"roofType": "flat",
+"parapet": 0.7,
+"cornice": "#ece8dc",
+"windows": {
+"type": "sash66",
+"colour": "#f3f1ec",
+"w": 1.1,
+"h": 1.9,
+"lintel": "stone",
+"sill": 0.75
+},
+"bays": [],
+"balconies": false,
+"rails": [
+{
+"at": 0.2,
+"w": 2.9,
+"d": 1.15
+},
+{
+"at": 0.8,
+"w": 2.9,
+"d": 1.15
+}
+],
+"door": {
+"at": 0.5,
+"porch": "columns",
+"colour": "#2b3a33"
+},
+"chimneys": 2,
+"pots": 5,
+"shopfront": false,
+"note": "PHOTO Wikimedia Commons 188271786 (David Howard, 2018): tall mansion flats of orange-red brick with white stone bands, white sashes and curved white balconies with iron rails",
+"set": 41
+},
+{
+"id": "1516_2980",
+"style": "edwardian",
+"storeys": 5,
+"wall": "red",
+"wallColour": "#a9502f",
+"trim": "#ece8dc",
+"bandColour": "#ece8dc",
+"roof": "slate",
+"roofType": "flat",
+"parapet": 0.7,
+"cornice": "#ece8dc",
+"windows": {
+"type": "sash66",
+"colour": "#f3f1ec",
+"w": 1.1,
+"h": 1.9,
+"lintel": "stone",
+"sill": 0.75
+},
+"bays": [],
+"balconies": false,
+"rails": [
+{
+"at": 0.5,
+"w": 2.9,
+"d": 1.15
+}
+],
+"door": {
+"at": 0.5,
+"porch": "columns",
+"colour": "#2b3a33"
+},
+"chimneys": 2,
+"pots": 5,
+"shopfront": false,
+"note": "PHOTO Wikimedia Commons 188271786 (David Howard, 2018): tall mansion flats of orange-red brick with white stone bands, white sashes and curved white balconies with iron rails",
+"set": 41
+},
+{
+"id": "1509_2986",
+"style": "edwardian",
+"storeys": 5,
+"wall": "red",
+"wallColour": "#a9502f",
+"trim": "#ece8dc",
+"bandColour": "#ece8dc",
+"roof": "slate",
+"roofType": "flat",
+"parapet": 0.7,
+"cornice": "#ece8dc",
+"windows": {
+"type": "sash66",
+"colour": "#f3f1ec",
+"w": 1.1,
+"h": 1.9,
+"lintel": "stone",
+"sill": 0.75
+},
+"bays": [],
+"balconies": false,
+"rails": [
+{
+"at": 0.5,
+"w": 2.9,
+"d": 1.15
+}
+],
+"door": {
+"at": 0.5,
+"porch": "columns",
+"colour": "#2b3a33"
+},
+"chimneys": 2,
+"pots": 5,
+"shopfront": false,
+"note": "PHOTO Wikimedia Commons 188271786 (David Howard, 2018): tall mansion flats of orange-red brick with white stone bands, white sashes and curved white balconies with iron rails",
+"set": 41
+},
+{
+"id": "1503_2992",
+"style": "edwardian",
+"storeys": 5,
+"wall": "red",
+"wallColour": "#a9502f",
+"trim": "#ece8dc",
+"bandColour": "#ece8dc",
+"roof": "slate",
+"roofType": "flat",
+"parapet": 0.7,
+"cornice": "#ece8dc",
+"windows": {
+"type": "sash66",
+"colour": "#f3f1ec",
+"w": 1.1,
+"h": 1.9,
+"lintel": "stone",
+"sill": 0.75
+},
+"bays": [],
+"balconies": false,
+"rails": [
+{
+"at": 0.5,
+"w": 2.9,
+"d": 1.15
+}
+],
+"door": {
+"at": 0.5,
+"porch": "columns",
+"colour": "#2b3a33"
+},
+"chimneys": 2,
+"pots": 5,
+"shopfront": false,
+"note": "PHOTO Wikimedia Commons 188271786 (David Howard, 2018): tall mansion flats of orange-red brick with white stone bands, white sashes and curved white balconies with iron rails",
+"set": 41
+},
+{
+"id": "1496_2999",
+"style": "edwardian",
+"storeys": 5,
+"wall": "red",
+"wallColour": "#a9502f",
+"trim": "#ece8dc",
+"bandColour": "#ece8dc",
+"roof": "slate",
+"roofType": "flat",
+"parapet": 0.7,
+"cornice": "#ece8dc",
+"windows": {
+"type": "sash66",
+"colour": "#f3f1ec",
+"w": 1.1,
+"h": 1.9,
+"lintel": "stone",
+"sill": 0.75
+},
+"bays": [],
+"balconies": false,
+"rails": [
+{
+"at": 0.5,
+"w": 2.9,
+"d": 1.15
+}
+],
+"door": {
+"at": 0.5,
+"porch": "columns",
+"colour": "#2b3a33"
+},
+"chimneys": 2,
+"pots": 5,
+"shopfront": false,
+"note": "PHOTO Wikimedia Commons 188271786 (David Howard, 2018): tall mansion flats of orange-red brick with white stone bands, white sashes and curved white balconies with iron rails",
+"set": 41
+},
+{
+"id": "1490_3005",
+"style": "edwardian",
+"storeys": 5,
+"wall": "red",
+"wallColour": "#a9502f",
+"trim": "#ece8dc",
+"bandColour": "#ece8dc",
+"roof": "slate",
+"roofType": "flat",
+"parapet": 0.7,
+"cornice": "#ece8dc",
+"windows": {
+"type": "sash66",
+"colour": "#f3f1ec",
+"w": 1.1,
+"h": 1.9,
+"lintel": "stone",
+"sill": 0.75
+},
+"bays": [],
+"balconies": false,
+"rails": [
+{
+"at": 0.5,
+"w": 2.9,
+"d": 1.15
+}
+],
+"door": {
+"at": 0.5,
+"porch": "columns",
+"colour": "#2b3a33"
+},
+"chimneys": 2,
+"pots": 5,
+"shopfront": false,
+"note": "PHOTO Wikimedia Commons 188271786 (David Howard, 2018): tall mansion flats of orange-red brick with white stone bands, white sashes and curved white balconies with iron rails",
+"set": 41
+},
+{
+"op": "ring",
+"id": "-610_-385",
+"ring": [
+[
+-598.2,
+-382.9
+],
+[
+-613.3,
+-377.8
+],
+[
+-616.2,
+-378.7
+],
+[
+-622.1,
+-386.7
+],
+[
+-615.1,
+-392.0
+],
+[
+-612.0,
+-387.4
+],
+[
+-601.0,
+-391.3
+]
+],
+"note": "PHOTO Wikimedia Commons 114705597 (2012): the corner is cut off and has the door",
+"set": 41
+},
+{
+"id": "-610_-385",
+"front_wall": [
+[
+-616.2,
+-378.7
+],
+[
+-622.1,
+-386.7
+]
+],
+"floors": [
+[
+[
+0.27,
+1.5,
+1.55,
+1.0,
+"sash22"
+]
+],
+[
+0.27,
+0.7
+]
+],
+"door": {
+"at": 0.72,
+"porch": "none",
+"colour": "#2c4a3c"
+},
+"dado": {
+"h": 1.05,
+"colour": "#5b2620"
+},
+"sides": [
+{
+"wall": [
+[
+-613.3,
+-377.8
+],
+[
+-616.2,
+-378.7
+]
+],
+"floors": [
+[],
+[]
+],
+"door": {
+"at": 0.5,
+"porch": "none",
+"colour": "#24382f"
+}
+},
+{
+"wall": [
+[
+-598.2,
+-382.9
+],
+[
+-613.3,
+-377.8
+]
+],
+"floors": [
+[
+0.12,
+0.38,
+0.62,
+0.88
+],
+[
+0.12,
+0.38,
+0.62,
+0.88
+]
+],
+"door": {
+"at": 0.5,
+"porch": "none",
+"colour": "#2c4a3c"
+}
+}
+],
+"note": "PHOTO Wikimedia Commons 114705597 (2012): door in the cut corner, a second door on the shorter side",
+"set": 41
+},
+{
+"op": "ring",
+"id": "92_1784",
+"ring": [
+[
+92.6,
+1791.6
+],
+[
+85.0,
+1783.6
+],
+[
+91.7,
+1776.4
+],
+[
+100.1,
+1784.9
+]
+],
+"note": "PHOTO Wikimedia Commons 48451784 (2010, square on), 190746434 (2026): one straight front",
+"set": 41
+},
+{
+"op": "drop",
+"id": "97_1782",
+"max": 16,
+"note": "PHOTO Wikimedia Commons 48451784: the narrow strip belongs to the front of the public house",
+"set": 41
+},
+{
+"op": "cut",
+"id": "89_1727",
+"line": [
+[
+82.6,
+1719.25
+],
+[
+97.3,
+1732.05
+]
+],
+"new": "96_1719",
+"note": "PHOTO Wikimedia Commons 172039132 (2025): the gabled front range is about 12 m deep, a lower flat part stands behind it",
+"set": 41
+},
+{
+"id": "89_1727",
+"pitch": 30,
+"rim": false,
+"sides": [
+{
+"wall": [
+[
+74.7,
+1728.3
+],
+[
+82.6,
+1719.25
+]
+],
+"finish": "render",
+"wallColour": "#eceae4",
+"floors": [
+[],
+[],
+[]
+],
+"bays": [],
+"mural": 1
+}
+],
+"note": "PHOTO Wikimedia Commons 172039132 (2025): white painted west gable without windows, with a wall painting; ours is our own drawing of river, reeds and flowers",
+"set": 41
+},
+{
+"id": "96_1719",
+"style": "postwar",
+"storeys": 3,
+"eaves": 9.0,
+"wall": "render",
+"wallColour": "#eceae4",
+"trim": "#eceae4",
+"roofType": "flat",
+"parapet": 0.2,
+"shopfront": false,
+"floors": [
+[],
+[],
+[]
+],
+"bays": [],
+"door": null,
+"chimneys": 0,
+"front_wall": [
+[
+82.6,
+1719.25
+],
+[
+88.4,
+1712.6
+]
+],
+"note": "PHOTO Wikimedia Commons 172039132 (2025): plain white painted flank behind the gable",
+"set": 41
+},
+{
+"id": "-1710_-283",
+"style": "victorian",
+"storeys": 2,
+"eaves": 7.2,
+"wall": "stock",
+"wallColour": "#8d6d45",
+"trim": "#d9d2c0",
+"roof": "slate",
+"roofType": "hip",
+"pitch": 38,
+"windows": {
+"type": "sash22",
+"colour": "#f3f1ec",
+"w": 1.0,
+"h": 2.0,
+"lintel": "brick",
+"sill": 0.75
+},
+"heads": "round1",
+"bays": [],
+"floors": [
+[],
+[
+0.16,
+0.5,
+0.84
+]
+],
+"dormers": {
+"front": 2,
+"rear": 0,
+"kind": "box"
+},
+"dado": {
+"h": 3.3,
+"colour": "#808890"
+},
+"gables": [],
+"shopfront": false,
+"chimneys": 1,
+"pots": 4,
+"front": {
+"boundary": "wall"
+},
+"note": "PHOTO Wikimedia Commons 142020361 (2018): brown stock brick, round-headed sashes on the first floor, blue-grey ground floor with blind arches, hipped slate roof with box dormers",
+"set": 41
+},
+{
+"id": "-1769_-333",
+"style": "victorian",
+"storeys": 2,
+"eaves": 6.2,
+"wall": "render",
+"wallColour": "#efeeea",
+"trim": "#f3f2ee",
+"roofType": "flat",
+"parapet": 0.5,
+"cornice": "#1f1f21",
+"windows": {
+"type": "sash66",
+"colour": "#f3f1ec",
+"w": 1.0,
+"h": 1.7,
+"lintel": "none",
+"sill": 0.75
+},
+"floors": [
+[],
+[]
+],
+"bays": [
+{
+"at": 0.27,
+"w": 3.2,
+"floors": 1,
+"kind": "cant",
+"from": 1
+},
+{
+"at": 0.73,
+"w": 2.6,
+"floors": 1,
+"kind": "cant",
+"from": 1
+}
+],
+"shopfront": [
+{
+"kind": 6,
+"fascia": "#1b1b1d",
+"trade": "restaurant",
+"lettering": "#d9b56a",
+"frame": "#1b1b1d",
+"stall": "white",
+"awning": false
+}
+],
+"chimneys": 0,
+"note": "PHOTO Wikimedia Commons 115601248 (2012): former public house, white painted brick, two wide canted bays upstairs with black trim, black front below; now a restaurant",
+"set": 41
+},
+{
+"op": "cut",
+"id": "-1768_-323",
+"line": [
+[
+-1760.6,
+-328.85
+],
+[
+-1771.0,
+-324.4
+]
+],
+"left": true,
+"new": "-1766_-328",
+"note": "PHOTO Wikimedia Commons 115601248 (2012): the front part belongs to the former public house, the shop behind it is set back",
+"set": 41
+},
+{
+"op": "join",
+"id": "-1769_-333",
+"with": [
+"-1766_-328"
+],
+"name": "-1767_-331",
+"tol": 0.3,
+"note": "PHOTO Wikimedia Commons 115601248 (2012): one front with two bays",
+"set": 41
+},
+{
+"id": "274_-256",
+"eaves": 4.0,
+"pitch": 30,
+"maxrise": 2.4,
+"note": "PHOTO Wikimedia Commons dash camera 518618829, 518618833: the brick cottage is lower than its neighbour",
+"set": 41
+},
+{
+"op": "ring",
+"id": "281_-253",
+"ring": [
+[
+274.7,
+-249.6
+],
+[
+277.4,
+-259.8
+],
+[
+286.0,
+-257.5
+],
+[
+283.3,
+-247.3
+]
+],
+"note": "PHOTO Wikimedia Commons outline without its small notch, so that the roof gets a plain gable",
+"set": 41
+},
+{
+"id": "281_-253",
+"wallColour": "#e8dfd4",
+"pots": 5,
+"chimneys": 1,
+"rim": false,
+"maxrise": 6.5,
+"pitch": 50,
+"note": "PHOTO Wikimedia Commons dash camera 518618829, 518618833: cream boarded gable above the lower roof, tall stack with five pots",
+"set": 41
+},
+{
+"id": "340_2034",
+"style": "plain",
+"storeys": 1,
+"eaves": 3.5,
+"wall": "render",
+"wallColour": "#e4e4e0",
+"trim": "#d9d8d2",
+"roofType": "flat",
+"parapet": 0.3,
+"shopfront": false,
+"floors": [
+[
+[
+0.5,
+1.0,
+1.5,
+0.9
+]
+]
+],
+"bays": [],
+"door": null,
+"chimneys": 0,
+"front": {
+"boundary": "open"
+},
+"note": "PHOTO Wikimedia Commons 145115683 (2020): low white rendered wing beside the shop, one small window",
+"set": 41
+},
+{
+"id": "1901_3607",
+"set": 41,
+"note": "PHOTO Mapillary 860712177857126 (2021): pale stone bank front, plain sashes in flat surrounds; the red arches belong to the next house",
+"style": "parade",
+"wall": "render",
+"wallColour": "#cdc9be",
+"trim": "#c4c0b4",
+"bandColour": "#d8d4c8",
+"heads": null,
+"windows": {
+"type": "sash22",
+"colour": "#e9e7e0",
+"w": 1.2,
+"h": 1.9,
+"lintel": "none",
+"sill": 0.75
+},
+"shopfront": [
+{
+"kind": 15,
+"fascia": "#d3cfc4",
+"trade": "bank",
+"lettering": "#26406e",
+"frame": "#c9c5ba",
+"stall": "stone",
+"awning": false
+},
+{
+"kind": 15,
+"fascia": "#d3cfc4",
+"trade": "bank",
+"lettering": "#26406e",
+"frame": "#c9c5ba",
+"stall": "stone",
+"awning": false
+},
+{
+"kind": 15,
+"fascia": "#d3cfc4",
+"trade": "bank",
+"lettering": "#26406e",
+"frame": "#c9c5ba",
+"stall": "stone",
+"awning": false
+}
+]
+},
+{
+"id": "1770_3387",
+"style": "parade",
+"storeys": 3,
+"wall": "orange",
+"wallColour": "#a4492f",
+"trim": "#d6cdb6",
+"cornice": "#d6cdb6",
+"heads": "round",
+"windows": {
+"type": "sash11",
+"colour": "#3a3a38",
+"w": 1.25,
+"h": 2.0,
+"lintel": "surround",
+"sill": 0.7
+},
+"shopfront": [
+{
+"kind": 15,
+"fascia": "#d2cab8",
+"trade": "bank",
+"lettering": "#4a3a6a",
+"frame": "#cdc5b4",
+"stall": "stone",
+"awning": false
+},
+{
+"kind": 15,
+"fascia": "#d2cab8",
+"trade": "bank",
+"lettering": "#4a3a6a",
+"frame": "#cdc5b4",
+"stall": "stone",
+"awning": false
+}
+],
+"note": "PHOTO Wikimedia Commons 109263669 (2011): bank of orange-red brick, tall sashes under stone segmental heads with ears, pale stone ground floor with columns",
+"set": 41
+},
+{
+"id": "1779_3393",
+"style": "parade",
+"storeys": 3,
+"eaves": 9.2,
+"wall": "render",
+"wallColour": "#ebe9e0",
+"trim": "#f2f0ea",
+"cornice": "#efede4",
+"quoins": null,
+"bays": [],
+"windows": {
+"type": "sash66",
+"colour": "#f3f1ec",
+"w": 1.0,
+"h": 1.75,
+"lintel": "none",
+"sill": 0.75
+},
+"floors": [
+[],
+[
+0.1,
+0.3,
+0.5,
+0.7,
+0.9
+],
+[
+0.1,
+0.3,
+0.5,
+0.7,
+0.9
+]
+],
+"mansard": {
+"h": 2.7,
+"in": 1.0
+},
+"roofColour": "#565a62",
+"atticWindows": [
+0.167,
+0.5,
+0.833
+],
+"atticKind": "flat",
+"note": "PHOTO Wikimedia Commons 109263669 (2011): white painted front, three floors of old sashes, steep slate mansard behind a black railing with lead dormers",
+"set": 41
+},
+{
+"id": "1786_3399",
+"style": "parade",
+"storeys": 3,
+"eaves": 9.2,
+"wall": "render",
+"wallColour": "#ebe9e0",
+"trim": "#f2f0ea",
+"cornice": "#efede4",
+"quoins": null,
+"bays": [],
+"windows": {
+"type": "sash66",
+"colour": "#f3f1ec",
+"w": 1.0,
+"h": 1.75,
+"lintel": "none",
+"sill": 0.75
+},
+"floors": [
+[],
+[
+0.125,
+0.375,
+0.625,
+0.875
+],
+[
+0.125,
+0.375,
+0.625,
+0.875
+]
+],
+"mansard": {
+"h": 2.7,
+"in": 1.0
+},
+"roofColour": "#565a62",
+"atticWindows": [
+0.167,
+0.5,
+0.833
+],
+"atticKind": "flat",
+"note": "PHOTO Wikimedia Commons 109263669 (2011): white painted front, three floors of old sashes, steep slate mansard behind a black railing with lead dormers",
+"set": 41
 }
 ]

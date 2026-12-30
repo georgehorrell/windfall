@@ -45,6 +45,7 @@ OVERRIDES  three sources, later ones win field by field: tools/survey/overrides_
  rose      {"at", "y", "r", "colour": stone, "door": "#.."} a church front: a round window with tracery in a pointed stone arch, over a pair of pointed doors
  fascia    {"y", "h", "colour"} a plain painted band round every street wall, as over the ground floor of a pub
  agent     1: an estate agent's board on the upper wall
+ dado      {"h", "colour"} tiles or paint below the windows of every street wall;  rails [{"at", "w", "d", "from"}] curved balconies with iron rails;  balustrade {"from", "to", "colour"} over part of the front;  lantern {"at", "d", "r", "h", "y", "colour"} an eight-sided louvred turret on the roof
  inn       {"name": place in signs.json, "board", "letters", "y": the name on every street wall longer than 5 m, "hang": [share of the front, height] a painted sign, "icon"} a public house without a shopfront
  timber2   "#.." upright timbers on the second floor only;  windows.w also sets the evenly spaced upper windows of a parade
  bays "panelWall": brick kind of the apron (colour from "panel");  sides "finish": wall kind of that elevation;  gables "studs" "#..": timber framing, "low": height where the gable's wall starts, "depth" m of its roof
@@ -137,7 +138,7 @@ MAIN = {'Broad Street', 'High Street', 'King Street', 'York Street', 'London Roa
 # landmarks whose look is a guess because no openly licensed photograph was found: replace them as soon as one turns up. Houses guessed the same way have a note that starts with GUESS in buildings_detail.json
 GUESSED = {'montp': 'windows and doors'}
 # landmarks: name, a point inside the footprint, whether everything touching it goes too
-SPECIAL = [('stalbans', 410, -207), ('stmary', 352, -170), ('bank', -370, -446), ('zinc', -392, -421), ('fork', 167, 1844), ('crescent', 154, 1892), ('arcade', 3, 1694), ('lodge', -103, 1345), ('grotto', -178, 1246), ('white51', -17, 762),
+SPECIAL = [('archfront', 1904, 3621), ('hilltheatre', -1718, -300), ('stalbans', 410, -207), ('stmary', 352, -170), ('bank', -370, -446), ('zinc', -392, -421), ('fork', 167, 1844), ('crescent', 154, 1892), ('arcade', 3, 1694), ('lodge', -103, 1345), ('grotto', -178, 1246), ('white51', -17, 762),
     ('school', -88, 1330, (-76.7, 1331.4), (-73, 1337.5), (-78, 1342)),
     ('terrace', 234, 29.5, (231, 37.5), (228, 45.5), (225, 53.5), (222.1, 61.5), (219.1, 69.5), (216.1, 77.4)), ('oriel', 214, 1913), ('clock', 1915, 3481, (1922, 3481)), ('nose', 1881, 3489),
     ('mitre', -838, -2836, (-838, -2836), (-830, -2824)), ('store', 1862, 3468, (1862, 3468), (1862, 3460)), ('firest', 3150, 4156), ('crown', 2664, 4030), ('white54', 2720, 4067), ('quadb', 2554, 3980), ('terr', 1640, 3170), ('redarch', 1653, 3150), ('tower', 1665, 3127), ('townhall', 1655, 3209), ('redcorner', 1660, 3236),
@@ -826,7 +827,7 @@ def names(R=150.):                                            # no name twice wi
     for o, P, S, told in sorted(L_, key=lambda q: (not any(q[3]), -(crowd[id(q[0])] > 80), q[1][0][0] // 150, q[1][0][1])):     # the crowded streets first
         out = []; tight = crowd[id(o)] > 80
         for i, (p, s, t) in enumerate(zip(P, S, told)):
-            if i and S[i - 1] == s >= 0 and told[i - 1] == t and (t or 8 == SIGNK[s]): out.append((out[-1] or 0) % 1000 + 1000 if out[-1] is not None else None); st_['one shop over several units'] += 1; continue      # a department store or supermarket
+            if i and s >= 0 and S[i - 1] >= 0 and told[i - 1] == t and (S[i - 1] == s and (t or SIGNK[s] in (4, 8)) or not t and SIGNK[s] == SIGNK[S[i - 1]] == 4): out.append((out[-1] or 0) % 1000 + 1000 if out[-1] is not None else None); st_['one shop over several units'] += 1; continue      # a department store, supermarket or public house
             U_ = used(*p); free = [k for k in range(len(SIGNN)) if k not in U_ and (SIGNK[k] != 4 or s >= 0 and SIGNK[s] == 4) and not ban(k, *p)]
             if s >= 0 and s in free: pass
             else:
@@ -834,7 +835,7 @@ def names(R=150.):                                            # no name twice wi
                 if not c and kd in NEAR: c = [k for k in free if SIGNK[k] in NEAR[kd]]; why = 'near trade'
                 if not c: c = free; why = 'any trade' if kd is not None else 'free'
                 if not c: st_['joined'] += 1; out.append(None); continue
-                s = c[zlib.crc32(('%.0f %.0f' % p).encode()) % len(c)]; st_[why] += 1
+                s = min(c, key=lambda k: zlib.crc32(('%.0f %.0f %d' % (*p, k)).encode())); st_[why] += 1
             out.append(s); put(*p, s)
         keep = [s for s in out if s is not None]
         if not keep: st_['HOUSE WITHOUT A NAME'] += 1; keep = [next((k for k, v in enumerate(SIGNN) if v == 'Lease of Life'), 0)]
