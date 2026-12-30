@@ -118,12 +118,12 @@ const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1]], road = k => k
 
 /* The speed the autopilot wants now. Returns {v, why}; every hazard becomes "be at speed u in d metres". */
 export function wantSpeed(tr, sim, s, o) {
-  const front = tr.d.wheelbase / 2 + tr.d.frontOverhang, A = o.decel || 1.15; let v = Math.min(o.limit * MPH * .97, o.cruise || 99), why = 'limit', slow = false;
-  const cap = (d, u, w) => { const q = Math.sqrt(u * u + 2 * A * Math.max(0, d)); if (q < v) { v = q; why = w; slow = d > .3 && q > u + .1; } };
+  const front = tr.d.wheelbase / 2 + tr.d.frontOverhang, A = o.decel || 1.15; let v = Math.min(o.limit * MPH * .97, o.cruise || 99), why = 'limit', slow = 0;
+  const cap = (d, u, w, D = A, B) => { const q = Math.sqrt(u * u + 2 * D * Math.max(0, d)); if (q < v) { v = q; why = w; slow = B ? sim.v > .5 ? B : 0 : d > .3 && q > u + .1 ? D : 0; } };
   for (let d = 0; d < 60; d += 2) { const k = Math.max(Math.abs(tr.curv(s + d)), Math.abs(tr.curv(s + d + 2.5)) * .9); if (k > .004) cap(d - 1, Math.max(1.9, Math.sqrt((k > .06 ? .95 : 1.35) / k)), 'bend'); }
   for (const [d, m] of o.limits || []) cap(d, m * MPH, 'limit');
   if (o.stopAt !== null && o.stopAt !== undefined) cap(o.stopAt - s, 0, 'stop');
-  if (o.signal && o.signal.dist - front > -1.5 && o.signal.state !== 'g') { const d = o.signal.dist - front - 2; if (o.signal.state !== 'a' || d > sim.v * sim.v / 2 / 2.4) cap(d, 0, 'signal'); }
+  if (o.signal) cap(o.signal.dist - front - o.signal.gap, 0, 'signal', o.signal.A, o.signal.B);      // only when the driver has decided to stop
   if (o.crossing) cap(o.crossing - front - 1.6, 0, 'crossing');
   const hw = tr.d.width / 2; let block = null, cg = 1e9;
   for (const e of tr.seen || []) {
@@ -136,12 +136,12 @@ export function wantSpeed(tr, sim, s, o) {
     if (e.fixed && gap < 32 && gap > -1 && Math.abs(e.off - (o.off || 0)) - e.ho - hw < (e.post ? .02 : .15)) cap(gap - 1.2, gap < 5 ? .9 : 2.5, 'blocked');   // not round it yet: ease up
     if (side < (e.post ? 0 : /cycl|moped/.test(e.o.kind || '') ? e.v > .4 ? .45 : .22 : .12) && !(e.fixed && tr.avoid.length && side > -.05)) cap(gap - 2.4 - (e.v > 1 ? .5 * e.v : 0), Math.max(0, e.v), e.v < .3 ? 'blocked' : 'follow');
   }
-  return { v, why, a: slow ? -A : 0, person: why === 'person' ? block : null };
+  return { v, why, a: -slow, person: why === 'person' ? block : null };
 }
 const solve = (f, y) => { let lo = 0, hi = 1; for (let i = 0; i < 11; i++) { const m = (lo + hi) / 2; f(m) < y ? lo = m : hi = m; } return hi; };
 /* pedals for an acceleration demand */
 export function pedals(sim, want, dt, hold, ff = 0) {
-  const e = want - sim.v; let a = clamp(e * 1.25 + ff * clamp(1 - e / .8, 0, 1), e < -2.8 ? -4.5 : -2.3, 1.6); if (want < .25 && sim.v < .6) return { throttle: 0, brake: hold ? .45 : .35 };
+  const e = want - sim.v; let a = clamp(e * 1.25 + ff * clamp(1 - e / .8, 0, 1), e < -2.8 ? -4.5 : Math.min(-2.3, ff), 1.6); if (want < .25 && sim.v < .6) return { throttle: 0, brake: hold ? .45 : .35 };
   const g = -(sim.grade || 0) * G, need = a - g + .1;
   if (a > -.25 && need > 0) { const f = Math.min(27500, 178000 / Math.max(1, sim.v)) / (12000 + 75 * sim.load), up = Math.max(0, -g); return { throttle: solve(T => f * Math.pow(T, 1.15) + up * climbHelp(T, sim.v), need), brake: 0 }; }
   return { throttle: 0, brake: a < -.3 && -a + g > .45 ? solve(p => brakeDecel(p) + Math.max(0, g) * brakeHelp(p, sim.v), -a + g - .45) : 0 };

@@ -19,8 +19,8 @@ const DOOR = [[11.5, 3, 1.62, 3.9, 1.3, 1.35, 52], null, [-3.5, 3.6, 1.66, 4.6, 
 const BAG = ['road', 'track', 'cab', 'crane', 'mast', 'side', 'seat', 'low', 'road', 'high', 'tail', 'lead'], CAR = 1.62;
 
 export function createShots(ctx, drive) {
-  const b = ctx.state.bus, W = { k: 'cab', P: [0, 0, 0], A: [0, 0, 0], f: 60, cut: false }, tmp = [], H = () => drive.dims?.height || 4.35, F = () => drive.front || 5.33;
-  let shot = null, bag = [], t = 0, ch = 0, doorN = 0, tick = 0, shutT = 0, lastK = '', stats = { shots: 0, cuts: 0, bad: 0, none: 0, by: {} };
+  const b = ctx.state.bus, W = { k: 'cab', P: [0, 0, 0], A: [0, 0, 0], f: 60, cut: false }, tmp = [], H = () => drive.dims?.height || 3.2, F = () => drive.front || 5.33;
+  let shot = null, bag = [], t = 0, ch = 0, doorN = Math.random() * 6 | 0, tick = 0, shutT = 0, lastK = '', stats = { shots: 0, cuts: 0, bad: 0, none: 0, by: {} };
   const rand = Math.random, blocked = (x, y) => !!ctx.mods.buildings?.blockedAt?.(x, y);
   const ground = (x, y) => { const g = ctx.mods.ground?.surface?.(x, y); return g && g.z !== undefined ? g : { z: ctx.data.height(x, y), kind: '' }; };
   const inBox = (o, x, y, m) => { const dx = x - o.x, dy = y - o.y, c = Math.cos(o.h || 0), s = Math.sin(o.h || 0); return Math.abs(dx * c + dy * s) < (o.len || .5) / 2 + m && Math.abs(dy * c - dx * s) < (o.wid || .5) / 2 + m; };

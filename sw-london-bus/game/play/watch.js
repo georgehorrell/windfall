@@ -10,7 +10,7 @@ export function createWatch(ctx, g) {
   const chip = el('span', { class: 'chip' }), lab = el('span', { class: 'w-lab' }), stop = el('b'), time = el('span', { class: 'w-time' }), view = el('span', { class: 'w-view' }), help = el('span', { class: 'w-help' });
   const line = el('div', { id: 'watch' }, el('div', { class: 'w-row' }, chip, lab, stop, time), el('div', { class: 'w-row small' }, view, help)); root.append(line);
   const txt = (e, v) => { if (e._t !== v) { e._t = v; e.textContent = v; } };
-  let on = false, awake = 0, viewT = 0, memory = null, cutting = false, stand = 0, atS = 0, slowT = 0, far = 0, farS = 0, last = null, ask = null, away = false, reason = ''; const picked = new Map(), log = { trips: 0, stops: 0, answers: 0, cuts: 0, jams: [] };
+  let on = false, awake = 0, viewT = 0, memory = null, cutting = false, stand = 0, atS = 0, slowT = 0, far = 0, farS = 0, last = null, ask = null, away = false, reason = '', free = 0; const picked = new Map(), log = { trips: 0, stops: 0, answers: 0, cuts: 0, jams: [] };
 
   /* ---------- in and out ---------- */
   const tell = () => { awake = 6; };
@@ -23,7 +23,7 @@ export function createWatch(ctx, g) {
     if (!on) return; const s = ctx.mods.script; if (s && s.stop) s.stop(); if (s && s.history && memory) { const o = JSON.parse(memory); for (const k in o) s.history[k] = o[k]; } memory = null; on = false; ctx.state.watch = null; delete body.dataset.watch; delete body.dataset.idle; line.className = ''; const a = drive().auto; Object.assign(a, { on: false, hold: null, cut: null });
   }
   /* the same road back, then the other route both ways */
-  function after(id) { const back = BACK(id), l = [['R68-in', 'R68-out'], ['33-in', '33-out']].flat().filter(i => R()[i]); const w = ctx.state.watch, first = w.first ||= id; if (id === first && R()[back]) return back; const other = l.find(i => i.split('-')[0] !== id.split('-')[0]); if (id === BACK(first)) return other || first; return id === other ? BACK(other) : first; }
+  function after(id) { const w = ctx.state.watch, first = w.first ||= id, other = first.startsWith('33') ? 'R68' : '33', l = [first, BACK(first), other + '-in', other + '-out'].filter(i => R()[i]); return l[(l.indexOf(id) + 1) % l.length]; }
 
   /* ---------- cuts: nothing jumps while it is on the picture ---------- */
   const wait = s => new Promise(r => setTimeout(r, s * 1000));
@@ -37,10 +37,11 @@ export function createWatch(ctx, g) {
 
   /* standing still for no reason: wait, then carry on further down the road, behind a cut */
   function unstick(dt) {
-    const s = g.shift; if (Math.abs(b.s - atS) > 3) { atS = b.s; stand = 0; } else stand += dt; if (Math.abs(b.s - farS) > 25) { farS = b.s; far = 0; } else far += dt;
-    const sg = drive().signal, red = sg && sg.state !== 'g' && sg.s - b.s < 200, st = s.phase === 'atstop' || b.doors > .02, because = talking() ? 'talk' : st ? 'stop' : red ? 'red' : '', most = { talk: 150, stop: 100, red: 100, '': 40 }[because]; if (because !== reason) { reason = because; stand = 0; } if (stand < most && far < 260) return;
-    const again = last && Math.abs(b.s - last.s) < 160, why = drive().want?.why; last = { s: b.s }; stand = far = 0; if (log.jams.length < 200) log.jams.push([Math.round(ctx.time), s.pub.route, Math.round(b.s), why, reason]);
-    if (s.pub.next >= s.to && (st || again)) return g.next(after(s.pub.route)); const nx = s.stops[Math.min(s.to, s.pub.next)];
+    const s = g.shift, sg = drive().signal, red = sg && !sg.over && sg.state !== 'g' && sg.s - b.s < 200, was = reason; reason = talking() ? 'talk' : s.phase === 'atstop' || b.doors > .02 ? 'stop' : red ? 'red' : '';
+    if (Math.abs(b.s - atS) > 3 || reason !== was && /talk|stop/.test(reason + was)) { atS = b.s; stand = free = 0; } stand += dt; if (!reason) free += dt;      // free: standing with nothing to wait for, added up over the changes of a light
+    if (Math.abs(b.s - farS) > 25) { farS = b.s; far = 0; } else far += dt; if (free < 40 && stand < (reason === 'talk' ? 150 : 120) && far < 260) return;
+    const again = last && Math.abs(b.s - last.s) < 160, why = drive().want?.why; last = { s: b.s }; stand = far = free = 0; if (log.jams.length < 200) log.jams.push([Math.round(ctx.time), s.pub.route, Math.round(b.s), why, reason]);
+    if (s.pub.next >= s.to && (reason === 'stop' || again)) return g.next(after(s.pub.route)); const nx = s.stops[Math.min(s.to, s.pub.next)];
     cut(() => { if (again && nx.s - s.door - 25 > b.s) drive().reset(nx.s - s.door - 25); else drive().recover(true); });
   }
 

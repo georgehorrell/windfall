@@ -74,7 +74,9 @@ export async function create(ctx) {
     const all = store.get('best', {}), k = act.key(r), me = { grade: r.grade, total: r.total, score: r.score, date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), t: Date.now() }, list = [...(all[k] || []), me].sort((a, b) => b.total - a.total || b.score - a.score).slice(0, 5); if (!r.early) { all[k] = list; store.set('best', all); }
     setPhase('report'); hud.setPrompt(null); menu.report(r, rem, r.early ? all[k] || [] : list, r.early ? -1 : list.indexOf(me));
   }
-  function leave() { watch.leave(); if (shift) shift.end(); shift = null; ctx.state.shift = null; toTitle(); }
+  function leave() { watch.leave(); if (shift) shift.end(); shift = null; ctx.state.shift = null; toTitle(); cover(); }
+  /* back to the title is another place on the map: wait for the ground there behind the cover */
+  async function cover() { if (busy) return; busy = true; const b = ctx.state.bus; menu.veil(true, ''); ctx.hold = true; await within(ctx.stream.settle(b.x, b.y, b.h, () => {}, true), 20); ctx.hold = false; await new Promise(r => setTimeout(r, 120)); menu.veil(false); busy = false; }
   function toTitle() { scene(); setPhase('title'); menu.title(); }
 
   /* ---------- what the display needs this frame ---------- */

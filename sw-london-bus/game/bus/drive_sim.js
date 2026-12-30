@@ -77,7 +77,7 @@ export class Sim {
     const kn = this.kneel, vg = this.zg === undefined ? 0 : clamp((zg - this.zg) / H, -1, 1); this.zg = zg; this.pg = pg; this.rg = rg;
     if (Math.abs(this.z - zg) > 1) { this.z = zg; this.vz = 0; this.pitch = pg; this.roll = rg; }
     this.vz += (-95 * (this.z - (zg - kn * .045)) - 8.6 * (this.vz - vg)) * H; this.z += this.vz * H;
-    const pt = pg + clamp(this.a, -6, 4) * .0085 - kn * .009, rl = rg + this.ay * G * .019 - kn * .026;
+    const pt = pg + clamp(this.a, -6, 4) * .0085 - kn * .009, rl = rg + this.ay * G * .015 - kn * .026;
     this.vp += (-58 * (this.pitch - pt) - 6.2 * this.vp) * H; this.pitch += this.vp * H;
     this.vr += (-34 * (this.roll - rl) - 4.4 * this.vr) * H; this.roll += this.vr * H;
     return hit;                                                     // > 0: a wheel has just gone up a kerb

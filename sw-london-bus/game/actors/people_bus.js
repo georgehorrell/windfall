@@ -33,7 +33,7 @@ export class Riders {
   loaded(x, y) { const g = this.W.ctx.mods.ground; return !g || !g.ready || g.ready(x, y); }
   /* a waiting place that is off the road and clear of the traffic lanes */
   kerbside(x, y) { const C = this.W.crowd; return this.tight(x, y) && C && C.footing(x, y, 5) || [x, y]; }
-  tight(x, y) { const C = this.W.crowd; return this.W.road(x, y) || !!C && C.lane(x, y) < 1.7; }
+  tight(x, y) { const C = this.W.crowd; return this.W.road(x, y) || !!C && (C.lane(x, y) < 1.7 || C.swept(x, y, .3)); }
   /* where somebody late for the bus starts from: on a footway some way off, never in the carriageway (the road may bend away from the line of the stop). Null when there is no such place */
   lateSpot(st) {
     const W = this.W, C = W.crowd, s0 = W.R() < .5 ? -1 : 1, d0 = 17 + W.R() * 5; if (!C) return null;

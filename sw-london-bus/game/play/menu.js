@@ -32,6 +32,8 @@ export function createMenu(ctx, act) {
   const click = k => { const s = ctx.mods.sound; if (s && s.ui) try { s.ui(k); } catch (e) { ctx.warn('sound.ui', e); } };
   const F = () => cur ? [...cur.e.querySelectorAll('[data-f]')].filter(x => !x.disabled && x.offsetParent !== null) : [];
   let at = null;
+  /* a mouse lying still under a menu that has just opened must not choose: browsers report it as entering, and as moving by nothing */
+  let mx = -1, my = -1, moved = false; addEventListener('pointermove', e => { moved = mx >= 0 && (e.clientX !== mx || e.clientY !== my); mx = e.clientX; my = e.clientY; }, { capture: true, passive: true });
   function focus(e, scroll = true) { if (at === e) return; if (at) at.classList.remove('focus'); at = e; if (!e) return; e.classList.add('focus'); if (cur) cur.last = e.dataset.f; if (e.onfocusrow) e.onfocusrow(); if (scroll && e.closest('.scroll')) e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
   function move(d) {
     const list = F(); if (!list.length) return; if (!at || !list.includes(at)) return focus(list[0]);
@@ -62,7 +64,7 @@ export function createMenu(ctx, act) {
   }
   function back() { const p = stack.pop(); if (!p) return; const o = cur.e; o.classList.add('out'); setTimeout(() => o.remove(), 220); cur = null; if (p.redraw) p.e = p.redraw(); show(p, false); }
   function hide() { stack = []; if (cur) { const o = cur.e; o.classList.add('out'); setTimeout(() => o.remove(), 260); } cur = null; at = null; input.menuOpen = false; document.body.classList.remove('in-menu'); }
-  let fid = 0; const btn = (label, fn, o = {}) => { const b = el('button', { class: 'btn ' + (o.class || ''), 'data-f': o.id || 'f' + fid++, 'data-first': o.first, onclick: () => { click('ok'); fn(); }, onpointerenter: e => { if (e.pointerType === 'mouse') focus(b, false); } }, o.lead, el('span', { class: 'b-txt' }, el('b', {}, label), o.sub ? el('small', {}, o.sub) : null), o.tail); return b; };
+  let fid = 0; const btn = (label, fn, o = {}) => { const b = el('button', { class: 'btn ' + (o.class || ''), 'data-f': o.id || 'f' + fid++, 'data-first': o.first, onclick: () => { click('ok'); fn(); }, onpointermove: e => { if (e.pointerType === 'mouse' && moved) focus(b, false); } }, o.lead, el('span', { class: 'b-txt' }, el('b', {}, label), o.sub ? el('small', {}, o.sub) : null), o.tail); return b; };
   const hints = (...h) => el('div', { class: 'hints' }, h.map(([g, t]) => el('span', {}, glyph(g, 'menu'), t)));
   ctx.on('device', () => { for (const h of host.querySelectorAll('.hints')) if (h._h) h.replaceWith(mkHints(h._h)); });
   const mkHints = l => { const h = hints(...l); h._h = l; return h; };
@@ -74,7 +76,7 @@ export function createMenu(ctx, act) {
     const draw = () => { const i = idx(); if (bar) [...bar.children].forEach((c, k) => c.classList.toggle('on', k < i)); val.textContent = opts[i][1]; r.classList.toggle('lo', !o.wrap && i === 0); r.classList.toggle('hi', !o.wrap && i === opts.length - 1); };
     const step = d => { let i = idx() + d; i = o.wrap ? (i + opts.length) % opts.length : clamp(i, 0, opts.length - 1); set(opts[i][0]); draw(); };
     const arrow = d => el('button', { class: 'r-arr', 'aria-label': d < 0 ? 'Less' : 'More', onclick: e => { e.stopPropagation(); focus(r, false); step(d); click('move'); } }, icon(d < 0 ? 'chevL' : 'chevR'));
-    const r = el('div', { class: 'row ' + (o.class || ''), 'data-f': o.id || label, 'data-first': o.first, onclick: () => { const i = idx(); set(opts[(i + 1) % opts.length][0]); draw(); click('ok'); }, onpointerenter: e => { if (e.pointerType === 'mouse') focus(r, false); } }, el('span', { class: 'r-lab' }, label, o.note ? el('small', {}, o.note) : null), el('span', { class: 'r-ctl' }, arrow(-1), bar, val, arrow(1)));
+    const r = el('div', { class: 'row ' + (o.class || ''), 'data-f': o.id || label, 'data-first': o.first, onclick: () => { const i = idx(); set(opts[(i + 1) % opts.length][0]); draw(); click('ok'); }, onpointermove: e => { if (e.pointerType === 'mouse' && moved) focus(r, false); } }, el('span', { class: 'r-lab' }, label, o.note ? el('small', {}, o.note) : null), el('span', { class: 'r-ctl' }, arrow(-1), bar, val, arrow(1)));
     r.adjust = step; draw(); return r;
   }
 

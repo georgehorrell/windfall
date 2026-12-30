@@ -8,7 +8,7 @@ export function createCams(ctx, drive) {
   const { THREE } = ctx, cam = ctx.camera, b = ctx.state.bus, V = THREE.Vector3, tmp = new V(), eye = new V(), look = new V(), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, 'YXZ');
   let face = 0, faceY = 0, faceP = 0;                          // turned to somebody who is talking to the driver
   let lx = 0, ly = 0, door = 0, turn = 0, hx = 0, hz = 0, ch = b.h, orbit = 0, oTilt = 0, arm = 13.5, fov = 0, cutNow = true, road = null, was = '', t = 0, hum = 0, back = 0, ox = 0, oy = 0, jolt = 0, jt = 0, jf = 0, jl = 0;
-  const pos = new V(), aim = new V(), tall = () => drive.dims?.height || 4.35, shots = createShots(ctx, drive), SEAT = { x: 1.8, y: 1.62, z: -.53, yaw: 0, pitch: -.03, hfov: 82 };
+  const pos = new V(), aim = new V(), tall = () => drive.dims?.height || 3.2, shots = createShots(ctx, drive), SEAT = { x: 2.1, y: 1.62, z: -.53, yaw: 0, pitch: -.03, hfov: 82 };
   /* sensible field of view: hold the horizontal angle, but never let a tall or very wide screen push the vertical one to extremes */
   const vf = (hDeg, lo = 34, hi = 64) => clamp(2 * Math.atan(Math.tan(hDeg * R / 2) / cam.aspect) / R, lo, hi);
   const setFov = (f, dt, near = .08) => { fov = fov && !cutNow ? damp(fov, f, 5, dt) : f; if (Math.abs(cam.fov - fov) > .01 || cam.near !== near) { cam.fov = fov; cam.near = near; cam.updateProjectionMatrix(); } };
