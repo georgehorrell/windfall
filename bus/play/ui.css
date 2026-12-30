@@ -135,7 +135,7 @@ body[data-device=touch] .h-prompt,body[data-device=touch] .h-subs{font-size:1em}
 @media (prefers-reduced-motion:reduce){.r2,.n-name,#rotate .ic{animation:none}}
 
 /* watching: a thin line that fades, the picture, and nothing to drive with */
-#watch{position:absolute;left:var(--ml);top:var(--mt);z-index:7;display:none;flex-direction:column;gap:.45em;text-shadow:var(--halo);opacity:0;transition:opacity .8s}#watch.on{opacity:1;transition-duration:.2s}
+#watch{position:absolute;left:var(--ml);top:var(--mt);z-index:7;display:none;flex-direction:column;gap:.45em;padding:.6em .85em .6em .7em;border-radius:calc(var(--u)*2.6);background:rgba(10,33,27,.66);opacity:0;transition:opacity .8s}#watch.on{opacity:1;transition-duration:.2s}
 body[data-watch][data-phase=drive]:not(.in-menu) #watch{display:flex}.w-row{display:flex;align-items:center;gap:.55em}.w-row .chip{font-size:1.15em;text-shadow:none}.w-row b{font-weight:600;font-size:1.15em}.w-lab{color:var(--cream);opacity:.85}.w-time{font-weight:600;margin-left:.5em;font-variant-numeric:tabular-nums}.w-row.small{font-size:.86em}.w-help{display:inline-flex;align-items:center;gap:.45em;margin-left:.6em}.w-help .gl{text-shadow:none}.w-view.new{color:var(--amber);font-weight:600}
 body[data-watch] :is(.h-next,.h-mood,.h-speed,.h-aid,.h-prompt,.d-time,.t-steer,.t-pedals,.t-left,.t-right,.t-more,.t-extra){display:none!important}
 body[data-watch][data-phase=drive]:not(.in-menu) #touch{display:block}body[data-watch][data-device=pad] .t-top{display:none}.t-top{transition:opacity .2s}body[data-watch][data-idle] .t-top{opacity:0;transition-duration:.8s}body[data-watch][data-idle]{cursor:none}
