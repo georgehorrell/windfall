@@ -14,7 +14,7 @@ export function create(ctx, groups) {
       const ty = a[0], h = a[1] / 10, soft = ty === 2 || ty === 4 || ty === 5, max = ty === 4 ? PANEL : soft ? 1.6 : 7;
       for (let i = 3; i + 3 < a.length; i += 2) {
         const ax = cx * CELL + a[i] / 10, ay = cy * CELL + a[i + 1] / 10, bx = cx * CELL + a[i + 2] / 10, by = cy * CELL + a[i + 3] / 10, l = Math.hypot(bx - ax, by - ay); if (l < .2) continue; const n = Math.max(1, Math.ceil(l / max)), q = Math.atan2(by - ay, bx - ax);
-        for (let j = 0; j < n; j++) { const t = (j + .5) / n, u = { id: `g${k}_${fi}_${i}_${j}`, x: ax + (bx - ax) * t, y: ay + (by - ay) * t, h: q, len: l / n, wid: ty === 4 ? .1 : ty === 2 ? .8 : ty === 5 ? 1.05 : ty === 13 ? .9 : .24, hgt: h, cell: k, kind: soft ? ty === 4 ? 'fence' : 'hedge' : h > 1.9 ? 'wall' : 'brickwork' }; if (soft) { u.mode = 'fixed'; u.mass = ty === 4 ? 70 : 260; u.flat = ty === 4 ? 1.5 : 1.3; } L.push(u); }
+        for (let j = 0; j < n; j++) { const t = (j + .5) / n, u = { id: `g${k}_${fi}_${i}_${j}`, x: ax + (bx - ax) * t, y: ay + (by - ay) * t, h: q, len: l / n, wid: ty === 4 ? .1 : ty === 2 ? .8 : ty === 5 ? 1.05 : ty === 13 ? .9 : ty === 14 ? 1.1 : .24, hgt: h, cell: k, kind: soft ? ty === 4 ? 'fence' : 'hedge' : h > 1.9 ? 'wall' : 'brickwork' }; if (soft) { u.mode = 'fixed'; u.mass = ty === 4 ? 70 : 260; u.flat = ty === 4 ? 1.5 : 1.3; } L.push(u); }
       }
     });
     for (const u of L) K.add(u);

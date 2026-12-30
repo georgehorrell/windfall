@@ -1,5 +1,6 @@
 """What the laser saw of the street trees on the R68, drive line s 0-8800, for tools/nature_place.py. python3 tools/nature_air.py <work folder of tools/photo_aerial.py>
 Add 33 for route 33 through Barnes (s 0-2450): trees_33.json.gz and canopy_33.json.gz.
+Add 285a or 285b for the two ends of route 285 (s 880-3130, 6300-8531).
 Writes data/survey/canopy_r68.json.gz: top = highest return of 2022 within 1 m, in steps of .2 m, one byte per metre (row 0 is the south edge, 255 = no data);
 dense = share of a crown where the last return is still in the crown. The winter laser goes through bare twigs, so dense crowns are evergreens and conifers.
 Source: Environment Agency LIDAR composite 2022, Open Government Licence v3.0."""
@@ -10,7 +11,7 @@ import scipy.ndimage as ndi
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from net_common import load, xy, ROOT
 import photo_aerial as P
-S0, S1, REACH = 0, 8800, 26; B33 = len(sys.argv) > 2 and sys.argv[2] == '33'
+S0, S1, REACH = 0, 8800, 26; WHAT = sys.argv[2] if len(sys.argv) > 2 else 'r68'; B33 = WHAT == '33'; B285 = {'285a': (880, 3130), '285b': (6300, 8531)}.get(WHAT)
 class Two(P.Cells):
     """Barnes has no first return of 2022 here: the higher of the April 2012 survey and the 2022 last return stands in for it. Neither tells a crown by what the laser saw under it,
     so a crown is what is uneven on top and stands clear of a building; below it the ground is taken as seen"""
@@ -25,7 +26,12 @@ class Two(P.Cells):
             if f is None: return None
             s.c[cx, cy, layer, 1] = f
         return s.c[cx, cy, layer, 1]
-LINE = LineString(xy(load('game/data/drives.json.gz')['33-in' if B33 else 'R68-in']['line'])); C = (Two if B33 else P.Cells)(sys.argv[1]); TREES = 'data/survey/trees.json.gz'
+LINE = LineString(xy(load('game/data/drives.json.gz')['33-in' if B33 else '285-in' if B285 else 'R68-in']['line'])); C = (Two if B33 else P.Cells)(sys.argv[1]); TREES = 'data/survey/trees.json.gz'
+if B285:                                                                 # route 285: trees and canopy, with the first return of 2022
+    S0, S1, REACH = *B285, 45; TREES = f'data/survey/trees_{WHAT}.json.gz'; import net_common; P.REACH = REACH; w = net_common.World(); part = substring(LINE, S0, S1)
+    got, solid = P.survey_trees(C, part, [b for b in w.buildings() if b.distance(part) < REACH + 60 and b.area], [p for p in w.spoly if p.distance(part) < REACH + 60], load('data/trees.json.gz'))
+    for q in got: q['s'] = round(LINE.project(Point(q['x'], q['y'])))
+    got.sort(key=lambda q: q['s']); P.save(f'trees_{WHAT}.json.gz', dict(source=P.SRC, notes=P.TREE_NOTES, trees=got, solid=solid)); print(len(got), 'trees', len(solid), 'solid')
 if B33:                                                                  # route 33 through Barnes: the trees themselves too
     S0, S1, REACH = 0, 2450, 45; TREES = 'data/survey/trees_33.json.gz'; import net_common; from shapely.geometry import Polygon; P.REACH = REACH; w = net_common.World()
     blds = list(w.buildings()) + [Polygon(xy(p[9])).buffer(0) for m in load('tools/survey/lidar_barnes.json.gz')['missing'] for p in m['parts'] if len(p) > 9 and len(p[9]) >= 6]
@@ -48,6 +54,6 @@ for t in load(TREES)['trees']:
     x, y, r = t['x'], t['y'], max(1.5, t['r'] * .75); F, X, Y = C.crop(x - r, y - r, x + r, y + r, 'first'); L = C.crop(x - r, y - r, x + r, y + r, 'last')[0]; yy, xx = np.mgrid[0:F.shape[0], 0:F.shape[1]]
     m = (np.hypot(X + (xx + .5) * hr - x, Y - (yy + .5) * hr - y) <= r) & np.isfinite(F) & np.isfinite(L) & (F > 2)
     if m.sum() > 3: dense.append([x, y, round(float((L[m] > .5 * F[m]).mean()), 2)])
-f = ROOT + ('/data/survey/canopy_33.json.gz' if B33 else '/data/survey/canopy_r68.json.gz')
+f = ROOT + f'/data/survey/canopy_{WHAT}.json.gz'
 with open(f, 'wb') as o: o.write(gzip.compress(json.dumps(dict(s=[S0, S1], reach=REACH, x0=x0, y0=y0, w=W, h=H, top=base64.b64encode(top.tobytes()).decode(), dense=dense)).encode(), 9, mtime=0))
 print('canopy', W, 'x', H, 'known', int((top != 255).sum()), 'crowns', len(dense), os.path.getsize(f) // 1024, 'KB')
