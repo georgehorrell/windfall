@@ -95,10 +95,12 @@ export function createMenu(ctx, act) {
   /* ---------- all shifts ---------- */
   function choose() {
     const R = ctx.data.routes, ids = Object.keys(R).filter(i => ctx.q.has('full') || /^(R68|33)-/.test(i)).sort((a, b) => (a.startsWith('R68') ? -2 : a.startsWith('33') ? -1 : 0) - (b.startsWith('R68') ? -2 : b.startsWith('33') ? -1 : 0) || a.localeCompare(b)), o = { route: ids[0], len: 'hop', from: 0 };
-    const legs = () => { const n = R[o.route].stops.length - 1; return o.len === 'full' ? n : o.len === 'half' ? Math.ceil(n / 2) : Math.min(7, n); };
+    /* No houses in the map data yet between Lonsdale Road and Queen's Ride, so the 33 starts and ends at Queen's Ride. ?full offers all of it. */
+    const CUT = { '33-in': [7, 40], '33-out': [0, 33] }, ends = () => !ctx.q.has('full') && CUT[o.route] || [0, R[o.route].stops.length - 1];
+    const legs = () => { const [lo, hi] = ends(), n = hi - lo; return o.len === 'full' ? n : o.len === 'half' ? Math.ceil(n / 2) : Math.min(7, n); };
     const mk = () => {
       const e = panel('choose'), draw = keep => {
-        const r = R[o.route], n = r.stops.length - 1, L = legs(); o.from = clamp(o.from, 0, n - L); const starts = o.len === 'full' ? [[0, cleanStop(r.stops[0].name)]] : r.stops.slice(0, n - L + 1).map(s => [s.i, cleanStop(s.name)]);
+        const r = R[o.route], [lo, hi] = ends(), L = legs(); o.from = clamp(o.from, lo, hi - L); const starts = o.len === 'full' ? [[lo, cleanStop(r.stops[lo].name)]] : r.stops.slice(lo, hi - L + 1).map(s => [s.i, cleanStop(s.name)]);
         const rows = [row('Route', ids.map(i => [i, `${R[i].route} to ${R[i].to}`]), () => o.route, v => { o.route = v; o.from = 0; draw('Route'); }, { wrap: true, first: true }), row('Length', [['hop', 'Short hop'], ['half', 'Half route'], ['full', 'Full route']], () => o.len, v => { o.len = v; draw('Length'); }), row('Start at', starts, () => o.from, v => { o.from = v; draw('Start at'); })];
         const p = { route: o.route, from: o.from, to: o.from + L }; const foc = keep;
         e.replaceChildren(head('Choose a shift'), el('div', { class: 'c-body' }, el('div', { class: 'rows' }, rows), el('div', { class: 'c-sum' }, routeChip(o.route), el('h3', {}, `${cleanStop(r.stops[p.from].name)} to ${cleanStop(r.stops[p.to].name)}`), el('p', {}, `${L + 1} stops, ${km(act.length(p))}, about ${act.minutes(p)} minutes`), btn('Take this shift', () => duty({ ...p, name: '' }), { id: 'go', class: 'hero' }))), mkHints([['A', 'Choose'], ['B', 'Back']]));
