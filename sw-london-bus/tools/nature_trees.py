@@ -59,14 +59,18 @@ class Tree:
         got = [tips[int(np.argmax(tips[:, 1]))]]                             # lumps spread evenly over the ends of the branches: always the end furthest from those already taken
         while len(got) < min(count, len(tips)): d = np.min([np.linalg.norm(tips - g, axis=1) for g in got], 0); got.append(tips[int(np.argmax(d * r.uniform(.8, 1.2, len(tips))))])
         mid = np.mean(got, 0); mid[0] = mid[2] = 0
+        lump, mine, n0 = [], [], len(s.cards)
         for g in got:
-            R = size * H * s.u(.8, 1.2); g = mid + (g - mid) * (1. if loose else .92); g[1] = max(g[1], P['clear'] * .85 + R * flat * .8); az = s.u(0, 6.28)
+            R = size * H * s.u(.8, 1.2); g = mid + (g - mid) * (1. if loose else .92); g[1] = max(g[1], P['clear'] * .85 + R * flat * .8); az = s.u(0, 6.28); lump.append((g, R))
             for k in range(per):
                 y = 1 - 1.72 * (k + .5) / per; q = math.sqrt(max(0, 1 - y * y)); az += GA; n = np.array([q * math.cos(az), y, q * math.sin(az)]); n = nrm(n + r.normal(size=3) * .18); p = g + n * np.array([R, R * flat, R]) * s.u(.72, 1.02)
                 if np.dot(p - g, g - mid) < -.55 * R * np.linalg.norm(g - mid) and r.random() < .7: continue       # the side towards the middle of the tree is hidden
                 tan = nrm(np.cross(n, r.normal(size=3))); c = nrm(tan * .55 + n * .6 + r.normal(size=3) * .42 + UP * (.25 + P['cdroop'] * .5)) if loose else nrm(tan * .8 + n * .5 + UP * (.3 + P['cdroop'] * .5)) if flat > .5 else nrm(np.array([math.cos(az * 1.7), s.u(-.12, .16), math.sin(az * 1.7)])); sd = nrm(np.cross(n if flat > .5 else nrm(UP + r.normal(size=3) * .22), c)); z = card * s.u(.8, 1.2)      # flat masses are the plates of a cedar
                 if loose: sd = rot(sd, c, s.u(-1.1, 1.1))      # turned at random: laid flat on the clump they looked like shingles
-                s.cards.append((p - c * z * .5, c, sd, z, TILE[names[int(r.choice(len(names), p=w))]], .95, nrm(n * .75 + nrm(g - mid) * .35), .45 + .55 * min(1, max(0, .5 + .6 * n[1])) * min(1, .55 + .5 * np.linalg.norm((p - mid) / np.array([P['H'] * .33] * 3)))))
+                mine.append((len(lump) - 1, p)); s.cards.append((p - c * z * .5, c, sd, z, TILE[names[int(r.choice(len(names), p=w))]], .95, nrm(n * .75 + nrm(g - mid) * .35), .45 + .55 * min(1, max(0, .5 + .6 * n[1])) * min(1, .55 + .5 * np.linalg.norm((p - mid) / np.array([P['H'] * .33] * 3)))))
+        if loose:      # leaves deep inside a neighbouring lump are never seen, only painted over: out. The outline stays as it was
+            G = np.array([g for g, _ in lump]); Q = np.array([[R, R * flat, R] for _, R in lump]); f = P.get('bury', .85)
+            hid = [bool(((d := np.linalg.norm((q - G) / Q, axis=1)) < f)[np.arange(len(G)) != i].any()) for i, q in mine]; s.cards = s.cards[:n0] + [c for c, h in zip(s.cards[n0:], hid) if not h]
     def knuckle(s, p, r, d):
         """swollen fist where the shoots are cut back every winter, with a brush of new whips"""
         s.br.append((9, np.array([p - d * r * 1.2, p - d * r * .2, p + d * r * 1.1, p + d * r * 2.1]), np.array([r * .95, r * 1.75, r * 1.7, r * .5]), 0))
@@ -100,6 +104,7 @@ class Tree:
                 for j in range(k): a = nv + i * (k + 1) + j; b = a + k + 1; I += [a, a + 1, b, a + 1, b + 1, b]
             nv += n * (k + 1)
         cards = s.cards if lod == 0 else [c for i, c in enumerate(s.cards) if i % P.get('thin', 2) == 0] if not slim else [c for i, c in enumerate(s.cards) if i * .56 % 1 < .56]; grow = 1 if lod == 0 else P.get('fat', 1.25) if not slim else 1.26
+        cards = sorted(cards, key=lambda c: -np.linalg.norm(c[0] + c[1] * c[3] * .5 - cen))      # from the outside in: what the outer leaves cover is thrown out before it is shaded
         for p, c, sd, q, tile, cw, *own in cards:
             if own: p = p - c * q * (grow - 1) * .5
             q *= grow; tx, ty = tile % 4, tile // 4; e = .004; w = q * cw / 2; dc = np.linalg.norm(p + c * q * .5 - cen) / R; ao = min(1, .38 + .62 * min(1, dc) ** 1.4) * (1 if p[1] > cen[1] else .85 + .15 * p[1] / cen[1]); ao = own[1] if own else ao; ph = az_ph(p); wd = min(1, (p[1] / H) ** 2 * .35)

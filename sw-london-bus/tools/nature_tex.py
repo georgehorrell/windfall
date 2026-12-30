@@ -89,6 +89,12 @@ def bleed(c, al):
     out = np.where(m[..., None], c, near * .5 + np.clip(mix, 0, 1) * .5)
     return np.dstack([np.clip(out, 0, 1) ** (1 / 2.2), al])
 
+def refill(t):
+    """thin and clear texels take the colour of the leaves nearest to them, so every mip level keeps the colour of the leaves"""
+    al = t[..., 3]; c = t[..., :3] ** 2.2; m = al > .35; acc = np.zeros_like(c); wt = np.zeros_like(al)
+    for s, g in ((1.2, 1.), (4, .05), (14, .002), (60, 1e-4)): wt += g * ndi.gaussian_filter(al * m, s, mode='nearest'); acc += g * np.dstack([ndi.gaussian_filter(c[..., i] * al * m, s, mode='nearest') for i in range(3)])
+    b = np.clip((al - .35) / .4, 0, 1)[..., None]; return np.dstack([np.clip(c * b + acc / np.maximum(wt, 1e-9)[..., None] * (1 - b), 0, 1) ** (1 / 2.2), al])
+
 L = lambda n, rot=0, mul=(1, 1, 1), sat=1., gam=1., **k: [tone(i, mul, sat, gam) for i in leaves(n, rot, **k)]
 yellow, tan, beech, oakl = L('007', 90, (.86, .78, .6), .72), L('008', 90, (.86, .8, .66), .8), L('011', 0, (.85, .76, .64), .85), L('012', 90, (.74, .66, .52), .8)
 heart = L('004', 0, (1.5, 1.25, .55), .75, .72); olive = L('006', 90, (.95, .95, .6)); mapl = L('028', 90, (.8, .75, .62), .62)
@@ -102,9 +108,9 @@ TILES = [  # (seed, [ (x, angle, length, radius) ], params)
     ('bare', 1, [(.5, .0, .95, .0065)], dict(B, bud=1)),
     ('whip', 2, [(.5, -.22, .9, .005), (.5, .04, .97, .006), (.5, .25, .88, .005), (.5, -.45, .6, .004), (.5, .5, .62, .004)], dict(B, sub=.28, lv=1, ang=.5, gap=[.09, .08], bend=.35)),
     ('birch', 3, [(.42, .05, .97, .004), (.55, -.05, .92, .004), (.62, .1, .7, .003), (.36, -.12, .75, .003)], dict(B, sub=.34, ang=.5, gap=[.06, .07], bark=red, leaf=yellow + gheart, dens=.8, size=.062, leaflv=0, lang=1.2, hang=0, minw=.7)),
-    ('gold', 4, [(.5, 0, .9, .006)], dict(B, leaf=gheart * 2 + heart + yellow[:3], dens=1, per=2, gap=[.05, .05, .055], size=.115, hang=.12, bark=brown)),
-    ('maple', 5, [(.5, 0, .88, .0065)], dict(B, leaf=gmap * 3 + mapl * 2, dens=1, per=2, size=.135, hang=.15, gap=[.05, .048, .05], sub=.55, bark=grey)),
-    ('oak', 6, [(.5, 0, .9, .0065)], dict(B, leaf=goak * 3 + oakl * 2, dens=1.15, per=3, size=.068, gap=[.04, .042, .045], bark=grey, sub=.55)),
+    ('gold', 4, [(.5, 0, .9, .006)], dict(B, leaf=gheart * 2 + heart + yellow[:3], dens=.9, per=2, gap=[.1, .06, .06], size=.105, hang=.12, sub=.68, ang=.85, bark=brown)),
+    ('maple', 5, [(.5, 0, .88, .0065)], dict(B, leaf=gmap * 3 + mapl * 2, dens=1, per=2, size=.15, hang=.15, gap=[.095, .06, .055], sub=.64, ang=.8, bark=grey)),
+    ('oak', 6, [(.5, 0, .9, .0065)], dict(B, leaf=goak * 3 + oakl * 2, dens=1, per=2, size=.068, gap=[.085, .046, .045], bark=grey, sub=.68, ang=.85)),
     ('rust', 7, [(.5, 0, .85, .009)], dict(B, leaf=gbeech * 3 + tan + beech, dens=.9, size=.17, per=3, gap=[.075, .08], lv=1, sub=.55, hang=.35, bark=brown)),
     ('willow', 8, [(.4, -.03, .97, .003), (.5, .03, .97, .003), (.6, .02, .95, .003), (.47, .12, .85, .003), (.55, -.13, .8, .003)], dict(B, lv=0, gap=[.028], leaf=willow, dens=.72, leaflv=0, size=.1, lang=.55, bark=(140, 128, 70))),
     ('conifer', 9, [(.5, 0, .82, .008)], dict(B, lv=1, gap=[.05, .05], sub=.62, ang=.8, leaf=con, dens=.9, size=.26, leaflv=0, lang=.55, bark=brown)),
@@ -112,7 +118,7 @@ TILES = [  # (seed, [ (x, angle, length, radius) ], params)
     ('ivy', 11, [(.5, 0, .85, .004), (.5, .6, .6, .004), (.5, -.6, .6, .004)], dict(B, lv=1, gap=[.05, .05], sub=.5, leaf=ivy, dens=1, per=2, size=.12, leaflv=0, lang=1.2, bark=brown)),
     ('privet', 12, [(.5, 0, .85, .005), (.5, .45, .75, .004), (.5, -.45, .75, .004), (.5, .85, .5, .004), (.5, -.85, .5, .004)], dict(B, lv=1, gap=[.05, .045], sub=.42, leaf=box, dens=1, size=.11, leaflv=0, lang=.5, bark=brown)),
     ('cherry', 13, [(.5, 0, .9, .007)], dict(B, leaf=[tone(i, (.95, .66, .56)) for i in tan] + yellow[:2] + gbeech, dens=.85, size=.12, hang=.3, bark=red, gap=[.06, .06, .07])),
-    ('dry', 14, [(.5, 0, .9, .006), (.5, .5, .6, .005), (.5, -.55, .6, .005)], dict(B, leaf=beech[:3] + olive * 2 + gbeech, dens=1, size=.105, bark=brown)),
+    ('dry', 14, [(.5, 0, .9, .006), (.5, .5, .6, .005), (.5, -.55, .6, .005)], dict(B, leaf=beech[:3] + olive * 2 + gbeech, dens=1, size=.1, gap=[.085, .055, .055], sub=.6, bark=brown)),
 ]
 def grass(seed):
     r = np.random.default_rng(seed); im = Image.new('RGBA', (S, S)); src = []
@@ -141,7 +147,10 @@ def main():
         # keep a clear border so tiles never bleed into each other
         q = np.asarray(im).copy(); b = 3 * SS; q[:b, :, 3] = 0; q[:, :b, 3] = 0; q[:, -b:, 3] = 0
         t = shrink(Image.fromarray(q), T, T); y, x = k // 4 * T, k % 4 * T; sheet[y:y + T, x:x + T] = t
-    Image.fromarray((sheet * 255 + .5).astype(np.uint8), 'RGBA').resize((1280, 1280), Image.LANCZOS).save(OUT + '/cards.webp', quality=74, alpha_quality=90, method=6, exact=True)
+    # channel by channel: resizing RGBA multiplies by alpha and left the clear parts black, which the smaller mip levels drew round every twig like a pen line
+    small = np.dstack([np.asarray(Image.fromarray(sheet[..., i], 'F').resize((1280, 1280), Image.LANCZOS)) for i in range(4)]); small = np.clip(small, 0, 1)
+    for k in range(16): y, x = k // 4 * 320, k % 4 * 320; t = small[y:y + 320, x:x + 320]; small[y:y + 320, x:x + 320] = refill(t)
+    Image.fromarray((small * 255 + .5).astype(np.uint8), 'RGBA').save(OUT + '/cards.webp', quality=74, alpha_quality=90, method=6, exact=True)
     if sys.argv[2:] == ['cards']: return
     # bark: strips 256 wide, 1024 long
     def load(p, w, h): return np.asarray(Image.open(p).convert('RGB').resize((w, h), Image.LANCZOS)).astype(np.float32) / 255

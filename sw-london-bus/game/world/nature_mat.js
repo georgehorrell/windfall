@@ -54,11 +54,11 @@ export function treeMaterial() {
       .replace('#include <shadowmap_vertex>', '#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0\nworldPosition.xyz += uSun * step( .5, aux.x ) * ( floor( iT.w * .5 ) * .25 + 1. );      // leaves are not shaded by the leaves right before them: the crown keeps one colour near and far\n#endif\n#include <shadowmap_vertex>');
     let f = 'varying vec2 vQ; varying vec4 vA, vT; varying float vFade, vUp, vCut; uniform sampler2D cards, bark, barkN; uniform float uWet;\n' + COVER + s.fragmentShader;
     f = swap(f, 'map_fragment', /* glsl */`
-      if ( vCut > 0. ) discard; float isCard = step( .5, vA.x ), lodC = mipOf( vQ * 1280. ); float birch = step( .5, vQ.x ) * step( vQ.x, .6667 ) * ( 1. - isCard ), foot = birch * step( vUp, .75 + .45 * sin( vQ.x * 113. ) * sin( vQ.y * 9. + vQ.x * 40. ) + .25 * sin( vQ.y * 31. ) );      // an old birch is black and cracked at the foot: the oak strip, darkened
-      vec2 qb = vQ - vec2( foot * .33333, 0. ); vec4 tc = texture2D( cards, vQ ), tb = texture2D( bark, qb ); tb.rgb *= mix( vec3( 1. ), vec3( .5, .47, .45 ), foot ); tb.rgb = mix( tb.rgb, vec3( .085, .042, .03 ), birch * ( 1. - foot ) * smoothstep( .12, .3, vA.z ) * .85 );      // and red-brown in the thin twigs
+      if ( vCut > 0. ) discard; float isCard = step( .5, vA.x ), lodC = max( 0., mipOf( vQ * 1280. ) - 0.6 ); float birch = step( .5, vQ.x ) * step( vQ.x, .6667 ) * ( 1. - isCard ), foot = birch * step( vUp, .75 + .45 * sin( vQ.x * 113. ) * sin( vQ.y * 9. + vQ.x * 40. ) + .25 * sin( vQ.y * 31. ) );      // an old birch is black and cracked at the foot: the oak strip, darkened
+      vec2 qb = vQ - vec2( foot * .33333, 0. ); vec4 tc = texture2D( cards, vQ, -0.6 ), tb = texture2D( bark, qb ); tb.rgb *= mix( vec3( 1. ), vec3( .5, .47, .45 ), foot ); tb.rgb = mix( tb.rgb, vec3( .085, .042, .03 ), birch * ( 1. - foot ) * smoothstep( .12, .3, vA.z ) * .85 );      // and red-brown in the thin twigs
       tb.rgb *= mix( vec3( 1. ), vec3( .66, .63, .58 ), step( .8333, vQ.x ) * ( 1. - isCard ) );      // maple and chestnut bark is a darker grey-brown in the photographs
       vec3 nb = vec3( texture2D( barkN, qb ).xy * 2. - 1., 0. ); nb.z = sqrt( max( 0., 1. - dot( nb.xy, nb.xy ) ) );
-      float ca = tc.a * ( 1. + lodC * .32 ), cw = max( fwidth( ca ) * .6, .02 ); ca = clamp( ( ca - .42 ) / cw + .5, 0., 1. );
+      float thin = step( vQ.y, .25 ) * step( vQ.x, .5 ) + step( .25, vQ.y ) * step( vQ.y, .5 ) * step( .75, vQ.x ), ca = tc.a * ( 1. + thin * lodC * .3 ) - ( 1. - thin ) * .045 * min( lodC, 2. ), cw = max( fwidth( ca ) * .6, .02 ); ca = clamp( ( ca - .42 ) / cw + .5, 0., 1. );
       float n0 = ign( gl_FragCoord.xy ); if ( vFade < 0. ? n0 < - vFade : n0 > vFade ) discard;      // coming in: grows with the fade; going out: the same dots, taken away
       vec3 leaf = tc.rgb * vT.rgb * 1.1; diffuseColor.rgb = mix( tb.rgb * mix( 1., .62, uWet ) * vT.w, leaf * mix( 1., .82, uWet ), isCard ); diffuseColor.a = mix( 1., ca, isCard ); if ( diffuseColor.a < .06 ) discard;`);
     f = swap(f, 'roughnessmap_fragment', 'float roughnessFactor = mix( mix( .92, .62, uWet ), mix( .74, .45, uWet ), isCard );');
@@ -66,7 +66,7 @@ export function treeMaterial() {
       else { vec3 q0 = dFdx( - vViewPosition ), q1 = dFdy( - vViewPosition ); vec2 s0 = dFdx( vQ * vec2( 6., 1. ) ), s1 = dFdy( vQ * vec2( 6., 1. ) ); vec3 P = cross( q1, normal ), Q = cross( normal, q0 ), T = P * s0.x + Q * s1.x, B = P * s0.y + Q * s1.y; float dt = max( dot( T, T ), dot( B, B ) ); if ( dt > 0. ) { float k = inversesqrt( dt ); normal = normalize( T * k * nb.x * 1.2 - B * k * nb.y * 1.2 + normal * max( nb.z, .3 ) ); } }`);
     f = swap(f, 'aomap_fragment', 'float glint = 1.;' + GLINT + 'float ao = vA.y; reflectedLight.indirectDiffuse *= mix( ao, .5 + .95 * ao, isCard ); reflectedLight.indirectSpecular *= ao * ao * ( isCard > .5 ? .35 : .8 ); reflectedLight.directDiffuse *= mix( 1., ao, mix( .35, .7, isCard ) ); reflectedLight.directSpecular *= mix( .6, .25 * glint, isCard );');
     s.fragmentShader = after(f, 'dithering_fragment', ALPHA_OUT);
-  }; m.customProgramCacheKey = () => 'treeC'; return m;
+  }; m.customProgramCacheKey = () => 'treeC2'; return m;
 }
 export function treeDepth() {
   const m = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide }); m.onBeforeCompile = s => { Object.assign(s.uniforms, N);
