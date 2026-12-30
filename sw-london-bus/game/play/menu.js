@@ -44,6 +44,7 @@ export function createMenu(ctx, act) {
       const lo = h ? Math.max(a.top, r.top) - Math.min(a.bottom, r.bottom) : Math.max(a.left, r.left) - Math.min(a.right, r.right), side = Math.max(0, lo); if (h && side > 0) continue;
       const q = Math.max(0, main) + side * 2.2 + (h ? 0 : Math.abs(r.left - a.left) * .05); if (q < bs) { bs = q; best = e; }
     }
+    if (!best && at.adjust && !h) best = list[list.indexOf(at) + sg];      // a row can't be left sideways: below the last one comes the button beside the list
     if (best) { focus(best); click('move'); }
   }
   input.captures.unshift((n, repeat) => {
