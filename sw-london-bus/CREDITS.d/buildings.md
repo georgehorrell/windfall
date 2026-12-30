@@ -28,3 +28,8 @@ Richmond (The Square, The Quadrant, Hill Street, Sheen Road; `TOWN.clock` and `T
 - Wikimedia Commons / Geograph, CC BY-SA 2.0: Oxyman (13791894, 13785874, 13785875), Peter Whatley (32105617), David Martin (72728796), David Howard (106968933, 123143634, 138022995, 138023080), Eirian Evans (110244074), Malc McDonald (126424374, 126424386), Dave Bevis (126983333), Steve Daniels (130038709), Stefan Czapski (135746605), Richard Cooke (140829690), Jim Osley (107625045), Paul Gillett (113305579), Peter O'Connor aka anemoneprojectors (101478636)
 - Wikimedia Commons, CC BY-SA 4.0: Stevekeiretsu (62125983), The wub (125289011); CC BY 2.0: Matt Brown (133126602); CC0: Robert-brook (158676307, 159855405)
 Colours of about 1,310 tiled roofs, and the roof shapes of the blocks beside the river on Hill Street: Environment Agency vertical aerial photography, 2008, (c) Environment Agency copyright and/or database right, Open Government Licence v3.0.
+
+Richmond (Hill Street, George Street, The Quadrant and the station) and Barnes (Castelnau, Rocks Lane), corrected by eye from street photographs on Mapillary, CC BY-SA 4.0. None is included in the game:
+- Richmond, 2014 to 2021: alexanderar, ecatmur, trekviewed
+- Barnes, 2024 to 2026: athuler, JTX
+About 820 houses and blocks in Barnes: outlines (c) OpenStreetMap contributors, ODbL 1.0; heights and roof shapes from the Environment Agency laser survey, (c) Environment Agency copyright and/or database right, Open Government Licence v3.0 (`tools/survey/lidar_barnes.json.gz`).

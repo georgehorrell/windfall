@@ -40,6 +40,8 @@ OVERRIDES  three sources, later ones win field by field: tools/survey/overrides_
  veranda   {"from", "to", "d": depth, "y0": height at the edge, "y1": at the wall, "posts": n, "colour"};  sides [{"wall": [[x, y], [x, y]], "floors", "bays", "door"}] other elevations
  decks     {"every": m along the front, "w", "d", "from", "colour"} stacks of solid-fronted balconies;  upperWall also takes "y": the height in metres where the finish changes
  wharf     {"brick", "d"} render towers with a brick middle and railed decks;  monos [{"q": [4 world points, low edge first], "z0", "z1"}] single-pitch metal roofs over a glazed storey
+ fins      {"every", "w": glass width m, "sill", "top", "colour", "panel"} tall strips of glass from the first floor up on every street wall of a parade;  colonnade {"every", "kind": "col|arch", "y", "colour"};  canopy {"y", "h", "d", "colour"} on every street wall
+ timber2   "#.." upright timbers on the second floor only;  windows.w also sets the evenly spaced upper windows of a parade
  bays "panelWall": brick kind of the apron (colour from "panel");  sides "finish": wall kind of that elevation;  gables "studs" "#..": timber framing, "low": height where the gable's wall starts, "depth" m of its roof
  Entries with "op" (only in buildings_detail.json) change footprints first: drop, or cut along "line": the piece to its right ("left": to its left) becomes building "new"; "shop": true = one-storey shop, "h" metres high, in front of a set-back house
  front     {"boundary": "wall|wallhedge|hedge|wallrail|fence|laurel|open", "drive": true, "path": true, "surface": "block|gravel|tarmac|slab"}   (boundary is passed on in fronts.json.gz)"""
@@ -54,8 +56,12 @@ rd = lambda p: json.load(gzip.open(os.path.join(ROOT, p)))
 B = rd('data/buildings.json.gz'); R = rd('data/roads.json.gz'); SF = rd('data/surface.json.gz'); RT = rd('data/routes.json.gz')
 # footprints that OpenStreetMap has and the source lacks, measured by tools/buildings_lidar.py; put after the others, so the source's places in a cell stay as they are
 _f = os.path.join(ROOT, 'tools/survey/lidar.json.gz'); LASER = json.load(gzip.open(_f)) if os.path.exists(_f) else {'missing': [], 'slopes': {}}; ADDED = set()
+# footprints along the 33 in Barnes, which the source has none of; "shop" marks the ones the map calls shops
+_g = os.path.join(ROOT, 'tools/survey/lidar_barnes.json.gz')
+if os.path.exists(_g): LASER['missing'] += json.load(gzip.open(_g))['missing']
+SHOPSRC = set()
 NOTTHERE = {'w981521808'}                                    # forecourt block that the street photographs do not show
-for _b in (b for b in LASER['missing'] if b['id'] not in NOTTHERE): _c = B['cells'].setdefault(_b['cell'], []); ADDED.add((_b['cell'], len(_c))); _c.append(_b['parts'])
+for _b in (b for b in LASER['missing'] if b['id'] not in NOTTHERE): _c = B['cells'].setdefault(_b['cell'], []); SHOPSRC.update({(_b['cell'], len(_c))} if _b.get('shop') else ()); ADDED.add((_b['cell'], len(_c))); _c.append(_b['parts'])
 print('added from OpenStreetMap', len(ADDED))
 # buildings another module draws instead (tools/survey/riverside_hide.json): [x, y], a world point inside each one. An index would not do: places in the baked cells move with every bake
 _hide = os.path.join(ROOT, 'tools/survey/riverside_hide.json'); HIDE = json.load(open(_hide)) if os.path.exists(_hide) else []; _n = []
@@ -333,6 +339,10 @@ for o in bodies:
         e = max(fe, key=lambda e: e.l - e.kerb * .3); 
         joined = any(x.code in (0, 1) for x in o.E)
         if e.street in MAIN and e.kerb < 7 or joined and e.kerb < 5.5 or e.street in ('Castelnau',) and joined and e.kerb < 5: o.shop = True; o.front = e; nshop += 1
+for o in bodies:                                             # told by the map: the shop side is the longest one near a kerb
+    if o.src in SHOPSRC and not o.upper and not o.shop:
+        fe = [e for e in o.E if e.code >= 3 and e.kerb < 12 and e.l > 2.2]
+        if fe: o.shop = True; o.front = max(fe, key=lambda e: e.l - e.kerb * .3); nshop += 1
 stacked = {o.bid for o in bodies if o.upper}
 # deep single-storey shop blocks in the centres: the front range really stands two or three floors high
 for o in list(bodies):
@@ -575,7 +585,7 @@ for ov in OV:
             jobs.append((o, {**ov, 'shopfront': False, 'floors': [[]] + list(ov.get('floors') or [[], 2])[1:], 'front': {'boundary': 'open', 'path': False, 'drive': False}}))
         else: jobs.append((o, ov))
     for o, ov in jobs:
-        o.ov = {**getattr(o, 'ov', {}), **{k: v for k, v in ov.items() if k not in ('at', 'to', 'id', 'note')}}
+        o.ov = {**getattr(o, 'ov', {}), **{k: v for k, v in ov.items() if k not in ('at', 'to', 'id', 'note', 'set')}}
         polish(o, ov)
         if 'style' in ov: o.style = STYLES[ov['style']]
         if 'wall' in ov: o.wall = WALLS[ov['wall']]
@@ -643,6 +653,28 @@ def kerbline(f, t0, t1, far=30):                               # how far straigh
             g = carriageway((cx, cy)).intersection(q)
             if not g.is_empty: m = min(m, min((v[0] - f.a[0]) * f.n[0] + (v[1] - f.a[1]) * f.n[1] for v in shapely.get_coordinates(g)))
     return m
+GR = {}; HARD = {0, 1, 2, 3, 4, 5, 6, 12}                   # kinds in the ground raster (tools/ground_bake.py): road, service road, kerb, flags, town paving, tarmac, brick, concrete
+def ground(x, y):
+    k = (int(x // 250), int(y // 250))
+    if k not in GR:
+        f_ = os.path.join(ROOT, 'game/data/ground/%d_%d.bin.gz' % k); GR[k] = None
+        if os.path.exists(f_): b = gzip.open(f_).read(); e = len(b) - int(np.frombuffer(b[:44], '<u4')[9]); GR[k] = np.frombuffer(b[e - 250000:e], 'u1').reshape(500, 500)
+    return -1 if GR[k] is None else int(GR[k][int((y - k[1] * 250) * 2), int((x - k[0] * 250) * 2)])
+def paved(f, d):                                            # is the front paved already in the ground? then no path or drive of our own goes on top
+    q = [ground(f.a[0] + (f.b[0] - f.a[0]) * t + f.n[0] * e, f.a[1] + (f.b[1] - f.a[1]) * t + f.n[1] * e) in HARD for t in (.1, .3, .5, .7, .9) for e in (.6, d * .5, max(.6, d - .5))]
+    return sum(q) >= 11
+def reach(f, d):                                             # how far out from the wall the first paving lies, at five places along the front (dm, -1: none); None where the plain depth d is right or the ground is not known
+    R = []
+    for t in (0, .25, .5, .75, 1):
+        t = min(max(t, .06), .94); x, y = f.a[0] + (f.b[0] - f.a[0]) * t, f.a[1] + (f.b[1] - f.a[1]) * t; v = -1
+        run = 0
+        for i in range(2, int((d + 9) * 4)):                 # a strip narrower than 1.25 m is not the pavement
+            g = ground(x + f.n[0] * i / 4, y + f.n[1] * i / 4)
+            if g < 0: return None
+            run = run + 1 if g in HARD else 0
+            if run == 5: v = int(round((i - 4) * 2.5 + 2)); break
+        R.append(v)
+    return None if all(v >= 0 and abs(v - d * 10) < 6 for v in R) else R
 def plot(o, f, z0):                                          # what lies between the front wall and the footway
     if f is None or o.upper or o.shop: return 0
     kl = kerbline(f, -.2, f.l + .2); d = min(f.kerb - 2.4, kl - 1.2)
@@ -755,6 +787,10 @@ for o in bodies:
     fl = (1 if o.shop else 0) | (2 if o.nb == 1 else 0) | (4 if o.nb >= 1 else 0) | (0 if o.rp or o.multi else 8) | (64 if o.multi else 0) | (16 if o.upper else 0) | (32 if o.rear else 0)
     flatring = [] if o.rp or o.multi else [[v for x, y in o.ring for v in (dm(x - X), dm(y - Y), dm(o.eaves))]]
     pl = plot(o, f, z0) if fw is not None else 0
+    if pl and paved(f, pl[0] / 10): o.ov = {**getattr(o, 'ov', {}), 'front': {**getattr(o, 'ov', {}).get('front', {}), 'drive': False, 'path': False}}; stat['front already paved'] += 1
+    elif pl:
+        en = reach(f, pl[0] / 10); stat['front reaches the paving' if en is None else 'path end moved' if max(en) > 0 else 'no paving in front'] += 1
+        if en: o.ov = {**getattr(o, 'ov', {}), 'front': {**getattr(o, 'ov', {}).get('front', {}), 'end': en}}
     if pl:                                                   # on a slope: the ground at the four corners of the plot too
         c4 = [int(round((height(q[0] + f.n[0] * e, q[1] + f.n[1] * e) + r - z0) * 100)) for e, r in ((.3, 0), (pl[0] / 10, .1)) for q in (f.a, f.b)]
         if max(abs(c4[0] - c4[1]), abs(c4[2] - c4[3])) > 15 or max(map(abs, c4[:2])) > 25: pl = pl[:4] + c4; stat['plot on a slope'] += 1
