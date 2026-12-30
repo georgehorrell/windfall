@@ -31,7 +31,7 @@ export class Sim {
   step(i, surf, full = true) {
     const d = this.dims, L = d.wheelbase, m = 12000 + 75 * this.load, v = this.v, dir = i.rev ? -1 : 1; this.rev = !!i.rev;
     // steering: road wheels chase the target at a rate that falls with speed
-    const lim = lockAt(v, L), want = clamp(i.delta, -DMAX, DMAX), rate = .78 / (1 + Math.max(0, v - 2) * .16);
+    const lim = lockAt(v, L), want = clamp(i.delta, -DMAX, DMAX), own = i.own || 0, home = want * this.delta >= 0 && Math.abs(want) < Math.abs(this.delta), rate = .78 / (1 + Math.max(0, v - 2) * .16) * (1 - own * (home ? .45 * smooth(5, .5, Math.abs(v)) : .25 * smooth(3, 0, Math.abs(v))));   // own: how much the player has the wheel. It is heavy at a crawl, and hardly comes back by itself
     const dd = clamp((want - this.delta) * 9, -rate, rate); this.delta += dd * H; this.lock = lim;
     // pedals: the air and the torque both take a moment
     const T = i.lock ? 0 : clamp(i.throttle, 0, 1), B = i.lock ? Math.max(.4, i.brake) : clamp(i.brake, 0, 1);
@@ -77,7 +77,7 @@ export class Sim {
     const kn = this.kneel, vg = this.zg === undefined ? 0 : clamp((zg - this.zg) / H, -1, 1); this.zg = zg; this.pg = pg; this.rg = rg;
     if (Math.abs(this.z - zg) > 1) { this.z = zg; this.vz = 0; this.pitch = pg; this.roll = rg; }
     this.vz += (-95 * (this.z - (zg - kn * .045)) - 8.6 * (this.vz - vg)) * H; this.z += this.vz * H;
-    const pt = pg + clamp(this.a, -6, 4) * .0085 - kn * .009, rl = rg + this.ay * G * .0125 - kn * .026;
+    const pt = pg + clamp(this.a, -6, 4) * .0085 - kn * .009, rl = rg + this.ay * G * .019 - kn * .026;
     this.vp += (-58 * (this.pitch - pt) - 6.2 * this.vp) * H; this.pitch += this.vp * H;
     this.vr += (-34 * (this.roll - rl) - 4.4 * this.vr) * H; this.roll += this.vr * H;
     return hit;                                                     // > 0: a wheel has just gone up a kerb

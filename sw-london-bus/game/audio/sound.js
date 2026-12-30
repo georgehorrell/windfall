@@ -69,6 +69,7 @@ export async function create(ctx) {
     if (k === 'sign' && s > .5) p('bollard', { g: .4 * s });
     if (heavy || s > .6 && k !== 'hedge') play('thump1', { g: .5 * s, in: .03 }); if (s > .3 && k !== 'hedge') { play('rattle2', { to: 'cab', g: .5 * s, in: .08 }); if (heavy) mix && mix.gasp(s); }
   });
+  on('jolt', d => { const s = Math.min(1, d.strength || .5), pan = mix && d.x !== undefined ? mix.side(d.x, d.y) : 0; play('crunch1', { pan, vary: .08, must: 1, g: .3 + .6 * s }); play('thump1', { g: .5 * s, in: .03 }); if (s > .3) { play('rattle2', { to: 'cab', g: .5 * s, in: .08 }); mix && mix.gasp(s); } });   // what we were pushing has run up against something
   on('scrape', d => mix && mix.scrape(d)); ctx.on('alarm', d => d && mix && mix.alarm(d)); on('reverse', () => play('click', { to: 'cab', g: .5 })); ctx.on('bus:placed', () => mix && mix.clear());
   on('kerb', d => { const s = Math.min(1, .35 + (d.speed || 1) / 6); play('kerb', { g: s, vary: .08, must: 1 }); play('rattle' + (R() * 4 | 0), { to: 'cab', g: .4 * s, in: .06 }); });
   on('harsh', d => { const g = Math.min(1, (d.g || .3) / .5); mix && mix.gasp(.35 + .4 * g); play('rattle' + (R() * 4 | 0), { to: 'cab', g: .45 * g }); play('creak' + (R() * 3 | 0), { to: 'cab', g: .25 * g, in: .1 }); if (d.type === 'brake' && g > .75) play('squeal', { g: .30 * g * (1 - .7 * (ctx.state.env.wet || 0)) }); if (d.type === 'corner') play('thump1', { g: .35 * g, in: .15 }); });

@@ -4,9 +4,9 @@
 import { clamp } from '../core/geo.js';
 import { overlap, H } from './drive_sim.js';
 const REST = .15, MU = .35, SLOP = .004, G = 9.81, TALL = /van|lorry|truck|tipper|delivery|bus|lamp|post|pole|sign|tree|wall|shelter/;
-const crushOf = v => Math.min(.3, .05 + .02 * v);
+const crushOf = v => Math.min(.42, .05 + .04 * v), LEFT = .02, SPREAD = 6;       // how far things give way at v m/s; all but LEFT springs back; a blow lasts SPREAD steps
 export function createImpact({ sim, emit, now, person, width, length, mid, front }) {
-  const touch = new Map(), me = { x: 0, y: 0, h: 0, len: length, wid: width }, mir = { x: 0, y: 0, h: 0, len: .22, wid: .28 }, box = {}, clip = new Map(); let scr = null, wallT = -9;
+  const touch = new Map(), me = { x: 0, y: 0, h: 0, len: length, wid: width }, mir = { x: 0, y: 0, h: 0, len: .22, wid: .28 }, box = {}, clip = new Map(); let scr = null, wallT = -9, share = 1; const pend = [];
   const mass = () => 12000 + 75 * (sim.load || 0), inertia = m => m * (length * length + width * width) / 12;
   const body = () => { const c = Math.cos(sim.h), s = Math.sin(sim.h); me.x = sim.x + c * mid; me.y = sim.y + s * mid; me.h = sim.h; return me; };
   const within = (o, x, y, m) => { const c = Math.cos(o.h), s = Math.sin(o.h), dx = x - o.x, dy = y - o.y; return Math.abs(dx * c + dy * s) < o.len / 2 + m && Math.abs(-dx * s + dy * c) < o.wid / 2 + m; };
@@ -21,7 +21,7 @@ export function createImpact({ sim, emit, now, person, width, length, mid, front
   function kick(jx, jy, x, y) {                                      // impulse on the bus, kg m/s
     const m = mass(), c = Math.cos(sim.h), s = Math.sin(sim.h), f = (jx * c + jy * s) / m, l = (-jx * s + jy * c) / m; sim.v += f; sim.vs = clamp(sim.vs + l, -3, 3); sim.wk = clamp(sim.wk + ((x - sim.x) * jy - (y - sim.y) * jx) / inertia(m), -.8, .8);
     // the body goes on where it was going: nose down when stopped, leaning towards what was hit
-    sim.vp = clamp(sim.vp + f * .05, -.42, .42); sim.vr = clamp(sim.vr + l * .11, -.42, .42); sim.vz -= Math.min(.12, Math.abs(f) * .012);
+    sim.vp = clamp(sim.vp + f * .085, -.55, .55); sim.vr = clamp(sim.vr + l * .2, -.55, .55); sim.vz -= Math.min(.12, Math.abs(f) * .012);
   }
   const A = {}, B = {}, C = {};
   /* n points from the bus to the thing, d is the overlap */
@@ -34,22 +34,26 @@ export function createImpact({ sim, emit, now, person, width, length, mid, front
     const again = k.hit && !fixed && rel > 3 && t - k.last > .8, first = (!k.hit || again) && rel > .25;
     if (first) {
       k.hit = true; k.last = t; k.v0 = rel; const J = (1 + (fixed ? .05 : REST)) * rel * eff, jt = -Math.sign(slide) * Math.min(MU * J, Math.abs(slide) * effT); k.told = true;
-      if (fixed) { k.allow = crushOf(rel); k.a = rel * rel / 2 / k.allow; } else { const jx = J * nx + jt * -tx, jy = J * ny + jt * -ty; kick(-jx, -jy, at.x, at.y); try { o.hit({ x: at.x, y: at.y, nx, ny, jx, jy, speed: rel }); } catch { /* its owner's problem */ } }
+      if (fixed) { give(k, rel); } else { const jx = J * nx + jt * -tx, jy = J * ny + jt * -ty; pend.push([-jx / SPREAD, -jy / SPREAD, at.x - sim.x, at.y - sim.y, SPREAD]); k.soft = t + SPREAD * H; try { o.hit({ x: at.x, y: at.y, nx, ny, jx, jy, speed: rel }); } catch { /* its owner's problem */ } }
       tell(o, at, nx, ny, rel, J, slide);
       if (!fixed) rel = 0;
     }
     let left = d;
     if (!fixed) {                                                    // pushing it along: its tyres drag on us
       if (!o.push) left = 0; else if (d > SLOP) { let r; try { r = o.push(nx * d, ny * d, at.x, at.y); } catch { r = d; } left = Number.isFinite(r) ? clamp(r, 0, d) : d; }
-      const f = (nx * Math.cos(sim.h) + ny * Math.sin(sim.h)) * Math.sign(sim.v || 1); if (f > .3 && ours > .05) sim.v -= Math.sign(sim.v) * Math.min(Math.abs(sim.v), .5 * G * om / M * f * H);
-      if (left < .02) { rub(k, at, slide, t); return false; }        // it gave way; otherwise it is wedged against something and we stop like at a wall
+      const p = o.phys, f = (nx * Math.cos(sim.h) + ny * Math.sin(sim.h)) * Math.sign(sim.v || 1);
+      if (left < .02) {
+        if (p && k.hit && !first && rel > 0) { if (k.soft > t) return false; const J = Math.min(rel * eff, M * 45 * H); kick(-J * nx, -J * ny, at.x, at.y); p.vx += J * nx / om; p.vy += J * ny / om; }      // carried along at our speed; its tyres slow us both
+        else if (f > .3 && ours > .05) sim.v -= Math.sign(sim.v) * Math.min(Math.abs(sim.v), .5 * G * om / M * f * H); rub(k, at, slide, t); return false; }        // it gave way; otherwise it is wedged against something: the two crumple, and we stop within that
+      if ((!k.allow || rel > k.gv + .6) && !first && rel > .4) { const had = k.allow; give(k, rel, Math.min(d, .25)); const J = rel * M; if (rel > .8 && !(had && k.jt > t - .5)) k.jt = t, emit('jolt', { x: at.x, y: at.y, nx, ny, speed: rel, impulse: J, strength: clamp(Math.sqrt(J / 60000), .12, 1), kind: o.kind }); }
     }
     if (rel > 0) {                                                   // immovable: brake over the crush distance, then hold
-      const eF = 1 / (1 / M + un * un / I), soft = k.allow && d < k.allow && rel > .4, J = soft ? Math.min(rel, k.a * H * 1.02) * eF : rel * eF, jt = -Math.sign(slide) * Math.min(.22 * J, Math.abs(slide) * effT); kick(-J * nx + jt * tx, -J * ny + jt * ty, at.x, at.y);
+      const eF = 1 / (1 / M + un * un / I), soft = k.allow && d < k.allow && rel > .4, J = soft ? Math.min(rel, k.a * H * 1.02 / share) * eF : (k.allow && o.kind !== 'wall' ? Math.min(rel, Math.max(k.a, 60) * H) : rel) * eF, jt = -Math.sign(slide) * Math.min(.22 * J, Math.abs(slide) * effT); kick(-J * nx + jt * tx, -J * ny + jt * ty, at.x, at.y);
     }
-    const over = left - Math.max(SLOP, rel > .4 ? k.allow : 0), step = rel > .4 ? Math.max(0, over) : clamp(over, 0, .8 * H + Math.max(0, over - .35)); sim.x -= nx * step; sim.y -= ny * step;
+    const over = left - Math.max(SLOP, rel > .4 ? k.allow : Math.min(k.allow, LEFT)), step = rel > .4 ? Math.max(0, over) : clamp(over, 0, .5 * H + Math.max(0, over - .45)); sim.x -= nx * step; sim.y -= ny * step;
     rub(k, at, slide, t); return true;
   }
+  function give(k, v, d = 0) { k.gv = v; k.allow = d + crushOf(v); k.a = v * v / 2 / crushOf(v); }
   function tell(o, at, nx, ny, speed, J, slide) { if (o.kind === 'wall') { if (now() - wallT < .6) return; wallT = now(); } emit('collision', { kind: o.kind || 'object', speed, obstacle: o, x: at.x, y: at.y, z: sim.z + .9, nx, ny, impulse: J, strength: clamp(Math.sqrt(J / 26000), .12, 1), scrape: Math.abs(slide) > speed * 1.5 && Math.abs(slide) > 1 }); }
   function rub(k, at, slide, t) {
     const v = Math.abs(slide); if (v < .5) { k.side = 0; return; } k.side += H; if (k.side < .05) return;
@@ -58,10 +62,11 @@ export function createImpact({ sim, emit, now, person, width, length, mid, front
   }
   const moves = o => o.hit && o.push && o.mass < 1e7;
   const api = {
-    touch, get scraping() { return !!scr; }, reset() { touch.clear(); clip.clear(); if (scr) { emit('scrape', { x: scr.x, y: scr.y, z: sim.z, speed: 0, on: false }); scr = null; } },
+    touch, get scraping() { return !!scr; }, reset() { touch.clear(); pend.length = 0; clip.clear(); if (scr) { emit('scrape', { x: scr.x, y: scr.y, z: sim.z, speed: 0, on: false }); scr = null; } },
     /* one fixed step against a list of obstacles and wall contacts [{x, y, nx, ny, d}]; returns what blocks the way we are going, or null */
     step(near, walls) {
-      const t = now(); let block = null; const dir = sim.v < -.02 || sim.rev ? -1 : 1, ahead = (nx, ny) => (nx * Math.cos(sim.h) + ny * Math.sin(sim.h)) * dir > .35;
+      const t = now(); let block = null; share = Math.max(1, walls.length); for (let i = pend.length; i--;) { const q = pend[i]; kick(q[0], q[1], sim.x + q[2], sim.y + q[3]); if (--q[4] <= 0) pend.splice(i, 1); }      // the blow lasts a tenth of a second, not one step
+      const dir = sim.v < -.02 || sim.rev ? -1 : 1, ahead = (nx, ny) => (nx * Math.cos(sim.h) + ny * Math.sin(sim.h)) * dir > .35;
       for (const o of near) {
         if (o.soft) continue; const a = body(); box.x = o.x; box.y = o.y; box.h = o.h || 0; box.len = o.len || .5; box.wid = o.wid || .5; const R = 6.2 + (box.len + box.wid) / 2; if ((box.x - a.x) ** 2 + (box.y - a.y) ** 2 > R * R) continue;
         const key = o.id ?? o, c = overlap(a, box); if (!c) { if (!person(o)) mirrors(o, key, t); continue; }

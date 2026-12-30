@@ -18,7 +18,8 @@ export function createCams(ctx, drive) {
 
   /* a knock: a short damped shake, stronger with the impulse. Settings {shake: false} or a system wish for less motion turn it down */
   const calm = () => ctx.settings?.shake === false || ctx.settings?.shake === 'off' ? 0 : ctx.settings?.shake === 'low' || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? .3 : 1;
-  ctx.on('collision', e => { const J = e?.impulse || 0; if (J < 250) return; const k = clamp(Math.sqrt(J / 90000), .04, 1) * calm(); if (k < jolt * .6) return; jolt = k; jt = 0; const c = Math.cos(b.h), s = Math.sin(b.h); jf = (e.nx || 0) * c + (e.ny || 0) * s; jl = -(e.nx || 0) * s + (e.ny || 0) * c; });
+  const knock = e => { const J = e?.impulse || 0; if (J < 250) return; const k = clamp(Math.sqrt(J / 90000), .04, 1) * calm(); if (k < jolt * .6) return; jolt = k; jt = 0; const c = Math.cos(b.h), s = Math.sin(b.h); jf = (e.nx || 0) * c + (e.ny || 0) * s; jl = -(e.nx || 0) * s + (e.ny || 0) * c; }; ctx.on('collision', knock); ctx.on('jolt', knock);
+  ctx.on('kerb', e => { const k = clamp(.10 + (e?.speed || 0) * .035, 0, .4) * (e?.rear ? .6 : 1) * calm(); if (k < jolt) return; jolt = k; jt = jf = jl = 0; });            // up a kerb: a thump from below
   function shake(dt, out) {
     if (jolt < .004) return; jt += dt; const e = jolt * Math.exp(-jt * 6.5), k = out ? 1.4 : 1; if (e < .003) { jolt = 0; return; } const w = Math.sin(jt * 47) * e, q = Math.sin(jt * 61 + 1) * e, fwd = Math.exp(-jt * 9) * Math.sin(Math.min(jt * 16, 3.14)) * jolt, c = Math.cos(b.h), s = Math.sin(b.h), f = (out ? 0 : fwd * .16 * jf) + w * .012 * k, l = (out ? 0 : fwd * .12 * jl) + q * .012 * k;
     cam.position.x += c * f - s * l; cam.position.z -= s * f + c * l; cam.position.y += w * .03 * k; Q.setFromEuler(E.set(w * .014 - (out ? 0 : fwd * .035 * Math.abs(jf)), q * .007, q * .016, 'YXZ')); cam.quaternion.multiply(Q);
