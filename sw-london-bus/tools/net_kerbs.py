@@ -113,7 +113,34 @@ def main():
                 if r[0] in('belisha','nameplate') or not Z.contains(p) or not R.contains(p) or W.sv.U.distance(p)<.6: continue
                 q=shapely.shortest_line(p,free).coords[1]; print('  back to the kerb:',r[0],r[1],r[2],round(p.distance(Point(q)),1)); r[1],r[2]=round(q[0],2),round(q[1],2); hit=True; n+=1
         if hit: save(f,d)
-    poles(W); print(n,'moved')
+    poles(W); posts(W); print(n,'moved')
+def posts(W):
+    """lamps, signals, signs, bollards and the like that body or mirrors of a route would touch: back on to the pavement by up to 1.2 m, else away (signals stay and are listed)"""
+    import glob
+    from net_common import load,save
+    from net_drives import swept,road,LEN,WID
+    M=.42; SW=[]
+    for r in load('game/data/drives.json.gz').values():
+        _,Q,H=swept(r['line']); c,z=np.cos(H),np.sin(H); e=WID/2+M; g=e+.42; P=[(-LEN/2,e),(LEN/2-.4,e),(LEN/2-.2,g),(LEN/2+.6,g)]; P=P+[(a,-b) for a,b in P[::-1]]        # the mirror arms stand out ahead of the body
+        SW+=list(shapely.polygons(np.stack([np.stack([Q[:,0]+c*a-z*b,Q[:,1]+z*a+c*b],1) for a,b in P],1)))
+    T=shapely.STRtree(SW); n=out=0; STAY=('hatch','zebra','cover','gully','drain')
+    for f in sorted(glob.glob('game/data/net/t_*.json.gz')):
+        d=load(f); hit=False
+        for cell in d['furn']:
+            keep=[]
+            for r in cell[2]:
+                p=Point(r[1],r[2]); q=T.query(p.buffer(.06),'intersects') if r[0] not in STAY else []
+                if len(q):
+                    U=shapely.union_all([SW[i] for i in T.query(p.buffer(9),'intersects')]).buffer(.08); R=road(W,(r[1]-6,r[2]-6,r[1]+6,r[2]+6))
+                    free=p.buffer(1.25).difference(U).difference(R.buffer(.15)); free=free.difference(shapely.union_all([W.btree.geometries[i] for i in W.btree.query(p.buffer(1.5),'intersects')]).buffer(.15)) if W.btree.query(p.buffer(1.5),'intersects').size else free
+                    if free.is_empty:
+                        if r[0] in('signal','signalped','belisha'): print('  post stays: no room',r[0],r[1],r[2])
+                        else: out+=1; hit=True; print('  post taken away',r[0],r[1],r[2]); continue
+                    else: a=shapely.shortest_line(p,free).coords[1]; r[1],r[2]=round(a[0],2),round(a[1],2); n+=1; hit=True
+                keep.append(r)
+            cell[2]=keep
+        if hit: save(f,d)
+    print(n,'posts moved back',out,'taken away')
 def poles(W):
     """stop flags where a bus swings close: further back on the pavement, up to 1.3 m, until body and mirrors of every route pass with half a metre (the same sweep as nature_swept.py)"""
     from net_common import load,save

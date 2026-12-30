@@ -12,6 +12,29 @@ export function decode(buf) {
   c.ras = u1(250000); c.web = B.subarray(o, o + wb); return c;
 }
 
+/* The bake's triangles are up to some tens of metres long, the land is a grid of 10 m: over a crest they cut the corner, and wheels stood up to 12 cm off the road.
+   Edges whose line leaves height() by more than TOL are halved, again and again, and the triangles on them with them. Whether an edge is halved depends only on its two places,
+   so doubled vertices (kerbs, changes of surface) and neighbouring triangles always agree and nothing opens up. F are the vertex arrays that go along; those in `keep` are codes and are copied, not averaged. */
+const TOL = .012, SOFT = .05, MIN = 1.5 * Q;
+function refine(x, y, F, land, runs, height, X0, Y0, paved, keep) {
+  const X = Array.from(x), Y = Array.from(y), A = F.map(a => Array.from(a)), H = [], id = [], at = new Map(); let I = land;
+  const enter = i => { const k = (X[i] + 32768) * 65536 + Y[i] + 32768; let v = at.get(k); if (v === undefined) at.set(k, v = i); id[i] = v; if (v === i) H[i] = height(X0 + X[i] / Q, Y0 + Y[i] / Q); }; for (let i = 0; i < X.length; i++) enter(i);
+  const key = (a, b) => a < b ? a * 1048576 + b : b * 1048576 + a, off = new Map();
+  const error = (a, b) => { const k = key(a, b); let e = off.get(k); if (e !== undefined) return e; e = 0; const dx = X[b] - X[a], dy = Y[b] - Y[a]; if (dx * dx + dy * dy > MIN * MIN) for (let t = .25; t < 1; t += .25) e = Math.max(e, Math.abs(H[a] + (H[b] - H[a]) * t - height(X0 + (X[a] + dx * t) / Q, Y0 + (Y[a] + dy * t) / Q))); off.set(k, e); return e; };
+  for (let round = 0; round < 6; round++) {
+    const cut = new Set();
+    for (let i = 0; i < I.length; i += 3) { const tol = paved(A, I[i]) ? TOL : SOFT; for (let j = 0; j < 3; j++) { const a = id[I[i + j]], b = id[I[i + (j + 1) % 3]]; if (error(a, b) > tol) cut.add(key(a, b)); } }
+    if (!cut.size) break;
+    const made = new Map(), half = (a, b) => { if (!cut.has(key(id[a], id[b]))) return -1; const k = key(a, b); let v = made.get(k); if (v === undefined) { made.set(k, v = X.length); X.push(X[a] + X[b] >> 1); Y.push(Y[a] + Y[b] >> 1); for (const f of A) f.push(keep.includes(A.indexOf(f)) ? f[a] : f[a] + f[b] >> 1); enter(v); } return v; };
+    const J = []; for (let i = 0; i < I.length; i += 3) {
+      let a = I[i], b = I[i + 1], c = I[i + 2], p = half(a, b), q = half(b, c), r = half(c, a);
+      for (let t = 0; t < 2 && (p < 0 || q < 0 && r >= 0); t++) [a, b, c, p, q, r] = [b, c, a, q, r, p];      // the halved sides first
+      if (p < 0) J.push(a, b, c); else if (q < 0) J.push(a, p, c, p, b, c); else if (r < 0) J.push(p, b, q, a, p, q, a, q, c); else J.push(a, p, r, p, b, q, r, q, c, p, q, r);
+    }
+    I = J; runs = runs.map(L => { const o = []; for (let e = 0; e < L.length; e += 2) { const m = half(L[e], L[e + 1]); m < 0 ? o.push(L[e], L[e + 1]) : o.push(L[e], m, m, L[e + 1]); } return o; });
+  }
+  return { x: X, y: Y, F: A, I, runs };
+}
 
 /* The ground in three levels of detail over one set of vertices: whole quarters (125 m) near the bus; quarters with everything within 0.4 m drawn together, kerb faces
    closed up; and the whole cell at 1 m. Vertices on the edges of a quarter stay, so that levels meet without a gap. index parts are [first, count]. */
@@ -45,7 +68,10 @@ function detail(d, g, n, nb) {
   return { P: cat(Float32Array, P, px), N: cat(Int8Array, N, pn), K: cat(Uint8Array, K, pk), I: new (top > 65535 ? Uint32Array : Uint16Array)(idx), parts, ball };
 }
 export function build(d, cx, cy, height) {
-  const X0 = (cx + .5) * CELL, Y0 = (cy + .5) * CELL, n = d.x.length, nk = d.kerb.length, nb = d.bank.length, T = n + 2 * (nk + nb), P = new Float32Array(3 * T), N = new Int8Array(4 * T), K = new Uint8Array(4 * T);
+  const X0 = (cx + .5) * CELL, Y0 = (cy + .5) * CELL;
+  { const r = refine(d.x, d.y, [d.kind, d.up, d.ang, d.tint], d.land, [d.kerb, d.bank], height, X0, Y0, (A, v) => A[0][v] < 6, [0]), [kind, up, ang, tint] = r.F; d = { ...d, x: r.x, y: r.y, kind, up, ang, tint, land: r.I, kerb: r.runs[0], bank: r.runs[1] }; }
+  if (d.dx.length) { const r = refine(d.dx, d.dy, [d.dm, d.du, d.dv, d.da], d.di, [], height, X0, Y0, () => true, [0, 3]), [dm, du, dv, da] = r.F; d = { ...d, dx: r.x, dy: r.y, dm, du, dv, da, di: new (r.x.length > 65535 ? Uint32Array : Uint16Array)(r.I) }; }
+  const n = d.x.length, nk = d.kerb.length, nb = d.bank.length, T = n + 2 * (nk + nb), P = new Float32Array(3 * T), N = new Int8Array(4 * T), K = new Uint8Array(4 * T);
   const z0 = height(X0, Y0), I = new (T > 65535 ? Uint32Array : Uint16Array)(d.land.length + 3 * (nk + nb)); I.set(d.land);
   for (let i = 0; i < n; i++) {
     const lx = d.x[i] / Q, ly = d.y[i] / Q, x = X0 + lx, y = Y0 + ly;
@@ -67,7 +93,7 @@ export function build(d, cx, cy, height) {
   if (m) {
     const P = new Float32Array(3 * m), N = new Int8Array(4 * m), K = new Uint8Array(4 * m);
     for (let i = 0; i < m; i++) {
-      const lx = d.dx[i] / Q, ly = d.dy[i] / Q, x = X0 + lx, y = Y0 + ly, z = height(x, y), q = Math.max(0, height(x + 6, y) + height(x - 6, y) - 2 * z, height(x, y + 6) + height(x, y - 6) - 2 * z) * .5;   // where the road dips, its flat triangles lie above the true surface
+      const lx = d.dx[i] / Q, ly = d.dy[i] / Q, x = X0 + lx, y = Y0 + ly, z = height(x, y), q = Math.min(.012, Math.max(0, height(x + 6, y) + height(x - 6, y) - 2 * z, height(x, y + 6) + height(x, y - 6) - 2 * z) * .5);   // where the road dips, its flat triangles lie up to TOL above the true surface
       P[3 * i] = lx; P[3 * i + 1] = z + .005 + q + (d.da[i] & 31) * .01 - z0; P[3 * i + 2] = -ly; N[4 * i + 1] = 127; K[4 * i] = d.dm[i]; K[4 * i + 1] = d.du[i]; K[4 * i + 2] = d.dv[i]; K[4 * i + 3] = d.da[i];
     }
     out.decal = { P, N, K, I: d.di };
