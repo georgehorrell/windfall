@@ -3,6 +3,8 @@ import * as THREE from 'three';
 export const N = { uTime: { value: 0 }, uWind: { value: new THREE.Vector4(.8, .6, .5, 0) }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uWet: { value: 0 }, cards: { value: null }, bark: { value: null }, barkN: { value: null }, far: { value: null }, farN: { value: null } };
 export const RANGE = [[15, 41], [23.5, 62], [35, 82]];      // by quality tier, metres: detailed mesh up to, plain mesh up to; sprites beyond
 const after = (s, inc, add) => s.replace(`#include <${inc}>`, `#include <${inc}>\n${add}`), swap = (s, inc, by) => s.replace(`#include <${inc}>`, by);
+/* leaves are lit through by bending their normals to the sun; seen against it, that made the shine run to full strength and hedges and trees looked frosted, so it fades out there */
+export const GLINT = '\n#if NUM_DIR_LIGHTS > 0\nglint = smoothstep( -.75, .25, dot( geometryViewDir, directionalLights[ 0 ].direction ) );\n#endif\n';
 export const WIND = /* glsl */`
 uniform float uTime; uniform vec4 uWind;
 vec3 windAt( vec3 w, float sway, float flutter, float ph ) {
@@ -59,7 +61,7 @@ export function treeMaterial() {
     f = swap(f, 'roughnessmap_fragment', 'float roughnessFactor = mix( mix( .92, .62, uWet ), mix( .74, .45, uWet ), isCard );');
     f = after(f, 'normal_fragment_begin', `if ( isCard > .5 ) { normal = normalize( vNormal ); ${THROUGH} nonPerturbedNormal = normal; }
       else { vec3 q0 = dFdx( - vViewPosition ), q1 = dFdy( - vViewPosition ); vec2 s0 = dFdx( vQ * vec2( 6., 1. ) ), s1 = dFdy( vQ * vec2( 6., 1. ) ); vec3 P = cross( q1, normal ), Q = cross( normal, q0 ), T = P * s0.x + Q * s1.x, B = P * s0.y + Q * s1.y; float dt = max( dot( T, T ), dot( B, B ) ); if ( dt > 0. ) { float k = inversesqrt( dt ); normal = normalize( T * k * nb.x * 1.2 - B * k * nb.y * 1.2 + normal * max( nb.z, .3 ) ); } }`);
-    f = swap(f, 'aomap_fragment', 'float ao = vA.y; reflectedLight.indirectDiffuse *= ao; reflectedLight.indirectSpecular *= ao * ao * ( isCard > .5 ? .35 : .8 ); reflectedLight.directDiffuse *= mix( 1., ao, .35 ); reflectedLight.directSpecular *= mix( .6, .25, isCard );');
+    f = swap(f, 'aomap_fragment', 'float glint = 1.;' + GLINT + 'float ao = vA.y; reflectedLight.indirectDiffuse *= ao; reflectedLight.indirectSpecular *= ao * ao * ( isCard > .5 ? .35 : .8 ); reflectedLight.directDiffuse *= mix( 1., ao, .35 ); reflectedLight.directSpecular *= mix( .6, .25 * glint, isCard );');
     s.fragmentShader = after(f, 'dithering_fragment', ALPHA_OUT);
   }; m.customProgramCacheKey = () => 'tree4'; return m;
 }
@@ -85,7 +87,7 @@ export function farMaterial() {
     let f = 'varying vec2 vU0, vU1; varying float vMix, vFade; varying vec4 vT; varying vec3 vR, vC; uniform sampler2D far, farN; uniform float uWet;\n' + COVER + s.fragmentShader;
     f = swap(f, 'map_fragment', 'vec4 t0 = texture2D( far, vU0, -.8 ), t1 = texture2D( far, vU1, -.8 ); float a0 = t0.a * ( 1. - vMix ), a1 = t1.a * vMix; vec4 t = vec4( ( t0.rgb * a0 + t1.rgb * a1 ) / max( a0 + a1, 1e-3 ), a0 + a1 ); float lodF = mipOf( vU0 * vec2( 1792., 896. ) ); t.a = clamp( t.a * ( 1.12 + .1 * lodF ), 0., 1. ) * vFade; if ( t.a < .015 ) discard; diffuseColor = vec4( t.rgb * mix( vec3( 1. ), vT.rgb, .8 ) * mix( 1., .8, uWet ), t.a );');
     f = after(f, 'normal_fragment_begin', `{ vec3 n = vec3( mix( texture2D( farN, vU0 ).xy, texture2D( farN, vU1 ).xy, vMix ) * 2. - 1., 0. ); n.z = sqrt( max( 0., 1. - dot( n.xy, n.xy ) ) ); normal = normalize( ( viewMatrix * vec4( vR * n.x + vec3( 0., n.y, 0. ) + vC * n.z, 0. ) ).xyz ); ${THROUGH} }`);
-    f = swap(f, 'aomap_fragment', 'reflectedLight.indirectDiffuse *= .72; reflectedLight.indirectSpecular *= .3; reflectedLight.directDiffuse *= .86; reflectedLight.directSpecular *= .3;');
+    f = swap(f, 'aomap_fragment', 'float glint = 1.;' + GLINT + 'reflectedLight.indirectDiffuse *= .72; reflectedLight.indirectSpecular *= .3; reflectedLight.directDiffuse *= .86; reflectedLight.directSpecular *= .3 * glint;');
     s.fragmentShader = f; }; m.customProgramCacheKey = () => 'far2'; return m;
 }
 /* the wide shadow cascade sees each tree as one card turned to the sun */
