@@ -136,8 +136,12 @@ export class Shift {
     /* on route */
     const off = Math.abs(b.off || 0); this.off = off > 11 ? this.off + dt : Math.max(0, this.off - dt * 3); const away = c.mods.drive ? !!b.offroute : this.offOn ? off > 7 : this.off > 1.6; if (this.watch) this.offOn = false; else if (!this.offOn && away) { this.offOn = true; c.emit('offroute', { on: true }); this.fault('offroute', 8, -40, 'Off route', 20, -5); c.emit('say', { who: 'Control', kind: 'control', text: this.control('off') }); } else if (this.offOn && !away) { this.offOn = false; this.off = 0; c.emit('offroute', { on: false }); c.emit('say', { who: 'Control', kind: 'control', text: this.control('back') }); }
     /* stuck: no ground made for a while with nothing to wait for */
-    if (Math.abs(b.s - this.farS) > 6) { this.farS = b.s; this.prog = 0; } else if (this.phase === 'run' || this.ready && b.doors < .05 && c.mods.input && c.mods.input.axes.throttle > .25) this.prog += dt * (c.mods.input && c.mods.input.axes.throttle > .25 && v < .3 ? 4 : 1);
-    this.stuck = this.prog > 45;
+    const go = !!c.mods.input && c.mods.input.axes.throttle > .25, red = this.sig === 'r' || this.sig === 'ra';
+    if (Math.abs(b.s - this.farS) > 6) { this.farS = b.s; this.prog = 0; } else if (!red && (this.phase === 'run' && (go || !b.queueing) || this.ready && b.doors < .05 && go)) this.prog += dt * (go && v < .3 && !(b.pressed > 0 && b.pressedCar) ? 4 : 1);
+    /* the accelerator held against something: sooner. Once shown it stays, so there is time to press it, until the bus moves */
+    const lean = (b.pressed || 0) > (b.pressedCar ? 12 : 5) && !(red && b.pressedCar);
+    if (!this.stuck) { if (lean || this.prog > 45) { this.stuck = lean ? 2 : 1; this.stuckX = b.x; this.stuckY = b.y; } }
+    else if (v > 1.2 || Math.hypot(b.x - this.stuckX, b.y - this.stuckY) > 1.5 || b.doors > .05 || red && (this.stuck === 1 || b.pressedCar)) { this.stuck = 0; this.prog = 0; this.farS = b.s; }
     if (this.phase === 'atstop') this.stepStop(dt, b, v); else this.stepRun(dt, b, v);
     if (this.done) return;
     /* mood settles towards a level set by punctuality */

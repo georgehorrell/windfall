@@ -87,7 +87,7 @@ export function createImpact({ sim, emit, now, person, width, length, mid, front
   }
   /* the mirror arms stick out ahead of the body, at the height of a van's roof */
   function mirrors(o, key, t) {
-    if (Math.abs(sim.v) < .6 || !TALL.test(o.kind || '') || clip.get(key) > t) return; const c = Math.cos(sim.h), s = Math.sin(sim.h);
+    if (Math.abs(sim.v) < .6 || !TALL.test(o.kind || '') || o.hgt < 2 || clip.get(key) > t) return; const c = Math.cos(sim.h), s = Math.sin(sim.h);
     for (const l of [1, -1]) { const f = front + .06, w = l * (width / 2 + .12); mir.x = sim.x + c * f - s * w; mir.y = sim.y + s * f + c * w; mir.h = sim.h; if (!overlap(mir, box)) continue; velAt(mir.x, mir.y, A); velOf(o, mir.x, mir.y, B); const v = Math.hypot(A.x - B.x, A.y - B.y); if (v < .6 || Math.abs(o.v || 0) > .3 && !o.phys && Math.abs(sim.yaw) < .05) return; clip.set(key, t + 6); sim.vr = clamp(sim.vr + l * .02, -.42, .42);
       emit('collision', { kind: 'mirror', speed: Math.min(v, 2), obstacle: o, x: mir.x, y: mir.y, z: sim.z + 2.4, nx: -s * l, ny: c * l, impulse: 60 + 12 * v, strength: .25, scrape: false, mirror: l > 0 ? 'L' : 'R' }); return; }
   }

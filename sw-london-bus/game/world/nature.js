@@ -8,7 +8,7 @@ import { cellKey, CELL, rng } from '../core/geo.js';
 import { decodeTrees } from './nature_trees.js';
 import { create as createGarden } from './nature_garden.js';
 import { create as createSolid } from './nature_solid.js';
-import { N, RANGE, treeMaterial, treeDepth, farMaterial, farDepth } from './nature_mat.js';
+import { N, RANGE, treeMaterial, treeDepth, farMaterial, farCore, farDepth } from './nature_mat.js';
 const CAP = [40, 90], FAR = 5200, A = 'assets/nature/';
 /* leaf colour spread per species: how far single trees drift towards green, straw or brown */
 const HUE = [[.94, .98, .82], [.8, .96, .76], [.9, .95, .86], [1.14, .93, .8]];
@@ -28,7 +28,7 @@ export async function create(ctx) {
   if (sp.some(s => s.lods[0].userData.later)) ctx.later('trees', async () => { const more = decodeTrees(bin, await gz(A + 'trees_near.bin.gz')); await swapIn(ctx, more.map((s, i) => ({ busy: () => sets[0][i].m.count > 0, put() { const m = sets[0][i].m, o = m.geometry, g = s.lods[0]; g.setAttribute('iE', o.attributes.iE); g.setAttribute('iT', o.attributes.iT); g.userData.shared = true; letGoOf(g); for (const k of ['iE', 'iT']) o.deleteAttribute(k); o.dispose(); m.geometry = sp[i].lods[0] = g; dirty = true; } }))); });
   /* ---- far cards, and the same trees again as casters for the wide shadow cascade (layer 3) */
   const card = (mat, cap) => { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0]), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); const at = ['iA', 'iB', 'iT'].map(k => { const a = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); return a; }); g.instanceCount = 0; const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.matrixAutoUpdate = false; root.add(m); return { m, g, at }; };
-  const farM = card(farMaterial(), FAR); farM.m.receiveShadow = true; farM.m.renderOrder = -5; farM.m.name = 'trees far';
+  const farM = card(farMaterial(), FAR); farM.m.receiveShadow = true; farM.m.renderOrder = -5; farM.m.name = 'trees far'; const core = new THREE.Mesh(farM.g, farCore()); core.name = 'trees far core'; core.frustumCulled = false; core.matrixAutoUpdate = false; core.renderOrder = 5; core.visible = false; root.add(core);
   const cast = card(new THREE.MeshBasicMaterial(), 1500); cast.m.castShadow = true; cast.m.customDepthMaterial = farDepth(); cast.m.layers.set(3); cast.m.name = 'trees far shadow';
   /* ---- records */
   const mk = (d, cx, cy) => d.t.map(t => { const x = cx * CELL + t[0] / 10, y = cy * CELL + t[1] / 10, S = sp[t[2]], r = rng(t[4] * 7919 + t[0] * 31 + t[1]), sc = t[3] / 100, b = t[5] / 256 * Math.PI * 2, k = t[5] >= 0 ? t[6] / 10 : 0, h = HUE[r() * 4 | 0], v = .84 + r() * .3, yaw = r() * 6.2832;
@@ -61,7 +61,7 @@ export async function create(ctx) {
     const row = (T, i, t, w) => { i *= 4; T[0][i] = t.x; T[0][i + 1] = t.z; T[0][i + 2] = t.y; T[0][i + 3] = t.sc; T[1][i] = t.yaw; T[1][i + 1] = t.s; T[1][i + 2] = t.w; T[1][i + 3] = t.h * 1.01; T[2][i] = t.c[0]; T[2][i + 1] = t.c[1]; T[2][i + 2] = t.c[2]; T[2][i + 3] = w; };
     for (let i = Math.max(0, pool.length - FAR); i < pool.length; i++) { const t = pool[i]; t.fi = -1; if (t.L < 2 && !(t.k < 1 && t.P === 2)) continue; t.fi = n; row(F, n++, t, alpha(t)); }
     for (let i = pool.length - 1; i >= 0 && k < 1500; i--) { const t = pool[i]; if (Math.abs(t.x - b.x) < 260 && Math.abs(t.y + b.y) < 260) row(C, k++, t, 1); }
-    for (const [o, c] of [[farM, n], [cast, k]]) { o.g.instanceCount = c; o.m.visible = c > 0; for (const a of o.at) { a.clearUpdateRanges(); a.addUpdateRange(0, c * 4); a.needsUpdate = true; } }
+    for (const [o, c] of [[farM, n], [cast, k]]) { o.g.instanceCount = c; o.m.visible = c > 0; if (o === farM) core.visible = c > 0; for (const a of o.at) { a.clearUpdateRanges(); a.addUpdateRange(0, c * 4); a.needsUpdate = true; } }
     dirty = false;
   }
   const to = (t, L, snap) => { if (t.L === L) { if (snap) t.k = 1; return; } if (snap || t.L < 0) { t.L = t.P = L; t.k = 1; return; } if (t.k < 1 && L === t.P) t.k = 1 - t.k; else t.k = 0; t.P = t.L; t.L = L; };

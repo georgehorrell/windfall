@@ -111,9 +111,14 @@ export class Crowd {
   }
   /* everybody near turns to see what the bang was */
   gasp(x, y, who) { for (const p of this.W.people) { if (p.inside || p.animal || p === who || p.fall) continue; const d = hyp(p.x - x, p.y - y); if (d < 32) p.gawk = { x, y, wait: .12 + d * .012 + this.W.R() * .35, t: 2 + this.W.R() * 2.5 + (d < 14 ? 1.2 : 0), stop: d < 15 && !p.jog && this.W.R() < .75 }; } }
+  /* how near the side of the bus will come, and on which side of it we are then, as it turns on its present lock over the next `far` metres: out of a tight turn the nose sweeps metres wide of the wheels */
+  sweep(u, w, b, far) {
+    const k = Math.tan(b.lock || 0) / 5.35; let m = 9, side = w; for (let d = 0; d <= far; d += .5) { const a = k * d, U = u + 2.675, C = Math.cos(a), S = Math.sin(a), X = Math.abs(a) < 1e-4 ? d : S / k, Y = Math.abs(a) < 1e-4 ? 0 : (1 - C) / k, x = U - X, y = w - Y, f = x * C + y * S - 2.675, l = y * C - x * S; if (f > -5.2 && f < 5.5 && Math.abs(l) - 1.275 < m) { m = Math.abs(l) - 1.275; side = l; } }
+    return [m, side];
+  }
   dodge(p, dt, b) {
     if (p.fall) return this.tumble(p, dt);
-    const C = Math.cos(b.h), S = Math.sin(b.h), dx = p.x - b.x, dy = p.y - b.y, u = dx * C + dy * S, w0 = -dx * S + dy * C, g0 = Math.abs(w0) - 1.275, w = u > 3 ? w0 - clamp(Math.tan(b.lock || 0) * Math.min(u, 16) ** 2 / 11.2, -6, 6) : w0, g = Math.abs(w) - 1.275, v = Math.abs(b.v); p.aware = Math.max(0, (p.aware || 0) - dt); const shut = Math.max(b.doors || 0, b.doorRear || 0) < .3;   // doors shut: about to pull away, so keep well back
+    const C = Math.cos(b.h), S = Math.sin(b.h), dx = p.x - b.x, dy = p.y - b.y, u = dx * C + dy * S, w0 = -dx * S + dy * C, g0 = Math.abs(w0) - 1.275, v = Math.abs(b.v), shut = Math.max(b.doors || 0, b.doorRear || 0) < .3; let w = u > 3 ? w0 - clamp(Math.tan(b.lock || 0) * Math.min(u, 16) ** 2 / 11.2, -6, 6) : w0, g = Math.abs(w) - 1.275; if ((v > .6 && b.v > 0 || v < .3 && shut) && Math.abs(b.lock || 0) > .08 && u > -4 && u < 14 && Math.abs(w0) < 9) { const q = this.sweep(u, w0, b, Math.min(9, 1 + v * 1.8)); if (q[0] < g) { g = q[0]; w = q[1]; } } p.aware = Math.max(0, (p.aware || 0) - dt);    // doors shut: about to pull away, so keep well back
     const walks = p.role === 'cross' && p.cross && p.cross.on && u - 5.4 > 1.2 + v * .8 + v * v / 6;   // the bus is slowing for them: no need to jump
     if (!walks && u > -7 && u < 7.5 + v * 1.8 && g < 1.05 && (v > .6 || g < (shut ? .95 : .22) && u < (shut ? 8 : 5.7) && u > -6.2)) {
       const hot = g < .6 && v > .6 || g < .05 || p.role === 'cross' && p.cross && p.cross.on && g < .85, sg = (g0 < .3 && u < 6.5 ? w0 : w) >= 0 ? 1 : -1; let vo = hot ? 3.4 : 1.15, nx = -S * sg, ny = C * sg; if (this.W.blocked(p.x + nx * .4, p.y + ny * .4)) { vo = hot && g < 0 ? 3.4 : 0; } p.x += nx * vo * dt; p.y += ny * vo * dt; if (g0 < .05 && u < 5.6 && u > -5.6) { p.x += nx * (.05 - g0) * Math.min(1, dt * 14); p.y += ny * (.05 - g0) * Math.min(1, dt * 14); }

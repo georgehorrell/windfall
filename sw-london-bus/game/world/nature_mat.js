@@ -93,6 +93,13 @@ export function farMaterial() {
     f = swap(f, 'aomap_fragment', 'float glint = 1.;' + GLINT + 'reflectedLight.indirectDiffuse *= 1.12; reflectedLight.indirectSpecular *= .3; reflectedLight.directDiffuse *= .7; reflectedLight.directSpecular *= .3 * glint;');
     s.fragmentShader = f; }; m.customProgramCacheKey = () => 'far7'; return m;
 }
+/* The closed heart of every far crown, depth only and drawn first: in a wood or behind houses most far trees are covered, and without this they were all lit one over the other. The soft edges stay with farMaterial. */
+export function farCore() {
+  const m = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2, fog: false }); m.onBeforeCompile = s => { Object.assign(s.uniforms, N);
+    s.vertexShader = IMP + s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed; imp( normalize( cameraPosition.xz - iA.xz ), transformed ); if ( iT.w < .999 ) transformed = vec3( 0., -1e4, 0. );');
+    s.fragmentShader = 'varying vec2 vU0, vU1; varying float vMix; uniform sampler2D far;\n' + swap(s.fragmentShader, 'map_fragment', 'if ( texture2D( far, vU0, -.8 ).a * ( 1. - vMix ) + texture2D( far, vU1, -.8 ).a * vMix < .9 ) discard;'); };
+  m.customProgramCacheKey = () => 'farC1'; return m;
+}
 /* the wide shadow cascade sees each tree as one card turned to the sun */
 export function farDepth() {
   const m = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide }); m.onBeforeCompile = s => { Object.assign(s.uniforms, N);
