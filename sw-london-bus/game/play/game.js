@@ -24,7 +24,7 @@ export async function create(ctx) {
     full: FULL_ROUTES || ctx.q.has('full'), presets: () => FIRST.filter(valid), timetable: p => timetable(ctx.data.routes[p.route], p.from, p.to), key: p => p.route + ':' + p.from + '-' + p.to,
     length: p => ctx.data.routes[p.route].stops[p.to].s - ctx.data.routes[p.route].stops[p.from].s, minutes: p => Math.max(1, Math.round(act.timetable(p)[p.to].arr / 60)),
     preview(p, d) { if (d) setEnv(d); else setEnv({ hour: 15.25, weather: 'clear' }); }, start: o => begin(o), resume, rescue() { resume(); rescue(); }, restart() { begin(last); }, endEarly() { finish(shift.report(true)); shift.end(); }, quit() { leave(); },
-    watching: () => watch.on, watch: o => begin({ ...o, watch: true }), watchNext() { begin({ route: watch.after(shift.pub.route), watch: true, hour: last.hour, weather: last.weather }); }, driveHere() { const p = shift.pub, at = shift.phase === 'atstop' && shift.here < shift.to; begin({ route: p.route, from: at ? shift.here : Math.max(0, p.next - 1), to: shift.to, s: at ? undefined : ctx.state.bus.s, hour: ctx.state.env.hour, weather: ctx.state.env.weather }); }, retip() { store.set('coached', false); },
+    watching: () => watch.on, watch: o => begin({ ...o, watch: true }), watchNext() { begin({ route: watch.after(shift.pub.route), watch: true, hour: last.hour, weather: last.weather }); }, driveHere() { const p = shift.pub, at = shift.phase === 'atstop' && shift.here < shift.to; begin({ here: true, route: p.route, from: at ? shift.here : Math.max(0, p.next - 1), to: shift.to, s: at ? undefined : ctx.state.bus.s, hour: ctx.state.env.hour, weather: ctx.state.env.weather }); }, retip() { store.set('coached', false); },
   };
   const hud = createHud(ctx), menu = createMenu(ctx, act), watch = createWatch(ctx, { hud, get shift() { return shift; }, veil: (on, t) => menu.veil(on, t), pause: () => pause(), resume: () => resume(), wake: () => wake(), next: id => { const e = last || {}; begin({ route: id, watch: true, hour: e.hour, weather: e.weather }); } });
 
@@ -51,7 +51,7 @@ export async function create(ctx) {
     if (ctx.missing.length) { ctx.emit('toast', { text: 'Some things did not load. Open the game again on a better connection' }); ctx.missing.length = 0; }
     coach = S.tips && !o.watch && !store.get('coached', false) && !SHOT ? new Coach() : null; lull = 0;
     menu.hide(); setPhase('drive'); view();      // again: while the streets were loading the title's shots had the camera
-    if (!o.instant) { await new Promise(r => setTimeout(r, 120)); menu.veil(false); if (o.watch) wake(); else say(`${e.hour < 12 ? 'Morning' : e.hour < 17 ? 'Afternoon' : 'Evening'}, ${r.route}. Control here. Leave when you're ready.`); }
+    if (!o.instant) { await new Promise(r => setTimeout(r, 120)); menu.veil(false); if (o.watch) wake(); else say(o.here ? `${r.route}, you have control.` : `${e.hour < 12 ? 'Morning' : e.hour < 17 ? 'Afternoon' : 'Evening'}, ${r.route}. Control here. Leave when you're ready.`); }
     return shift;
   }
   const say = (text, who = 'Control', kind = 'control') => ctx.emit('say', { who, text, kind });

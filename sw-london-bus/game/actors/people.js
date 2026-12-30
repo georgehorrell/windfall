@@ -60,9 +60,11 @@ export async function create(ctx) {
     p.acc += dt; const near = d < 7 ? 0 : d < (ctx.quality.tier > 1 ? 34 : 26) ? 1 : 2, every = near === 2 ? d > 90 ? 4 : 2 : p.inside && ctx.state.bus.cam === 'cab' && !fr.intersectsSphere(sph) ? 3 : 1;
     if (p.gawk) { const G = p.gawk; if ((G.wait -= p.acc) <= 0) { const a = wrapAngle(Math.atan2(G.y - p.y, G.x - p.x) - p.h); p.look = { x: Math.cos(a), z: -Math.sin(a) }; if (!p.seat && (p.role === 'stand' || p.role === 'walk' && G.stop) && Math.abs(a) > .7) p.h = wrapAngle(p.h + clamp(a, -3 * p.acc, 3 * p.acc)); if ((G.t -= p.acc) < 0) { p.gawk = null; p.look = null; } } }
     if (!p.posed || (W.frame + p.id) % every === 0) { if (p.animal) p.animal.pose(rig, p, p.acc, time); else pose(rig, p, Math.min(.15, p.acc), time); p.acc = 0; p.posed = true; }
-    if (f.fade !== (p.alpha ?? 1) || f.glow !== (p.glow || 0)) { f.fade = p.alpha ?? 1; f.glow = p.glow || 0; rig.fx(f); rig.dirty = true; }
+    /* nobody's face in the passenger's: from the seat, whoever comes closer than an arm fades out; measured to the line from knee to crown */
+    let al = p.alpha ?? 1; if (B && ctx.state.bus.cam === 'seat') { const y = clamp(eye.y, v3.y + .4, v3.y + 1.7 * (p.scale || 1)), c = Math.hypot(eye.x - v3.x, eye.y - y, eye.z - v3.z); al *= clamp((c - .62) / .3, 0, 1); if (al < .02) { rig.hide(f); for (const q of p.props) rig.hide(q.f); return; } }
+    if (f.fade !== al || f.glow !== (p.glow || 0)) { f.fade = al; f.glow = p.glow || 0; rig.fx(f); rig.dirty = true; }
     const lod = p.inside && p.by > 1.6 ? Math.max(1, near) : near; if (B) figureMatrix(p.bx, p.by, p.bz, p.bh, m); else figureMatrix(p.x, p.z, -p.y, p.h, m); if (p.scale !== 1) m.scale(v3.set(p.scale, p.scale, p.scale)); rig.place(f, m, p.lod ?? lod, !!B); p.dist = d;
-    for (const q of p.props) { if (d > 60 && q.kind !== 'umbrella' && q.kind !== 'oar') { rig.hide(q.f); continue; } if (q.pose) { if (!q.pose(pm, p, q)) { rig.hide(q.f); continue; } rig.place(q.f, pm, near, !!B); continue; } propMatrix(rig, f, q.side, q.kind, pm); pm.premultiply(m); rig.place(q.f, pm, near, !!B); }
+    for (const q of p.props) { if (al < .5 && B || d > 60 && q.kind !== 'umbrella' && q.kind !== 'oar') { rig.hide(q.f); continue; } if (q.pose) { if (!q.pose(pm, p, q)) { rig.hide(q.f); continue; } rig.place(q.f, pm, near, !!B); continue; } propMatrix(rig, f, q.side, q.kind, pm); pm.premultiply(m); rig.place(q.f, pm, near, !!B); }
   }
   /* moved aside by the bus; says how much it could not take */
   const shove = (p, dx, dy) => { const d = Math.hypot(dx, dy); if (!(d > 0) || p.inside) return 0; const k = Math.min(1, .5 / d); if (W.blocked(p.x + dx * k, p.y + dy * k)) return d; p.x += dx * k; p.y += dy * k; return d * (1 - k); };
