@@ -45,7 +45,13 @@ if _o.path.exists(_f): PAVED+=[(k,a,[(x/10,y/10) for x,y in zip(q[::2],q[1::2])]
 
 # footways and kerbside lines as photos of 2026 show them, along a drive line: (route, from, to metres, side l/r/b as driven, kind)
 FOOT=[('R68-out',12950,13040,'l','BRICK'),('R68-out',13040,13205,'l','FLAGS'),('R68-out',12860,14395,'r','TARMAC'),('R68-out',13205,13830,'l','TARMAC'),('R68-out',13830,13900,'l','FLAGS'),('R68-out',13900,14395,'l','TARMAC'),
- ('33-in',1480,1600,'l','TARMAC'),('33-in',2060,2460,'b','TARMAC')]
+ ('33-in',1535,1600,'l','TARMAC'),('33-in',2060,2460,'b','TARMAC'),('33-in',2585,2755,'l','TARMAC')]
+YESYELLOW=[('33-in',90,1150,'l'),('33-in',1240,1560,'l')]              # double lines right through (photographs July 2026)
+ADVISORY=[('R68-in',7160,7560,'b',1.5)]        # advisory cycle lanes (Mapillary 2022 at s 7202, 7259, 7556)
+DASHED=[[(1946.4,3696.9),(1947.8,3700.8),(1949.4,3704.4),(1951.1,3708.1),(1952.7,3711.7),(1954.4,3715.4),(1956.2,3719.1),(1958.1,3722.8),(1960.3,3726.3),(1962.7,3729.7),(1965.0,3732.9)]]      # dashed line round the taxi bay in Kew Road (February 2021)
+DOUBLE=[('33-in',2262,2345,'b')]                  # double white line over the railway bridge (July 2026)
+DRIVES=[('33-in',90,1160,'b')]                      # carriage drives of the villas on Castelnau (July 2026)
+REDROUTE=[('33-in',2490,4830,'b'),('R68-in',11330,14400,'b')]      # South Circular (photographs 2014, July 2026) and A316 and Mortlake Road (Mapillary 2025, frames from s 11574 to 14370): double red lines
 NOYELLOW=[('R68-out',13830,14395,'l')]          # none painted here
 EDGE=[('R68-out',13940,14285,'l',1.7)]           # a solid white line this far from the kerb: the cycle lane
 def along(it,w=14):
@@ -61,3 +67,29 @@ def along(it,w=14):
         l=substring(LineString((np.array(_D[e[0]]['line'],float).reshape(-1,2)/10).tolist()),e[1],e[2]).simplify(.1)
         out.append((e,l.buffer(w,cap_style='flat') if e[3]=='b' else l.buffer(w if e[3]=='l' else -w,single_sided=True)))
     return out
+
+# laid over footways and service lanes too, up to the kerb of the through road (1: and over its kerb, flush; 2: up to the back of the footway). Hampton Court: hotel forecourt and the way to the gates, read by eye from photos of 2021 and 2026, good to 2 m
+OVER=[('CONC',.15,0,[(3246,4229.5),(3262,4231),(3273,4231),(3273,4221),(3246,4217)]),        # forecourt at Lower Mortlake Road, concrete in the aerial photo
+ ('FLAGS',1.17,0,[(1950,3683),(1968,3685),(1973,3696),(1983,3716),(1977,3728),(1988,3735),(2003,3754),(1994,3757),(1980,3740),(1968,3722),(1958,3706),(1950,3692)]),        # forecourt of Richmond Station (Commons 164565184, 140567819)
+ ('TARMAC',0.,0,[(361.1, 11.0), (369.2, 18.1), (374.7, 24.0), (374.7, 24.0), (381.0, 30.6), (381.1, 30.7), (388.1, 37.0), (388.2, 37.1), (398.0, 44.8), (399.6, 42.6), (389.9, 35.0), (382.9, 28.7), (376.7, 22.2), (371.1, 16.2), (371.0, 16.1), (362.9, 9.0), (362.8, 8.9), (355.4, 3.3), (353.8, 5.5), (361.1, 11.0)]),        # path into the recreation ground (photos, aerial)
+ ('TARMAC',0.,1,[(3134.5,4167.5),(3160.0,4171.3),(3160.0,4178.0),(3157.5,4187.0),(3142.0,4187.0),(3135.5,4181.0)]),      # Richmond Fire Station: forecourt down to the road (photo, aerial)
+ ('TARMAC',0.45,2,[(-843.9,-2852.0),(-835.3,-2843.4),(-831.2,-2841.8),(-826.5,-2834.6),(-818.8,-2826.8),(-813.3,-2821.0),(-809.5,-2826.0),(-799.5,-2832.5),(-801.5,-2839.5),(-805.5,-2850.0),(-809.5,-2858.0),(-814.0,-2865.0),(-819.0,-2870.0),(-836.0,-2862.5),(-841.5,-2856.0)]),
+ ('GRAVEL',1.1,0,[(-796.0,-2867.5),(-791.5,-2847.0),(-788.0,-2837.0),(-780.0,-2837.5),(-773.0,-2834.0),(-772.5,-2826.0),(-770.0,-2826.0),(-765.5,-2832.5),(-769.5,-2841.5),(-775.0,-2846.5),(-787.0,-2860.0),(-792.0,-2869.5)]),
+ ('SETTS',1.1,1,[(-788.0,-2837.0),(-784.0,-2828.0),(-779.5,-2818.0),(-776.0,-2811.0),(-773.5,-2818.0),(-772.5,-2826.0),(-773.0,-2834.0),(-780.0,-2837.5)]),
+ ('LAWN',0,0,[(-790.0,-2846.0),(-787.5,-2838.5),(-784.0,-2837.8),(-780.5,-2839.5),(-783.0,-2843.0)]),
+ ('LAWN',0,0,[(-776.0,-2811.0),(-773.0,-2803.0),(-770.0,-2803.0),(-770.0,-2815.0),(-772.0,-2821.0)]),
+ ('LAWN',0,0,[(-775.0,-2846.5),(-770.0,-2842.5),(-790.5,-2871.5),(-792.0,-2869.5),(-787.0,-2860.0)])]
+# no step between footway and lane within these circles
+FLUSH=[(3149,4183.5,8.5),(-780,-2824,11),(-776,-2834,5),(-821,-2862,5),(-817,-2852,6),(-813,-2841,6),(-808,-2831,6),(-824,-2850,8),(-826,-2838,7)]
+
+# yellow boxes: two corners along the middle of the road, width to the left of it, spacing of the hatching. Castelnau at Trinity Church Road: the half towards Hammersmith Bridge (photo 2026)
+BOXES=[((3139.0,4170.4),(3159.4,4173.0),6.5,2.6,1),((6686.4,6098.3),(6703.0,6128.1),3.75,2.7),((6477.2,5665.3),(6472.7,5651.7),7.2,2.6),((6007.5,3914.3),(5984.5,3914.8),6.3,2.6)]      # Washington Road (photo 2026); Rocks Lane / Upper Richmond Road, the half against the south side (aerial 2008, photo 2026)
+from net_kerbs import ROUNDS as _R
+OVER+=[('LAWN',0,0,p) for p,_ in _R]          # grass up to the kerb, nobody walks there
+# ground held up by a low wall: outline (the middle of the wall), height in cm above the road, surface. Manor Circus: a bed behind pale rubble stone; Richmond Circus: lawn under trees behind weathered brick (photos 2025; heights and the wall's line on the east side are estimates)
+RAISED=[([(2922.4, 4191.9), (2923.3, 4190.7), (2924.0, 4189.3), (2924.5, 4187.9), (2924.6, 4186.3), (2924.5, 4184.6), (2924.1, 4182.9), (2923.4, 4181.2), (2922.4, 4179.7), (2921.2, 4178.3), (2919.8, 4177.1), (2918.3, 4176.1), (2916.6, 4175.4), (2914.9, 4175.0), (2913.2, 4174.9), (2911.6, 4175.0), (2910.2, 4175.5), (2908.8, 4176.2), (2907.6, 4177.1), (2906.7, 4178.3), (2906.0, 4179.7), (2905.5, 4181.1), (2905.4, 4182.7), (2905.5, 4184.4), (2905.9, 4186.1), (2906.6, 4187.8), (2907.6, 4189.3), (2908.8, 4190.7), (2910.2, 4191.9), (2911.7, 4192.9), (2913.4, 4193.6), (2915.1, 4194.0), (2916.8, 4194.1), (2918.4, 4194.0), (2919.8, 4193.5), (2921.2, 4192.8)],45,'ROUGH'),
+ ([(2071.4, 3876.6), (2080.9, 3879.5), (2088.8, 3880.6), (2100.1, 3882.9), (2140.1, 3889.0), (2146.8, 3890.3), (2157.0, 3890.8), (2159.6, 3888.6), (2160.4, 3884.0), (2160.2, 3882.8), (2158.5, 3882.6), (2131.8, 3872.6), (2132.2, 3869.8), (2099.8, 3859.3), (2094.0, 3857.1), (2085.7, 3854.2), (2079.1, 3854.1), (2073.1, 3855.9), (2068.9, 3859.1), (2066.1, 3863.9), (2065.7, 3868.3), (2066.7, 3873.0)],60,'LAWN')]
+OVER+=[(k,0,0,p) for p,_,k in RAISED]
+# words on the road: x, y, the way the driver looks, text, height, width. Richmond Circus, photos 2025
+WORDS=[(1946.4,3700.3,1.16,'TAXIS',1.5,1.9),(2196.2,3886.7,-2.66,'A307',2.8,1.7),(2194.6,3889.0,-2.66,'A316',2.8,1.7),(2193.2,3892.0,-2.66,'A316',2.8,1.7),
+ (2128.2,3861.9,-2.78,'RICHMOND',2.8,2.5),(2127.0,3865.0,-2.78,'A316',2.8,1.7),(2125.8,3868.0,-2.78,'A316',2.8,1.7)]

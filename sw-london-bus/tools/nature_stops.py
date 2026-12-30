@@ -1,5 +1,6 @@
 """No bus stop inside a garden: python3 tools/nature_stops.py [--fix] [route ...]   run by tools/nature_bake.sh after the placement. Fails when something overlaps.
 Every stop pole of the network (or of the routes named): its shelter (with the bench inside it), pole and waiting area, and the benches and bins within 14 m, against hedges, walls, fences and houses.
+--push: walls and hedges in the space of a stop go round behind it (after the kerbs have moved; run before --fix).
 --fix: the waiting area is narrowed to the footway there is; a shelter keeps its place if 1.3 m and .5 m of kerb fit in front of the boundary, moves towards the kerb if that is enough, else the stop is a pole only;
 a bench or bin moves towards the kerb or goes; a boundary that reaches the pole itself is cut back."""
 import sys, os, json, gzip, math, collections, numpy as np, shapely
@@ -19,6 +20,30 @@ T = shapely.STRtree(G); cnt = collections.Counter(); out = []; cut = collections
 def box(x, y, h, l, w): c, s = math.cos(h), math.sin(h); return Polygon([(x + c * a - s * b, y + s * a + c * b) for a, b in ((l / 2, w / 2), (-l / 2, w / 2), (-l / 2, -w / 2), (l / 2, -w / 2))])
 def bad(g): return len(T.query(g, 'intersects')) > 0 or any(P.B[i].intersects(g) for i in P.bt.query(g))
 def shelter(x, y, h, wd): b = h - math.pi / 2; k = max(0, wd / 2 - .72); return box(x - math.cos(b) * (k + .05), y - math.sin(b) * (k + .05), b, 1.32, 4.0)      # as furniture.js puts it
+if '--push' in sys.argv:      # after the kerb has moved: the garden wall goes round the back of the waiting area and the shelter, not the shelter out of the way
+    import shapely.ops; n = 0
+    for p in IX['poles']:
+        if p[0] not in USE: continue
+        x, y, h, wx, wy, wl, wd, sh = *p[3:6], *p[8:13]; m = np.array([-math.sin(h), math.cos(h)]); K = np.array([x, y]) - np.array([math.cos(h), math.sin(h)]) * 3.6
+        Z = box(*(K + m * (.35 + wd / 2)), h, wl - .2, wd)
+        if not bad(Z.buffer(-.05)) and not (sh and bad(shelter(wx, wy, h, wd))): continue
+        Z = (shapely.union_all([Z, shelter(wx, wy, h, wd)]).convex_hull if sh else Z).buffer(.16, join_style=2)
+        for i in T.query(Z, 'intersects'):
+            k, j = REF[i]; X, Y = [int(v) * 250 for v in k.split('_')]; a = cells[k]['f'][j]
+            if a is None: continue
+            g = LineString([(X + a[q] / 10, Y + a[q + 1] / 10) for q in range(3, len(a) - 1, 2)]); r = [q for q in getattr(g.difference(Z), 'geoms', [g.difference(Z)]) if q.length > .05]; cells[k]['f'][j] = None; n += 1; new = []
+            E = Z.exterior; front = Point(*(K + m * .2)); L = E.length
+            for u, v in zip(r, r[1:]):      # in at the end of one piece, out at the start of the next: along the back
+                s0, s1 = E.project(Point(u.coords[-1])), E.project(Point(v.coords[0])); w = []
+                for d in (1, -1):
+                    l = ((s1 - s0) * d) % L; w.append(LineString([E.interpolate((s0 + d * l * q / 24) % L) for q in range(25)]).simplify(.02))
+                new.append(max(w, key=lambda q: q.distance(front)))
+            whole = shapely.ops.linemerge([*r, *new]) if new else None
+            for q in ([whole] if whole is not None and whole.geom_type == 'LineString' else [*r, *new]):
+                if q.length > .4: cells[k].setdefault('add', []).append(a[:3] + [int(round(v)) for c in q.simplify(.05).coords for v in ((c[0] - X) * 10, (c[1] - Y) * 10)])
+    for k, o in cells.items():
+        if 'add' in o: o['f'] = [a for a in o['f'] if a] + o.pop('add'); save(f'game/data/nature/{k}.json.gz', o)
+    print('walls put behind stops', n); sys.exit()
 for p in IX['poles']:
     if p[0] not in USE: continue
     key, nm, let, x, y, h, fx, fy, wx, wy, wl, wd, sh, _ = p; who = f'{nm} {let} ({x:.0f}, {y:.0f})'; n = np.array([-math.sin(h), math.cos(h)]); t = np.array([math.cos(h), math.sin(h)]); K = np.array([x, y]) - t * 3.6

@@ -18,6 +18,7 @@ def gaussian(a):
 LANES={9948:{'lanes':'2'}}      # wrong in the map: Richmond Road at Dukes Avenue has a lane each way
 class World:
     def __init__(w,fit=True):
+        w._b=None
         r=load('data/roads.json.gz'); w.tags=r['tags']; w.links={l[0]:l for l in r['links']}
         for i,t in LANES.items(): l=w.links[i]; w.tags.append({**w.tags[l[3]],**t}); w.links[i]=[*l[:3],len(w.tags)-1,*l[4:]]
         w.routes={x['route']+'-'+x['dir']:x for x in load('data/routes.json.gz')}
@@ -32,9 +33,10 @@ class World:
         # what photographs and surveys of the R68 add: parking bays, room round the refuges, the refuges themselves
         import net_kerbs; w.sv=net_kerbs.Survey(w.routes)
         for g in w.sv.strips: w.spoly.append(g); w.sgrade.append(0); w.sband.append(0)
-        if fit: w.fit()
+        if fit: w.fit(); import net_width; net_width.apply(w)     # kerbs measured on the air photo
+        for m in net_kerbs.MINIS:                                 # measured there, so it stands against the fitted streets
+            for q in m['more']: w.spoly.append(Polygon(q).buffer(0)); w.sgrade.append(0); w.sband.append(0)
         w.stree=STRtree(w.spoly)
-        w._b=None
     def fit(w):
         """streets laid between the walls that line them: data/net_fit.json, made by net_fit.py"""
         p=os.path.join(ROOT,'data/net_fit.json')
@@ -59,7 +61,10 @@ class World:
     def surface(w,b):
         """union of the carriageway inside a bounding box, hairline gaps closed"""
         bb=box(*b); g=[w.spoly[i] for i in w.stree.query(bb)]
-        g=[shapely.clip_by_rect(x,*b) for x in g if x.intersects(bb)]
+        def cut(x):
+            try: return shapely.clip_by_rect(x,*b)
+            except shapely.errors.GEOSException: return x.intersection(bb)      # a sliver at the edge
+        g=[cut(x) for x in g if x.intersects(bb)]
         if not g: return Polygon()
         g=shapely.union_all([x if x.is_valid else x.buffer(0) for x in g],grid_size=.01).buffer(.12,quad_segs=2).buffer(-.12,quad_segs=2)
         return g.difference(w.sv.U) if g.intersects(w.sv.U) else g

@@ -5,7 +5,8 @@ import numpy as np, shapely
 from shapely.geometry import Polygon,LineString,Point,box
 from shapely.strtree import STRtree
 import ground_places as GP
-WHITE,YELLOW,PATCH,TAR,COVER,ROUND,GULLY,TACT,TACTR,BUFF,STUD=range(11)
+from net_minis import MINIS,yes as mini_at
+WHITE,YELLOW,PATCH,TAR,COVER,ROUND,GULLY,TACT,TACTR,BUFF,STUD,MAROON,RED=range(13)
 _G={}
 def glyphs(txt,h,w):
     """text as triangles, letter height h (along the reading direction), total width w, centred"""
@@ -57,6 +58,7 @@ class Out:
                     m.append(V[k])
                 for q in t: ix+=[m[a] for a in q]
         return np.array(vs,int).reshape(-1,8),np.array(ix,int)
+import net_manor_data as MANOR
 def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
     x0,y0=cx*250,cy*250
     D=np.array(dr).reshape(-1,3)
@@ -77,10 +79,24 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
         x,y,h,cg=p[3],p[4],p[5],p[13]
         if cg: cage.append(LineString([(x-math.cos(h)*cg*.72,y-math.sin(h)*cg*.72),(x+math.cos(h)*cg*.28,y+math.sin(h)*cg*.28)]).buffer(3.1,cap_style='flat'))
     CZ=shapely.union_all(czone) if czone else Polygon(); CG=shapely.union_all(cage) if cage else Polygon(); shapely.prepare(CZ); shapely.prepare(CG)
+    RM=[m for m in MINIS if x0-30<m['c'][0]<x0+280 and y0-30<m['c'][1]<y0+280]; RZ=shapely.union_all([Point(m['c']).buffer(m['zone']) for m in RM]+[Polygon(q) for m in RM for q in m.get('clear',())]) if RM else Polygon(); shapely.prepare(RZ)      # laid by hand below
     mi=s.mt.query(BB); M=[s.mouths[i] for i in mi]; byl=collections.defaultdict(list)
     for m in M: byl[m['link'],m['end']].append(m)
     sl=np.array([[l[0],l[1]] for l in stop]).reshape(-1,2)
     signalled=lambda x,y,r=9:len(sl)>0 and np.hypot(sl[:,0]-x,sl[:,1]-y).min()<r
+    DB=shapely.union_all([p for e,p in GP.along(GP.DOUBLE)]); shapely.prepare(DB);
+    import net_width as NW; WD=s.w.wd; HZ=[]; side=[]           # hatched middles, bays and cycle lanes of the measured streets
+    for r in WD.R:
+        for v in(r.hat,*r.use):
+            k=0
+            while k<r.n:
+                if not v[k] or v[k]=='p' or v[k]=='s': k+=1; continue
+                j=k
+                while j+1<r.n and v[j+1]==v[k] and (v is not r.hat or abs(r.pm[j+1]-r.pm[k])<1): j+=1
+                if j-k>3 and shapely.box(x0-20,y0-20,x0+270,y0+270).intersects(LineString(r.P[k:j+1])):
+                    if v is r.hat: HZ.append(LineString([r.P[i]+r.N[i]*r.pm[i] for i in range(k,j+1)]).buffer(v[k]/2+.4,cap_style='flat')); side.append(('h',r,k,j,0))
+                    else: side.append((v[k],r,k,j,0 if v is r.use[0] or np.shares_memory(v,r.use[0]) else 1))
+                k=j+1
     # ---- lines along each road
     for i in near:
         id_,t,g,na,nb=s.links[i]; hw=s.hw[i]; w=width(t); L=g.length; ow=oneway(t)
@@ -116,8 +132,15 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
                     a=pt(g,p+(q-p)*j/m,of); b=pt(g,p+(q-p)*(j+1)/m,of)
                     if hw in MAINHW:
                         t_=math.atan2(b[1]-a[1],b[0]-a[0]); z=s.w.sv.mid([a,b],t_); a,b=[(P[0]-math.sin(t_)*v,P[1]+math.cos(t_)*v) for P,v in((a,z[0]),(b,z[1]))]
+                        if of==0 and WD.near.contains(Point(a)):
+                            y=NW.middle(s.w,[a,b]); a,b=(a[0]+y[0][0],a[1]+y[0][1]),(b[0]+y[1][0],b[1]+y[1][1])
+                            if HZ and any(z_.contains(Point((a[0]+b[0])/2,(a[1]+b[1])/2)) for z_ in HZ): continue
                     c=((a[0]+b[0])/2,(a[1]+b[1])/2)
-                    if o.own(*c) and not shapely.contains_xy(CZ,*c) and inS(*c): o.seg(2,a,b,wd,WHITE,r)
+                    if o.own(*c) and not shapely.contains_xy(CZ,*c) and not shapely.contains_xy(RZ,*c) and inS(*c):
+                        if shapely.contains_xy(DB,*c):
+                            q=.1/max(.01,math.dist(a,b)); w_=((a[1]-b[1])*q,(b[0]-a[0])*q); a,b=(1.15*a[0]-.15*b[0],1.15*a[1]-.15*b[1]),(1.15*b[0]-.15*a[0],1.15*b[1]-.15*a[1])
+                            for v in(1,-1): o.seg(2,(a[0]+v*w_[0],a[1]+v*w_[1]),(b[0]+v*w_[0],b[1]+v*w_[1]),.1,WHITE,r)
+                        else: o.seg(2,a,b,wd,WHITE,r)
         # roundels, arrows, patches, covers
         lim=str(t.get('maxspeed','20 mph'))
         if main and lim.startswith('20') and L>45 and hsh(id_,9)<.22:
@@ -164,13 +187,40 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
     for q in sv.islands((x0-20,y0-20,x0+270,y0+270)):
         c_,s_=math.cos(q['h']),math.sin(q['h']); P=lambda u,v:(q['x']+c_*u-s_*v,q['y']+s_*u+c_*v); l,w=q['len']/2,q['wid']/2
         for d in(1,-1):
-            if shapely.distance(CZ,Point(q['x'],q['y']))<14: continue      # zig-zags run here
+            if q['s'] is None or shapely.distance(CZ,Point(q['x'],q['y']))<14: continue      # zig-zags run here, or laid by hand
             for sg in(1,-1): path([P(d*(l+.5+k*2),sg*(w*(1-k/5)+.1)) for k in range(6)],.1,WHITE)
             for k in range(1,5): v=w*(1-(k-.3)/5); path([P(d*(l+.4+k*2-.9),-v),P(d*(l+.4+k*2-.2),v)],.15,WHITE)
         for sg in(1,-1): path([P(u,sg*(w+.22)) for u in np.linspace(-l,l,4)],.1,WHITE)
+    for k_,r,i0,i1,q in side:
+        sg=1 if q==0 else -1; ks=range(i0,i1+1); W2=lambda i,o:tuple(r.P[i]+r.N[i]*o)
+        if k_=='h':                                              # broken edges, and strokes across that lean with the traffic
+            hw_=r.hat[i0]/2;
+            def E(u,f):
+                a=int(min(u,i1-1)); t=u-a; g=min(1,(u-i0+.8)/5,(i1-u+.8)/5); p=np.array(W2(a,r.pm[a]+f*hw_*g))*(1-t)+np.array(W2(a+1,r.pm[a]+f*hw_*g))*t; return (p[0],p[1])
+            for f in(1,-1):
+                for u in np.arange(i0,i1-1,3.): path([E(u,f),E(min(i1,u+1.),f),E(min(i1,u+2.),f)],.1,WHITE)
+            for u in np.arange(i0+1,i1-1,1.5): path([E(u,-1),E(min(i1,u+hw_*.75),1)],.15,WHITE)
+            continue
+        edge=lambda i:sg*(r.g[q][i]+r.d[q][i]-(2.0 if k_=='b' else 3.0 if k_=='r' else 1.45)); ok=lambda i:k_ in 'ck' or not r.mouth[q][max(0,i-2):i+3].any()
+        for i in range(i0,i1):
+            a,b=np.array(W2(i,edge(i))),np.array(W2(i+1,edge(i+1)))
+            if not ok(i): continue
+            if k_=='b': path([a,a*.45+b*.55],.09,WHITE)
+            elif k_=='r' or not shapely.contains_xy(CG,*a):
+                path([a,b],.14,WHITE)
+                if k_ in 'kr':
+                    f=lambda j,v:np.array(W2(j,edge(j)+sg*v)); wd_=2.6 if k_=='r' else 1.15; o.poly(0,[f(i,.1),f(i+1,.1),f(i+1,.1+wd_),f(i,.1+wd_)],MAROON,128)
+        if k_ in 'ck':                                           # cycle symbols, read along the lane
+            for i in range(i0+6,i1-3,45):
+                if not ok(i): continue
+                f=1 if q==0 else -1; C=lambda u,v:tuple(np.array(W2(i,edge(i)+sg*.72))+f*(np.array([r.N[i][1],-r.N[i][0]])*v+np.array(r.N[i])*-u)); L_=lambda *z:path([C(*t) for t in z],.07,WHITE)
+                for cx in(-.36,.36): L_(*[(cx+.23*math.cos(t),.55*math.sin(t)) for t in np.linspace(0,2*math.pi,13)])
+                L_((-.36,0),(-.14,.75),(.24,.75),(.02,0),(-.36,0)); L_((.02,0),(-.18,1.0)); L_((.36,0),(.22,1.05),(.34,1.1)); L_((-.27,1.0),(-.09,1.0))
+        if k_=='b':
+            for i in(i0,i1): path([W2(i,edge(i)),W2(i,edge(i)+sg*1.75)],.09,WHITE)
     # ---- mouths
     for m in M:
-        if m['rank']<2 or signalled(m['x'],m['y'],12): continue
+        if m['rank']<2 or signalled(m['x'],m['y'],12) or mini_at(m['x'],m['y'],1) or math.hypot(m['x']-MANOR.NOGIVE[0],m['y']-MANOR.NOGIVE[1])<MANOR.NOGIVE[2]: continue
         h=m['h']; c,q=math.cos(h),math.sin(h); w=m['w']; lx,ly=q,-c     # l: left of a driver coming out
         at=lambda u,v:(m['x']+c*u+lx*v,m['y']+q*u+ly*v)
         def row(u,v0,v1,on,gap,wd):
@@ -184,16 +234,29 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
             if m['mrank']>=5 and hsh(m['link'],77)<.35:              # the triangle
                 T=[at(5.2,H/2-.62),at(5.2,H/2+.62),at(2.6,H/2)]; T=[at(6.2,H/2-.62),at(6.2,H/2+.62),at(2.9,H/2)] 
                 for a in range(3): o.seg(2,T[a],T[(a+1)%3],.16,WHITE,100)
-    for q in minis:                                          # mini-roundabout: a white dome and three arrows
-        c=q.centroid; r=min(2.,max(.8,math.sqrt(q.area/math.pi)*.75)); n=24; E=lambda a,f:(c.x+math.cos(a)*f,c.y+math.sin(a)*f)
+    dash=lambda ps,on,gap,wd: [o.seg(2,*[(p.x,p.y) for p in(g.interpolate(u),g.interpolate(min(g.length,u+on)))],wd,WHITE,205) for g in[LineString(ps)] for u in np.arange(0,g.length-.2,on+gap)]
+    for m in RM:
+        for q in m['gl']: L=LineString(q); g=max(1,round((L.length-.5+.35)/.95)); w=(L.length-.5+.35)/g-.35; q0=L.interpolate(.25); dash([(q0.x,q0.y),q[-1]] if len(q)<3 else q,w,.35,.3)
+        for k,q in m['ln']:
+            if k=='c': dash(q,4,2,.13)
+            if k=='e': dash(q,3,0,.12)
+            if k=='h':
+                L=LineString([p[:2] for p in q]); us=[L.project(Point(p[:2])) for p in q]; hw_=lambda u:float(np.interp(u,us,[p[2] for p in q]))
+                E=lambda u,f:pt(L,u,f*hw_(u)); vs=np.linspace(0,L.length,max(2,int(L.length/1.5)+1))
+                for f in(1,-1): [o.seg(2,E(a,f),E(b,f),.12,WHITE,200) for a,b in zip(vs,vs[1:])]
+                for u in np.arange(.8,L.length-.6,1.5):
+                    if hw_(u)>.22: o.seg(2,E(u,-1),E(min(L.length,u+.7),1),.16,WHITE,200)
+    for q in [(*m['c'],m['r'],m['turn']) for m in RM]+[(q.centroid.x,q.centroid.y,min(2.,max(.8,math.sqrt(q.area/math.pi)*.75)),.5) for q in minis if not mini_at(q.centroid.x,q.centroid.y,-2)]:      # mini-roundabout: a white dome and three arrows
+        r=q[2]; c=Point(q[:2]); n=28; E=lambda a,f:(c.x+math.cos(a)*f,c.y+math.sin(a)*f)
         for k in range(n): a,b=2*math.pi*k/n,2*math.pi*(k+1)/n; o.tri(2,[(c.x,c.y),E(a,r),E(b,r)],WHITE,230)
-        R=r+1.15
+        R=r+.8
         for j in range(3):
-            a0=2*math.pi*j/3+.5
-            for k in range(5): a,b=a0-k*.75/5,a0-(k+1)*.75/5; o.seg(2,E(a,R),E(b,R),.18,WHITE,200)
-            a=a0-.75; o.tri(2,[E(a,R-.38),E(a,R+.38),E(a-.75/R,R)],WHITE,200)
+            a0=2*math.pi*j/3+q[3]; sw=1.25
+            for k in range(8): a,b=a0-k*sw/8,a0-(k+1)*sw/8; o.seg(2,E(a,R),E(b,R),.06+.02*k,WHITE,200)
+            a=a0-sw; o.tri(2,[E(a,R-.38),E(a,R+.38),E(a-.75/R,R)],WHITE,200)
     # ---- signals
     for x,y,h,gr,w in stop: o.rect(2,x,y,h,.3,w-.15,WHITE,200,False)
+    MANOR.paint(o,WHITE)
     for i in near:                                           # arrows in the lanes before a stop line
         id_,t,g,*_=s.links[i]
         if s.hw[i] not in MAINHW: continue
@@ -218,14 +281,14 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
         else:
             for sg in(1,-1):
                 for k in range(int(ln/.6)): o.rect(3,*P(sg*w/2,-ln/2+.3+k*.6),h,.1,.1,STUD,128)
-            if ln<16 and hsh(x,y)<.8:
+            if ln<16 and hsh(x,y)<.8 and math.hypot(x-MANOR.QUIET[0],y-MANOR.QUIET[1])>MANOR.QUIET[2]:
                 for sg in(1,-1): q=P(0,sg*(ln/2-.75)); o.text(q[0],q[1],h-sg*math.pi/2,'LOOK RIGHT',.32,min(w-.3,2.3),WHITE,200)
         if free:
             for sg in(1,-1):
                 for vv,amp in((-ln/2+.35,.32),(ln/2-.67,.32),(-.16,.32)):
                     for k in range(6):
                         a=sg*(w/2+(1.6 if not sig else 3.2)+k*2.15); b=a+sg*2.; v0,v1=(0,amp) if k%2 else (amp,0); p0,p1=P(a,vv+v0),P(b,vv+v1)
-                        if inS(*p0) and inS(*p1): o.seg(2,p0,p1,.1,WHITE,190)
+                        if inS(*p0) and inS(*p1) and not mini_at(*p1,-1.2): o.seg(2,p0,p1,.1,WHITE,190)
     # ---- bus cages
     for p in poles:
         x,y,h,cg=p[3],p[4],p[5],p[13]
@@ -236,17 +299,50 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
         k=a
         while k<b-.4:
             e=min(b,k+1.); m=(k+e)/2
-            if abs(m-tx)>2.6 and ok(P(m,W)): o.seg(2,P(k,W),P(e,W),.1,YELLOW,210)
+            if ok(P(m,W)): o.seg(2,P(k,W),P(e,W),.1,YELLOW,210)
             if ok(P(m,.45)): o.seg(2,P(k,.32),P(min(b,k+2),.32),.2,YELLOW,210)
             k+=2.
         for u in(a,b):
             for v in(.55,1.55,2.45):
                 if ok(P(u,v+.25)): o.seg(2,P(u,v),P(u,v+.6),.1,YELLOW,210)
-        q=P(tx,W-.32)
-        if ok(q): o.text(q[0],q[1],h-math.pi/2,'BUS STOP',.62,4.4,YELLOW,215)
+        for u,t_,wd_ in((tx+1.05,'BUS',1.75),(tx-1.05,'STOP',2.1)):       # two rows across the lane, read by whoever drives up (Mapillary 587626826030537)
+            q=P(u,W/2+.1)
+            if ok(q): o.text(q[0],q[1],h,t_,1.55,wd_,YELLOW,215)
+    RIM=[Polygon(q).buffer(11) for q,_ in GP._R]                # nobody is led across a large ring
+    for x,y,h,tx,ht,wd in GP.WORDS: o.text(x,y,h,tx,ht,wd,WHITE,190)
+    for c in GP.DASHED:
+        g=LineString(c)
+        for k in range(int(g.length/1.2)):
+            p,q=g.interpolate(k*1.2).coords[0],g.interpolate(k*1.2+.6).coords[0]
+            if o.own((p[0]+q[0])/2,(p[1]+q[1])/2): o.seg(2,p,q,.1,WHITE,190)
+    for a,b,wd,gap,*off in GP.BOXES:                                # yellow boxes
+        L=math.hypot(b[0]-a[0],b[1]-a[1]); u=((b[0]-a[0])/L,(b[1]-a[1])/L); q=Polygon([a,b,(b[0]-u[1]*wd,b[1]+u[0]*wd),(a[0]-u[1]*wd,a[1]+u[0]*wd)]).intersection(box(*a,*a).buffer(99) if off else S.buffer(-.3))
+        if not q.intersects(box(x0,y0,x0+250,y0+250)): continue
+        lines=[LineString(q.exterior.coords)]
+        for sg in(1,-1):
+            for k in range(-int(wd/gap)-1,int((L+wd)/gap)+2):
+                e=k*gap; lines.append(LineString([(a[0]+u[0]*e,a[1]+u[1]*e),(a[0]+u[0]*(e+sg*wd)-u[1]*wd,a[1]+u[1]*(e+sg*wd)+u[0]*wd)]).intersection(q))
+        for n,l in enumerate(lines):
+            c=list(l.segmentize(3.).coords) if l.geom_type=='LineString' and not l.is_empty else []
+            for p,r in zip(c,c[1:]):
+                if o.own((p[0]+r[0])/2,(p[1]+r[1])/2): o.seg(2,p,r,.15 if n==0 else .1,YELLOW,205)
     # ---- yellow lines beside the kerb, gullies
     kr=S.intersection(box(x0-3,y0-3,x0+253,y0+253)) if not S.is_empty else S
-    cell=box(x0,y0,x0+250,y0+250); noy=shapely.union_all([p for e,p in GP.along(GP.NOYELLOW)]); eds=[(e,p) for e,p in GP.along(GP.EDGE) if p.intersects(cell)]
+    cell=box(x0,y0,x0+250,y0+250); noy=shapely.union_all([p for e,p in GP.along(GP.NOYELLOW)]); yy=shapely.union_all([p for e,p in GP.along(GP.YESYELLOW)]); shapely.prepare(yy); rd=shapely.union_all([p for e,p in GP.along(GP.REDROUTE)]); shapely.prepare(rd); eds=[(e,p) for e,p in GP.along(GP.EDGE) if p.intersects(cell)]
+    for (e,p),(_,wide) in zip(GP.along(GP.ADVISORY,5.),GP.along(GP.ADVISORY,14)):                      # advisory cycle lane: 4 m of line, 2 m of gap, a cycle every 60 m
+        if not wide.intersects(cell): continue
+        for ls in shapely.get_parts(shapely.intersection(S.buffer(-e[4],quad_segs=3).simplify(.03).boundary,p)):
+            if ls.geom_type!='LineString' or ls.length<8: continue
+            for k in range(int(ls.length/6)):
+                a,b=(np.array(ls.interpolate(k*6+z).coords[0]) for z in(0,4))
+                if not o.own(*((a+b)/2)) or shapely.contains_xy(CZ,*((a+b)/2)): continue
+                o.seg(2,a,b,.1,WHITE,200)
+                if k%10!=4: continue
+                t=(b-a)/4; n=np.array([-t[1],t[0]]); m=(a+b)/2
+                if not S.contains(Point(m+n*1.2)) or S.boundary.distance(Point(m+n*.8))>S.boundary.distance(Point(m-n*.8)): n=-n        # n: towards the kerb
+                t=np.array([n[1],-n[0]]); C=lambda u,v:m+n*(.72-u)+t*v; L_=lambda *z:[o.seg(2,C(*i),C(*j),.07,WHITE,195) for i,j in zip(z,z[1:])]
+                for cx in(-.36,.36): L_(*[(cx+.23*math.cos(w),.55*math.sin(w)) for w in np.linspace(0,2*math.pi,13)])
+                L_((-.36,0),(-.14,.75),(.24,.75),(.02,0),(-.36,0)); L_((.02,0),(-.18,1.0)); L_((.36,0),(.22,1.05),(.34,1.1)); L_((-.27,1.0),(-.09,1.0))
     for e,p in eds:                                             # solid white line of a cycle lane
         for ls in shapely.get_parts(shapely.intersection(S.buffer(-e[4],quad_segs=3).simplify(.03).boundary,p)):
             if ls.geom_type!='LineString' or ls.length<8: continue
@@ -272,14 +368,16 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
                 town=s.town_at(j); nm=s.links[j][1].get('name','x'); dm=min((math.hypot(m['x']-x,m['y']-y) for m in M if m['rank']>=2),default=99)
                 yes=town>.45 or dm<11 or (hw in MAINHW and hsh(sum(map(ord,nm)),round(s.links[j][0]))<.45)
                 if yes and len(slots) and dm>8 and np.hypot(slots[:,0]-x,slots[:,1]-y).min()<4.2: yes=False
-                if yes: o.seg(2,c[k],c[k+1],.055,YELLOW,int(hsh(sum(map(ord,nm)),3)*255))
+                yes=yes or shapely.contains_xy(yy,x,y) or any(math.hypot(x-a,y-b)<q for a,b,q in MANOR.YELLOW)
+                rr=shapely.contains_xy(rd,x,y) and (hw in MAINHW or dm<9)
+                if yes or rr: o.seg(2,c[k],c[k+1],.055,RED if rr else YELLOW,int(hsh(sum(map(ord,nm)),3)*255))
     # ---- blister paving where the kerb is down, covers in the footway
     for m in M:
         if m['rank']<2: continue
         for x,y,r in dr:
             if math.hypot(x-m['x'],y-m['y'])>m['w']/2+5.5 or r>1.2: continue
             a=math.atan2(y-(m['y']+math.sin(m['h'])*1.6),x-(m['x']+math.cos(m['h'])*1.6)); 
-            if hsh(m['link'],m['end'],5)<.7: o.rect(1,x+math.cos(a)*.62,y+math.sin(a)*.62,a,.8,2.,TACT,128,foot=True,seg=9)
+            if hsh(m['link'],m['end'],5)<.7 and not any(q.contains(Point(x,y)) for q in RIM): o.rect(1,x+math.cos(a)*.62,y+math.sin(a)*.62,a,.8,2.,TACT,128,foot=True,seg=9)
     for c in cross:
         x,y,h,w,ln=c[:5]
         for sg in(1,-1):

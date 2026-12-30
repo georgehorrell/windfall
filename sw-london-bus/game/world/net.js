@@ -1,5 +1,5 @@
 /* The road network: stops, signals, crossings, traffic lanes, street furniture and parking slots. Baked by tools/net_*.py; data and API described in data/net/README.md. */
-import { once } from '../core/data.js';
+import { once, gzJson } from '../core/data.js';
 import { Line, CELL, hash2 } from '../core/geo.js';
 const TURN = ['s', 'l', 'r', 'u'], YIELD = ['none', 'give', 'oncoming', 'signal', 'ring'];
 const AMBER = 3, ALLRED = 2, REDAMBER = 2, PEDGO = 7, PEDCLEAR = 6;
@@ -33,6 +33,7 @@ class Signal {
       return this.phase === 'r' && this.t > 1 ? this.t < 1 + PEDGO ? 'g' : 'f' : 'r';
     }
     if (group === 'p') { const u = this.now - this.pedAt; return !this.ped || u < 1 ? 'r' : u < 1 + PEDGO ? 'g' : u < 1 + PEDGO + PEDCLEAR ? 'f' : 'r'; }
+    if (group === 'x') { const u = (this.now - this.pedAt + this.cycle) % this.cycle, r = 1 + PEDGO + PEDCLEAR; return u < r ? 'r' : u < r + REDAMBER ? 'ra' : u >= this.cycle - AMBER ? 'a' : 'g'; }      // a way out of a signalled roundabout: red while people cross
     const u = this.now - this.start[group]; if (!(u >= 0)) return 'r';
     return u < REDAMBER ? 'ra' : u < REDAMBER + this.green[group] ? 'g' : u < REDAMBER + this.green[group] + AMBER ? 'a' : 'r';
   }
@@ -40,6 +41,7 @@ class Signal {
   wait(group) {
     if (this.state(group) === 'g') return 0;
     if (this.kind === 'crossing') return this.phase === 'ra' ? REDAMBER - this.t : this.phase === 'r' ? 1 + PEDGO + PEDCLEAR + REDAMBER - this.t : AMBER - this.t + 1 + PEDGO + PEDCLEAR + REDAMBER;
+    if (group === 'x') return (this.pedAt + 1 + PEDGO + PEDCLEAR + REDAMBER - this.now + this.cycle) % this.cycle;
     return (this.start[group] + REDAMBER - this.now + this.cycle) % this.cycle;
   }
 }
@@ -68,6 +70,7 @@ const crosses = (P, Q, r) => {                                       // do two s
 
 export async function create(ctx) {
   const ix = await once('data/net/index.json.gz'), T = ix.tile, have = new Set(ix.tiles), tiles = new Map();
+  const places = once('assets/furniture/places.json.gz').catch(() => ({})), placed = new Map();                // what photographs show at single spots stands in for the guesses, by cell: { clear: [[x, y, r]], keep: [kinds that stay], items: [[kind, x, y, h, {}]] }
   const signals = ix.signals.map((d, i) => new Signal(d, i));
   const crossings = ix.crossings.map(([x, y, h, width, len, sg, signal], id) => {
     const c = { id, x, y, h, width, len, kind: sg ? 'signal' : 'zebra', signal: signal < 0 ? null : signal, busy: false };
@@ -88,19 +91,21 @@ export async function create(ctx) {
 
   // ---- lanes, tile by tile
   const lanes = new Map(), grid = new Map(), G = 100, waiting = new Map();
-  const put = l => { const p = l.line.p, seen = new Set(); for (let s = 0; ; s = Math.min(l.line.length, s + 40)) { const a = l.line.at(s), k = Math.floor(a.x / G) + '_' + Math.floor(a.y / G); if (!seen.has(k)) { seen.add(k); (grid.get(k) || grid.set(k, []).get(k)).push(l); } if (s >= l.line.length) break; } };
+  const put = l => { const p = l.line.p, seen = new Set(); for (let s = 0; ; s = Math.min(l.line.length, s + 40)) { const a = l.line.at(s), k = Math.floor(a.x / G) + '_' + Math.floor(a.y / G); if (!seen.has(k)) { seen.add(k); const g = grid.get(k) || grid.set(k, []).get(k); let i = g.length; while (i && g[i - 1].id > l.id) i--; g.splice(i, 0, l); } if (s >= l.line.length) break; } };
   const TID = 65536;
-  function join(a, [b, t, y, prio]) {                                // a turn lane, once both ends are in
-    const B = lanes.get(b); if (!B) { (waiting.get(b) || waiting.set(b, []).get(b)).push([a, [b, t, y, prio]]); return; }
-    const id = (a.id + 1) * TID + b, l = { id, line: curve(a.line, B.line), next: [b], limit: Math.min(a.limit, B.limit), width: Math.min(a.width, B.width), kind: 'turn', name: B.name, cls: a.cls, turn: TURN[t], yield: YIELD[y], prio, signal: null, crossings: [], stops: [], left: null, right: null, oneway: true, route: a.route && B.route, from: a.id, to: b, _c: null };
+  const path = p => { const o = []; let x = 0, y = 0; for (let i = 0; i < p.length; i += 2) o.push((x += p[i]) / 100, (y += p[i + 1]) / 100); return o; };                // drawn turns: centimetres, first point then steps
+  function join(a, [b, t, y, prio, pts]) {                                // a turn lane, once both ends are in
+    const B = lanes.get(b); if (!B) { (waiting.get(b) || waiting.set(b, []).get(b)).push([a, [b, t, y, prio, pts]]); return; }
+    const id = (a.id + 1) * TID + b, l = { id, line: pts ? new Line(path(pts)) : curve(a.line, B.line), next: [b], limit: Math.min(a.limit, B.limit), width: Math.min(a.width, B.width), kind: 'turn', name: B.name, cls: a.cls, turn: TURN[t], yield: YIELD[y], prio, signal: null, crossings: [], stops: [], left: null, right: null, oneway: true, route: a.route && B.route, from: a.id, to: b, _c: null };
     if (y === 3 || y === 2) l.signal = a.signal;
     Object.defineProperty(l, 'conflicts', { get: () => l._c || (l._c = conflicts(l)) });
-    lanes.set(id, l); a.next.push(id); B.prev.push(id); put(l);
+    lanes.set(id, l); a.next.push(id); a.next.sort((p, q) => a.rank.indexOf(p) - a.rank.indexOf(q)); B.prev.push(id); B.prev.sort((p, q) => p - q); put(l);      // the order of the data, whichever tile came first
+    const m = l.line.at(l.line.length / 2); for (const o of near(m.x, m.y, l.line.length / 2 + 40)) if (o.kind === 'turn') o._c = o._cf = null;      // pairs found before this turn was here (_cf: the list of traffic_sim.js)
   }
   function conflicts(l) {
     const out = [], x = l.line.at(l.line.length / 2), seen = new Set();
     for (const o of near(x.x, x.y, l.line.length / 2 + 12)) if (o.kind === 'turn' && o !== l && !seen.has(o.id) && o.from !== l.from) { seen.add(o.id); if (o.to === l.to || crosses(l.line.p, o.line.p, .9)) out.push(o.id); }
-    return out;
+    return out.sort((p, q) => p - q);
   }
   function near(x, y, r) {
     const out = new Set(), a = Math.floor((x - r) / G), b = Math.floor((x + r) / G), c = Math.floor((y - r) / G), d = Math.floor((y + r) / G);
@@ -109,14 +114,14 @@ export async function create(ctx) {
   }
   function tile(tx, ty) {
     const k = tx + '_' + ty; if (!have.has(k)) return Promise.resolve(null);
-    if (!tiles.has(k)) tiles.set(k, once(`data/net/t_${k}.json.gz`).then(d => {
+    if (!tiles.has(k)) tiles.set(k, gzJson(`data/net/t_${k}.json.gz`).then(d => {
       const furn = new Map(), park = new Map();
       for (const [cx, cy, items] of d.furn) furn.set(cx + '_' + cy, items.map(([kind, x, y, h, o]) => ({ kind, x, y, h, ...o })));
       for (const [cx, cy, items] of d.park) park.set(cx + '_' + cy, items.map(([x, y, h, kd, L]) => ({ x: x / 10, y: y / 10, h, kind: ['kerb', 'bay', 'drive'][kd], len: L / 10 })));
       const add = [];
       for (const [id, ni, cls, limit, w, fl, left, right, q, next, sig, cr, st] of d.lanes) {
         const p = new Array(q.length); for (let i = 0; i < q.length; i++) p[i] = i < 2 ? q[i] : p[i - 2] + q[i]; for (let i = 0; i < p.length; i++) p[i] /= 10;
-        const l = { id, line: new Line(p), next: [], prev: [], limit, width: w / 10, kind: 'road', name: d.names[ni], cls, turn: null, yield: 'none', prio: 3, oneway: !!(fl & 1), route: !!(fl & 2), ring: !!(fl & 4), left: left < 0 ? null : left, right: right < 0 ? null : right,
+        const l = { id, line: new Line(p), next: [], rank: next.map(n => (id + 1) * TID + n[0]), prev: [], limit, width: w / 10, kind: 'road', name: d.names[ni], cls, turn: null, yield: 'none', prio: 3, oneway: !!(fl & 1), route: !!(fl & 2), ring: !!(fl & 4), left: left < 0 ? null : left, right: right < 0 ? null : right,
           signal: null, signals: [], crossings: (cr || []).map(([i, s]) => ({ id: i, s: s / 10 })), stops: (st || []).map(([key, s]) => ({ key, s: s / 10 })), conflicts: [] };
         if (sig) { l.signals = sig.map(([id, group, s]) => ({ id, group, s: s / 10 })); l.signal = l.signals[0]; }
         lanes.set(id, l); put(l); add.push([l, next]);
@@ -131,6 +136,7 @@ export async function create(ctx) {
   const ensure = (x, y, r = 350) => { const a = []; for (let i = Math.floor((x - r) / T); i <= Math.floor((x + r) / T); i++) for (let j = Math.floor((y - r) / T); j <= Math.floor((y + r) / T); j++) a.push(tile(i, j)); return Promise.all(a); };
 
   const net = {
+    minis: ix.minis || [],                                               // mini-roundabouts: x, y, radius of the dome, post = radius of a bollard on it
     signals, crossings, lanes, ensure, lanesNear: near, lane: id => lanes.get(id),
     stops: id => R[id] ? R[id].stops : [],
     poles: (cx, cy) => poleCells.get(cx + '_' + cy) || [], allPoles: poles,
@@ -138,7 +144,12 @@ export async function create(ctx) {
     nextCrossing(id, s) { const r = R[id], a = r && after(r.cross, s); return a && a.s - s < 400 ? { s: a.s, dist: a.s - s, crossing: a.crossing } : null; },
     routeSignals: id => R[id].sig, routeCrossings: id => R[id].cross,
     laneAt(x, y, h, r = 4) { let b = null, bd = r; for (const l of near(x, y, r)) { const n = l.line.nearest(x, y), d = Math.abs(n.off) + (h === undefined ? 0 : Math.abs(wrap(l.line.smoothHeading(n.s, 2) - h)) * 4); if (d < bd) { bd = d; b = { lane: l, s: n.s, off: n.off }; } } return b; },
-    async furniture(cx, cy) { const t = await cellTile(cx, cy); return t && t.furn.get(cx + '_' + cy) || []; },
+    placed: true,                                                        // furniture() already holds places.json.gz: do not add it again
+    async furniture(cx, cy) {
+      const k = cx + '_' + cy, own = (await places)[k], t = await cellTile(cx, cy), net = t && t.furn.get(k) || []; if (!own) return net;
+      if (!placed.has(k)) placed.set(k, net.filter(o => (own.keep || []).includes(o.kind) || !(own.clear || []).some(c => (c[0] - o.x) ** 2 + (c[1] - o.y) ** 2 < c[2] ** 2)).concat((own.items || []).map(([kind, x, y, h, e]) => ({ kind, x, y, h, ...e }))));
+      return placed.get(k);
+    },
     async parking(cx, cy) { const t = await cellTile(cx, cy); return t && t.park.get(cx + '_' + cy) || []; },
     update(dt, time) {
       for (const s of signals) { let busy = false; if (s.kind === 'crossing') for (const c of bySignal.get(s.id) || []) busy ||= c.busy; s.tick(time, dt, busy); }

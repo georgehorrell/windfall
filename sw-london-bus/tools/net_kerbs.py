@@ -5,6 +5,7 @@ Bays lie outside the running lanes; an island pushes the lanes and the kerbs apa
 import math,json,gzip,os
 import numpy as np, shapely, shapely.ops
 from shapely.geometry import LineString,Polygon,Point
+from net_minis import MINIS
 DEPTH=2.1                                                         # of a bay inside the kerb
 def tab(t): return np.array([[float(v) for v in q.split(':')] for q in t.split()]).T
 # measured on the vertical photographs (0.2 m a pixel) straightened along the line: s:metres from the line to the kerb, left and right
@@ -50,9 +51,15 @@ MORE=[[(1672.6, 3277.4), (1673.6, 3271.7), (1675.1, 3266.7), (1676.1, 3259.6), (
  [(3388.6,-5802.6),(3392.6,-5802.6),(3393.6,-5812.4),(3390.6,-5812.4)],
  [(2203.4,1880.8),(2208.6,1880.2),(2207.4,1876.6),(2204.2,1873.6)],[(1608.2,5),(1615.7,5),(1615.7,-22),(1608.2,-22)]]
 # refuges longer than a pair of bollards needs, drawn from the air photo: middle line, half width
-LONG=[([(40.45,1696.9),(40.0,1704.0)],.62),([(2155.6,-3882.1),(2162.6,-3879.7)],.45)]
+LONG=[([(6003.6,3928.6),(6010.4,3937.8)],1.0),([(5974.5,3916.4),(5985.5,3917.0)],.6),([(40.45,1696.9),(40.0,1704.0)],.62),([(2155.6,-3882.1),(2162.6,-3879.7)],.45)]
 # pavement between the road and a forecourt, which the map runs together: Michelham Gardens stop, outbound; the corner house on Hill Street that stands forward
 FILL=[[(-143.19, 983.85), (-147.89, 993.35), (-152.87, 1004.26), (-150.77, 1005.21), (-141.17, 984.95)],[(1665.9, 3262.4), (1667.55, 3258.5), (1669.45, 3254.7), (1670.05, 3251.0), (1670.45, 3247.3), (1670.9, 3243.2), (1666.1, 3243.2), (1665.1, 3255.3)]]
+import net_manor_data as MANOR; MORE+=MANOR.MORE; FILL+=MANOR.FILL     # the crossroads in Teddington
+# the middle of a large roundabout as the air photo of 2008 shows it, and how much road there is round it at least: the map's ring is one narrow line
+ROUNDS=[(  # Manor Circus
+[(2923.1, 4192.6), (2921.7, 4193.6), (2920.2, 4194.4), (2918.6, 4194.9), (2916.8, 4195.1), (2914.9, 4194.9), (2913.1, 4194.5), (2911.3, 4193.7), (2909.6, 4192.7), (2908.1, 4191.4), (2906.8, 4189.9), (2905.8, 4188.2), (2905.0, 4186.4), (2904.6, 4184.6), (2904.4, 4182.7), (2904.6, 4180.9), (2905.1, 4179.3), (2905.9, 4177.8), (2906.9, 4176.4), (2908.3, 4175.4), (2909.8, 4174.6), (2911.4, 4174.1), (2913.2, 4173.9), (2915.1, 4174.1), (2916.9, 4174.5), (2918.7, 4175.3), (2920.4, 4176.3), (2921.9, 4177.6), (2923.2, 4179.1), (2924.2, 4180.8), (2925.0, 4182.6), (2925.4, 4184.4), (2925.6, 4186.3), (2925.4, 4188.1), (2924.9, 4189.7), (2924.1, 4191.2)],7.2),
+ (  # Richmond Circus
+[(2066, 3873.4), (2064.9, 3868.3), (2065.4, 3863.7), (2068.3, 3858.6), (2072.8, 3855.2), (2079, 3853.3), (2085.8, 3853.5), (2094.3, 3856.4), (2100, 3858.6), (2139.3, 3871.3), (2157.3, 3878.3), (2160.4, 3880.6), (2161.2, 3884), (2160.3, 3889), (2157.3, 3891.6), (2146.7, 3891), (2140, 3889.7), (2100, 3883.6), (2088.7, 3881.3), (2080.7, 3880.2), (2071.1, 3877.3)],7.9)]
 class Survey:
     NOSIG,SIG,DEPTH=NOSIG,SIG,DEPTH
     def __init__(v,routes):
@@ -61,16 +68,19 @@ class Survey:
         v.bays=list(BAYS)
         for sd,(S,K) in KERB.items():
             for i in range(0,len(S)-1,6): v.strips.append(v.band(sd,list(zip(S[i:i+7],K[i:i+7]))))
-        for s,o,l,w,lit,sign in ISL:
-            x,y,h=v.at(s,o); c,q=math.cos(h),math.sin(h); r=w/2-.02
+        gone={d for m in MINIS for d in m['drop']}
+        for s,o,l,w,lit,sign in [i for i in ISL if i[0] not in gone]+[(None,q,*q[3:]) for m in MINIS for q in m['isl']]:
+            x,y,h=v.at(s,o) if s is not None else o[:3]; c,q=math.cos(h),math.sin(h); r=w/2-.02
             v.isl.append(dict(x=x,y=y,h=h,len=l,wid=w,lit=lit,sign=sign,s=s,poly=LineString([(x-c*(l/2-r),y-q*(l/2-r)),(x+c*(l/2-r),y+q*(l/2-r))]).buffer(r,quad_segs=4)))
+            if s is None: continue
             for sd in(1,-1):                                      # room for a bus on either side
                 e=w/2+o*sd+4.05
                 if e>3.45: v.strips.append(v.band(sd,[(s-l/2-20,3.3),(s-l/2-4,e),(s+l/2+4,e),(s+l/2+20,3.3)]))
         v.side=[]
         for p,a,b,n in SIDE:
             v.strips.append(Polygon(p).buffer(0)); h=math.atan2(b[1]-a[1],b[0]-a[0]); v.side+=[(a[0]+(b[0]-a[0])*i/(n-1),a[1]+(b[1]-a[1])*i/(n-1),h) for i in range(n)]
-        v.strips+=[Polygon(p).buffer(0) for p in MORE]
+        v.strips+=[Polygon(p).buffer(0) for p in MORE+[q for m in MINIS for q in m['more']]]
+        v.strips+=[Polygon(p).buffer(w,quad_segs=8).difference(Polygon(p)) for p,w in ROUNDS]
         v.quiet=shapely.union_all([Polygon(p).buffer(2.6) for p,*_ in SIDE]); v.U=shapely.union_all([i['poly'] for i in v.isl]+[LineString(a).buffer(r,quad_segs=5) for a,r in LONG]+[Polygon(p).buffer(0) for p in FILL]); v.IT=shapely.STRtree([i['poly'] for i in v.isl])
     def kerb(v,sd,s): return float(np.interp(s,*KERB[sd]))
     def mid(v,C,h,sgn=1):

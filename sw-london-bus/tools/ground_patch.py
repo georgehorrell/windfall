@@ -1,6 +1,6 @@
 """Paves the ground behind the footway in cells that are baked already: slabs in front of shops and Richmond Station, tarmac and concrete at petrol stations.
 Only triangles inside those outlines change; kerbs, footways, carriageways, markings, water and shading textures are carried over as they are.
-Run it after every ground_bake.py: a cell baked anew has lost this paving. Outlines: tools/survey/ground_shops.json.gz (from ground_shops.py) and ground_forecourts.json.gz (petrol stations and their canopies, OpenStreetMap).
+Run it after every ground_bake.py: a cell baked anew has lost this paving. Outlines: tools/survey/ground_shops.json.gz (from ground_shops.py), ground_corners.json.gz (splayed corners, shops survey) and ground_forecourts.json.gz (petrol stations and their canopies, OpenStreetMap).
 usage: python3 tools/ground_patch.py FROM TO [cells]   (two folders of cells; every cell is written, unchanged ones byte for byte)
        then python3 tools/ground_patch_check.py FROM TO"""
 import sys,os,gzip,json,struct,math,shutil,collections,numpy as np,shapely
@@ -25,7 +25,7 @@ def write(h,V,T,ki,bi,mid,ras,web):
     h=list(h); h[1],h[2],h[3],h[4]=len(V),T.size,len(ki),len(bi); u1=lambda a:a.astype('u1').tobytes()
     return b''.join([struct.pack(H,*h),G.d16(V[:,0]),G.d16(V[:,1]),*[u1(V[:,k]) for k in(2,3,4,5)],G.hw(T.ravel()),G.d16(ki),G.d16(bi),mid,ras.tobytes(),web])
 def wanted():
-    rd=lambda n:json.load(gzip.open(os.path.join(G.ROOT,'tools/survey',n))); L=[]
+    rd=lambda n:json.load(gzip.open(os.path.join(G.ROOT,'tools/survey',n))); L=[(G.FLAGS,Polygon(q).buffer(0),a,'corner') for a,q in rd('ground_corners.json.gz')]         # splayed corners and set-back shopfronts; anything below wins over them
     for g,c in rd('ground_forecourts.json.gz'): L+=[(G.TARMAC,Polygon(g).buffer(0),0.,'petrol')]+[(G.CONC,Polygon(q).buffer(0),0.,'petrol') for q in c]
     for x0,y0,x1,y1,nx,ny,k in rd('ground_shops.json.gz')['shops']:
         l=math.hypot(x1-x0,y1-y0)+1e-9; u=np.array([x1-x0,y1-y0])/l*.3; a,b,n=np.array([x0,y0])-u,np.array([x1,y1])+u,np.array([nx,ny])
@@ -49,7 +49,7 @@ def cell(b,cx,cy,W,B):
     if not R: return None
     tr=STRtree(tp); hit=np.unique(tr.query(done,predicate='intersects')); hit=hit[yard[hit]]
     if not len(hit): return None
-    Y=shapely.union_all(tp[hit],grid_size=1/Q); R=[(k,p,a,w) for k,q,a,w in R for p in G.polys(shapely.intersection(q,Y,grid_size=1/Q)) if p.area>.15]
+    Y=shapely.union_all(tp[hit],grid_size=1/Q); R=[(k,p,a,w) for k,q,a,w in R for g in G.polys(q) for p in G.polys(shapely.intersection(g,Y,grid_size=1/Q)) if p.area>.15]
     if not R: return None
     U=shapely.union_all([r[1] for r in R]); left=Y.difference(U,grid_size=1/Q).intersection(U.buffer(1.2)); left=left if B.is_empty else left.difference(mv(B).buffer(.02)); near=STRtree([r[1] for r in R])
     for p in G.polys(shapely.set_precision(left.difference(Y.difference(U).buffer(-.55).buffer(.62)),1/Q)):      # narrow remnants between new and old paving go with them

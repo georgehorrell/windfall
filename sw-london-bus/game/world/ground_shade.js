@@ -19,6 +19,7 @@ const KINDS = [
   [3, 3.0, .88, .8, 1.35, 1.3, 1.17],      // 13 ashlar
   [8, .75, .92, 1.0, 1.0, 1.0, 1.0],       // 14 brick wall, courses 75 mm
   [1, 2.0, .55, .3, .28, .42, .36],        // 15 painted steel
+  [4, .8, .88, 1.2, .62, .92, 1.18],       // 16 granite setts
 ];
 const T0 = KINDS.map(k => `vec4(${k.slice(0, 4).map(v => v.toFixed(3))})`).join(','), T1 = KINDS.map(k => `vec3(${k.slice(4).map(v => v.toFixed(3))})`).join(','), NK = KINDS.length;
 /* Contrast of the photographed texture, by kind, raised to what ground-level photographs of London roads and pavements show; the mean brightness is kept. [gain, mean and variance of the layer's green] */
@@ -92,7 +93,7 @@ float gRough; vec3 gN; float gFlat; float gSoft, gBlade;`)
   m.customProgramCacheKey = () => 'ground5'; return m;
 }
 
-/* mode: 0 white, 1 yellow, 2 patch, 3 tar, 4 cover, 5 round cover, 6 gully, 7 buff blisters, 8 red blisters, 9 buff surfacing, 10 stud */
+/* mode: 0 white, 1 yellow, 2 patch, 3 tar, 4 cover, 5 round cover, 6 gully, 7 buff blisters, 8 red blisters, 9 buff surfacing, 10 stud, 11 maroon lane surfacing, 12 red route lines */
 export async function shadeDecals(ctx, U) {
   const iron = await tex('assets/ground/iron.webp', { repeat: false, aniso: 4 }), m = new THREE.MeshStandardMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -40 }); m.roughness = 1; m.defines.FX_WET = 1;
   m.onBeforeCompile = s => {
@@ -109,11 +110,13 @@ uniform highp sampler2DArray uAlb, uNrm; uniform sampler2D uNoise, uIron; unifor
 { float k = floor(vD.x + .5); vec4 n1 = texture2D(uNoise, vW * .11), n2 = texture2D(uNoise, vW * .9); vec3 a = vec3(1.), g = texture(uAlb, vec3(vW / 1.9, 0.)).rgb; float al = 1., ro = .7, r = vD.w;
   if (k < 1.5) {                                                         // thermoplastic: cracked, scuffed, thin over the stones
     float lum = g.r / .16; a = k < .5 ? vec3(.62, .61, .57) : mix(vec3(.49, .43, .25), vec3(.44, .35, .14), fract(r * 3.7) * .6 + n1.a * .4); a *= .72 + .28 * smoothstep(.2, .8, n1.r); a *= .9 + .12 * lum;
-    float w = (k < .5 ? .22 : .27) + (1. - r) * .3 + (n1.g - .5) * .5 + max(n1.b - .55, 0.) * .7; al = smoothstep(w - .1, w + .1, n2.g * .55 + n1.b * .3 + .32 / max(lum, .5) * .55); ro = .62;
+    float w = (k < .5 ? .22 + (1. - r) * .3 : .12 + (1. - r) * .16) + (n1.g - .5) * .5 + max(n1.b - .55, 0.) * .7; al = smoothstep(w - .1, w + .1, n2.g * .55 + n1.b * .3 + .32 / max(lum, .5) * .55); if (k > .5) al = max(al, .42); ro = .62;
   } else if (k < 2.5) { float h = fract(r * 5.3); a = texture(uAlb, vec3(vW / 1.6, h > .5 ? 1. : 0.)).rgb * .545 * (.3 + .95 * r) * mix(vec3(1.), vec3(.92, .96, 1.04), h); a *= .9 + .2 * n1.r; al = .94; ro = .9; }
   else if (k < 3.5) { a = vec3(.017, .017, .018); al = smoothstep(.12, .3, n2.r * .7 + n1.g * .3) * .85; ro = .38; }
   else if (k < 8.5) { float t = k > 6.5 ? 3. : k - 4.; vec2 uv = vD.yz; if (k > 6.5) uv = fract(vD.yz * vec2(2., 2.)); uv = clamp(uv, .004, .996); vec4 q = textureGrad(uIron, (uv + vec2(mod(t, 2.), floor(t / 2.))) * .5, dFdx(vD.yz) * .5, dFdy(vD.yz) * .5); a = q.rgb; al = q.a; ro = .5;
     if (k > 6.5) { a *= k > 7.5 ? vec3(.5, .2, .16) : vec3(.95, .8, .5); a *= .75 + .4 * n1.r; ro = .85; al = 1.; } else { a = mix(a, a * vec3(1.35, .95, .65), smoothstep(.5, .8, n1.b)); a *= .8 + .4 * n1.g; } }
+  else if (k > 11.5) { a = vec3(.74, .085, .08) * (.84 + .16 * smoothstep(.2, .8, n1.r)); float w = .27 + (1. - r) * .3 + (n1.g - .5) * .5 + max(n1.b - .55, 0.) * .7; al = smoothstep(w - .1, w + .1, n2.g * .55 + n1.b * .3 + .27); ro = .62; }      // red route lines
+  else if (k > 10.5) { a = texture(uAlb, vec3(vW / 1.9, 0.)).rgb * vec3(1.25, .62, .56) * (.85 + .3 * n1.r); al = .9 - .35 * smoothstep(.6, .85, n2.g * .6 + n1.b * .4); ro = .88; }      // maroon lane surfacing, worn
   else { a = k > 9.5 ? vec3(.5) : vec3(.35, .27, .16); }
   a *= mix(1., k < 1.5 ? .82 : .55, uWet); ro = mix(ro, ro * .4, uWet);
   gRough = clamp(ro, .06, 1.); diffuseColor = vec4(a, al); }`)

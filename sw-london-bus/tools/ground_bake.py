@@ -16,7 +16,7 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from net_common import World,load,xy,width,oneway,split,laneoff,ROOT
 import shapely.ops, ground_places as GP, ground_paint as GPA
 OUT=os.path.join(ROOT,'game/data/ground')
-ROAD,SERVICE,KERB,FLAGS,TOWN,TARMAC,BRICK,GRAVEL,LAWN,ROUGH,SOIL,BANK,CONC=range(13)
+ROAD,SERVICE,KERB,FLAGS,TOWN,TARMAC,BRICK,GRAVEL,LAWN,ROUGH,SOIL,BANK,CONC=range(13); SETTS=16
 MAINHW={'primary','secondary','trunk','tertiary','primary_link','trunk_link','secondary_link','tertiary_link'}
 CELL=250; TILE=12.5; Q=256
 def polys(g):
@@ -75,6 +75,19 @@ class Bake:
         f=os.path.join(ROOT,'tools/survey/lidar_gaps.json.gz')
         if os.path.exists(f): s.B+=[g for g in(Polygon(xy(b['parts'][0][9])).buffer(0) for b in json.load(gzip.open(f))['missing']) if not g.is_empty]        # houses in neither map, traced from the laser heights
         s.bt=STRtree(s.B)
+        s.paved={}; f=os.path.join(ROOT,'data/ground_fronts.json.gz')      # shops, pubs, offices 0; garages, fire stations, works 1: no garden in front
+        for x,y,k in json.load(gzip.open(f)) if os.path.exists(f) else []:
+            q=Point(x/10,y/10)
+            for i in s.bt.query(q,'intersects'): s.paved[shapely.to_wkb(s.B[i])]=k
+        s.fuel=[]; f=os.path.join(ROOT,'tools/survey/ground_forecourts.json.gz')      # petrol stations: tarmac up to the footway, concrete under the canopy, no kerbs inside
+        for g,c in json.load(gzip.open(f)) if os.path.exists(f) else []: s.fuel.append((Polygon(g).buffer(0),shapely.union_all([Polygon(q).buffer(0) for q in c]) if c else Polygon()))
+        s.shops=[]; f=os.path.join(ROOT,'tools/survey/ground_shops.json.gz')       # shopfronts of the buildings survey: paved from the wall to the kerb; houses that are none after all: a garden again
+        if os.path.exists(f):
+            z=json.load(gzip.open(f))
+            for x,y in z['houses']:
+                for i in s.bt.query(Point(x,y),'intersects'): s.paved.pop(shapely.to_wkb(s.B[i]),None)
+            for x0,y0,x1,y1,nx,ny,k in z['shops']:
+                L=math.hypot(x1-x0,y1-y0)+1e-9; u=np.array([x1-x0,y1-y0])/L*.3; a,b,n=np.array([x0,y0])-u,np.array([x1,y1])+u,np.array([nx,ny]); s.shops.append((Polygon([a-n*.4,b-n*.4,b+n*(k+.3),a+n*(k+.3)]),math.atan2(y1-y0,x1-x0)))
         s.links=[]; 
         for l in w.links.values():
             t=w.tags[l[3]]; s.links.append((l[0],t,LineString(xy(l[4])),l[1],l[2]))
@@ -172,12 +185,12 @@ class Bake:
         if not S.is_empty:
             ring=[s.links[int(i)][2] for i in s.lt.query(BB) if s.links[int(i)][1].get('junction') in('roundabout','circular')]
             if ring:
-                RU=shapely.union_all(ring)
+                RU=shapely.union_all(ring); loop=[p for p in shapely.get_parts(shapely.polygonize([shapely.node(RU)])) if p.area<220]; gap=[]      # a loop that small goes round a painted dome
                 for p in polys(S):
                     for hh in p.interiors:
                         q=Polygon(hh)
-                        if q.area<70 and q.distance(RU)<9 and q.buffer(5).contains(q) and RU.intersection(q.buffer(6)).length>q.length*.8: minis.append(q)
-                if minis: S=S.union(shapely.union_all([q.buffer(.05) for q in minis]))
+                        if q.area<70 and not q.intersects(s.w.sv.U) and q.distance(RU)<9 and q.buffer(5).contains(q) and RU.intersection(q.buffer(6)).length>q.length*.8: gap.append(q); minis+=[q] if q.area>5 and any(p.contains(q.centroid) for p in loop) else []
+                if gap: S=S.union(shapely.union_all([q.buffer(.05) for q in gap]))
         # round the corners of junction mouths, keep every real island
         def close(g,r,amax):
             Z=g.buffer(r,quad_segs=8).buffer(-r,quad_segs=8); add=[p for p in polys(Z.difference(g.buffer(.02))) if p.area<amax or p.area<14 and P and any(p.distance(q)<.05 for q in P)]
@@ -201,7 +214,7 @@ class Bake:
         named=[i for i in near if s.hw[i] not in('service','track')]
         NM=shapely.union_all([s.links[i][2].buffer(width(s.links[i][1])/2,cap_style='flat',quad_segs=4) for i in named]) if named else Polygon()
         SV=shapely.union_all(svc).difference(NM) if svc else Polygon()
-        S=S.simplify(.03)
+        S=S.simplify(.03); S=S.union(S.buffer(.2,join_style='mitre',mitre_limit=2).buffer(-.2,join_style='mitre',mitre_limit=2)).buffer(0)      # slits a hand wide in the carriageway, a kerb to the wheels, are closed
         K=S.buffer(.15,join_style='mitre',mitre_limit=2).difference(S)
         SK=S.union(K)
         fw=[]
@@ -229,8 +242,11 @@ class Bake:
         FE=F.boundary if not F.is_empty else None; plots=[]; used=deck
         BU=shapely.union_all(bi) if bi else Polygon()
         if FE is not None:
+            pav=[(g,s.paved[w]) for g in bi for w in[shapely.to_wkb(g)] if w in s.paved]
+            for k in(2,1,0): plots+=[(TARMAC if k else FLAGS,p,0.,128) for p in polys(shapely.union_all([g.buffer(4.5,join_style='mitre') for g,z in pav if z==k]).difference(BU).difference(deck)) if p.area>.5]
             for g in sorted(bi,key=lambda g:(round(g.centroid.x,1),round(g.centroid.y,1))):
-                if g.area<38 or g.area>5000 or not g.intersects(BB): continue
+                pk=s.paved.get(shapely.to_wkb(g))
+                if g.area<38 or g.area>5000 and pk is None or not g.intersects(BB): continue
                 c=g.centroid; d=g.distance(F); big=g.area>300
                 far=s.deep.contains(c)
                 if not .4<d<(24 if big or far else 15): continue      # Castelnau's villas stand far back
@@ -241,6 +257,10 @@ class Bake:
                 if not st: continue
                 h=hsh(c.x*10,c.y*10); u=hsh(c.x*10,c.y*10,77); ti=int(hsh(c.x,7)*255); ang=math.atan2(f[1],f[0]); p=st[0].simplify(.05); used=used.union(p); w=bb_-a; W_=np.hypot(*w); w=w/(W_+1e-9)
                 strip=lambda x0,x1,y0,y1:Polygon([a+w*x0-f*1.+f*y0,a+w*x1-f*1.+f*y0,a+w*x1-f*1.+f*y1,a+w*x0-f*1.+f*y1]).intersection(p)
+                if pk is not None:
+                    plots.append((TARMAC if pk else FLAGS,p,ang,128))
+                    if pk==2 and d>4: plots+=[(SOIL,q,ang,ti) for x0_,x1_ in((0,W_*.36),(W_*.64,W_)) for q in polys(strip(x0_,x1_,d-.6,d+4)) if q.area>.5]
+                    continue
                 deep=far and d>8                           # Castelnau: long front gardens, lawn and planting with a drive down one side
                 if deep: base=None if big and h<.35 else LAWN if u<.68 else GRAVEL if u<.82 else SOIL; plots.append((TARMAC if base is None else base,p,ang,ti))
                 elif big: plots.append((TARMAC if h<.42 else FLAGS if h<.6 else BRICK if h<.72 else LAWN,p,ang,ti)); base=None
@@ -257,6 +277,7 @@ class Bake:
                     for z in add: plots+=[(SOIL,q,ang,ti) for q in polys(z) if q.area>.3]
                     if add2 is not None: plots+=[(BRICK if u*31%1<.45 else FLAGS,q,ang,ti) for q in polys(add2) if q.area>.3]
                     if deep and base is not None and W_>5.5 and h<.7: r=u*53%1<.5; plots+=[((GRAVEL,TARMAC,BRICK,CONC)[int(h*1000)%4],q,ang,ti) for q in polys(strip(0 if r else W_-2.9,2.9 if r else W_,0,dep+4)) if q.area>.3]
+        plots+=[(FLAGS,p,a,128) for g,a in s.shops if g.intersects(BB) for p in polys(g.difference(BU).difference(deck)) if p.area>.2]
         for x,y,dx,dy,w in JOINS:                                # front paths and drives that would stop on grass or soil: carried on to the footway
             if not(x0-8<x<x0+CELL+8 and y0-8<y<y0+CELL+8): continue
             g=LineString([(x-dx*.7,y-dy*.7),(x+dx*7,y+dy*7)]); t=g.intersection(deck)
@@ -277,6 +298,21 @@ class Bake:
         for _,p in foot: ln(p.boundary.intersection(F))
         for _,p,_,_ in plots: ln(p)
         for _,_,p in paved: ln(p)
+        over=[(globals()[k],a,f,p) for k,a,f,p in((k,a,f,Polygon(o).buffer(0)) for k,a,f,o in GP.OVER) if p.intersects(C)]
+        for g,c in s.fuel:
+            if g.intersects(C): over+=[(TARMAC,0.,2,g)]+([(CONC,0.,2,c)] if not c.is_empty else [])
+        dz=shapely.union_all([p for e,p in GP.along(GP.DRIVES,26)]) if GP.DRIVES else Polygon()
+        if dz.intersects(C):                                 # private drives: a narrow strip of setts across the footway, gravel behind the gate
+            mn=[i for i in named if s.hw[i] in MAINHW]; bd=shapely.union_all([s.links[i][2].buffer(width(s.links[i][1])/2+2.9,quad_segs=6) for i in mn]+[p.buffer(2.9) for p in polys(S.difference(SV.buffer(.02)).buffer(-.3).buffer(.3))]) if mn else Polygon()
+            RD=S.difference(SV.buffer(-.4).buffer(.42)).buffer(.3).buffer(-.3)      # the road itself, without splinters where a drive meets it
+            for i in near:
+                t,g=s.links[i][1],s.links[i][2]
+                if s.hw[i]!='service' or t.get('service')!='driveway' and t.get('access')!='private' or not dz.intersects(g): continue
+                g=g.intersection(dz); a=0.
+                for l in shapely.get_parts(g.intersection(bd)):
+                    if l.geom_type=='LineString' and l.length>.5: c=l.coords; a=math.atan2(c[-1][1]-c[0][1],c[-1][0]-c[0][0])
+                over+=[(k,a,f,p.intersection(BB).difference(RD).buffer(-.08).buffer(.08)) for k,f,p in((FLAGS,0,g.buffer(5.5).intersection(bd).intersection(SV.buffer(.4))),(SETTS,1,g.buffer(1.45,cap_style='flat').intersection(bd)),(GRAVEL,0,g.buffer(width(t)/2+.3).difference(bd))) if p.intersects(C) and p.area>.2]
+        for *_,p in over: ln(p)
         if not NB.is_empty: ln(NB.simplify(.8).difference(deck))
         walk=deck.difference(S)
         for x,y,r in dr:
@@ -307,6 +343,9 @@ class Bake:
                 kind[f]=TOWN if tw else TARMAC if hsh(nm)<.42 and s.hw[i] not in MAINHW else FLAGS; tint[f]=int(hsh(nm,3)*255)
         for k,p in foot: kind[inside(p)&IF]=k
         kind[inside(K)]=KERB; IS=inside(S); kind[IS]=ROAD; kind[IS&inside(SV)]=SERVICE
+        if over:
+            thru=S.difference(SV.buffer(.02)).buffer(-.3).buffer(.3); main=inside(thru); edge=inside(K)&inside(thru.buffer(.4))
+            for k,a,f,p in over: i=inside(p)&~main&(True if f==1 else ~edge if f==0 else ~(IF&~IS)&~edge); kind[i]=k; ang[i]=a; tint[i]=128
         if ll:
             for f in np.where(IS)[0]: tint[f]=int(hsh(s.links[ll[q[f]]][0]*0+sum(map(ord,s.links[ll[q[f]]][1].get('name','x'))),5)*255)
         dead=inside(W); 
@@ -331,6 +370,10 @@ class Bake:
         for c in s.cross(cx,cy,8):
             nx,ny=-math.sin(c['h']),math.cos(c['h'])
             for sg in(1,-1): out.append((c['x']+nx*sg*c['len']/2,c['y']+ny*sg*c['len']/2,c['width']/2+.1))
+        out+=[c for c in GP.FLUSH if x0-20<c[0]<x0+286 and y0-20<c[1]<y0+286]
+        for g,_ in s.fuel:
+            if g.distance(box(x0,y0,x0+266,y0+266))<4:
+                i=g.buffer(-3.); u,v,w,z=g.bounds; out+=[(float(x),float(y),3.6) for x in np.arange(u+2,w,5) for y in np.arange(v+2,z,5) if i.contains(Point(x,y)) and x0-20<x<x0+286 and y0-20<y<y0+286]
         return out
     def cross(s,cx,cy,m=0):
         x0,y0=cx*CELL-m,cy*CELL-m; return [dict(x=c[0],y=c[1],h=c[2],width=c[3],len=c[4]) for c in s.netix['crossings'] if x0<=c[0]<x0+CELL+2*m and y0<=c[1]<y0+CELL+2*m]
@@ -351,6 +394,9 @@ class Bake:
             D=np.array(dr); P=T/Q+[x0+125,y0+125]; d=np.hypot(P[:,:,None,0]-D[:,0],P[:,:,None,1]-D[:,1])-D[:,2]; e=np.clip(d/.9,0,1).min(2)
             up=np.where(road[:,None],0,np.round(2+10*e)).astype(int)
         ai=(np.round(np.mod(ang[own],math.pi)/math.pi*64).astype(int)%64)
+        for o_,cm,_ in GP.RAISED:                                # beds and lawns behind a low wall
+            g=Polygon(o_)
+            if g.intersects(C): c=T.mean(1)/Q+[x0+125,y0+125]; up[shapely.contains_xy(g,c[:,0],c[:,1])&~road]=cm
         V={};vs=[];idx=[]
         def vid(k):
             if k not in V: V[k]=len(vs); vs.append(k)
@@ -365,7 +411,11 @@ class Bake:
         for (a,b),ts in E.items():
             if len(ts)==2:
                 (t,j),(u,k)=ts
-                if road[t]==road[u]: continue
+                if road[t]==road[u]:                         # the edge of a raised bed: a face down to the ground, behind the wall that stands there
+                    f=up[t].min()-up[u].min()
+                    if road[t] or abs(f)<30: continue
+                    if f<0: t,j=u,k
+                    kerb+=[idx[3*t+j],idx[3*t+(j+1)%3]]; continue
                 if road[t]: t,j=u,k                             # t is the raised side; its edge runs a->b anticlockwise, the road is on the right
                 if up[t,j]+up[t,(j+1)%3]>0: kerb+=[idx[3*t+j],idx[3*t+(j+1)%3]]
             elif len(ts)==1:
@@ -376,7 +426,7 @@ class Bake:
     def raster(s,faces,kind,dead,x0,y0):
         im=Image.new('L',(2000,2000),ROUGH); d=ImageDraw.Draw(im)          # drawn four times finer: outlines are a pixel fat, and kerbs must not swallow the gutter
         for i in np.argsort(-shapely.area(np.array(faces,object))):
-            f=faces[i]; k=20 if dead[i] else int(kind[i]); d.polygon([((x-x0)*8-.5,(y-y0)*8-.5) for x,y in f.exterior.coords],fill=k)
+            f=faces[i]; k=20 if dead[i] else TARMAC if kind[i]==SETTS else int(kind[i]); d.polygon([((x-x0)*8-.5,(y-y0)*8-.5) for x,y in f.exterior.coords],fill=k)
         a=np.array(im,np.uint8)[2::4,2::4]
         j,i=np.nonzero(~np.isin(a,(ROAD,SERVICE))); px,py=x0+(i+.5)/2,y0+(j+.5)/2             # a cell whose centre is on the carriageway is carriageway, whatever the drawing made of it (it leaves out a row here and there, and wheels felt a kerb)
         for k in(SERVICE,ROAD):
@@ -479,5 +529,5 @@ if __name__=='__main__':
         if q%25==24: index()
     print('total',tot)
     from net_common import World
-    json.dump([[round(q['x'],2),round(q['y'],2),round(q['h'],3),q['len'],q['wid'],q['lit'],q['sign']] for q in World().sv.isl],open(os.path.join(OUT,'refuges.json'),'w'),separators=(',',':'))
+    json.dump([[round(q['x'],2),round(q['y'],2),round(q['h'],3),q['len'],q['wid'],q['lit'],q['sign']] for q in World().sv.isl]+[[x,y,h,0,0,0,k] for m in GPA.MINIS for x,y,h,k in m['sg']]+[[*m['post'],0,0,0,0,9] for m in GPA.MINIS if m.get('post')],open(os.path.join(OUT,'refuges.json'),'w'),separators=(',',':'))
     index()
