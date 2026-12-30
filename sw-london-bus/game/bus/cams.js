@@ -4,6 +4,7 @@ export const CAMS = ['cab', 'chase', 'road', 'upper'];
 const R = Math.PI / 180, sm = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
 export function createCams(ctx, drive) {
   const { THREE } = ctx, cam = ctx.camera, b = ctx.state.bus, V = THREE.Vector3, tmp = new V(), eye = new V(), look = new V(), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, 'YXZ');
+  let face = 0, faceY = 0, faceP = 0;                          // turned to somebody who is talking to the driver
   let lx = 0, ly = 0, door = 0, turn = 0, hx = 0, hz = 0, ch = b.h, orbit = 0, oTilt = 0, arm = 13.5, fov = 0, cutNow = true, road = null, shot = null, shotN = 0, was = '', t = 0, hum = 0, back = 0, jolt = 0, jt = 0, jf = 0, jl = 0;
   const pos = new V(), aim = new V();
   /* sensible field of view: hold the horizontal angle, but never let a tall or very wide screen push the vertical one to extremes */
@@ -31,7 +32,9 @@ export function createCams(ctx, drive) {
     // the head lags the body a little: forward under braking, outwards in bends, plus a trace of engine shiver
     hx = damp(hx, clamp(-(b.lonG || 0), -.5, .5) * .11, 6, dt); hz = damp(hz, clamp(b.latG || 0, -.4, .4) * .13, 6, dt); hum += dt * (b.rpm || 700) / 60 * 6.28 * .5; const j = .00045 * (1 + (b.load || 0));
     const m = bodyM(); eye.set(S[0] + hx, S[1] + Math.sin(hum) * j - Math.abs(hx) * .15, S[2] + hz).applyMatrix4(m);
-    const yaw = (upper ? 0 : 10.5 * R) + turn - lx * 1.75 + door * 62 * R, pit = (upper ? -7 : -5) * R + ly * .7 - door * 7 * R;
+    let yaw = (upper ? 0 : 10.5 * R) + turn - lx * 1.75 + door * 62 * R, pit = (upper ? -7 : -5) * R + ly * .7 - door * 7 * R;
+    let who = null; if (!upper && still && !busy && ctx.state.talk) who = ctx.state.talk(); if (who) { const dx = who.x - eye.x, dy = who.y + eye.z, d = Math.hypot(dx, dy), a = wrapAngle(Math.atan2(dy, dx) - b.h), p = clamp(Math.atan2(who.z - eye.y, d) - Math.atan(.36 * Math.tan(cam.fov * R / 2)), -.6, .3); if (d > 3.2 || a < .3 || a > 2) who = null; else if (face < .02) { faceY = a; faceP = p; } else { faceY = damp(faceY, a, 4, dt); faceP = damp(faceP, p, 4, dt); } }
+    face = damp(face, who ? 1 : 0, busy ? 6 : 3, dt); if (face > .004) { yaw += (faceY - lx * 1.75 - yaw) * face; pit += (faceP + ly * .7 - pit) * face; }
     E.set(-(b.roll || 0) * 0, b.h + yaw - Math.PI / 2, pit + (b.pitch || 0) * .55 * Math.cos(yaw), 'YXZ'); E.set(pit + (b.pitch || 0) * .55 * Math.cos(yaw), b.h + yaw - Math.PI / 2, -(b.roll || 0) * .5 * Math.cos(yaw), 'YXZ');
     cam.quaternion.setFromEuler(E); cam.position.copy(eye); setFov(vf(upper ? 82 : 93, 40, 64), dt);
   }

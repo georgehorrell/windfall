@@ -27,7 +27,7 @@ export const ENCOUNTERS = [
 { id: 'matchday', at: 'stop', area: ['twick', 'stadium', 'whitton', 'marble', 'richmond', 'strawberry'], match: true, w: 5, cool: 0, actor: 'rugbyfans', sfx: 'rugby',
   start: ['Man in a team scarf', 'There\'s about fifteen of us. Is that all right?', [
     c('Should be. Move right down.', 5, 50, 6, ['Man in a team scarf| Right, all the way down, lads!', 'Woman with shopping| Careful. Careful, that\'s my foot.'], { note: 'Got a rugby crowd on and moved them down the bus.' }),
-    c('Go on. Upstairs if you can.', 7, 80, 30, ['Man in a team scarf| Cheers. Upstairs, everyone!', 'Woman with shopping| Oh God, here we go.'], { go: 'two', echo: { in: 2, say: ['Man upstairs| Gareth, sit down!'], mood: 4, score: 20 }, note: 'Took fifteen rugby fans and sent them upstairs.' }),
+    c('Go on. Right down to the back.', 7, 80, 30, ['Man in a team scarf| Cheers. All the way down, everyone!', 'Woman with shopping| Oh God, here we go.'], { go: 'two', echo: { in: 2, say: ['Man at the back| Gareth, sit down!'], mood: 4, score: 20 }, note: 'Took fifteen rugby fans and got them all to the back.' }),
     c('Sorry, get the one behind', -5, 10, 0, ['Man in a team scarf| Is there one behind?'], { stay: true, note: 'Left a group of rugby fans for the next bus.' })]],
   two: ['Woman in a team scarf', 'Do I just tap my phone on this? I\'ve never been on one.', [
     c('Yeah, just there', 5, 40, 4, ['Woman in a team scarf| Oh, that\'s clever.']),
@@ -91,7 +91,7 @@ export const ENCOUNTERS = [
 
 { id: 'parentback', at: 'stop', needs: 'parent', hours: [7, 19], w: 8, cool: 0, actor: 'parent',
   start: ['Woman with a child', 'It was me blocking the road with my car the other day. How do I pay on here?', [
-    c('Just tap there. Kids are free.', 8, 80, 5, ['Woman with a child| Oh. Is that it?', 'Child| Can we go upstairs?'], { clear: 'parent', note: 'The woman with the parked car came back and got the bus.' }),
+    c('Just tap there. Kids are free.', 8, 80, 5, ['Woman with a child| Oh. Is that it?', 'Child| Can we sit at the back?'], { clear: 'parent', note: 'The woman with the parked car came back and got the bus.' }),
     c('I remember you', 7, 60, 4, ['Woman with a child| Yeah. Sorry about that.', 'Child| Mummy, there\'s a seat.'], { clear: 'parent', note: 'The woman with the parked car came back and got the bus.' })]] },
 
 { id: 'ghost', star: true, at: 'stop', area: ['court'], hours: [16, 30], w: 5, cool: 4, actor: 'ghost',
@@ -243,7 +243,7 @@ export const ENCOUNTERS = [
 
 { id: 'klaus', at: 'stop', needs: 'klaus', w: 7, cool: 0, actor: 'tourist',
   start: ['Man with a small suitcase', 'Hello. I think I spoke to you on the video call, from Frankfurt. I\'m Klaus.', [
-    c('Klaus! Front seat\'s free upstairs.', 10, 90, 5, ['Klaus| Oh, great. Thank you.'], { clear: 'klaus', echo: { in: 2, say: ['Klaus| This is my stop. Thank you.'], mood: 5 }, note: 'Met Klaus from the Frankfurt meeting.' }),
+    c('Klaus! Sit here, at the front.', 10, 90, 5, ['Klaus| Oh, great. Thank you.'], { clear: 'klaus', echo: { in: 2, say: ['Klaus| This is my stop. Thank you.'], mood: 5 }, note: 'Met Klaus from the Frankfurt meeting.' }),
     c('How are you finding it?', 8, 70, 6, ['Klaus| It\'s nice. My train was cancelled.', 'Woman by the doors| Yeah, they\'re all cancelled today.'], { clear: 'klaus', note: 'Met Klaus from the Frankfurt meeting. His train was cancelled.' })]] },
 
 { id: 'marrow', at: 'stop', area: ['teddington', 'strawberry', 'hampton', 'hamptonhill', 'ham', 'fulwell', 'whitton', 'lock', 'surbiton'], hours: [8, 19], w: 1.3, cool: 4, actor: 'gardener',
@@ -376,7 +376,7 @@ export const ENCOUNTERS = [
 
 { id: 'hounds', at: 'road', kind: 'deer', area: ['ham', 'court', 'hamptonhill', 'lab', 'sheen'], w: 1.1, cool: 4, horn: 1,
   start: ['Woman at the front', 'They\'re all coming across. Look at them all.', [
-    c('Wait for all of them', 6, 60, 25, ['Boy upstairs| Six, seven... there\'s another one.', 'Woman at the front| Is that it? I think that\'s it.'], { note: 'Waited for a herd of deer to cross.' }),
+    c('Wait for all of them', 6, 60, 25, ['Boy by the window| Six, seven... there\'s another one.', 'Woman at the front| Is that it? I think that\'s it.'], { note: 'Waited for a herd of deer to cross.' }),
     c('Toot', -5, -30, 35, ['Man in a waxed jacket| No, don\'t. You\'ll scatter them.'], { note: 'Used the horn on a herd of deer. Please don\'t.' }),
     c('Dip the lights and wait', 5, 70, 22, ['Woman by the window| Look at the little one.'], { note: 'Dipped the lights and waited for a herd of deer.' })]],
   told: ['Park ranger', 'There\'s deer out on the road. Take it slowly, please.', [

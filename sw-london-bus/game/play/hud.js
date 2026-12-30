@@ -63,7 +63,7 @@ export function createHud(ctx) {
       el('div', { class: 'd-choices' }, d.choices.map((c, i) => el('button', { class: 'd-choice', onpointerdown: e => { e.preventDefault(); e.stopPropagation(); }, onclick: () => choose(i) }, input.device === 'touch' ? null : glyph(BTN[i], 'menu') && (input.device === 'key' ? el('span', { class: 'gl gl-key' }, i + 1) : glyph(BTN[i])), el('span', {}, c.label)))));
     d.bar = bar;
   }
-  ctx.on('dialog', d => { if (!d) return; dialog = { ...d, choices: (d.choices || []).slice(0, 3), age: 0 }; if (!dialog.choices.length) dialog.choices = [{ label: 'Carry on' }]; q = q.filter(x => x.kind !== 'passenger'); drawDialog(); cls(dlg, 'low', !!d.road); cls(dlg, 'on', true); cls(hud, 'talking', true); });
+  ctx.on('dialog', d => { if (!d) return; dialog = { ...d, choices: (d.choices || []).slice(0, 3), age: 0 }; if (!dialog.choices.length) dialog.choices = [{ label: 'Carry on' }]; q = q.filter(x => x.kind !== 'passenger'); drawDialog(); cls(dlg, 'low', !!d.road); cls(dlg, 'side', !d.road); cls(dlg, 'on', true); cls(hud, 'talking', true); });
   ctx.on('dialog:end', d => { if (dialog && (!d || !d.id || d.id === dialog.id)) closeDialog(); });
   ctx.on('device', () => { if (dialog) drawDialog(); const k = pParts; pKey = null; if (k && prompt.classList.contains('on')) prompt.replaceChildren(); });
   if (input) input.captures.push((n) => { if (!dialog || ctx.phase !== 'drive' || input.menuOpen || dialog.age < .35) return false; const i = BTN.indexOf(n); if (i < 0 || i >= dialog.choices.length) return false; choose(i); return true; });

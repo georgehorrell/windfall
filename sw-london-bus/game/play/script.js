@@ -118,11 +118,12 @@ export async function create(ctx) {
   function finish() {
     if (!enc) return; const e = enc.e; if (enc.stay && enc.handle && enc.handle.decline) try { enc.handle.decline(); } catch (x) { ctx.warn('script decline', x); }                     // stay: they are not coming with us
     if (enc.open) { const id = enc.open; enc.open = null; ctx.emit('dialog:end', { id }); }
-    if (enc.answered && e.needs) { delete H.flags[e.needs]; } letGo(enc.handle); enc = null; save(); ctx.emit('encounter', { id: e.id, on: false });
+    if (enc.answered && e.needs) { delete H.flags[e.needs]; } letGo(enc.handle); enc = null; if (ctx.state) ctx.state.talk = null; save(); ctx.emit('encounter', { id: e.id, on: false });
   }
   const nodeOf = () => enc.told && enc.node === 'start' ? enc.e.told : enc.e[enc.node];
   function openDialog() {
     const n = nodeOf(); enc.open = enc.e.id + ':' + enc.node; enc.phase = 'ask'; enc.t = 0; talkT = 0; queue = queue.filter(q => q.pri >= 3);
+    const face = enc.handle; if (ctx.state) ctx.state.talk = () => face && face.head || null;
     ctx.emit('dialog', { id: enc.open, who: n[0], text: n[1], choices: n[2].map(c => ({ label: c.label })), timeout: 16, road: !!enc.staged });
   }
   function answer(i, silent) {

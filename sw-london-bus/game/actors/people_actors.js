@@ -23,6 +23,8 @@ export class Actors {
     return { g, get p() { return g.ps[0]; }, get person() { return g.ps[0]; }, get there() { const p = g.ps[0]; return !g.board || !p || p.gone || p.role === 'talk'; },                 // there: standing in front of the driver, ready to speak
       setPos(x, y, h) { const p0 = g.ps[0], dx = p0 ? x - p0.x : 0, dy = p0 ? y - p0.y : 0; each(p => { p.x += dx; p.y += dy; p.hx = p.x; p.hy = p.y; if (h !== undefined) p.h = p.hh = h; p.z = W.z(p.x, p.y); p.to = null; }); }, play(a, side = 0) { each(p => W.setArm(p, side, a === 'idle' || !a ? null : a)); },
       walkTo(x, y, v) { return new Promise(res => { const p0 = g.ps[0]; if (!p0) return res(false); each(p => { p.to = { x: x + p.x - p0.x, y: y + p.y - p0.y, v: v || p.pace, t: 0, res: p === p0 ? res : null }; }); }); },
+      /* where the speaker's face is, for the camera; nothing once they have been let go */
+      get head() { const p = g.ps[0]; if (g.released || !g.board || !p || p.gone) return null; const q = p.inside ? self.R.world([p.bx, p.by, p.bz]) : p; return { x: q.x, y: q.y, z: q.z + 1.6 * (p.scale || 1) }; },
       /* turned away: back down the step and off along the pavement; how 'gone': simply not there any more */
       decline(how) { if (g.released) return; g.released = true; g.freeT = 0; const R = self.R, F = R.A.path.front, J = R.job; each(p => {
         if (J) { const i = J.list.indexOf(p); if (i >= 0) J.list.splice(i, 1); if (J.now === p) J.now = null; } R.drop(p); if (how === 'gone') { W.remove(p); return; }

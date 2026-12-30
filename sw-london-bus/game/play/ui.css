@@ -106,6 +106,8 @@ body:not([data-device=touch]) .focus{box-shadow:0 0 0 calc(var(--u)*.7) var(--de
 .h-aid.on~.h-prompt:not(.warn){display:none}
 /* something is standing in the road: keep the card low and flat, so it can be seen over the top */
 .h-dialog.low{max-width:none;padding:.55em .8em .65em}.h-dialog.low .d-choices{flex-direction:row}#ui .h-dialog.low .d-choice{flex:1;gap:.45em;padding:.2em .5em;min-height:calc(var(--u)*9);font-size:.92em}#ui .h-dialog.low p{margin:.1em 0 .4em}
+/* somebody is talking at the door: the card keeps to the right, the camera keeps their face left of it */
+#hud.talking:has(.side.on) .m-row.small{display:none}.h-dialog.side{width:calc(var(--u)*74);font-size:.95em;max-width:none;margin-left:auto;padding:.6em .8em .75em}#ui .h-dialog.side .d-choice{min-height:calc(var(--u)*9.5);padding:.25em .6em;gap:.55em}#ui .h-dialog.side p{margin:.15em 0 .5em}
 .talking .h-subs,.talking .h-aid,.talking .h-prompt,.talking .pops,.talking~.toast{display:none}
 body[data-device=touch] #ui .d-choice{min-height:calc(var(--u)*10);padding:.25em .7em}body[data-device=touch] #ui .h-dialog p{font-size:1em;margin:.1em 0 .45em}body[data-device=touch] .h-dialog{padding:.6em .8em}
 .toast{position:absolute;top:calc(var(--mt) + var(--u)*2);left:50%;transform:translate(-50%,-.6em);background:var(--cream);color:var(--ink);font-weight:600;border-radius:.5em;padding:.45em .9em;opacity:0;transition:opacity .25s,transform .25s;z-index:30;max-width:34vw;text-align:center}body[data-phase=report] .toast{display:none}.toast.on{opacity:1;transform:translate(-50%,0)}
@@ -124,7 +126,7 @@ body[data-device=touch] #ui .d-choice{min-height:calc(var(--u)*10);padding:.25em
 .t-top{position:absolute;right:calc(var(--sr) + 2.4vw);top:var(--mt);display:flex;gap:calc(var(--u)*2)}.t-extra{position:absolute;right:calc(var(--sr) + 2.4vw);top:calc(var(--mt) + var(--u)*16);display:none;grid-template-columns:1fr 1fr;gap:calc(var(--u)*2);background:rgba(10,33,27,.9);padding:calc(var(--u)*2);border-radius:calc(var(--u)*5);z-index:3}.extra .t-extra{display:grid}
 body[data-device=touch] .h-mood{right:calc(var(--sr) + 2.4vw + var(--u)*47)}
 body[data-device=touch] .h-speed{left:50%;transform:translateX(-50%);align-items:center}body[data-device=touch] .h-low{left:50%;right:auto;transform:translateX(-50%);align-items:center;bottom:calc(var(--mb) + var(--u)*28);width:calc(100vw - var(--u)*132 - var(--sl) - var(--sr));min-width:36vw}
-body[data-device=touch] .talking.still .h-speed{opacity:0}body[data-device=touch] .talking.still .h-low{bottom:var(--mb)}
+body[data-device=touch] .talking.still .h-speed{opacity:0}body[data-device=touch] .talking.still .h-low{bottom:var(--mb)}body[data-device=touch] .talking.still .h-low:has(.side.on){left:auto;right:var(--mr);transform:none;width:calc(var(--u)*78);min-width:0}body[data-device=touch]:has(.talking.still .side.on) :is(.t-pedals,.t-right){visibility:hidden}body[data-device=touch] .h-dialog.side{width:100%}
 body[data-device=touch] .h-prompt,body[data-device=touch] .h-subs{font-size:1em}body[data-device=touch] .toast{top:calc(var(--mt) + var(--u)*24)}
 
 .watch{align-items:flex-end}.w-bar{background:rgba(10,33,27,.88);border-radius:calc(var(--u)*3);padding:.7em 1em .5em;transition:opacity .4s}.w-bar p{font-weight:600;margin:0 0 .3em .1em!important}.w-bar .btn>b{color:var(--amber);margin-left:.5em}.watch.idle{cursor:none}.watch.idle .w-bar{opacity:0;pointer-events:none}
