@@ -13,4 +13,5 @@ nice python3 tools/nature_stops.py --fix | tail -1      # no shelter, bench or w
 for i in 1 2 3; do nice python3 tools/nature_swept.py --fix | tail -1; nice node tools/nature_check.mjs --fix | tail -1; nice python3 tools/nature_swept.py > /dev/null && break; done
 nice python3 tools/nature_swept.py > /dev/null || nice python3 tools/nature_swept.py --fix --last | tail -1
 nice python3 tools/nature_paving.py --fix      # again: a wall cut back above can leave a shrub in the open
+nice python3 tools/nature_sight.py --fix | tail -1      # signals, signs and stop flags stay in view
 nice python3 tools/nature_stops.py | tail -4; nice python3 tools/nature_swept.py | tail -1; nice node tools/nature_check.mjs | tail -1; nice node tools/net_test.mjs | tail -1

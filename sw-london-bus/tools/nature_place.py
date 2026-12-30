@@ -55,6 +55,10 @@ BARNES += [(2560, 2742, 1, 'ivy', 2.3, 12), (2743, 2776, 1, 11, 2.2, 0), (2778, 
 MORE33 = [(2558, 2864), (4655, 4679), (4802, 4850), (4898, 4938), (4995, 5043)]
 WOOD33 = [(2566, 2862, -1)]                          # woods right behind the footway in the same photos; no laser here, so the height is by eye
 AIR33 = [(4659, 8.5, 6), (4665, 8.5, 6.5), (4671, 9, 6), (4814, 8.2, 7), (4821, 8.4, 7.5), (4829, 8, 7), (4836, 8.4, 7.5), (4843, 8.2, 6.5)]      # crowns before the houses in the photograph of 2008: s, metres to the left, height by eye
+# nothing of ours inside or right before the landmark buildings (outlines from the buildings survey, 2026): strips either side of a line, and single plants (x, y, radius)
+KEEP_STRIP = [((3129.8, 4210.6), (3135, 4172.4)), ((3130, 4211.6), (3152.3, 4214.1)), ((3151.6, 4216.7), (3124.6, 4213.9)), ((3135.2, 4171.6), (3119.6, 4169.7)), ((3118.0, 4172.7), (3133, 4174.8))]      # footbridge at Manor Circus: its deck and stairs came back as crowns
+KEEP_SPOT = [(3160.6, 4172.2, 1.2), (1868.6, 3473.1, 1.2), (1673.5, 3110.1, 1), (1663.4, 3106.6, 1), (1659.3, 3124.6, 1), (1673.2, 3131.9, 1), (1722.5, 3152.4, 3.5)]      # fire station doors, the store at the Quadrant, Tower House, the cinema at Richmond Bridge
+KEEP_LINE = [((-765.8, -2834.1), (-769.7, -2840.1), .6), ((1723.2, 3146.4), (1723.2, 3151.8), 1.)]      # walls stop at the Trophy Gates; plain pavement before the cinema
 NEWKERBS = False                                     # tools/survey/manor.json fits the new kerbs at the crossroads: until those are in, only its trees that stand right under both
 class Place:
     def __init__(s):
@@ -518,13 +522,31 @@ class Place:
         for ty, h, sd, P in d['lines']:
             l = LineString(P); X, Y = (math.floor(v / 250) * 250 for v in l.interpolate(.5, normalized=True).coords[0]); s.out[f'{X // 250}_{Y // 250}']['f'].append([ty, int(round(h * 10)), sd] + [round((v - (Y if i % 2 else X)) * 10) for i, v in enumerate(np.array(l.coords).ravel())])
         print('Teddington crossroads: trees', len(d['trees']), 'lines', len(d['lines']), 'undergrowth kept', kept)
+    def clearout(s):
+        strip = shapely.union_all([LineString(l).buffer(1.3, cap_style='flat') for l in KEEP_STRIP]); lines = shapely.union_all([LineString(l[:2]).buffer(l[2]) for l in KEEP_LINE]); n = collections.Counter()
+        for k, o in s.out.items():
+            X, Y = (int(v) * 250 for v in k.split('_')); C = box(X, Y, X + 250, Y + 250); spots = [q for q in KEEP_SPOT if C.distance(Point(q[:2])) < 4]
+            if not spots and not C.intersects(strip) and not C.intersects(lines): continue
+            for w in 'ts':
+                keep = []
+                for a in o[w]:
+                    x, y = X + a[0] / 10, Y + a[1] / 10; bad = strip.contains(Point(x, y)) or any((x - u) ** 2 + (y - v) ** 2 < r * r for u, v, r in spots); n[w] += bad
+                    if not bad: keep.append(a)
+                o[w] = keep
+            F = []
+            for a in o['f']:
+                g = LineString([(X + a[i] / 10, Y + a[i + 1] / 10) for i in range(3, len(a) - 1, 2)])
+                if not g.intersects(lines): F.append(a); continue
+                g = g.difference(lines); n['f'] += 1; F += [a[:3] + [round((v - (Y if i % 2 else X)) * 10) for i, v in enumerate(np.array(l.coords).ravel())] for l in getattr(g, 'geoms', [g]) if l.length > .7]
+            o['f'] = F
+        print('cleared for the landmark buildings', dict(n))
 def main():
     import shapely.ops
     s = Place(); s.known(); s.street(); s.parks_(); keys = sorted(s.keys())
     for i, k in enumerate(keys): s.fronts(*map(int, k.split('_')))
     s.gardens(); out = os.path.join(ROOT, 'game/data/nature'); os.makedirs(out, exist_ok=True); n = 0
     for f in os.listdir(out): os.remove(os.path.join(out, f))
-    s.fill33(); s.shops(); s.pavement(); s.manor()
+    s.fill33(); s.shops(); s.pavement(); s.manor(); s.clearout()
     for k, o in s.out.items():
         b = gzip.compress(json.dumps(o, separators=(',', ':')).encode(), 9, mtime=0); n += len(b); open(f'{out}/{k}.json.gz', 'wb').write(b)
     json.dump(sorted(s.out), open(out + '/index.json', 'w')); C = collections.Counter(t[2] for o in s.out.values() for t in o['t']); print({n: C[i] for n, i in SP.items()}, sum(C.values()), 'fronts', sum(len(o['f']) for o in s.out.values()), 'shrubs', sum(len(o['s']) for o in s.out.values()), len(s.out), 'cells', n, 'bytes')
