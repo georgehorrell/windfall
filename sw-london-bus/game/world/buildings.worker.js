@@ -19,8 +19,12 @@ const LIT = [[.84, .775, .74], [.82, .9, .66], [.86, .86, .68], [.84, .82, .72]]
 const WN = { stock: 0, red: 1, orange: 2, brown: 3, render: 4, pebble: 5, rag: 6, slate: 7, tile: 8, felt: 9, concrete: 10, ashlar: 11 }, WT = { sash11: W.SASH11, sash22: W.SASH22, sash66: W.SASH66, edwardian: W.EDW, casement: W.CASE30, upvc: W.UPVC, modern: W.MODERN, steel: W.STEEL, leaded: W.LEADED };
 const clampM = (m, k) => ({ ...m, r: m.r * k, g: m.g * k, b: m.b * k });
 const col2 = c => paint(hex(c), 190, 60);
-/* the same number the shop glass works out for itself (h11 in buildings.shade.js) */
-const dim = s => { let p = (s + 9) * .1031 % 1; p *= p + 33.33; p *= p + p; return p % 1 < .33; };
+/* the numbers the shop glass works out for itself (h11 in buildings.shade.js): shops it would leave without light by day */
+const h11 = v => { let p = v * .1031 % 1; p *= p + 33.33; p *= p + p; return p % 1; }, dim = s => h11(s + 9) < .36 || h11(s + 5) > .93;
+/* painted sign hung at right angles to the wall, seen from both sides */
+const hangSign = (F, u, v, sz, c, sd, ic) => { const A = F.span(u, .22 + sz, u, .22), B = F.span(u, .22, u, .22 + sz), h = sz * 1.15, im = paint(BLACK, 100); for (const s of [A, B]) s.glass(0, sz, v, v + h, .03, W.ICON, c, sd, ic, 0); F.box(u - .025, u + .025, v + h + .06, v + h + .1, 0, .3 + sz, im, 'FLRTB'); F.box(u - .03, u + .03, v + h, v + h + .03, .2, .24 + sz, im, 'FLRTB'); };
+/* estate agent's board on the upper wall: words and agent from the icon rows of signs.webp */
+const agentBoard = (F, u, v, k, sd) => { const c = SIGNS[[12, 15, 16, 18, 13][k % 5]][2]; for (const s of [F.span(u, .7, u, .1), F.span(u, .1, u, .7)]) s.glass(0, .6, v, v + .78, .012, W.ICON, c, sd, 20 + k, 0); };
 class House {
   constructor(o, g, b, cx, cy, hi) {
     this.o = o; this.g = g; [this.style, this.wallK, this.roofK, this.seed, this.z0, this.bottom, this.base, this.eaves, this.ns, this.fl, this.walls, this.roofs, this.ridges, this.ch, this.gs, this.sn, this.ov, this.plot, this.outline] = b; this.ov ||= {};
@@ -86,6 +90,7 @@ class House {
     if (this.ov.belfry && code >= 2) this.back(F, len, bot, H, hi, m); else if (this.ov.wharf && code >= 2 && len > 2.2) this.wharf(F, len, bot, H, hi, m); else if (code >= 3 && len > 1.6 && H - bot > 1.9) { this.street(F, len, bot, H, w, isFront, hi, m); if (isFront) this.deco(F, len, H); if (len > 3 && !this.upper) this.ground(F, len); } else if (code === 1 && !this.upper && len > 2.4 && H - from > 2.1 && this.style !== SHED && (w[6] || this.along(w))) this.over(F, len, bot, H, hi, m, from); else if (code === 2 && len > 2 && H - bot > 2 && this.style !== SHED) this.back(F, len, bot, H, hi, m); else if (code >= 3 && this.style === SHED) this.shed(F, len, bot, H, hi, m); else F.wall(0, len, bot, H, m, [], hi > 1 ? .3 : 0);
     if (prof) { const q = [0, H]; q.push(len, H); for (let i = prof.length - 2; i >= 0; i -= 2) { const z = prof[i + 1] / 10; if (z > H + .02) q.push(prof[i] / 100 * len, z); } if (q.length > 4) { F.poly(q, 0, m); this.gableTrim(F, len, prof, code, hi, H); } }
     if (this.ov.fascia && code >= 3 && !this.upper) { const f = this.ov.fascia; F.box(-.02, len + .02, f.y, f.y + f.h, 0, .09, paint(hex(f.colour), 120, 60, this.seed & 255), 'FTB'); }
+    if (this.ov.inn && hi && code >= 3 && !this.upper) this.inn(F, len, isFront);
     if (this.par) this.parapet(F, len, code, hi); if (this.ov.rail && this.hi && code !== 1 && len > .6) this.rail(F, len, this.eaves + this.par);
     for (const g of this.ov.worldGables || []) { const x = (g.p[0] - this.cx * 250) * 10 - w[0], y = (g.p[1] - this.cy * 250) * 10 - w[1], ux = (w[2] - w[0]) / len / 10, uy = (w[3] - w[1]) / len / 10, u = (x * ux + y * uy) / 10; if (Math.abs(y * ux - x * uy) < 9 && u > 0 && u < len) this.attic(F, len, this.eaves, { ...g, at: u / len }); }
   }
@@ -292,22 +297,25 @@ class House {
       for (let k = 0; k < n; k++) { const ww = own ? Math.min(own, cw - .5) : trip ? 1.6 : 1.02, uc = (k + .5) * cw; if (cw < ww + .3 || taken(i, uc)) continue; const h = this.win(F, uc - ww / 2, uc + ww / 2, v0, v1, this.winT(), { fancy: i === 1 && gs % 3 === 0 }); if (h) holes.push(h); }
     }
     if (isFront) this.front2(F, len, bot, H, m, holes, 0); else F.wall(0, len, bot, H, m, holes);
-    if (isFront && hi && (this.ov.brackets || this.ov.flowers)) this.pub(F, len, H, hi);
+    if (isFront && hi && (this.ov.brackets || this.ov.pipe)) this.pub(F, len, H, hi);
     if (this.hi && H > 5 && !(isFront && (this.ov.mansard || this.ov.gables))) { if (gs % 3 !== 1) F.box(0, len, H - this.par - .24, H - this.par - .02, 0, .13, this.stone, 'FLRTB'); if (gs % 4 === 2 && this.ns > 2) F.box(0, len, this.fh(2) + .5, this.fh(2) + .62, 0, .05, this.stone, 'FTB'); if (gs % 5 === 0 && this.flat && len > 5) { const c = len / 2, t = H + .07; F.poly([c - 1.5, t, c + 1.5, t, c + .9, t + .75, c - .9, t + .75], -.02, m); F.box(c - .95, c + .95, t + .75, t + .85, -.2, .06, this.stone, 'FLRTB'); F.rect(c - .55, c + .55, t + .12, t + .55, 0, this.stone); } }
     if (hi > 2 && this.seed & 1) this.pipeUp(F, len - .16, g + .1, H);
   }
-  /* a public house from its photograph: deep bracketed eaves, a downpipe between the pairs of windows, a hanging garden the length of the fascia */
+  /* a public house from its photograph: deep bracketed eaves, a downpipe between the pairs of windows, its name and its sign */
   pub(F, len, H, hi) {
     const v = this.ov; if (v.brackets) { const m = paint(hex(v.brackets), 150, 40, 3); F.box(-.1, len + .1, H - .16, H + .04, 0, .5, m, 'FLRB'); F.box(0, len, H - .42, H - .16, 0, .05, m, 'FB'); for (let u = .12; u < len - .1; u += .48) { F.box(u, u + .1, H - .4, H - .16, .05, .42, m, 'FLR'); F.box(u, u + .1, H - .6, H - .4, .05, .16, m, 'FLRB'); } }
     if (v.pipe) F.box(v.pipe * len - .05, v.pipe * len + .05, 3.5, H - .2, .02, .12, paint(BLACK, 110), 'FLR');
-    if (v.flowers) { const r = rng(this.seed & 255 | 5), g = [paint([46, 66, 32], 240, 0, 3), paint([74, 100, 44], 240, 0, 4)], c = [[196, 38, 40], [226, 176, 46], [206, 60, 52], [232, 200, 90], [150, 30, 40], [226, 224, 214]].map(q => paint(q, 210)), q = (u, y, d, w, t, m) => quad3(this.o, F.at(u - w, y - w * .8, d + t), F.at(u + w, y - w - t * .4, d + .02), F.at(u + w * .9, y + w, d - .04), F.at(u - w * .8, y + w * .9, d - .02 + t), m, [0, 0, .2, 0, .2, .2, 0, .2]);
-      for (let u = .15; u < len - .1; u += .3) { const y = 3.35 + r() * .3; F.box(u - .17, u + .17, y - .28, y + .3, .06, .26 + r() * .12, g[0], 'FLRTB'); for (let k = 0; k < (hi > 1 ? 9 : 4); k++) q(u + (r() - .5) * .36, y + (r() - .45) * .85, .34 + r() * .16, .05 + r() * .05, (r() - .5) * .1, k % 3 ? c[r() * 6 | 0] : g[1]); } }
+  }
+  inn(F, len, isFront) {
+    const s = this.ov.inn, S = SIGNS[s.name], bd = s.board ? hex(s.board) : S[2], fg = s.letters ? hex(s.letters) : S[3], sd = this.seed & 255;      // name on the fascia, painted sign on its bracket
+      if (s.y && len > 5) F.glass(s.from || 0, s.to || len, s.y, s.y + .62, .1, W.SIGN, bd, sd, s.name, S[5], .1, fg[0] * 65536 + fg[1] * 256 + fg[2]);
+      if (s.hang && isFront) hangSign(F, s.hang[0] * len, s.hang[1], .85, bd, sd, s.icon || 4);
   }
   pipeUp(F, u, a, H) { F.box(u, u + .08, a, H - .1, .02, .1, paint([60, 60, 60], 110), 'FLR'); }
   shopfront(F, a, b, bot, g, n, hi, w, k0) {
-    const so = this.ov.shops && this.ov.shops[k0], idx = this.local(so >= 0 ? so : (n * 43) % SIGNS.length), S = SIGNS[idx], kind = S[1], fin = S[5], sf = (this.ov.sf && k0 >= 0 && this.ov.sf[k0]) || [], board = sf[0] ? hex(sf[0]) : S[2], blum = board[0] * .3 + board[1] * .59 + board[2] * .11, own = sf[1] ? hex(sf[1]) : !sf[0] ? S[3] : blum > 140 ? [34, 34, 38] : [240, 234, 214], let2 = sf[0] ? own : S[4], r = rng(n * 911 + (this.seed & 255)), uw = b - a, closed = S[0] === 'Lease of Life' || r() < .04, modern = fin === 2 || !(this.gs % 3) && r() < .5, LC = own[0] * 65536 + own[1] * 256 + own[2], lum = (board[0] * .3 + board[1] * .59 + board[2] * .11);
+    const so = this.ov.shops && this.ov.shops[k0], idx = this.local(so >= 0 ? so : (n * 43) % SIGNS.length), S = SIGNS[idx], kind = S[1], fin = S[5], sf = (this.ov.sf && k0 >= 0 && this.ov.sf[k0]) || [], board = sf[0] ? hex(sf[0]) : S[2], blum = board[0] * .3 + board[1] * .59 + board[2] * .11, own = sf[1] ? hex(sf[1]) : !sf[0] ? S[3] : blum > 140 ? [34, 34, 38] : [240, 234, 214], let2 = sf[0] ? own : S[4], r = rng(n * 911 + (this.seed & 255)), uw = b - a, closed = S[0] === 'Lease of Life' || r() < 0, modern = fin === 2 || !(this.gs % 3) && r() < .5, LC = own[0] * 65536 + own[1] * 256 + own[2], lum = (board[0] * .3 + board[1] * .59 + board[2] * .11);
     const fr = sf[2] ? hex(sf[2]) : modern ? pick(r(), [[200, 202, 204], [58, 60, 64], [236, 236, 234]]) : lum > 190 ? [board[0] * .86, board[1] * .86, board[2] * .86] : r() < .75 ? board : WHITE, fm = paint(fr, 95, 40), fv0 = g - .72, fv1 = g - .1, pil = .24, stall = modern ? .12 : .52, door = pick(r(), [0, 1, 1, 2]);
-    const F2 = F, sd = n * 13 + 5; let seed = sd & 255; if (n % 9) for (let k = 0; k < 9 && dim(seed); k++) seed = seed + 37 & 255;      // the glass leaves shops with these numbers unlit: about one in nine, as in the street photographs
+    const F2 = F, sd = n * 13 + 5; let seed = sd & 255; for (let k = 0; k < 40 && dim(seed); k++) seed = seed + 37 & 255;      // no shop is black by day
     if (!this.hi) { F.glass(a + pil, b - pil, .15, fv0, .02, W.SHOP, fr, seed, kind, closed); F.glass(a, b, fv0, fv1, .06, W.SIGN, board, seed, idx, fin, .06, LC); F.rect(a, a + pil, bot, fv0, .02, fm); F.rect(b - pil, b, bot, fv0, .02, fm); F.rect(a, b, bot, .15, .01, fm); F.rect(a, b, fv1, g, .03, fm); return; }
     // pilasters with consoles, fascia tipped forward, cornice
     const pm = modern ? (this.wall) : lum > 190 || r() < .5 ? this.stone : fm; for (const [p, q] of [[a, a + pil], [b - pil, b]]) { F.box(p, q, bot, fv0 + .02, -.1, .07, pm, 'FLR'); F.box(p - .0, q + .0, bot, .32, .07, .1, pm, 'FLRT'); if (!modern) { F.box(p + .02, q - .02, fv0 - .02, fv1 + .06, .05, .24, pm, 'FLRTB'); F.box(p + .05, q - .05, fv0 - .16, fv0 - .02, .05, .15, pm, 'FLRB'); } else F.box(p, q, fv0, fv1 + .04, 0, .1, pm, 'FLR'); }
@@ -331,6 +339,7 @@ class House {
     // hanging sign
     if (r() < (kind === 4 ? 1 : .42)) { const u = r() < .5 ? a + .12 : b - .12, v = g + .15, sz = kind === 4 ? .8 : .56, ic = [1, 0, 7, 3, 4, 8, 14, 1, 13, 2, 6, 3, 5, 18, 17, 19][kind], c = kind === 4 ? board : modern ? let2 : board, A = F.span(u, .16 + sz, u, .16), B = F.span(u, .16, u, .16 + sz), im = paint(BLACK, 100); const fg = lum > 140 ? 1 : 0; A.glass(0, sz, v, v + sz, .03, W.ICON, c, seed, ic, idx); B.glass(0, sz, v, v + sz, .03, W.ICON, c, seed, ic, idx); F.box(u - .03, u + .03, v - .02, v, .16, .16 + sz, im, 'FLRTB'); F.box(u - .03, u + .03, v + sz, v + sz + .025, 0, .2 + sz, im, 'FLRTB'); F.box(u - .03, u + .03, v, v + sz, .14, .16, im, 'FK'); F.box(u - .03, u + .03, v, v + sz, .16 + sz, .18 + sz, im, 'FK'); }
     if (r() < .5) F.box(b - .3, b - .02, g + .25, g + .5, 0, .16, paint(pick(r(), [[220, 40, 36], [240, 240, 240], [250, 200, 40], [40, 90, 170]]), 90), 'FLRTB');      // alarm box
+    if (kind !== 4 && (r() < .09 || this.ov.agent && k0 < 1)) agentBoard(F, r() < .5 ? a + .3 : b - .3, g + .75 + r() * .5, r() * 10 | 0, seed);
     if (!modern && r() < .35) for (let k = 0; k < 4; k++) { const u = fa + (k + .5) * total / 4; F.box(u - .015, u + .015, fv1 + .12, fv1 + .16, .28, .62, paint(BLACK, 90), 'LRTB'); F.box(u - .06, u + .06, fv1 + .02, fv1 + .16, .58, .68, paint(BLACK, 90), 'FLRTB'); }   // swan-neck lamps
   }
 

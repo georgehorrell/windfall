@@ -42,3 +42,5 @@ Hampton Court, Hampton and Hampton Hill (R68, first 3.8 km), corrected by eye. N
 - Wikimedia Commons, CC BY-SA 4.0, page numbers: Sam Tabatabai (154816059), Jonathan Cardy (51612439)
 
 93 houses and blocks beside the 285, 33 and R68 that neither map had: outlines, heights and roof shapes traced from the Environment Agency laser survey, (c) Environment Agency copyright and/or database right, Open Government Licence v3.0 (`tools/survey/lidar_gaps.json.gz`). The looks of eleven of them (285, s 2262-2318) and of the houses near them were read by eye from KartaView photographs, CC BY-SA 4.0, (c) KartaView contributors. No photograph is included in the game.
+
+One low building at the start of route 33 (Castelnau, s 12) was placed by eye from Mapillary photographs by athuler, CC BY-SA 4.0. Estate agents' boards and public house names are invented; their letters are set in Archivo Black and the sign fonts, SIL Open Font License.

@@ -44,10 +44,12 @@ OVERRIDES  three sources, later ones win field by field: tools/survey/overrides_
  belfry    {"p": [x, y], "w", "h", "a": turn, "colour": stone} a church: a square tower with pinnacles at p, and pointed windows with buttresses along the walls
  rose      {"at", "y", "r", "colour": stone, "door": "#.."} a church front: a round window with tracery in a pointed stone arch, over a pair of pointed doors
  fascia    {"y", "h", "colour"} a plain painted band round every street wall, as over the ground floor of a pub
+ agent     1: an estate agent's board on the upper wall
+ inn       {"name": place in signs.json, "board", "letters", "y": the name on every street wall longer than 5 m, "hang": [share of the front, height] a painted sign, "icon"} a public house without a shopfront
  timber2   "#.." upright timbers on the second floor only;  windows.w also sets the evenly spaced upper windows of a parade
  bays "panelWall": brick kind of the apron (colour from "panel");  sides "finish": wall kind of that elevation;  gables "studs" "#..": timber framing, "low": height where the gable's wall starts, "depth" m of its roof
  Entries with "op" (only in buildings_detail.json) change footprints first: drop, or cut along "line": the piece to its right ("left": to its left) becomes building "new"; "shop": true = one-storey shop, "h" metres high, in front of a set-back house
- front     {"boundary": "wall|wallhedge|hedge|wallrail|fence|laurel|open", "drive": true, "path": true, "surface": "block|gravel|tarmac|slab"}   (boundary is passed on in fronts.json.gz)"""
+ front     {"boundary": "wall|wallhedge|hedge|wallrail|fence|laurel|open", "drive": true, "path": true, "surface": "block|gravel|tarmac|slab"}   "depth": metres from wall to footway at most   (boundary is passed on in fronts.json.gz)"""
 import shapely, sys, os, re, glob, json, gzip, math, collections, zlib, numpy as np
 from shapely.geometry import box, Polygon, LineString, Point, MultiPolygon
 from shapely.ops import unary_union
@@ -691,7 +693,7 @@ def reach(f, d):                                             # how far out from 
     return None if all(v >= 0 and abs(v - d * 10) < 6 for v in R) else R
 def plot(o, f, z0):                                          # what lies between the front wall and the footway
     if f is None or o.upper or o.shop: return 0
-    kl = kerbline(f, -.2, f.l + .2); d = min(f.kerb - 2.4, kl - 1.2)
+    cap = getattr(o, 'ov', {}).get('front', {}).get('depth', 99); kl = min(kerbline(f, -.2, f.l + .2), cap + 1.2); d = min(f.kerb - 2.4, kl - 1.2)
     if d < .8 or d > 26: return 0
     u = ((f.b[0] - f.a[0]) / f.l, (f.b[1] - f.a[1]) / f.l); P = LineString([(f.a[0] + f.n[0] * d, f.a[1] + f.n[1] * d), (f.b[0] + f.n[0] * d, f.b[1] + f.n[1] * d)]); iv = []; far = []
     for j in ft.query(P.buffer(2.5)):

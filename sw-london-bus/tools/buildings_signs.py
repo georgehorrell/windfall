@@ -1,6 +1,6 @@
 """Shop signs: invented names set in open fonts, packed as distance fields.
 usage: python3 tools/buildings_signs.py <font cache dir> game/assets/buildings       (fonts are fetched from github.com/google/fonts, all OFL)
-signs.webp: 2 columns x 64 rows of 512 x 48 px. R = lettering, G = tagline, rules and ornament. Last two rows: icons for hanging signs.
+signs.webp: 2 columns x 64 rows of 512 x 48 px. R = lettering, G = tagline, rules and ornament. Last two rows of the right column: icons for hanging signs; the row above them: agents' boards.
 signs.json: [name, kind, board colour, letter colour, second colour, finish] ; finish 0 painted, 1 raised letters, 2 light box, 3 gilt"""
 import sys, os, json, subprocess, numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -163,6 +163,18 @@ IC = '✂☕❀✚♛☎★♞⚓♫⚘✿☂♜☘♨✉⚙❦⚖'
 for k, c in enumerate(IC[:20]):
     m = Image.new('L', (W * X, H * X)); d = ImageDraw.Draw(m); f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 150); b = d.textbbox((0, 0), c, font=f); q = k % 10
     d.text(((q + .5) * 48 * X - (b[0] + b[2]) / 2, H * X / 2 - (b[1] + b[3]) / 2), c, font=f, fill=255); s = sdf(m); r = 126 + k // 10 - 64; o = A[r*H:r*H+H, W:, 0]; A[r*H:r*H+H, W:, 0] = np.maximum(o, s)
+# agents' boards, row 61: two words above the agent's name (the shader paints the lowest 30 % in the agent's colour)
+AG = ['DREARY\n& SONS', 'GAZUMP', 'MARLOW\nTWIGG', 'RIVER\nSIDE', 'BIJOU']; WD = ['TO\nLET', 'TO\nLET', 'FOR\nSALE', 'LET\nBY', 'SOLD', 'FOR\nSALE', 'SOLD', 'TO\nLET', 'FOR\nSALE', 'TO\nLET']
+def fit(d, t, x0, y0, x1, y1):
+    s = 160
+    while True:
+        f = font('archivo', s); b = d.multiline_textbbox((0, 0), t, font=f, align='center', spacing=s * .12)
+        if b[2] - b[0] <= x1 - x0 and b[3] - b[1] <= y1 - y0: break
+        s -= 2
+    d.multiline_text(((x0 + x1 - b[0] - b[2]) / 2, (y0 + y1 - b[1] - b[3]) / 2), t, font=f, fill=255, align='center', spacing=s * .12)
+m = Image.new('L', (W * X, H * X)); d = ImageDraw.Draw(m); c = H * X
+for k in range(10): fit(d, WD[k], k * c + 16, 12, k * c + c - 16, c * .66); fit(d, AG[k % 5], k * c + 14, c * .73, k * c + c - 14, c * .96)
+A[61*H:62*H, W:, 0] = sdf(m, 2.5)
 Image.fromarray(A).save(OUT + '/signs.webp', quality=88, method=6); json.dump([[s[0], K[s[1]], s[3], s[4], s[5], int(s[6])] for s in S], open(OUT + '/signs.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 print(os.path.getsize(OUT + '/signs.webp') // 1024, 'KB')
 if len(sys.argv) > 3: Image.fromarray(A).crop((0, 0, 1024, 1536)).save(sys.argv[3])

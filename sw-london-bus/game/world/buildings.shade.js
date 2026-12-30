@@ -93,6 +93,7 @@ export function detailMaterial(U) {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aUv; attribute vec2 aS; attribute vec4 aC; attribute vec4 aD; varying vec2 vU; varying vec4 vC; flat varying vec4 vD; flat varying vec2 vS;' + VARY).replace('#include <begin_vertex>', '#include <begin_vertex>\n vU = aUv; vC = aC; vD = aD; vS = aS;' + TANG);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + DETAIL).replace('#include <map_fragment>', `
  int ty = int(vD.x + .5); float sd = vD.y; vec2 p = vU, sz = vS; vec3 col = pow(vC.rgb, vec3(2.2)); float rgh = .42, isGlass = 0.; vec3 emi = vec3(0.); vec2 fwp = fwidth(p); float fw = max(fwp.x, fwp.y); vec2 bev = vec2(0.);
+ float mir = 1.3, tilt = .022, day = 1. - uNight;          // how strongly the glass mirrors, how much its panes lean
  vec4 gn = texture(uN, p * .2 + sd * vec2(.37, .61));
  vec3 Vn = normalize(vViewPosition), tT = normalize(vT), tB = normalize(vB), tN2 = normalize(cross(tT, tB)); vec3 vt = vec3(dot(Vn, tT), dot(Vn, tB), max(dot(Vn, tN2), .04)); vec3 ray = vec3(-vt.xy, -vt.z);
  vec3 letc = vec3(0.); if (ty == 16) { letc = mod(floor(vec3(sz.y / 65536., sz.y / 256., sz.y)), 256.) / 255.; sz.y = .62; }
@@ -105,7 +106,9 @@ export function detailMaterial(U) {
   if (fin == 2) emi = col * 1.1 * on; else { float spot = .35 + .65 * exp(-pow((fract(p.x / 1.3) - .5) * 2.6, 2.)); emi = col * vec3(1., .82, .58) * on * .5 * spot * smoothstep(-.1, sz.y, p.y); if (fin == 1 && h11(sd + 8.) > .6) emi += L1 * a * on * .8; }
   if (fin == 3) col = mix(col, L1 * 1.15, a);
  } else if (ty == 17) {
-  vec2 q = p / sz; float ic = vD.z; vec2 iu = vec2((q.x + mod(ic, 10.)) * 48. / 1024. + .5, (62. + floor(ic / 10.) + 1. - q.y) / 64.); float a = smoothstep(.44, .56, texture2D(tS, iu).r); float lum = dot(col, vec3(.3, .59, .11)); vec3 fg = lum > .3 ? vec3(.02) : vec3(.86, .74, .45); vec2 e = min(q, 1. - q); float bdv = min(e.x, e.y); col = mix(col, fg, max(a, smoothstep(.02, .03, bdv) * smoothstep(.055, .045, bdv))); rgh = .4; emi = col * uOn * uGS * .25;
+  vec2 q = p / sz; float ic = vD.z; vec2 iu = vec2((q.x + mod(ic, 10.)) * 48. / 1024. + .5, (ic > 19.5 ? 62. - q.y : 63. + floor(ic / 10.) - q.y) / 64.); float a = smoothstep(.44, .56, texture2D(tS, iu).r);
+  // agents' boards: white, the agent's colour for the words and the band below
+  if (ic > 19.5) { bool bn = q.y < .3; col = mix(bn ? col : vec3(.74), bn ? vec3(.8) : col, a); rgh = .4; } else { float lum = dot(col, vec3(.3, .59, .11)); vec3 fg = lum > .3 ? vec3(.02) : vec3(.86, .74, .45); vec2 e = min(q, 1. - q); float bdv = min(e.x, e.y); col = mix(col, fg, max(a, smoothstep(.02, .03, bdv) * smoothstep(.055, .045, bdv))); rgh = .4; emi = col * uOn * uGS * .25; }
  } else if (ty == 11) {
   float n = 7.; float y = fract(p.y / .29), x = p.x / sz.x; vec2 q = vec2(fract(p.x / (sz.x / 4.)) * sz.x / 4., fract(p.y / (sz.y / 4.)) * sz.y / 4.); float hz = h11(sd) < .5 ? min(y, 1. - y) * .29 : min(box4(q, vec2(.06), vec2(sz.x, sz.y) / 4. - .06), .05); float ln = smoothstep(.0, .02, abs(hz)); col *= .72 + .28 * ln; bev.y = (1. - ln) * .5; col *= .9 + .14 * gn.g; rgh = .5;
  } else if (ty == 8 || ty == 9) {
@@ -131,7 +134,7 @@ export function detailMaterial(U) {
    inn = im; float unit = h11(sd + 9.) < .33 ? .2 : 1.; unit *= mix(.35, 1., 1. - smoothstep(.2, .95, y)) * mix(.45, 1., smoothstep(.1, .7, vt.z));   // by day the back of a shop is dark: more so up by the ceiling and seen aslant, and one unit in three has next to nothing on
    lit = shut ? 0. : step(h11(sd + 5.), uShop); if (shut) inn = mix(vec3(.55, .54, .5), vec3(.35), vn(p * vec2(2., 5.) + sd)) * .5; bright = lit; float px = h11(floor(p.x / .9) + sd); vec2 pq = vec2(fract(p.x / .9) * .9, p.y); if (kind == 2. && ty == 7 && sz.y > .9) { vec2 cq = vec2(mod(p.x, .32), mod(p.y - .25, .34)); if (p.y > .25 && p.y < 1.6 && box4(cq, vec2(.03), vec2(.29, .3)) > 0.) { inn = mix(vec3(.85), mix(vec3(.35, .45, .55), vec3(.55, .4, .3), vn(cq * 14. + floor(p.x / .32) * 7.)), step(.13, cq.y)); } }
    else if (px < .22 && ty == 7 && sz.y > .9 && box4(pq, vec2(.2, .3), vec2(.62, .9)) > 0.) { vec2 u = (pq - vec2(.2, .3)) / vec2(.42, .6); vec3 ink = mix(vec3(.42, .4, .36), vec3(h11(px * 91.), h11(px * 17.), h11(px * 53.)) * .6, .4); inn = mix(vec3(.75), ink, max(step(.42, u.y) * step(.07, box4(u, vec2(0.), vec2(1.))), step(.12, u.y) * step(u.y, .34) * step(.5, fract(u.y * 14.)) * step(.12, u.x) * step(u.x, .6 + .3 * h11(floor(u.y * 14.) + px)))); }
-   emi = min(inn, .55) * vec3(1., .82, .58) * lit * .85 * uGS * mix(.3 * unit, 1., uNight); inn *= .12 * unit;
+   emi = min(inn, .55) * vec3(1., .82, .58) * lit * .85 * uGS * mix(.3 * unit, 1., uNight); inn *= shut ? mix(1., .1, uNight) : .12 * unit;
   } else {
    bool office = vD.w > .5; float D = 2.8 + 1.6 * cs2; vec2 o = p + ray.xy / -ray.z * .1; inn = room(p, ray, sz, sd, D, office, lamp); lit = step(h11(sd * 5.3 + 2.), uLit); vec3 lc = cs2 < .14 ? vec3(.75, .88, 1.) : mix(vec3(1., .66, .34), vec3(1., .8, .56), cs); vec3 em = inn * lamp; float cur = 0.; vec3 cc = vec3(0.);
    if (!office && ty != 14 && ty != 15) {
@@ -140,8 +143,11 @@ export function detailMaterial(U) {
     else if (cs >= .75 && cs < .9) { float dn = sz.y * (.25 + .75 * h11(sd + 13.)); if (sz.y - o.y < dn) { float sl = fract(o.y / .034); cc = vec3(.78, .77, .73) * (.55 + .45 * smoothstep(0., .5, sl)); if (fw > .012) cc = vec3(.78, .77, .73) * .8; cur = .92; } }
     else if (cs >= .9) { if (sz.y - o.y < sz.y * (.2 + .5 * h11(sd + 13.))) { cc = vec3(.76, .73, .65); cur = 1.; } }
     if (cur < .5 && cs > .3 && cs < .55 && o.y < sz.y * .52) { cc = vec3(.8, .8, .78) * (.82 + .18 * sin(o.x * 60. + sin(o.y * 3.) * .6)); cur = .62; }
+    // by day: whole nets in two windows of five, blinds and curtains catch the sky, and each window mirrors it differently (street photographs)
+    float cs3 = h11(sd * 3.17 + 6.); if (cs3 < .4 && cur < .7) { cc = mix(cc, vec3(.8, .83, .84) * (.84 + .16 * sin(o.x * 52. + sin(o.y * 2.6 + sd) * .8)), day); cur = mix(cur, .5 + .7 * cs3, day); }
+    mir = mix(1.3, 1.9 + 2.2 * h11(sd * 2.31 + 9.), day); tilt = mix(.022, .06, day);
    }
-   inn = mix(inn * .2, cc * .44, cur); em = mix(em * .62, cc * .34 * (.7 + .5 * smoothstep(0., sz.y, o.y)), cur); emi = em * lc * lc * lit * 1.35 * uGW;
+   inn = mix(inn * .2, cc * mix(.44, .72, day), cur); em = mix(em * .62, cc * .34 * (.7 + .5 * smoothstep(0., sz.y, o.y)), cur); emi = em * lc * lc * lit * 1.35 * uGW;
    if (ty == 14) { inn = vec3(.03); emi *= .8; }
   }
   float edge = smoothstep(0., .055, g), tp = smoothstep(.0, .16, sz.y - p.y); inn *= .45 + .55 * edge * tp;
@@ -151,14 +157,14 @@ export function detailMaterial(U) {
  float gRough = rgh; diffuseColor.rgb = col;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gRough;')
       .replace('#include <normal_fragment_maps>', `
- { vec2 w = bev; if (isGlass > .5) { float pid = floor(vU.x * 1.7) + floor(vU.y * 1.3) * 7. + sd; w += (vec2(h11(pid), h11(pid + 5.)) - .5) * .022 + (gn.gb - .5) * (ty < 4 ? .035 : .008); } normal = normalize(normal + (tT * w.x + tB * w.y) * faceDirection); }`)
+ { vec2 w = bev; if (isGlass > .5) { float pid = floor(vU.x * 1.7) + floor(vU.y * 1.3) * 7. + sd; w += (vec2(h11(pid), h11(pid + 5.)) - .5) * tilt + (gn.gb - .5) * (ty < 4 ? .035 : .008); } normal = normalize(normal + (tT * w.x + tB * w.y) * faceDirection); }`)
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += emi;')
       .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
 #if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )
  if (isGlass > .3) { // the street opposite, mirrored: a soft dark skyline below the sky
   vec3 R = inverseTransformDirection(reflect(-geometryViewDir, normal), viewMatrix); vec4 sn = textureLod(uN, vec2(atan(R.z, R.x) * .3 + dot(vW.xz, vec2(.0015)), .37), 1.); float sk = .13 + .28 * sn.g, o = 1. - smoothstep(sk - .12, sk + .12, R.y);
-  radiance = mix(radiance, irradiance * .3183 * mix(vec3(.27, .22, .185), vec3(.42, .4, .36), smoothstep(.4, .6, sn.b)), o * .92) * 1.3; }
+  radiance = mix(radiance, irradiance * .3183 * mix(vec3(.27, .22, .185), vec3(.42, .4, .36), smoothstep(.4, .6, sn.b)), o * .92) * mir; }
 #endif`);
   };
-  m.customProgramCacheKey = () => 'bld-detail2'; return m;
+  m.customProgramCacheKey = () => 'bld-detail3'; return m;
 }
