@@ -2,6 +2,7 @@
 import { Line, clamp, damp, wrapAngle, toCell, hyp } from '../core/geo.js';
 const G = 100, key = (a, b) => a * 4096 + b, RAD = { bench: .85, phone: .65, postbox: .42, cabinet: .6, bin: .4, wheelie: .5, cyclestand: .8, nameplate: .3, dirsign: .4 };
 const HOUR = [.06, .04, .03, .03, .04, .10, .28, .62, .95, .75, .72, .85, 1, .98, .88, 1, .98, 1, .95, .72, .55, .45, .36, .2, .06];
+const KEEP = 1.7, ROOM = 2.6;                                         // nobody stands nearer than KEEP to the middle of a lane, and walkers like ROOM when the pavement has it
 const AT = {}, TWICK = [222, 1945];
 export class Crowd {
   constructor(W, data, riders) {
@@ -12,7 +13,15 @@ export class Crowd {
       if (!closed) for (const e of [0, 1]) { const q = e ? p.length - 2 : 0, k = key(Math.floor(p[q] / 4) + 9000, Math.floor(p[q + 1] / 4) + 9000); (this.ends.get(k) || this.ends.set(k, []).get(k)).push([L, e, p[q], p[q + 1]]); }
     }
   }
-  line(L) { return L.line || (L.line = new Line(L.p)); }
+  line(L) { return L.line || (L.line = this.trimmed(new Line(L.p))); }
+  /* a line that doubles back at the edge of a lane (round the nose of a corner) is cut short there, by as little as takes it clear */
+  trimmed(l) {
+    for (let i = 1, k = 0; i < l.p.length / 2 - 1 && k < 6; i++) {
+      const a = l.at(l.d[i] - .05), c = l.at(l.d[i] + .05); if (Math.cos(a.h - c.h) > .3 || this.lane(l.p[2 * i], l.p[2 * i + 1]) >= KEEP + .2) continue; const S = l.d[i]; let best = this.lane(l.p[2 * i], l.p[2 * i + 1]) + .2, cut = null;
+      for (let u = .5; u <= 6; u += .5) for (let v = .5; v <= 6; v += .5) { if (S - u < .5 || S + v > l.length - .5) continue; const p = l.at(S - u), x = p.x, y = p.y, q = l.at(S + v), D = hyp(q.x - x, q.y - y); if (D > .8 * (u + v)) continue; let g = 9; for (let j = 0; j <= 4 && g > best; j++) { const X = x + (q.x - x) * j / 4, Y = y + (q.y - y) * j / 4; g = j && j < 4 && (this.W.road(X, Y) || this.W.blocked(X, Y)) ? 0 : Math.min(g, this.lane(X, Y)); } g = Math.min(g, KEEP + .3) - .02 * (u + v); if (g > best) { best = g; cut = [S - u, S + v, x, y, q.x, q.y]; } }
+      if (!cut) continue; const P = []; for (let j = 0; j < l.p.length / 2; j++) if (l.d[j] < cut[0]) P.push(l.p[2 * j], l.p[2 * j + 1]); i = P.length / 2; P.push(cut[2], cut[3], cut[4], cut[5]); for (let j = 0; j < l.p.length / 2; j++) if (l.d[j] > cut[1]) P.push(l.p[2 * j], l.p[2 * j + 1]); l = new Line(new Float32Array(P)); k++;
+    } return l;
+  }
   pathsNear(x, y, r) { const o = new Set(); for (let i = Math.floor((x - r) / G); i <= Math.floor((x + r) / G); i++) for (let j = Math.floor((y - r) / G); j <= Math.floor((y + r) / G); j++) for (const l of this.cells.get(key(i + 2000, j + 2000)) || []) o.add(l); return [...o]; }
   nearest(x, y, r = 6) { let b = null, d = r; for (const L of this.pathsNear(x, y, r)) { const n = this.line(L).nearest(x, y), q = Math.abs(n.off); if (q < d) { d = q; b = { L, s: n.s, off: n.off }; } } return b; }
   link(L, e) { const p = L.p, q = e ? p.length - 2 : 0, x = p[q], y = p[q + 1], a = Math.floor(x / 4) + 9000, b = Math.floor(y / 4) + 9000, o = []; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const [M, f, u, v] of this.ends.get(key(a + i, b + j)) || []) if (M !== L && hyp(u - x, v - y) < 3.2) o.push([M, f]); return o.length ? this.W.pick(o) : null; }
@@ -25,11 +34,14 @@ export class Crowd {
     for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const q of f.get(key(Math.floor(x / 4) + i & 4095, Math.floor(y / 4) + j & 4095)) || []) if ((q[0] - x) ** 2 + (q[1] - y) ** 2 < (q[2] + r) ** 2) return true; return false;
   }
   folk(p, x, y, r = .52) { p ||= {}; for (const q of this.W.people) if (q !== p && !q.inside && !q.gone && q !== p.mate && p !== q.mate && q !== p.dog && q.owner !== p && !q.air && (q.x - x) ** 2 + (q.y - y) ** 2 < r * r) return q; return null; }
-  /* the nearest place to stand off the carriageway, with a little room to the kerb; null when there is none near */
-  footing(x, y, far = 9) { const ok = (x, y) => !this.hard(x, y) && !this.W.road(x + .4, y) && !this.W.road(x - .4, y) && !this.W.road(x, y + .4) && !this.W.road(x, y - .4); for (let r = 0; r <= far; r += .5) for (let i = 0, n = r ? 16 : 1; i < n; i++) { const X = x + Math.cos(i / n * 6.2832) * r, Y = y + Math.sin(i / n * 6.2832) * r; if (ok(X, Y)) return [X, Y]; } return null; }
+  /* metres from the middle of the nearest traffic lane; 9 when there is none within 4 m */
+  lane(x, y) { const N = this.W.ctx.mods.net; let g = 9; if (N && N.lanesNear) for (const l of N.lanesNear(x, y, 4) || []) { const n = l.line.nearest(x, y); if (n.s > .01 && n.s < l.line.length - .01) g = Math.min(g, Math.abs(n.off)); } return g; }
+  /* the nearest place to stand: off the carriageway, with a little room to the kerb, and KEEP from any lane; failing that, just off the carriageway; null when there is none near */
+  footing(x, y, far = 9) { return this.spot(x, y, far, true) || this.spot(x, y, far, false); }
+  spot(x, y, far, keep) { const ok = (x, y) => !this.hard(x, y) && !this.W.road(x + .4, y) && !this.W.road(x - .4, y) && !this.W.road(x, y + .4) && !this.W.road(x, y - .4) && !(keep && this.lane(x, y) < KEEP + .1); for (let r = 0; r <= far; r += .5) for (let i = 0, n = r ? 16 : 1; i < n; i++) { const X = x + Math.cos(i / n * 6.2832) * r, Y = y + Math.sin(i / n * 6.2832) * r; if (ok(X, Y)) return [X, Y]; } return null; }
   /* nobody lingers in the road: off it by the shortest way. True while walking there */
   offRoad(p, dt) {
-    if (!p.out) { if ((p.outT = (p.outT ?? this.W.R() * .5) - dt) > 0) return false; p.outT = .5; if (!this.W.road(p.x, p.y)) return false; const q = this.footing(p.x, p.y); if (!q) return false; p.out = [q[0], q[1], 0]; }
+    if (!p.out) { if ((p.outT = (p.outT ?? this.W.R() * .5) - dt) > 0) return false; p.outT = .5; const wet = this.W.road(p.x, p.y); if (!wet && !(p.role === 'wait' && this.lane(p.x, p.y) < KEEP)) return false; const q = wet ? this.footing(p.x, p.y) : this.spot(p.x, p.y, 5, true); if (!q) return false; p.out = [q[0], q[1], 0]; }
     p.out[2] += dt; if (!this.goTo(p, p.out[0], p.out[1], 1.35, dt, .1) && p.out[2] < 12) return true; p.out = null; if (p.L && p.role === 'walk') { const n = this.line(p.L).nearest(p.x, p.y, p.s, 12); p.s = n.s; p.lat = p.latW = clamp(n.off, -9, 9); p.tick = 0; } return false;
   }
   /* ---- who is about */
@@ -59,7 +71,8 @@ export class Crowd {
   join(p, L, s, dir) { const l = this.line(L), q = l.at(s); p.role = 'walk'; p.L = L; p.s = s; p.dir = dir; p.lat = p.latW = 0; p.bias = dir * (.12 + this.W.R() * .22); p.vt = p.pace; p.x = q.x; p.y = q.y; p.z = this.W.z(q.x, q.y); p.h = q.h + (dir < 0 ? Math.PI : 0); p.tick = this.W.R() * .3; p.xcool = this.W.R() * 6; this.walkers.add(p); }
   adopt(p) { const n = this.nearest(p.x, p.y, 9); if (!n) { p.role = 'leave'; p.leaveT = 0; this.walkers.add(p); return; } const x = p.x, y = p.y, z = p.z, h = p.h; this.join(p, n.L, n.s, this.W.R() < .5 ? 1 : -1); p.lat = clamp(n.off, -9, 9); p.x = x; p.y = y; p.z = z; p.h = h; p.free = false; }
   stand(p, L, s, chat) {
-    const W = this.W, l = this.line(L), q = l.at(s); let o = 0; while (o < 1.8 && !this.hard(q.x - Math.sin(q.h) * (o + .5), q.y + Math.cos(q.h) * (o + .5))) o += .2; const put = (p, ds, dl, h) => { const a = l.at(s + ds); p.role = 'stand'; p.x = a.x - Math.sin(a.h) * dl; p.y = a.y + Math.cos(a.h) * dl; p.h = h; p.z = W.z(p.x, p.y); p.stay = 25 + W.R() * 90; p.L = L; this.walkers.add(p); };
+    const W = this.W, l = this.line(L), q = l.at(s); let o = 0; while (o < 1.8 && !this.hard(q.x - Math.sin(q.h) * (o + .5), q.y + Math.cos(q.h) * (o + .5))) o += .2; for (const ds of chat ? [0, .95] : [0]) { const a = l.at(s + ds), k = chat ? o - .15 : o; if (this.lane(a.x - Math.sin(a.h) * k, a.y + Math.cos(a.h) * k) < KEEP) { this.join(p, L, s, W.R() < .5 ? 1 : -1); return p; } }      // too narrow to stand about here: walk on
+    const put = (p, ds, dl, h) => { const a = l.at(s + ds); p.role = 'stand'; p.x = a.x - Math.sin(a.h) * dl; p.y = a.y + Math.cos(a.h) * dl; p.h = h; p.z = W.z(p.x, p.y); p.stay = 25 + W.R() * 90; p.L = L; this.walkers.add(p); };
     if (chat) { const m = W.make(); put(p, 0, o - .1, q.h + (W.R() - .5) * .5); if (!m) return p; put(m, .95, o - .15, q.h + Math.PI + (W.R() - .5) * .5); m.mate = p; p.mate = m; p.look = m.look = { x: 1, z: 0 }; this.habit(m, .7); } else { put(p, 0, o, q.h - Math.PI / 2 + (W.R() - .5) * .9); const r = W.R(); if (r < .5) W.give(p, 'phone', 1, 'phone'); else if (r < .65) W.give(p, 'cup', 1, 'carry'); else if (r < .8) W.give(p, 'phone', 1, 'call'); else { W.setArm(p, 0, 'pockets'); W.setArm(p, 1, 'pockets'); } } return p;
   }
   /* ---- frame */
@@ -108,14 +121,14 @@ export class Crowd {
   /* look where we are going */
   ahead(p, l) {
     const W = this.W;
-    p.tick = .22 + W.R() * .08; const fast = p.vt > 2, at = (d, lat) => { const q = l.at(clamp(p.s + p.dir * d, 0, l.length)); return [q.x - Math.sin(q.h) * lat, q.y + Math.cos(q.h) * lat]; }, base = p.bias, B = W.ctx.state.bus, near = hyp(p.x - B.x, p.y - B.y) < 26 && Math.abs(B.v) > .3; let best = null, bc = 1e9;
-    for (const o of [0, .35, -.35, .7, -.7, 1.05, -1.05, 1.5]) { const lat = base + o; let c = Math.abs(o) + Math.abs(lat - p.lat) * .25; if (c >= bc) continue; for (const d of fast ? [1.4, 3] : [.75, 1.6]) { const [x, y] = at(d, lat); if (this.hard(x, y)) { c += 9; break; } if (near && this.beside(x, y, B) < 1.15) c += 2; const f = this.folk(p, x, y, .56); if (f) c += f.role === 'walk' && f.dir === p.dir && Math.abs(f.v) > .3 ? .8 : 3; } if (c < bc) { bc = c; best = lat; } }
+    p.tick = .22 + W.R() * .08; const fast = p.vt > 2, at = (d, lat) => { const q = l.at(clamp(p.s + p.dir * d, 0, l.length)); return [q.x - Math.sin(q.h) * lat, q.y + Math.cos(q.h) * lat]; }, g0 = Math.min(this.lane(...at(.75, p.bias)), this.lane(...at(1.6, p.bias))), base = p.bias + clamp(ROOM - g0, 0, 1.05), B = W.ctx.state.bus, near = hyp(p.x - B.x, p.y - B.y) < 26 && Math.abs(B.v) > .3; let best = null, bc = 1e9;
+    for (const o of [0, .35, -.35, .7, -.7, 1.05, -1.05, 1.5]) { const lat = base + o; let c = Math.abs(o) + Math.abs(lat - p.lat) * .25; if (c >= bc) continue; for (const d of fast ? [1.4, 3] : [.75, 1.6]) { const [x, y] = at(d, lat); if (this.hard(x, y)) { c += 9; break; } if (g0 < ROOM) c += Math.max(0, ROOM - .3 - this.lane(x, y)) * 1.5; if (near && this.beside(x, y, B) < 1.15) c += 2; const f = this.folk(p, x, y, .56); if (f) c += f.role === 'walk' && f.dir === p.dir && Math.abs(f.v) > .3 ? .8 : 3; } if (c < bc) { bc = c; best = lat; } }
     p.latW = best ?? p.latW; if (bc >= 9) for (const lat of [2.2, 3, 3.8, 4.6]) if (!this.hard(...at(.2, lat)) && !this.hard(...at(fast ? 1.4 : .75, lat))) { p.latW = lat; bc = 3; break; }   // this stretch of the line lies in the road: walk further in
     const [x, y] = at(.5, p.latW), f = this.folk(p, x, y, .46); p.vt = bc >= 9 ? 0 : f ? Math.min(p.pace, Math.max(0, f.dir === p.dir ? f.v * .95 : .25)) : p.pace * (p.mate && p.mate.lag ? .7 : 1); p.stuck = p.vt < .1 ? (p.stuck || 0) + .25 : 0; if (p.stuck > 2.6) { p.dir *= -1; p.bias = -p.bias; p.stuck = 0; p.latW = p.bias; }
     if (p.xcool <= 0 && !p.jog && !p.dog) this.maybeCross(p);
   }
   step(p, dt, b) {
-    const W = this.W; if (p.scripted) return; if (this.dodge(p, dt, b)) return; if (p.gawk && p.gawk.stop && p.gawk.wait <= 0 && p.role === 'walk') { p.sp = p.v = damp(p.v || 0, 0, 7, dt); return; } if (p.aware <= 0 && p.look && p.role === 'walk') p.look = null;
+    const W = this.W; if (p.scripted) return; if (this.dodge(p, dt, b)) return; if (p.gawk && p.gawk.stop && !(this.lane(p.x, p.y) < KEEP) && p.gawk.wait <= 0 && p.role === 'walk') { p.sp = p.v = damp(p.v || 0, 0, 7, dt); return; } if (p.aware <= 0 && p.look && p.role === 'walk') p.look = null;
     if (p.role !== 'cross' && p.role !== 'mate' && this.offRoad(p, dt)) return; if (p.role === 'mate') return this.mate(p, dt); if (p.role === 'cross') return this.crossing(p, dt, b);
     if (p.role === 'leave') { p.leaveT += dt; p.alpha = clamp(1.6 - p.leaveT * .5, 0, 1); this.goTo(p, p.x + Math.cos(p.h) * 2, p.y + Math.sin(p.h) * 2, .8, dt); if (p.alpha <= 0) this.drop(p); return; }
     if (p.role === 'stand') { p.sp = p.v = 0; p.stay -= dt; if (p.stay < 0 && !p.mate) { W.take(p); W.setArm(p, 1, null); this.adopt(p); } else if (!p.mate && W.R() < dt * .12) p.look = W.R() < .5 ? null : { x: .6, z: W.R() - .5 }; return; }

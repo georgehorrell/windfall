@@ -31,8 +31,9 @@ export class Riders {
     this.waiting.set(i, l); return l;
   }
   loaded(x, y) { const g = this.W.ctx.mods.ground; return !g || !g.ready || g.ready(x, y); }
-  /* a waiting place that is off the road */
-  kerbside(x, y) { const C = this.W.crowd; return this.W.road(x, y) && C && C.footing(x, y, 5) || [x, y]; }
+  /* a waiting place that is off the road and clear of the traffic lanes */
+  kerbside(x, y) { const C = this.W.crowd; return this.tight(x, y) && C && C.footing(x, y, 5) || [x, y]; }
+  tight(x, y) { const C = this.W.crowd; return this.W.road(x, y) || !!C && C.lane(x, y) < 1.7; }
   /* where somebody late for the bus starts from: on a footway some way off, never in the carriageway (the road may bend away from the line of the stop). Null when there is no such place */
   lateSpot(st) {
     const W = this.W, C = W.crowd, s0 = W.R() < .5 ? -1 : 1, d0 = 17 + W.R() * 5; if (!C) return null;
@@ -116,7 +117,7 @@ export class Riders {
   ahead(p) { const h = p.bh - (p.skew || 0), C = Math.cos(h), S = -Math.sin(h); for (const q of this.aboard) if (q !== p && q.role === 'aisle' && Math.abs(q.by - p.by) < .5) { const dx = q.bx - p.bx, dz = q.bz - p.bz, u = dx * C + dz * S; if (u > .05 && u < .55 && Math.abs(-dx * S + dz * C) < .35) return true; } return false; }
   waitStep(p, l, d, dt, b) {
     const W = this.W, s = l.stop; if (!p.zs || d < 60 && !p.zs2) { p.z = W.z(p.x, p.y); p.zs = true; if (d < 60) p.zs2 = true; }
-    if (!p.sure && this.loaded(p.hx, p.hy)) { p.sure = true; if (W.road(p.hx, p.hy)) { const q = this.kerbside(p.hx, p.hy), far = d > 45 || !W.seen(p.x, p.y, p.z); p.hx = q[0]; p.hy = q[1]; if (far) { p.x = q[0]; p.y = q[1]; p.z = W.z(p.x, p.y); } else p.back = true; } }   // placed before the ground there had loaded
+    if (!p.sure && this.loaded(p.hx, p.hy)) { p.sure = true; if (this.tight(p.hx, p.hy)) { const q = this.kerbside(p.hx, p.hy), far = d > 45 || !W.seen(p.x, p.y, p.z); p.hx = q[0]; p.hy = q[1]; if (far) { p.x = q[0]; p.y = q[1]; p.z = W.z(p.x, p.y); } else p.back = true; } }   // placed before the ground there had loaded
     if (W.crowd.dodge(p, dt, b)) { p.back = true; return; }
     if (p.back && d < 16 && Math.abs(b.v) < 2) { p.sp = p.v = 0; return; } if (p.back) { if (W.crowd.goTo(p, p.hx, p.hy, 1, dt, .1)) { p.back = false; } return; } p.sp = p.v = 0; p.h = wrapAngle(p.h + wrapAngle(p.hh - p.h) * Math.min(1, dt * 3));
     const u = (s.x - b.x) * Math.cos(b.h) + (s.y - b.y) * Math.sin(b.h), coming = d < 75 && u > -2 && d > 3; if (coming) { const a = wrapAngle(Math.atan2(b.y - p.y, b.x - p.x) - p.h); p.look = { x: Math.cos(a), z: -Math.sin(a) }; if (d < 55 && !l.hailed && Math.abs(b.v) > 2 && !p.late) { l.hailed = p; } if (l.hailed === p) { const on = d < 52 && d > 9 && Math.abs(b.v) > 1; p.aim = clamp(-a, -.9, .9) * .5; W.setArm(p, 0, on ? 'hail' : p.pocket ? 'pockets' : null); } if (d < 26 && p.pocket !== undefined && W.R() < dt * .4) { W.take(p, 'phone'); if (p.arms[1].want === 'phone' || p.arms[1].want === 'call') W.setArm(p, 1, null); } }
