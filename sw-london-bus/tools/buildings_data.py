@@ -135,13 +135,14 @@ SHOPS = {'Broad Street': None, 'High Street': None, 'Church Street': (0, 1700, 4
  'Priory Road': None, 'Milton Road': None, 'Ashley Road': None, 'Richmond Road': (300, 1950, 1300, 2700), 'St Margarets Road': (900, 2400, 1700, 3000), 'Saint Margarets Road': (900, 2400, 1700, 3000), 'Sandycombe Road': None, 'Church Lane': None, 'Lower Richmond Road': None, 'Castelnau': None, 'Barnes High Street': None}
 MAIN = {'Broad Street', 'High Street', 'King Street', 'York Street', 'London Road', 'Heath Road', 'George Street', 'Hill Street', 'The Quadrant', 'Clarence Street', 'Eden Street', 'Upper Richmond Road West', 'Church Street', 'Church Road', 'Thames Street', 'Sheen Road', 'Kew Road'}
 # landmarks whose look is a guess because no openly licensed photograph was found: replace them as soon as one turns up. Houses guessed the same way have a note that starts with GUESS in buildings_detail.json
-GUESSED = {'ststephen': 'windows, doors, ornament', 'montp': 'windows and doors', 'library': 'windows and porch'}
+GUESSED = {'montp': 'windows and doors'}
 # landmarks: name, a point inside the footprint, whether everything touching it goes too
 SPECIAL = [('stalbans', 410, -207), ('stmary', 352, -170), ('bank', -370, -446), ('zinc', -392, -421), ('fork', 167, 1844), ('crescent', 154, 1892), ('arcade', 3, 1694), ('lodge', -103, 1345), ('grotto', -178, 1246), ('white51', -17, 762),
     ('school', -88, 1330, (-76.7, 1331.4), (-73, 1337.5), (-78, 1342)),
     ('terrace', 234, 29.5, (231, 37.5), (228, 45.5), (225, 53.5), (222.1, 61.5), (219.1, 69.5), (216.1, 77.4)), ('oriel', 214, 1913), ('clock', 1915, 3481, (1922, 3481)), ('nose', 1881, 3489),
     ('mitre', -838, -2836, (-838, -2836), (-830, -2824)), ('store', 1862, 3468, (1862, 3468), (1862, 3460)), ('firest', 3150, 4156), ('crown', 2664, 4030), ('white54', 2720, 4067), ('quadb', 2554, 3980), ('terr', 1640, 3170), ('redarch', 1653, 3150), ('tower', 1665, 3127), ('townhall', 1655, 3209), ('redcorner', 1660, 3236),
-    ('york', 424, 1960), ('temple', -2011, -1970), ('stjohn', 2079, 3797), ('ststephen', 1203, 2591), ('montp', 876, 2337), ('cinema', 1745, 3168), ('library', -278, -260)]   # further points: other parts of the footprint that the model takes in; the rest of it stays
+    ('york', 424, 1960), ('temple', -2011, -1970), ('stjohn', 2079, 3797), ('ststephen', 1203, 2591), ('montp', 876, 2337), ('cinema', 1745, 3168), ('library', -278, -260),
+    ('marblepub', 811, 2356), ('redbands', 1991, 3808), ('theatre', 2018, 3809), ('station', 1980, 3697), ('postarch', 1695, 3356), ('postred', 1704, 3357), ('glassoffice', 2218, 3876), ('showroom', 2825, 4171), ('stables', -939, -2666), ('villa', -1968, -1937), ('greyhouse', -1733, -2078), ('gallery', -2074, -1912), ('twlib', 173, 1944)]   # further points: other parts of the footprint that the model takes in; the rest of it stays
 
 LF = {}                                                      # laser survey of the roofs, by place in the source
 for r_ in rd('data/survey/roofs.json.gz')['buildings']:
@@ -807,6 +808,40 @@ def plot(o, f, z0):                                          # what lies between
     gaps = [g for g in gaps if g[0] < f.l - .5 and g[1] > .5] or [(f.l / 2 - .5, f.l / 2 + .5)]; g = max(gaps, key=lambda g: min(g[1], f.l) - max(g[0], 0))
     if g[0] < -.2 or g[1] > f.l + .2: d = min(d, kerbline(f, g[0] - .1, g[1] + .1) - 1.2)      # a gate past the corner of the house
     return [dm(d), z, dm(g[0]), dm(g[1])] if d >= .8 else 0
+def names(R=150.):                                            # no name twice within R metres on the whole map: the trade is kept where it can be, then a near trade, then any; with no name left the shops of one house become one
+    TOWN = [('Teddington', -1700, -700, 650, 600)]; NEAR = {0: (7, 8), 1: (11, 12), 2: (15,), 3: (5, 13, 9), 5: (3, 13), 6: (7, 0), 7: (6, 0, 8), 8: (0, 7), 9: (3, 14), 10: (14, 3), 11: (1, 12), 12: (11, 13), 13: (3, 5), 14: (13, 10), 15: (2, 13)}
+    ban = lambda s, x, y: any(t in SIGNN[s] and not (x0 < x < x1 and y0 < y < y1) for t, x0, y0, x1, y1 in TOWN); G = collections.defaultdict(list); c_ = lambda x, y: (int(x // R), int(y // R)); st_ = collections.Counter()
+    def used(x, y):
+        a, b = c_(x, y); return {s for i in (-1, 0, 1) for j in (-1, 0, 1) for X_, Y_, s in G[a + i, b + j] if math.hypot(X_ - x, Y_ - y) < R}
+    put = lambda x, y, s: G[c_(x, y)].append((x, y, s)); L_ = []
+    for o in bodies:
+        v = getattr(o, 'ov', {}); f = o.front
+        if v.get('inn'): put(o.q.centroid.x, o.q.centroid.y, v['inn']['name'])
+        if not o.shop or f is None: continue
+        n = len(v['shops']) if v.get('shops') else max(1, round(f.l * v.get('shopTo', 1) / 5.6)); told = [u.get('name') in SIGNN for u in v['shopfront']] if isinstance(v.get('shopfront'), list) else [False] * n
+        a = f.l * v.get('shopFrom', 0); w = f.l * v.get('shopTo', 1) / n; P = [(f.a[0] + (f.b[0] - f.a[0]) * (a + w * (i + .5)) / f.l, f.a[1] + (f.b[1] - f.a[1]) * (a + w * (i + .5)) / f.l) for i in range(n)]
+        S = list(v.get('shops') or [-1] * n); told = (told + [False] * n)[:n]; L_.append((o, P, S, told))
+    crowd = {id(q[0]): 0 for q in L_}; T_ = STRtree([Point(q[1][0]) for q in L_])
+    for q in L_: crowd[id(q[0])] = sum(len(L_[k][1]) for k in T_.query(Point(q[1][0]).buffer(R)))
+    for o, P, S, told in sorted(L_, key=lambda q: (not any(q[3]), -(crowd[id(q[0])] > 80), q[1][0][0] // 150, q[1][0][1])):     # the crowded streets first
+        out = []; tight = crowd[id(o)] > 80
+        for i, (p, s, t) in enumerate(zip(P, S, told)):
+            if i and S[i - 1] == s >= 0 and told[i - 1] == t and (t or 8 == SIGNK[s]): out.append((out[-1] or 0) % 1000 + 1000 if out[-1] is not None else None); st_['one shop over several units'] += 1; continue      # a department store or supermarket
+            U_ = used(*p); free = [k for k in range(len(SIGNN)) if k not in U_ and (SIGNK[k] != 4 or s >= 0 and SIGNK[s] == 4) and not ban(k, *p)]
+            if s >= 0 and s in free: pass
+            else:
+                kd = SIGNK[s] if s >= 0 else None; c = [k for k in free if SIGNK[k] == kd]; why = 'same trade'
+                if not c and kd in NEAR: c = [k for k in free if SIGNK[k] in NEAR[kd]]; why = 'near trade'
+                if not c: c = free; why = 'any trade' if kd is not None else 'free'
+                if not c: st_['joined'] += 1; out.append(None); continue
+                s = c[zlib.crc32(('%.0f %.0f' % p).encode()) % len(c)]; st_[why] += 1
+            out.append(s); put(*p, s)
+        keep = [s for s in out if s is not None]
+        if not keep: st_['HOUSE WITHOUT A NAME'] += 1; keep = [next((k for k, v in enumerate(SIGNN) if v == 'Lease of Life'), 0)]
+        o.ov = {**getattr(o, 'ov', {}), 'shops': keep}
+        if len(keep) < len(out) and 'sf' in o.ov: o.ov['sf'] = [v for v, s in zip(o.ov['sf'], out) if s is not None]
+    print('shop names', dict(st_), 'units', sum(len(q[1]) for q in L_))
+names()
 cells = collections.defaultdict(list); fronts = []; dm = lambda v: int(round(v * 10)); stat = collections.Counter()
 special = []
 for name, x, y, *more in SPECIAL:

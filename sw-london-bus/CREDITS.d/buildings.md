@@ -48,7 +48,7 @@ One low building at the start of route 33 (Castelnau, s 12) was placed by eye fr
 Landmarks along the R68 modelled by hand in `game/world/buildings.marks.js` (hotel, gates and lamps at Hampton Court, Garrick's Temple, York House, Richmond riverside, the Quadrant, Hill Street, Lower Mortlake Road, fire station and footbridge at Manor Circus, St John the Divine), read by eye from these photographs. None is included in the game:
 - Mapillary, CC BY-SA 4.0: RyanBush (2026), southglos (2025), alexanderar (2021), ecatmur (2014), trekviewed (2021), laye, JTX, peterneubauer
 - Wikimedia Commons: The wub, CC BY-SA 4.0 (York House, 109621137); Philip Halling / Geograph, CC BY-SA 2.0 (190749631)
-In this version St Stephen's in East Twickenham, Montpelier Row and Teddington library are modelled without a photograph: their outlines are (c) OpenStreetMap contributors, ODbL, and their heights from the Environment Agency laser survey; windows, doors and ornament are plain guesses.
+Montpelier Row is modelled without a photograph: its outline is (c) OpenStreetMap contributors, ODbL, and its heights are from the Environment Agency laser survey; windows, doors and ornament are plain guesses.
 
 Which street a house faces: 13,220 addresses along the routes, (c) OpenStreetMap contributors, ODbL 1.0 (`tools/survey/addresses.json.gz`; positions and street names only). Where the shops are: shop points, (c) OpenStreetMap contributors, ODbL 1.0 (`tools/survey/shop_points.json.gz`; positions and kinds only, no names).
 
@@ -56,3 +56,14 @@ The looks of about 240 houses along the 33 (Castelnau, Rocks Lane, Upper Richmon
 - Mapillary, CC BY-SA 4.0, (c) Mapillary contributors (2015 to 2026): athuler, RyanBush, peterneubauer and others
 - KartaView, CC BY-SA 4.0, (c) KartaView contributors (2019)
 - Wikimedia Commons / Geograph, CC BY-SA 2.0, page numbers: Stacey Harris (106342582), Robin Webster (114706028), David Howard (125940469, 126404227), Des Blenkinsopp (140142189)
+
+Teddington library, Richmond, East Twickenham and Kew, corrected by eye; hand-made models in `game/world/buildings.marks2.js`. None of these photographs is included in the game:
+- Wikimedia Commons / Geograph, CC BY-SA 2.0, page numbers: John S Turner (148426958), Colin Smith (13894978), Richard Rogerson (134478093), Stephen Craven (104809538, 104809667, 105104154), Stephen McKay (136760086), Stacey Harris (109263507, 109263570, 109263643, 109263669), Ian S (157281373), Jim Osley (121902005), Alex McGregor (140567819), Dylan Moore (164565184), N Chadwick (159131939, 161062211, 161062573), James Emmans (135197623), David Howard (141844781, 142179666)
+- Mapillary, CC BY-SA 4.0, (c) Mapillary contributors (2014, 2021, 2025)
+- Panoramax (2024), CC BY-SA 4.0: PanierAvide, Milhouse
+
+Hampton Court Road, St Margarets, Twickenham, Hampton Hill and Lower Richmond Road, single houses and rows, corrected by eye; hand-made models of the old stables, the villa and the library in Garfield Road. None of these photographs is included in the game:
+- Wikimedia Commons, CC BY-SA 2.0, page numbers: Colin Smith (13175061, 106794134, 13892752), Jaggery (142173174, 142172999), Stacey Harris (106342611), David Howard (137991394, 120595774, 188271786, 125940535, 122383993), Stephen McKay (203545610), Robin Webster (114705597), N Chadwick (152657250, 152656976, 161062538, 161062260, 161062277)
+- Wikimedia Commons, CC BY-SA 4.0, page numbers: Jonathan Cardy (51702064), Paul the Archivist (93739905)
+- Wikimedia Commons, CC BY 2.0, page numbers: Matt Brown (145115683)
+- Mapillary, CC BY-SA 4.0, (c) Mapillary contributors (2026)
