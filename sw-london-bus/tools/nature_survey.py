@@ -44,7 +44,7 @@ WEST_ON = False                                        # the Hampton Court set w
 WEST_BANK = [(898, 1118, -1), (1184, 1498, -1)]      # cobbled bank at the kerb with a grey timber fence on top, the footway behind it: s0, s1, side
 WEST_POSTS = [(128, 262, 3.1)]                       # Hampton Court Bridge: black posts along both kerbs, spacing
 # the same for the 33 through Barnes (metres on the 33 inbound; photos of 2026 by athuler, CC BY-SA 4.0): where no house front carries the boundary
-COMMON = [(100, 117, 1, .1, FENCE, 1.2, 12), (1192, 1206, 1, .6, RENDER, .8, 2), (1214, 1232, 1, .6, RENDER, .8, 2), (1240, 1278, 1, .1, FENCE, 2., 12), (1284, 1500, 1, 4.6, IRON, 1.3, 0), (1502, 1552, 1, 4., HEDGE, 1.6, 40), (1554, 1628, 1, 4.6, IRON, 1.3, 0), (2124, 2272, 1, .5, HEDGE, 2.2, 40), (2160, 2226, -1, 1.2, LAUREL, 1.8, 41),
+COMMON = [(100, 117, 1, .1, FENCE, 1.2, 12), (1214, 1232, 1, .6, RENDER, .8, 2), (1240, 1278, 1, .1, FENCE, 2., 12), (1284, 1500, 1, 4.6, IRON, 1.3, 0), (1502, 1552, 1, 4., HEDGE, 1.6, 40), (1554, 1628, 1, 4.6, IRON, 1.3, 0), (2124, 2272, 1, .5, HEDGE, 2.2, 40), (2160, 2226, -1, 1.2, LAUREL, 1.8, 41),
     (2352, 2470, 1, .3, POSTS, .9, 1), (2352, 2470, -1, .3, POSTS, .9, 1)]
 def btype(k, note):
     t = (k + ' ' + note).lower(); w = 'wall' in k.lower() or 'brick' in k.lower()
