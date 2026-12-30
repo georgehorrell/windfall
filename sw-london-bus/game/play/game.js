@@ -41,7 +41,7 @@ export async function create(ctx) {
     const r = ctx.data.routes[o.route] || Object.values(ctx.data.routes)[0], n = r.stops.length - 1, from = clamp(o.from | 0, 0, n - 1), to = clamp(o.to ?? (o.watch ? n : from + 7), from + 1, n); if (o.watch) watch.enter(); else watch.leave();
     if (shift) shift.end(); hud.reset(); if (o.hour !== undefined || o.weather) setEnv(o); const e = ctx.state.env;
     last = { route: r.id, from, to, name: o.name, hour: e.hour, weather: e.weather, match: o.match, watch: !!o.watch }; shift = new Shift(ctx, { ...last, seed: o.seed });
-    const s = o.s ?? shift.stops[from].s - shift.door; ctx.placeBus(r, Math.max(0, s)); const b = ctx.state.bus; b.doors = 0; b.ind = 0; if (!ctx.q.has('cam') && !o.watch) { const d = drive(); if (d && d.setCam) d.setCam(S.cam); else b.cam = S.cam; }
+    const s = o.s ?? shift.stops[from].s - shift.door; ctx.placeBus(r, Math.max(0, s)); const b = ctx.state.bus; b.doors = 0; b.ind = 0; const view = () => { if (!ctx.q.has('cam') && !o.watch) { const d = drive(); if (d && d.setCam) d.setCam(S.cam); else b.cam = S.cam; } }; view();
     const bm = ctx.mods.bus; if (bm && bm.setBlind) try { bm.setBlind(r.route, r.to); } catch (x) { ctx.warn('blind', x); }
     let next = from; while (next < to && r.stops[next].s < s - 30) next++;
     if (o.s !== undefined && Math.abs(shift.stops[next].s - shift.door - s) > 1.5) { shift.phase = 'run'; shift.here = Math.max(from, next - 1); shift.pub.next = next; shift.t = Math.max(0, shift.time[next].arr - 40); } else shift.next0 = true;
@@ -50,7 +50,8 @@ export async function create(ctx) {
     if (!o.instant) { menu.veil(true, o.watch ? `${r.route} to ${r.to}` : 'Bringing the bus round'); ctx.hold = true; await within(ctx.stream.settle(b.x, b.y, b.h, () => {}, true), 90); await shaders(); ctx.hold = false; }
     if (ctx.missing.length) { ctx.emit('toast', { text: 'Some things did not load. Open the game again on a better connection' }); ctx.missing.length = 0; }
     coach = S.tips && !o.watch && !store.get('coached', false) && !SHOT ? new Coach() : null; lull = 0;
-    menu.hide(); setPhase('drive'); if (!o.instant) { await new Promise(r => setTimeout(r, 120)); menu.veil(false); if (o.watch) wake(); else say(`${e.hour < 12 ? 'Morning' : e.hour < 17 ? 'Afternoon' : 'Evening'}, ${r.route}. Control here. Leave when you're ready.`); }
+    menu.hide(); setPhase('drive'); view();      // again: while the streets were loading the title's shots had the camera
+    if (!o.instant) { await new Promise(r => setTimeout(r, 120)); menu.veil(false); if (o.watch) wake(); else say(`${e.hour < 12 ? 'Morning' : e.hour < 17 ? 'Afternoon' : 'Evening'}, ${r.route}. Control here. Leave when you're ready.`); }
     return shift;
   }
   const say = (text, who = 'Control', kind = 'control') => ctx.emit('say', { who, text, kind });
