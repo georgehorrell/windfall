@@ -214,7 +214,7 @@ ROOM=[(3707,4352,26),(1669,3268,16,('33-in','R68-out','371-in','65-in'))]       
 EASE=('R68-in','R68-out','33-in','33-out')
 def patches(W,D):
     """slivers of extra carriageway where the tagged widths are too tight for a bus"""
-    out=[]; rep=collections.Counter()
+    out=[]; rep=collections.Counter(); own=shapely.MultiLineString([xy(D[k]['line']) for k in EASE])
     for id,r in D.items():
         S,Q,H=swept(r['line'],.06); T,_,_=swept(r['line'],.7)
         # where the bus turns hard the kerb is eased back a little further, or the least error of the driver puts a wheel on it; not beside a stop
@@ -222,7 +222,11 @@ def patches(W,D):
         hard=np.interp(np.arange(len(Q)),np.arange(len(Q)),np.maximum.reduce([np.roll(k,j) for j in range(-6,14)]))>1/26
         if id in EASE: S=np.where(hard&(near>20),T,S)
         for i in range(0,len(S),40):
-            u=shapely.union_all(S[i:i+44]); b=u.bounds; z=u.difference(road(W,b)).difference(W.sv.U.buffer(.05)).buffer(-.04).buffer(.16)
+            u=shapely.union_all(S[i:i+44]); b=u.bounds; R=road(W,b)
+            if id not in EASE:                               # the ground keeps islands that the path takes for road: cut them back where the bus passes. The R68 and 33 have been looked over by hand
+                c=W.surface((b[0]-12,b[1]-12,b[2]+12,b[3]+12)); c=[Polygon(h) for q in getattr(c,'geoms',[c]) if q.geom_type=='Polygon' for h in q.interiors]
+                R=R.difference(shapely.union_all([h for h in c if 5<h.area<3000 and h.distance(own)>14 and not W.ringt.query(h,'intersects').size]))
+            z=u.difference(R).difference(W.sv.U.buffer(.05)).buffer(-.04).buffer(.16)
             if z.area>.3: rep[id]+=round(z.area,1); out.append(z)
     u=shapely.union_all(out).simplify(.05) if out else Polygon(); g=[q for q in getattr(u,'geoms',[u]) if not q.is_empty]
     n=save('game/data/net/patch.json.gz',[[dm(c) for q in p.exterior.coords[:-1] for c in q] for p in g]); print('patches',len(g),'area',round(u.area),'m2',n,'bytes',dict(rep))

@@ -360,7 +360,7 @@ class Bake:
         for i in np.argsort(-shapely.area(np.array(faces,object))):
             f=faces[i]; k=20 if dead[i] else int(kind[i]); d.polygon([((x-x0)*8-.5,(y-y0)*8-.5) for x,y in f.exterior.coords],fill=k)
         a=np.array(im,np.uint8)[2::4,2::4]
-        j,i=np.nonzero(a==KERB); px,py=x0+(i+.5)/2,y0+(j+.5)/2             # a cell whose centre is on the carriageway is carriageway
+        j,i=np.nonzero(~np.isin(a,(ROAD,SERVICE))); px,py=x0+(i+.5)/2,y0+(j+.5)/2             # a cell whose centre is on the carriageway is carriageway, whatever the drawing made of it (it leaves out a row here and there, and wheels felt a kerb)
         for k in(SERVICE,ROAD):
             g=[f for q,f in enumerate(faces) if not dead[q] and kind[q]==k]
             if g and len(i): U=shapely.union_all(g); shapely.prepare(U); m=shapely.contains_xy(U,px,py); a[j[m],i[m]]=k

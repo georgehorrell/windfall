@@ -15,9 +15,11 @@ def xy(f): return np.asarray(f,float).reshape(-1,2)/10
 def dm(v): return int(round(float(v)*10))
 def gaussian(a):
     from scipy.ndimage import gaussian_filter1d; return gaussian_filter1d(a,2.5,axis=0,mode='nearest')
+LANES={9948:{'lanes':'2'}}      # wrong in the map: Richmond Road at Dukes Avenue has a lane each way
 class World:
     def __init__(w,fit=True):
         r=load('data/roads.json.gz'); w.tags=r['tags']; w.links={l[0]:l for l in r['links']}
+        for i,t in LANES.items(): l=w.links[i]; w.tags.append({**w.tags[l[3]],**t}); w.links[i]=[*l[:3],len(w.tags)-1,*l[4:]]
         w.routes={x['route']+'-'+x['dir']:x for x in load('data/routes.json.gz')}
         S=load('data/surface.json.gz')['polys']; w.spoly=[]; w.sgrade=[]; w.sband=[]
         for p in S:

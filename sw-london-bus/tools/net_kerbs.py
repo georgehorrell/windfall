@@ -42,9 +42,15 @@ def load(p):
 # side streets: extra carriageway along a kerb (polygon) with the cars that stand there: first and last car, number
 SIDE=[([(443,-120.2),(447,-119.3),(475.5,-89.9),(477,-85.3)],(449.5,-116.0),(472.6,-92.4),6)]      # Ferry Road, south-east side
 # carriageway the air photo shows beyond the mapped width: the corner of Hill Street and Bridge Street; the refuge at Poulett Gardens ends at its north bollard
-MORE=[[(1672.6, 3277.4), (1673.6, 3271.7), (1675.1, 3266.7), (1676.1, 3259.6), (1677.6, 3251.7), (1676.9, 3244.5), (1674.7, 3251.7), (1672.6, 3261.7), (1671.1, 3266.7), (1671.3, 3271.7)],[(37.6,1693.6),(42.4,1693.6),(42.4,1711.2),(37.6,1711.2)]]
+MORE=[[(1672.6, 3277.4), (1673.6, 3271.7), (1675.1, 3266.7), (1676.1, 3259.6), (1677.6, 3251.7), (1676.9, 3244.5), (1674.7, 3251.7), (1672.6, 3261.7), (1671.1, 3266.7), (1671.3, 3271.7)],[(37.6,1693.6),(42.4,1693.6),(42.4,1711.2),(37.6,1711.2)],
+ # St Mark's Hill and Ewell Road, Surbiton: the box in the middle of the crossing is road, and the island before it is narrower than the gap between the mapped lanes
+ [(2170.6,-3877.2),(2174.6,-3878.6),(2177,-3873.8),(2172.8,-3871.6)],[(2151.6,-3882.6),(2154.8,-3884.6),(2168,-3880.4),(2166.4,-3875.6)],
+ # Star and Garter Hill: tip of the triangle; Richmond Road at Dukes Avenue: two lanes, where the map has one
+ # Tolworth Broadway slip: nose of the dividing strip
+ [(3388.6,-5802.6),(3392.6,-5802.6),(3393.6,-5812.4),(3390.6,-5812.4)],
+ [(2203.4,1880.8),(2208.6,1880.2),(2207.4,1876.6),(2204.2,1873.6)],[(1608.2,5),(1615.7,5),(1615.7,-22),(1608.2,-22)]]
 # refuges longer than a pair of bollards needs, drawn from the air photo: middle line, half width
-LONG=[([(40.45,1696.9),(40.0,1704.0)],.62)]
+LONG=[([(40.45,1696.9),(40.0,1704.0)],.62),([(2155.6,-3882.1),(2162.6,-3879.7)],.45)]
 # pavement between the road and a forecourt, which the map runs together: Michelham Gardens stop, outbound; the corner house on Hill Street that stands forward
 FILL=[[(-143.19, 983.85), (-147.89, 993.35), (-152.87, 1004.26), (-150.77, 1005.21), (-141.17, 984.95)],[(1665.9, 3262.4), (1667.55, 3258.5), (1669.45, 3254.7), (1670.05, 3251.0), (1670.45, 3247.3), (1670.9, 3243.2), (1666.1, 3243.2), (1665.1, 3255.3)]]
 class Survey:
@@ -113,7 +119,19 @@ def main():
                 if r[0] in('belisha','nameplate') or not Z.contains(p) or not R.contains(p) or W.sv.U.distance(p)<.6: continue
                 q=shapely.shortest_line(p,free).coords[1]; print('  back to the kerb:',r[0],r[1],r[2],round(p.distance(Point(q)),1)); r[1],r[2]=round(q[0],2),round(q[1],2); hit=True; n+=1
         if hit: save(f,d)
-    poles(W); posts(W); print(n,'moved')
+    poles(W); posts(W); nudge(); print(n,'moved')
+# single posts moved by hand after everything else: where from, where to
+NUDGE=[('lamp',(2182.45,-3880.64),(2183.2,-3880.35))]      # Ewell Road, Surbiton: the nearside mirror of the 281 swings over it
+def nudge():
+    import glob
+    from net_common import load,save
+    for f in sorted(glob.glob('game/data/net/t_*.json.gz')):
+        d=load(f); hit=False
+        for *_,L in d['furn']:
+            for r in L:
+                for k,a,b in NUDGE:
+                    if r[0]==k and math.hypot(r[1]-a[0],r[2]-a[1])<.4: r[1],r[2]=b; hit=True; print('  by hand:',k,a,b)
+        if hit: save(f,d)
 def posts(W):
     """lamps, signals, signs, bollards and the like that body or mirrors of a route would touch: back on to the pavement by up to 1.2 m, else away (signals stay and are listed)"""
     import glob
