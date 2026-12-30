@@ -30,7 +30,7 @@ def wanted():
     for x0,y0,x1,y1,nx,ny,k in rd('ground_shops.json.gz')['shops']:
         l=math.hypot(x1-x0,y1-y0)+1e-9; u=np.array([x1-x0,y1-y0])/l*.3; a,b,n=np.array([x0,y0])-u,np.array([x1,y1])+u,np.array([nx,ny])
         L.append((G.FLAGS,Polygon([a-n*.4,b-n*.4,b+n*(k+.3),a+n*(k+.3)]).buffer(0),math.atan2(y1-y0,x1-x0),'shop')); L.append((G.FLAGS,Polygon([a-n*.2,b-n*.2,b+n*1.4,a+n*1.4]).buffer(0),math.atan2(y1-y0,x1-x0),'glass'))      # right at the glass, whatever older outline of the house lies there
-    L.append((G.FLAGS,Polygon([(1950,3683),(1968,3685),(1973,3696),(1983,3716),(1977,3728),(1988,3735),(2003,3754),(1994,3757),(1980,3740),(1968,3722),(1958,3706),(1950,3692)]),1.17,'station'))
+    L.append((G.FLAGS,Polygon([(1948.5,3675.5),(1966.5,3675.5),(1968,3685),(1973,3696),(1983,3716),(1977,3728),(1988,3735),(2003,3754),(1994,3757),(1980,3740),(1968,3722),(1958,3706),(1950,3692)]),1.17,'station'))
     return L
 def cell(b,cx,cy,W,B):
     x0,y0=cx*CELL+125,cy*CELL+125; h,V,T,ki,bi,mid,ras,web=read(b); P=V[:,:2]/Q; K=V[T[:,0]]
