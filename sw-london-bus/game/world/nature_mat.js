@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 export const N = { uTime: { value: 0 }, uWind: { value: new THREE.Vector4(.8, .6, .5, 0) }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uWet: { value: 0 }, cards: { value: null }, bark: { value: null }, barkN: { value: null }, far: { value: null }, farN: { value: null },
   /* brings the distant picture of each species to the mean colour of its model, measured on renders at 15 and 40 m with the sun before and behind (order of trees.bin) */
-  uGain: { value: new Float32Array([1.03,1.01,0.60, 1.02,1.01,0.80, 1.27,1.14,0.64, 1.08,1.06,0.76, 1.11,0.98,0.50, 1.04,1.02,0.82, 1.02,0.96,0.57, 1.20,1.10,0.58, 1.01,0.91,0.50, 1.07,0.99,0.50, 0.72,0.87,0.50, 0.91,0.99,0.69, 1.13,1.10,1.02, 1.28,1.15,0.67, 0.49,0.66,0.50]) } };
+  uGain: { value: new Float32Array([1.11,1.09,0.60, 1.07,1.06,0.80, 1.38,1.24,0.64, 1.16,1.15,0.76, 1.26,1.06,0.50, 1.17,1.17,0.82, 1.08,1.02,0.57, 1.25,1.14,0.58, 1.10,0.93,0.50, 1.21,1.12,0.50, 0.72,0.92,0.50, 1.00,1.07,0.69, 1.16,1.14,1.02, 1.32,1.21,0.67, 0.42,0.61,0.50]) } };
 export const RANGE = [[15, 41], [23.5, 62], [35, 82]];      // by quality tier, metres: detailed mesh up to, plain mesh up to; sprites beyond
 const after = (s, inc, add) => s.replace(`#include <${inc}>`, `#include <${inc}>\n${add}`), swap = (s, inc, by) => s.replace(`#include <${inc}>`, by);
 /* leaves are lit through by bending their normals to the sun; seen against it, that made the shine run to full strength and hedges and trees looked frosted, so it fades out there */
@@ -60,13 +60,13 @@ export function treeMaterial() {
       vec3 nb = vec3( texture2D( barkN, qb ).xy * 2. - 1., 0. ); nb.z = sqrt( max( 0., 1. - dot( nb.xy, nb.xy ) ) );
       float ca = tc.a * ( 1. + lodC * .32 ), cw = max( fwidth( ca ) * .6, .02 ); ca = clamp( ( ca - .42 ) / cw + .5, 0., 1. );
       float n0 = ign( gl_FragCoord.xy ); if ( vFade < 0. ? n0 < - vFade : n0 > vFade ) discard;      // coming in: grows with the fade; going out: the same dots, taken away
-      vec3 leaf = tc.rgb * vT.rgb * .97; diffuseColor.rgb = mix( tb.rgb * mix( 1., .62, uWet ) * vT.w, leaf * mix( 1., .82, uWet ), isCard ); diffuseColor.a = mix( 1., ca, isCard ); if ( diffuseColor.a < .06 ) discard;`);
+      vec3 leaf = tc.rgb * vT.rgb * 1.1; diffuseColor.rgb = mix( tb.rgb * mix( 1., .62, uWet ) * vT.w, leaf * mix( 1., .82, uWet ), isCard ); diffuseColor.a = mix( 1., ca, isCard ); if ( diffuseColor.a < .06 ) discard;`);
     f = swap(f, 'roughnessmap_fragment', 'float roughnessFactor = mix( mix( .92, .62, uWet ), mix( .74, .45, uWet ), isCard );');
     f = after(f, 'normal_fragment_begin', `if ( isCard > .5 ) { normal = normalize( vNormal ); ${THROUGH} nonPerturbedNormal = normal; }
       else { vec3 q0 = dFdx( - vViewPosition ), q1 = dFdy( - vViewPosition ); vec2 s0 = dFdx( vQ * vec2( 6., 1. ) ), s1 = dFdy( vQ * vec2( 6., 1. ) ); vec3 P = cross( q1, normal ), Q = cross( normal, q0 ), T = P * s0.x + Q * s1.x, B = P * s0.y + Q * s1.y; float dt = max( dot( T, T ), dot( B, B ) ); if ( dt > 0. ) { float k = inversesqrt( dt ); normal = normalize( T * k * nb.x * 1.2 - B * k * nb.y * 1.2 + normal * max( nb.z, .3 ) ); } }`);
-    f = swap(f, 'aomap_fragment', 'float glint = 1.;' + GLINT + 'float ao = vA.y; reflectedLight.indirectDiffuse *= ao; reflectedLight.indirectSpecular *= ao * ao * ( isCard > .5 ? .35 : .8 ); reflectedLight.directDiffuse *= mix( 1., ao, .35 ); reflectedLight.directSpecular *= mix( .6, .25 * glint, isCard );');
+    f = swap(f, 'aomap_fragment', 'float glint = 1.;' + GLINT + 'float ao = vA.y; reflectedLight.indirectDiffuse *= mix( ao, .5 + .95 * ao, isCard ); reflectedLight.indirectSpecular *= ao * ao * ( isCard > .5 ? .35 : .8 ); reflectedLight.directDiffuse *= mix( 1., ao, mix( .35, .7, isCard ) ); reflectedLight.directSpecular *= mix( .6, .25 * glint, isCard );');
     s.fragmentShader = after(f, 'dithering_fragment', ALPHA_OUT);
-  }; m.customProgramCacheKey = () => 'treeA'; return m;
+  }; m.customProgramCacheKey = () => 'treeC'; return m;
 }
 export function treeDepth() {
   const m = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide }); m.onBeforeCompile = s => { Object.assign(s.uniforms, N);
@@ -90,8 +90,8 @@ export function farMaterial() {
     let f = 'varying vec2 vU0, vU1; varying float vMix, vFade; varying vec4 vT; varying vec3 vR, vC; uniform sampler2D far, farN; uniform float uWet;\n' + COVER + s.fragmentShader;
     f = swap(f, 'map_fragment', 'vec4 t0 = texture2D( far, vU0, -.8 ), t1 = texture2D( far, vU1, -.8 ); float a0 = t0.a * ( 1. - vMix ), a1 = t1.a * vMix; vec4 t = vec4( ( t0.rgb * a0 + t1.rgb * a1 ) / max( a0 + a1, 1e-3 ), a0 + a1 ); float lodF = mipOf( vU0 * vec2( 1792., 896. ) ); t.a = clamp( t.a * ( 1.12 + .1 * lodF ), 0., 1. ) * vFade; if ( t.a < .015 ) discard; diffuseColor = vec4( t.rgb * vT.rgb * mix( 1., .8, uWet ), t.a );');
     f = after(f, 'normal_fragment_begin', `{ vec3 n = vec3( mix( texture2D( farN, vU0 ).xy, texture2D( farN, vU1 ).xy, vMix ) * 2. - 1., 0. ); n.z = sqrt( max( 0., 1. - dot( n.xy, n.xy ) ) ); normal = normalize( ( viewMatrix * vec4( vR * n.x + vec3( 0., n.y, 0. ) + vC * n.z, 0. ) ).xyz ); ${THROUGH} }`);
-    f = swap(f, 'aomap_fragment', 'float glint = 1.;' + GLINT + 'reflectedLight.indirectDiffuse *= .72; reflectedLight.indirectSpecular *= .3; reflectedLight.directDiffuse *= .7; reflectedLight.directSpecular *= .3 * glint;');
-    s.fragmentShader = f; }; m.customProgramCacheKey = () => 'far6'; return m;
+    f = swap(f, 'aomap_fragment', 'float glint = 1.;' + GLINT + 'reflectedLight.indirectDiffuse *= 1.12; reflectedLight.indirectSpecular *= .3; reflectedLight.directDiffuse *= .7; reflectedLight.directSpecular *= .3 * glint;');
+    s.fragmentShader = f; }; m.customProgramCacheKey = () => 'far7'; return m;
 }
 /* the wide shadow cascade sees each tree as one card turned to the sun */
 export function farDepth() {

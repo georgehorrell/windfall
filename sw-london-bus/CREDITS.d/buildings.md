@@ -48,4 +48,11 @@ One low building at the start of route 33 (Castelnau, s 12) was placed by eye fr
 Landmarks along the R68 modelled by hand in `game/world/buildings.marks.js` (hotel, gates and lamps at Hampton Court, Garrick's Temple, York House, Richmond riverside, the Quadrant, Hill Street, Lower Mortlake Road, fire station and footbridge at Manor Circus, St John the Divine), read by eye from these photographs. None is included in the game:
 - Mapillary, CC BY-SA 4.0: RyanBush (2026), southglos (2025), alexanderar (2021), ecatmur (2014), trekviewed (2021), laye, JTX, peterneubauer
 - Wikimedia Commons: The wub, CC BY-SA 4.0 (York House, 109621137); Philip Halling / Geograph, CC BY-SA 2.0 (190749631)
-St Stephen's in East Twickenham, Montpelier Row and Teddington library had no photograph with an open licence: their outlines are (c) OpenStreetMap contributors, ODbL, and their heights from the Environment Agency laser survey; windows, doors and ornament are plain guesses.
+In this version St Stephen's in East Twickenham, Montpelier Row and Teddington library are modelled without a photograph: their outlines are (c) OpenStreetMap contributors, ODbL, and their heights from the Environment Agency laser survey; windows, doors and ornament are plain guesses.
+
+Which street a house faces: 13,220 addresses along the routes, (c) OpenStreetMap contributors, ODbL 1.0 (`tools/survey/addresses.json.gz`; positions and street names only). Where the shops are: shop points, (c) OpenStreetMap contributors, ODbL 1.0 (`tools/survey/shop_points.json.gz`; positions and kinds only, no names).
+
+The looks of about 240 houses along the 33 (Castelnau, Rocks Lane, Upper Richmond Road, Sheen Road, Stanley Road) and of single buildings on the R68 were read by eye from street photographs. None is included in the game:
+- Mapillary, CC BY-SA 4.0, (c) Mapillary contributors (2015 to 2026): athuler, RyanBush, peterneubauer and others
+- KartaView, CC BY-SA 4.0, (c) KartaView contributors (2019)
+- Wikimedia Commons / Geograph, CC BY-SA 2.0, page numbers: Stacey Harris (106342582), Robin Webster (114706028), David Howard (125940469, 126404227), Des Blenkinsopp (140142189)

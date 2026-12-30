@@ -29,7 +29,7 @@ def pick(w, u):
 GONE = [(421, -130, 4), (505.4, -43, 3)]                                                  # x, y, radius: in the lists, but no laser flight sees a tree
 LOWHEDGE = [(-766, -372, 10), (-746, -378, 10)]                                # x, y, radius: basement windows behind (houses at s 4760-4800): hedges at most .9 m
 EXTRA = [[(-514.4, -440), (-515.7, -423.8), (-513, -423.6), (-511.7, -439.8)]]    # built forward of its footprint: cafe side front, s 5035
-KIND = [(1959.9, 3463, 3, 'evergreen')]                                      # x, y, radius, species seen in a photo: holm oak beside the corner house in The Square, Richmond, green in summer and winter (Commons 138022995, 140829690)
+KIND = [(326, -228, 5, 'conifer'), (-383, -423, 5, 'chestnut'), (1959.9, 3463, 3, 'evergreen')]                                      # x, y, radius, species seen in a photo: holm oak beside the corner house in The Square, Richmond, green in summer and winter (Commons 138022995, 140829690)
 NOFENCE = [(515, -38, 9)]                                                 # the boathouse in Ferry Road: white wall straight on the pavement (Geograph 113222629)
 XR = (427, -129)                                                        # the crossroads in Teddington, s 6085
 def missing(): return [m for f in ('lidar', 'lidar_barnes', 'lidar_gaps') if os.path.exists(f'{ROOT}/tools/survey/{f}.json.gz') for m in load(f'tools/survey/{f}.json.gz')['missing']]
@@ -55,11 +55,46 @@ BARNES += [(2560, 2742, 1, 'ivy', 2.3, 12), (2743, 2776, 1, 11, 2.2, 0), (2778, 
 MORE33 = [(2558, 2864), (4655, 4679), (4802, 4850), (4898, 4938), (4995, 5043)]
 WOOD33 = [(2566, 2862, -1)]                          # woods right behind the footway in the same photos; no laser here, so the height is by eye
 AIR33 = [(4659, 8.5, 6), (4665, 8.5, 6.5), (4671, 9, 6), (4814, 8.2, 7), (4821, 8.4, 7.5), (4829, 8, 7), (4836, 8.4, 7.5), (4843, 8.2, 6.5)]      # crowns before the houses in the photograph of 2008: s, metres to the left, height by eye
+# --- s 90-2,860 and Stanley Road read again off photographs of July 2026 and October 2019 (survey of the 33, December 2026): low walls and railings with green behind them, where we had clipped hedges. These beat the rows above.
+NEWER = [(118, 184, 1, 0, .8, 199), (223, 252, 1, 3, 1.2, 199), (252, 348, 1, 0, .8, 199), (348, 412, 1, 8, .6, 2), (412, 430, 1, 3, 1.3, 199), (430, 500, 1, 8, .6, 2), (602, 636, 1, 3, 1.4, 199), (852, 900, 1, 8, .7, 2), (968, 1048, 1, 8, .6, 2), (1048, 1098, 1, 8, 1.5, 0), (1098, 1152, 1, 0, 1.6, 199),
+    (152, 196, -1, 0, .8, 199), (254, 300, -1, 0, .8, 199), (300, 356, -1, 8, .5, 2), (424, 562, -1, 8, .6, 2), (680, 762, -1, 0, .9, 199), (904, 948, -1, 0, .9, 199), (948, 1050, -1, 3, 1.2, 199), (1296, 1512, -1, 8, .6, 2), (1512, 1562, -1, 0, .8, 162), (1562, 1602, -1, 8, .5, 2),
+    (2320, 2345, 1, 0, 1., 163), (2556, 2572, 1, 15, 2.5, 3), (2572, 2741, 1, 17, 2.4, 0), (2741, 2776, 1, 17, 2.4, 1),
+    (12625, 12665, -1, 15, 1.8, 3), (12672, 12700, -1, 15, 1.8, 3), (12730, 12760, -1, 0, .7, 162), (12770, 12802, -1, 3, 1.2, 199), (12835, 12865, -1, 0, .7, 199), (12905, 12930, -1, 0, .8, 199), (12975, 13015, -1, 0, 2.1, 199), (13024, 13040, -1, 15, 1.8, 3), (13160, 13200, -1, 8, .8, 2), (13337, 13370, -1, 0, .7, 162), (13380, 13425, -1, 0, .7, 162), (13580, 13620, -1, 0, 2., 165)]
+for q in NEWER:
+    BARNES = [r for o in BARNES for r in ([o] if o[2] != q[2] or o[1] <= q[0] or o[0] >= q[1] else [(o[0], q[0] - 1, *o[2:])] * (q[0] - o[0] > 4) + [(q[1] + 1, *o[1:])] * (o[1] - q[1] > 4))] + [q]
+# what stands along the edge of the road. (route, from, to, side, what): 'clear' = drop the boundaries guessed there, 'bare' = no trees between footway and houses, 'wild' = wood and undergrowth right up to the footway,
+# 'lush' = shrubs, hedge and small trees behind a low wall, 'tall' = big trees behind a wall, their crowns over it, 'belt' = a row of tall conifers, 'pier' = white gate piers, (ty, h, seed) = the boundary there is this
+EDGES = [('33-in', 2124, 2290, 1, 'clear'), ('33-in', 2124, 2290, -1, 'clear'), ('33-in', 2124, 2290, 1, 'wild'), ('33-in', 2124, 2290, -1, 'wild'), ('33-in', 2320, 2462, 1, 'wild'), ('33-in', 2345, 2462, -1, 'wild'), ('33-in', 2600, 2840, -1, 'wild'), ('33-in', 13622, 13660, -1, 'wild'),
+    ('33-in', 1290, 1562, -1, 'bare'), ('33-in', 1538, 1562, 1, 'tall'), ('33-in', 2556, 2776, 1, 'clear'), ('33-in', 2572, 2741, 1, 'ivy'),
+    ('33-in', 120, 500, 1, 'lush'), ('33-in', 852, 1152, 1, 'lush'), ('33-in', 152, 570, -1, 'lush'), ('33-in', 680, 762, -1, 'lush'), ('33-in', 904, 1152, -1, 'lush'), ('33-in', 1296, 1602, -1, 'beds'), ('33-in', 348, 500, 1, 'pier'), ('33-in', 300, 562, -1, 'pier'),
+    ('33-in', 12625, 13660, -1, 'clear'), ('33-in', 12625, 12700, -1, 'tall'), ('33-in', 12730, 12802, -1, 'lush'), ('33-in', 12905, 12930, -1, 'tall'), ('33-in', 12975, 13040, -1, 'tall'), ('33-in', 13160, 13200, -1, 'lush'), ('33-in', 13337, 13425, -1, 'lush'), ('33-in', 13520, 13570, -1, 'belt'), ('33-in', 13580, 13620, -1, 'tall'),
+    ('R68-in', 5970, 6000, 1, (15, .8, 3)), ('R68-in', 5970, 6000, 1, 'lush'), ('R68-in', 6318, 6330, -1, (5, 3., 41)), ('R68-in', 6331, 6352, -1, 'belt'), ('R68-in', 7168, 7182, 1, (8, 1., 2)), ('R68-in', 7176, 7196, -1, 'clear'), ('R68-in', 7176, 7196, -1, 'bare'), ('R68-in', 7368, 7390, 1, (15, 1.4, 3)), ('R68-in', 7368, 7390, 1, 'ivy'), ('R68-in', 7560, 7592, -1, (0, 2.4, 199)),
+    ('R68-in', 10794, 10820, 1, 'clear'), ('R68-in', 10794, 10820, 1, 'bare'), ('R68-in', 11570, 11680, -1, (15, 1.8, 3)), ('R68-in', 12150, 12320, -1, (15, 1.8, 3)), ('R68-in', 11980, 12012, -1, (15, 1.8, 3)), ('R68-in', 11980, 12012, -1, 'ivy'), ('R68-in', 12402, 12440, -1, (11, 1.4, 3)), ('R68-in', 12402, 12440, -1, 'lush'),
+    ('R68-in', 7455, 7506, -1, (8, 2., 1)), ('R68-in', 7455, 7506, -1, 'tall'), ('R68-out', 12960, 13010, 1, (0, 2., 199)), ('R68-out', 12950, 13010, 1, 'tall')]
+# --- Lower Mortlake Road, R68-in 11,400-12,300: trunks seen in street photographs of 2025, spaced by the crowns in the aerial picture (Environment Agency, OGL). (s, metres to the left, species, height by eye)
+AVENUE = [(10674, 8, 'small', 6), (11408, 10.4, 'plane', 15), (11422, 9.5, 'plane', 18), (11442, 11, 'plane', 18), (11527, 7.2, 'plane', 15), (11547, 5, 'plane', 13), (11556, 4.5, 'lime', 11), (11613, 9, 'plane', 13), (11692, 9, 'plane', 11), (11787, 6.8, 'plane', 18), (11819, 6.5, 'maple', 9), (11833, 6.5, 'small', 6), (11844, 6.3, 'plane', 17),
+    (11901, 6.4, 'plane', 13), (11917, 5.7, 'plane', 15), (11936, 6, 'birch', 9.5), (11951, 6.1, 'plane', 16), (12097, 8.6, 'plane', 16), (12127, 12.7, 'plane', 18), (12174, 5, 'plane', 16), (12209, 7.2, 'plane', 13), (12221, 6.8, 'plane', 14), (12234, 7.5, 'plane', 13), (12246, 8.5, 'plane', 12), (12261, 5.5, 'plane', 15), (12278, 5, 'plane', 12),
+    (11524, -20, 'lime', 11), (11570, -18.4, 'evergreen', 9), (11614, -17, 'plane', 15), (11629, -16.5, 'plane', 12), (11641, -15.6, 'plane', 14), (11658, -17.6, 'plane', 13), (11671, -16.6, 'plane', 15), (11706, -16.7, 'plane', 15), (11723, -14.8, 'plane', 14), (11796, -15.8, 'plane', 13), (11804, -15.8, 'plane', 12), (11811, -15.8, 'plane', 13), (11819, -15.8, 'plane', 12), (11831, -16.4, 'plane', 14),
+    (11857, -17, 'plane', 15), (11881, -16, 'plane', 13), (11903, -14.8, 'plane', 15), (11969, -17, 'plane', 16), (11997, -17.4, 'cherry', 5.5), (12020, -14.5, 'plane', 15), (12171, -17, 'plane', 15), (12187, -17, 'plane', 14), (12210, -16.5, 'plane', 13), (12221, -16.5, 'maple', 12), (12272, -15, 'plane', 15), (12284, -16, 'plane', 14), (12279, -24, 'conifer', 11)]
+ISLAND = [(2092.0, 3858.3, 'lime', 14), (2092.1, 3877.7, 'lime', 13), (2068.6, 3864.7, 'ash', 13), (2071.0, 3861.1, 'ash', 14), (2096.8, 3870.4, 'ash', 14), (2119.1, 3869.4, 'ash', 14), (2106.9, 3866.7, 'ash', 13), (2108.9, 3873.6, 'ash', 14), (2119.3, 3883.5, 'plane', 17), (2075.0, 3874.8, 'cherry', 7), (2080.4, 3875.6, 'cherry', 7), (2081.5, 3856.1, 'cherry', 7), (2085.2, 3874.0, 'cherry', 7.5),
+    (2134.9, 3876.0, 'cherry', 7), (2136.8, 3883.8, 'cherry', 7), (2147.5, 3884.8, 'cherry', 6.5), (2151.1, 3883.3, 'cherry', 6.5), (2065.1, 3867.6, 'small', 7)]      # the small wood on Richmond Circus: trees of the map, seen standing in 2021 and 2025
+BEDS = [(11630, 11700), (11714, 11840), (11846, 11925), (11975, 12030), (12262, 12300)]      # low evergreens and a dark timber rail between the path at the kerb and the footway, south side
+if os.environ.get('NO_AVENUE'): AVENUE, ISLAND, BEDS = AVENUE[:1], [], []; EDGES = [q for q in EDGES if not (q[0] == 'R68-in' and 11400 < q[1] < 12500)]
 # nothing of ours inside or right before the landmark buildings (outlines from the buildings survey, 2026): strips either side of a line, and single plants (x, y, radius)
 KEEP_STRIP = [((3129.8, 4210.6), (3135, 4172.4)), ((3130, 4211.6), (3152.3, 4214.1)), ((3151.6, 4216.7), (3124.6, 4213.9)), ((3135.2, 4171.6), (3119.6, 4169.7)), ((3118.0, 4172.7), (3133, 4174.8))]      # footbridge at Manor Circus: its deck and stairs came back as crowns
-KEEP_SPOT = [(3131.7, 4181.0, 1.5), (3131.6, 4176.4, 1.5), (3160.6, 4172.2, 1.2), (1868.6, 3473.1, 1.2), (1673.5, 3110.1, 1), (1663.4, 3106.6, 1), (1659.3, 3124.6, 1), (1673.2, 3131.9, 1), (1722.5, 3152.4, 3.5)]      # fire station doors, the store at the Quadrant, Tower House, the cinema at Richmond Bridge
-KEEP_LINE = [((-765.8, -2834.1), (-769.7, -2840.1), .6), ((1723.2, 3146.4), (1723.2, 3151.8), 1.)]      # walls stop at the Trophy Gates; plain pavement before the cinema
+KEEP_AREA = [((-1122.7, -2520.1), (-1135.2, -2510.2), (-1140.8, -2517.7), (-1128.5, -2527.3)), ((6623, 6071.5), (6640.5, 6057), (6648, 6066), (6645, 6080), (6638, 6087))]      # canopies of the two petrol stations, Hampton Court Road and Castelnau: open tarmac 6 m round them
+KEEP_SPOT = [(357.1, -231.4, 1.5), (193, -278, 5), (3131.7, 4181.0, 1.5), (3131.6, 4176.4, 1.5), (3160.6, 4172.2, 1.2), (1868.6, 3473.1, 1.2), (1673.5, 3110.1, 1), (1663.4, 3106.6, 1), (1659.3, 3124.6, 1), (1673.2, 3131.9, 1), (1722.5, 3152.4, 3.5)]      # fire station doors, the store at the Quadrant, Tower House, the cinema at Richmond Bridge
+KEEP_LINE = [((362, -1), (362, -1.2), 4.),((-765.8, -2834.1), (-769.7, -2840.1), .6), ((1723.2, 3146.4), (1723.2, 3151.8), 1.)]      # walls stop at the Trophy Gates; plain pavement before the cinema
 NEWKERBS = False                                     # tools/survey/manor.json fits the new kerbs at the crossroads: until those are in, only its trees that stand right under both
+def shop_yards(f=None):
+    """([the ground between each shopfront and the kerb, half a metre wider at each side], [middle of the shops that are houses again])"""
+    f = f or ROOT + '/tools/survey/shop_list.json'; A = []
+    if not os.path.exists(f): return [], []
+    d = json.load(open(f))
+    for q in d['shops']:
+        a, b, n = np.array(q['front'][:2]), np.array(q['front'][2:]), np.array(q['out']); u = (b - a) / (np.hypot(*(b - a)) + 1e-9) * .5; k = max(1.5, q['kerb'])
+        A.append(Polygon([a - u - n * .3, b + u - n * .3, b + u + n * k, a - u + n * k]).buffer(0))
+    return A, [(q['x'], q['y']) for q in d['houses_again']]
 class Place:
     def __init__(s):
         w = s.w = World(); s.B = list(w.buildings())
@@ -78,7 +113,9 @@ class Place:
         for x0, y0, x1, y1, tk, _, shop, _, bd in load('game/data/buildings/fronts.json.gz')['fronts']:
             a, b = np.array([x0, y0]) / 10, np.array([x1, y1]) / 10; t = (b - a) / (np.hypot(*(b - a)) + 1e-9); n = np.array([t[1], -t[0]]) * (tk / 10 + .5); s.fr.append((Point(*(a + b) / 2), Polygon([a - t * .4, b + t * .4, b + t * .4 + n, a - t * .4 + n]).buffer(0), shop, bd))
         z = shapely.union_all([*[Point(q).buffer(1.2) for q in OPEN], LineString(OPEN_ROW).buffer(1.5)]); op = [g for g in s.B if z.contains(g.centroid)]; print('open fronts', len(op), 'of', len(OPEN), '+ row')
-        s.fr = [(c, a, sh, 'open' if any(g.distance(c) < .7 for g in op) else bd) for c, a, sh, bd in s.fr]
+        s.yards, homes = shop_yards(); yt = s.yt = STRtree(s.yards)      # which buildings are shops: the list from the map and the photographs (tools/survey/shop_list.json)
+        home = STRtree([Point(q) for q in homes]) if homes else None; again = lambda c: home is not None and any(g.distance(c) < 1 and len(home.query(g, 'intersects')) for g in (s.B[i] for i in s.bt.query(c.buffer(1))))
+        s.fr = [(c, a, bool(len(yt.query(c.buffer(.6), 'intersects'))) or bool(sh) and not again(c), 'open' if any(g.distance(c) < .7 for g in op) else bd) for c, a, sh, bd in s.fr]
         s.ft = STRtree([q[0] for q in s.fr]); s.out = collections.defaultdict(lambda: dict(t=[], f=[], s=[])); s.pts = collections.defaultdict(list)
         s.sst = STRtree(s.w.sv.strips); s.ras, s.shut = {}, None; s.D68 = LineString(xy(load('game/data/drives.json.gz')['R68-in']['line']))
     # ---- queries
@@ -134,19 +171,60 @@ class Place:
         if d > .7 and sp not in ('conifer', 'evergreen'): return 'conifer' if r / H < .24 or H > 13 else 'evergreen'
         if d < .12 and sp in ('conifer', 'evergreen'): return pick([('birch', 2), ('small', 2), ('hornbeam', 1)], u) if r / H < .24 else pick([('maple', 3), ('cherry', 1 if H < 9 else 0), ('ash', 1)], u)
         return sp
-    def tree(s, x, y, sp, size, gap=0., wide=None):
+    def tree(s, x, y, sp, size, gap=0., wide=None, sure=False):
         if math.hypot(x + 143.1, y - 984.9) < .5: x, y = x + 0.73, y + 0.32          # a street tree close to the path of the R68 outbound: a little further from the kerb
+        if not sure and any((x - a) ** 2 + (y - b) ** 2 < 20 for a, b in getattr(s, 'ave', ())): return False      # that tree stands already, where the photograph has it
         top = s.seen(x, y, soft=True)
-        if top is not None and wide is None:
+        if top is not None and wide is None and not sure:      # sure = seen in a photograph
             if top < 2.4: s.can['cut'] += 1; return False
             size = min(size, max(.35, top * 1.08 / SH[sp]))
         if gap and s.near(x, y, gap) or s.sv.bare.contains(Point(x, y)) or any((x - a) ** 2 + (y - b) ** 2 < r * r for a, b, r in GONE): return False
         q = s.road(x, y, 9); brg, kd = -1, 0
         if q and q[0] > 0: brg = int(round((math.atan2(q[2], q[1]) % (2 * math.pi)) / (2 * math.pi) * 256)) % 256; kd = int(round(q[0] * 10))
         s.crowns.append((x, y, min(wide * 1.1, SW[sp] * size * 1.45) if wide else SW[sp] * size * .92)); s.pts[int(x // 10), int(y // 10)].append((x, y)); cx, cy = math.floor(x / 250), math.floor(y / 250); s.out[f'{cx}_{cy}']['t'].append([round((x - cx * 250) * 10), round((y - cy * 250) * 10), SP[sp], int(size * 100), int(hsh(x * 10, y * 10) * 256), brg, kd] + ([int(100 * min(1.45, max(.8, wide * 1.15 / (SW[sp] * size))))] if wide else [])); return True
+    def at68(s, d, o):
+        a, b = s.DR.interpolate(d - .5), s.DR.interpolate(d + .5); return a.x + (b.x - a.x) / 2 + (a.y - b.y) * o, a.y + (b.y - a.y) / 2 + (b.x - a.x) * o
+    def avenue(s):
+        s.DR = LineString(xy(load('game/data/drives.json.gz')['R68-in']['line'])); s.ave = []; bad = []
+        for d, o, sp, h in AVENUE:
+            for k in range(26):                                            # off the carriageway, off the houses: outwards, then back
+                p = s.at68(d, o + math.copysign((k + 1) // 2 * .5 * (1 if k % 2 else -1), o)); q = s.road(*p, 8)
+                if (not q or q[0] >= 2.2) and s.bdist(*p) > 1.2: break
+            else: bad.append(d); continue
+            if s.tree(*p, sp, h / SH[sp], sure=True): s.ave.append(p); s.kn[int(p[0] // 10), int(p[1] // 10)].append(p)
+            else: bad.append(d)
+        n = 0; r = np.random.default_rng(9)
+        for x, y, sp, h in ISLAND:
+            q = s.road(x, y, 6)
+            if q and q[0] < 1.8:                                           # a step in from the kerb
+                l = math.hypot(q[1], q[2]) + 1e-9; k = (1.8 - q[0]) * (-1 if q[0] > 0 else 1); x += q[1] / l * k; y += q[2] / l * k
+            if s.tree(x, y, sp, h / SH[sp], sure=True): s.ave.append((x, y)); s.kn[int(x // 10), int(y // 10)].append((x, y)); n += 1
+            for _ in range(4):                                             # the shrubs under them
+                a, b = x + r.uniform(-3.5, 3.5), y + r.uniform(-3.5, 3.5)
+                if (s.road(a, b, 4) or [9])[0] > 1.8: cx, cy = math.floor(a / 250), math.floor(b / 250); s.out[f'{cx}_{cy}']['s'].append([round((a - cx * 250) * 10), round((b - cy * 250) * 10), [5, 6, 1, 7][int(r.integers(0, 4))], int(r.uniform(9, 19)), int(r.integers(0, 256))])
+        print('avenue', len(s.ave) - n, 'of', len(AVENUE), 'no place at', bad, '| island', n)
+    def rails(s):
+        n = m = 0; r = np.random.default_rng(5)
+        def lay(P):
+            g = LineString(P).simplify(.12)
+            for a in np.arange(0, g.length, 38):
+                P = np.array(shapely.ops.substring(g, a, min(a + 38, g.length)).coords)
+                if len(P) > 1 and g.length > 3: c = P.mean(0); cx, cy = math.floor(c[0] / 250), math.floor(c[1] / 250); s.out[f'{cx}_{cy}']['f'].append([10, 5, 2] + [int(round((v - (cx if i % 2 == 0 else cy) * 250) * 10)) for i, v in enumerate(P.ravel())])
+        for a, b in BEDS:
+            P = []; last = None
+            for d in np.arange(a, b, 1.):
+                o = next((o for o in np.arange(-8, -22, -.2) if (q := s.road(*s.at68(d, o), 6)) and q[0] >= 1.7), None)
+                if o is None or last is not None and abs(o - last) > .7: lay(P) if len(P) > 1 else 0; P = []; last = o; continue
+                last = o; P.append(s.at68(d, o)); n += 1
+                for j in range(3):
+                    p = s.at68(d + r.uniform(-.5, .5), o - r.uniform(.5, 2.3)); h = r.uniform(.4, .9)
+                    if s.bdist(*p, 3) < 1.6 or (s.road(*p, 3) or [9])[0] < 1.6: continue
+                    cx, cy = math.floor(p[0] / 250), math.floor(p[1] / 250); s.out[f'{cx}_{cy}']['s'].append([round((p[0] - cx * 250) * 10), round((p[1] - cy * 250) * 10), [1, 5, 7, 1, 8][int(r.integers(0, 5))], int(h * 10), int(r.integers(0, 256))]); m += 1
+            if len(P) > 1: lay(P)
+        print('timber rail', n, 'm, low evergreens', m)
     # ---- what the photos and the map show comes first; guesses keep away from it
     def known(s):
-        s.crowns = []; s.sv = Survey(s); s.kn = collections.defaultdict(list); n = moved = 0; s.canopy(); own = {}
+        s.crowns = []; s.sv = Survey(s); s.kn = collections.defaultdict(list); n = moved = 0; s.canopy(); own = {}; s.avenue()
         if s.can:                                                       # each tree in a photo gets the measured tree that fits it best; a place read from a photo can be some metres out
             at = [(t, t['trunk'] if isinstance(t.get('trunk'), list) else (t['x'], t['y'])) for t in load('data/survey/trees.json.gz')['trees'] if s.seen(t['x'], t['y']) is not None]; q = []
             for i, (x, y, sp, H) in enumerate(s.sv.trees):
@@ -340,7 +418,7 @@ class Place:
         main = [(t, g) for t, g in near if t.get('highway') in MAINHW]; Z = shapely.union_all([g.buffer(width(t) / 2 + 4.6) for t, g in main]) if main else Polygon()
         if main: T = shapely.union_all([F, BU]).buffer(3, quad_segs=2).buffer(-3.05, quad_segs=2).intersection(Z); F = shapely.union_all([F, *[p for p in polys(T.buffer(-.2).buffer(.2)) if p.area > 3]])
         FE = F.boundary; used = F.union(SK); shapely.prepare(F); o = s.out[f'{cx}_{cy}']; rel = lambda p: [round((p[0] - cx * 250) * 10), round((p[1] - cy * 250) * 10)]
-        fr = [s.fr[i] for i in s.ft.query(BB)]; FC = shapely.union_all([a for *_, a, sh, _ in fr if sh] or [Polygon()]); shapely.prepare(FC)      # shop forecourts stay open
+        fr = [s.fr[i] for i in s.ft.query(BB)]; FC = shapely.union_all([a for *_, a, sh, _ in fr if sh] + [s.yards[i] for i in s.yt.query(BB)] or [Polygon()]); shapely.prepare(FC)      # shop forecourts stay open
         for g in sorted(bi, key=lambda g: (round(g.centroid.x, 1), round(g.centroid.y, 1))):
             if g.area < 38 or g.area > 900: continue
             c = g.centroid; d = g.distance(F); own = [s.fr[i] for i in s.ft.query(g.buffer(1)) if g.distance(s.fr[i][0]) < .7]
@@ -440,9 +518,17 @@ class Place:
         if not os.path.exists(f): return print('no data/shops.json: boundaries before shops stay')
         for x, y, h, w, *_ in json.load(open(f))['s']:
             c, q = math.cos(h), math.sin(h); A.append(Polygon([(x + c * o - q * t, y + q * o + c * t) for o, t in ((-.3, -w / 2 - .2), (6, -w / 2 - .2), (6, w / 2 + .2), (-.3, w / 2 + .2))]))
-        T = STRtree(A); n = 0
+        doors = [(x + math.cos(h) * .6 - math.sin(h) * o, y + math.sin(h) * .6 + math.cos(h) * o) for x, y, h, w, o, *_ in json.load(open(f))['s']]; DT = STRtree([Point(q) for q in doors])
+        A += s.yards; T = STRtree(A); n = 0; gone = collections.Counter()
         for k, o in s.out.items():
             cx, cy = map(int, k.split('_')); F = []
+            for w in 'ts':
+                keep = []
+                for a in o[w]:
+                    p = Point(cx * 250 + a[0] / 10, cy * 250 + a[1] / 10)
+                    if len(s.yt.query(p, 'intersects')) and (w == 's' or not s.isknown(p.x, p.y, .3) or len(DT.query(p, 'dwithin', 1.5))): gone[w] += 1      # a street tree stays, unless it stands in the door
+                    else: keep.append(a)
+                o[w] = keep
             for a in o['f']:
                 if a[0] == 2 and any((cx * 250 + a[3] / 10 - q[0]) ** 2 + (cy * 250 + a[4] / 10 - q[1]) ** 2 < q[2] ** 2 for q in LOWHEDGE): a[1] = min(a[1], 9)
                 if any((cx * 250 + a[i] / 10 - q[0]) ** 2 + (cy * 250 + a[i + 1] / 10 - q[1]) ** 2 < q[2] ** 2 for q in NOFENCE for i in range(3, len(a) - 1, 2)): continue
@@ -453,7 +539,7 @@ class Place:
                 for l in getattr(d := g.difference(shapely.union_all(hit)), 'geoms', [d]):
                     if l.length > 1.5: F.append(a[:3] + [int(round((v - (cx if i % 2 == 0 else cy) * 250) * 10)) for i, v in enumerate(np.array(l.coords).ravel())])
             o['f'] = F
-        print('boundaries cut back from shopfronts and buildings', n)
+        print('boundaries cut back from shopfronts and buildings', n, '| plants before shopfronts', dict(gone))
     def pavement(s):
         """no shrub on the road side of a wall, fence or hedge that stands within 4 m behind it: that is footway"""
         G = []; n = 0
@@ -522,8 +608,76 @@ class Place:
         for ty, h, sd, P in d['lines']:
             l = LineString(P); X, Y = (math.floor(v / 250) * 250 for v in l.interpolate(.5, normalized=True).coords[0]); s.out[f'{X // 250}_{Y // 250}']['f'].append([ty, int(round(h * 10)), sd] + [round((v - (Y if i % 2 else X)) * 10) for i, v in enumerate(np.array(l.coords).ravel())])
         print('Teddington crossroads: trees', len(d['trees']), 'lines', len(d['lines']), 'undergrowth kept', kept)
+    def band(s, route, a, b, sg, o0, o1):
+        L = s.lines_.setdefault(route, None) or s.lines_.__setitem__(route, LineString(xy(load('game/data/drives.json.gz')[route]['line']))) or s.lines_[route]
+        F = [s.sv.frame(d, L) for d in np.linspace(a, b, max(2, int((b - a) / 3)))]; return Polygon([p + n * sg * o0 for p, _, n in F] + [p + n * sg * o1 for p, _, n in F[::-1]]).buffer(0), L
+    def cut(s, w, ok):
+        """keep only the records of kind w for which ok(record, geometry) holds; ok may give a changed record"""
+        for k, o in s.out.items():
+            X, Y = (int(v) * 250 for v in k.split('_')); N = []
+            for a in o[w]:
+                g = LineString([(X + a[i] / 10, Y + a[i + 1] / 10) for i in range(3, len(a) - 1, 2)]) if w == 'f' and len(a) > 6 else Point(X + a[0] / 10, Y + a[1] / 10); r = ok(a, g); N += [a] if r is True else [r] if r else []
+            o[w] = N
+    def edges(s, when):
+        """the edge of the road as EDGES has it: once before the surveyed walls are laid ('clear', 'bare', changed walls), once after them (planting)"""
+        s.lines_ = getattr(s, 'lines_', {}); r = np.random.default_rng(77); C = collections.Counter(); V = s.sv; keep = V.L
+        for route, a, b, sg, what in EDGES:
+            Z, L = s.band(route, a, b, sg, 3, 19); V.L = L; shapely.prepare(Z)
+            if when == 'before':
+                if what == 'clear': s.cut('f', lambda q, g: g.intersection(Z).length < .55 * g.length)
+                elif what == 'bare': s.cut('t', lambda q, g: not Z.contains(g) or hsh(g.x, g.y, 5) < .1)
+                elif isinstance(what, tuple):
+                    had = [0]
+                    def change(q, g):
+                        same = g.intersection(Z).length < .5 * g.length or g.distance(L) > 15 or q[0] not in (0, 1, 2, 3, 4, 5); had[0] += not same; return True if same else [what[0], int(what[1] * 10), what[2], *q[3:]]
+                    s.cut('f', change); s.none = getattr(s, 'none', []) + [(route, a, b, sg, what)] * (had[0] == 0)
+                elif 0: s.cut('f', lambda q, g: True if g.intersection(Z).length < .5 * g.length or g.distance(L) > 15 or q[0] not in (0, 1, 2, 3) else [what[0], int(what[1] * 10), what[2], *q[3:]])
+                C[str(what)] += 1; continue
+            if what in ('clear', 'bare') or isinstance(what, tuple): continue
+            def put(d, o, kind, size, sd=0):      # a shrub o metres behind the back of the footway
+                q = V.back(d, sg)
+                if q is None: return
+                n = V.frame(d)[2]; x, y = q + n * sg * o
+                if s.bdist(x, y, 3) < .5 or s.foot(x, y) < .25 or s.behind(x, y) in (0, 1, 2, 3, 4, 5, 6, 12) or (s.road(x, y, 4) or [9])[0] < .5: return
+                cx, cy = math.floor(x / 250), math.floor(y / 250); s.out[f'{cx}_{cy}']['s'].append([round((x - cx * 250) * 10), round((y - cy * 250) * 10), kind, int(size * 10), int(r.integers(0, 256))]); C['shrubs'] += 1
+            def stem(d, o, kinds, size, gap, far=2.4):
+                q = V.back(d, sg)
+                if q is None: return
+                n = V.frame(d)[2]; x, y = q + n * sg * o
+                if s.bdist(x, y, 6) < far or s.foot(x, y) < .5 or s.behind(x, y) in (0, 1, 2, 3, 4, 5, 6, 12) or (s.road(x, y, 3) or [9])[0] < .8: return
+                C['trees'] += s.tree(x, y, pick(kinds, float(r.random())), float(r.uniform(*size)), gap, sure=True)
+            if what == 'wild':
+                for d in np.arange(a, b, 1.05): put(d + r.uniform(-.4, .4), r.uniform(.3, 1.3), [5, 6, 0, 1, 7][int(r.integers(0, 5))], r.uniform(1., 2.3))
+                for d in np.arange(a, b, 2.1): put(d + r.uniform(-1, 1), r.uniform(1.6, 4.5), [6, 5, 6, 1][int(r.integers(0, 4))], r.uniform(1.6, 2.6))
+                under = [('small', 4), ('birch', 1.5), ('maple', 2), ('hornbeam', 1), ('evergreen', 1)]; wood = [('ash', 2), ('oak', 1.5), ('birch', 1.5), ('maple', 2.5), ('lime', 1), ('hornbeam', 1)]
+                for d in np.arange(a, b, 3.4): stem(d + r.uniform(-1, 1), r.uniform(1.4, 3.4), under, (.5, .85), 1.8)
+                for o in (5.5, 10, 15, 20):
+                    for d in np.arange(a, b, 5.5): stem(d + r.uniform(-2, 2), o + r.uniform(-1.6, 1.6), wood, (.7, 1.05), 3.2)
+            elif what in ('lush', 'beds', 'ivy'):
+                low = what == 'beds'
+                for d in np.arange(a, b, 1. if what == 'ivy' else 1.25): put(d + r.uniform(-.4, .4), r.uniform(.6, 1.3), [5, 6, 5, 7, 8, 1][int(r.integers(0, 6))], r.uniform(.6, 1.2) if low else r.uniform(1.4, 2.5) if what == 'ivy' else r.uniform(.9, 2.))
+                if what == 'lush':
+                    for d in np.arange(a + 4, b, 9.): stem(d + r.uniform(-3, 3), r.uniform(1.8, 4), [('small', 3), ('birch', 1), ('evergreen', 1.6), ('maple', 1.5), ('cherry', 1.5), ('lime', 1)], (.6, .95), 4.)
+            elif what == 'tall':
+                for d in np.arange(a, b, 1.3): put(d + r.uniform(-.4, .4), r.uniform(.6, 1.4), [6, 5, 1][int(r.integers(0, 3))], r.uniform(1.4, 2.5))
+                for d in np.arange(a + 2, b, 6.): stem(d + r.uniform(-1.5, 1.5), r.uniform(1.8, 3.4), [('oak', 1), ('evergreen', 2), ('maple', 2), ('lime', 1.5), ('ash', 1.5)], (.7, .95), 3.4, 2.)
+            elif what == 'belt':
+                for d in np.arange(a, b, 2.3): stem(d + r.uniform(-.4, .4), 1.5 + r.uniform(-.3, .3), [('conifer', 1)], (.8, 1.1), 1.4, 1.6)
+            elif what == 'pier':
+                for u, v in s.gates(V, a, b, sg):
+                    for d in (u, v - .5):
+                        n0 = len(V.lines); V.run(d, d + .5, sg, 8, 1.6, 2)
+                        for ty, h, sd, P in V.lines[n0:]: m = LineString(P).centroid; cx, cy = math.floor(m.x / 250), math.floor(m.y / 250); s.out[f'{cx}_{cy}']['f'].append([ty, int(h * 10), sd] + [int(round((v_ - (cx if i % 2 == 0 else cy) * 250) * 10)) for i, v_ in enumerate(np.array(P).ravel())]); C['piers'] += 1
+                        del V.lines[n0:]
+        if when == 'after':
+            for route, a, b, sg, (ty, h, sd) in s.none:      # nothing stood there to change: laid afresh
+                V.L = s.lines_[route]; n0 = len(V.lines); V.run(a, b, sg, ty, h, sd); new = V.lines[n0:]; del V.lines[n0:]; C['laid'] += len(new)
+                for ty, h, sd, P in new: m = LineString(P).centroid; cx, cy = math.floor(m.x / 250), math.floor(m.y / 250); s.out[f'{cx}_{cy}']['f'].append([ty, int(h * 10), sd] + [int(round((v_ - (cx if i % 2 == 0 else cy) * 250) * 10)) for i, v_ in enumerate(np.array(P).ravel())])
+        if when == 'after': s.rails()
+        V.L = keep; print('road edges', when, dict(C), [q[1] for q in s.none])
     def clearout(s):
         strip = shapely.union_all([LineString(l).buffer(1.3, cap_style='flat') for l in KEEP_STRIP]); lines = shapely.union_all([LineString(l[:2]).buffer(l[2]) for l in KEEP_LINE]); n = collections.Counter()
+        area = shapely.union_all([Polygon(q).buffer(6) for q in KEEP_AREA]); strip = shapely.union_all([strip, area]); lines = shapely.union_all([lines, area])
         for k, o in s.out.items():
             X, Y = (int(v) * 250 for v in k.split('_')); C = box(X, Y, X + 250, Y + 250); spots = [q for q in KEEP_SPOT if C.distance(Point(q[:2])) < 4]
             if not spots and not C.intersects(strip) and not C.intersects(lines): continue
@@ -546,7 +700,7 @@ def main():
     for i, k in enumerate(keys): s.fronts(*map(int, k.split('_')))
     s.gardens(); out = os.path.join(ROOT, 'game/data/nature'); os.makedirs(out, exist_ok=True); n = 0
     for f in os.listdir(out): os.remove(os.path.join(out, f))
-    s.fill33(); s.shops(); s.pavement(); s.manor(); s.clearout()
+    s.edges('before'); s.fill33(); s.edges('after'); s.shops(); s.pavement(); s.manor(); s.clearout()
     for k, o in s.out.items():
         b = gzip.compress(json.dumps(o, separators=(',', ':')).encode(), 9, mtime=0); n += len(b); open(f'{out}/{k}.json.gz', 'wb').write(b)
     json.dump(sorted(s.out), open(out + '/index.json', 'w')); C = collections.Counter(t[2] for o in s.out.values() for t in o['t']); print({n: C[i] for n, i in SP.items()}, sum(C.values()), 'fronts', sum(len(o['f']) for o in s.out.values()), 'shrubs', sum(len(o['s']) for o in s.out.values()), len(s.out), 'cells', n, 'bytes')

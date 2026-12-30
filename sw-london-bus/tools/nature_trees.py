@@ -53,17 +53,19 @@ class Tree:
         if P.get('leader', 1): p, r, d = s.at(T, 1.); s.branch(p, d, (H - tl) * .95, r * .9, 1)
     def masses(s, count, size, per, card, keep, flat=.8):
         """leaf masses: count round lumps of radius size x height, per cards each on their outside; keep = share of the loose twig cards that stays"""
-        P = s.P; H = P['H']; names, wt = zip(*P['mt']); w = np.array(wt, float) / sum(wt); r = s.r
+        P = s.P; H = P['H']; loose = flat > .5 and P.get('loose', 1); names, wt = zip(*P['mt']); w = np.array(wt, float) / sum(wt); r = s.r
         s.cards = [c for c in s.cards if r.random() < keep]; tips = np.array([q for l, p, _, _ in s.br if l in (1, 2) for q in (p[-1], p[len(p) * 2 // 3])]); tips = tips[tips[:, 1] > P['clear'] * .9]
+        if loose: count, size, per, card = round(count * 1.45), size * .78, round(per * .74), card * .76      # many small clumps with sky between them, not a few closed balls
         got = [tips[int(np.argmax(tips[:, 1]))]]                             # lumps spread evenly over the ends of the branches: always the end furthest from those already taken
         while len(got) < min(count, len(tips)): d = np.min([np.linalg.norm(tips - g, axis=1) for g in got], 0); got.append(tips[int(np.argmax(d * r.uniform(.8, 1.2, len(tips))))])
         mid = np.mean(got, 0); mid[0] = mid[2] = 0
         for g in got:
-            R = size * H * s.u(.8, 1.2); g = mid + (g - mid) * .92; g[1] = max(g[1], P['clear'] * .85 + R * flat * .8); az = s.u(0, 6.28)
+            R = size * H * s.u(.8, 1.2); g = mid + (g - mid) * (1. if loose else .92); g[1] = max(g[1], P['clear'] * .85 + R * flat * .8); az = s.u(0, 6.28)
             for k in range(per):
                 y = 1 - 1.72 * (k + .5) / per; q = math.sqrt(max(0, 1 - y * y)); az += GA; n = np.array([q * math.cos(az), y, q * math.sin(az)]); n = nrm(n + r.normal(size=3) * .18); p = g + n * np.array([R, R * flat, R]) * s.u(.72, 1.02)
                 if np.dot(p - g, g - mid) < -.55 * R * np.linalg.norm(g - mid) and r.random() < .7: continue       # the side towards the middle of the tree is hidden
-                tan = nrm(np.cross(n, r.normal(size=3))); c = nrm(tan * .8 + n * .5 + UP * (.3 + P['cdroop'] * .5)) if flat > .5 else nrm(np.array([math.cos(az * 1.7), s.u(-.12, .16), math.sin(az * 1.7)])); sd = nrm(np.cross(n if flat > .5 else nrm(UP + r.normal(size=3) * .22), c)); z = card * s.u(.8, 1.2)      # flat masses are the plates of a cedar
+                tan = nrm(np.cross(n, r.normal(size=3))); c = nrm(tan * .55 + n * .6 + r.normal(size=3) * .42 + UP * (.25 + P['cdroop'] * .5)) if loose else nrm(tan * .8 + n * .5 + UP * (.3 + P['cdroop'] * .5)) if flat > .5 else nrm(np.array([math.cos(az * 1.7), s.u(-.12, .16), math.sin(az * 1.7)])); sd = nrm(np.cross(n if flat > .5 else nrm(UP + r.normal(size=3) * .22), c)); z = card * s.u(.8, 1.2)      # flat masses are the plates of a cedar
+                if loose: sd = rot(sd, c, s.u(-1.1, 1.1))      # turned at random: laid flat on the clump they looked like shingles
                 s.cards.append((p - c * z * .5, c, sd, z, TILE[names[int(r.choice(len(names), p=w))]], .95, nrm(n * .75 + nrm(g - mid) * .35), .45 + .55 * min(1, max(0, .5 + .6 * n[1])) * min(1, .55 + .5 * np.linalg.norm((p - mid) / np.array([P['H'] * .33] * 3)))))
     def knuckle(s, p, r, d):
         """swollen fist where the shoots are cut back every winter, with a brush of new whips"""
@@ -116,9 +118,9 @@ SPEC = [
  ('maple', 14, dict(D, mass=(20, .16, 40, 1.3, .12), mt=[('maple', 1)], H=10, r=.19, trunk=.66, clear=2.5, limbs=13, shape=dome, bark=5, tiles=[('maple', 4), ('bare', 1)], ratio=(.4, .48, .5, .5), kids=(1.7, 2.2), cards=1.7, card=1.05)),
  ('birch', 15, dict(D, mass=(24, .1, 30, 1.25, .4), mt=[('birch', 1)], H=12, r=.13, trunk=.92, clear=2.4, limbs=24, shape=oval, bark=3, tiles=[('birch', 1)], ratio=(.24, .5, .5, .5), kids=(1.8, 2), ang=(.75, .7, .7, .7), trop=(0, .03, -.25, -.4), levels=2, cards=3., card=1.25, cdroop=-.95, ttip=.12, gnarl=(.05, .12, .2, .2))),
  ('cherry', 16, dict(D, mass=(15, .17, 34, .95, .2), mt=[('cherry', 1)], H=6, r=.13, trunk=.4, clear=1.9, limbs=8, shape=dome, bark=2, tiles=[('cherry', 2), ('bare', 3)], ratio=(.62, .5, .5, .5), kids=(1.9, 2.8), ang=(.85, .7, .7, .7), cards=2.2, card=.8, ttip=.7)),
- ('oak', 17, dict(D, mass=(26, .17, 42, 1.45, .12), mt=[('oak', 1)], H=13, r=.33, trunk=.55, clear=2.8, limbs=11, shape=dome, bark=1, tiles=[('oak', 3), ('bare', 2)], thin=2, fat=1.2, ratio=(.52, .48, .5, .5), kids=(1.3, 1.9), ang=(1.15, .85, .8, .7), cards=1.5, card=1.15, gnarl=(.07, .3, .4, .4))),
+ ('oak', 17, dict(D, mass=(29, .135, 50, 1.12, .12), mt=[('oak', 1)], H=13, r=.33, trunk=.55, clear=2.8, limbs=11, shape=dome, bark=1, tiles=[('oak', 3), ('bare', 2)], thin=2, fat=1.2, ratio=(.52, .48, .5, .5), kids=(1.3, 1.9), ang=(1.15, .85, .8, .7), cards=1.5, card=1.15, gnarl=(.07, .3, .4, .4))),
  ('ash', 18, dict(D, mass=(26, .125, 34, 1.45, .2), mt=[('dry', 3), ('gold', 1)], H=14, r=.25, trunk=.68, clear=3.2, limbs=13, shape=oval, bark=5, tiles=[('whip', 2), ('bare', 3)], ratio=(.42, .46, .5, .5), kids=(1.4, 1.9), ang=(.7, .6, .6, .6), trop=(0, .12, .12, .05), cards=1.7, card=1.25)),
- ('chestnut', 19, dict(D, mass=(28, .155, 42, 1.7, .1), mt=[('rust', 1)], H=15, r=.36, trunk=.6, clear=2.6, limbs=13, shape=dome, bark=1, tiles=[('rust', 3), ('bare', 2)], ratio=(.46, .46, .5, .5), kids=(1.15, 1.7), ang=(1.05, .8, .8, .7), trop=(0, -.02, .1, .1), cards=1.5, card=1.25, cdroop=.35)),
+ ('chestnut', 19, dict(D, mass=(30, .132, 46, 1.4, .1), mt=[('rust', 1)], H=15, r=.36, trunk=.6, clear=2.6, limbs=13, shape=dome, bark=1, tiles=[('rust', 3), ('bare', 2)], ratio=(.46, .46, .5, .5), kids=(1.15, 1.7), ang=(1.05, .8, .8, .7), trop=(0, -.02, .1, .1), cards=1.5, card=1.25, cdroop=.35)),
  ('willow', 20, dict(D, H=12, r=.34, trunk=.45, clear=2.4, limbs=11, shape=dome, bark=1, tiles=[('willow', 1)], ratio=(.52, .5, .6, .5), kids=(1.3, 1.6), ang=(.95, .8, .8, .7), trop=(0, .02, -.5, -.9), levels=2, cards=3.2, card=2.3, cw=.5, cdroop=-2.6, thin=2, fat=1.2)),
  ('conifer', 21, dict(D, H=8.5, r=.15, trunk=.97, clear=.35, limbs=52, shape=cone, bark=4, tiles=[('conifer', 1)], ratio=(.25, .4, .4, .4), kids=(2., 2), ang=(1.05, .7, .7, .7), levels=1, cards=4.2, card=.95, cdroop=.25, ttip=.1, thin=2, fat=1.3)),
  ('evergreen', 22, dict(D, mass=(18, .16, 24, 1., .08), mt=[('laurel', 1)], H=7, r=.13, trunk=.7, clear=1., limbs=22, shape=oval, bark=2, tiles=[('laurel', 1)], ratio=(.34, .5, .5, .5), kids=(2.3, 2.4), levels=2, cards=2.6, card=.85, cdroop=.2, thin=2, fat=1.25)),

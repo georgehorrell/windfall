@@ -104,7 +104,7 @@ TILES = [  # (seed, [ (x, angle, length, radius) ], params)
     ('birch', 3, [(.42, .05, .97, .004), (.55, -.05, .92, .004), (.62, .1, .7, .003), (.36, -.12, .75, .003)], dict(B, sub=.34, ang=.5, gap=[.06, .07], bark=red, leaf=yellow + gheart, dens=.8, size=.062, leaflv=0, lang=1.2, hang=0, minw=.7)),
     ('gold', 4, [(.5, 0, .9, .006)], dict(B, leaf=gheart * 2 + heart + yellow[:3], dens=1, per=2, gap=[.05, .05, .055], size=.115, hang=.12, bark=brown)),
     ('maple', 5, [(.5, 0, .88, .0065)], dict(B, leaf=gmap * 3 + mapl * 2, dens=1, per=2, size=.135, hang=.15, gap=[.05, .048, .05], sub=.55, bark=grey)),
-    ('oak', 6, [(.5, 0, .9, .0065)], dict(B, leaf=goak * 3 + oakl * 2, dens=1, per=2, size=.1, gap=[.05, .05, .055], bark=grey, sub=.55)),
+    ('oak', 6, [(.5, 0, .9, .0065)], dict(B, leaf=goak * 3 + oakl * 2, dens=1.15, per=3, size=.068, gap=[.04, .042, .045], bark=grey, sub=.55)),
     ('rust', 7, [(.5, 0, .85, .009)], dict(B, leaf=gbeech * 3 + tan + beech, dens=.9, size=.17, per=3, gap=[.075, .08], lv=1, sub=.55, hang=.35, bark=brown)),
     ('willow', 8, [(.4, -.03, .97, .003), (.5, .03, .97, .003), (.6, .02, .95, .003), (.47, .12, .85, .003), (.55, -.13, .8, .003)], dict(B, lv=0, gap=[.028], leaf=willow, dens=.72, leaflv=0, size=.1, lang=.55, bark=(140, 128, 70))),
     ('conifer', 9, [(.5, 0, .82, .008)], dict(B, lv=1, gap=[.05, .05], sub=.62, ang=.8, leaf=con, dens=.9, size=.26, leaflv=0, lang=.55, bark=brown)),

@@ -67,6 +67,18 @@ if os.path.exists(_g): LASER['missing'] += json.load(gzip.open(_g))['missing']
 # houses that stand in the laser heights and the aerial photographs, but in neither map: outlines traced from the laser heights beside the 285, 33 and R68
 _h = os.path.join(ROOT, 'tools/survey/lidar_gaps.json.gz')
 if os.path.exists(_h): LASER['missing'] += json.load(gzip.open(_h))['missing']
+def evenpairs(M):                                             # joined houses of like size whose laser tops are nearly the same get one height and one roof: the noise in a single roof made the halves of a pair two and three floors high
+    H = [(b['parts'][0], Polygon([(r[i] / 10, r[i + 1] / 10) for i in range(0, len(r), 2)]).buffer(0)) for b in M for r in [b['parts'][0][9]] if len(b['parts']) == 1 and b['src'] == 'laser' and len(r) >= 6]; H = [h for h in H if 38 < h[1].area < 330]; t = STRtree([q for _, q in H]); N = {}; n = 0
+    for i, (p, q) in enumerate(H): N[i] = [int(j) for j in t.query(q.buffer(.3)) if j != i and q.buffer(.25).intersection(H[j][1].buffer(.25)).area > 1.5 and max(q.area, H[j][1].area) < 1.45 * min(q.area, H[j][1].area) and abs(p[1] - H[j][0][1]) <= 16]
+    new = {}
+    for i, J in N.items():
+        if not J: continue
+        g = [H[i][0]] + [H[j][0] for j in J]; pit = [p for p in g if p[2] and p[3] >= 10]; o = H[i][0]
+        if not pit: new[i] = (int(np.median([p[1] for p in g])),) + tuple(o[2:7]); continue
+        d = o if o in pit else pit[0]; new[i] = (int(round(np.mean([p[1] for p in g]))), d[2], int(round(np.mean([min(p[3], 45) for p in pit]))), o[4] if o in pit else d[4], d[5], d[6])
+    for i, v in new.items(): n += abs(H[i][0][1] - H[i][0][3] - v[0] + v[2]) > 12; H[i][0][1:7] = list(v)
+    print('joined houses evened', len(new), 'by more than 1.2 m at the eaves', n)
+evenpairs(LASER['missing'])
 SHOPSRC = set()
 NOTTHERE = {'w981521808'}                                    # forecourt block that the street photographs do not show
 for _b in (b for b in LASER['missing'] if b['id'] not in NOTTHERE): _c = B['cells'].setdefault(_b['cell'], []); SHOPSRC.update({(_b['cell'], len(_c))} if _b.get('shop') else ()); ADDED.add((_b['cell'], len(_c))); _c.append(_b['parts'])
@@ -99,6 +111,14 @@ for l in R['links']:
     if hw in ('footway', 'track', 'path', 'cycleway', 'steps') or len(l[4]) < 4: continue
     RL.append(LineString(pts(l[4]))); RN.append(t.get('name', '')); RC.append(hw)
 rt = STRtree(RL)
+BACK = [hw == 'service' for hw in RC]                         # drives, yards, back lanes: a house turns its front to one only when no street is in reach
+AD = json.load(gzip.open(os.path.join(ROOT, 'tools/survey/addresses.json.gz')))['streets']; ADP = [(k, Point(v[i] / 10, v[i + 1] / 10)) for k, v in AD.items() for i in range(0, len(v), 2)]; adt = STRtree([p for _, p in ADP])
+def address(q):                                               # the street a house is numbered on, where the map tells
+    c = collections.Counter(ADP[i][0] for i in adt.query(q.buffer(.5)) if ADP[i][1].distance(q) < .5); return c.most_common(1)[0][0] if c else ''
+def home(o):                                                  # that street, or else the nearest one
+    if getattr(o, 'homeq', None) is not o.q:
+        o.homeq = o.q; o.addr = address(o.q); near = sorted((RL[j].distance(o.q), RN[j]) for j in rt.query(o.q.buffer(42)) if not BACK[j]); o.home = o.addr if o.addr and any(n == o.addr for _, n in near) else near[0][1] if near else None
+    return o.home
 RLINE = unary_union([LineString(pts(r['line'])) for r in RT]); near110 = RLINE.buffer(48)
 SP = []
 for p in SF['polys']:
@@ -114,6 +134,8 @@ SHOPS = {'Broad Street': None, 'High Street': None, 'Church Street': (0, 1700, 4
  'Church Road': (-1100, -700, -500, -300), 'White Hart Lane': None, 'Station Road': None, 'Red Lion Street': None, 'Duke Street': None, 'The Green': (1500, 3300, 1900, 3600), 'Wood Street': None, 'Brook Street': None, 'Old London Road': None, 'Water Lane': None,
  'Priory Road': None, 'Milton Road': None, 'Ashley Road': None, 'Richmond Road': (300, 1950, 1300, 2700), 'St Margarets Road': (900, 2400, 1700, 3000), 'Saint Margarets Road': (900, 2400, 1700, 3000), 'Sandycombe Road': None, 'Church Lane': None, 'Lower Richmond Road': None, 'Castelnau': None, 'Barnes High Street': None}
 MAIN = {'Broad Street', 'High Street', 'King Street', 'York Street', 'London Road', 'Heath Road', 'George Street', 'Hill Street', 'The Quadrant', 'Clarence Street', 'Eden Street', 'Upper Richmond Road West', 'Church Street', 'Church Road', 'Thames Street', 'Sheen Road', 'Kew Road'}
+# landmarks whose look is a guess because no openly licensed photograph was found: replace them as soon as one turns up. Houses guessed the same way have a note that starts with GUESS in buildings_detail.json
+GUESSED = {'ststephen': 'windows, doors, ornament', 'montp': 'windows and doors', 'library': 'windows and porch'}
 # landmarks: name, a point inside the footprint, whether everything touching it goes too
 SPECIAL = [('stalbans', 410, -207), ('stmary', 352, -170), ('bank', -370, -446), ('zinc', -392, -421), ('fork', 167, 1844), ('crescent', 154, 1892), ('arcade', 3, 1694), ('lodge', -103, 1345), ('grotto', -178, 1246), ('white51', -17, 762),
     ('school', -88, 1330, (-76.7, 1331.4), (-73, 1337.5), (-78, 1342)),
@@ -310,12 +332,30 @@ tr = STRtree([o.q for o in bodies])
 def quadlike(q): m = q.minimum_rotated_rectangle; return q.area / max(m.area, .1) > .86
 fixed = 0
 
+# ---- facts from photographs
+CHECKED = (3840, 4200, 4600, 5000, 5380, 5760, 6100, 6800, 7500, 8150)               # sections the checkers have signed off
+def survey():                                                # facts from the 2019 street photographs, then tools/buildings_detail.json, then hand corrections
+    best = {}; conf = lambda o: max([v.get('confidence') or 0 for v in (o, o.get('survey') or {}, o.get('extra') or {})]); pre = []
+    for f in sorted(glob.glob(os.path.join(ROOT, 'tools/survey/overrides_*.json'))):
+        if int(re.findall(r'\d+', os.path.basename(f))[0]) not in CHECKED: continue
+        try: d = json.load(open(f))
+        except ValueError as e: print('unreadable', f, e); continue
+        for o in d:
+            k = str(o.get('id') or o.get('at'))
+            if k not in best or conf(o) > conf(best[k]): best[k] = o
+    f = os.path.join(ROOT, 'tools/buildings_detail.json'); D = [d for d in json.load(open(f)) if 'op' not in d] if os.path.exists(f) else []
+    f = os.path.join(ROOT, 'tools/buildings_overrides.json'); H = json.load(open(f)) if os.path.exists(f) else []
+    return list(best.values()) + D + H
+OV = survey()
+TOLD = {d['id'] for d in OV if 'id' in d and {'floors', 'bays', 'door', 'front', 'shopfront', 'style', 'wall', 'windows'} & set(d)}
+
+ON = {d['id']: d['on'] for d in OV if 'id' in d and 'on' in d}      # corner houses read from a photo taken in this street: the front is the wall on it, however short
 # ---- street-facing edges
 def edges(o): r = o.ring; return [(r[i], r[(i + 1) % len(r)]) for i in range(len(r))]
 def analyse(o):
     o.E = []
     for a, b in edges(o):
-        l = math.dist(a, b); m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); n = ((b[1] - a[1]) / max(l, .01), -(b[0] - a[0]) / max(l, .01)); e = Body(); e.a, e.b, e.l, e.m, e.n = a, b, l, m, n; e.code = 2; e.low = 0; e.street = ''; e.kerb = 99; e.dist = 99; o.E.append(e)
+        l = math.dist(a, b); m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); n = ((b[1] - a[1]) / max(l, .01), -(b[0] - a[0]) / max(l, .01)); e = Body(); e.a, e.b, e.l, e.m, e.n = a, b, l, m, n; e.code = 2; e.low = 0; e.street = ''; e.yard = False; e.kerb = 99; e.dist = 99; o.E.append(e)
         if l < .25: continue
         cov = []; k = max(3, min(12, int(l / 1.2)))
         for i in range(k):
@@ -330,7 +370,7 @@ def analyse(o):
         elif c > .15: e.code = 1; e.part = True
         hid = e.code == 1 and l > 2.4 and o.top - max(e.low, o.base) > 2.2
         if e.code != 2 and not hid or l < 1.2: continue
-        P = Point(m); bd = None
+        P = Point(m); bd = None; sd = None; hm = home(o)
         for j in rt.query(P.buffer(42)):
             g = RL[j]; q = g.interpolate(g.project(P)); d = P.distance(q)
             if d < .5: continue
@@ -338,6 +378,9 @@ def analyse(o):
             if dot < .55: continue
             s = d * (1.8 if RC[j] == 'service' else 1) + (1 - dot) * 12
             if bd is None or s < bd[0]: bd = (s, d, RN[j], RC[j], q)
+            if RN[j] == hm and not BACK[j] and (sd is None or s < sd[0]): sd = (s, d, RN[j], RC[j], q)
+        e.yard = bool(bd and bd[3] == 'service' and sd)
+        if e.yard: bd = sd           # a drive lies between the house and its street: it still faces the street
         if bd:
             ray = LineString([(m[0] + n[0] * .4, m[1] + n[1] * .4), (bd[4].x, bd[4].y)])
             if hid:
@@ -346,21 +389,49 @@ def analyse(o):
                 e.dist = bd[1]; e.street = bd[2]; e.kerb = kerb(P); e.code = 3 if bd[3] != 'service' else 2
                 if e.code == 3 and near110.contains(P): e.code = 4
 for o in bodies: analyse(o)
-def front(o): f = [e for e in o.E if e.code >= 3]; return max(f, key=lambda e: e.l - e.kerb * .15 + (2 if e.code == 4 else 0)) if f else None
+def front(o):                                                 # a wall straight on a street comes first; one with a drive before it only when there is no other, or when the house is numbered on that street and has nothing else on it
+    if ON and nameof(o) in ON:
+        w = [e for e in o.E if e.code >= 3 and e.l > 2.4 and e.street == ON[nameof(o)]]
+        if w: return max(w, key=lambda e: e.l)
+    f = [e for e in o.E if e.code >= 3 and not e.yard]; y = [e for e in o.E if e.code >= 3 and e.yard and e.l > 2.4]
+    if f and y and nameof(o) in TOLD:                         # set from a photo: stays as it is
+        for e in y: e.code = 2
+    elif y and (not f or y[0].street == o.addr and all(e.street != o.addr for e in f)): f = y
+    return max(f, key=lambda e: e.l - e.kerb * .15 + (2 if e.code == 4 else 0)) if f else None
 def in_box(n, x, y): b = SHOPS.get(n, 0); return b is None or (b and b[0] < x < b[2] and b[1] < y < b[3])
 nshop = 0; nsplit = 0; new = []
-for o in bodies:
-    o.front = front(o); o.shop = False; f = o.front; o.area = o.q.area
-    if o.upper or not f: continue
-    fe = [e for e in o.E if e.code >= 3 and e.kerb < 7.5 and e.l > 2.2 and in_box(e.street, *e.m)]
+def boxrule(o):                                              # by street and kerb: only fills in beside shops the map or a photo knows (tools/shop_rule.py)
+    if o.upper or not o.front: return None
+    fe = [e for e in o.E if e.code >= 3 and not e.yard and e.kerb < 7.5 and e.l > 2.2 and in_box(e.street, *e.m)]
     if fe and o.top > 2.7 and o.area > 24 and o.fin not in ('ragstone',):
-        e = max(fe, key=lambda e: e.l - e.kerb * .3); 
-        joined = any(x.code in (0, 1) for x in o.E)
-        if e.street in MAIN and e.kerb < 7 or joined and e.kerb < 5.5 or e.street in ('Castelnau',) and joined and e.kerb < 5: o.shop = True; o.front = e; nshop += 1
-for o in bodies:                                             # told by the map: the shop side is the longest one near a kerb
-    if o.src in SHOPSRC and not o.upper and not o.shop:
+        e = max(fe, key=lambda e: e.l - e.kerb * .3); joined = any(x.code in (0, 1) for x in o.E)
+        if e.street in MAIN and e.kerb < 7 or joined and e.kerb < 5.5 or e.street in ('Castelnau',) and joined and e.kerb < 5: return e
+    if o.src in SHOPSRC:                                     # told by the map: the shop side is the longest one near a kerb
         fe = [e for e in o.E if e.code >= 3 and e.kerb < 12 and e.l > 2.2]
-        if fe: o.shop = True; o.front = max(fe, key=lambda e: e.l - e.kerb * .3); nshop += 1
+        if fe: return max(fe, key=lambda e: e.l - e.kerb * .3)
+for o in bodies: o.front = front(o); o.shop = False; o.area = o.q.area; o.sell = None
+sys.path.insert(0, os.path.join(ROOT, 'tools')); import shop_rule
+_t = STRtree([o.q for o in bodies]); _n = {}; said = {}; told_ = set()       # what photos say: a shop or a house
+for o in bodies: _n.setdefault(nameof(o), o)
+for v in OV:
+    if 'to' in v: _l = LineString([v['at'], v['to']]); _h = [bodies[j] for j in _t.query(_l.buffer(9)) if bodies[j].q.centroid.distance(_l) < 9]
+    elif 'at' in v: _h = [bodies[j] for j in _t.query(Point(v['at'])) if bodies[j].q.distance(Point(v['at'])) < .6]
+    elif v.get('id') in _n: _h = [_n[v['id']]]
+    else: _p = Point(*map(int, v['id'].split('_'))) if re.fullmatch(r'-?\d+_-?\d+', v.get('id', '')) else None; _h = [bodies[j] for j in _t.query(_p) if bodies[j].q.contains(_p)][:1] if _p else []      # the id of a front range that is raised below: the building it is cut from
+    for o in _h:
+        told_.add(id(o))
+        if 'shopfront' in v or 'inn' in v: said[id(o)] = bool(v.get('shopfront'))
+SELL, NOSELL, UNPLACED, _by = shop_rule.decide(bodies, os.path.join(ROOT, 'tools/survey/shop_points.json.gz'), RLINE, said, boxrule)
+for o in bodies:                                             # those the old rule had too are shops from here on; the new ones only after the roofs, so that their measured height and roof stay
+    if id(o) in told_:                                       # buildings a photo speaks of go through the raising of front ranges as they always did, so that outline and id stay; those the map makes no shop of lose it after the roofs
+        w = boxrule(o)
+        if w is not None: o.shop = True; o.front = w; nshop += 1; o.unsell = id(o) not in SELL
+    if id(o) not in SELL: continue
+    e, how, trades = SELL[id(o)]; was = boxrule(o) is not None
+    if how == 'photo' and not was: continue                  # set with the override
+    o.sell = dict(m=e.m, n=e.n, how=how, trades=trades, late=not was, street=e.street, keep=id(o) in told_)      # keep: details from a photo are placed along the front it had
+    if was and id(o) not in told_: o.shop = True; o.front = e; nshop += 1
+print('shops by', dict(collections.Counter(v[1] for v in SELL.values())), 'points placed by', dict(_by), 'not placed', len(UNPLACED), 'left as houses', dict(collections.Counter(NOSELL.values())))
 stacked = {o.bid for o in bodies if o.upper}
 # deep single-storey shop blocks in the centres: the front range really stands two or three floors high
 for o in list(bodies):
@@ -397,6 +468,19 @@ for o in bodies:
         fe = [e for e in o.E if e.code >= 3 and e.l > 2.2]
         if fe: o.front = max(fe, key=lambda e: e.l - e.kerb * .5)
         else: o.shop = False
+for o in bodies:                                             # shops from the map: the wall found before the roofs were made
+    if getattr(o, 'unsell', False): o.shop = False
+    s_ = o.sell
+    if not s_ or o.upper or getattr(o, 'rear', False): continue
+    fe = [e for e in o.E if e.code >= 3 and e.l > 2.2 and e.n[0] * s_['n'][0] + e.n[1] * s_['n'][1] > .9 and math.dist(e.m, s_['m']) < 6]
+    if not fe: o.sell = None; continue
+    if s_['late']: nshop += 1
+    e = o.front = o.front if s_['keep'] and o.front is not None and o.front.code >= 3 else min(fe, key=lambda e: math.dist(e.m, s_['m'])); o.shop = True
+    e.away = e.kerb; e.kerb = min(e.kerb, 8.9)               # the mesher puts no shop glass more than 9 m from the kerb: here the map says there is some
+    if s_['late']:
+        for w in o.E:                                        # a long flank in a side street keeps its windows
+            if w is not e and w.code >= 3 and (w.l > 6.5 or w.street != e.street and w.l > 4.5) and w.n[0] * e.n[0] + w.n[1] * e.n[1] < .8: w.kerb = max(w.kerb, 9.1)
+print('shops with those from the map', nshop)
 
 # ---- rows of joined buildings share a builder
 par = list(range(len(bodies)))
@@ -422,7 +506,7 @@ for g in G.values():
     big = sum(o.q.area for o in g); n = len({o.bid for o in g}); fin = collections.Counter()
     for o in g: fin[o.fin] += o.q.area
     fin = fin.most_common(1)[0][0]; pitched = sum(o.q.area for o in g if o.roofs) > big * .5; ev = max(o.eaves for o in g); hipd = any(o.kind == 'hipped' for o in g) or any(len(o.roofs) > 2 for o in g)
-    shop = any(o.shop for o in g); a = big / n; mainr = any(o.front is not None for o in g); street = next((o.front.street for o in g if o.front is not None), '')
+    a = big / n; shop = any(o.shop for o in g) and not (a > 330 and all(not o.shop or o.sell and o.sell['late'] for o in g)); mainr = any(o.front is not None for o in g); street = next((o.front.street for o in g if o.front is not None), '')
     wall = FM.get(fin, STOCK); roof = CLAY if any(o.cov == 'clay' for o in g) else SLATE
     if a < 30 and ev < 4.2 or not mainr and a < 60 and ev < 3.6: s = SHED
     elif shop: s = PARADE
@@ -441,6 +525,7 @@ for g in G.values():
     if s == SHED: wall = RED if fin == 'red_brick' else BROWN
     if s == PARADE: wall = {'stucco': RENDER, 'portland_stone': ASHLAR if r(3) < .25 else RENDER, 'london_stock': STOCK, 'red_brick': RED if r(3) < .5 else ORANGE}.get(fin, RED)
     if fin == 'ragstone': wall = RAG
+    if s == PARADE and wall in (RENDER, ASHLAR) and all(not o.shop or o.sell and o.sell['late'] for o in g): wall = RED if r(5) < .48 else BROWN if r(5) < .66 else STOCK if r(5) < .8 else RENDER     # what the source calls stucco or stone is brick in 102 of the 129 photographs
     for o in g: o.style, o.wall, o.roof, o.gseed, o.n = s, wall, roof, seed, n; cnt[s] += 1
 low = {}
 for o in sorted(bodies, key=lambda o: (o.shop, o.q.area)):
@@ -450,25 +535,33 @@ for o in bodies:
     if o.upper and w is not None: o.style, o.wall, o.roof, o.gseed, o.shop = w.style if w.style != SHED else MODERN, w.wall, w.roof, w.gseed, False
 print('styles', dict(cnt))
 
-# ---- facts from photographs
-CHECKED = (3840, 4200, 4600, 5000, 5380, 5760, 6100, 6800, 7500, 8150)               # sections the checkers have signed off
-def survey():                                                # facts from the 2019 street photographs, then tools/buildings_detail.json, then hand corrections
-    best = {}; conf = lambda o: max([v.get('confidence') or 0 for v in (o, o.get('survey') or {}, o.get('extra') or {})]); pre = []
-    for f in sorted(glob.glob(os.path.join(ROOT, 'tools/survey/overrides_*.json'))):
-        if int(re.findall(r'\d+', os.path.basename(f))[0]) not in CHECKED: continue
-        try: d = json.load(open(f))
-        except ValueError as e: print('unreadable', f, e); continue
-        for o in d:
-            k = str(o.get('id') or o.get('at'))
-            if k not in best or conf(o) > conf(best[k]): best[k] = o
-    f = os.path.join(ROOT, 'tools/buildings_detail.json'); D = [d for d in json.load(open(f)) if 'op' not in d] if os.path.exists(f) else []
-    f = os.path.join(ROOT, 'tools/buildings_overrides.json'); H = json.load(open(f)) if os.path.exists(f) else []
-    return list(best.values()) + D + H
-OV = survey()
 STYLES = dict(victorian=VIC, edwardian=EDW, thirties=THIRTIES, postwar=POSTWAR, parade=PARADE, modern=MODERN, shed=SHED, plain=PLAIN); WALLS = dict(stock=STOCK, red=RED, orange=ORANGE, brown=BROWN, render=RENDER, pebble=PEBBLE, rag=RAG, concrete=CONC, ashlar=ASHLAR, tile=CLAY, painted=ORANGE)
 FLOOR = {VIC: 3.0, EDW: 2.9, THIRTIES: 2.65, POSTWAR: 2.7, PARADE: 3.2, MODERN: 2.9, SHED: 2.6, PLAIN: 3.0}
 bido = lambda o: '%d_%d' % (round(o.q.centroid.x), round(o.q.centroid.y)); tr = STRtree([o.q for o in bodies]); idx = {bido(o): o for o in bodies}; idx.update({o.alias: o for o in bodies if getattr(o, 'alias', None)}); used = 0
 SIGNK = [v[1] for v in json.load(open(os.path.join(ROOT, 'game/assets/buildings/signs.json')))]; SIGNN = [v[0] for v in json.load(open(os.path.join(ROOT, 'game/assets/buildings/signs.json')))]
+def signs():                                                  # one shop unit per business on the map, with a sign of its trade; the same sign again as far away as it can be
+    PTS = [(v[0] / 10, v[1] / 10) for v in json.load(gzip.open(os.path.join(ROOT, 'tools/survey/shop_points.json.gz')))['points']]; put = []; C = collections.defaultdict(list); [C[k].append(i) for i, k in enumerate(SIGNK)]
+    for o in sorted((o for o in bodies if o.shop and o.sell and o.sell['trades']), key=lambda o: (o.front.street, o.q.centroid.x + o.q.centroid.y)):
+        l = o.front.l; tr_ = o.sell['trades'][:max(1, int(l / 3.2))]; n = len(tr_) if o.q.area > 330 else max(len(tr_), round(l / 5.6), 1); c = o.q.centroid; u = []; o.ov = dict(getattr(o, 'ov', {}))
+        far = {}
+        for x, y, s in put: far[s] = min(far.get(s, 250), math.hypot(x - c.x, y - c.y))
+        for i in range(n):
+            t = tr_[i] if i < len(tr_) else -1
+            a = C[t] if t in C else [s for s, k in enumerate(SIGNK) if k != 4]; m = max(far.get(s, 250) for s in a); b = [s for s in a if far.get(s, 250) >= m]      # the sign of that trade that is furthest away
+            s = b[zlib.crc32(('%.0f %.0f %d' % (c.x, c.y, i)).encode()) % len(b)]; far[s] = 0; put.append((c.x, c.y, s)); u.append(s)
+        o.ov['shops'] = u; to = 0
+        if o.sell['late'] and id(o) not in told_ and 8 not in tr_:
+            if o.q.area > 330 and l > 14 * n: to = max(9 * n / l, .15)      # a cafe in a big block takes a corner of the front, a supermarket all of it
+            elif o.q.area <= 330 and l / 5.6 > 2.5 * len(tr_): n = 2 * len(tr_); o.ov['shops'] = u[:n]; to = 5.6 * n / l      # one shop on the map in a long front: not five
+        if to:                                               # what is left has windows on the ground floor
+            q_ = [(o.q.distance(Point(x, y)), x, y) for x, y in PTS if abs(x - c.x) < 60 and abs(y - c.y) < 60]; q_ = min(q_, default=(9,)); e = o.front      # at the end of the wall where the map has it
+            t_ = ((q_[1] - e.a[0]) * (e.b[0] - e.a[0]) + (q_[2] - e.a[1]) * (e.b[1] - e.a[1])) / l / l if q_[0] < 3 else 0; far_ = t_ > .5
+            k = max(1, round((1 - to) * l / 2.6)); o.ov['shopTo'] = round(to, 2); o.ov['floors'] = [[[round((0 if far_ else to) + (1 - to) * (i + .5) / k, 3)] for i in range(k)]]
+            if far_: o.ov['shopFrom'] = round(1 - to, 2)
+signs()
+def shoplist(): json.dump(dict(shops=[dict(id=nameof(o), x=round(o.q.centroid.x, 1), y=round(o.q.centroid.y, 1), how=o.sell['how'] if o.sell else 'photo', new=bool(o.sell and o.sell['late']), street=o.front.street, front=[round(v, 1) for v in (*o.front.a, *o.front.b)], out=[round(v, 3) for v in o.front.n], kerb=round(getattr(o.front, 'away', o.front.kerb), 1), eaves=round(o.eaves, 1), style=o.style, wall=o.wall, trades=o.sell['trades'] if o.sell else []) for o in bodies if o.shop and o.front is not None],
+    houses=[dict(id=nameof(o), x=round(o.q.centroid.x, 1), y=round(o.q.centroid.y, 1), why=NOSELL[id(o)], was=boxrule(o) is not None) for o in bodies if id(o) in NOSELL], unplaced=UNPLACED), open(os.environ['SHOPDBG'], 'w'))
+if os.environ.get('SHOPDBG'): import atexit; atexit.register(shoplist)      # the list for paving and hedges, written at the end
 def rim(o, d, h, flank=False): return any(rim1(o, d, h, flank, t) for t in (.35, .8, 1.5))
 def rim1(o, d, h, flank, tol):                                 # slopes rising d metres inwards from the open sides, with a flat top nobody sees: mansards, and roofs too deep for a ridge
     q = o.q.simplify(tol); q = q if q.geom_type == 'Polygon' and q.area > .9 * o.q.area else o.q; R_ = orient(q); n = len(R_); sl = []
@@ -609,6 +702,7 @@ for ov in OV:
         if 'wall' in ov: o.wall = WALLS[ov['wall']]
         if 'roof' in ov: o.roof = dict(slate=SLATE, clay=CLAY, felt=FELT)[ov['roof']]
         if 'shopfront' in ov: o.shop = bool(ov['shopfront']) and o.front is not None
+        if ov.get('shopfront') and o.front is not None and o.front.kerb > 8.9: o.front.away = o.front.kerb; o.front.kerb = 8.9
         if 'shopfront' in ov and ov['shopfront']: o.ov['shops'] = [SIGNN.index(u['name']) if u.get('name') in SIGNN else ([i for i, k in enumerate(SIGNK) if k == u.get('kind')] or [-1])[(int(o.q.centroid.x) + n_) % max(1, SIGNK.count(u.get('kind')))] for n_, u in enumerate(ov['shopfront'])]
         if not o.upper: retop(o, ov)
 def reparty(o):                                          # heights have changed since the walls were sorted: show again what now stands above a neighbour
@@ -760,6 +854,10 @@ free_('lamps', -846, -2949, 1.5, lamps_)
 def footbr_(z0):
     road = max(height(3129.8 + 5.2 * t / 38, 4210.6 - 38.2 * t / 38) for t in range(39)); return [cm(road + 5.75 - z0), cm(height(3135, 4214) - z0), cm(height(3132.4, 4191.5) - z0), cm(height(3126, 4172) - z0)]
 free_('footbr', 3132.4, 4191.5, 1, footbr_)
+# petrol stations: colour (0 blue, 1 red), top above the ground in cm, islands, outline anticlockwise; outlines and heights from the laser and the map
+def forec_(x, y, col, top, isl, ring): free_('forec', x, y, 1.2, lambda z0: [col, top, len(isl)] + [dm(v) for i in isl for v in i] + [dm(v) for q in ring for v in q])
+forec_(6636, 6072, 0, 500, [(6631, 6070.5, 6638.5, 6079.5), (6638.5, 6064, 6643.5, 6072)], [(6633.9, 6088.9), (6627.2, 6081.8), (6620.1, 6070.9), (6640, 6058.3), (6646.9, 6069.2), (6640.7, 6073.2), (6645.8, 6081.5)])
+forec_(-1120.5, -2505.2, 1, 480, [(-1125.5, -2504.5, -1116.5, -2511.6), (-1121, -2499, -1112.3, -2505.9)], [(-1109.8, -2504.3), (-1122.3, -2494.5), (-1131.3, -2506.1), (-1118.8, -2515.9)])   # outline from OpenStreetMap; the photographs show it close to the road
 for o in bodies:
     c = o.q.centroid if o.bid is None else o.q.centroid; cx, cy = [int(v) for v in o.key.split('_')]; X, Y = cx * 250, cy * 250
     o.seed = zlib.crc32(('%.1f %.1f' % (c.x, c.y)).encode()) & 0xffff
@@ -828,7 +926,7 @@ for o in bodies:
     if pl:                                                   # on a slope: the ground at the four corners of the plot too
         c4 = [int(round((height(q[0] + f.n[0] * e, q[1] + f.n[1] * e) + r - z0) * 100)) for e, r in ((.3, 0), (pl[0] / 10, .1)) for q in (f.a, f.b)]
         if max(abs(c4[0] - c4[1]), abs(c4[2] - c4[3])) > 15 or max(map(abs, c4[:2])) > 25: pl = pl[:4] + c4; stat['plot on a slope'] += 1
-    if pl:                                                   # the garden is measured from this wall: say so when the mesher would guess another one
+    if pl or fw is not None and nameof(o) in ON:             # the garden is measured from this wall: say so when the mesher would guess another one
         g_ = max((w for w in W if w[4] >= 3), key=lambda w: math.hypot(w[2] - w[0], w[3] - w[1]) / 10 - w[6] * .02 + (2 if w[4] == 4 else 0), default=None)
         if g_ is not W[fw]: o.ov = {**getattr(o, 'ov', {}), 'fi': fw}; stat['front told'] += 1
     cells[o.key].append([o.style, o.wall, o.roof, o.seed, int(round(z0 * 100)), dm(min(gz) - z0 - .5), dm(o.base), dm(o.eaves), n, fl, W, [[v for x, y, z in g for v in (dm(x - X), dm(y - Y), dm(z))] for g in o.roofs] or flatring, [[dm(p[0] - X), dm(p[1] - Y), dm(p[2]), dm(q[0] - X), dm(q[1] - Y), dm(q[2])] for p, q in rg], ch, o.gseed & 0xffff, getattr(o, 'sn', 0), getattr(o, 'ov', 0), pl] + ([[[dm(x - X), dm(y - Y)] for x, y in o.ring]] if o.multi else []))
@@ -843,6 +941,7 @@ for k, v in cells.items():
     if not QUICK or k in KEEP: save(k, {'b': v})
 if not QUICK: json.dump(sorted(cells), open(os.path.join(OUT, 'index.json'), 'w'), separators=(',', ':'))
 print('cells', len(cells), 'KB', tot // 1024, 'largest', mx, 'walls', dict(stat))
+if os.environ.get('FRONTDBG'): json.dump([[nameof(o), getattr(o, 'addr', ''), getattr(o, 'home', None), o.front.street, o.front.yard, sorted(getattr(o, 'ov', {})), [[round(e.l, 1), e.code, e.street, e.yard] for e in o.E if e.code >= 3]] for o in bodies if getattr(o, 'front', None) is not None], open(os.environ['FRONTDBG'], 'w'))
 if not QUICK: save('fronts', dict(units='dm', cols=['x0', 'y0', 'x1', 'y1', 'to_kerb', 'style', 'shop', 'eaves', 'boundary'], fronts=fronts))
 
 if LIST:                                                     # every building on the R68 between Teddington and Twickenham, in driving order
@@ -853,3 +952,4 @@ if LIST:                                                     # every building on
         t = g.interpolate(s_ + 1); side = 'left' if (t.x - q.x) * (c.y - q.y) - (t.y - q.y) * (c.x - q.x) > 0 else 'right'
         out.append(dict(id=bido(o), s=round(s_), side=side, street=o.front.street, at=[round(c.x, 1), round(c.y, 1)], frontage=round(o.front.l, 1), setback=round(o.front.kerb, 1), style=N[o.style], wall=M.get(o.wall), eaves=round(o.eaves, 1), roof=o.kind, shop=o.shop, joined=o.nb, area=round(o.q.area)))
     out.sort(key=lambda r: r['s']); open(os.path.join(ROOT, 'tools/buildings_r68.json'), 'w').write('[\n' + ',\n'.join(json.dumps(r) for r in out) + '\n]\n'); print('listed', len(out))
+print('landmarks still guessed:', ', '.join(GUESSED), '| houses still guessed:', sum(str(d.get('note', '')).startswith('GUESS') for d in json.load(open(os.path.join(ROOT, 'tools/buildings_detail.json')))))

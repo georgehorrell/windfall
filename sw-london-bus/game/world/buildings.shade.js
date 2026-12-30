@@ -36,7 +36,7 @@ const float NS[12] = float[12](1.1, 1.0, 1.1, .9, .85, .8, 1.0, 1.0, 1.1, .7, .6
  bool roof = bl == 7 || bl == 8, wallish = bl < 7 || bl > 9; float hgt = vU.y;
  vec4 n1 = texture(uN, vU * .05 + bs * vec2(.37, .61)), n2 = texture(uN, (roof ? vU * .3 : vU * vec2(.16, .03)) + bs * vec2(.23, .71));
  if (vD.y > 0.) {
-  float gk = vD.y / 255., stain = pbk || bl > 3 && bl != 6 ? .2 : .42; bc *= .8 + .3 * n1.g; bc *= 1. - gk * stain * smoothstep(.42, .85, n2.r);       // patches, and streaks: strong on brick, faint on render
+  float gk = vD.y / 255., stain = pbk || bl > 3 && bl != 6 ? .2 : bl == 2 || bl == 3 ? .36 * smoothstep(.3, .7, n1.b) : .42; bc *= .8 + .3 * n1.g; bc *= 1. - gk * stain * smoothstep(.42, .85, n2.r);       // patches, and streaks: strong on brick, faint on render
   float damp = 1. - smoothstep(0., 1.15 * (.55 + n1.g), hgt); bc *= mix(vec3(1.), vec3(.62, .64, .56), damp * gk);                // rising damp and splash by the pavement
   bc = mix(bc, bc * vec3(.72, .84, .6), (1. - smoothstep(.05, .45, hgt)) * smoothstep(.45, .75, n1.r) * gk);                      // algae
  } else if (roof) {
@@ -121,8 +121,8 @@ export function detailMaterial(U) {
   vec2 lb = abs(p - vec2(sz.x * .5, dh * .5 - .08)) - vec2(.13, .028); if (max(lb.x, lb.y) < 0. && p.y < dh) { col = vec3(.62, .47, .2); rgh = .25; } if (length(p - vec2(sz.x * .86, dh * .48)) < .03) { col = vec3(.62, .47, .2); rgh = .2; }
   if (g > 0.) { isGlass = 1.; float lit = step(h11(sd * 3.1), uLit * 1.1); vec3 st = ty == 9 || h11(sd + 6.) < .4 ? mix(vec3(.5, .6, .45), vec3(.7, .35, .2), step(.5, vn(floor(p / .09) * 3.3 + sd))) : vec3(.42, .45, .46); col = st * .16; emi = st * vec3(1., .72, .42) * lit * 1.3 * uGW; rgh = .18; }
  } else if (ty == 20) { // pointed church window with tracery in a stone surround
-  float w = sz.x, x = p.x - w * .5, sp = sz.y - w * .8, m = .13; float r = w - m; float od = p.y < sp ? min(p.x, w - p.x) - m : w * .92 - m - length(vec2(abs(x) + w * .42, (p.y - sp) * 1.02)); od = min(od, p.y - .12); if (od < -.13) discard; float g = od; float nl = w > 1.5 ? 2. : 1.; float hw = w / nl, lx = nl > 1. ? abs(abs(x) - hw * .5) : abs(x);
-  if (nl > 1.) { float sub = p.y < sp ? hw * .5 - lx : hw * .92 - length(vec2(lx + hw * .42, p.y - sp)); float c = length(vec2(x, p.y - sp - w * .42)) - w * .17; g = min(g, max(sub - .05, max(-c - .02, 0.) > 0. ? -c - .05 : -9.)); }
+  float w = sz.x, x = p.x - w * .5, sp = sz.y - w * .8, m = .13; float r = w - m; float od = p.y < sp ? min(p.x, w - p.x) - m : w * .92 - m - length(vec2(abs(x) + w * .42, (p.y - sp) * 1.02)); od = min(od, p.y - .12); if (od < -.13) discard; float g = od; float nl = w > 2.05 ? 3. : w > 1.5 ? 2. : 1.; float hw = w / nl, lx = nl > 2.5 ? min(abs(x), abs(abs(x) - hw)) : nl > 1. ? abs(abs(x) - hw * .5) : abs(x);
+  if (nl > 1.) { float sub = p.y < sp ? hw * .5 - lx : hw * .92 - length(vec2(lx + hw * .42, p.y - sp)); float c = nl > 2.5 ? min(length(vec2(abs(x) - w * .165, p.y - sp - w * .4)) - w * .145, length(vec2(x, p.y - sp - w * .645)) - w * .1) : length(vec2(x, p.y - sp - w * .42)) - w * .17; g = min(g, max(sub - .05, max(-c - .02, 0.) > 0. ? -c - .05 : -9.)); }
   float a = clamp(g / max(fw, 1e-4) + .5, 0., 1.); vec2 q = vec2(p.x + p.y * .6, p.x - p.y * .6) / .2; float ld = min(abs(fract(q.x) - .5), abs(fract(q.y) - .5)); vec3 gl = mix(vec3(.05, .06, .07), vec3(.09, .1, .1), h21(floor(q + .5))) * mix(.35, 1., smoothstep(.0, .06, ld)); vec3 st = col * (.82 + .25 * vn(p * 5.)) * (1. - .45 * smoothstep(.12, 0., abs(od)) * step(od, 0.)); col = mix(st, gl, a); isGlass = a * .9; rgh = mix(.9, .22, a); emi = vec3(1., .7, .4) * a * uLit * uGW * .5;
  } else if (ty == 13) { isGlass = 1.; col = vec3(.1, .125, .125) * (1.2 - .5 * p.y); rgh = .08; }
  else {
