@@ -42,6 +42,8 @@ OVERRIDES  three sources, later ones win field by field: tools/survey/overrides_
  wharf     {"brick", "d"} render towers with a brick middle and railed decks;  monos [{"q": [4 world points, low edge first], "z0", "z1"}] single-pitch metal roofs over a glazed storey
  fins      {"every", "w": glass width m, "sill", "top", "colour", "panel"} tall strips of glass from the first floor up on every street wall of a parade;  colonnade {"every", "kind": "col|arch", "y", "colour"};  canopy {"y", "h", "d", "colour"} on every street wall
  belfry    {"p": [x, y], "w", "h", "a": turn, "colour": stone} a church: a square tower with pinnacles at p, and pointed windows with buttresses along the walls
+ rose      {"at", "y", "r", "colour": stone, "door": "#.."} a church front: a round window with tracery in a pointed stone arch, over a pair of pointed doors
+ fascia    {"y", "h", "colour"} a plain painted band round every street wall, as over the ground floor of a pub
  timber2   "#.." upright timbers on the second floor only;  windows.w also sets the evenly spaced upper windows of a parade
  bays "panelWall": brick kind of the apron (colour from "panel");  sides "finish": wall kind of that elevation;  gables "studs" "#..": timber framing, "low": height where the gable's wall starts, "depth" m of its roof
  Entries with "op" (only in buildings_detail.json) change footprints first: drop, or cut along "line": the piece to its right ("left": to its left) becomes building "new"; "shop": true = one-storey shop, "h" metres high, in front of a set-back house
@@ -273,6 +275,14 @@ for d in OPS:
         if not QUICK: print('op without a building', d)
         continue
     if d['op'] == 'drop': bodies = [o for o in bodies if o not in hit]; continue
+    if d['op'] == 'ring':                                    # a plainer outline, straightened by eye: {"id", "ring": [[x, y], ...]}
+        o = max(hit, key=lambda o: o.q.area); name = nameof(o); q = Polygon(d['ring']); o.q = q; o.ring = orient(q); o.holes = []; o.roofs = []; o.rg = None; o.multi = False; o.kind = 'flat'; o.top = o.eaves; o.cutpiece = True; o.alias = name; continue
+    if d['op'] == 'round':                                   # a rounded corner: {"id", "p": [x, y] the corner, "r": m from the corner to where the curve starts, "n": pieces}
+        o = max(hit, key=lambda o: o.q.area); name = nameof(o); r = [tuple(c[:2]) for c in orient(o.q)]; k = min(range(len(r)), key=lambda i: math.dist(r[i], d['p'])); c, a, b = r[k], r[k - 1], r[(k + 1) % len(r)]
+        if math.dist(c, d['p']) > 1.5: print('round missed', d); continue
+        e = lambda q: (c[0] + (q[0] - c[0]) * min(.8, d['r'] / math.dist(c, q)), c[1] + (q[1] - c[1]) * min(.8, d['r'] / math.dist(c, q))); s, z = e(a), e(b); n = d.get('n', 5)
+        arc = [((1 - t) ** 2 * s[0] + 2 * t * (1 - t) * c[0] + t * t * z[0], (1 - t) ** 2 * s[1] + 2 * t * (1 - t) * c[1] + t * t * z[1]) for t in (i / n for i in range(n + 1))]; q = Polygon(r[:k] + arc + r[k + 1:])
+        o.q = q; o.ring = orient(q); o.holes = []; o.roofs = []; o.rg = None; o.multi = False; o.kind = 'flat'; o.top = o.eaves; o.cutpiece = True; o.alias = name; continue
     if d['op'] == 'join':                                    # two footprints that are one building: {"id": keeps its name, "with": [ids]}
         o = max(hit, key=lambda o: o.q.area); name = nameof(o); w = [b for b in bodies if b is not o and nameof(b) in d['with']]; q = unary_union([o.q] + [b.q for b in w]).buffer(.06, join_style=2).buffer(-.06, join_style=2).simplify(d.get('tol', .1))
         if len(w) != len(d['with']) or q.geom_type != 'Polygon': print('join missed', d); continue

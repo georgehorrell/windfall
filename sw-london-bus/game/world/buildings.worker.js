@@ -37,7 +37,7 @@ class House {
   /* facts read from photographs (schema in tools/buildings_data.py) win over anything guessed */
   tint(kind, c, gr = 150) { if (kind === 'rooftile') { const q = this.tint('tile', c, 0); return { ...q, r: q.r * .6, g: q.g * .6, b: q.b * .6 }; } const k = { stock: L.STOCK, red: L.RED, orange: L.ORANGE, brown: L.BROWN, render: L.PLASTER, pebble: L.PEBBLE, rag: L.RAG, concrete: L.CONC, ashlar: L.ASHLAR, tile: L.CLAY }[kind] ?? this.wallK, v0 = c && hex(c), l0 = v0 && (v0[0] * .3 + v0[1] * .59 + v0[2] * .11), v = v0 && (k === L.PLASTER ? v0 : v0.map(q => l0 + (q - l0) * .94)); if (v && k === L.STOCK && l0 > 84) { const q = (84 + (l0 - 84) * .4) / l0; for (let i = 0; i < 3; i++) v[i] *= q; } if (k === L.PLASTER) return paint(v || [236, 230, 216], 0, this.style === MODERN || this.style === POSTWAR ? 90 : 200, this.seed & 255); if (!v) return mat(k, 166, 166, 166, gr, 0, this.gs & 255); const M = MEAN[k], e = i => 170 * (k <= L.BROWN ? LIT[k][i] : 1) * v[i] / M[i]; return mat(k, e(0), e(1), e(2), gr, 0, this.gs & 255); }
   override() {
-    const o = this.ov; if (Array.isArray(o.floors)) o.floors = o.floors.map(f => Array.isArray(f) ? f.map(q => typeof q === 'number' ? [q] : q) : f);   // a bare number is a window's place along the front
+    const o = this.ov, places = v => { if (Array.isArray(v.floors)) v.floors = v.floors.map(f => Array.isArray(f) ? f.map(q => typeof q === 'number' ? [q] : q) : f); }; places(o); for (const k in o.sides || {}) places(o.sides[k]);   // a bare number is a window's place along the front
     if (o.zinc) this.roof = paint([150, 155, 160], 105, 30, this.seed & 255); else if (o.roofColour && !this.flat) { const c = hex(o.roofColour), M = MEAN[this.roof.l]; this.roof = mat(this.roof.l, 170 * c[0] / M[0], 170 * c[1] / M[1], 170 * c[2] / M[2], 0, 0, this.seed & 255); } if (o.wall || o.wallColour) { const w = o.wall || Object.keys(WN)[this.wallK]; this.wall = this.tint(w, o.wallColour); this.painted = w === 'render'; } if (o.trim) { this.trim = hex(o.trim); this.trimM = this.stone = paint(this.trim, 140, 60, this.seed & 255); } if (o.joinery) this.joinery = hex(o.joinery);
     // under an open sky a real tiled roof reads far darker than the walls below it: measured on the overcast street photographs
     const rl = this.roof.l === L.CLAY ? .6 : this.roof.l === L.SLATE && this.roof.pb !== 1 ? .82 : 1; if (rl < 1) { const q = this.roof; this.roof = { ...q, r: q.r * rl, g: q.g * rl, b: q.b * rl }; }
@@ -81,6 +81,7 @@ class House {
     let m = this.wall; if (code <= 2 && this.painted && this.wall.pb) m = this.wall = this.wall; // whole house painted, front and flank
     if (this.ov.belfry && code >= 2) this.back(F, len, bot, H, hi, m); else if (this.ov.wharf && code >= 2 && len > 2.2) this.wharf(F, len, bot, H, hi, m); else if (code >= 3 && len > 1.6 && H - bot > 1.9) { this.street(F, len, bot, H, w, isFront, hi, m); if (isFront) this.deco(F, len, H); if (len > 3 && !this.upper) this.ground(F, len); } else if (code === 1 && !this.upper && len > 2.4 && H - from > 2.1 && this.style !== SHED && (w[6] || this.along(w))) this.over(F, len, bot, H, hi, m, from); else if (code === 2 && len > 2 && H - bot > 2 && this.style !== SHED) this.back(F, len, bot, H, hi, m); else if (code >= 3 && this.style === SHED) this.shed(F, len, bot, H, hi, m); else F.wall(0, len, bot, H, m, [], hi > 1 ? .3 : 0);
     if (prof) { const q = [0, H]; q.push(len, H); for (let i = prof.length - 2; i >= 0; i -= 2) { const z = prof[i + 1] / 10; if (z > H + .02) q.push(prof[i] / 100 * len, z); } if (q.length > 4) { F.poly(q, 0, m); this.gableTrim(F, len, prof, code, hi, H); } }
+    if (this.ov.fascia && code >= 3 && !this.upper) { const f = this.ov.fascia; F.box(-.02, len + .02, f.y, f.y + f.h, 0, .09, paint(hex(f.colour), 120, 60, this.seed & 255), 'FTB'); }
     if (this.par) this.parapet(F, len, code, hi); if (this.ov.rail && this.hi && code !== 1 && len > .6) this.rail(F, len, this.eaves + this.par);
     for (const g of this.ov.worldGables || []) { const x = (g.p[0] - this.cx * 250) * 10 - w[0], y = (g.p[1] - this.cy * 250) * 10 - w[1], ux = (w[2] - w[0]) / len / 10, uy = (w[3] - w[1]) / len / 10, u = (x * ux + y * uy) / 10; if (Math.abs(y * ux - x * uy) < 9 && u > 0 && u < len) this.attic(F, len, this.eaves, { ...g, at: u / len }); }
   }
@@ -432,6 +433,7 @@ class House {
     if (v.veranda) this.veranda(F, len, v.veranda);
     if (v.decks) { const d = v.decks, m = paint(hex(d.colour || '#ece9e0'), 150, 60, this.seed & 255), n = Math.max(1, Math.round(len / d.every)); for (let k = 0; k < n; k++) for (let i = d.from || 1; i < this.ns; i++) { const c = (k + .5) * len / n, w = d.w / 2, y = this.fh(i); F.box(c - w, c + w, y - .16, y + .95, 0, d.d, m, hi ? 'FLRTB' : 'FLR'); F.glass(c - w + .35, c + w - .35, y + .95, y + 2.25, .03, W.STEEL ?? this.winT(), WHITE, i * 3 + k); } }
     for (const g of v.gables || []) this.attic(F, len, H, g);
+    if (v.rose) this.rose(F, len, v.rose);
     if (v.turret) this.turret(F, v.turret, len, H); if (v.tower) this.tower(F, v.tower, len);
   }
   /* tall strips of glass between blank panels, floor after floor: shops and offices of about 1960 to 2000 */
@@ -531,6 +533,15 @@ class House {
   /* tall pointed windows between buttresses along a church's walls */
   nave(F, len, H, m) {
     const n = Math.max(1, Math.round(len / 4.2)), cw = len / n, dk = paint([58, 60, 66], 200), st = paint(hex(this.ov.belfry.colour || '#d8c9a4'), 160, 50, 90); if (len > 3) for (let k = 0; k < n; k++) { const u = (k + .5) * cw, y0 = 1.9, y1 = H - 2.2; if (y1 - y0 < 1) break; F.poly([u - .95, y0 - .12, u + .95, y0 - .12, u + .95, y1, u, y1 + 1.5, u - .95, y1], .02, st); F.poly([u - .75, y0, u + .75, y0, u + .75, y1, u, y1 + 1.2, u - .75, y1], .04, dk); if (k) F.box(k * cw - .25, k * cw + .25, this.bottom, H - .9, 0, .55, m, 'FLRT'); }
+  }
+  /* great round window with tracery in a pointed stone arch, over a pair of pointed doors */
+  rose(F, len, g) {
+    const u = g.at * len, y = g.y, r = g.r, st = paint(hex(g.colour || '#c9b78f'), 170, 50, 77), dk = paint([40, 46, 62], 190), dr = paint(hex(g.door || '#3f7fb4'), 150), R = r + .55, top = y + R * 1.5, circ = (q, n = 20) => { const a = []; for (let i = 0; i < n; i++) a.push(u + Math.cos(i / n * 6.2832) * q, y + Math.sin(i / n * 6.2832) * q); return a; };
+    const arch = (c, w, y0, y1, rise) => { const a = [c - w, y0, c + w, y0]; for (let i = 0; i <= 5; i++) { const t = i / 5; a.push(c + w * Math.max(0, Math.cos(t * 1.5708)) ** .7, y1 + rise * Math.sin(t * 1.5708)); } for (let i = 4; i >= 0; i--) { const t = i / 5; a.push(c - w * Math.max(0, Math.cos(t * 1.5708)) ** .7, y1 + rise * Math.sin(t * 1.5708)); } return a; };
+    F.poly(arch(u, R, this.bottom, y, top - y), .09, st); F.poly(circ(r), .11, dk); if (!this.hi) return;
+    for (let k = 0; k < 12; k++) { const a = k / 12 * 6.2832; beam(this.o, F.at(u + Math.cos(a) * r * .28, y + Math.sin(a) * r * .28, .13), F.at(u + Math.cos(a) * r, y + Math.sin(a) * r, .13), .07, .07, st); }
+    for (const q of [r * .28, r * .7, r]) { const c = circ(q, 24); for (let i = 0; i < 24; i++) { const j = (i + 1) % 24; beam(this.o, F.at(c[i * 2], c[i * 2 + 1], .13), F.at(c[j * 2], c[j * 2 + 1], .13), .08, .08, st); } }
+    const w = R * .36, h = Math.min(2.1, y - r - 1.3); for (const s of [-1, 1]) F.poly(arch(u + s * (w + .1), w, .1, h, .75), .12, dr);
   }
   clutter() {
     const q = this.poly[0]; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (let i = 0; i < q.length; i += 2) { x0 = Math.min(x0, q[i]); x1 = Math.max(x1, q[i]); y0 = Math.min(y0, q[i + 1]); y1 = Math.max(y1, q[i + 1]); } const A = (x1 - x0) * (y1 - y0), n = Math.min(6, A / 90 | 0);
