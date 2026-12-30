@@ -97,6 +97,11 @@ class Bake:
         if os.path.exists(f):
             m=json.load(open(f))                                  # its parks come with GP.PARKS
             for k,q in m['areas']: s.oag.append(Polygon(xy(q)).buffer(0).simplify(.15)); s.oak.append(globals()[k])
+        f=os.path.join(ROOT,'tools/ground_greens.json'); s.deep=[box(5800,0,1e5,1e5)]           # beside the 285 (tools/ground_greens.py)
+        if os.path.exists(f):
+            m=json.load(open(f)); s.deep+=[Polygon(xy(q)).buffer(0) for q in m['deep']]
+            for k,q in m['areas']: s.oag.append(Polygon(xy(q)).buffer(0)); s.oak.append(globals()[k])
+        s.deep=shapely.union_all(s.deep); shapely.prepare(s.deep)
         s.oa=STRtree(s.oag)
         s.town={}; s.townm={}; s.mouths=s.find_mouths()
         s.mt=STRtree([Point(m['x'],m['y']) for m in s.mouths])
@@ -224,7 +229,8 @@ class Bake:
             for g in sorted(bi,key=lambda g:(round(g.centroid.x,1),round(g.centroid.y,1))):
                 if g.area<38 or g.area>5000 or not g.intersects(BB): continue
                 c=g.centroid; d=g.distance(F); big=g.area>300
-                if not .4<d<(24 if big or c.x>5800 else 15): continue      # Castelnau's villas stand far back
+                far=s.deep.contains(c)
+                if not .4<d<(24 if big or far else 15): continue      # Castelnau's villas stand far back
                 mr=np.array(g.minimum_rotated_rectangle.exterior.coords)[:4]; q=shapely.shortest_line(c,FE); e=np.array(q.coords[1])-np.array([c.x,c.y]); e/=np.hypot(*e)+1e-9
                 m=[(mr[k]+mr[(k+1)%4])/2-[c.x,c.y] for k in range(4)]; k=max(range(4),key=lambda k:m[k]@e/np.hypot(*m[k])); a,bb_=mr[k],mr[(k+1)%4]; f=m[k]/np.hypot(*m[k])
                 st=Polygon([a-f*1.,bb_-f*1.,bb_+f*(d+4),a+f*(d+4)]).difference(used)
@@ -232,7 +238,7 @@ class Bake:
                 if not st: continue
                 h=hsh(c.x*10,c.y*10); u=hsh(c.x*10,c.y*10,77); ti=int(hsh(c.x,7)*255); ang=math.atan2(f[1],f[0]); p=st[0].simplify(.05); used=used.union(p); w=bb_-a; W_=np.hypot(*w); w=w/(W_+1e-9)
                 strip=lambda x0,x1,y0,y1:Polygon([a+w*x0-f*1.+f*y0,a+w*x1-f*1.+f*y0,a+w*x1-f*1.+f*y1,a+w*x0-f*1.+f*y1]).intersection(p)
-                deep=c.x>5800 and d>8                           # Castelnau: long front gardens, lawn and planting with a drive down one side
+                deep=far and d>8                           # Castelnau: long front gardens, lawn and planting with a drive down one side
                 if deep: base=None if big and h<.35 else LAWN if u<.68 else GRAVEL if u<.82 else SOIL; plots.append((TARMAC if base is None else base,p,ang,ti))
                 elif big: plots.append((TARMAC if h<.42 else FLAGS if h<.6 else BRICK if h<.72 else LAWN,p,ang,ti)); base=None
                 elif h<.36: plots.append((BRICK if u<.62 else TARMAC if u<.85 else CONC,p,ang,ti)); base=None       # the whole front given over to cars
