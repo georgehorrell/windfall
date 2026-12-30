@@ -73,7 +73,7 @@ export function makeDisplays(ctx, M) {
   }
   function update(dt, time, view) {
     const n = ctx.state.env.night || 0; gain.value = 2.2 - .7 * n; live.cluster.m.color.setScalar(1.15 - .55 * n); live.etm.m.color.setScalar(1 - .5 * n); tick += dt;
-    if (view === 'cab' && (tick > .095 || dt < 1e-3)) { const b = ctx.state.bus; cluster(b.ind && M.lampU.value[b.ind === 1 ? 2 : 3] > 6 ? 1 : 0); etm(tick || dt); tick = 0; }
+    if ((view === 'cab' || view === 'seat') && (tick > .095 || dt < 1e-3)) { const b = ctx.state.bus; cluster(b.ind && M.lampU.value[b.ind === 1 ? 2 : 3] > 6 ? 1 : 0); etm(tick || dt); tick = 0; }
     const sh = ctx.state.shift; if (led && time > nextSign) { nextSign = time + .25; const st = sh && ctx.data?.routes?.[sh.route]?.stops?.[sh.next]; const s = st ? st.name : route && dest ? route + ' to ' + dest : 'Riverside Buses', pg = wide(led.g, s, 16) > 215 ? halves(led.g, s) : [s]; if (sh && sh.bell) pg.unshift('Bus stopping'); setSign(pg[Math.floor(time / 2.5) % pg.length]); }
   }
   return { build, update, setBlind, setSign, dash, clusterMat: live.cluster.m, etmMat: live.etm.m, get ledMat() { return led && led.m; } };

@@ -121,7 +121,7 @@ def furniture(c, ctx):
     # handset on its hook, left of the pod
     c.push(facing((4.60, 1.60, .205), 40, -36)); c.pop()
     # stickers on the header and pillar
-    for k, s_, v, w in (('upper', .30, 2.425, .17), ('height', .92, 2.425, .10), ('smile', -.45, 2.43, .12)):
+    for k, s_, v, w in (('width', .30, 2.425, .17), ('height', .92, 2.425, .10), ('smile', -.45, 2.43, .12)):
         P, N = S(s_, v, -.10); n = A(-1, -.9, 0); c.push(frame((P[0] - .17, 2.374, P[2]), np.cross(A(0, 1, 0), n), A(0, 1, 0))); h = w * c.LY[k][3] / c.LY[k][2]; c.cab.add(*rbox((w + .008, h + .008, .003), .001, 1, (0, 0, 0)), '#17191a', .6); c.dec(k, w=w, z=.003); c.pop()      # on angled holders: flat on the ceiling they cannot be read
     P, N = S(1.50, 1.62, -.062); c.push(frame(P, np.cross(A(0, 1, 0), -N), A(0, 1, 0))); c.dec('pic', w=.052, y=0, z=.001, rot=-4, rough=.35); c.dec('note', w=.060, y=-.085, z=.001, rot=5, rough=.9); c.pop()
     P, N = S(1.50, 1.98, -.062); c.push(frame(P, np.cross(A(0, 1, 0), -N), A(0, 1, 0))); c.cab.add(*tube(fillet([(0, .14, 0), (0, .14, .045), (0, -.14, .045), (0, -.14, 0)], .03), .012, 10), '#121415', .5); c.pop()

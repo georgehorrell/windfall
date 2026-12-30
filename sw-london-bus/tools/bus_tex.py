@@ -5,18 +5,18 @@ from scipy.ndimage import gaussian_filter as gf, zoom
 def noise(h, w, sig, seed=0, sx=None): r = np.random.default_rng(seed).standard_normal((h, w)); n = gf(r, (sig, sx or sig), mode='wrap'); return n / n.std()
 def paint(out):
     import bus_ext as E; from bus_lib import rings, polys
-    W, H = 2048, 1024; Q = 2; rows = []; ss = (np.arange(W) + .5) / W * E.L; vv = 4.1 - (np.arange(H // 2) + .5) / (H // 2) * 3.9; s, v = np.meshgrid(ss, vv); X = E.SF + E.XS - s
+    W, H = 2048, 1024; Q = 2; rows = []; ss = (np.arange(W) + .5) / W * E.L; vv = E.PV0 - (np.arange(H // 2) + .5) / (H // 2) * E.PVH; s, v = np.meshgrid(ss, vv); X = E.SF + E.XS - s
     for k, sg in enumerate((1, -1)):
-        im = Image.new('L', (W * Q, H // 2 * Q), 0); d = ImageDraw.Draw(im); pt = lambda a, b: (a * sg / E.L * W * Q, (4.1 - b) / 3.9 * H / 2 * Q)
+        im = Image.new('L', (W * Q, H // 2 * Q), 0); d = ImageDraw.Draw(im); pt = lambda a, b: (a * sg / E.L * W * Q, (E.PV0 - b) / E.PVH * H / 2 * Q)
         def line(p, w=1, c=200): d.line([pt(a, b) for a, b in p], fill=c, width=w, joint='curve')
         fx = lambda x: float(E.X(x, sg))
         for x in ((3.38, 2.16, 1.34, .0, -1.38, -2.16, -3.44, -4.84) if sg > 0 else (3.40, 2.16, 1.36, .42, -.98, -2.16, -3.44, -4.84)): line([(fx(x), .27), (fx(x), 2.33)])
-        for x in (4.62, 1.7, -1.0, -3.7, -4.84): line([(fx(x), 2.33), (fx(x), 2.95)])
-        for x in (4.66, 2.2, 0, -2.2, -4.7): line([(fx(x), 3.82), (fx(x), 4.2)])
-        line([(fx(4.62), 2.33), (fx(-4.84), 2.33)]); line([(fx(4.62), 2.93), (fx(-4.84), 2.93)], 1, 120); line([(fx(4.62), 1.14), (fx(-4.84), 1.14)], 1, 170); line([(fx(4.66), 3.85), (fx(-4.84), 3.85)], 1, 160)
+        for x in (4.20, 1.36, -1.38, -4.10): line([(fx(x), 2.61), (fx(x), 2.785)])
+        for x in (4.66, 2.2, 0, -2.2, -4.7): line([(fx(x), 2.785), (fx(x), 3.1)], 1, 150)
+        line([(fx(4.62), 2.785), (fx(-4.84), 2.785)], 1, 170); line([(fx(4.62), 1.14), (fx(-4.84), 1.14)], 1, 170)
         line([(fx(2.16), .62), (fx(-2.16), .62)], 1, 170)
-        line([(0, .545), (sg * 1.52, .545)], 1); line([(sg * 1.52, .27), (sg * 1.52, 1.10)]); line([(sg * .74, .545), (sg * .78, 1.03)], 1, 190); line([(sg * q, .985 + .06 * q ** 2.6) for q in np.linspace(0, 1.6, 20)], 1, 160); line([(sg * 1.62, 1.1), (sg * 1.62, 2.93)], 1, 150)
-        r = lambda q, b: (sg * (E.L - q), b); line([r(0, .46), r(.86, .46), r(.86, 1.76), r(0, 1.76)]); line([r(.93, .27), r(.93, 2.93)], 1, 170); line([r(0, 2.33), r(1.3, 2.33)]); line([r(0, 2.93), r(1.3, 2.93)], 1, 140); line([r(1.24, .27), r(1.24, 3.9)], 1, 170)
+        line([(0, .545), (sg * 1.52, .545)], 1); line([(sg * 1.52, .27), (sg * 1.52, 1.10)]); line([(sg * .74, .545), (sg * .78, 1.03)], 1, 190); line([(sg * q, .985 + .06 * q ** 2.6) for q in np.linspace(0, 1.6, 20)], 1, 160); line([(sg * 1.62, 1.1), (sg * 1.62, 2.80)], 1, 150)
+        r = lambda q, b: (sg * (E.L - q), b); line([r(0, .46), r(.86, .46), r(.86, 1.76), r(0, 1.76)]); line([r(.93, .27), r(.93, 2.79)], 1, 170); line([r(0, 2.33), r(1.3, 2.33)]); line([r(0, 2.785), r(1.3, 2.785)], 1, 140); line([r(1.24, .27), r(1.24, 3.0)], 1, 170)
         for a, b, w, h in ((-3.0, .74, .34, .30), (-1.75, .70, .34, .34), (2.1, .72, .3, .3)) if sg > 0 else ((-3.9, 1.18, .0, .0), (1.0, .70, .34, .3)):        # service flaps
             line([(fx(a), b), (fx(a - w), b), (fx(a - w), b + h), (fx(a), b + h), (fx(a), b)], 1, 190)
         gap = np.asarray(im.resize((W, H // 2), Image.BOX), float) / 255
@@ -31,7 +31,7 @@ def paint(out):
         for ax in (2.8, -2.8): sk += .5 * np.exp(-((X - (ax - .75)) / .55) ** 2 - ((v - .42) / .32) ** 2) + .22 * np.exp(-((X - ax) / .9) ** 2 - ((v - .75) / .4) ** 2)
         rear = np.clip((s - (E.L - E.SR - .1)) / .3, 0, 1); sk = sk + rear * (.42 * np.exp(-np.maximum(v - .3, 0) / .9) + .10); front = np.clip((1.5 - s) / .4, 0, 1); sk *= 1 - .45 * front
         up = np.roll(gf(ho, (9, 1.2)), 14, 0) * (1 - ho); streak = np.clip(n3 * .5 + .35, 0, 1.4) * up * .45
-        mask = np.clip((1.68 - s) / .1, 0, 1) * (v > 1.0); band = (v > 2.93) & (v < 3.83); streak = streak * (1 - .85 * mask) * (1 - .6 * band); near1 = near1 * (1 - .7 * mask); g = np.clip(sk * (1 + .22 * n1 * .6 + .28 * n2) + streak * .5 + near1 * .35 * np.clip(.5 + n1 * .4, 0, 1) + .05 + .02 * n2 + gap * .25 * (sk > .12), 0, .93)
+        mask = np.clip((1.68 - s) / .1, 0, 1) * (v > 1.0); streak = streak * (1 - .85 * mask); near1 = near1 * (1 - .7 * mask); g = np.clip(sk * (1 + .22 * n1 * .6 + .28 * n2) + streak * .5 + near1 * .35 * np.clip(.5 + n1 * .4, 0, 1) + .05 + .02 * n2 + gap * .25 * (sk > .12), 0, .93)
         occ = np.clip(1 - .84 * np.clip(gap * 1.5, 0, 1) - .55 * near1 - .30 * near, 0, 1) * (1 - .5 * np.exp(-np.maximum(v - .27, 0) / .06)); gl = np.clip(.5 + .09 * n2 + .06 * n1 + .1 * n3 * up, 0, 1); rows.append(np.stack([occ, g, gl], -1))
     Image.fromarray((np.concatenate(rows) * 255).round().astype('u1')).save(os.path.join(out, 'paint.webp'), quality=84, method=6)
 def cloth(out):

@@ -2,9 +2,9 @@
 from bus_lib import *
 from bus_spec import *
 from scipy.interpolate import PchipInterpolator as PC
-XS, XR, V1, VT = 4.55, -4.98, 3.88, 3.88 + .34 * 1.40
-_F = PC([.1, .3, .45, .75, 1.05, 1.6, 2.4, 2.9, 3.4, V1], [5.33, 5.40, 5.44, 5.45, 5.445, 5.415, 5.345, 5.30, 5.20, 5.07])
-_R = PC([.1, .3, .5, 1, 2.4, 3.2, V1], [-5.24, -5.29, -5.34, -5.35, -5.345, -5.31, -5.22]); _W = PC([.1, .5, 2.9, V1], [1.25, HALF_W, HALF_W, 1.235])
+XS, XR, V1, RC = 4.55, -4.98, 2.80, .22; VT = V1 + RC * 1.40        # V1: top of the straight side, RC: radius of the roof edge
+_F = PC([.1, .3, .45, .75, 1.05, 1.6, 2.4, V1], [5.33, 5.40, 5.44, 5.45, 5.445, 5.415, 5.345, 5.295])
+_R = PC([.1, .3, .5, 1, 2.4, V1], [-5.24, -5.29, -5.34, -5.35, -5.345, -5.31]); _W = PC([.1, .5, 2.3, V1], [1.25, HALF_W, HALF_W, 1.250])
 def _curve(D, W, n, m):
     p = np.linspace(0, math.pi / 2, 6001); z, x = np.sin(p) ** (2 / m), np.cos(p) ** (2 / n); s = np.r_[0, np.cumsum(np.hypot(np.diff(z * W), np.diff(x * D)))]; return s, x, z
 CF = _curve(5.45 - XS, HALF_W, 2.1, 5.2); CR = _curve(5.35 + XR, HALF_W, 2.3, 7); SF, SR = CF[0][-1], CR[0][-1]; L = SF + (XS - XR) + SR
@@ -12,14 +12,14 @@ def X(x, side=1): return side * (SF + XS - np.asarray(x, float))            # fl
 def ZF(z): return np.sign(z) * np.interp(abs(z) / HALF_W, CF[2], CF[0])      # front z (at the widest section) -> s
 def RS(q): return L + np.asarray(q, float)                                   # rear: q metres from the rear centre, + towards the nearside
 def _S(s, v):
-    s = (np.asarray(s, float) + L) % (2 * L) - L; v = np.asarray(v, float); a, sg = np.abs(s), np.where(s < 0, -1., 1.); vb = np.minimum(v, V1); th = np.maximum(v - V1, 0) / .34
-    y = vb + .34 * np.sin(th); k = 1 - np.cos(th); F, R, W = _F(vb) - .34 * k, _R(vb) + .30 * k, _W(vb) - .34 * k
+    s = (np.asarray(s, float) + L) % (2 * L) - L; v = np.asarray(v, float); a, sg = np.abs(s), np.where(s < 0, -1., 1.); vb = np.minimum(v, V1); th = np.maximum(v - V1, 0) / RC
+    y = vb + RC * np.sin(th); k = 1 - np.cos(th); F, R, W = _F(vb) - .34 * k, _R(vb) + .24 * k, _W(vb) - RC * k
     x = np.where(a < SF, XS + (F - XS) * np.interp(a, CF[0], CF[1]), np.where(a > L - SR, XR + (R - XR) * np.interp(L - a, CR[0], CR[1]), XS + SF - a))
     z = np.where(a < SF, np.interp(a, CF[0], CF[2]), np.where(a > L - SR, np.interp(L - a, CR[0], CR[2]), 1.)) * W * sg; return np.stack([x, y, z], -1)
 def S(s, v, off=0.):
     e = .004; s, v = np.broadcast_arrays(np.asarray(s, float), np.asarray(v, float)); ds = _S(s + e, v) - _S(s - e, v); dv = _S(s, v + e) - _S(s, v - e); n = unit(np.cross(dv, ds)); return _S(s, v) + n * np.reshape(off, (*np.shape(off), 1)), n
 _fs = sorted(set(np.round(np.r_[np.arange(0, .9, .15), np.arange(.9, SF - .02, .05)], 3))); GF = np.array(sorted([-s for s in _fs if s > 0] + _fs)); GS = np.arange(SF + .02, L - SR, .8); _rs = np.r_[np.arange(0, .85, .2), np.arange(.9, SR - .02, .045)]; GR = L - np.array(sorted(_rs, reverse=True))
-GV = np.r_[np.arange(.3, 3.8, .22), V1, V1 + .34 * np.linspace(.2, 1.40, 7)]; GVS = np.r_[np.arange(.5, 3.6, .7), V1, V1 + .34 * np.linspace(.2, 1.40, 7)]
+GV = np.r_[np.arange(.3, 2.75, .22), V1, V1 + RC * np.linspace(.2, 1.40, 7)]; GVS = np.r_[np.arange(.5, 2.7, .7), V1, V1 + RC * np.linspace(.2, 1.40, 7)]
 GVF, GVSF = GV, GVS
 def zones():
     e = 9; yield sbox(-SF, -1, 0, e), GF, GV; yield sbox(0, -1, SF, e), GF, GV
@@ -44,48 +44,60 @@ def mir(p): return affinity.scale(p, -1, 1, origin=(0, 0))
 def fl(x0, x1, v0, v1, side, r=.06): a, b = sorted((float(X(x0, side)), float(X(x1, side)))); return rrect(a, v0, b, v1, r)
 
 # RED is deeper than the finished colour looks: the game's tone curve lifts sunlit paint, and a brighter or yellower red goes pink or orange there
+ROOF, VTOP = '#7c7b75', 2.80 + .22 * math.sin(1.4) + .045
 RED, SKIRT, BLACK, RUB = '#720104', '#131315', '#08090a', '#0d0d0e'; SKV = .405
 # ---- openings, all in (s, v)
 _low = lambda w, v0, k: [(q, v0 + k * abs(q) ** 2.6) for q in np.linspace(-w, w, 25)]
 WS = rpoly([*_low(1.44, 1.055, .072), (1.40, 2.44), (-1.40, 2.44)], .08)
-DEST = rrect(-1.12, 2.50, 1.12, 2.88, .05); UWS = rpoly([(-1.44, 3.0), (1.44, 3.0), (1.40, 3.80), (-1.40, 3.80)], .1)
-UPX = [4.42, 3.06, 1.71, .36, -.99, -2.34, -3.69, -4.78]; UP = [fl(b + .022, a - .022, 2.98, 3.78, sd, .05) for sd in (1, -1) for a, b in zip(UPX, UPX[1:])]
-LOX = {1: [(3.28, 1.36, 1.30), (1.31, .02, 1.30), (-.03, -1.36, 1.30), (-1.41, -2.74, 1.42), (-2.79, -4.12, 1.42)], -1: [(3.40, 1.93, 1.30), (1.88, .45, 1.30), (-1.02, -2.10, 1.42), (-2.15, -3.23, 1.42), (-3.28, -4.36, 1.42)]}
-LO = [fl(b, a, v, 2.25, sd, .05) for sd, l in LOX.items() for a, b, v in l]
+DEST = rpoly([(-1.40, 2.465), (1.40, 2.465), (1.385, 2.87), (-1.385, 2.87)], .05)        # the display sits behind the top of the one big front glass
+SILL, SILLR, HEADV = 1.21, 1.30, 2.54
+LOX = {1: [(3.28, 1.36, SILL), (1.33, .02, SILL), (-.01, -1.36, SILL), (-1.41, -2.76, SILLR), (-2.79, -4.10, SILLR), (-4.13, -4.80, SILLR)], -1: [(3.40, 1.93, SILL), (1.90, .45, SILL), (-1.02, -2.28, SILLR), (-2.31, -3.57, SILLR), (-3.60, -4.80, SILLR)]}
+SBL = {1: fl(-.95, -.03, 2.33, 2.52, 1, .02), -1: fl(1.97, 2.89, 2.33, 2.52, -1, .02)}
+LO = [fl(b, a, v, HEADV, sd, .05).difference(SBL[sd].buffer(.035)) for sd, l in LOX.items() for a, b, v in l]
 _x = lambda pts: [(float(X(x, 1)), v) for x, v in pts]; _s = float(SF - .30); DW = rpoly([*_x([(3.40, 1.36), (4.12, 1.36), (4.22, 1.20)]), (_s, 1.20), (_s, 2.38), *_x([(3.40, 2.38)])], .06)
-RW = affinity.translate(rrect(-.90, 3.02, .90, 3.70, .09), L); RNUM = affinity.translate(rrect(-.36, 2.44, .36, 2.78, .03), L)
-SBL = {1: fl(-.62, .30, 2.40, 2.62, 1, .02), -1: fl(1.95, 3.10, 2.40, 2.62, -1, .02)}
+RW = affinity.translate(rrect(-.88, 1.86, .88, 2.375, .07), L); RNUM = affinity.translate(rrect(-.36, 2.44, .36, 2.78, .03), L)
 DOORS = [sbox(*sorted((float(X(a, -1)), float(X(b, -1)))), 0, 0) if 0 else sbox(min(float(X(a, -1)), float(X(b, -1))), .30, max(float(X(a, -1)), float(X(b, -1))), 2.37) for a, b in (FD, CD)]
 HL = rpoly([(.80, .70), (1.16, .66), (1.46, .74), (1.52, .97), (1.30, .99), (.92, .93)], .045); HLS = [HL, mir(HL)]
 TL = [affinity.translate(rrect(a, .78, b, 1.62, .05), L) for a, b in ((.985, 1.165), (-1.165, -.985))]
 GRL = affinity.translate(rrect(-.74, .52, .74, .84, .04), L); SGR = [fl(-4.72, -3.66, .62, 1.12, 1, .04), fl(-4.72, -4.1, .62, 1.0, -1, .04)]; FGR = rrect(-.72, .335, .72, .475, .03)
 ARCH = [Point(float(X(x, sd)), .49).buffer(.59, quad_segs=20).union(sbox(float(X(x, sd)) - .59, 0, float(X(x, sd)) + .59, .49)) for x in (AXF, AXR) for sd in (1, -1)]
-GLZ = [WS, DEST, UWS, *UP, *LO, DW, RW, RNUM, *SBL.values()]; HOLES = unary_union([*GLZ, *DOORS, *HLS, *TL, GRL, *SGR, FGR, *ARCH]); HOLES = unary_union([HOLES, affinity.translate(HOLES, -2 * L, 0)])
+GLZ = [WS, DEST, *LO, DW, RW, RNUM, *SBL.values()]; HOLES = unary_union([*GLZ, *DOORS, *HLS, *TL, GRL, *SGR, FGR, *ARCH]); HOLES = unary_union([HOLES, affinity.translate(HOLES, -2 * L, 0)])
 
+PV0, PVH = 3.13, 2.90                                                     # heights covered by the paint map
 def outline():
     """bottom edge of the skirt, lifting slightly under the overhangs"""
     s = np.linspace(-L, L, 401); v = .27 + .05 * np.clip(1 - np.abs(s) / 1.2, 0, 1) ** 1 + .05 * np.clip((np.abs(s) - L + 1.5) / 1.5, 0, 1); return Polygon([*zip(s, v), (L, VT), (-L, VT)])
+def roof(paint, trim):
+    """what stands on the roof: battery housing in front, air conditioning behind; set well in from the edges, so only a sliver shows from the pavement"""
+    PALE, GREY = '#8b8a83', '#696a66'; y0 = VTOP - .03
+    def box(x0, x1, w, h, col, b=.035): trim.add(*rbox((x1 - x0, h, w), b, 2, ((x0 + x1) / 2, y0 + h / 2, 0)), col, .55)
+    for a, b in ((2.42, 3.62), (1.18, 2.38), (-.06, 1.14)):               # three battery packs with lids
+        box(a, b, 1.56, HEIGHT - .012 - y0, PALE, .05); box(a + .10, b - .10, 1.24, HEIGHT - y0, '#94938b', .012)
+        for z in (-.45, .45): trim.add(*rbox((.05, .02, .09), .006, 1, ((a + b) / 2, HEIGHT - .006, z)), GREY, .5)
+    box(-3.10, -.92, 1.50, HEIGHT - .03 - y0, PALE, .05)                  # air conditioning, two fans and an intake
+    for x in (-1.45, -2.15): trim.push(T_(x, HEIGHT - .032, 0)); trim.add(*lathe([(.27, 0), (.27, .016), (.235, .016), (.225, .004), (0, .004)], 24, axis='y'), '#1c1d1e', .7); trim.pop()
+    for i in range(6): trim.add(*rbox((.022, .012, 1.05), .003, 1, (-2.62 - i * .062, HEIGHT - .028, 0)), GREY, .6)
+    box(-4.15, -3.35, 1.20, .10, PALE, .03); trim.push(T_(4.30, VTOP - .015, .25)); trim.add(*lathe([(.05, 0), (.05, .03), (.03, .05), (0, .055)], 14, axis='y'), '#1a1b1c', .5); trim.pop()
 def body(paint, trim):
     shell = outline().difference(HOLES).buffer(0); pal = []
-    band = unary_union([sbox(float(X(4.62)), 2.95, float(X(-4.84)), 3.81), sbox(-float(X(-4.84)), 2.95, -float(X(4.62)), 3.81), rrect(-1.62, 2.96, 1.62, 3.84, .1), sbox(1.3, 2.95, float(X(4.5)), 3.81), sbox(-float(X(4.5)), 2.95, -1.3, 3.81)])
-    lobe = [sbox(*sorted((float(X(l[0][0] + .035, sd)), float(X(l[-1][1] - .035, sd)))), 0, 0) for sd, l in ()]
-    lb = []
-    for sd, x0, x1, v0 in ((1, 4.62, -1.385, 1.27), (1, -1.385, -4.16, 1.39), (-1, 3.44, .41, 1.27), (-1, -.98, -4.40, 1.39)):
-        a, b = sorted((float(X(x0, sd)), float(X(x1, sd)))); lb.append(rrect(a, v0, b, 2.285, .06) if x0 < 4 else rpoly([(a, v0 - .1), (float(X(4.24)), v0 - .1), (float(X(4.12)), v0 + .06), (b, v0 + .03), (b, 2.285), (float(X(3.34)), 2.285), (float(X(3.34)), 2.41), (a, 2.41)], .04))
-    mask = rpoly([*_low(1.60, 1.0, .060), (1.60, 2.80), (1.45, 2.925), (-1.45, 2.925), (-1.60, 2.80)], .09)
-    blk = unary_union([band, *lb, mask, *[g.buffer(.03) for g in (RW, RNUM, *SBL.values())]]); blk = unary_union([blk, affinity.translate(blk, -2 * L, 0)])
+    # one dark band of glass: round the front, along both sides over the doors, ending short of the rear corners
+    side = lambda sd: unary_union([rrect(*(lambda a, b: (a, SILLR - .03, b, 2.61))(*sorted((float(X(-1.0 if sd < 0 else -1.385, sd)), float(X(-4.84, sd))))), .06), sbox(*(lambda a, b: (a, SILL - .03, b, 2.61))(*sorted((float(X(3.42, sd)), float(X(.40 if sd < 0 else -1.385, sd)))))), sbox(*(lambda a, b: (a, 2.365, b, 2.61))(*sorted((sd * 1.5, float(X(-1.5, sd))))))])
+    cabw = rpoly([(1.45, 1.12), (float(X(4.24)), 1.12), (float(X(4.12)), 1.28), (float(X(3.40)), 1.24), (float(X(3.40)), 2.61), (1.45, 2.61)], .03)
+    mask = rpoly([*_low(1.60, 1.0, .060), (1.60, 2.70), (1.50, 2.90), (-1.50, 2.90), (-1.60, 2.70)], .09)
+    blk = unary_union([side(1), side(-1), cabw, mask, *[g.buffer(.03) for g in (RW, RNUM)]]); blk = unary_union([blk, affinity.translate(blk, -2 * L, 0)])
     sk = sbox(-L, 0, L, SKV); red = shell.difference(unary_union([sk, blk]))
-    uv = lambda V: np.c_[np.minimum(np.abs(V[:, 0]) / L, 1), np.where(V[:, 0] >= 0, 0, .5) + np.clip((4.1 - V[:, 1]) / 3.9, .002, .998) * .5]
+    uv = lambda V: np.c_[np.minimum(np.abs(V[:, 0]) / L, 1), np.where(V[:, 0] >= 0, 0, .5) + np.clip((PV0 - V[:, 1]) / PVH, .002, .998) * .5]
     uv2 = lambda V: uv(np.c_[V[:, 0] * 1, V[:, 1]])
     for z in (sbox(-L, 0, 0, 9), sbox(0, 0, L, 9)):
-        f = (lambda V: np.c_[np.minimum(np.abs(V[:, 0]) / L, 1), (0 if z.centroid.x > 0 else .5) + np.clip((4.1 - V[:, 1]) / 3.9, .002, .998) * .5])
-        for g, c, r in ((red, RED, .22), (sk.intersection(shell), SKIRT, .55), (blk.intersection(shell), BLACK, .12)): skin(paint, g.intersection(z), 0, c, r, uv=f)
+        f = (lambda V: np.c_[np.minimum(np.abs(V[:, 0]) / L, 1), (0 if z.centroid.x > 0 else .5) + np.clip((PV0 - V[:, 1]) / PVH, .002, .998) * .5])
+        for g, c, r in ((red, RED, .22), (sk.intersection(shell), SKIRT, .55), (blk.intersection(shell), BLACK, .12)):
+            for h in (sbox(-99, -1, 99, V1 - .03), sbox(-99, V1 - .03, 99, 9)): skin(paint, g.intersection(z).intersection(h), 0, c, r, uv=f)      # cut along the start of the roof curve, or long triangles bridge it and the light shows them
     # roof cap, scaled in from the top of the cove
     s = np.array(sorted(set(np.round(np.r_[GF[np.abs(GF) < SF], GS, GR[:-1], -GS, -GR[:-1], -SF, SF, L - SR, SR - L], 4)))); s = s[s > -L + .001]; s = np.r_[s, L] if s[-1] < L - .01 else s
-    r, n = S(s, np.full(len(s), VT)); k = np.array([1, .9, .7, .4, 0.]); P = np.stack([np.c_[.03 + (r[:, 0] - .03) * (1 - (1 - q) * .22), r[:, 1] + .062 * (1 - q * q), r[:, 2] * q] for q in k]); N = unit(np.stack([np.c_[n[:, 0] * q, np.ones(len(s)), n[:, 2] * q] if q < 1 else n for q in k]))
-    V, T = grid(P, wrap_v=True); paint.add(V, T[:, ::-1] if np.cross(V[T[0, 1]] - V[T[0, 0]], V[T[0, 2]] - V[T[0, 0]])[1] < 0 else T, RED, .3, N=N.reshape(-1, 3), uv=(.5, .003))
+    r, n = S(s, np.full(len(s), VT)); k = np.array([1, .84, .6, .3, 0.]); P = np.stack([np.c_[.03 + (r[:, 0] - .03) * (1 - (1 - q) * .22), r[:, 1] + .045 * (1 - q * q), r[:, 2] * q] for q in k]); N = unit(np.stack([np.c_[n[:, 0] * q, np.ones(len(s)), n[:, 2] * q] if q < 1 else n for q in k]))
+    V, T = grid(P, wrap_v=True); T = T[:, ::-1] if np.cross(V[T[0, 1]] - V[T[0, 0]], V[T[0, 2]] - V[T[0, 0]])[1] < 0 else T; m = (T < len(s)).any(1); paint.add(V, T[m], RED, .3, N=N.reshape(-1, 3), uv=(.5, .003)); paint.add(V, T[~m], ROOF, .55, N=N.reshape(-1, 3), uv=(.5, .003)); roof(paint, trim)
     # window rubbers and reveals
-    for g in GLZ: rim(trim, g, [(-.001, .0005), (.004, .0025), (.009, -.004), (.011, -.045)] if g not in (DEST, RNUM) else [(-.001, .0005), (.004, .001), (.006, -.003)], RUB, .5)
+    for g in GLZ: rim(trim, g, [(-.001, .0005), (.004, .0025), (.009, -.004), (.011, -.045)] if g not in (DEST, RNUM, *SBL.values()) else [(-.001, .0005), (.004, .001), (.006, -.003)], RUB, .5)
     for d in DOORS: rim(trim, d, [(-.012, .0), (-.008, .006), (.006, .004), (.010, -.10)], RUB, .55)
     for g in [*HLS, *TL]: rim(trim, g, [(-.001, .0), (.005, -.004), (.012, -.07)], '#101113', .4)
     for a in ARCH: rim(trim, a.intersection(sbox(-99, .262, 99, 9)), [(-.030, .001), (-.026, .016), (-.004, .017), (.004, -.0), (.006, -.12)], '#141415', .75, vmin=.27)
@@ -118,14 +130,13 @@ def lamps(trim, lamp, glass):
         for x in (3.62 if sg > 0 else 2.0, 1.2, -.2 if sg > 0 else -1.15, -1.7, -3.7, -4.95):
             q = fl(x - .05, x + .05, .565, .60, sg, .015); skin(lamp, q, .008, '#a8561a', .2, uv=lambda V: li('side')); rim(trim, q, [(-.004, 0), (-.003, .006), (0, .009)], '#111', .5)
         q = fl(3.33, 3.45, .92, .985, sg, .03) if sg < 0 else fl(4.66, 4.78, 1.02, 1.085, sg, .03); skin(lamp, q, .010, '#b9651f', .15, uv=lambda V: li('indR' if sg > 0 else 'indL')); rim(trim, q, [(-.006, 0), (-.004, .008), (0, .011)], '#111', .5)
-        q = affinity.translate(rrect(sg * 1.075 - .03, 3.74, sg * 1.075 + .03, 3.80, .02), L); skin(lamp, q, .008, '#8c0c0c', .2, uv=lambda V: li('side')); rim(trim, q, [(-.004, 0), (0, .009)], '#111', .5)
+        q = affinity.translate(rrect(sg * 1.075 - .03, 2.70, sg * 1.075 + .03, 2.76, .02), L); skin(lamp, q, .008, '#8c0c0c', .2, uv=lambda V: li('side')); rim(trim, q, [(-.004, 0), (0, .009)], '#111', .5)
         q = affinity.translate(rrect(sg * .87 - .05, .60, sg * .87 + .05, .66, .008), L); skin(trim, q, .004, '#7a0e0e', .25)
-    q = affinity.translate(rrect(-.18, 3.83, .18, 3.865, .012), L); skin(lamp, q, .008, '#8c0c0c', .2, uv=lambda V: li('brake')); rim(trim, q, [(-.004, 0), (0, .009)], '#111', .5)
+    q = affinity.translate(rrect(-.18, 2.835, .18, 2.87, .012), L); skin(lamp, q, .008, '#8c0c0c', .2, uv=lambda V: li('brake')); rim(trim, q, [(-.004, 0), (0, .009)], '#111', .5)
 def glazing(glass):
     """alpha is opacity; the game adds reflections on top"""
     T1, T2 = '#0c1614', '#0a1210'
-    for g in [*UP, *LO, RW]: skin(glass, g.buffer(-.008), -.006, T1, .03, raw=.62)
-    for g in (UWS,): skin(glass, g.buffer(-.008), -.006, T1, .03, raw=.30)
+    for g in [*LO, RW]: skin(glass, g.buffer(-.008), -.006, T1, .03, raw=.62)
     for g in (DEST, RNUM, *SBL.values()): skin(glass, g.buffer(-.005), -.004, T2, .03, raw=.22)
     skin(glass, DW.buffer(-.008), -.006, T1, .03, raw=.20)
 def windscreen(p): 
@@ -148,15 +159,14 @@ def fittings(trim, detail):
             a = np.radians(np.linspace(-8, 188, 22)); o = np.stack([np.c_[x + .60 * np.cos(a), .49 + .60 * np.sin(a), np.full(22, z)] for z in (sg * 1.262, sg * .66)]); V, T = grid(o); trim.add(V, T if sg < 0 else T[:, ::-1], '#0b0b0b', .95)
             p = Polygon([(x + .60 * math.cos(t), .49 + .60 * math.sin(t)) for t in a]); V, T = fill(p); trim.add(np.c_[V, np.full(len(V), sg * .66)], T if sg > 0 else T[:, ::-1], '#080808', .95)
         trim.add(*tube([(x, .20 if x > 0 else .40, -.8), (x, .20 if x > 0 else .40, .8)], .07, 8), '#0f0f0f', .9)
-    for x, w in ((-3.6, 1.5), (1.4, 1.1)): trim.add(*rbox((w, .10, 1.2), .04, 2, (x, 4.30, 0)), '#e4dcc4', .5)
     # number plates
     for z in (1,): 
         P, N = S(0, .615, .006); trim.push(frame(P, np.cross(A(0, 1, 0), N), A(0, 1, 0))); trim.add(*plate(rrect(-.265, -.058, .265, .058, .01), .004, .001), '#eceae2', .3); trim.pop()
         P, N = S(L, .98, .006); trim.push(frame(P, np.cross(A(0, 1, 0), N), A(0, 1, 0))); trim.add(*plate(rrect(-.265, -.058, .265, .058, .01), .004, .001), '#e2b40c', .3); trim.pop()
     # rain gutters over the doors, exterior door buttons and camera pods, engine cover hinges
     for d in DOORS: b = d.bounds; skin(trim, sbox(b[0] - .03, 2.385, b[2] + .03, 2.405), .012, '#0f1011', .5); rim(trim, sbox(b[0] - .03, 2.385, b[2] + .03, 2.405), [(0, 0), (0, .012)], '#0f1011', .5)
-    for q in (-.7, 0, .7): P, N = S(L + q, 1.80, .012); trim.add(*rbox((.03, .035, .12), .008, 1, P), '#101112', .5)
-    for x, sd in ((4.9, 1), (-4.6, 1), (4.9, -1), (-4.6, -1)): P, N = S(X(x, sd), 2.86, .02); trim.add(*rbox((.09, .055, .06), .02, 2, P), '#1a1b1d', .4)
+    for q in (-.7, 0, .7): P, N = S(L + q, 1.765, .012); trim.add(*rbox((.03, .035, .12), .008, 1, P), '#101112', .5)
+    for x, sd in ((4.9, 1), (-4.6, 1), (4.9, -1), (-4.6, -1)): P, N = S(X(x, sd), 2.70, .02); trim.add(*rbox((.09, .055, .06), .02, 2, P), '#1a1b1d', .4)
 MIRR = {}
 def mirrors(arms, lamp, trim):
     eye = A(*EYE)
@@ -200,21 +210,21 @@ def wiper(part, l, blade):
     y0, y1 = l - blade * .55, l + blade * .45; part.add(*tube([(.012, y0, .018), (.012, (y0 + y1) / 2, .028), (.012, y1, .018)], .0055, 6), '#131313', .5); part.add(*rbox((.006, blade, .016), .002, 1, (.012, (y0 + y1) / 2, .010)), '#050505', .9); part.add(*rbox((.022, .07, .02), .005, 1, (.008, l, .034)), '#111', .5)
 def caster(p):
     """plain shell with the openings cut out: drawn only into the shadow map, so sun falls through the windows in every view"""
-    global GF, GS, GR, GV, GVS; k = GF, GS, GR, GV, GVS; GF, GR = GF[::3], GR[::3]; GV = GVS = np.array([V1, V1 + .2, V1 + .38])
+    global GF, GS, GR, GV, GVS; k = GF, GS, GR, GV, GVS; GF, GR = GF[::3], GR[::3]; GV = GVS = np.array([V1, V1 + RC * .6, V1 + RC * 1.1])
     g = outline().difference(unary_union([h.simplify(.02) for h in polys(HOLES)])); skin(p, g, -.02, '#000')
     GF, GS, GR, GV, GVS = k; s = np.linspace(-L, L, 41)[:-1]; r, _ = S(s, np.full(40, VT), -.02); V, T = grid(np.stack([r, np.c_[r[:, 0] * .8, r[:, 1] + .05, r[:, 2] * 0]]), wrap_v=True); p.add(V, T, '#000')
-    V, T = grid(np.stack([np.c_[r[:, 0], np.full(40, 2.33), r[:, 2]], np.c_[r[:, 0] * .8, np.full(40, 2.33), r[:, 2] * 0]]), wrap_v=True); p.add(V, T, '#000')
 def lod(p):
     """under 5k triangles, one material, linear vertex colours, no texture: livery, glazing, doors, lamps, adverts, wheels, mirrors"""
-    global GF, GS, GR, GV, GVS; k = GF, GS, GR, GV, GVS; a = np.array([0, .7, 1.05, 1.3, 1.5, 1.68]); GF = np.r_[-a[:0:-1], a]; GR = L - np.array([1.2, 1.05, .9, 0])[:]; GV = GVS = np.r_[1.7, 3.0, 3.5, V1, V1 + .34 * np.array([.35, .7, 1.05, 1.40])]
+    global GF, GS, GR, GV, GVS; k = GF, GS, GR, GV, GVS; a = np.array([0, .7, 1.05, 1.3, 1.5, 1.68]); GF = np.r_[-a[:0:-1], a]; GR = L - np.array([1.2, 1.05, .9, 0])[:]; GV = GVS = np.r_[1.7, V1, V1 + RC * np.array([.5, .95, 1.40])]
     q = lambda g, t=.012: unary_union([h.simplify(t) for h in polys(g)]); two = lambda g: unary_union([g, affinity.translate(g, -2 * L, 0), affinity.translate(g, 2 * L, 0)])
-    sh = outline().simplify(.004).difference(unary_union([q(h, .03) for h in ARCH])); win = q(unary_union([UWS, WS, *UP, *LO, DW, *[d.buffer(-.05) for d in DOORS]]), .02); win = win.difference(unary_union([sbox((d.bounds[0] + d.bounds[2]) / 2 - .03, 0, (d.bounds[0] + d.bounds[2]) / 2 + .03, 3) for d in DOORS])); win = two(unary_union([win, q(RW, .02)]))
-    trimk = two(unary_union([rrect(-1.6, 1.02, 1.6, 2.93, 0), sbox(float(X(4.62)), 2.95, float(X(-4.84)), 3.81), sbox(-float(X(-4.84)), 2.95, -float(X(4.62)), 3.81), sbox(-1.62, 2.96, 1.62, 3.84), *[q(d.buffer(.03), .02) for d in DOORS], *[sbox(*g.buffer(.03).bounds) for g in (*LO, DW, *TL, RNUM, GRL, FGR)]]))
-    x1, x2 = float(X(2.42)), float(X(-.30, -1)); ads = [(sbox(x1 - 1.976, 2.425, x1 + 1.976, 2.805), '#14294e'), (sbox(x2 - 1.67, 2.36, x2 + 1.67, 2.86), '#e6dcc4'), (sbox(L - .6, 1.17, L + .6, 1.71), '#f0c23a')]; adu = two(unary_union([g for g, _ in ads])); lam = [(q(HL, .02), '#cfd6da'), (q(mir(HL), .02), '#cfd6da'), *[(g.buffer(-.02).simplify(.03), '#8c0c0c') for g in TL], (sbox(-.265, .557, .265, .673), '#e6e4dc'), (sbox(L - .265, .922, L + .265, 1.038), '#e2b40c'), (sbox(-1.02, 2.53, 1.02, 2.85), '#2a1604'), (sbox(L - .31, 2.465, L + .31, 2.755), '#2a1604')]; lu = two(unary_union([g for g, _ in lam]))
+    sh = outline().simplify(.004).difference(unary_union([q(h, .03) for h in ARCH])); win = q(unary_union([WS, *LO, DW, *[d.buffer(-.05) for d in DOORS]]), .02); win = win.difference(unary_union([sbox((d.bounds[0] + d.bounds[2]) / 2 - .03, 0, (d.bounds[0] + d.bounds[2]) / 2 + .03, 3) for d in DOORS])); win = two(unary_union([win, q(RW, .02)]))
+    trimk = two(unary_union([rrect(-1.6, 1.02, 1.6, 2.90, 0), *[sbox(min(a, b), v, max(a, b), 2.61) for sd in (1, -1) for a, b, v in ((sd * 1.5, float(X(-4.84, sd)), 2.365), (float(X(3.40, sd)), float(X(.42 if sd < 0 else -1.385, sd)), SILL - .03), (float(X(-1.0 if sd < 0 else -1.385, sd)), float(X(-4.84, sd)), SILLR - .03))], *[q(d.buffer(.03), .02) for d in DOORS], *[sbox(*g.buffer(.03).bounds) for g in (*LO, DW, *TL, RNUM, GRL, FGR)]]))
+    ads = [(sbox(L - .55, 1.13, L + .55, 1.62), '#f0c23a')]; adu = two(unary_union([g for g, _ in ads])); lam = [(q(HL, .02), '#cfd6da'), (q(mir(HL), .02), '#cfd6da'), *[(g.buffer(-.02).simplify(.03), '#8c0c0c') for g in TL], (sbox(-.265, .557, .265, .673), '#e6e4dc'), (sbox(L - .265, .922, L + .265, 1.038), '#e2b40c'), (sbox(-1.02, 2.53, 1.02, 2.85), '#2a1604'), (sbox(L - .31, 2.465, L + .31, 2.755), '#2a1604')]; lu = two(unary_union([g for g, _ in lam]))
     rest = sh.difference(unary_union([win, trimk, adu, lu])); sk = sbox(-9, 0, 2 * L, SKV); skin(p, rest.difference(sk), 0, '#620104', .28); skin(p, rest.intersection(sk), 0, SKIRT, .6); skin(p, trimk.intersection(sh).difference(unary_union([win, lu, adu])), 0, '#08090a', .2); skin(p, win.intersection(sh).difference(adu), 0, '#12181b', .05)
     for g, c in ads + lam: skin(p, g, 0, c, .35)
-    s = np.unique(np.round(np.r_[GF, X(4.5), X(0), X(-4.9), -X(4.5), -X(0), -X(-4.9), GR, -GR], 3)); s = s[s > -L + .01]; r, _ = S(s, np.full(len(s), VT)); V, T = grid(np.stack([r, np.c_[r[:, 0] * .8, r[:, 1] + .06, r[:, 2] * 0]]), wrap_v=True); p.add(V, T if np.cross(V[T[0, 1]] - V[T[0, 0]], V[T[0, 2]] - V[T[0, 0]])[1] > 0 else T[:, ::-1], '#620104', .3)
+    s = np.unique(np.round(np.r_[GF, X(4.5), X(0), X(-4.9), -X(4.5), -X(0), -X(-4.9), GR, -GR], 3)); s = s[s > -L + .01]; r, _ = S(s, np.full(len(s), VT)); V, T = grid(np.stack([r, np.c_[r[:, 0] * .8, r[:, 1] + .045, r[:, 2] * 0]]), wrap_v=True); p.add(V, T if np.cross(V[T[0, 1]] - V[T[0, 0]], V[T[0, 2]] - V[T[0, 0]])[1] > 0 else T[:, ::-1], '#620104', .3)
     GF, GS, GR, GV, GVS = k
+    for x0, x1, w in ((-.06, 3.62, 1.56), (-3.10, -.92, 1.50)): p.add(*rbox((x1 - x0, HEIGHT - VTOP, w), 0, 1, ((x0 + x1) / 2, (HEIGHT + VTOP - .06) / 2, 0)), '#8b8a83', .55)
     for x0, x1 in ((-5.2, -3.4), (-2.2, 2.2), (3.4, 4.85)): p.add(*rbox((x1 - x0, .02, 2.2), 0, 1, ((x0 + x1) / 2, .30, 0)), '#050505', .9)
     for x in (AXF, AXR):
         V = np.array([(x + .6 * math.cos(t), .49 + .6 * math.sin(t), z) for t in np.linspace(-.2, math.pi + .2, 9) for z in (-1.262, 1.262)]).reshape(9, 2, 3); V, T = grid(V); [p.add(V, t, '#060606', .95) for t in (T, T[:, ::-1])]
@@ -233,7 +243,7 @@ import bus_decal
 LED = dict(front=(0, 0, 200, 32), side=(0, 34, 168, 32), rear=(172, 34, 60, 28), saloon=(0, 68, 160, 16)); LEDW, LEDH = 256, 96
 def ledrect(k): x, y, w, h = LED[k]; return lambda a, b: np.c_[(x + a * w) / LEDW, (y + (1 - b) * h) / LEDH]       # a left to right, b upwards
 def displays(led, trim):
-    for k, sc, v0, v1, hw, g in (('front', 0, 2.527, 2.853, 1.02, DEST), ('rear', L, 2.465, 2.755, .31, RNUM), ('side', None, 2.43, 2.59, .42, SBL[1]), ('side', None, 2.43, 2.59, .42, SBL[-1])):
+    for k, sc, v0, v1, hw, g in (('front', 0, 2.527, 2.853, 1.02, DEST), ('rear', L, 2.465, 2.755, .31, RNUM), ('side', None, 2.345, 2.505, .42, SBL[1]), ('side', None, 2.345, 2.505, .42, SBL[-1])):
         if sc is None: b = g.bounds; sc = (b[0] + b[2]) / 2
         f = ledrect(k); skin(led, sbox(sc - hw, v0, sc + hw, v1), -.035, '#fff', .5, uv=lambda V: f(np.clip(.5 - (V[:, 0] - sc) / (2 * hw), 0, 1), np.clip((V[:, 1] - v0) / (v1 - v0), 0, 1)))
         skin(trim, g.buffer(.02).difference(sbox(sc - hw, v0, sc + hw, v1)), -.034, '#050505', .7)
@@ -242,11 +252,10 @@ def decals(p):
     def put(k, s, v, sc=1., off=.0012, rough=.35):
         x, y, a, b, w, h = LY[k]; w, h = w * sc, h * sc; skin(p, sbox(s - w / 2, v - h / 2, s + w / 2, v + h / 2), off, '#fff', rough, uv=lambda V: np.c_[(x + np.clip(.5 - (V[:, 0] - s) / w, 0, 1) * a) / bus_decal.W, (y + np.clip(.5 - (V[:, 1] - v) / h, 0, 1) * b) / bus_decal.H])
     X1, X2 = lambda x: float(X(x, 1)), lambda x: float(X(x, -1))
-    put('tea', X1(-3.35 + 5.0), 2.62, .98) if 0 else put('tea', X1(-3.45), 2.61, .46) if 0 else None
-    put('estate', X2(-.30), 2.615, 1); put('tea', X1(2.42), 2.615, .76); put('radio', L, 1.44)
-    put('logo', X1(-.55), .94, .70); put('logo', X2(1.85), .985, .64); put('logo', L, 2.17, .66); put('logo', ZF(0), .87, .50)
+    put('radio', L, 1.375, .92)
+    put('name', X1(1.6), 2.715, .78); put('name', X2(-2.9), 2.715, .78); put('logo', L, 1.70, .5); put('logo', ZF(0), .87, .50)
     put('fleet', ZF(-.62), .60, .8); put('fleet', X1(3.9), 1.03, .8); put('fleet', X2(-1.35), 1.0, .8); put('fleet', L - .80, 2.62, .8)
     put('plateF', 0, .615, 1, .0125); put('plateF', L, .98, 1, .0125); put('legal', X2(1.42), .50); put('give', L + .72, 2.62)
-    put('clean', X1(-3.6), 2.62, 1.); put('clean', X2(-3.75), 2.62, 1.); put('web', X1(-.55), .79, .7)
+    put('clean', X1(-3.7), 2.715, .75); put('clean', X2(1.1), 2.715, .75); put('web', X1(-.55), .79, .7)
     put('push', X2(4.83), 1.34, .8, .004); put('cctv', X2(4.86), 1.10, .7, .002); put('chair', X2(.52), 1.02, .8); put('clear', X2(3.43 - .32), 1.14, .7) if 0 else None; put('noentry', X2(-1.14), 1.22, .8)
-    put('exit', L, 3.09, .8, .002) if 0 else None; put('finger', L + .55, .66 + .32, .0001) if 0 else put('finger', X1(-4.2), 1.27, .7, .0008); put('tyre', X1(2.8), 1.112); put('tyre', X2(2.8), 1.112); put('tyre', X1(-2.8), 1.112); put('tyre', X2(-2.8), 1.112); put('fuel', X1(-3.17), .89)
+    put('finger', X1(-4.3), 1.215, .6, .0008); put('tyre', X1(2.8), 1.112); put('tyre', X2(2.8), 1.112); put('tyre', X1(-2.8), 1.112); put('tyre', X2(-2.8), 1.112); put('fuel', X1(-3.17), .89); put('fuel', X2(-3.6), .82)

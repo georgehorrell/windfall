@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { tex } from '../core/assets.js';
 const A = 'assets/bus/';
 export async function makeMaterials(ctx) {
-  const tier = ctx.quality?.tier ?? 1, lampU = { value: new Float32Array(16) }, U = { amb: { value: 1 }, ambIn: { value: .5 }, ambUp: { value: .62 }, fill: { value: new THREE.Color(0, 0, 0) }, fillUp: { value: new THREE.Color(0, 0, 0) }, fillDec: { value: new THREE.Color(0, 0, 0) }, fillCab: { value: new THREE.Color(0, 0, 0) }, wet: { value: 0 }, dirt: { value: .6 }, sky: { value: .25 } };
+  const tier = ctx.quality?.tier ?? 1, lampU = { value: new Float32Array(16) }, U = { amb: { value: 1 }, ambIn: { value: .5 }, fill: { value: new THREE.Color(0, 0, 0) }, fillDec: { value: new THREE.Color(0, 0, 0) }, fillCab: { value: new THREE.Color(0, 0, 0) }, wet: { value: 0 }, dirt: { value: .6 }, sky: { value: .25 } };
   const get = (f, o) => tex(A + f, o).catch(e => { ctx.warn('bus texture ' + f, e); return null; }), [paintMap, decalMap, clothMap, grain, cabDecal] = await Promise.all([get('paint.webp', { srgb: false, repeat: false, aniso: 8 }), get('decals.webp', { repeat: false, aniso: 8 }), get('cloth.webp', { aniso: 4 }), get('cabgrain.webp', { srgb: false, aniso: 4 }), get('cabdecal.webp', { repeat: false, aniso: 8 })]);
   const CODE = 'diffuseColor.rgb *= vColor.rgb * vColor.rgb;', ROUGH = 'float roughnessFactor = vColor.a < .5 ? vColor.a / .49 : (vColor.a - .51) / .49;', METAL = 'float metalnessFactor = step(vColor.a, .5);';
   const AMB = `#include <lights_fragment_end>
@@ -18,9 +18,10 @@ export async function makeMaterials(ctx) {
   };
   const coded = { color_fragment: CODE, roughnessmap_fragment: ROUGH, metalnessmap_fragment: METAL };
   const uber = make({}, coded), inPars = 'uniform float uAmb; uniform vec3 uFill;', inner = (a, f, extra = {}, fr = {}, pars = '', u = {}) => make(extra, { ...coded, lights_fragment_end: AMB, aomap_fragment: FILL, ...fr }, { uAmb: a, uFill: f, ...u }, inPars + pars);
-  const inside = inner(U.ambIn, U.fill), insideUp = inner(U.ambUp, U.fillUp), cab = inner(U.ambIn, U.fillCab);
+  const inside = inner(U.ambIn, U.fill), cab = inner(U.ambIn, U.fillCab);
   // cloth: moquette texture under the vertex shade
-  const cl = { color_fragment: CODE, roughnessmap_fragment: ROUGH }, cloth = inner(U.ambIn, U.fill, { map: clothMap }, cl), clothUp = inner(U.ambUp, U.fillUp, { map: clothMap }, cl);
+  const cl = { color_fragment: CODE, roughnessmap_fragment: ROUGH }, cloth = inner(U.ambIn, U.fill, { map: clothMap }, cl),
+    notice = inner(U.ambIn, U.fill, { map: decalMap, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, visible: !!decalMap }, cl);
   // cab plastics: tiling grain (R height for a cheap bump, G scuffs, B dust) over the vertex colour, uv in tiles
   const cabTex = inner(U.ambIn, U.fillCab, {}, grain ? {
     normal_fragment_maps: `{ vec2 dx = dFdx(vGr), dy = dFdy(vGr); float h0 = gr.r, hx = texture2D(uGrain, vGr + dx).r, hy = texture2D(uGrain, vGr + dy).r; float fade = 1. - smoothstep(.02, .09, max(length(dx), length(dy)));
@@ -45,8 +46,8 @@ export async function makeMaterials(ctx) {
   const lamp = lampMat(), lampIn = lampMat();
   const warm = new THREE.Color(1, .93, .82);
   return {
-    paint, uber, decal, glass, screen, lamp, lampIn, inside, insideUp, cab, cabTex, cabDecal: cabDecalM, cloth, clothUp, lampU, U,
+    paint, uber, decal, glass, screen, lamp, lampIn, inside, cab, cabTex, cabDecal: cabDecalM, cloth, notice, lampU, U,
     setView(c) { const cabv = c === 'cab'; screen.opacity = 1; U.ambIn.value = cabv ? .62 : .5; screen.userData.cab = cabv; },
-    update(dt, dark, door) { const e = ctx.state.env; U.wet.value = e.wet || 0; U.fill.value.copy(warm).multiplyScalar(.26 + .75 * dark); U.fillUp.value.copy(warm).multiplyScalar(.20 + .52 * dark); U.fillCab.value.copy(warm).multiplyScalar(.05 + dark * (.03 + .22 * door)); U.fillDec.value.copy(warm).multiplyScalar(.05 + dark * (.13 + .16 * door)); void dt; },
+    update(dt, dark, door) { const e = ctx.state.env; U.wet.value = e.wet || 0; U.fill.value.copy(warm).multiplyScalar(.26 + .75 * dark); U.fillCab.value.copy(warm).multiplyScalar(.05 + dark * (.03 + .22 * door)); U.fillDec.value.copy(warm).multiplyScalar(.05 + dark * (.13 + .16 * door)); void dt; },
   };
 }

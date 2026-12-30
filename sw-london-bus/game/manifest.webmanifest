@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Riverside Buses",
   "short_name": "Riverside",
-  "description": "Drive a double-decker through south-west London.",
+  "description": "Drive a London bus through south-west London.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

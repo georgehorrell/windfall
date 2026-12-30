@@ -1,14 +1,14 @@
 /* The bus: loads the baked parts and animates them from ctx.state.bus. Geometry comes from tools/bus_model.py, dimensions and anchors from tools/bus_spec.py (assets/bus/bus.json).
    API: root (road plane, carries the wheels; the drive module places it), body (springs, carries everything else), anchors, dims, mirrors {L, R, saloon} (plane, normal towards the driver, uv 0..1 with v up),
    windscreen (mesh in plain bus coordinates, uv 0..1 across the glass), setView(view), setBlind(route, dest), dash {canvas, texture}, lamps (intensity per lamp).
-   setView: 'cab' | 'chase' | 'road' | 'upper' | 'mirror' (outside seen from a wing mirror) | 'saloon' (from the saloon mirror) */
+   setView: 'cab' | 'chase' | 'road' | 'seat' (a passenger's seat, see anchors.seatCam) | 'mirror' (outside seen from a wing mirror) | 'saloon' (from the saloon mirror) */
 import * as THREE from 'three';
 import { gltf, tex } from '../core/assets.js';
 import { clamp, damp } from '../core/geo.js';
 import { makeMaterials } from './model_mat.js';
 import { makeDisplays } from './model_dash.js';
 const A = 'assets/bus/', V3 = THREE.Vector3, M4 = THREE.Matrix4;
-const LAMP = { head: 0, drl: 1, indL: 2, indR: 3, tail: 4, brake: 5, rev: 6, side: 7, low: 8, up: 9, cab: 10, stop: 11, bell: 12, btnF: 13, btnC: 14, warn: 15 };
+const LAMP = { head: 0, drl: 1, indL: 2, indR: 3, tail: 4, brake: 5, rev: 6, side: 7, low: 8, cab: 10, stop: 11, bell: 12, btnF: 13, btnC: 14, warn: 15 };
 const json = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); };
 
 /* undo mesh quantisation so parts can be merged or batched */
@@ -36,7 +36,7 @@ export async function create(ctx) {
   const D = spec.dims, AN = spec.anchors, root = new THREE.Group(); root.name = 'bus'; root.rotation.order = 'YXZ'; ctx.scene.add(root); const body = new THREE.Group(); body.name = 'busBody'; root.add(body);
   const M = await makeMaterials(ctx), disp = makeDisplays(ctx, M), lampU = M.lampU, find = (g, n) => g && g.scene.getObjectByName(n);
   const put = (g, n, mat, o = {}) => { const m = find(g, n); if (!m) return null; m.updateWorldMatrix(true, false); const q = new THREE.Mesh(m.geometry, mat); q.name = n; q.applyMatrix4(m.matrixWorld); q.castShadow = !!o.cast; q.receiveShadow = o.recv !== false; if (o.order) q.renderOrder = o.order; body.add(q); return q; };
-  const sets = { ext: [], cab: [], low: [], up: [], glass: [], mir: [], shell: [], roof: [], dash: [] }, put2 = (set, ...a) => { const m = put(...a); if (m) sets[set].push(m); return m; };
+  const sets = { ext: [], cab: [], low: [], glass: [], mir: [], shell: [], roof: [], dash: [] }, put2 = (set, ...a) => { const m = put(...a); if (m) sets[set].push(m); return m; };
 
   // ---- outside
   put2('ext', G, 'paint', M.paint); put2('ext', G, 'trim', M.uber); put2('ext', G, 'lamps', M.lamp, { recv: false });
@@ -55,7 +55,8 @@ export async function create(ctx) {
   const movG = new Batch(leaves.map((l, i) => ({ k: 'l' + i, g: l.gl })), M.glass, 'doorGlass'); movG.mesh.renderOrder = 6; wheels.mesh.castShadow = true; wheels.mesh.receiveShadow = mov.mesh.receiveShadow = true;
   root.add(wheels.mesh); body.add(mov.mesh, movG.mesh); sets.ext.push(wheels.mesh);
   // ---- inside
-  for (const [set, n, mat] of [['low', 'lower', M.inside], ['up', 'upper', M.insideUp], ['low', 'seatsL', M.cloth], ['up', 'seatsU', M.clothUp], ['low', 'lampsIn', M.lampIn], ['up', 'lampsUp', M.lampIn]]) put2(set, GI, n, mat, { recv: true });
+  for (const [set, n, mat] of [['low', 'lower', M.inside], ['low', 'seatsL', M.cloth], ['low', 'lampsIn', M.lampIn]]) put2(set, GI, n, mat, { recv: true });
+  put2('low', GI, 'notices', M.notice, { order: 1 });
   put2('low', GI, 'ledIn', disp.ledMat, { recv: false });
   for (const [n, mat] of [['cab', M.cab], ['cabdecal', M.cabDecal], ['cablamps', M.lampIn]]) put2('cab', GC, n, mat);
   put2('dash', GC, 'cabtex', M.cabTex); put2('roof', GC, 'cabroof', M.cabTex);
@@ -70,9 +71,9 @@ export async function create(ctx) {
 
   let view = '';
   function setView(c) {
-    if (c === view) return; view = c; const cab = c === 'cab', out = c === 'chase' || c === 'road' || c === 'mirror', sal = c === 'saloon';
+    if (c === 'upper') c = 'seat'; if (c === view) return; view = c; const cab = c === 'cab', seat = c === 'seat', near = cab || seat, out = c === 'chase' || c === 'road' || c === 'mirror', sal = c === 'saloon';
     const on = (k, v) => { for (const m of sets[k]) m.visible = v; };
-    on('ext', out); on('cab', cab); on('low', c !== 'mirror'); on('up', c === 'chase' || c === 'road' || c === 'upper'); on('roof', cab || sal || c === 'chase' || c === 'road'); on('dash', cab || c === 'chase' || c === 'road'); on('shell', c === 'chase' || c === 'road'); on('mir', cab || c === 'chase' || c === 'road'); on('glass', !sal && c !== 'mirror'); movG.mesh.visible = true; mov.mesh.visible = c !== 'mirror';
+    on('ext', out); on('cab', near); on('low', c !== 'mirror'); on('roof', near || sal || c === 'chase' || c === 'road'); on('dash', near || c === 'chase' || c === 'road'); on('shell', seat || c === 'chase' || c === 'road'); on('mir', near || c === 'chase' || c === 'road'); on('glass', !sal && c !== 'mirror'); movG.mesh.visible = true; mov.mesh.visible = c !== 'mirror';
     for (const k in mirrors) mirrors[k].visible = k === 'saloon' ? cab : cab || c === 'chase' || c === 'road'; M.setView(c);
   }
   // ---- motion
@@ -101,7 +102,7 @@ export async function create(ctx) {
     // lamps
     blink = b.ind ? blink + dt : 0; const fl = b.ind && (blink * 1.45) % 1 < .52 ? 1 : 0, night = env.night || 0, braking = b.braking ?? (b.brake > .05), sh = ctx.state.shift, set = (n, v, r = 30) => { L[LAMP[n]] = damp(L[LAMP[n]], v, r, dt); };
     const hl = b.headlights ? 1 : 0; revT = b.reversing || b.gear === 'R' || b.v < -.05 ? 1 : 0; set('head', hl * 26); set('drl', hl && night > .4 ? 5 : 9); set('indL', b.ind > 0 && fl ? 16 : 0, 40); set('indR', b.ind && b.ind !== 1 && fl ? 16 : 0, 40); set('tail', hl * 3.2); set('brake', braking || b.handbrake && b.v < .1 && b.brake > .02 ? 16 : hl * 1.2); set('rev', revT * 10); set('side', hl * 2);
-    const dark = clamp(Math.max(night, (env.weather === 'fog' || env.weather === 'rain' ? .35 : 0)), 0, 1); set('low', 2.6 + 2.4 * dark, 3); set('up', 1.8 + 1.8 * dark, 3); set('cab', view === 'cab' ? (b.doors > .1 ? 1.5 * dark : 0) : dark * .4, 4); set('stop', sh && sh.bell ? 7 : 0, 25); set('bell', .8 + dark); set('btnF', b.doors > .5 ? 4 : .5); set('btnC', b.doors > .5 ? 4 : .5); set('warn', b.handbrake ? 5 : 0);
+    const dark = clamp(Math.max(night, (env.weather === 'fog' || env.weather === 'rain' ? .35 : 0)), 0, 1); set('low', 2.6 + 2.4 * dark, 3); set('cab', view === 'cab' ? (b.doors > .1 ? 1.5 * dark : 0) : dark * .4, 4); set('stop', sh && sh.bell ? 7 : 0, 25); set('bell', .8 + dark); set('btnF', b.doors > .5 ? 4 : .5); set('btnC', b.doors > .5 ? 4 : .5); set('warn', b.handbrake ? 5 : 0);
     M.update(dt, dark, doorF); disp.update(dt, time, view);
   }
   function wiperFrames() { return AN.wipers.map((w, i) => { const f = ex.wipers && ex.wipers[i]; return f ? new M4().fromArray(f) : new M4().compose(new V3(...w), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI / 2, 0)), one); }); }
