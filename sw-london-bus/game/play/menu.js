@@ -94,7 +94,7 @@ export function createMenu(ctx, act) {
   }
   /* ---------- all shifts ---------- */
   function choose() {
-    const R = ctx.data.routes, ids = Object.keys(R).sort((a, b) => (a.startsWith('R68') ? -2 : a.startsWith('33') ? -1 : 0) - (b.startsWith('R68') ? -2 : b.startsWith('33') ? -1 : 0) || a.localeCompare(b)), o = { route: ids[0], len: 'hop', from: 0 };
+    const R = ctx.data.routes, ids = Object.keys(R).filter(i => ctx.q.has('full') || /^(R68|33)-/.test(i)).sort((a, b) => (a.startsWith('R68') ? -2 : a.startsWith('33') ? -1 : 0) - (b.startsWith('R68') ? -2 : b.startsWith('33') ? -1 : 0) || a.localeCompare(b)), o = { route: ids[0], len: 'hop', from: 0 };
     const legs = () => { const n = R[o.route].stops.length - 1; return o.len === 'full' ? n : o.len === 'half' ? Math.ceil(n / 2) : Math.min(7, n); };
     const mk = () => {
       const e = panel('choose'), draw = keep => {

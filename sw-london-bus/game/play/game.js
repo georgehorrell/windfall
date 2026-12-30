@@ -7,8 +7,8 @@ import { pending } from '../core/assets.js';
 import { state as line } from '../core/fetch.js';
 import { clamp } from '../core/geo.js';
 
-/* Turn on to offer every route, direction and length from the title screen. ?full does the same for one visit. */
-export const FULL_ROUTES = false;
+/* "All shifts" on the title screen: R68 and 33, both ways, any length. ?full adds the other routes, which have not been driven from end to end yet. */
+export const FULL_ROUTES = true;
 const FIRST = [{ route: 'R68-in', from: 19, to: 26, name: 'Teddington Lock to Twickenham' }, { route: 'R68-in', from: 16, to: 26, name: 'Broad Street to Twickenham' }];
 
 const bus = window.__bus, SHOT = bus && bus.q.has('shot');
