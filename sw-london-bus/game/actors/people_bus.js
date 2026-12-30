@@ -24,17 +24,27 @@ export class Riders {
     const W = this.W, st = this.stop(i, route); if (!st || !(n > 0)) return []; const old = this.waiting.get(i) || [], cap = [7, 11, 14][W.ctx.quality.tier] ?? 11, m = Math.min(n, cap - old.length), sp = this.spots(st, old.length + m), l = old; l.stop = st; l.unseen = (l.unseen || 0) + n - Math.max(0, m); const late = m > 1 && W.R() < .24;
     for (let k = 0; k < m; k++) {
       const p = W.make(); if (!p) { l.unseen++; continue; } const q = sp[old.length + k - 0] || sp[k]; p.role = 'wait'; p.x = p.hx = q.x; p.y = p.hy = q.y; p.z = W.z(p.x, p.y); p.h = p.hh = st.h - Math.PI / 2 - W.R() * .8 + .15; p.stopI = i; const r = W.R();
-      if (late && k === m - 1) { p.late = true; const d = 17 + W.R() * 5, s = W.R() < .5 ? -1 : 1, f = W.crowd && W.crowd.nearest(st.x + Math.cos(st.h) * d * s, st.y + Math.sin(st.h) * d * s, 7); p.x = st.x + Math.cos(st.h) * d * s; p.y = st.y + Math.sin(st.h) * d * s; if (f) { const a = W.crowd.line(f.L).at(f.s); p.x = a.x; p.y = a.y; } p.hx = p.x; p.hy = p.y; p.hh = p.h = Math.atan2(st.y - p.y, st.x - p.x); }
+      const Q = this.kerbside(p.x, p.y); p.x = p.hx = Q[0]; p.y = p.hy = Q[1]; const far = late && k === m - 1 && this.lateSpot(st);
+      if (far) { p.late = true; p.x = p.hx = far[0]; p.y = p.hy = far[1]; p.z = W.z(p.x, p.y); p.hh = p.h = Math.atan2(st.y - p.y, st.x - p.x); }
       else if (W.rain() > .12 && W.R() < .55 && !st.shelter) W.give(p, 'umbrella', 1, 'umbrella'); else if (r < .34) W.give(p, 'phone', 1, 'phone'); else if (r < .42) W.give(p, 'cup', 1, 'carry'); else if (r < .47) W.give(p, 'phone', 1, 'call'); else if (r < .78) { W.setArm(p, 0, 'pockets'); W.setArm(p, 1, 'pockets'); } p.pocket = r >= .47 && r < .78; l.push(p);
     }
     this.waiting.set(i, l); return l;
+  }
+  loaded(x, y) { const g = this.W.ctx.mods.ground; return !g || !g.ready || g.ready(x, y); }
+  /* a waiting place that is off the road */
+  kerbside(x, y) { const C = this.W.crowd; return this.W.road(x, y) && C && C.footing(x, y, 5) || [x, y]; }
+  /* where somebody late for the bus starts from: on a footway some way off, never in the carriageway (the road may bend away from the line of the stop). Null when there is no such place */
+  lateSpot(st) {
+    const W = this.W, C = W.crowd, s0 = W.R() < .5 ? -1 : 1, d0 = 17 + W.R() * 5; if (!C) return null;
+    for (const d of [d0, d0 - 3, d0 + 3, d0 - 6]) for (const s of [s0, -s0]) { const f = C.nearest(st.x + Math.cos(st.h) * d * s, st.y + Math.sin(st.h) * d * s, 7); if (!f) continue; const a = C.line(f.L).at(f.s); if (!this.loaded(a.x, a.y) || C.hard(a.x, a.y)) continue; const n = Math.ceil(hyp(a.x - st.x, a.y - st.y)); let wet = 0; for (let i = 1; i < n; i++) if (W.road(a.x + (st.x - a.x) * i / n, a.y + (st.y - a.y) * i / n)) wet++; if (wet < 3) return [a.x, a.y]; }   // and the run to the stop does not go through the road
+    return null;
   }
   board(i, cb) { const l = this.waiting.get(i) || []; this.waiting.delete(i); const J = this.need(); J.stop = i; J.cb = cb; J.unseen = l.unseen || 0; J.st = l.stop || this.stop(i); J.t = 0; const d = this.world(this.A.path.front[0]); for (const p of l) { p.role = 'queue'; p.count = true; p.k = p.late ? 99 : hyp(p.x - d.x, p.y - d.y); J.list.push(p); } J.list.sort((a, b) => (b.first || 0) - (a.first || 0) || a.k - b.k); }
   need() { return this.job ||= { list: [], now: null, t: 0, gap: 0, stop: null, cb: null, unseen: 0, wait: 0 }; }
   /* a scripted figure: comes to the platform, faces the driver and waits there until released */
   boardActor(p, stop) { const J = this.need(); p.role = 'queue'; p.extra = true; p.count = false; p.first = p.talk ? 2 : 1; p.scripted = false; J.list.push(p); J.list.sort((a, b) => (b.first || 0) - (a.first || 0)); return p; }
   cancel() { const J = this.job; if (!J) return; this.job = null; for (const p of J.list) this.stranded(p); if (J.now) { const p = J.now; if (p.inside) this.toSeat(p); else this.stranded(p); } }
-  stranded(p) { const W = this.W; p.role = 'wait'; W.take(p, 'card'); for (const s of [0, 1]) if (p.arms[s].want === 'card' || p.arms[s].want === 'tap') W.setArm(p, s, null); if (p.runner && !p.told) { p.told = true; } this.rest.add(p); p.restT = 4 + W.R() * 5; p.look = null; p.sp = p.v = 0; if (!p.told && !p.arms[0].want && W.R() < .4) W.setArm(p, 0, 'beckon'); }
+  stranded(p) { const W = this.W; p.role = 'wait'; W.take(p, 'card'); for (const s of [0, 1]) if (p.arms[s].want === 'card' || p.arms[s].want === 'tap') W.setArm(p, s, null); if (p.runner && !p.told) { p.told = true; } p.out = null; this.rest.add(p); p.restT = 4 + W.R() * 5; p.look = null; p.sp = p.v = 0; if (!p.told && !p.arms[0].want && W.R() < .4) W.setArm(p, 0, 'beckon'); }
   /* ---- frames of reference */
   world(q) { const B = this.W.body(), b = this.W.ctx.state.bus; if (B) { v.set(q[0], q[1], q[2]).applyMatrix4(B.matrixWorld); return { x: v.x, y: -v.z, z: v.y }; } const C = Math.cos(b.h), S = Math.sin(b.h); return { x: b.x + C * q[0] + S * q[2], y: b.y + S * q[0] - C * q[2], z: b.z + q[1] }; }
   enter(p) { v.set(p.x, p.z, -p.y); if (this.W.inv) v.applyMatrix4(this.W.inv); p.bx = v.x; p.by = v.y; p.bz = v.z; p.bh = wrapAngle(p.h - this.W.ctx.state.bus.h); p.inside = true; p.look = null; }
@@ -90,7 +100,7 @@ export class Riders {
   update(dt) {
     const W = this.W, c = W.ctx, b = c.state.bus, doors = b.doors || 0, rear = b.doorRear ?? doors, A = this.A;
     for (const [i, l] of this.waiting) { const s = l.stop, d = hyp(b.x - s.x, b.y - s.y); if (d > 170 && l.near) { for (const p of l) W.remove(p); this.waiting.delete(i); continue; } if (d < 120) l.near = true; if (d < 150) for (const p of l) this.waitStep(p, l, d, dt, b); }
-    for (const p of [...this.rest]) { if (p.gone) { this.rest.delete(p); continue; } if (W.crowd.dodge(p, dt, b)) continue; p.sp = 0; if ((p.restT -= dt) < 0) { this.rest.delete(p); W.setArm(p, 0, null); W.crowd.adopt(p); } }
+    for (const p of [...this.rest]) { if (p.gone) { this.rest.delete(p); continue; } if (W.crowd.dodge(p, dt, b) || W.crowd.offRoad(p, dt)) continue; p.sp = 0; if ((p.restT -= dt) < 0) { this.rest.delete(p); W.setArm(p, 0, null); W.crowd.adopt(p); } }
     if (this.job) try { this.jobStep(this.job, dt, b, doors, A); } catch (e) { c.warn('people board', e); this.cancel(); }
     // aboard
     const sway = clamp((b.v || 0) * (b.v || 0) * Math.tan(b.lock || 0) / 5.6 / 9, -.3, .3), surge = clamp(-(b.a || 0) / 12, -.25, .25); this.sw = damp(this.sw || 0, sway, 4, dt); this.su = damp(this.su || 0, surge, 5, dt); const L = this.lu ||= { f: 0, r: 0, vf: 0, vr: 0 }, h = Math.min(dt, .05); L.vf += (-70 * L.f - 8 * L.vf) * h; L.vr += (-70 * L.r - 8 * L.vr) * h; L.f += L.vf * h; L.r += L.vr * h;
@@ -105,7 +115,9 @@ export class Riders {
   getUp(p) { p.tip = 0; p.grab = undefined; const s = (this.A.stand || []).filter(q => !this.taken.has(q) && Math.abs(q.x - this.A.doorRear.x) < 1.2); if (!s.length) return; const W = this.W; this.taken.delete(p.place); p.place = s[0]; this.taken.add(s[0]); p.stands = true; p.up = 1; p.seat = null; W.take(p, 'phone'); W.setArm(p, 0, null); W.setArm(p, 1, null); p.role = 'aisle'; p.pts = [this.aisle(p.bx), this.aisle(s[0].x)]; p.pt = 0; p.pT = 0; p.by = this.aisle(p.bx)[1]; }
   ahead(p) { const h = p.bh - (p.skew || 0), C = Math.cos(h), S = -Math.sin(h); for (const q of this.aboard) if (q !== p && q.role === 'aisle' && Math.abs(q.by - p.by) < .5) { const dx = q.bx - p.bx, dz = q.bz - p.bz, u = dx * C + dz * S; if (u > .05 && u < .55 && Math.abs(-dx * S + dz * C) < .35) return true; } return false; }
   waitStep(p, l, d, dt, b) {
-    const W = this.W, s = l.stop; if (!p.zs || d < 60 && !p.zs2) { p.z = W.z(p.x, p.y); p.zs = true; if (d < 60) p.zs2 = true; } if (W.crowd.dodge(p, dt, b)) { p.back = true; return; }
+    const W = this.W, s = l.stop; if (!p.zs || d < 60 && !p.zs2) { p.z = W.z(p.x, p.y); p.zs = true; if (d < 60) p.zs2 = true; }
+    if (!p.sure && this.loaded(p.hx, p.hy)) { p.sure = true; if (W.road(p.hx, p.hy)) { const q = this.kerbside(p.hx, p.hy), far = d > 45 || !W.seen(p.x, p.y, p.z); p.hx = q[0]; p.hy = q[1]; if (far) { p.x = q[0]; p.y = q[1]; p.z = W.z(p.x, p.y); } else p.back = true; } }   // placed before the ground there had loaded
+    if (W.crowd.dodge(p, dt, b)) { p.back = true; return; }
     if (p.back && d < 16 && Math.abs(b.v) < 2) { p.sp = p.v = 0; return; } if (p.back) { if (W.crowd.goTo(p, p.hx, p.hy, 1, dt, .1)) { p.back = false; } return; } p.sp = p.v = 0; p.h = wrapAngle(p.h + wrapAngle(p.hh - p.h) * Math.min(1, dt * 3));
     const u = (s.x - b.x) * Math.cos(b.h) + (s.y - b.y) * Math.sin(b.h), coming = d < 75 && u > -2 && d > 3; if (coming) { const a = wrapAngle(Math.atan2(b.y - p.y, b.x - p.x) - p.h); p.look = { x: Math.cos(a), z: -Math.sin(a) }; if (d < 55 && !l.hailed && Math.abs(b.v) > 2 && !p.late) { l.hailed = p; } if (l.hailed === p) { const on = d < 52 && d > 9 && Math.abs(b.v) > 1; p.aim = clamp(-a, -.9, .9) * .5; W.setArm(p, 0, on ? 'hail' : p.pocket ? 'pockets' : null); } if (d < 26 && p.pocket !== undefined && W.R() < dt * .4) { W.take(p, 'phone'); if (p.arms[1].want === 'phone' || p.arms[1].want === 'call') W.setArm(p, 1, null); } }
     else if ((p.lookT = (p.lookT ?? W.R() * 9) - dt) < 0) { p.lookT = 3 + W.R() * 9; const a = wrapAngle(s.h + Math.PI - p.h); p.look = W.R() < .45 ? { x: Math.cos(a), z: -Math.sin(a) } : null; }

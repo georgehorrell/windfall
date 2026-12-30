@@ -25,6 +25,13 @@ export class Crowd {
     for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const q of f.get(key(Math.floor(x / 4) + i & 4095, Math.floor(y / 4) + j & 4095)) || []) if ((q[0] - x) ** 2 + (q[1] - y) ** 2 < (q[2] + r) ** 2) return true; return false;
   }
   folk(p, x, y, r = .52) { p ||= {}; for (const q of this.W.people) if (q !== p && !q.inside && !q.gone && q !== p.mate && p !== q.mate && q !== p.dog && q.owner !== p && !q.air && (q.x - x) ** 2 + (q.y - y) ** 2 < r * r) return q; return null; }
+  /* the nearest place to stand off the carriageway, with a little room to the kerb; null when there is none near */
+  footing(x, y, far = 9) { const ok = (x, y) => !this.hard(x, y) && !this.W.road(x + .4, y) && !this.W.road(x - .4, y) && !this.W.road(x, y + .4) && !this.W.road(x, y - .4); for (let r = 0; r <= far; r += .5) for (let i = 0, n = r ? 16 : 1; i < n; i++) { const X = x + Math.cos(i / n * 6.2832) * r, Y = y + Math.sin(i / n * 6.2832) * r; if (ok(X, Y)) return [X, Y]; } return null; }
+  /* nobody lingers in the road: off it by the shortest way. True while walking there */
+  offRoad(p, dt) {
+    if (!p.out) { if ((p.outT = (p.outT ?? this.W.R() * .5) - dt) > 0) return false; p.outT = .5; if (!this.W.road(p.x, p.y)) return false; const q = this.footing(p.x, p.y); if (!q) return false; p.out = [q[0], q[1], 0]; }
+    p.out[2] += dt; if (!this.goTo(p, p.out[0], p.out[1], 1.35, dt, .1) && p.out[2] < 12) return true; p.out = null; if (p.L && p.role === 'walk') { const n = this.line(p.L).nearest(p.x, p.y, p.s, 12); p.s = n.s; p.lat = p.latW = clamp(n.off, -9, 9); p.tick = 0; } return false;
+  }
   /* ---- who is about */
   hourly(h) { const i = Math.floor(h), t = h - i; return HOUR[i] * (1 - t) + HOUR[i + 1] * t; }
   retarget(first) {
@@ -101,12 +108,13 @@ export class Crowd {
     const W = this.W;
     p.tick = .22 + W.R() * .08; const fast = p.vt > 2, at = (d, lat) => { const q = l.at(clamp(p.s + p.dir * d, 0, l.length)); return [q.x - Math.sin(q.h) * lat, q.y + Math.cos(q.h) * lat]; }, base = p.bias, B = W.ctx.state.bus, near = hyp(p.x - B.x, p.y - B.y) < 26 && Math.abs(B.v) > .3; let best = null, bc = 1e9;
     for (const o of [0, .35, -.35, .7, -.7, 1.05, -1.05, 1.5]) { const lat = base + o; let c = Math.abs(o) + Math.abs(lat - p.lat) * .25; if (c >= bc) continue; for (const d of fast ? [1.4, 3] : [.75, 1.6]) { const [x, y] = at(d, lat); if (this.hard(x, y)) { c += 9; break; } if (near && this.beside(x, y, B) < 1.15) c += 2; const f = this.folk(p, x, y, .56); if (f) c += f.role === 'walk' && f.dir === p.dir && Math.abs(f.v) > .3 ? .8 : 3; } if (c < bc) { bc = c; best = lat; } }
-    p.latW = best ?? p.latW; const [x, y] = at(.5, p.latW), f = this.folk(p, x, y, .46); p.vt = bc >= 9 ? 0 : f ? Math.min(p.pace, Math.max(0, f.dir === p.dir ? f.v * .95 : .25)) : p.pace * (p.mate && p.mate.lag ? .7 : 1); p.stuck = p.vt < .1 ? (p.stuck || 0) + .25 : 0; if (p.stuck > 2.6) { p.dir *= -1; p.bias = -p.bias; p.stuck = 0; p.latW = p.bias; }
+    p.latW = best ?? p.latW; if (bc >= 9) for (const lat of [2.2, 3, 3.8, 4.6]) if (!this.hard(...at(.2, lat)) && !this.hard(...at(fast ? 1.4 : .75, lat))) { p.latW = lat; bc = 3; break; }   // this stretch of the line lies in the road: walk further in
+    const [x, y] = at(.5, p.latW), f = this.folk(p, x, y, .46); p.vt = bc >= 9 ? 0 : f ? Math.min(p.pace, Math.max(0, f.dir === p.dir ? f.v * .95 : .25)) : p.pace * (p.mate && p.mate.lag ? .7 : 1); p.stuck = p.vt < .1 ? (p.stuck || 0) + .25 : 0; if (p.stuck > 2.6) { p.dir *= -1; p.bias = -p.bias; p.stuck = 0; p.latW = p.bias; }
     if (p.xcool <= 0 && !p.jog && !p.dog) this.maybeCross(p);
   }
   step(p, dt, b) {
     const W = this.W; if (p.scripted) return; if (this.dodge(p, dt, b)) return; if (p.gawk && p.gawk.stop && p.gawk.wait <= 0 && p.role === 'walk') { p.sp = p.v = damp(p.v || 0, 0, 7, dt); return; } if (p.aware <= 0 && p.look && p.role === 'walk') p.look = null;
-    if (p.role === 'mate') return this.mate(p, dt); if (p.role === 'cross') return this.crossing(p, dt, b);
+    if (p.role !== 'cross' && p.role !== 'mate' && this.offRoad(p, dt)) return; if (p.role === 'mate') return this.mate(p, dt); if (p.role === 'cross') return this.crossing(p, dt, b);
     if (p.role === 'leave') { p.leaveT += dt; p.alpha = clamp(1.6 - p.leaveT * .5, 0, 1); this.goTo(p, p.x + Math.cos(p.h) * 2, p.y + Math.sin(p.h) * 2, .8, dt); if (p.alpha <= 0) this.drop(p); return; }
     if (p.role === 'stand') { p.sp = p.v = 0; p.stay -= dt; if (p.stay < 0 && !p.mate) { W.take(p); W.setArm(p, 1, null); this.adopt(p); } else if (!p.mate && W.R() < dt * .12) p.look = W.R() < .5 ? null : { x: .6, z: W.R() - .5 }; return; }
     const l = this.line(p.L); p.tick -= dt; p.xcool -= dt;
@@ -124,7 +132,8 @@ export class Crowd {
   maybeCross(p) {
     const W = this.W, net = W.ctx.mods.net; p.xcool = .9; if (!net || !net.crossings) return; if (!this.cross) { this.cross = new Map(); for (const c of net.crossings) { const X = -Math.sin(c.h) * c.len / 2, Y = Math.cos(c.h) * c.len / 2; for (const s of [1, -1]) { const k = key(Math.floor((c.x + X * s) / 8) + 9000 & 4095, Math.floor((c.y + Y * s) / 8) + 9000 & 4095); (this.cross.get(k) || this.cross.set(k, []).get(k)).push([c, s, c.x + X * s, c.y + Y * s]); } } }
     const a = Math.floor(p.x / 8) + 9000, b = Math.floor(p.y / 8) + 9000; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const [c, s, x, y] of this.cross.get(key(a + i & 4095, b + j & 4095)) || []) if (hyp(x - p.x, y - p.y) < 3) {
-      p.xcool = 14; if (W.R() > .42) return; const f = (W.R() - .5) * (c.width - .9), ux = -Math.sin(c.h) * s, uy = Math.cos(c.h) * s, ox = Math.cos(c.h) * f, oy = Math.sin(c.h) * f; p.role = 'cross'; p.cross = { c, ax: x + ux * .95 + ox, ay: y + uy * .95 + oy, bx: c.x - ux * (c.len / 2 + 1.1) + ox, by: c.y - uy * (c.len / 2 + 1.1) + oy, on: false, t: 0, at: false }; return;
+      p.xcool = 14; if (W.R() > .42) return; const f = (W.R() - .5) * (c.width - .9), ux = -Math.sin(c.h) * s, uy = Math.cos(c.h) * s, ox = Math.cos(c.h) * f, oy = Math.sin(c.h) * f; const edge = (k, o) => { for (let d = o; d < o + 3; d += .5) { const X = c.x + k * ux * (c.len / 2 + d) + ox, Y = c.y + k * uy * (c.len / 2 + d) + oy; if (!W.road(X, Y)) return [X, Y]; } return null; }, A = edge(1, .95), B = edge(-1, 1.1); if (!A || !B) return;   // both ends off the carriageway, or not at all
+      p.role = 'cross'; p.cross = { c, ax: A[0], ay: A[1], bx: B[0], by: B[1], on: false, t: 0, at: false }; return;
     }
   }
   /* on a crossing and not yet in front of the bus: let it go by if its driver could no longer stop, or it is just pulling away */
@@ -147,6 +156,6 @@ export class Crowd {
       const st = c.kind === 'signal' && c.state ? c.state() : 'g'; X.hold = (X.hold || 0) + dt; if (X.hold > .7 && (c.kind === 'signal' ? st === 'g' : true) && this.clear(c, b, X)) { X.on = true; X.t = 0; p.look = null; } else if (X.t > 60 || Math.abs(b.v) < .15 && !this.gives(X, b) && (X.shut = (X.shut || 0) + dt) > 5) { p.role = 'walk'; p.look = null; p.xcool = 20; this.adopt(p); } return;
     }
     if (this.yields(p, X, b)) { X.t -= dt; X.wait = true; p.sp = p.v = 0; const a = wrapAngle(Math.atan2(b.y - p.y, b.x - p.x) - p.h); p.look = { x: Math.cos(a), z: -Math.sin(a) }; return; } if (X.wait) { X.wait = false; p.look = null; }
-    const st = c.kind === 'signal' && c.state ? c.state() : 'g'; if (this.goTo(p, X.bx, X.by, Math.max(1.15, p.pace) * (st !== 'g' ? 1.35 : 1.05), dt, .15) || X.t > 25) { p.cross = null; this.adopt(p); p.xcool = 25; }
+    const st = c.kind === 'signal' && c.state ? c.state() : 'g'; if (this.goTo(p, X.bx, X.by, Math.max(1.15, p.pace) * (st !== 'g' ? 1.35 : 1.05), dt, .15) || X.t > Math.max(25, c.len / .8)) { p.cross = null; this.adopt(p); p.xcool = 25; }
   }
 }
