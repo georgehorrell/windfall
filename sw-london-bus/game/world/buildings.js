@@ -18,6 +18,7 @@ function arrays(alb, nrm, n, m) {
   const mk = (d, s, f, an) => { const t = new THREE.DataArrayTexture(d, s, s, LAYERS); t.format = f; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = an; t.needsUpdate = true; return t; };
   const a = mk(A, n, THREE.RGBAFormat, 6); a.colorSpace = THREE.SRGBColorSpace; return [a, mk(N, m, THREE.RGFormat, 4)];
 }
+const SHOPDAY = 7;   // lamps in shop windows by day, from street photographs: the displays read clearly against the pavement
 export async function create(ctx) {
   const low = ctx.quality.tier === 0, n = low ? 256 : 512, m = ctx.quality.tier > 1 ? 512 : 256, B = 'assets/buildings/';
   const [alb, nrm, sg, dp] = await Promise.all([pixels(B + 'albedo.webp', n, n * LAYERS), pixels(B + 'nrm.webp', n, n * LAYERS), pixels(B + 'signs.webp', 1024, 3072), pixels(B + 'display.webp', 1024, 2048)]);
@@ -66,7 +67,7 @@ export async function create(ctx) {
     update(dt, time) {
       const e = ctx.state.env, h = e.hour, n = e.night || 0; U.uWet.value = e.wet || 0; U.uTime.value = time; U.uNight.value = n;
       const dull = e.weather === 'clear' ? 0 : .12, late = h > 22.5 || h < 5.5 ? .16 : h > 21 ? .42 : h > 15.5 ? .62 : h < 8.5 ? .4 : .12;
-      const Lt = ctx.mods.light, gl = Lt && Lt.glow; U.uGW.value = gl && gl.window !== undefined ? gl.window : .1 + n * .6; U.uGS.value = gl && gl.shop !== undefined ? gl.shop : .2 + n * .8; U.uOn.value = Lt && Lt.on !== undefined ? Lt.on : n;
+      const Lt = ctx.mods.light, gl = Lt && Lt.glow; U.uGW.value = gl && gl.window !== undefined ? gl.window : .1 + n * .6; U.uGS.value = gl && gl.shop !== undefined ? gl.shop : .2 + n * .8; U.uGS.value *= 1 + SHOPDAY * (1 - n) ** 3; U.uOn.value = Lt && Lt.on !== undefined ? Lt.on : n;
       U.uLit.value = Math.max(dull, Math.min(1, n * 1.4 + (h > 15.4 && h < 22 ? .12 : 0)) * late); U.uShop.value = h > 6.8 && h < 18.6 ? .95 : h >= 18.6 && h < 23 ? .55 : .22;
     },
   };

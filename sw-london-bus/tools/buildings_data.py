@@ -62,6 +62,9 @@ _f = os.path.join(ROOT, 'tools/survey/lidar.json.gz'); LASER = json.load(gzip.op
 # footprints along the 33 in Barnes, which the source has none of; "shop" marks the ones the map calls shops
 _g = os.path.join(ROOT, 'tools/survey/lidar_barnes.json.gz')
 if os.path.exists(_g): LASER['missing'] += json.load(gzip.open(_g))['missing']
+# houses that stand in the laser heights and the aerial photographs, but in neither map: outlines traced from the laser heights beside the 285, 33 and R68
+_h = os.path.join(ROOT, 'tools/survey/lidar_gaps.json.gz')
+if os.path.exists(_h): LASER['missing'] += json.load(gzip.open(_h))['missing']
 SHOPSRC = set()
 NOTTHERE = {'w981521808'}                                    # forecourt block that the street photographs do not show
 for _b in (b for b in LASER['missing'] if b['id'] not in NOTTHERE): _c = B['cells'].setdefault(_b['cell'], []); SHOPSRC.update({(_b['cell'], len(_c))} if _b.get('shop') else ()); ADDED.add((_b['cell'], len(_c))); _c.append(_b['parts'])
