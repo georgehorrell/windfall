@@ -38,13 +38,13 @@ export function createMenu(ctx, act) {
   function move(d) {
     const list = F(); if (!list.length) return; if (!at || !list.includes(at)) return focus(list[0]);
     if ((d === 'left' || d === 'right') && at.adjust) { at.adjust(d === 'right' ? 1 : -1); click('move'); return; }
+    if (at.adjust) { const e = list[list.indexOf(at) + (d === 'down' ? 1 : -1)]; if (e) { focus(e); click('move'); } return; }      // left and right change a row, so up and down go through all of them in reading order, both columns, and on to the button beside the list
     const a = at.getBoundingClientRect(), h = d === 'left' || d === 'right', sg = d === 'right' || d === 'down' ? 1 : -1; let best = null, bs = 1e9;
     for (const e of list) if (e !== at) {
       const r = e.getBoundingClientRect(), main = h ? (sg > 0 ? r.left - a.right : a.left - r.right) : (sg > 0 ? r.top - a.bottom : a.top - r.bottom); if (main < -6) continue;
       const lo = h ? Math.max(a.top, r.top) - Math.min(a.bottom, r.bottom) : Math.max(a.left, r.left) - Math.min(a.right, r.right), side = Math.max(0, lo); if (h && side > 0) continue;
       const q = Math.max(0, main) + side * 2.2 + (h ? 0 : Math.abs(r.left - a.left) * .05); if (q < bs) { bs = q; best = e; }
     }
-    if (!best && at.adjust && !h) best = list[list.indexOf(at) + sg];      // a row can't be left sideways: below the last one comes the button beside the list
     if (best) { focus(best); click('move'); }
   }
   input.captures.unshift((n, repeat) => {
