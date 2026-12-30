@@ -10,7 +10,7 @@ const KINDS = [
   [3, 3.6, .86, .5, 1.02, .99, .93],         // town paving
   [1, 2.3, .95, .8, .8, .8, .82],          // tarmac footway
   [4, 1.05, .9, 1.0, 1.0, 1.0, 1.0],       // block paviors
-  [0, 1.1, .97, 1.4, 1.9, 1.7, 1.35],      // gravel
+  [0, 1.1, .97, 1.4, 1.42, 1.3, 1.08],      // gravel
   [5, 1.7, .95, .9, .82, .8, .86],        // lawn
   [5, 2.3, .97, 1.0, .92, .84, .8],        // rough grass
   [7, 2.2, .97, 1.0, .9, .85, .8],         // earth
@@ -26,6 +26,7 @@ const GAIN = [.45, .45, 0, .95, .95, .6], MEAN = [[.1653, .18], [.1551, .078], [
 const T2 = KINDS.map((k, i) => { const c = GAIN[i] || 0, [m, v] = MEAN[k[0]] || [1, 0], n = 1 / (1 + c * v); return `vec2(${((1 - c) * n).toFixed(4)},${(c / m * n).toFixed(4)})`; }).join(',');
 const inject = (s, at, code, before) => s.replace(`#include <${at}>`, before ? code + `\n#include <${at}>` : `#include <${at}>\n` + code);
 
+const SHEEN = '.85';                                                    // share of the dry shine against the sun taken from hard surfaces
 export function shadeGround(m, U, field) {
   const F = m.userData.field = { value: field }; m.roughness = 1; m.metalness = 0; m.defines.FX_WET = 1;
   m.onBeforeCompile = s => {
@@ -41,7 +42,7 @@ vUvw = vec4(gq, gp); vG = vec4(gk.x, gk.z / 255., t0.x, t0.w); vCell = vec2(posi
     s.fragmentShader = inject(s.fragmentShader, 'common', `
 uniform highp sampler2DArray uAlb; uniform highp sampler2DArray uNrm; uniform sampler2D uNoise, uField; uniform float uWet, uRain, uTime, uNight;
 varying vec4 vG; varying vec3 vT; varying vec4 vUvw; varying vec2 vCell; varying vec3 vRot; varying float vRough0; varying float vScale; varying vec2 vCon;
-float gRough; vec3 gN; float gFlat;`)
+float gRough; vec3 gN; float gFlat; float gSoft, gBlade;`)
       .replace('#include <map_fragment>', `
 { float k = floor(vG.x + .5), L = floor(vG.z + .5); vec2 w = vUvw.zw, uv = vUvw.xy * vScale; bool road = k < 1.5, grass = k > 7.5 && k < 10.5;
   vec4 f = texture2D(uField, vCell); float d = (f.r * 255. - 128.) / 16., wear = f.g * 2. - 1.; float leaf = f.b;
@@ -64,8 +65,9 @@ float gRough; vec3 gN; float gFlat;`)
   }
   if (abs(k - 2.) < .5) { float s = abs(fract(vUvw.x / .915) - .5); a *= mix(.35, 1., (1. - smoothstep(.485, .5, s))); float h = fract(sin(floor(vUvw.x / .915) * 12.98) * 437.5); a *= (.82 + .3 * h) * vec3(.97, 1., 1.04); if (vRot.z > .5) a *= .8; }
   // fallen leaves
+  gBlade = grass && k < 9.5 ? 1. : 0.; gSoft = grass ? 1. : 0.;
   float ld = leaf * .85 + (road ? (1. - smoothstep(.05, .7, d)) * (.12 + leaf * .7) : grass ? .1 + leaf * .25 : leaf * .08) + (n2.a - .5) * .5 * step(.02, leaf);
-  if (ld > .06 && vRot.z < .5 && k < 12.5) { vec2 lu = w / 1.35; float op = texture(uNrm, vec3(lu, 6.)).b, cut = 1. - texture2D(uNoise, w * .31).r * ld * 1.5; float q = smoothstep(cut, cut + .12, op); vec3 lc = texture(uAlb, vec3(lu, 6.)).rgb * vec3(.62, .62, .42); a = mix(a, lc * (.5 + .7 * n2.b), q); ro = mix(ro, .85, q); nk = mix(nk, .3, q); }
+  if (ld > .06 && vRot.z < .5 && k < 12.5) { vec2 lu = w / 1.35; float op = texture(uNrm, vec3(lu, 6.)).b, cut = 1. - texture2D(uNoise, w * .31).r * ld * 1.5; float q = smoothstep(cut, cut + .12, op); vec3 lc = texture(uAlb, vec3(lu, 6.)).rgb * vec3(.62, .62, .42); a = mix(a, lc * (.5 + .7 * n2.b), q); ro = mix(ro, .85, q); nk = mix(nk, .3, q); gSoft = max(gSoft, q); gBlade *= 1. - q; }
   // rain: dark, glossy, then standing water where it cannot drain
   float por = road ? .5 : grass ? .72 : .55; a *= mix(1., por, uWet); ro = mix(ro, ro * (road ? .52 : grass ? .8 : .66), uWet);
   gFlat = 0.;
@@ -76,10 +78,17 @@ float gRough; vec3 gN; float gFlat;`)
   gN = vec3(nx.x * vRot.x - nx.y * vRot.y, 0., -(nx.x * vRot.y + nx.y * vRot.x));
   diffuseColor.rgb = max(a, vec3(.004)); }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gRough;')
-      .replace('#include <normal_fragment_maps>', 'normal = normalize(normal + (viewMatrix * vec4(gN, 0.)).xyz);');
+      .replace('#include <normal_fragment_maps>', 'normal = normalize(normal + (viewMatrix * vec4(gN, 0.)).xyz);')
+      /* Dry ground seen against a low sun. At grazing angles the direct shine of these smooth normals runs to full strength and turned lawns to sand. Blades and leaves scatter it: grass goes brighter and yellower instead;
+         tarmac and slabs keep the pale sheen photographs show, at about SHEEN of its strength. Wet ground is left alone. */
+      .replace('#include <aomap_fragment>', `#include <aomap_fragment>
+#if NUM_DIR_LIGHTS > 0
+{ float ag = 1. - smoothstep(-.8, .2, dot(geometryViewDir, directionalLights[0].direction)), dry = 1. - smoothstep(.05, .5, uWet);
+  reflectedLight.directSpecular *= 1. - ag * dry * mix(${SHEEN}, .96, gSoft); reflectedLight.directDiffuse *= 1. + ag * dry * gBlade * vec3(.5, .4, .05); }
+#endif`);
     m.userData.shader = s;
   };
-  m.customProgramCacheKey = () => 'ground3'; return m;
+  m.customProgramCacheKey = () => 'ground4'; return m;
 }
 
 /* mode: 0 white, 1 yellow, 2 patch, 3 tar, 4 cover, 5 round cover, 6 gully, 7 buff blisters, 8 red blisters, 9 buff surfacing, 10 stud */
@@ -91,6 +100,10 @@ export async function shadeDecals(ctx, U) {
 vec3 gw = (modelMatrix * vec4(position, 1.)).xyz; vW = vec2(gw.x, -gw.z); vD = vec4(dk.x, dk.y / 255., dk.z / 255., floor(dk.w / 32.) / 7.);`);
     s.fragmentShader = inject(s.fragmentShader, 'common', `
 uniform highp sampler2DArray uAlb, uNrm; uniform sampler2D uNoise, uIron; uniform float uWet; varying vec4 vD; varying vec2 vW; float gRough;`)
+      .replace('#include <aomap_fragment>', `#include <aomap_fragment>
+#if NUM_DIR_LIGHTS > 0
+{ float ag = 1. - smoothstep(-.8, .2, dot(geometryViewDir, directionalLights[0].direction)); reflectedLight.directSpecular *= 1. - ag * (1. - smoothstep(.05, .5, uWet)) * (vD.x < .5 ? .3 : vD.x < 1.5 ? .7 : ${SHEEN}); }
+#endif`)
       .replace('#include <map_fragment>', `
 { float k = floor(vD.x + .5); vec4 n1 = texture2D(uNoise, vW * .11), n2 = texture2D(uNoise, vW * .9); vec3 a = vec3(1.), g = texture(uAlb, vec3(vW / 1.9, 0.)).rgb; float al = 1., ro = .7, r = vD.w;
   if (k < 1.5) {                                                         // thermoplastic: cracked, scuffed, thin over the stones
@@ -105,7 +118,7 @@ uniform highp sampler2DArray uAlb, uNrm; uniform sampler2D uNoise, uIron; unifor
   gRough = clamp(ro, .06, 1.); diffuseColor = vec4(a, al); }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gRough;');
   };
-  m.customProgramCacheKey = () => 'grounddecal2'; return m;
+  m.customProgramCacheKey = () => 'grounddecal3'; return m;
 }
 
 export function shadeWater(m, U) {
