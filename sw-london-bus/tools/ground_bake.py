@@ -47,6 +47,7 @@ def jogs(ring,step=.05,win=1.,q=.1):
             if abs(off[i])>o[-1][2]: o[-1]=(p[0],p[1],abs(off[i]))
         else: o.append((p[0],p[1],abs(off[i])))
     return o
+SPOTS=[(3045.2,4203.7),(2950.4,4206.8),(2216.,3906.1),(3360.,5172.),(3661.4,4871.8),(2079.2,3845.4),(-164.4,1032.8),(3394.7,5399.9),(1817.7,3257.8),(154.6,-293.8),(51.,442.9)]
 def ease(S):
     """the kerb line drawn as a long hand would: small steps and burrs averaged out over a couple of metres, real corners left as they are"""
     from scipy.ndimage import gaussian_filter1d
@@ -56,7 +57,11 @@ def ease(S):
         c=shapely.get_coordinates(shapely.line_interpolate_point(g,np.arange(n)*g.length/n)); z=gaussian_filter1d(c,min(10.,n/40),axis=0,mode='wrap'); wide=gaussian_filter1d(c,8.,axis=0,mode='wrap')
         t=np.roll(wide,-8,0)-np.roll(wide,8,0); t=np.arctan2(t[:,1],t[:,0]); d=np.abs(np.angle(np.exp(1j*(np.roll(t,-10)-np.roll(t,10)))))     # turn within 4 m
         k=np.clip((.42-d)/.2,0,1); k=gaussian_filter1d(np.minimum.reduce([np.roll(k,j) for j in(-9,-6,-3,0,3,6,9)]),4.,mode='wrap'); m=z-c; h=np.hypot(*m.T); m*=np.minimum(1,.3/np.maximum(h,1e-6))[:,None]
-        return c+m*k[:,None]
+        c=c+m*k[:,None]
+        for x,y in SPOTS:                                        # blunt ends of patches that tools/ground_jogs.py found: drawn over seven metres instead
+            q=np.hypot(c[:,0]-x,c[:,1]-y)
+            if q.min()<1.5: w=np.clip((7.5-q)/4,0,1); w=w*w*(3-2*w); z=gaussian_filter1d(c,min(11.,n/20),axis=0,mode='wrap')-c; h=np.hypot(*z.T); c=c+z*(np.minimum(1,.35/np.maximum(h,1e-6))*w)[:,None]
+        return c
     out=[]
     for p in polys(S):
         q=Polygon(ring(p.exterior.coords),[ring(h.coords) for h in p.interiors])

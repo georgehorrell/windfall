@@ -179,7 +179,7 @@ export class Sim {
   plan() {
     this._due = undefined;
     const b = this.bus, D = this.env.route, out = this.sweep = []; if (!b || b.atStop && b.v < .3 || b.idle > 7 && b.v < .12 && !b.pullOut) return; const v0 = Math.max(0, b.v), go = Math.max(v0, 2.2), look = clamp(16 + v0 * 4.2, 20, 48);
-    const add = (o, d) => { o.d = d; o.t = v0 > 2.2 ? d / v0 : d < 1 ? 0 : d / (v0 * .5 + go * .5); o.c = Math.cos(o.h); o.q = Math.sin(o.h); o.len = b.len; o.wid = b.wid; out.push(o); };
+    const add = (o, d) => { o.d = d; o.t = v0 > 2.2 ? v0 > 9 ? d / v0 : (Math.sqrt(v0 * v0 + 1.8 * d) - v0) / .9 : d < 1 ? 0 : d / (v0 * .5 + go * .5); o.c = Math.cos(o.h); o.q = Math.sin(o.h); o.len = b.len; o.wid = b.wid; out.push(o); };
     let on = false; if (D) { const n = D.nearest(b.rx ?? b.x, b.ry ?? b.y, b.s, 40); on = Math.abs(n.off) < 4.5 && Math.cos(D.smoothHeading(n.s) - b.h) > .75;
       if (on) { let end = look; for (const v of this.v) { if ((v.x - b.x) ** 2 + (v.y - b.y) ** 2 > 2500 || v.v > 1 || Math.cos(v.h - b.h) < .3) continue; const m = D.nearest(v.x, v.y, n.s + 20, 32); if (Math.abs(m.off - n.off) < 1.7 && m.s > n.s && Math.cos(v.h - D.smoothHeading(m.s)) > .7) end = Math.min(end, Math.max(0, m.s - v.len / 2 - n.s - b.len / 2)); } const g = this.env.busStop ? this.env.busStop(n.s) : 1e9; end = Math.min(end, Math.max(0, g)); const he = wrapAngle(b.h - busPose(D, n.s, 0, b, V5).h); for (let d = 0; d <= end; d += 1.6) { const o = busPose(D, n.s + d, n.off * Math.exp(-d / 12), b, {}), e = he * Math.exp(-d / 9), mid = b.mid || 0; o.x += (Math.cos(o.h + e) - Math.cos(o.h)) * mid; o.y += (Math.sin(o.h + e) - Math.sin(o.h)) * mid; o.h += e; add(o, d); } } }
     // and where the wheels are pointing right now, in case the driver has other ideas
@@ -197,7 +197,8 @@ export class Sim {
     if (same > -.3 && v.lane.kind === 'turn' && (b.idle || 0) > 1.5 && fwd > (b.len + v.len) / 2 - .6) return 1e9;      // already in the junction ahead of a standing bus: clear it
     if (this.followed(v)) return 1e9;                                    // drive on, however wide the bus swings
     let inNow = null; for (const r of sw) if ((r.x - v.x) ** 2 + (r.y - v.y) ** 2 < 90 && sat(v, r, SA).d > -.12) { inNow = r; v.deep = SA.d; break; }
-    if (inNow) { const a = Math.cos(v.h - inNow.h); v.inWay = a < -.3 ? 2 : 1; const off = -(v.x - inNow.x) * inNow.q + (v.y - inNow.y) * inNow.c; if (a > .5) { if (same > .6 && side < 1.9 && fwd > (b.len + v.len) / 2 - .6 && b.v < 5) return 1e9; if (fwd > 1.5 && v.v > Math.max(.8, b.v - 1.5) && !(v.lead && v.lead !== b && v.gap < 4)) return 1e9; if (v.two === 1 && fwd > 0 || b.v < (Math.abs(off) < 1.25 ? 2 : .5) && fwd > (b.len + v.len) / 2 - .6) return 1e9; if (Math.abs(off) < 1.25 && (v.v > .3 || fwd > b.len / 2 + v.len / 2 + 4)) return 1e9; v.inWay = 0; return fwd > b.len / 2 + v.len / 2 + 14 && v.v > b.v ? 1e9 : 0; } if (a >= -.3) { const idle = b.v < .3 && (b.idle || 0) > 2.5, away = (v.x - inNow.x) * c + (v.y - inNow.y) * s > .5; if (idle || away || v.deep > .6 && v.v > .8 && inNow.t > 1 || v.deep > 1.4 && inNow.t > 2.5) return 1e9; v.inWay = 0; return 0; } }
+    // (inWay 3: side by side in the next lane, so roll on and edge away)
+    if (inNow) { const a = Math.cos(v.h - inNow.h); v.inWay = a < -.3 ? 2 : 1; const off = -(v.x - inNow.x) * inNow.q + (v.y - inNow.y) * inNow.c; if (a > .5) { if (same > .6 && side < 1.9 && fwd > (b.len + v.len) / 2 - .6 && b.v < 5) return 1e9; if (fwd > 1.5 && v.v > Math.max(.8, b.v - 1.5) && !(v.lead && v.lead !== b && v.gap < 4)) return 1e9; if (v.two === 1 && fwd > 0 || b.v < (Math.abs(off) < 1.25 ? 2 : .5) && fwd > (b.len + v.len) / 2 - .6) return 1e9; if (Math.abs(off) < 1.25 && (v.v > .3 || fwd > b.len / 2 + v.len / 2 + 4)) return 1e9; if (Math.abs(off) > 1.25 && v.deep < .06 && !v.shift && !v.tk) { this.sides(v); const r = off > 0 ? Math.min(.6, v.hi - v.bias) : Math.max(-.6, v.lo - v.bias); if (Math.abs(r) > .15 && r * off > 0) { v.inWay = 3; v.gr = 1; v.latT = v.bias + r; return 1e9; } } v.inWay = 0; return fwd > b.len / 2 + v.len / 2 + 14 && v.v > b.v ? 1e9 : 0; } if (a >= -.3) { const idle = b.v < .3 && (b.idle || 0) > 2.5, away = (v.x - inNow.x) * c + (v.y - inNow.y) * s > .5; if (idle || away || v.deep > .6 && v.v > .8 && inNow.t > 1 || v.deep > 1.4 && inNow.t > 2.5) return 1e9; v.inWay = 0; return 0; } }
     let q0 = -1, q1 = 0, tb = 1e9, along = 0; const m = v.wid / 2 + (v.two === 1 ? .55 : .38);
     for (let j = 0; j < n; j++) { const x = pts[3 * j], y = pts[3 * j + 1], q = pts[3 * j + 2]; let h = false; for (const r of sw) { if ((r.x - x) ** 2 + (r.y - y) ** 2 > 60 || !inRect(r, x, y, m)) continue; h = true; tb = Math.min(tb, r.t); if (q0 < 0) { const i = j < n - 1 ? j : j - 1; along = Math.cos(Math.atan2(pts[3 * i + 4] - pts[3 * i + 1], pts[3 * i + 3] - pts[3 * i]) - r.h); } break; } if (h) { if (q0 < 0) q0 = q; q1 = q; } else if (q0 >= 0) break; }
     if (q0 < 0) return 1e9; const D = q0 - nose, vv = Math.max(v.v, 1.2), tIn = Math.max(0, D) / vv, tOut = (Math.max(0, q1 + nose)) / Math.max(v.v + 1, 3);
@@ -229,7 +230,8 @@ export class Sim {
   held(v, dt) { v.v = 0; v.a = 0; v.still += dt; v.brake = true; }
 
   drive(v, dt, bus) {
-    v.t += dt; if (v.rev) { v.rev = Math.min(v.rev, Math.max(0, this.behind(v, 16))); v.v = damp(v.v, v.rev > 1 ? -1.3 : -.5, 2, dt); v.a = 0; v.brake = false; v.rev += v.v * dt; v.still = 0; if (v.rev <= 0) { v.rev = 0; v.v = 0; if (v.forBus) { v.forBus = false; v.stay = this.time + 14; } if (v.lead && v.lead.lane) { v.tk = null; v.lead.tk = null; } } this.move(v, v.v * (dt - v.lazy), dt - v.lazy); return; }
+    v.t += dt; if (v.meet) this.meeting(v, dt);
+    if (v.rev) { v.rev = Math.min(v.rev, Math.max(0, this.behind(v, 16))); v.v = damp(v.v, v.rev > 1 ? -1.3 : -.5, 2, dt); v.a = 0; v.brake = false; v.rev += v.v * dt; v.still = 0; if (v.rev <= 0) { v.rev = 0; v.v = 0; if (v.forBus) { v.forBus = false; v.stay = this.time + 14; } if (v.lead && v.lead.lane) { v.tk = null; v.lead.tk = null; } } this.move(v, v.v * (dt - v.lazy), dt - v.lazy); return; }
     this.extend(v); const lane = v.lane, N = this.net.lanes; let A = v.acc, stop = 1e9, why = '';
     // ---- speed wanted: limit and bends ahead
     let lim = Math.min(lane.limit * MPH * v.pf, v.top || 99), vc = 99; { let d = -v.s, l = lane, k = 0; const see = 6 + v.v * v.v / 3; for (;;) { const c = l._cap || caps(l), i0 = Math.max(0, Math.floor(-d / 5)); for (let i = i0; i < c.length; i++) { const q = Math.max(0, d + i * 5); if (q > see) break; vc = Math.min(vc, Math.sqrt(c[i] * c[i] * 1.02 + 2 * 1.3 * q)); } d += l._len; if (d > see || k >= v.path.length) break; l = v.path[k++]; } }
@@ -370,10 +372,23 @@ export class Sim {
   /* nose to nose all the same: the one with room behind backs off, then both tuck in */
   behind(v, most = 9) {
     const c = Math.cos(v.h), s = Math.sin(v.h); let free = Math.min(most, v.s + (v.hist[0] ? v.hist[0]._len || 0 : 0) - v.wb / 2 - .5); const all = this.hash.near(v.x - c * (most - 2), v.y - s * (most - 2), most + 4, []); if (this.env.parked) for (const o of this.env.parked(v.x - c * (most - 2), v.y - s * (most - 2), most + 4)) all.push(o); if (this.bus) all.push(this.bus);
-    for (const o of all) { if (o === v) continue; const dx = o.x - v.x, dy = o.y - v.y, f = -(dx * c + dy * s), l = Math.abs(-dx * s + dy * c); if (f > 0 && l < (o.wid + v.wid) / 2 + .4) free = Math.min(free, f - (o.len + v.len) / 2 - 1.2); }
+    for (const o of all) { if (o === v || o === v.lead && o !== this.bus) continue; const dx = o.x - v.x, dy = o.y - v.y, f = -(dx * c + dy * s), l = Math.abs(-dx * s + dy * c); if (f > 0 && l < (o.wid + v.wid) / 2 + .4) free = Math.min(free, f - (o.len + v.len) / 2 - 1.2); }
     for (const o of this.people || _none) { const dx = o.x - v.x, dy = o.y - v.y, f = -(dx * c + dy * s); if (f > 0 && f < 12 && Math.abs(-dx * s + dy * c) < 2) return 0; } return free;
   }
   backOff(v, most = 9, bus) { if (v.rev || !bus && v.lane.kind !== 'road' || !bus && v.s < 6 || v.revs > (bus ? 8 : 2)) return false; const free = this.behind(v, most); if (free < (bus ? 1.6 : 3)) return false; v.rev = free; v.revs = (v.revs || 0) + 1; v.still = 0; return true; }
+  /* a vehicle that met the bus nose to nose and is let go: s metres along lane, lat to the left of it, somewhere to reverse to */
+  release(v, lat) {
+    let l = v.lane, d = v.s; while (d < 45 && l) { const t = (l.prev || _none).map(id => this.net.lanes.get(id)).filter(q => q && this.net.lanes.get(q.from)).sort((a, b) => (b.turn === 's') - (a.turn === 's') || !!b.route - !!a.route)[0]; if (!t) break; const r = this.net.lanes.get(t.from); caps(t); caps(r); v.hist.push(t, r); d += t._len + r._len; l = r; }
+    v.prevLane = v.hist[0]; v.lat = lat; v.latT = v.bias; if (lat < -1.2) { v.latR = lat; v.revs = -6; v.meet = true; this.hash.add(v); this.backOff(v, 20, true); }
+  }
+  /* let go after meeting the bus: until it is back on its own side it reverses whenever somebody faces it, and those close behind make room */
+  meeting(v, dt) {
+    if (v.lat > -.4 && !v.rev || v.t > 90) { v.meet = false; return; }
+    v.mt = (v.mt || 0) - dt; if (v.mt > 0) return;
+    if (v.rev) { if (v.byT > this.time - .3 && v.by && v.by.lane && !v.by.rev && !v.by.scripted) { this.makeWay(v.by); v.by.forBus = false; v.mt = 1; } return; }
+    if (v.v > .3) return; const c = Math.cos(v.h), s = Math.sin(v.h), near = this.hash.near(v.x + c * 12, v.y + s * 12, 18, []); if (this.bus) near.push(this.bus);
+    if (near.some(o => { if (o === v || Math.cos(o.h - v.h) > -.3) return false; const dx = o.x - v.x, dy = o.y - v.y, a = dx * c + dy * s; return a > 0 && a < 26 && Math.abs(dy * c - dx * s) < 2.6; })) { this.makeWay(v); v.forBus = false; v.mt = 1; }
+  }
   pinned(v) {                                                         // beside or across the nose of a bus that wants to go, and neither can
     const b = this.bus; if (!b || v.rev || v.wave > this.time || v.two === 1 || b.atStop || !((b.idle || 0) > 2) || !(v.lead === b || v.byBus > this.time - 1)) return false; if (Math.cos(b.h - v.h) > .7 && !(v.byBus > this.time - 1)) return false;
     return (this._due ??= this.env.busStop ? this.env.busStop(b.s) : 1e9) > 4;

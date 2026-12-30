@@ -35,6 +35,8 @@ def centre(x,y):
     for a,b,r,k in CENTRES:
         if (x-a)**2+(y-b)**2<r*r: return k
 class Edge: pass
+def head1(Q,i):
+    a,b=Q[max(0,i-1)],Q[min(len(Q)-1,i+1)]; return math.atan2(b[1]-a[1],b[0]-a[0])
 class Net:
     def __init__(N):
         N.W=W=World(); ND.junctions(W); N.D=load('game/data/drives.json.gz')
@@ -349,6 +351,50 @@ class Net:
             q=p+l*sd*(w/2+1)+f*o[:,None]*.6; X+=q[:,0].tolist(); Y+=q[:,1].tolist()
         v=N.f(X,Y)[0]; b=N.b(X,Y); k=len(o); g=[(v[i:i+k]<-.4).all() for i in(0,k)]
         return (all(g) or half and any(g)) and (b>.1).mean()>.7   # half: one carriageway of a divided road
+    def aside(N,car=.925,want=.6,top=1.3,ease=16.):
+        """lanes beside the path of a bus are moved over towards their own kerb until a car in them clears it, the lanes before and after along with them; run the bus drives first"""
+        from net_beside import beside,kind; from net_drives import swept
+        def fine(P): g=LineString(P); return shapely.get_coordinates(shapely.line_interpolate_point(g,np.linspace(0,g.length,max(2,int(math.ceil(g.length))+1))))
+        P0=[fine(l['P']) for l in N.lane]; G=[P.copy() for P in P0]; HH=[np.unwrap(np.arctan2(*np.gradient(P,axis=0).T[::-1])) for P in P0]; LF=[np.c_[-np.sin(h),np.cos(h)] for h in HH]; amt=[np.zeros(len(P)) for P in P0]
+        D=load('game/data/drives.json.gz'); R=[]
+        for r in D.values(): S,Q,H=swept(r['line']); R.append((S,Q,H))
+        T=STRtree([LineString(P) for P in P0]); near=collections.defaultdict(list)
+        for ri,(S,Q,H) in enumerate(R):
+            for a in range(0,len(S),50):
+                u=shapely.union_all(S[a:a+60])
+                for j in T.query(u.buffer(car+want+.1)): near[int(j),ri].append(a)
+        jobs=[]
+        for (j,ri),A in near.items():
+            S,Q,H=R[ri]; c=sorted(A); run=[[c[0],c[0]]]
+            for a in c[1:]: (run[-1].__setitem__(1,a) if a-run[-1][1]<=100 else run.append([a,a]))
+            for a0,a1 in run: a0=max(0,a0-10); a1=min(len(Q),a1+80); jobs.append((j,Q[a0:a1],H[a0:a1],shapely.union_all(S[a0:a1])))
+        for it in range(3):
+            need=[]
+            for j,Q,H,u in jobs:
+                i,lat,par,same,nr=beside(Q,H,G[j]); m=par&nr
+                if m.sum()<2 or kind(lat,same,m)!='beside': continue
+                c=shapely.distance(shapely.points(G[j]),u)-car; z=m&(c<want)&(np.abs(lat)>.9)
+                for x in np.where(z)[0]: sg=np.sign(lat[x]*math.cos(HH[j][x]-head1(Q,i[x]))); need.append((*G[j][x],HH[j][x],sg*(want-c[x])))
+            if not need: break
+            M=np.array(need); K=shapely.STRtree(shapely.points(M[:,:2])); add=[None]*len(G)
+            for j,P in enumerate(G):
+                q=K.query(LineString(P).buffer(ease))
+                if not len(q): continue
+                d=M[q][None,:,:2]-P[:,None]; f=np.c_[np.cos(HH[j]),np.sin(HH[j])]; al=np.abs((d*f[:,None]).sum(2)); la=np.abs((d*LF[j][:,None]).sum(2)); ok=(la<1.1)&(np.cos(M[q][None,:,2]-HH[j][:,None])>.9)&(al<ease)
+                v=M[q][None,:,3]*ok*(.5+.5*np.cos(np.pi*np.minimum(al/ease,1))); add[j]=np.clip(v.max(1),0,None)+np.clip(v.min(1),None,0)
+            for j,v in enumerate(add):
+                if v is None or not np.abs(v).max()>.03: continue
+                amt[j]=np.clip(amt[j]+v,-top,top); s=np.sign(amt[j]); hi=np.zeros(len(s)); base=N.f(*P0[j].T)[0]; live=np.ones(len(s),bool)
+                for t in np.arange(.1,top+.01,.1):          # as far as leaves a hand's breadth between the car and the kerb, or no worse than before
+                    q=P0[j]+LF[j]*(s*t)[:,None]; w=N.f(*q.T)[0]; live&=(w>car+.15)|(w>=base-.001); hi=np.where(live,t,hi)
+                from scipy.ndimage import minimum_filter1d
+                a=np.minimum(np.abs(amt[j]),gaussian_filter1d(minimum_filter1d(hi,9,mode='nearest'),2,mode='nearest')); i=np.arange(len(a)); R1=np.abs(i[:,None]-i[None])/11.     # never faster than 1 in 11, and through nothing where the side changes
+                up=np.where(s>0,a,0.); dn=np.where(s<0,a,0.); up=np.minimum(up,np.where(s<0,0.,9.)); lim=lambda v,o:(np.where(o>.05,0.,v)[None]+R1).min(1)
+                amt[j]=gaussian_filter1d(lim(up,dn)-lim(dn,up),2,mode='nearest'); G[j]=P0[j]+LF[j]*amt[j][:,None]
+        n=0; e=0.
+        for l,P,a in zip(N.lane,G,amt):
+            if np.abs(a).max()>.03: l['P']=np.array(LineString(P).simplify(.03).coords); l['L']=LineString(l['P']).length; n+=1; e=max(e,np.abs(a).max())
+        print('lanes moved aside for a bus',n,'by up to %.2f m'%e)
     # ---- lanes
     def lanes(N):
         N.lane=[]; by={}
@@ -368,6 +414,7 @@ class Net:
                     l=dict(id=len(N.lane),e=e.id,d=d,k=k,n=n,P=P,L=LineString(P).length,next=[],sig=0,cross=[],stops=[],lw=min(split(e.t,e.d0*d)[1],3.6)); by[e.id,d,k]=l; N.lane.append(l)
                     z=(1 if d>0 else 0); q=N.sigend.get((e.id,z))
                     if q: l['sig']=[q[0],q[1],max(.5,l['L']-(q[2]-e.trim[z]))]
+        N.aside()
         for S in N.sig:                                           # stand-alone crossing signals sit mid-lane
             if S['kind']=='crossing':
                 c=next(c for c in N.cross if c['signal']==S['id']); e=N.E[c['e']]
