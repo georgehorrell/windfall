@@ -2,7 +2,7 @@
 import { loading, createMenu } from './menu.js';
 import { createHud } from './hud.js';
 import { Shift, timetable } from './game-shift.js';
-import { initSettings, settingsOut, store } from './ui-kit.js';
+import { initSettings, settingsOut, store, cleanStop } from './ui-kit.js';
 import { pending } from '../core/assets.js';
 import { state as line } from '../core/fetch.js';
 import { clamp } from '../core/geo.js';
@@ -22,13 +22,29 @@ export async function create(ctx) {
   const act = {
     full: FULL_ROUTES || ctx.q.has('full'), presets: () => FIRST.filter(valid), timetable: p => timetable(ctx.data.routes[p.route], p.from, p.to), key: p => p.route + ':' + p.from + '-' + p.to,
     length: p => ctx.data.routes[p.route].stops[p.to].s - ctx.data.routes[p.route].stops[p.from].s, minutes: p => Math.max(1, Math.round(act.timetable(p)[p.to].arr / 60)),
-    preview(p, d) { if (d) setEnv(d); else setEnv({ hour: 15.25, weather: 'clear' }); }, start: o => begin(o), resume, rescue() { resume(); rescue(); }, restart() { begin(last); }, endEarly() { finish(shift.report(true)); shift.end(); }, quit() { leave(); }, retip() { store.set('coached', false); },
+    preview(p, d) { if (d) setEnv(d); else setEnv({ hour: 15.25, weather: 'clear' }); }, start: o => begin(o), resume, rescue() { resume(); rescue(); }, restart() { begin(last); }, endEarly() { finish(shift.report(true)); shift.end(); }, quit() { leave(); },
+    watch(on) { ctx.watch = !!on; W.at = 0; W.end = W.still = 0; const c = drive()?.cams; if (c) c.watch = null; if (on && !W.begun) { W.begun = true; const r = ctx.data.routes[WROUTES[0]]; if (r) hop(r, Math.max(0, r.stops[0].s - (drive()?.doorOffset || 0))); } return WVIEW[0][1]; },
+    watchView() { W.at = (W.at + 1) % WVIEW.length; const c = drive()?.cams; if (c) { c.watch = WVIEW[W.at][0]; c.cut(); } return WVIEW[W.at][1]; },
+    watchNext() { const l = WROUTES.filter(i => ctx.data.routes[i]), r = ctx.data.routes[l[(l.indexOf(drive()?.route?.id) + 1) % l.length]]; return hop(r, Math.max(0, r.stops[0].s - (drive()?.doorOffset || 0))); },
+    watchInfo() { const r = drive()?.route, b = ctx.state.bus; if (!r) return ''; const n = r.stops.find(s => s.s - (drive().doorOffset || 0) > b.s - 3); return `${r.route} to ${r.to}. ` + (n ? `Next stop: ${cleanStop(n.name)}` : 'Last stop'); },
+    retip() { store.set('coached', false); },
   };
+  /* only watching (menu.js watch()): the title's own drive, let run. At the end of a route the next one starts behind a cut */
+  const W = { begun: false, at: 0, end: 0, still: 0 }, WVIEW = [[null, 'Auto'], ['cab', 'Cab'], ['chase', 'Behind'], ['road', 'Roadside']], WROUTES = ['R68-in', 'R68-out', '33-in', '33-out'];
+  async function hop(r, s) {
+    if (busy) return; busy = true; W.end = W.still = 0;
+    try { menu.veil(true, `${r.route} to ${r.to}`); await new Promise(f => setTimeout(f, 420)); ctx.hold = true; ctx.placeBus(r, s); const b = ctx.state.bus; b.ind = 0; await within(ctx.stream.settle(b.x, b.y, b.h, () => {}, true), 60); await shaders(); drive()?.cams?.cut(); } catch (e) { ctx.warn('watch', e); }
+    ctx.hold = false; await new Promise(f => setTimeout(f, 150)); menu.veil(false); busy = false;
+  }
+  function watching(dt) {
+    const d = drive(), b = ctx.state.bus, r = d && d.route; if (!r || busy) return; W.still = Math.abs(b.v) < .1 ? W.still + dt : 0;
+    if (b.s > r.drive.length - d.front - 4 && W.still > 7) act.watchNext(); else if (W.still > (d.want?.why === 'blocked' ? 40 : 110)) hop(r, Math.min(b.s + 30, r.drive.length - d.front - 2));      // held up for good: carry on a little further along
+  }
   const hud = createHud(ctx), menu = createMenu(ctx, act);
 
   /* ---------- scenes ---------- */
   function setEnv(d) { const e = ctx.state.env, h = d.hour ?? e.hour, w = d.weather ?? e.weather; if (e.hour === h && e.weather === w) return; e.hour = h; e.weather = w; ctx.emit('env', { hour: h, weather: w }); }
-  function scene() { const p = FIRST.find(valid) || { route: Object.keys(ctx.data.routes)[0], from: 0 }, r = ctx.data.routes[p.route]; setEnv({ hour: 15.25, weather: 'clear' }); ctx.placeBus(r, r.stops[p.from].s + 14); }
+  function scene() { W.begun = false; const p = FIRST.find(valid) || { route: Object.keys(ctx.data.routes)[0], from: 0 }, r = ctx.data.routes[p.route]; setEnv({ hour: 15.25, weather: 'clear' }); ctx.placeBus(r, r.stops[p.from].s + 14); }
   const within = (p, s) => Promise.race([Promise.resolve(p).catch(() => {}), new Promise(r => setTimeout(r, s * 1000))]);
 
   /* ask for every shader the loaded scene needs, together, and give the graphics driver a moment to finish them in the background; asked for one by one while drawing, each would be waited for */
@@ -124,7 +140,7 @@ export async function create(ctx) {
       shift.update(dt); if (reportT > 0 && (reportT -= dt) <= 0) { finish(act.final); return; }
       if (shift && !shift.done) { const p = promptFor(dt); p ? hud.setPrompt(...p) : hud.setPrompt(null); }
       if (shift) hud.update(dt, view());
-    } else hud.update(dt, null);
+    } else { hud.update(dt, null); if (ctx.watch && ph === 'title') watching(dt); }
   }
   /* a stand-in for the driving model, so shifts can be played before it lands */
   function stand(dt) { const b = ctx.state.bus, a = input.axes, r = shift.route; b.a = b.doors > .05 ? -3 : a.throttle * 1.6 - a.brake * 4 - (b.v > 0 ? .15 : 0); b.v = Math.max(0, b.v + b.a * dt); b.s += b.v * dt; const p = r.drive.at(b.s); b.x = p.x; b.y = p.y; b.h = r.drive.smoothHeading(b.s); b.z = ctx.data.height(p.x, p.y); b.limit = r.limitAt(b.s); b.doors = clamp(b.doors + (b.doorWant ? 1 : -1) * dt / 1.4, 0, 1); }

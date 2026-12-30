@@ -32,7 +32,7 @@ export function createQuality(ctx, post, light, perf) {
   /* end of every frame: t now; spent = script ms of the whole frame, counted from skip() */
   function frame(t, spent = begun ? t - begun : 0) {
     const dt = last ? t - last : 0; last = t; const [, shade, refl] = PIXELS[at[0]]; if (!q.has('noao')) ease(post.P, 'ao', shade && mode !== 'smooth' ? ao0 : 0); ease(post.P, 'refl', refl);
-    if (still || dt <= 0 || dt > 250 || document.visibilityState === 'hidden' || ctx.phase !== 'drive') { acc.length = 0; work = 0; return; }
+    if (still || dt <= 0 || dt > 250 || document.visibilityState === 'hidden' || ctx.phase !== 'drive' && !ctx.watch) { acc.length = 0; work = 0; return; }
     if (wait > 0) { wait -= dt / 1000; return; } acc.push(dt); work += spent; let sum = 0; for (const x of acc) sum += x; if (sum < 1500) return;
     const mean = sum / acc.length, busy = work / acc.length, T = target(); acc.length = work = 0; if (tried && (triedT -= 1.5) <= 0) tried = null;
     if (mean > T * 1.13) {                                                                                               // a single hitch hardly moves the mean of 90 frames

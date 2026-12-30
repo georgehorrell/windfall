@@ -75,10 +75,11 @@ export function createCams(ctx, drive) {
     cam.position.copy(eye); cam.up.set(0, 1, 0); cam.lookAt(look); setFov(vf(f, 24, 58), dt, .2);
   }
   const api = {
+    watch: null,                                                                       // the view picked while only watching; null: the changing shots of the title
     get list() { return CAMS; }, cut() { cutNow = true; road = null; shot = null; },
     set(c) { if (!CAMS.includes(c) || b.cam === c) return; b.cam = c; ctx.emit('cam', { cam: c }); }, cycle(d) { api.set(CAMS[(CAMS.indexOf(b.cam) + d + CAMS.length) % CAMS.length]); },
     update(dt) {
-      t += dt; if (ctx.q?.has?.('eye')) return; const ti = ctx.phase === 'title' || ctx.phase === 'menu', mode = ti ? 'title' : b.cam; if (ti && b.cam !== 'road') b.cam = 'road';   // models show the outside
+      t += dt; if (ctx.q?.has?.('eye')) return; const ti = ctx.phase === 'title' || ctx.phase === 'menu', own = ti && ctx.watch && api.watch, mode = ti && !own ? 'title' : own || b.cam; if (ti && b.cam !== (own || 'road')) b.cam = own || 'road';   // models show the outside
       if (mode !== was) { was = mode; cutNow = true; road = null; lx = ly = door = turn = orbit = 0; }
       if (mode === 'title') title(dt); else if (mode === 'chase') chase(dt); else if (mode === 'road') roadside(dt); else inside(dt, mode === 'upper');
       if (!ti) shake(dt, mode === 'chase' || mode === 'road'); cutNow = false; cam.updateMatrixWorld(true);

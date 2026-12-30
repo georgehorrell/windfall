@@ -1,0 +1,13 @@
+// the watch mode left alone for hours of game time, no drawing: stops called at, stands, hops, memory
+import { serve } from './serve.mjs'; import { createRequire } from 'module'; const { chromium } = createRequire('/')('playwright');
+const [,, dir, start='0'] = process.argv, sv = await serve(0, dir), b = await chromium.launch({ args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 320, height: 148 } }); p.on('pageerror', e => console.log('PAGEERROR', e.message)); p.on('console', m => m.type()==='error' && console.log('!', m.text().slice(0,250)));
+await p.goto(`http://127.0.0.1:${sv.port}/index.html`); await p.waitForFunction(() => document.querySelector('#loading.ready'), null, { timeout: 300000, polling: 500 });
+await p.evaluate(() => { window.__bus.mods.light.render = () => {}; }); await p.mouse.click(100, 60); await p.waitForTimeout(2500); await p.locator('[data-f=watch]').click(); await p.waitForTimeout(500);
+await p.evaluate(st => { const c = window.__bus; window.__e = []; for (const k of ['auto:stop','collision','recover','kerb','bus:placed','offroute','redlight']) c.on(k, d => window.__e.push([k, d && (d.stop ?? d.route ?? d.kind ?? d.on ?? ''), Math.round(c.state.bus.s)])); c.renderer.setAnimationLoop(null); if (st !== '0') { const r = c.data.routes[st]; c.placeBus(r, r.stops[0].s - c.mods.drive.doorOffset); } }, start);
+let t = 0, last = -1, still = 0, stops = 0, routes = 0; const T0 = Date.now(), cnt = {};
+while (routes < 3 && t < 9500) {
+  const r = await p.evaluate(async () => { const c = window.__bus; for (let i = 0; i < 300; i++) { c.step(1/30); if (i % 30 === 29) await new Promise(f => setTimeout(f, 0)); } const e = window.__e; window.__e = []; return { e, s: c.state.bus.s, v: c.state.bus.v, id: c.mods.drive.route.id, watch: c.watch, ph: c.phase, why: c.mods.drive.want?.why, mem: performance.memory?.usedJSHeapSize / 1e6 | 0, n: c.scene.children.length }; });
+  t += 10; for (const [k, d, s] of r.e) { if (k === 'auto:stop') stops++; else console.log('  ', t, r.id, k, d, s); if (k === 'bus:placed' && t > 10) { const byHop = r.s < 400; if (byHop) { console.log('ROUTE', r.id, 'after stops', stops); stops = 0; routes++; } } }
+  still = Math.abs(r.s - last) < .5 ? still + 10 : 0; last = r.s; if (still === 60 || still === 140) console.log('  STAND', still, r.id, r.s.toFixed(0), r.why); if (t % 600 === 0) console.log(`t${t} ${r.id} s${r.s.toFixed(0)} stops ${stops} heap ${r.mem} MB children ${r.n} ${r.ph} ${r.watch} real ${((Date.now()-T0)/1000).toFixed(0)}s`);
+}
+console.log('END', t); await b.close(); sv.close(); process.exit(0);

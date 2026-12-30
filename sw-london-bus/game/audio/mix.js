@@ -152,7 +152,7 @@ export function createMix(ctx, ac, bank) {
   }
   let t20 = 0, slow = 0;
   function update(dt) {
-    if (ac.state === 'closed') return; const ph = ctx.phase, live = ph === 'drive', on = ph === 'drive' || ph === 'title' || ph === 'menu' || ph === 'report'; dt = Math.min(dt, .1);
+    if (ac.state === 'closed') return; const ph = ctx.phase, live = ph === 'drive' || ph === 'title' && !!ctx.watch, on = ph === 'drive' || ph === 'title' || ph === 'menu' || ph === 'report'; dt = Math.min(dt, .1);
     listen(dt); S.ins = damp(S.ins, inside() ? 1 : 0, 9, dt); t20 += dt; if (t20 < .03) return; dt = t20; t20 = 0;
     // levels by place in the game
     set(master.gain, V.volume, .08); set(world.gain, !on ? 0 : live ? 1 : ph === 'report' ? .22 : .30, ph === 'paused' ? .06 : .35); set(engBus.gain, V.engine * 1.15, .1); set(fxBus.gain, .5 + .5 * Math.max(V.engine, V.ambience), .1); set(ambBus.gain, V.ambience * 1.15, .1); set(musicBus.gain, V.music * (live ? 0 : ph === 'paused' ? .22 : ph === 'report' ? .75 : .7), live ? .7 : .4);

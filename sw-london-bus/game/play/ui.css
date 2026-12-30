@@ -127,6 +127,7 @@ body[data-device=touch] .h-speed{left:50%;transform:translateX(-50%);align-items
 body[data-device=touch] .talking.still .h-speed{opacity:0}body[data-device=touch] .talking.still .h-low{bottom:var(--mb)}
 body[data-device=touch] .h-prompt,body[data-device=touch] .h-subs{font-size:1em}body[data-device=touch] .toast{top:calc(var(--mt) + var(--u)*24)}
 
+.watch{align-items:flex-end}.w-bar{background:rgba(10,33,27,.88);border-radius:calc(var(--u)*3);padding:.7em 1em .5em;transition:opacity .4s}.w-bar p{font-weight:600;margin:0 0 .3em .1em!important}.w-bar .btn>b{color:var(--amber);margin-left:.5em}.watch.idle{cursor:none}.watch.idle .w-bar{opacity:0;pointer-events:none}
 #veil{position:absolute;inset:0;background:var(--deep);display:grid;place-items:center;font-size:1.4em;font-weight:600;opacity:0;transition:opacity .35s;z-index:40;pointer-events:none}#veil.on{opacity:1;pointer-events:auto}
 #rotate{display:none;position:absolute;inset:0;z-index:60;background:var(--deep);pointer-events:auto;flex-direction:column;align-items:center;justify-content:center;gap:.7em;font-size:5vw;text-align:center}#rotate .ic{font-size:4em;color:var(--amber);animation:turn 2.6s ease-in-out infinite}#rotate b{font-size:1.3em;font-weight:600}#rotate span{color:var(--soft)}@keyframes turn{0%,20%{transform:rotate(-90deg)}60%,100%{transform:none}}
 @media (orientation:portrait) and (pointer:coarse){#rotate{display:flex}}

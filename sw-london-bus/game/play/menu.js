@@ -45,7 +45,7 @@ export function createMenu(ctx, act) {
     if (best) { focus(best); click('move'); }
   }
   input.captures.unshift((n, repeat) => {
-    if (!cur) return false;
+    if (!cur) return false; if (cur.wake && cur.wake()) return true;
     if (n === 'up' || n === 'down' || n === 'left' || n === 'right') move(n);
     else if (repeat) return true;
     else if (n === 'A') { if (at && at.isConnected) { at.classList.add('hit'); const e = at; setTimeout(() => e.classList.remove('hit'), 140); e.click(); } else focus(F()[0]); }
@@ -89,8 +89,17 @@ export function createMenu(ctx, act) {
     stack = []; const best = store.get('best', {}), presets = act.presets();
     const mk = () => panel('title', el('div', { class: 't-col' }, brand(), el('div', { class: 't-main' },
       presets.map((p, i) => btn(p.name, () => duty(p), { id: 'p' + i, first: i === 0, class: i === 0 ? 'hero' : 'second', lead: routeChip(p.route), sub: `${p.to - p.from + 1} stops, ${km(act.length(p))}, about ${act.minutes(p)} min` + (best[act.key(p)] ? `. Best grade ${best[act.key(p)][0].grade}` : '') })),
-      el('div', { class: 't-row' }, act.full ? btn('All shifts', () => choose(), { id: 'all', class: 'quiet' }) : null, btn('Settings', () => settings(), { id: 'set', class: 'quiet' }), btn('Credits', () => credits(), { id: 'cred', class: 'quiet' }), phoneBtn('quiet')))), mkHints([['A', 'Choose']]));
+      el('div', { class: 't-row' }, btn('Watch the bus', watch, { id: 'watch', class: 'quiet' }), act.full ? btn('All shifts', () => choose(), { id: 'all', class: 'quiet' }) : null, btn('Settings', () => settings(), { id: 'set', class: 'quiet' }), btn('Credits', () => credits(), { id: 'cred', class: 'quiet' }), phoneBtn('quiet')))), mkHints([['A', 'Choose']]));
     show({ name: 'title', e: mk(), redraw: mk }, false);
+  }
+  /* ---------- only watching: the title without its buttons. The bus drives itself; any touch or key brings a small bar back ---------- */
+  function watch() {
+    stack = []; let tm = 0, iv = 0; const view = el('b', {}, act.watch(true)), info = el('p', {}), bar = el('div', { class: 'w-bar' });
+    const wake = () => { const was = e.classList.contains('idle'); e.classList.remove('idle'); clearTimeout(tm); tm = setTimeout(() => e.classList.add('idle'), 5000); return was; }, tell = () => { info.textContent = act.watchInfo(); };
+    const leave = () => { clearTimeout(tm); clearInterval(iv); act.watch(false); title(); };
+    bar.append(info, el('div', { class: 't-row' }, btn('Change view', () => { view.textContent = act.watchView(); }, { id: 'wv', first: true, class: 'quiet', tail: view }), btn('Next route', () => act.watchNext(), { id: 'wn', class: 'quiet' }), btn('Menu', leave, { id: 'wm', class: 'quiet' })));
+    const e = panel('watch', bar); let up = false; e.addEventListener('pointerdown', x => { up = wake(); if (up) x.stopPropagation(); }, true); e.addEventListener('click', x => { if (up) { x.stopPropagation(); up = false; } else if (x.target === e) { clearTimeout(tm); e.classList.add('idle'); } }, true); e.addEventListener('pointermove', x => { if (x.pointerType === 'mouse') wake(); });
+    tell(); iv = setInterval(tell, 500); show({ name: 'watch', e, back: leave, menuKey: leave, wake }, false); wake();
   }
   /* ---------- all shifts ---------- */
   function choose() {
