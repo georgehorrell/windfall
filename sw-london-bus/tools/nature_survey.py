@@ -32,6 +32,20 @@ SHEEN = [(5996, 6012, -1, WALL, 1.9, 199), (6016, 6046, -1, HEDGE, 2., 40), (605
 # the corner of the public house in Cross Deep, s 7690 (Commons 110244223, 2011): the low forecourt wall runs on round the corner to a pier, then the entrance, then the wall of the terrace: x, y
 PUBWALL = [(WALL, .7, 163, [(-153.7, 1263.4), (-151.7, 1266.6), (-151.5, 1269.8), (-152.8, 1271.9), (-156.8, 1273.5), (-161.2, 1275.2)]), (WALL, 1.2, 163, [(-161.2, 1275.2), (-161.7, 1275.4)]), (WALL, 1.2, 163, [(-166.2, 1277.), (-166.7, 1277.2)]), (WALLRAIL, 1., 161, [(-166.7, 1277.2), (-179.5, 1281.6)])]
 SHEEN_BEND = [(2921.6, 3512.6), (2918.8, 3505.4), (2913.4, 3498.), (2906.2, 3491.), (2898.6, 3483.8), (2894., 3478.6)]      # high wall and a row of conifers on the bend that leaves Sheen Road to the south-west (the same Mapillary author, 2020)
+# s 0-5095, Hampton Court to Broad Street, from the Mapillary drive of 2 July 2026 (CC BY-SA 4.0) and the Commons photos in data/survey/street_photos.json.
+# (s0, s1, side, behind the footway, type, height, seed); type None = open ground, nothing invented there. IRON seed: height of the brick below in decimetres, +40 for red brick
+IRON, RUBBLE, BANK, POSTS = 11, 12, 13, 10
+WEST = [(425, 818, -1, .35, POSTS, 1., 1), (830, 856, -1, .35, POSTS, 1., 1), (858, 894, -1, .1, IRON, 2.1, 44), (440, 468, 1, 0, RENDER, 1., 2), (478, 512, 1, 0, WALLHEDGE, 1.2, 163), (522, 560, 1, 0, WALL, 1.5, 163),
+    (626, 662, 1, 0, WALL, 1.9, 199), (664, 704, 1, 0, WALL, 1.6, 199), (710, 736, 1, 0, WALLHEDGE, 1.5, 199), (738, 764, 1, 0, WALL, 2., 199), (776, 842, 1, 0, None, 0, 0),
+    (846, 886, 1, 0, HEDGE, 1.7, 40), (890, 926, 1, 0, WALL, 1.8, 199), (1002, 1032, 1, 0, WALL, 1.2, 163), (1036, 1062, 1, 0, DARK, 1., 0), (1066, 1110, 1, 0, RUBBLE, 1.7, 0), (1112, 1468, 1, 0, None, 0, 0), (1470, 1522, 1, .2, POSTS, .8, 1), (1524, 1722, 1, 0, None, 0, 0),
+    (1502, 1610, -1, 0, IRON, 2.3, 10), (1612, 1762, -1, 0, WALL, 2.7, 199), (1774, 1796, -1, 0, WALL, 1.4, 199), (1799, 1894, -1, 0, WALL, 2.8, 199), (1726, 1744, 1, 0, WALL, 2.2, 199), (1746, 1800, 1, 0, WALL, 2., 198), (1832, 1896, 1, .3, IRON, 1.3, 0),
+    (2016, 2046, -1, 0, RENDER, 1.9, 2), (2632, 2928, -1, 0, WALL, 2.1, 199), (2640, 2920, 1, 0, HEDGE, 1.7, 40), (2976, 3084, -1, 0, WALL, 1.9, 199), (2972, 3052, 1, .4, POSTS, .6, 1), (3236, 3284, -1, 0, FENCE, 2.1, 12)]
+WEST_ON = False                                        # the Hampton Court set waits for the buildings there
+WEST_BANK = [(898, 1118, -1), (1184, 1498, -1)]      # cobbled bank at the kerb with a grey timber fence on top, the footway behind it: s0, s1, side
+WEST_POSTS = [(128, 262, 3.1)]                       # Hampton Court Bridge: black posts along both kerbs, spacing
+# the same for the 33 through Barnes (metres on the 33 inbound; photos of 2026 by athuler, CC BY-SA 4.0): where no house front carries the boundary
+COMMON = [(100, 117, 1, .1, FENCE, 1.2, 12), (1192, 1206, 1, .6, RENDER, .8, 2), (1214, 1232, 1, .6, RENDER, .8, 2), (1240, 1278, 1, .1, FENCE, 2., 12), (1284, 1500, 1, 4.6, IRON, 1.3, 0), (1502, 1552, 1, 4., HEDGE, 1.6, 40), (1554, 1628, 1, 4.6, IRON, 1.3, 0), (2124, 2272, 1, .5, HEDGE, 2.2, 40), (2160, 2226, -1, 1.2, LAUREL, 1.8, 41),
+    (2352, 2470, 1, .3, POSTS, .9, 1), (2352, 2470, -1, .3, POSTS, .9, 1)]
 def btype(k, note):
     t = (k + ' ' + note).lower(); w = 'wall' in k.lower() or 'brick' in k.lower()
     if 'close-boarded' in t or 'picket' in k or 'fence' in k: return FENCE
@@ -94,6 +108,8 @@ class Survey:
         for a, b, sg, back, ty, h, sd in FIX_BACK:
             k = len(s.lines); s.run(road(a), road(b), sg, ty, h, sd)
             if back: s.lines[k:] = [(t, h_, d_, [tuple(np.array(q) + n * sg * back) for q in P for _, _, n in [s.frame(s.L.project(Point(*q)))]]) for t, h_, d_, P in s.lines[k:]]
+        if WEST_ON: s.west(road)
+        s.common()
         s.beds = []
         for a, b, sg, d0, d1, step, kinds, z0, z1 in FIX_BEDS:
             for i, d in enumerate(np.arange(a, b, step * .55)):
@@ -110,6 +126,50 @@ class Survey:
                 if q is not None: s.trees.append((*(q + s.frame(road(d))[2] * sg * (back + hsh(d, 72))), sp[i % len(sp)], h0 + (h1 - h0) * hsh(d, 73)))
         for a, b, off, ty, h, sd in FIX_LINES:
             g = LineString([tuple(p + n * off) for p, _, n in (s.frame(d, s.D) for d in np.linspace(a, b, max(2, int((b - a) / 2))))]).simplify(.08); s.lines.append((ty, h, sd, list(g.coords)))
+    def kerb(s, d, sg, back):
+        """the point back metres behind the kerb at d on side sg; None at a side road"""
+        p, t, n = s.frame(d)
+        for o in np.arange(2, 14, .08):
+            q = p + n * sg * o; r = s.P.road(*q, 5)
+            if not r or r[0] >= back: return q
+        return None
+    def common(s):
+        L, s.L = s.L, LineString(xy(load('game/data/drives.json.gz')['33-in']['line'])); done, s.done = s.done, {1: [], -1: []}; n = len(s.lines)
+        for a, b, sg, back, ty, h, sd in COMMON:
+            k = len(s.lines); s.run(a, b, sg, ty, h, sd); s.lines[k:] = [(t, h_, d_, [tuple(np.array(q) + m * sg * back) for q in P for _, _, m in [s.frame(s.L.project(Point(*q)))]]) for t, h_, d_, P in s.lines[k:]]
+        s.L, s.done = L, done; print('barnes: lines', len(s.lines) - n)
+    def west(s, road):
+        full = [w for w in WEST if w[4] is not None] + [(*b, 0, 0, 0, 0) for b in WEST_BANK]; Z = shapely.union_all([s.strip(a, b, *sorted((sg * 2.5, sg * 13))) for a, b, sg, *_ in WEST if not (sg < 0 and a in (425, 830))]); L = []
+        for ty, h, sd, P in s.lines:
+            g = LineString(P).difference(Z); L += [(ty, h, sd, list(q.coords)) for q in getattr(g, 'geoms', [g]) if q.length > .6]
+        s.lines = L
+        for a, b, sg, back, ty, h, sd in WEST:
+            a, b = road(a), road(b); s.done[sg].append((a, b))
+            if ty is None: continue
+            k = len(s.lines); s.run(a, b, sg, ty, h, sd)
+            if back: s.lines[k:] = [(t, h_, d_, [tuple(np.array(q) + n * sg * back) for q in P for _, _, n in [s.frame(s.L.project(Point(*q)))]]) for t, h_, d_, P in s.lines[k:]]
+        for a, b, sg in WEST_BANK:
+            part = []
+            def flush():
+                if len(part) > 2: s.lines.append((BANK, 1.8, 0, [tuple(c) for c in LineString(part if sg > 0 else part[::-1]).simplify(.08).coords]))
+                part.clear()
+            for d in np.arange(road(a), road(b), 1.5):
+                q = s.kerb(d, sg, 1.05)
+                if q is None or s.P.bdist(*q, 2) < .4 or (part and np.hypot(*(q - part[-1])) > 2.6): flush()
+                if q is not None: part.append(q)
+            flush()
+        n = 0
+        for a, b, step in WEST_POSTS:
+            for d in np.arange(road(a), road(b), step):
+                for sg in (1, -1):
+                    q = s.kerb(d, sg, .5)
+                    if q is not None: n += s.put('bollard', *q)
+        s.bridge = shapely.ops.substring(s.D, 118, 266).buffer(16)            # ornate lamps along the parapet, no tall columns (Mapillary 1336610691930058, 1331590719045793)
+        for d in np.arange(road(130), road(264), 24):
+            for sg in (1, -1):
+                q = s.kerb(d, sg, 2.5)
+                if q is not None: nn = s.frame(d)[2]; s.furn.append(dict(kind='lamp', x=round(q[0], 2), y=round(q[1], 2), h=round(math.atan2(-nn[1] * sg, -nn[0] * sg), 3), style='heritage', height=4.6))
+        print('west: lines', len(s.lines) - len(L), 'bridge posts', n)
     # ---- photo surveys: three hands, three layouts
     def photo(s, d):
         S = d.get('section', {}); z = S if isinstance(S, list) else S.get('s') if isinstance(S, dict) else None

@@ -69,7 +69,9 @@ def ease(S):
     return shapely.union_all(out).simplify(.015)
 class Bake:
     def __init__(s):
-        w=s.w=World(); w.buildings(); s.B=w._b; s.bt=w.btree
+        w=s.w=World(); w.buildings(); s.B=list(w._b); f=os.path.join(ROOT,'tools/survey/lidar_barnes.json.gz')
+        if os.path.exists(f): s.B+=[g for g in(Polygon(xy(b['parts'][0][9])).buffer(0) for b in json.load(gzip.open(f))['missing']) if not g.is_empty]        # Barnes, which the building source leaves out
+        s.bt=STRtree(s.B)
         s.links=[]; 
         for l in w.links.values():
             t=w.tags[l[3]]; s.links.append((l[0],t,LineString(xy(l[4])),l[1],l[2]))
@@ -91,6 +93,10 @@ class Bake:
             for q in a.get('poly',[]) if k is not None else []:
                 g=Polygon(xy(q[0]),[xy(h) for h in q[1:]]).buffer(0)
                 if 12<g.area<20000: s.oag.append(g.simplify(.15)); s.oak.append(k)
+        f=os.path.join(ROOT,'tools/ground_barnes.json')           # Barnes, from the map (tools/ground_barnes.py)
+        if os.path.exists(f):
+            m=json.load(open(f))                                  # its parks come with GP.PARKS
+            for k,q in m['areas']: s.oag.append(Polygon(xy(q)).buffer(0).simplify(.15)); s.oak.append(globals()[k])
         s.oa=STRtree(s.oag)
         s.town={}; s.townm={}; s.mouths=s.find_mouths()
         s.mt=STRtree([Point(m['x'],m['y']) for m in s.mouths])
@@ -218,7 +224,7 @@ class Bake:
             for g in sorted(bi,key=lambda g:(round(g.centroid.x,1),round(g.centroid.y,1))):
                 if g.area<38 or g.area>5000 or not g.intersects(BB): continue
                 c=g.centroid; d=g.distance(F); big=g.area>300
-                if not .4<d<(24 if big else 15): continue
+                if not .4<d<(24 if big or c.x>5800 else 15): continue      # Castelnau's villas stand far back
                 mr=np.array(g.minimum_rotated_rectangle.exterior.coords)[:4]; q=shapely.shortest_line(c,FE); e=np.array(q.coords[1])-np.array([c.x,c.y]); e/=np.hypot(*e)+1e-9
                 m=[(mr[k]+mr[(k+1)%4])/2-[c.x,c.y] for k in range(4)]; k=max(range(4),key=lambda k:m[k]@e/np.hypot(*m[k])); a,bb_=mr[k],mr[(k+1)%4]; f=m[k]/np.hypot(*m[k])
                 st=Polygon([a-f*1.,bb_-f*1.,bb_+f*(d+4),a+f*(d+4)]).difference(used)
@@ -226,7 +232,9 @@ class Bake:
                 if not st: continue
                 h=hsh(c.x*10,c.y*10); u=hsh(c.x*10,c.y*10,77); ti=int(hsh(c.x,7)*255); ang=math.atan2(f[1],f[0]); p=st[0].simplify(.05); used=used.union(p); w=bb_-a; W_=np.hypot(*w); w=w/(W_+1e-9)
                 strip=lambda x0,x1,y0,y1:Polygon([a+w*x0-f*1.+f*y0,a+w*x1-f*1.+f*y0,a+w*x1-f*1.+f*y1,a+w*x0-f*1.+f*y1]).intersection(p)
-                if big: plots.append((TARMAC if h<.42 else FLAGS if h<.6 else BRICK if h<.72 else LAWN,p,ang,ti)); base=None
+                deep=c.x>5800 and d>8                           # Castelnau: long front gardens, lawn and planting with a drive down one side
+                if deep: base=None if big and h<.35 else LAWN if u<.68 else GRAVEL if u<.82 else SOIL; plots.append((TARMAC if base is None else base,p,ang,ti))
+                elif big: plots.append((TARMAC if h<.42 else FLAGS if h<.6 else BRICK if h<.72 else LAWN,p,ang,ti)); base=None
                 elif h<.36: plots.append((BRICK if u<.62 else TARMAC if u<.85 else CONC,p,ang,ti)); base=None       # the whole front given over to cars
                 elif h<.46: plots.append((GRAVEL,p,ang,ti)); base=None
                 else: base=FLAGS if u<.34 else GRAVEL if u<.52 else SOIL if u<.7 else LAWN; plots.append((base,p,ang,ti))
@@ -239,6 +247,7 @@ class Bake:
                     else: add2=None
                     for z in add: plots+=[(SOIL,q,ang,ti) for q in polys(z) if q.area>.3]
                     if add2 is not None: plots+=[(BRICK if u*31%1<.45 else FLAGS,q,ang,ti) for q in polys(add2) if q.area>.3]
+                    if deep and base is not None and W_>5.5 and h<.7: r=u*53%1<.5; plots+=[((GRAVEL,TARMAC,BRICK,CONC)[int(h*1000)%4],q,ang,ti) for q in polys(strip(0 if r else W_-2.9,2.9 if r else W_,0,dep+4)) if q.area>.3]
         NB=BU.buffer(16) if bi else Polygon()
         # ---- the arrangement: every boundary plus the tile grid, noded once, so neighbours share vertices
         dr=s.drops(cx,cy,S)
@@ -266,9 +275,9 @@ class Bake:
         tl=[s.links[i][2].buffer(48) for i in named if s.town_at(i)>.45]
         if tl:                                               # behind the shops: yards, bins and staff parking, not lawn
             Y=shapely.union_all(tl); ky=inside(Y)&inb; kind[ky]=TARMAC
-        for a in s.oa.query(BB):                             # mapped car parks, greens and gardens
-            i=inside(s.oag[a]); kind[i]=s.oak[a]
         for k,p in parks: kind[inside(p)&~inb]=ROUGH if k=='park' else LAWN
+        for a in sorted(s.oa.query(BB)):                     # mapped car parks, greens and gardens, the large before the small within them
+            i=inside(s.oag[a]); kind[i]=s.oak[a]
         for k,p,a,t in plots: i=inside(p); kind[i]=k; ang[i]=a; tint[i]=t
         for k,a,p in paved: i=inside(p); kind[i]=k; ang[i]=a; tint[i]=128
         IF=inside(F); 

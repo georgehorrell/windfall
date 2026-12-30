@@ -4,7 +4,7 @@ Writes game/data/nature/<cx>_<cy>.json.gz and index.json. Cell file (dm, relativ
   t: [x, y, species, height % , seed, road bearing 0..255 or -1, distance to the kerb dm, (width %)] ... trees
   f: [type, height dm, seed, x0, y0, x1, y1, ...] boundary runs (types in FT), polyline left to right seen from the road
   s: [x, y, kind, size dm, seed] shrubs"""
-import sys, os, json, gzip, math, collections, base64, numpy as np, shapely
+import sys, os, struct, json, gzip, math, collections, base64, numpy as np, shapely
 from shapely.geometry import Polygon, LineString, Point, box
 from shapely.strtree import STRtree
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -32,10 +32,17 @@ EXTRA = [[(-514.4, -440), (-515.7, -423.8), (-513, -423.6), (-511.7, -439.8)]]  
 KIND = [(1959.9, 3463, 3, 'evergreen')]                                      # x, y, radius, species seen in a photo: holm oak beside the corner house in The Square, Richmond, green in summer and winter (Commons 138022995, 140829690)
 NOFENCE = [(515, -38, 9)]                                                 # the boathouse in Ferry Road: white wall straight on the pavement (Geograph 113222629)
 XR = (427, -129)                                                        # the crossroads in Teddington, s 6085
+def missing(): return [m for f in ('lidar', 'lidar_barnes') if os.path.exists(f'{ROOT}/tools/survey/{f}.json.gz') for m in load(f'tools/survey/{f}.json.gz')['missing']]
+# Castelnau and Rocks Lane, Barnes: front boundaries house by house from the Mapillary ride of 2026 by athuler (CC BY-SA 4.0). Metres on the 33 inbound, side (+1 left): (s0, s1, side, type, height, seed);
+# the gaps for gates and drives stay where the ground has them. Type numbers as in nature_survey.py; 'open' = no boundary
+BARNES = [(0, 118, 1, 'open', 0, 0), (118, 151, 1, 0, 1.9, 199), (151, 184, 1, 1, 2.3, 199), (184, 223, 1, 11, 1.7, 7), (223, 252, 1, 2, 2., 40), (252, 284, 1, 1, 1.9, 199), (284, 348, 1, 1, 1.4, 199), (348, 412, 1, 1, 1.6, 162), (412, 430, 1, 3, 1.3, 199), (430, 500, 1, 1, 1.5, 162), (500, 550, 1, 11, 1.7, 6), (550, 602, 1, 2, 2.4, 40),
+    (602, 636, 1, 0, 1.5, 199), (636, 702, 1, 0, 1.5, 199), (702, 734, 1, 8, 1.4, 0), (734, 852, 1, 3, 1.4, 199), (852, 900, 1, 0, 1.1, 199), (900, 968, 1, 11, 1.6, 9), (968, 1014, 1, 1, 1.9, 199), (1014, 1048, 1, 1, 1.5, 199), (1048, 1098, 1, 0, 1.5, 199), (1098, 1152, 1, 2, 1.7, 40), (1152, 1240, 1, 'open', 0, 0),
+    (0, 74, -1, 'open', 0, 0), (74, 100, -1, 2, .9, 40), (100, 152, -1, 'open', 0, 0), (152, 196, -1, 1, 1.1, 199), (196, 208, -1, 8, 1.3, 2), (208, 254, -1, 0, .9, 199), (254, 300, -1, 2, 1.2, 40), (300, 356, -1, 0, 1.1, 199), (356, 424, -1, 8, .8, 2), (424, 562, -1, 2, 1.3, 40), (562, 604, -1, 0, 1.2, 199), (680, 762, -1, 4, 1.7, 12), (762, 792, -1, 8, 1.2, 2),
+    (792, 904, -1, 0, 1.1, 199), (904, 948, -1, 1, 1.2, 199), (948, 1050, -1, 1, 1.5, 199), (1050, 1152, -1, 0, 1.1, 199), (1156, 1296, -1, 'open', 0, 0), (1296, 1512, -1, 1, .8, 199), (1512, 1562, -1, 1, 1., 199), (1562, 1602, -1, 0, 1., 163), (1602, 1642, -1, 1, .9, 162)]
 class Place:
     def __init__(s):
         w = s.w = World(); s.B = list(w.buildings())
-        for m in load('tools/survey/lidar.json.gz')['missing']:                                     # the ones OpenStreetMap has and the source lacks
+        for m in missing():                                     # the ones OpenStreetMap has and the source lacks
             for p in m['parts']:
                 if len(p) > 9 and len(p[9]) >= 6: q = Polygon(xy(p[9])); s.B.append(q if q.is_valid else q.buffer(0))
         for c in json.load(open(ROOT + '/game/assets/riverside_ferry/footprints.json')).values(): s.B += [q for q in (Polygon(xy(np.array(e['q']) * 10)).buffer(0) for e in c if e['h'] > 1.5) if q.area]
@@ -76,17 +83,26 @@ class Place:
         return m
     def near(s, x, y, r):
         cx, cy = int(x // 10), int(y // 10); return any((a - x) ** 2 + (b - y) ** 2 < r * r for i in range(-1, 2) for j in range(-1, 2) for a, b in s.pts[cx + i, cy + j])
-    # ---- s 5095-8800: what the laser saw in 2022 (tools/nature_air.py) has the last word on whether a tree stands there, how high it is and how wide
+    # ---- s 0-8800: what the laser saw in 2022 (tools/nature_air.py) has the last word on whether a tree stands there, how high it is and how wide
     def canopy(s):
-        f = 'data/survey/canopy_r68.json.gz'; s.can = c = load(f) if os.path.exists(f'{ROOT}/{f}') else None
-        if c: c['top'] = np.frombuffer(base64.b64decode(c['top']), 'u1').reshape(c['h'], c['w']); c['dense'] = {(x, y): d for x, y, d in c['dense']}; c['cut'] = 0
-    def seen(s, x, y, r=1.8):
+        s.can = dict(cut=0, dense={}, maps=[])
+        for f, strict in (('canopy_r68', True), ('canopy_33', False)):      # the 33 through Barnes has no first return of 2022: a council tree the laser does not show may still stand
+            if not os.path.exists(f'{ROOT}/data/survey/{f}.json.gz'): continue
+            c = load(f'data/survey/{f}.json.gz'); c['top'] = np.frombuffer(base64.b64decode(c['top']), 'u1').reshape(c['h'], c['w']); c['strict'] = strict; s.can['maps'].append(c); s.can['dense'].update({(x, y): d for x, y, d in c['dense']})
+    def seen(s, x, y, r=1.8, soft=False):
         """height of what stands here (middle value of the highest returns within 1 m of nine points), None where the survey does not reach"""
-        c = s.can
-        if not c: return None
-        i, j = int(math.floor(x - c['x0'])), int(math.floor(y - c['y0']))
-        if not (3 <= i < c['w'] - 3 and 3 <= j < c['h'] - 3) or c['top'][j, i] == 255: return None
-        k = int(r); q = c['top'][j - k:j + k + 1, i - k:i + k + 1]; q = q[q != 255]; return float(np.median(q)) / 5
+        for c in s.can['maps']:
+            i, j = int(math.floor(x - c['x0'])), int(math.floor(y - c['y0']))
+            if not (3 <= i < c['w'] - 3 and 3 <= j < c['h'] - 3) or c['top'][j, i] == 255: continue
+            k = int(r); q = c['top'][j - k:j + k + 1, i - k:i + k + 1]; q = q[q != 255]; h = float(np.median(q)) / 5; return None if soft and not c['strict'] and h < 2.4 else h
+        return None
+    def side(s, x, y):
+        """+1 left of the 33 inbound, -1 right"""
+        d = s.D33.project(Point(x, y)); a, b = s.D33.interpolate(max(0, d - 2)), s.D33.interpolate(d + 2); return 1 if (b.x - a.x) * (y - a.y) - (b.y - a.y) * (x - a.x) > 0 else -1
+    def barnes(s, x, y):
+        """the boundary seen in the photos before the house here"""
+        if not s.b33.contains(Point(x, y)): return None
+        d, k = s.D33.project(Point(x, y)), s.side(x, y); return next((q[3:] for q in BARNES if q[2] == k and q[0] <= d < q[1]), None)
     def kin(s, sp, H, r, d, u):
         """species group from the winter laser: a dense crown is evergreen, one it goes through is not"""
         if d is None or H < 6: return sp
@@ -94,7 +110,7 @@ class Place:
         if d < .12 and sp in ('conifer', 'evergreen'): return pick([('birch', 2), ('small', 2), ('hornbeam', 1)], u) if r / H < .24 else pick([('maple', 3), ('cherry', 1 if H < 9 else 0), ('ash', 1)], u)
         return sp
     def tree(s, x, y, sp, size, gap=0., wide=None):
-        top = s.seen(x, y)
+        top = s.seen(x, y, soft=True)
         if top is not None and wide is None:
             if top < 2.4: s.can['cut'] += 1; return False
             size = min(size, max(.35, top * 1.08 / SH[sp]))
@@ -124,7 +140,7 @@ class Place:
             if q and q[0] < clear - .1 or s.bdist(x, y) < .35: continue
             n += s.tree(x, y, sp, min(1.7, max(.4, H / SH[sp])), 0, wide); s.kn[int(x // 10), int(y // 10)].append((x, y))
         # crowns measured from the air (laser, 2022): real place and height for every tree within 120 m of the R68, gardens included
-        s.air = collections.defaultdict(list); a = load('data/survey/trees.json.gz')['trees'] if os.path.exists(ROOT + '/data/survey/trees.json.gz') else []; m = 0; s.airn = bool(a); s.airz = s.sv.L.buffer(118); shapely.prepare(s.airz)
+        s.air = collections.defaultdict(list); a = [t for f in ('trees', 'trees_33') if os.path.exists(f'{ROOT}/data/survey/{f}.json.gz') for t in load(f'data/survey/{f}.json.gz')['trees']]; m = 0; s.airn = bool(a); s.D33 = LineString(xy(load('game/data/drives.json.gz')['33-in']['line'])); s.airz = shapely.union_all([s.sv.L.buffer(118), shapely.ops.substring(s.D33, 0, 2450).buffer(43)]); s.b33 = shapely.ops.substring(s.D33, 0, 1660).buffer(40); shapely.prepare(s.b33); shapely.prepare(s.airz)
         for t in sorted(a, key=lambda t: -t['h']):
             tr = t.get('trunk'); x, y = tr[:2] if isinstance(tr, list) else (t['x'], t['y']); H, w = t['h'], t['r']; s.air[int(x // 10), int(y // 10)].append((x, y))
             if H < 3.6 or t['conf'] < .6 or (w / H < .1 and 'street_tree' not in t) or s.isknown(x, y, min(6, max(2.6, w * .8))): continue
@@ -132,7 +148,8 @@ class Place:
             sp = pick(MAP[k], hsh(x // 160, y // 160, 3) if k in ('Plane', 'Lime') else u) if k in MAP else pick([('conifer', 3), ('birch', 1.5), ('small', 1), ('evergreen', 1)], u) if fat < .17 else pick([('small', 3), ('cherry', 3), ('evergreen', 3), ('birch', 1)], u) if H < 7 else pick([('maple', 3), ('ash', 2), ('lime', 2), ('birch', 2), ('hornbeam', 1.5), ('evergreen', 1), ('conifer', .8)], u) if H < 13 else pick([('ash', 3), ('lime', 3), ('plane', 2), ('oak', 2), ('chestnut', 1.5), ('maple', 1)], u)
             if H >= 12 and k not in MAP and math.hypot(x - XR[0], y - XR[1]) < 72: sp = pick([('plane', 5), ('lime', 3), ('conifer', 1.2)], u)      # the crossroads: churchyard planes, limes and cedars (Commons 110246645, 141413837, 141438165)
             z = s.can and s.seen(t['x'], t['y']) is not None
-            if z: sp = s.kin(sp, H, w, s.can['dense'].get((t['x'], t['y'])), u)
+            if z and 'dry' not in t: sp = s.kin(sp, H, w, s.can['dense'].get((t['x'], t['y'])), u)
+            if s.b33.contains(Point(x, y)) and s.D33.distance(Point(x, y)) < 16 and 1285 < s.D33.project(Point(x, y)) < 1575 and s.side(x, y) > 0: sp = 'plane'      # the old planes along Barnes Common (Mapillary 2066533500648912, 2702561636805336)
             sp = next((k for a_, b_, r, k in KIND if (x - a_) ** 2 + (y - b_) ** 2 < r * r), sp)
             q = s.road(x, y); clear = RAD[sp] + .4
             if q and q[0] < clear:
@@ -147,7 +164,14 @@ class Place:
                 x, y = XR[0] + i * 2.6 + hsh(i, j, 61) * 1.8, XR[1] + j * 2.6 + hsh(i, j, 62) * 1.8; q = s.road(x, y, 16)
                 if not (x < 414 and y > -152 or 412 < x < 456 and y < -144) or math.hypot(x - XR[0], y - XR[1]) > 58 or not q or not 4 < q[0] < 15 or s.foot(x, y) < 1.1 or s.bdist(x, y) < 3 or hsh(i, j, 63) > .5: continue
                 n += s.tree(x, y, pick([('evergreen', 6), ('small', 2), ('conifer', 1)], hsh(i, j, 64)), .5 + .4 * hsh(i, j, 65), 2.3); s.kn[int(x // 10), int(y // 10)].append((x, y))
-        print('undergrowth at the crossroads', n)
+        print('undergrowth at the crossroads', n); n = 0
+        for d in np.arange(1640, 2450, 4.2):                               # Barnes Common and Station Road: thickets wherever the laser saw something over head height
+            a_, b_ = s.D33.interpolate(d - 1), s.D33.interpolate(d + 1); nx, ny = (a_.y - b_.y) / 2, (b_.x - a_.x) / 2
+            for o in np.arange(-25, 26, 4.2):
+                x, y = a_.x + nx * o + hsh(d, o, 81) * 2.6 - 1.3, a_.y + ny * o + hsh(d, o, 82) * 2.6 - 1.3; h = s.seen(x, y); q = s.road(x, y, 16)
+                if not h or h < 2.4 or s.foot(x, y) < 1.3 or s.bdist(x, y) < 3 or q and q[0] < 2.6 or s.isknown(x, y, 2.7): continue
+                sp = pick([('small', 4), ('evergreen', 2), ('maple', 1.5), ('birch', 1)] if h < 7 else [('ash', 2), ('maple', 2), ('birch', 2), ('small', 1)], hsh(d, o, 83)); n += s.tree(x, y, sp, max(.35, min(1.5, h / SH[sp])), 2.6); s.kn[int(x // 10), int(y // 10)].append((x, y))
+        print('thickets on Barnes Common', n)
         for ty, h, sd, P in s.sv.lines:
             g = LineString(P).difference(shapely.union_all([s.rpoly[i].buffer(.4) for i in s.rd.query(LineString(P).buffer(1))] + [q.buffer(.3) for i in s.bt.query(LineString(P).buffer(1.6)) for q in getattr(LineString(P).intersection(s.B[i].buffer(1.5)), 'geoms', [LineString(P).intersection(s.B[i].buffer(1.5))]) if q.length > 3] or [Polygon()]))      # not where a building stands right behind: that is its own wall
             for l in getattr(g, 'geoms', [g]):
@@ -181,9 +205,12 @@ class Place:
         print('street trees', n, 'dropped', lost, '| nothing seen by the laser', s.can and s.can['cut'])
     def scatter(s, g, per, kinds, gap, seed, size=(.8, 1.15), fmin=1.5, bmin=4.):
         """per = m2 a tree"""
+        if g.is_empty: return 0
         r = np.random.default_rng(seed); x0, y0, x1, y1 = g.bounds; n = int((x1 - x0) * (y1 - y0) / per); X = r.uniform(x0, x1, n); Y = r.uniform(y0, y1, n); ok = shapely.contains_xy(g, X, Y); k = 0
         for x, y in zip(X[ok], Y[ok]):
             if s.routes.distance(Point(x, y)) > 420 or s.river.contains(Point(x, y)) or s.foot(x, y) < fmin or s.bdist(x, y) < bmin: continue
+            h = s.seen(x, y)
+            if h is not None and h < 2.4: continue
             q = s.road(x, y)
             if q and q[0] < 2: continue
             k += s.tree(x, y, pick(kinds, float(r.random())), float(r.uniform(*size)), gap)
@@ -206,10 +233,18 @@ class Place:
         big = [('oak', 4), ('lime', 2), ('chestnut', 2), ('plane', 1), ('ash', 1), ('birch', .6)]; green = [('plane', 3), ('lime', 3), ('chestnut', 2), ('maple', 2), ('oak', 1)]
         for i, (nme, (k, g)) in enumerate(s.parks.items()):
             edge = g.difference(g.buffer(-14)); c = s.scatter(edge, 95 if k == 'park' else 120, big if k == 'park' else green, 7, 100 + i, (.85, 1.2)) + s.scatter(g.buffer(-14), 620 if k == 'park' else 1900, big if k == 'park' else green, 11, 200 + i, (.9, 1.25)); print('  ', nme, c); n += c
+        f = ROOT + '/tools/ground_barnes.json'                             # the woods of Barnes Common and Barn Elms as the map has them, as far as one sees from the 33; beside the road the laser decides
+        if os.path.exists(f):
+            z = s.D33.buffer(170); k = 0
+            for i, (kind, q) in enumerate(json.load(open(f))['areas']):
+                if kind != 'ROUGH': continue
+                g = Polygon([(a / 10, b / 10) for a, b in zip(q[::2], q[1::2])]).buffer(0).intersection(z)
+                k += s.scatter(g, 38, [('ash', 2), ('oak', 1.5), ('birch', 2), ('maple', 2), ('small', 2), ('hornbeam', 1)], 4.6, 900 + i, (.55, 1.05))
+            print('woods of Barnes', k); n += k
         # the riverside: willows and planes on both banks
         bank = s.river.buffer(11).difference(s.river.buffer(2.5)).difference(box(500, -60, 600, 0));      # not at the Ferry Road slipway: they hid the bridge
         n += s.scatter(bank, 130, [('willow', 4), ('plane', 2), ('ash', 2), ('maple', 1), ('small', 1)], 8, 7, (.75, 1.1), 1.5, 5); print('parks and river', n)
-    def keys(s): return set(load('data/buildings.json.gz')['cells']) | {m['cell'] for m in load('tools/survey/lidar.json.gz')['missing']}
+    def keys(s): return set(load('data/buildings.json.gz')['cells']) | {m['cell'] for m in missing()}
     def gardens(s):
         """back gardens: whatever ground lies behind houses, seen over and between the roofs"""
         r = np.random.default_rng(11); n = 0; inpark = shapely.union_all([g for _, g in s.parks.values()]); shapely.prepare(inpark); cells = s.keys()
@@ -239,7 +274,7 @@ class Place:
             if g.area < 38 or g.area > 900: continue
             c = g.centroid; d = g.distance(F); own = [s.fr[i] for i in s.ft.query(g.buffer(1)) if g.distance(s.fr[i][0]) < .7]
             if any(o_[2] for o_ in own): continue
-            say = next((o_[3] for o_ in own if o_[3]), '')                    # a surveyed boundary beats the guess
+            say = next((o_[3] for o_ in own if o_[3]), ''); bn = None if say == 'open' else s.barnes(c.x, c.y); say, bn = ('open', None) if bn and bn[0] == 'open' else (say, bn)      # a surveyed boundary beats the guess
             if not .4 < d < 15: continue
             mr = np.array(g.minimum_rotated_rectangle.exterior.coords)[:4]; q = shapely.shortest_line(c, FE); e = np.array(q.coords[1]) - np.array([c.x, c.y]); e /= np.hypot(*e) + 1e-9
             m = [(mr[k] + mr[(k + 1) % 4]) / 2 - [c.x, c.y] for k in range(4)]; k = max(range(4), key=lambda k: m[k] @ e / np.hypot(*m[k])); a, bb = mr[k], mr[(k + 1) % 4]; f = m[k] / np.hypot(*m[k])
@@ -253,14 +288,16 @@ class Place:
             l = max(runs, key=lambda l: l.length); t = np.array([-f[1], f[0]]); v = np.array(l.coords)[-1] - np.array(l.coords)[0]
             if v @ t > 0: l = l.reverse()                                  # left to right seen from the road, which is along -t
             # neighbours share a style more often than not
-            ns = hsh(c.x // 45, c.y // 45, 9); u = ns if hsh(c.x, 5) < .55 else hsh(c.x * 3, c.y); ty = 0 if u < .38 else 1 if u < .56 else 2 if u < .68 else 3 if u < .83 else 4 if u < .91 else 5; ty = FT.index(say) if say in FT else ty; seed = int(hsh(c.x, c.y, 2) * 256); ht = [6 + seed % 4, 6 + seed % 3, 12 + seed % 7, 5 + seed % 2, 9 + seed % 3, 14 + seed % 6][ty]
+            ns = hsh(c.x // 45, c.y // 45, 9); u = ns if hsh(c.x, 5) < .55 else hsh(c.x * 3, c.y); ty = 0 if u < .38 else 1 if u < .56 else 2 if u < .68 else 3 if u < .83 else 4 if u < .91 else 5; ty = FT.index(say) if say in FT else ty; seed = int(hsh(c.x, c.y, 2) * 256); ht = [6 + seed % 4, 6 + seed % 3, 12 + seed % 7, 5 + seed % 2, 9 + seed % 3, 14 + seed % 6][ty]; tb = ty
+            if bn: tb, ht, seed = bn[0], int(round(bn[1] * 10)), bn[2]; ty = {8: 0, 11: 3}.get(tb, tb)
             L = l.length; gap = min(3.1, L * .55) if drive else 1.05; at = (L - gap - .25 if h * 37 % 1 < .5 else .25) if drive else (.35 if h * 91 % 1 < .5 else L - gap - .35)
             inset = lambda q: np.array(q) - f * .17
             for s0, s1 in ((0, at), (at + gap, L)):
                 if s1 - s0 < .45: continue
                 z = shapely.ops.substring(l, s0 + .02, s1 - .02).simplify(.06); pts = [inset(q) for q in z.coords]
-                if say == 'open' or s.kl.distance(LineString(pts) if len(pts) > 1 else Point(*pts[0])) < 2.2 or any(block.contains(Point(*q)) or FC.contains(Point(*q)) for q in pts): continue
-                o['f'].append([ty, ht, seed] + [v for q in pts for v in rel(q)])
+                if bn or say == 'open' or s.kl.distance(LineString(pts) if len(pts) > 1 else Point(*pts[0])) < 2.2 or any(block.contains(Point(*q)) or FC.contains(Point(*q)) for q in pts): continue
+                o['f'].append([tb, ht, seed] + [v for q in pts for v in rel(q)])
+            seed = int(hsh(c.x, c.y, 2) * 256)
             # side boundary towards the neighbour, one per house
             e0 = np.array(l.coords)[-1] - f * .17; b1 = e0 - f * max(0, d - .5)
             if d > 2.2 and L > 3 and say != 'open' and not FC.contains(Point(*e0)) and not FC.contains(Point(*b1)) and not block.contains(Point(*b1)) and BU.distance(Point(*b1)) < 2 and not F.contains(Point(*(e0 - f * .3))): o['f'].append([[0, 2, 2, 4, 4, 5][ty], [6, 11, 11, 10, 10, 14][ty], seed ^ 85] + rel(b1) + rel(e0))
@@ -283,6 +320,41 @@ class Place:
             if d > 4 and rr.random() < .3:
                 q = np.array(l.interpolate(rr.uniform(.2, .8) * L).coords[0]) - f * min(d - 1.8, rr.uniform(1, 3))
                 if BU.distance(Point(*q)) > 1.7: s.tree(*q, pick([('small', 3), ('cherry', 3), ('evergreen', 2), ('birch', 1), ('conifer', .7)], float(rr.random())), float(rr.uniform(.5, .82)), 3.)
+    def behind(s, x, y):
+        """kind of ground here, from the bake of the ground"""
+        cx, cy = math.floor(x / 250), math.floor(y / 250)
+        if (cx, cy) not in s.ras:
+            f = f'{ROOT}/game/data/ground/{cx}_{cy}.bin.gz'; r = None
+            if os.path.exists(f): b = gzip.open(f).read(); w = struct.unpack('<11I', b[:44])[9]; r = np.frombuffer(b[len(b) - w - 250000:len(b) - w], 'u1').reshape(500, 500)
+            s.ras[cx, cy] = r
+        r = s.ras[cx, cy]; return 255 if r is None else int(r[int((y - cy * 250) * 2), int((x - cx * 250) * 2)])
+    def fill33(s):
+        """Barnes: the walls of BARNES along the back of the footway, open where the ground has a drive or a path; a front paved from side to side gets one gap of 3 m"""
+        V, n, s.ras = s.sv, 0, {}; keep, V.L, V.lines, done, V.done = V.L, s.D33, [], V.done, {1: [], -1: []}; shut = shapely.union_all([a.buffer(.3) for c, a, sh, bd in s.fr if (sh or bd == 'open') and s.b33.contains(c)] or [Polygon()])
+        for a, b, sg, ty, h, sd in BARNES:
+            if ty == 'open': continue
+            D = np.arange(a, b, .5); K = []
+            for d in D:
+                q = V.back(d, sg); nn = V.frame(d)[2]
+                K.append(2 if q is None or shut.contains(Point(*q)) else int(s.behind(*(q + nn * sg * 1.2)) in (0, 1, 2, 3, 4, 5, 6, 12)))
+            i = 0
+            while i < len(K):                                                 # runs of paving
+                j = i
+                while j < len(K) and K[j] == K[i]: j += 1
+                if K[i] == 1 and j - i > 12: K[i:j] = [0] * 2 + [1] * 6 + [0] * (j - i - 8)
+                if K[i] == 1 and j - i < 2: K[i:j] = [0] * (j - i)
+                i = j
+            i = 0
+            while i < len(K):
+                j = i
+                while j < len(K) and (K[j] == 0) == (K[i] == 0): j += 1
+                if K[i] == 0 and j - i > 2: V.run(D[i], D[j - 1], sg, ty, h, sd)
+                i = j
+        for ty, h, sd, P in V.lines:
+            for a in np.arange(0, LineString(P).length, 40):
+                c = shapely.ops.substring(LineString(P), a, a + 40); m = c.interpolate(.5, normalized=True); cx, cy = math.floor(m.x / 250), math.floor(m.y / 250)
+                if c.length > .6: s.out[f'{cx}_{cy}']['f'].append([ty, int(round(h * 10)), sd] + [int(round((v - (cx if i % 2 == 0 else cy) * 250) * 10)) for i, v in enumerate(np.array(c.coords).ravel())]); n += c.length
+        V.L, V.done = keep, done; print('Barnes: metres of wall', round(n))
     def shops(s):
         """nothing between a shopfront and the street: boundaries within 6 m of the glass go, and so do the stubs that leaves (data/shops.json from tools/furniture_shops.mjs)"""
         f = ROOT + '/data/shops.json'; A = []
@@ -325,7 +397,7 @@ def main():
     for i, k in enumerate(keys): s.fronts(*map(int, k.split('_')))
     s.gardens(); out = os.path.join(ROOT, 'game/data/nature'); os.makedirs(out, exist_ok=True); n = 0
     for f in os.listdir(out): os.remove(os.path.join(out, f))
-    s.shops(); s.pavement()
+    s.fill33(); s.shops(); s.pavement()
     for k, o in s.out.items():
         b = gzip.compress(json.dumps(o, separators=(',', ':')).encode(), 9, mtime=0); n += len(b); open(f'{out}/{k}.json.gz', 'wb').write(b)
     json.dump(sorted(s.out), open(out + '/index.json', 'w')); C = collections.Counter(t[2] for o in s.out.values() for t in o['t']); print({n: C[i] for n, i in SP.items()}, sum(C.values()), 'fronts', sum(len(o['f']) for o in s.out.values()), 'shrubs', sum(len(o['s']) for o in s.out.values()), len(s.out), 'cells', n, 'bytes')

@@ -47,7 +47,7 @@ if FIX and len(found) > n: save(F, w)
 for p in load('game/data/net/index.json.gz')['poles']:                      # bus stops belong to the net: only told
     h = hits(Point(p[6], p[7]).buffer(.06))
     if len(h): found.append(f'BUS STOP {p[1]} {p[2]} on {where(h[0])}'); cnt['stop'] += 1
-HALF = {2: .4, 5: .55, 7: .15}
+HALF = {2: .4, 5: .55, 7: .15, 11: .3, 12: .23, 13: .62}
 for k in json.load(open(ROOT + '/game/data/nature/index.json')):
     f = f'game/data/nature/{k}.json.gz'; d = load(f); X, Y = [int(v) * 250 for v in k.split('_')]; n = len(found); t2 = []; f2 = []; rel = lambda x, y: (int(round((x - X) * 10)), int(round((y - Y) * 10)))
     for t in d['t']:
