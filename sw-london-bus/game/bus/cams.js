@@ -1,12 +1,14 @@
-/* Cameras. ctx.state.bus.cam: 'cab' | 'upper' (inside), 'chase' | 'road' (outside). Title and menu phases run their own fly-by sequence. */
+/* Cameras. ctx.state.bus.cam: 'cab' | 'seat' (inside), 'chase' | 'road' (outside). Title, menu and watching run a sequence of shots, chosen in cams_shots.js.
+   While watching, ctx.state.watch.cam is 'auto' or one of the four; set() and cycle() then change that and leave the player's setting alone. */
 import { clamp, damp, wrapAngle, lerp } from '../core/geo.js';
-export const CAMS = ['cab', 'chase', 'road', 'upper'];
+import { createShots } from './cams_shots.js';
+export const CAMS = ['cab', 'chase', 'road', 'seat'], WATCH = ['auto', 'cab', 'chase', 'road', 'seat'];
 const R = Math.PI / 180, sm = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
 export function createCams(ctx, drive) {
   const { THREE } = ctx, cam = ctx.camera, b = ctx.state.bus, V = THREE.Vector3, tmp = new V(), eye = new V(), look = new V(), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, 'YXZ');
   let face = 0, faceY = 0, faceP = 0;                          // turned to somebody who is talking to the driver
-  let lx = 0, ly = 0, door = 0, turn = 0, hx = 0, hz = 0, ch = b.h, orbit = 0, oTilt = 0, arm = 13.5, fov = 0, cutNow = true, road = null, shot = null, shotN = 0, was = '', t = 0, hum = 0, back = 0, jolt = 0, jt = 0, jf = 0, jl = 0;
-  const pos = new V(), aim = new V();
+  let lx = 0, ly = 0, door = 0, turn = 0, hx = 0, hz = 0, ch = b.h, orbit = 0, oTilt = 0, arm = 13.5, fov = 0, cutNow = true, road = null, was = '', t = 0, hum = 0, back = 0, ox = 0, oy = 0, jolt = 0, jt = 0, jf = 0, jl = 0;
+  const pos = new V(), aim = new V(), tall = () => drive.dims?.height || 4.35, shots = createShots(ctx, drive), SEAT = { x: 1.8, y: 1.62, z: -.53, yaw: 0, pitch: -.03, hfov: 82 };
   /* sensible field of view: hold the horizontal angle, but never let a tall or very wide screen push the vertical one to extremes */
   const vf = (hDeg, lo = 34, hi = 64) => clamp(2 * Math.atan(Math.tan(hDeg * R / 2) / cam.aspect) / R, lo, hi);
   const setFov = (f, dt, near = .08) => { fov = fov && !cutNow ? damp(fov, f, 5, dt) : f; if (Math.abs(cam.fov - fov) > .01 || cam.near !== near) { cam.fov = fov; cam.near = near; cam.updateProjectionMatrix(); } };
@@ -25,22 +27,22 @@ export function createCams(ctx, drive) {
     if (jolt < .004) return; jt += dt; const e = jolt * Math.exp(-jt * 6.5), k = out ? 1.4 : 1; if (e < .003) { jolt = 0; return; } const w = Math.sin(jt * 47) * e, q = Math.sin(jt * 61 + 1) * e, fwd = Math.exp(-jt * 9) * Math.sin(Math.min(jt * 16, 3.14)) * jolt, c = Math.cos(b.h), s = Math.sin(b.h), f = (out ? 0 : fwd * .16 * jf) + w * .012 * k, l = (out ? 0 : fwd * .12 * jl) + q * .012 * k;
     cam.position.x += c * f - s * l; cam.position.z -= s * f + c * l; cam.position.y += w * .03 * k; Q.setFromEuler(E.set(w * .014 - (out ? 0 : fwd * .035 * Math.abs(jf)), q * .007, q * .016, 'YXZ')); cam.quaternion.multiply(Q);
   }
-  function inside(dt, upper) {
-    const ax = ctx.mods.input?.axes || {}, S = upper ? [4.3, 3.62, -.5] : anchor('eye', [3.85, 2.05, .62]), still = Math.abs(b.v) < .3;
+  function inside(dt, seat) {
+    const ax = ctx.mods.input?.axes || {}, st = seat && { ...SEAT, ...ctx.mods.bus?.anchors?.seatCam }, S = seat ? [st.x, st.y, st.z] : anchor('eye', [3.85, 2.05, .62]), still = Math.abs(b.v) < .3;
     lx = damp(lx, ax.lookX || 0, 7, dt); ly = damp(ly, ax.lookY || 0, 7, dt); const busy = Math.abs(ax.lookX || 0) > .1;
-    door = damp(door, !upper && still && b.doors > .3 && !busy ? 1 : 0, busy ? 6 : 2.2, dt); turn = damp(turn, clamp(b.lock || 0, -.6, .6) * (upper ? .15 : .42) * sm(Math.abs(b.v) / 3 + .3), 3.5, dt);
+    door = damp(door, !seat && still && b.doors > .3 && !busy ? 1 : 0, busy ? 6 : 2.2, dt); turn = damp(turn, clamp(b.lock || 0, -.6, .6) * (seat ? .1 : .42) * sm(Math.abs(b.v) / 3 + .3), 3.5, dt);
     // the head lags the body a little: forward under braking, outwards in bends, plus a trace of engine shiver
     hx = damp(hx, clamp(-(b.lonG || 0), -.5, .5) * .11, 6, dt); hz = damp(hz, clamp(b.latG || 0, -.4, .4) * .13, 6, dt); hum += dt * (b.rpm || 700) / 60 * 6.28 * .5; const j = .00045 * (1 + (b.load || 0));
     const m = bodyM(); eye.set(S[0] + hx, S[1] + Math.sin(hum) * j - Math.abs(hx) * .15, S[2] + hz).applyMatrix4(m);
-    let yaw = (upper ? 0 : 10.5 * R) + turn - lx * 1.75 + door * 62 * R, pit = (upper ? -7 : -5) * R + ly * .7 - door * 7 * R;
-    let who = null; if (!upper && still && !busy && ctx.state.talk) who = ctx.state.talk(); if (who) { const dx = who.x - eye.x, dy = who.y + eye.z, d = Math.hypot(dx, dy), a = wrapAngle(Math.atan2(dy, dx) - b.h), p = clamp(Math.atan2(who.z - eye.y, d) - Math.atan(.36 * Math.tan(cam.fov * R / 2)), -.6, .3); if (d > 3.2 || a < .3 || a > 2) who = null; else if (face < .02) { faceY = a; faceP = p; } else { faceY = damp(faceY, a, 4, dt); faceP = damp(faceP, p, 4, dt); } }
+    let yaw = (seat ? st.yaw : 10.5 * R) + turn - lx * 1.75 + door * 62 * R, pit = (seat ? st.pitch : -5 * R) + ly * .7 - door * 7 * R;
+    let who = null; if (!seat && still && !busy && ctx.state.talk) who = ctx.state.talk(); if (who) { const dx = who.x - eye.x, dy = who.y + eye.z, d = Math.hypot(dx, dy), a = wrapAngle(Math.atan2(dy, dx) - b.h), p = clamp(Math.atan2(who.z - eye.y, d) - Math.atan(.36 * Math.tan(cam.fov * R / 2)), -.6, .3); if (d > 3.2 || a < .3 || a > 2) who = null; else if (face < .02) { faceY = a; faceP = p; } else { faceY = damp(faceY, a, 4, dt); faceP = damp(faceP, p, 4, dt); } }
     face = damp(face, who ? 1 : 0, busy ? 6 : 3, dt); if (face > .004) { yaw += (faceY - lx * 1.75 - yaw) * face; pit += (faceP + ly * .7 - pit) * face; }
     E.set(-(b.roll || 0) * 0, b.h + yaw - Math.PI / 2, pit + (b.pitch || 0) * .55 * Math.cos(yaw), 'YXZ'); E.set(pit + (b.pitch || 0) * .55 * Math.cos(yaw), b.h + yaw - Math.PI / 2, -(b.roll || 0) * .5 * Math.cos(yaw), 'YXZ');
-    cam.quaternion.setFromEuler(E); cam.position.copy(eye); setFov(vf(upper ? 82 : 93, 40, 64), dt);
+    cam.quaternion.setFromEuler(E); cam.position.copy(eye); setFov(vf(seat ? st.hfov : 93, 40, 64), dt);
   }
   function chase(dt) {
     back = damp(back, b.reversing ? 1 : 0, 2, dt);
-    const ax = ctx.mods.input?.axes || {}, A = [-15.5, 6.9, 0]; orbit = damp(orbit, (ax.lookX || 0) * 2.6, 4, dt); oTilt = damp(oTilt, (ax.lookY || 0) * .4, 4, dt);
+    const ax = ctx.mods.input?.axes || {}, A = [-11.2 - tall(), 2.55 + tall(), 0]; orbit = damp(orbit, (ax.lookX || 0) * 2.6, 4, dt); oTilt = damp(oTilt, (ax.lookY || 0) * .4, 4, dt);
     if (cutNow) ch = b.h; ch += wrapAngle(b.h + clamp(b.lock || 0, -.5, .5) * .35 - ch) * (1 - Math.exp(-dt * (1.1 + Math.abs(b.v) * .16))); const a = ch - orbit, c = Math.cos(a), s = Math.sin(a), px = b.x + Math.cos(b.h) * 1.2, py = b.y + Math.sin(b.h) * 1.2;
     let want = -A[0] + 1.6 + clamp(b.v * .12, 0, 1.8) + back * 2.2; for (let d = 6; d <= want + .6; d += .8) if (solid(px - c * d, py - s * d)) { want = Math.max(5.5, d - 1.2); break; } arm = cutNow ? want : damp(arm, want, want < arm ? 9 : 1.2, dt);
     const h = A[1] + back * 1.6 + (want < 9 ? (9 - want) * .5 : 0) + oTilt * -9, x = px - c * arm, y = py - s * arm; pos.set(x, Math.max(b.z + Math.max(1.2, h), groundZ(x, y) + 1), -y);
@@ -60,32 +62,28 @@ export function createCams(ctx, drive) {
   function roadside(dt) {
     if (road) { const d = Math.hypot(road.x - b.x, road.y - b.y), c = Math.cos(b.h) * (road.x - b.x) + Math.sin(b.h) * (road.y - b.y); if (c < 7.5 || d > 75) road = null; }
     if (!road) { road = pick(clamp(20 + b.v * 2.2, 20, 42)); cutNow = true; } if (!road) return chase(dt);
-    const d = Math.hypot(road.x - b.x, road.y - b.y), f = clamp((d - 6) / 25, 0, 1), [ax, ay, az] = world(lerp(1.5, 3.5, f), 0, 1.75); const sway = Math.sin(t * .9) * .012; eye.set(road.x + sway, road.z + road.up + Math.sin(t * 1.3) * .01, -road.y); aim.set(ax, az, -ay); if (cutNow) look.copy(aim); else look.lerp(aim, 1 - Math.exp(-dt * 7));
-    cam.position.copy(eye); cam.up.set(0, 1, 0); cam.lookAt(look); setFov(clamp(vf(lerp(78, 34, sm(d / 42))), 16, 60), dt, .15);
+    const d = Math.hypot(road.x - b.x, road.y - b.y), f = clamp((d - 6) / 25, 0, 1), [ax, ay, az] = world(lerp(1.5, 3.5, f), 0, .4 * tall()); const sway = Math.sin(t * .9) * .012; eye.set(road.x + sway, road.z + road.up + Math.sin(t * 1.3) * .01, -road.y); aim.set(ax, az, -ay); if (cutNow) look.copy(aim); else look.lerp(aim, 1 - Math.exp(-dt * 7));
+    cam.position.copy(eye); cam.up.set(0, 1, 0); cam.lookAt(look); turnHead(dt); setFov(clamp(vf(lerp(78, 34, sm(d / 42))), 16, 60), dt, .15);
   }
-  /* title: a slow sequence of shots around the bus as the autopilot drives it */
-  function title(dt) {
-    if (shot && t > shot.end) shot = null;
-    if (!shot) { shotN++; const k = ['track', 'road', 'crane', 'low', 'road', 'wide'][(shotN - 1) % 6]; shot = { k, t0: t, end: t + (k === 'road' ? 13 : 10), side: shotN % 4 < 2 ? 1 : -1 }; road = null; cutNow = true; }
-    const u = (t - shot.t0) / (shot.end - shot.t0), k = shot.k; if (k === 'road') return roadside(dt); let P, A, f;
-    if (cutNow) ch = b.h; ch += wrapAngle(b.h - ch) * (1 - Math.exp(-dt * 1.4)); const c = Math.cos(ch), s = Math.sin(ch), at = (F, l, up) => [b.x + c * F - s * l, b.y + s * F + c * l, b.z + up];
-    if (k === 'track') { P = at(lerp(19, 14.5, u), lerp(-3.2, -4.2, u), lerp(1.5, 1.9, u)); A = at(1.5, 0, 2.5); f = 56; }
-    else if (k === 'crane') { P = at(lerp(-15, -11, u), lerp(-2, -4, u), lerp(9, 5, u)); A = at(6, 0, 2); f = 66; }
-    else if (k === 'low') { P = at(lerp(13, 17, u), -3.1, .8); A = at(2.4, 0, 2.4); f = 60; }
-    else { P = at(lerp(22, 17, u), lerp(-3.2, -2.2, u), lerp(3, 2.2, u)); A = at(0, 0, 2.4); f = 48; }
-    if (solid(P[0], P[1])) { shot.end = 0; return chase(dt); }
-    pos.set(P[0], Math.max(P[2], groundZ(P[0], P[1]) + .6), -P[1]); aim.set(A[0], A[2], -A[1]); if (cutNow) { eye.copy(pos); look.copy(aim); } else { eye.set(pos.x, damp(eye.y, pos.y, 3, dt), pos.z); look.set(aim.x, damp(look.y, aim.y, 3, dt), aim.z); }
-    cam.position.copy(eye); cam.up.set(0, 1, 0); cam.lookAt(look); setFov(vf(f, 24, 58), dt, .2);
+  /* a sequence of shots round the bus as the autopilot drives it: the title screen, and watching */
+  function auto(dt, ti) {
+    const w = shots.update(dt, { title: ti, look: Math.abs(ox) + Math.abs(oy) + Math.abs(lx) > .06 }), k = w.k === 'cab' || w.k === 'seat' ? w.k : 'road'; if (w.cut) { cutNow = true; lx = ly = door = turn = face = 0; }
+    if (b.cam !== k) { b.cam = k; ctx.mods.bus?.setView?.(k); }              // this frame already: the bus was updated before the camera
+    if (k !== 'road') return inside(dt, k === 'seat');
+    pos.set(w.P[0], w.P[2], -w.P[1]); aim.set(w.A[0], w.A[2], -w.A[1]); if (cutNow) { eye.copy(pos); look.copy(aim); } else { eye.set(pos.x, damp(eye.y, pos.y, 3, dt), pos.z); look.set(aim.x, damp(look.y, aim.y, 3, dt), aim.z); }
+    cam.position.copy(eye); cam.up.set(0, 1, 0); cam.lookAt(look); turnHead(dt); setFov(vf(w.f, 16, 60), dt, .2);
   }
+  /* looking round in a view from outside: the head turns, the camera stays */
+  function turnHead(dt) { const ax = ctx.mods.input?.axes || {}; ox = damp(ox, ax.lookX || 0, 5, dt); oy = damp(oy, ax.lookY || 0, 5, dt); if (Math.abs(ox) + Math.abs(oy) < .002) return; E.setFromQuaternion(cam.quaternion, 'YXZ'); E.y -= ox * 1.6; E.x = clamp(E.x + oy * .6, -1.3, 1.1); cam.quaternion.setFromEuler(E); }
   const api = {
-    watch: null,                                                                       // the view picked while only watching; null: the changing shots of the title
-    get list() { return CAMS; }, cut() { cutNow = true; road = null; shot = null; },
-    set(c) { if (!CAMS.includes(c) || b.cam === c) return; b.cam = c; ctx.emit('cam', { cam: c }); }, cycle(d) { api.set(CAMS[(CAMS.indexOf(b.cam) + d + CAMS.length) % CAMS.length]); },
+    get list() { return CAMS; }, cut() { cutNow = true; road = null; shots.reset(); },
+    set(c) { if (c === 'upper') c = 'seat'; const w = ctx.state.watch; if (w) { if (!WATCH.includes(c) || w.cam === c) return; w.cam = c; if (c !== 'auto') b.cam = c; ctx.emit('cam', { cam: c }); return; } if (!CAMS.includes(c) || b.cam === c) return; b.cam = c; ctx.emit('cam', { cam: c }); },
+    cycle(d) { const w = ctx.state.watch, l = w ? WATCH : CAMS, i = Math.max(0, l.indexOf(w ? w.cam : b.cam)); api.set(l[(i + d + l.length) % l.length]); }, shots,
     update(dt) {
-      t += dt; if (ctx.q?.has?.('eye')) return; const ti = ctx.phase === 'title' || ctx.phase === 'menu', own = ti && ctx.watch && api.watch, mode = ti && !own ? 'title' : own || b.cam; if (ti && b.cam !== (own || 'road')) b.cam = own || 'road';   // models show the outside
-      if (mode !== was) { was = mode; cutNow = true; road = null; lx = ly = door = turn = orbit = 0; }
-      if (mode === 'title') title(dt); else if (mode === 'chase') chase(dt); else if (mode === 'road') roadside(dt); else inside(dt, mode === 'upper');
-      if (!ti) shake(dt, mode === 'chase' || mode === 'road'); cutNow = false; cam.updateMatrixWorld(true);
+      t += dt; if (ctx.q?.has?.('eye')) return; const ti = ctx.phase === 'title' || ctx.phase === 'menu', mode = ti || ctx.state.watch?.cam === 'auto' ? 'auto' : b.cam;
+      if (mode !== was) { was = mode; cutNow = true; road = null; lx = ly = door = turn = orbit = ox = oy = 0; shots.reset(); }
+      if (mode === 'auto') auto(dt, ti); else if (mode === 'chase') chase(dt); else if (mode === 'road') roadside(dt); else inside(dt, mode === 'seat');
+      if (!ti) shake(dt, b.cam === 'chase' || b.cam === 'road'); cutNow = false; cam.updateMatrixWorld(true);
     },
   };
   return api;

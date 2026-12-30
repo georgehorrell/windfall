@@ -45,7 +45,7 @@ export function createMenu(ctx, act) {
     if (best) { focus(best); click('move'); }
   }
   input.captures.unshift((n, repeat) => {
-    if (!cur) return false; if (cur.wake && cur.wake()) return true;
+    if (!cur) return false;
     if (n === 'up' || n === 'down' || n === 'left' || n === 'right') move(n);
     else if (repeat) return true;
     else if (n === 'A') { if (at && at.isConnected) { at.classList.add('hit'); const e = at; setTimeout(() => e.classList.remove('hit'), 140); e.click(); } else focus(F()[0]); }
@@ -89,17 +89,17 @@ export function createMenu(ctx, act) {
     stack = []; const best = store.get('best', {}), presets = act.presets();
     const mk = () => panel('title', el('div', { class: 't-col' }, brand(), el('div', { class: 't-main' },
       presets.map((p, i) => btn(p.name, () => duty(p), { id: 'p' + i, first: i === 0, class: i === 0 ? 'hero' : 'second', lead: routeChip(p.route), sub: `${p.to - p.from + 1} stops, ${km(act.length(p))}, about ${act.minutes(p)} min` + (best[act.key(p)] ? `. Best grade ${best[act.key(p)][0].grade}` : '') })),
-      el('div', { class: 't-row' }, btn('Watch the bus', watch, { id: 'watch', class: 'quiet' }), act.full ? btn('All shifts', () => choose(), { id: 'all', class: 'quiet' }) : null, btn('Settings', () => settings(), { id: 'set', class: 'quiet' }), btn('Credits', () => credits(), { id: 'cred', class: 'quiet' }), phoneBtn('quiet')))), mkHints([['A', 'Choose']]));
+      el('div', { class: 't-watch' }, btn('Watch the route', () => act.watch(watchFor()), { id: 'watch', class: 'second', lead: icon('camera'), sub: watchSub() }), btn('Choose', () => pickWatch(), { id: 'wpick', class: 'second' })),
+      el('div', { class: 't-row' }, act.full ? btn('All shifts', () => choose(), { id: 'all', class: 'quiet' }) : null, btn('Settings', () => settings(), { id: 'set', class: 'quiet' }), btn('Credits', () => credits(), { id: 'cred', class: 'quiet' }), phoneBtn('quiet')))), mkHints([['A', 'Choose']]));
     show({ name: 'title', e: mk(), redraw: mk }, false);
   }
-  /* ---------- only watching: the title without its buttons. The bus drives itself; any touch or key brings a small bar back ---------- */
-  function watch() {
-    stack = []; let tm = 0, iv = 0; const view = el('b', {}, act.watch(true)), info = el('p', {}), bar = el('div', { class: 'w-bar' });
-    const wake = () => { const was = e.classList.contains('idle'); e.classList.remove('idle'); clearTimeout(tm); tm = setTimeout(() => e.classList.add('idle'), 5000); return was; }, tell = () => { info.textContent = act.watchInfo(); };
-    const leave = () => { clearTimeout(tm); clearInterval(iv); act.watch(false); title(); };
-    bar.append(info, el('div', { class: 't-row' }, btn('Change view', () => { view.textContent = act.watchView(); }, { id: 'wv', first: true, class: 'quiet', tail: view }), btn('Next route', () => act.watchNext(), { id: 'wn', class: 'quiet' }), btn('Menu', leave, { id: 'wm', class: 'quiet' })));
-    const e = panel('watch', bar); let up = false; e.addEventListener('pointerdown', x => { up = wake(); if (up) x.stopPropagation(); }, true); e.addEventListener('click', x => { if (up) { x.stopPropagation(); up = false; } else if (x.target === e) { clearTimeout(tm); e.classList.add('idle'); } }, true); e.addEventListener('pointermove', x => { if (x.pointerType === 'mouse') wake(); });
-    tell(); iv = setInterval(tell, 500); show({ name: 'watch', e, back: leave, menuKey: leave, wake }, false); wake();
+  /* ---------- watching: the whole route with nobody at the controls ---------- */
+  const watchFor = () => { const o = { route: 'R68-in', hour: 15.25, weather: 'clear', ...store.get('watch', {}) }; if (!ctx.data.routes[o.route]) o.route = Object.keys(ctx.data.routes)[0]; return o; };
+  const watchSub = () => { const o = watchFor(), n = (l, v) => (l.find(x => x[0] === v) || l[0])[1].toLowerCase(), r = ctx.data.routes[o.route]; return `${r.route} to ${r.to}, ${n(TIMES, o.hour)}, ${n(WEATHER, o.weather)}`; };
+  function pickWatch() {
+    const o = watchFor(), ids = Object.keys(ctx.data.routes).filter(i => /^(R68|33)-/.test(i)).sort((a, b) => (b[0] === 'R') - (a[0] === 'R') || a.localeCompare(b)), set = (k, v) => { o[k] = v; store.set('watch', o); };
+    const go = () => btn('Start watching', () => act.watch(o), { id: 'go', class: 'hero', first: true });
+    show({ name: 'watch', e: panel('choose', head('Watch the route'), el('div', { class: 'c-body' }, el('div', { class: 'rows' }, row('Route', ids.map(i => [i, `${ctx.data.routes[i].route} to ${ctx.data.routes[i].to}`]), () => o.route, v => set('route', v), { wrap: true }), row('Time', TIMES, () => o.hour, v => set('hour', v), { wrap: true }), row('Weather', WEATHER, () => o.weather, v => set('weather', v), { wrap: true })), el('div', { class: 'c-sum' }, el('p', {}, 'The bus drives itself from the first stop to the last, then comes back. Nothing is scored.'), go())), mkHints([['A', 'Choose'], ['B', 'Back']])), back });
   }
   /* ---------- all shifts ---------- */
   function choose() {
@@ -134,7 +134,7 @@ export function createMenu(ctx, act) {
   function settings() {
     const mk = () => panel('settings', head('Settings'), el('div', { class: 'rows scroll two' },
       el('h3', {}, 'Driving'), row('Steering help', [['off', 'Off'], ['gentle', 'Gentle'], ['strong', 'Strong']], g('steerHelp'), put('steerHelp'), { first: true, note: 'Keeps the bus in its lane' }), row('Sensitivity', lv.slice(1), g('sens'), put('sens'), { bar: true }), row('Invert look', yn, g('invert'), put('invert')), row('Driving tips', yn, g('tips'), v => { ctx.setSetting('tips', v); if (v) act.retip(); }),
-      el('h3', {}, 'Picture'), row('Start in', [['cab', 'Cab'], ['chase', 'Behind the bus'], ['road', 'Roadside'], ['upper', 'Top deck']], g('cam'), put('cam'), { note: 'Camera view' }), row('Graphics', [['auto', 'Auto'], ['smooth', 'Smooth'], ['balanced', 'Balanced'], ['best', 'Best']], () => ({ low: 'smooth', high: 'best' })[S.quality] || S.quality, put('quality'), { note: 'Auto suits this device' }), row('Show frame rate', yn, g('fps'), put('fps')), row('Subtitles', yn, g('subtitles'), put('subtitles')),
+      el('h3', {}, 'Picture'), row('Start in', [['cab', 'Cab'], ['chase', 'Behind the bus'], ['road', 'Roadside'], ['seat', 'Passenger seat']], g('cam'), put('cam'), { note: 'Camera view' }), row('Graphics', [['auto', 'Auto'], ['smooth', 'Smooth'], ['balanced', 'Balanced'], ['best', 'Best']], () => ({ low: 'smooth', high: 'best' })[S.quality] || S.quality, put('quality'), { note: 'Auto suits this device' }), row('Show frame rate', yn, g('fps'), put('fps')), row('Subtitles', yn, g('subtitles'), put('subtitles')),
       el('h3', {}, 'Sound'), row('Everything', lv, g('volume'), put('volume'), { bar: true }), row('Voices', lv, g('voices'), put('voices'), { bar: true }), row('Engine', lv, g('engine'), put('engine'), { bar: true }), row('Street', lv, g('ambience'), put('ambience'), { bar: true }), row('Music', lv, g('music'), put('music'), { bar: true })), mkHints([['A', 'Change'], ['B', 'Back']]));
     show({ name: 'settings', e: mk(), back });
   }
@@ -150,6 +150,7 @@ export function createMenu(ctx, act) {
   }
   /* ---------- pause ---------- */
   function pause() {
+    if (act.watching()) { const mk = () => panel('pause', el('div', { class: 'p-col' }, el('h2', {}, 'Paused'), btn('Carry on watching', act.resume, { id: 'res', first: true, class: 'hero' }), btn('Drive from here', act.driveHere, { id: 'here', class: 'line', sub: 'Take the wheel for the rest of the route' }), el('div', { class: 't-row' }, btn('Next route', act.watchNext, { id: 'wn', class: 'line' }), btn('Stop watching', act.quit, { id: 'end', class: 'line' }), btn('Settings', settings, { id: 'set', class: 'line' }), phoneBtn('line'))), mkHints([['A', 'Choose'], ['B', 'Carry on']])); return show({ name: 'pause', e: mk(), redraw: mk, back: act.resume }, false); }
     const mk = () => panel('pause', el('div', { class: 'p-col' }, el('h2', {}, 'Paused'), btn('Carry on', act.resume, { id: 'res', first: true, class: 'hero' }), btn('Back on the road', act.rescue, { id: 'resc', class: 'line', sub: 'Puts the bus in its lane if it is stuck' }), el('div', { class: 't-row' }, btn('Settings', settings, { id: 'set', class: 'line' }), btn('Start again', act.restart, { id: 'again', class: 'line' }), btn('End shift', () => confirm('End the shift here?', 'You will get a report on the driving so far.', 'End shift', act.endEarly), { id: 'end', class: 'line' }), phoneBtn('line'))), keysCard(), mkHints([['A', 'Choose'], ['B', 'Carry on']]));
     show({ name: 'pause', e: mk(), redraw: mk, back: act.resume }, false);
   }

@@ -76,7 +76,7 @@ export async function create(ctx) {
   on('redlight', () => { play('dash', { to: 'cab', g: .3 }); if (once('hoot', 8)) play('honk', { to: 'town', g: .42, in: .7, pan: R() - .5, vary: .08 }); }); on('overspeed', () => { if (once('over', 6)) play('dash', { to: 'cab', g: .24 }); });
   on('offroute', d => { if (d.on !== false && once('off', 5)) play('squelch', { to: 'cab', g: .35 }); }); on('stop:missed', () => { mix && mix.gasp(.8); play('bell', { to: 'cab', g: .4, in: .4 }); play('bell', { to: 'cab', g: .4, in: .75 }); });
   on('stop:arrive', () => { play('creak1', { to: 'cab', g: .10 }); }); on('doors:open', () => mix && mix.gasp(.12)); on('doors:closed', () => play('thump1', { g: .16 }));
-  on('score', d => { if (live() && Math.abs(d.delta || 0) >= 5 && once('score', 1.2)) play(d.tone === 'bad' ? 'bad' : 'good', { to: 'ui', g: d.tone === 'bad' ? .22 : .17 }); });
+  on('score', d => { if (live() && !ctx.state.watch && Math.abs(d.delta || 0) >= 5 && once('score', 1.2)) play(d.tone === 'bad' ? 'bad' : 'good', { to: 'ui', g: d.tone === 'bad' ? .22 : .17 }); });
   on('recover', () => play('uiBack', { to: 'ui', g: .6 })); on('toast', () => { if (once('toast', .8)) play('uiMove', { to: 'ui', g: .6 }); }); on('dialog', () => play('uiOk', { to: 'ui', g: .4 })); on('dialog:choice', () => play('uiMove', { to: 'ui', g: .8 }));
   on('button', d => { if (live() && /^(up|down|LB|RB|X)$/.test(d.name)) play('click', { to: 'cab', g: .4 }); });
   const SFX = {

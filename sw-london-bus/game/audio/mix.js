@@ -86,7 +86,7 @@ export function createMix(ctx, ac, bank) {
   }
   // ---- state carried between frames
   const S = { run: true, rpm: 650, load: 0, still: 0, ins: 1, off: 0, blink: 0, tick: 0, doors: 0, doorDir: 0, kneel: 0, kneelDir: 0, brake: 0, hb: B.handbrake, purge: B.purge || 0, wipe: 0, wipeDir: 0, lat: 0, joint: 30, odo: 0, squeak: 0, rev: 0, v: 0, jerk: 0, hour: 0, gust: 0, gustT: 0, bell: 0, murmur: 0, place: null, placeT: 0, horn: false, motor: 0, ph: '', next: { parakeet: 6, crow: 25, pigeon: 14, duck: 9, dog: 45, siren: 150, train: 40, plane: 55, bikebell: 1e9 } };
-  const P3 = ctx.THREE ? new ctx.THREE.Vector3() : null; let cut = 0; const inside = () => B.cam === 'cab' || B.cam === 'upper' || !B.cam;
+  const P3 = ctx.THREE ? new ctx.THREE.Vector3() : null; let cut = 0; const inside = () => B.cam !== 'chase' && B.cam !== 'road';
   function listen(dt) {
     let x = B.x, y = B.y, z = B.z + 2; if (ctx.camera && P3) { const e = ctx.camera.matrixWorld.elements; x = e[12]; y = -e[14]; z = e[13]; const n = Math.hypot(e[0], e[2]) || 1; L.rx = e[0] / n; L.ry = -e[2] / n; }
     const ox = L.x, oy = L.y; L.x = x; L.y = y; L.z = z; const vx = (x - ox) / dt, vy = (y - oy) / dt; if (!L.init || Math.hypot(vx, vy) > 45) { cut = .25; L.vx = L.vy = 0; L.init = true; } else { L.vx = damp(L.vx, vx, 8, dt); L.vy = damp(L.vy, vy, 8, dt); }
@@ -152,7 +152,7 @@ export function createMix(ctx, ac, bank) {
   }
   let t20 = 0, slow = 0;
   function update(dt) {
-    if (ac.state === 'closed') return; const ph = ctx.phase, live = ph === 'drive' || ph === 'title' && !!ctx.watch, on = ph === 'drive' || ph === 'title' || ph === 'menu' || ph === 'report'; dt = Math.min(dt, .1);
+    if (ac.state === 'closed') return; const ph = ctx.phase, live = ph === 'drive', on = ph === 'drive' || ph === 'title' || ph === 'menu' || ph === 'report'; dt = Math.min(dt, .1);
     listen(dt); S.ins = damp(S.ins, inside() ? 1 : 0, 9, dt); t20 += dt; if (t20 < .03) return; dt = t20; t20 = 0;
     // levels by place in the game
     set(master.gain, V.volume, .08); set(world.gain, !on ? 0 : live ? 1 : ph === 'report' ? .22 : .30, ph === 'paused' ? .06 : .35); set(engBus.gain, V.engine * 1.15, .1); set(fxBus.gain, .5 + .5 * Math.max(V.engine, V.ambience), .1); set(ambBus.gain, V.ambience * 1.15, .1); set(musicBus.gain, V.music * (live ? 0 : ph === 'paused' ? .22 : ph === 'report' ? .75 : .7), live ? .7 : .4);

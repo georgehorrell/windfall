@@ -8,7 +8,7 @@ export class Driver {
   load(bus) { this.busy = true; const A = bus.anchors; new Hands().load(bus.materials, { tilt: (A.wheelTilt ?? 38) * DEG, radius: A.wheelRadius ?? .225 }).then(h => { h.mesh.position.set(A.wheel[0], A.wheel[1], A.wheel[2]); bus.body.add(h.mesh); this.hands = h; }).catch(e => this.W.ctx.warn('driver hands', e)); }
   update(dt, time) {
     const ctx = this.W.ctx, b = ctx.state.bus, ph = ctx.phase; if (!this.busy) { this.ready(); return; }
-    const H = this.hands; if (!H) return; const on = b.cam === 'cab' && (ctx.watch || ph !== 'title' && ph !== 'menu'); H.mesh.visible = on; if (!on) return;
+    const H = this.hands; if (!H) return; const on = b.cam === 'cab' && ph !== 'title' && ph !== 'menu'; H.mesh.visible = on; if (!on) return;
     this.rot = damp(this.rot, (b.steer || 0) * 9.2, 18, dt); const d = (this.rot - this.last) / DEG; this.last = this.rot;            // same as the wheel in bus/model.js
     if (dt > 0) this.step(dt, d); const calm = clamp(1 - Math.abs(this.rate) / 40, 0, 1);
     for (let s = 0; s < 2; s++) { const a = this.arm[s], u = a.u, open = u < 0 ? a.slip : Math.max(a.slip, S(0, .30, u) * (1 - S(.70, 1, u))); H.pose(s, a.t, open, u < 0 ? calm : 0, time); }

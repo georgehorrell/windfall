@@ -1,5 +1,6 @@
 /* Driving: input -> steering, pedals, lane help -> Sim (drive_sim.js) -> state.bus. Also collisions, recovery, route tracking, autopilot.
    API: reset(s, routeId?) recover() setDoors(open) setHelp(0|1|2) setCam(name) occupied(r) info
+   auto = {hold(): true keeps the doors open; cut(f): run f, which moves the bus, behind a cut; stopIn(): metres to the next stop} and
    auto = {on, target: s to finish at or null, stops: call at stops, dwell: seconds, cruise: m/s or null}; it also drives in title and menu phases.
    state.bus: z is the road under the wheels, heave the body's height above rest, gpitch/groll the slope under the wheels, pitch/roll the body in the world.
    root takes (x, z, y, h, gpitch, groll), root.body takes heave and the difference; both are written here every frame, after bus.update.
@@ -13,7 +14,7 @@ import { Track, wantSpeed, pedals, isPerson } from './drive_path.js';
 
 export async function create(ctx) {
   const b = ctx.state.bus, model = () => ctx.mods.bus, sim = new Sim(model()?.dims), D = sim.dims, FRONT = D.wheelbase / 2 + D.frontOverhang, DOOR = D.wheelbase / 2 + D.frontOverhang * .55, MID = (D.frontOverhang - D.rearOverhang) / 2;
-  const auto = { on: ctx.q?.has?.('auto') || false, target: null, stops: true, dwell: 5, cruise: null, why: '', served: -1 };
+  const auto = { on: ctx.q?.has?.('auto') || false, target: null, stops: true, dwell: 5, cruise: null, why: '', served: -1, hold: null, cut: null, stopIn: () => { const p = P.next; return p ? p.s - DOOR - b.s : 1e9; } };
   let route = null, track = null, acc = 0, prev = null, n = 0, help = 1, hd = 0, stick = 0, doorWant = 0, kneelWant = 0, bHold = 0, bDown = false, kerbT = 0, kerbDv = 0, stuckT = 0, offT = 0, overT = 0, hitT = 0, dwellT = 0, block = null, sig = null, list = [], people = [], turned = 0, lastS = 0, noHint = false, hornBtn = false, manualAt = 0, still = new Map(), want = { v: 0, why: '' }, harshT = { brake: 0, accel: 0, corner: 0 }, touched = new Map(), recS = -99, jamT = 0, waitT = 0, toot = 0, waved = new Map(), lb = 0, hz = false, near = [], relT = 0, revHold = 0, fwdHold = 0, holdDoors = 0, cams = null, mirrors = null;
   const flat = { z: 0, kind: '' }, scratch = {};      // raw -1 = that cell is not loaded yet
   const surf = (x, y) => { const g = ctx.mods.ground; if (g && g.surface) { const r = g.surface(x, y, scratch); if (r && r.raw !== -1) return r; } flat.z = ctx.data.height(x, y); flat.kind = ''; return flat; };
@@ -42,10 +43,10 @@ export async function create(ctx) {
   ctx.on('bus:placed', placed); for (const e of ['collision', 'jolt']) ctx.on(e, () => { hitT = 1.2; });
   const place = (s, id) => { const r = ctx.data.routes[id] || route; ctx.placeBus(r, clamp(s, 0, r.drive.length)); };
   function clearAt(s) { const p = route.drive.at(s), h = route.drive.smoothHeading(s), me = { x: p.x + Math.cos(h) * MID, y: p.y + Math.sin(h) * MID, h, len: D.length + 1, wid: D.width + .3 }; for (const o of query(p.x, p.y, 14)) if (!isPerson(o.kind) && overlap(me, { ...o, len: o.len || 1, wid: o.wid || 1 })) return false; const wall = ctx.mods.buildings?.blockedAt; if (wall) for (let f = -FRONT; f <= FRONT; f += 1.5) for (const l of [-1.2, 0, 1.2]) if (wall(p.x + Math.cos(h) * f - Math.sin(h) * l, p.y + Math.sin(h) * f + Math.cos(h) * l)) return false; return true; }
-  function recover() {
-    if (!route) return; const s = lastS, again = stuckT > .5 && block || Math.abs(s - recS) < 14; let at = s; recS = s;   // jammed on something, or back so soon: go past it
+  function recover(now) {
+    if (!route) return; if (auto.on && auto.cut && now !== true) return auto.cut(() => recover(true)); const s = lastS, again = stuckT > .5 && block || Math.abs(s - recS) < 14; let at = s; recS = s;   // jammed on something, or back so soon: go past it
     for (const d of again ? [16, 20, 25, 32, 40, 50, 62, 75, 90, 0, -10, -20] : [0, 4, 8, -5, 13, -10, 18, 24, -16, 32, 40]) if (s + d > 1 && s + d < route.drive.length - 1 && clearAt(s + d)) { at = s + d; break; }
-    const sv = auto.served, late = [doorWant, b.doors]; place(at); auto.served = sv; if (!auto.on) [doorWant, b.doors] = late; b.recovered = (b.recovered || 0) + 1; ctx.emit('recover', { s: at }); ctx.emit('toast', { text: 'Back in lane' });
+    const sv = auto.served, late = [doorWant, b.doors]; place(at); auto.served = sv; if (!auto.on) [doorWant, b.doors] = late; b.recovered = (b.recovered || 0) + 1; ctx.emit('recover', { s: at }); if (!ctx.state.watch) ctx.emit('toast', { text: 'Back in lane' });
   }
   const posts = (x, y, r) => { const o = []; for (const m of ['furniture', 'nature']) { const l = ctx.mods[m]?.obstaclesNear?.(x, y, r); if (l) for (const e of l) if (!e.soft) { e.post = true; o.push(e); } } return o; };
   function query(x, y, r, moving) { const o = []; for (const m of moving ? ['traffic', 'people', 'script'] : ['traffic', 'people', 'script', 'buildings', 'riverside_ferry', 'riverside_river', 'furniture', 'nature']) { const f = ctx.mods[m]; if (f && f.obstaclesNear) try { const l = f.obstaclesNear(x, y, r); if (l) for (const e of l) o.push(e); } catch (e) { ctx.warn('drive obstacles ' + m, e); } } return o; }
@@ -101,6 +102,7 @@ export async function create(ctx) {
       if (sig && sig.state === 'r') for (const [k, t] of still) if (t > 2) still.set(k, 2);
       track.scan(list, b.s, ctx.time);
       const N = ctx.mods.net, f = b.s + FRONT, sg = N && N.nextSignal ? N.nextSignal(route.id, f - 1) : null;
+      if (sg && sig && f >= sg.s && Math.abs(sg.s - sig.s) < .5 && sig.state !== 'r') sg.state = sig.state;      // over the line already: what counts is how it stood when the nose crossed
       if (sig && (!sg || sg.s > sig.s + .5) && f >= sig.s && sig.s > f - 4 && sig.state === 'r' && sim.v > .4 && !ctx.state.shift) ctx.emit('redlight', { id: sig.id ?? Math.round(sig.s) }); sig = sg;
     }
     if (a || help) hd = track.steer(sim, b.s, surf); if (a && track.user) track.user *= .97;
@@ -120,7 +122,7 @@ export async function create(ctx) {
     const ahead = track.seen?.find(e => e.s > s && e.s < s + 14 && Math.abs(e.off - track.shift(e.s)) < e.ho + D.width / 2), queue = ahead && !ahead.fixed && !ahead.o.parked && !ahead.post && ahead.o.hit; if (jamT > (queue ? 100 : 25)) { jamT = 0; recS = s; recover(); return { throttle: 0, brake: .5 }; }
     // meaning to go and not going, with nothing to wait for: against a wall, or wedged. Past it, then
     if (sim.v > .5 || dwellT > 0) idleT = 0; else if (sim.v < .2 && !(to !== null && to - s < .7) && /^(limit|bend|stop|squeeze)$/.test(want.why)) idleT += dt; if (idleT > 8) { idleT = 0; stuckT = Math.max(stuckT, 1); block ||= { kind: 'wall' }; recS = s; recover(); return { throttle: 0, brake: .5 }; }
-    if (dwellT > 0) { const R = ctx.mods.people?.riders; if (dwellT < 2.2 && dwellT > 1.9 && holdDoors < 20 && R && (R.job && (R.job.now || R.job.list.length) || R.off?.length)) { holdDoors += dt; return { throttle: 0, brake: .5 }; } dwellT -= dt; if (dwellT < 1.9) setDoors(false); if (dwellT < 1.2) b.ind = -1; return { throttle: 0, brake: .5 }; }
+    if (dwellT > 0) { const R = ctx.mods.people?.riders; if (dwellT < 2.2 && dwellT > 1.9 && (holdDoors < 20 && R && (R.job && (R.job.now || R.job.list.length) || R.off?.length) || holdDoors < 75 && auto.hold && auto.hold())) { holdDoors += dt; return { throttle: 0, brake: .5 }; } dwellT -= dt; if (dwellT < 1.9) setDoors(false); if (dwellT < 1.2) b.ind = -1; return { throttle: 0, brake: .5 }; }
     if (to !== null && to - s < .7 && sim.v < .08) { auto.served = next.i; dwellT = auto.dwell + 2; holdDoors = 0; setDoors(true); ctx.emit('auto:stop', { stop: next.i, s: b.s, gap: gapNow() }); return { throttle: 0, brake: .5 }; }
     if (to !== null && to - s < 45) b.ind = 1; else if (b.ind === 1 && !turnSoon()) b.ind = 0; else if (b.ind === -1 && sim.v > 5 && !turnSoon()) b.ind = 0; const ts = turnSoon(); if (ts && !(to !== null && to - s < 45)) b.ind = ts;
     // last half metre: creep right up to the mark
@@ -202,7 +204,7 @@ export async function create(ctx) {
   }
   function update(dt) {
     if (!route) { if (ctx.phase === 'title' && !ctx.q?.has?.('shot')) place((ctx.data.routes['R68-in'].stops[19]?.s || 200) + 60, 'R68-in'); else { cams && cams.update(dt); return; } }
-    if (ctx.phase !== 'paused' && ctx.phase !== 'boot') {
+    if (ctx.phase !== 'paused' && ctx.phase !== 'boot' && !ctx.hold) {
       near = query(sim.x, sim.y, 14); acc += Math.min(dt, .1); let g = 0; while (acc >= H && g++ < 8) { prev = snap(); const q = route; fixed(); acc -= H; if (route !== q) break; } write(clamp(acc / H, 0, 1));
     }
     const M = model(), r = M?.root; if (r) { r.position.set(b.x, b.z, -b.y); if (M.body) { r.rotation.set(b.groll, b.h, b.gpitch, 'YXZ'); M.body.position.y = b.heave; M.body.rotation.set(b.roll - b.groll, 0, b.pitch - b.gpitch); } else r.rotation.set(b.roll, b.h, b.pitch, 'YXZ'); r.updateMatrixWorld(true); }

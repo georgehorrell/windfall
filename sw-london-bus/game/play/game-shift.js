@@ -25,6 +25,7 @@ const CONTROL = {
 export class Shift {
   constructor(ctx, o) {
     const r = this.route = ctx.data.routes[o.route]; Object.assign(this, { ctx, from: o.from, to: o.to, t: 0, phase: 'atstop', stopT: 0, still: 0, prog: 0, over: 0, overStep: 0, done: false, signalSeen: {}, moved: 0, farS: 0, runner: null, off: 0, offOn: false, dist: 0, resets: 0 });
+    this.watch = !!o.watch;                                       // nobody is driving: no points, no faults, no telling off, no lateness
     this.stops = r.stops.map(s => ({ ...s })); const net = ctx.mods.net; this.netStops = null; try { this.netStops = net && net.stops && net.stops(o.route); } catch (e) { ctx.warn('net.stops', e); }
     if (this.netStops) for (const n of this.netStops) if (this.stops[n.i] && Math.abs(n.s - this.stops[n.i].s) < 90) this.stops[n.i].s = n.s;
     this.time = timetable(r, o.from, o.to); this.startHour = o.hour; const n = o.to - o.from + 1; this.score = new Score(n - 1); this.R = rng(hash2(o.from * 97 + o.to, (o.seed ?? Date.now()) | 0));
@@ -35,7 +36,7 @@ export class Shift {
     const h = o.hour, peak = Math.exp(-((h - 8.3) ** 2) / 1.5) + Math.exp(-((h - 16.6) ** 2) / 5) + .35, big = /Lock|Broad|Richmond|York|Station|Kingston|Kew|Hammersmith/;
     this.waiting = []; for (let i = o.from; i < o.to; i++) { let k = Math.round((big.test(r.stops[i].name) ? 4.2 : 1.7) * (peak + .25) * (.45 + this.R() * 1.1) * (o.match && MATCH.test(r.stops[i].name) ? 2 : 1)); if (n <= 9 || i === o.from) k = Math.max(1, k); this.waiting[i] = clamp(k, 0, 10); }
     this.aboard = []; const start = Math.round(3 + this.R() * 6 * peak); for (let i = 0; i < start; i++) this.aboard.push({ ...this.rider(o.from), t: 60 });
-    this.pub = ctx.state.shift = { route: o.route, from: o.from, to: o.to, next: o.from, served: [], late: 0, score: 0, mood: this.score.mood, aboard: this.aboard.length, standing: 0, bell: false, seed: o.seed, clock: o.hour, atStop: false, match: !!o.match };
+    this.pub = ctx.state.shift = { route: o.route, from: o.from, to: o.to, next: o.from, served: [], late: 0, score: 0, mood: this.score.mood, aboard: this.aboard.length, standing: 0, bell: false, seed: o.seed, clock: o.hour, atStop: false, match: !!o.match, watch: this.watch };
     this.ex = null; this.spawned = new Set(); this.unsub = []; this.pull = null; this.appr = null; this.served = 0; this.boardedTotal = 0;
     const on = (e, f) => this.unsub.push(ctx.on(e, d => { if (!this.done && ctx.state.shift === this.pub) f(d || {}); }));
     on('score', e => { this.score.add(e.delta || 0); }); on('mood', e => this.score.feel(e.delta || 0));
@@ -47,11 +48,11 @@ export class Shift {
     on('bus:placed', () => { this.farS = 0; this.lastA = 0; this.quiet = 1.2; });
   }
   control(key, k) { const l = CONTROL[key], c = this.ctl ||= {}; c[key] = c[key] === undefined ? this.R() * l.length | 0 : c[key] + 1; return l[c[key] % l.length](k); }
-  end() { this.done = true; for (const f of this.unsub) f(); }
+  end() { this.done = true; for (const f of this.unsub.splice(0)) f(); }     // once only: letting go twice would drop somebody else's handler
   rider(at) { const left = this.to - at; const k = left <= 1 ? 1 : 1 + Math.floor(Math.pow(this.R(), .8) * Math.min(left, 14)); return { dest: Math.min(this.to, at + k), t: 0, stands: this.R() < .12 }; }
-  give(n, why, mood = 0) { this.ctx.emit('score', { delta: n, reason: why, tone: 'good' }); if (mood) this.ctx.emit('mood', { delta: mood, reason: why }); }
-  take(n, why, mood = 0) { this.ctx.emit('score', { delta: n, reason: why, tone: 'bad' }); if (mood) this.ctx.emit('mood', { delta: mood, reason: why }); }
-  fault(key, pen, pts, why, cool, mood, cat = 'road') { const k = this.cool ||= {}; if (k[key] > this.t || this.quiet > 0) return false; k[key] = this.t + cool; this.score.fault(cat, pen); this.score.note(key); this.take(pts, why, mood); return true; }
+  give(n, why, mood = 0) { if (this.watch) return; this.ctx.emit('score', { delta: n, reason: why, tone: 'good' }); if (mood) this.ctx.emit('mood', { delta: mood, reason: why }); }
+  take(n, why, mood = 0) { if (this.watch) return; this.ctx.emit('score', { delta: n, reason: why, tone: 'bad' }); if (mood) this.ctx.emit('mood', { delta: mood, reason: why }); }
+  fault(key, pen, pts, why, cool, mood, cat = 'road') { if (this.watch) return false; const k = this.cool ||= {}; if (k[key] > this.t || this.quiet > 0) return false; k[key] = this.t + cool; this.score.fault(cat, pen); this.score.note(key); this.take(pts, why, mood); return true; }
   get standing() { let n = 0; for (const p of this.aboard) if (p.stands || p.t < 9) n++; return Math.max(n, this.aboard.length - 66); }
   harsh(e) {
     const mild = e.type === 'corner' && (e.g || 0) < .29, st = this.standing > 0 && e.type !== 'accel' && !mild, w = { brake: 'Braked hard', accel: 'Pulled away sharply', corner: 'Took that corner fast' }[e.type] || 'Rough handling';
@@ -81,7 +82,7 @@ export class Shift {
     const late = this.t - this.time[i].arr; this.lateHere = late; this.score.mark('time', lateMark(late));
     this.score.mark('stops', kerbMark(m.gap) * .6 + alignMark(m.along) * .4);
     const ok = !this.phaseHarsh, peak = this.appr ? this.appr.peak : 1.5; this.score.mark('smooth', clamp(1.12 - Math.max(0, peak - 1.5) * .28, .3, 1) * (ok ? 1 : .6)); if (ok && peak < 2.1) this.give(peak < 1.6 ? 50 : 30, 'Smooth stop', 2);
-    if (m.gap !== null && m.gap <= .7) this.give(m.gap <= .35 ? 80 : 50, m.gap <= .35 ? 'Right by the kerb' : 'Close to the kerb', 1); else if (m.gap > 1.8) this.score.note('wide'), this.ctx.emit('mood', { delta: -2, reason: 'A long step down' });
+    if (m.gap !== null && m.gap <= .7) this.give(m.gap <= .35 ? 80 : 50, m.gap <= .35 ? 'Right by the kerb' : 'Close to the kerb', 1); else if (m.gap > 1.8) this.score.note('wide'), this.watch || this.ctx.emit('mood', { delta: -2, reason: 'A long step down' });
     if (Math.abs(m.along) <= 1.2) this.give(60, 'Level with the flag'); else if (Math.abs(m.along) <= 3) this.give(30, 'Near the flag');
     if (late <= 75 && late >= -75) { this.give(40, 'On time', 1); } this.phaseHarsh = 0; this.score.note('stopsServed');
   }
@@ -108,8 +109,8 @@ export class Shift {
   overCarry(list, i) { for (const p of list) p.dest = Math.min(this.to, i + 1); this.score.fault('care', 10); this.score.note('bellIgnored'); this.take(-60, this.pub.bell ? 'Bell ignored' : 'Missed their stop', -10); }
   miss() {
     const i = this.pub.next, want = this.aboard.filter(p => p.dest <= i), wait = this.waiting[i] || 0, k = cleanStop(this.stops[i].name);
-    if (want.length || wait) { this.ctx.emit('stop:missed', { stop: i }); this.score.mark('stops', 0); this.score.note('missed'); if (want.length) this.overCarry(want, i); else this.take(-50, 'Passed people waiting', -6); this.ctx.emit('say', { who: 'Control', kind: 'control', text: this.control(want.length ? 'missed' : 'passed', k) }); }
-    else this.give(10, 'Nobody waiting, straight on');
+    if ((want.length || wait) && !this.watch) { this.ctx.emit('stop:missed', { stop: i }); this.score.mark('stops', 0); this.score.note('missed'); if (want.length) this.overCarry(want, i); else this.take(-50, 'Passed people waiting', -6); this.ctx.emit('say', { who: 'Control', kind: 'control', text: this.control(want.length ? 'missed' : 'passed', k) }); }
+    else { if (this.watch) for (const p of want) p.dest = Math.min(this.to, i + 1); this.give(10, 'Nobody waiting, straight on'); }
     // after a wander off route several stops may have gone by at once: one telling-off is enough
     const b = this.ctx.state.bus; let j = i + 1; while (j < this.to && this.stops[j].s - b.s - this.door < -24) { this.score.mark('stops', 0); this.score.note('missed'); for (const p of this.aboard) if (p.dest <= j) p.dest = j + 1; j++; }
     this.pub.next = j; this.pub.bell = false; this.bellT = null; this.appr = null; this.spawn(j); this.spawn(j + 1);
@@ -127,25 +128,25 @@ export class Shift {
     const a = b.a || 0; if (this.pull) { this.pull.t += dt; this.pull.peak = Math.max(this.pull.peak, a); if (this.pull.t > 7) { const ok = !this.phaseHarsh, k = this.pull.peak; S.mark('smooth', clamp(1.1 - Math.max(0, k - 1.25) * .4, .3, 1) * (ok ? 1 : .6)); if (ok && k < 1.7 && v > 2) this.give(30, 'Smooth pull-away', 1); this.pull = null; this.phaseHarsh = 0; } }
     if (this.appr) this.appr.peak = Math.max(this.appr.peak, v > .4 && !b.reversing ? -a : 0);
     /* speed: a little over is forgiven, staying over costs more each time */
-    if (m > limit + 3) { this.over += dt; const step = 1.4 + this.overStep * 3.2; if (this.over > step) { this.overStep++; const by = Math.round(m - limit); c.emit('overspeed', { by }); S.fault('road', 2 + this.overStep * 1.5 + by * .2); S.note('speeding'); this.take(-Math.min(80, 10 * this.overStep + 2 * by), `${by} mph over the limit`, -Math.min(4, this.overStep)); } } else if (m < limit + 1) { this.over = Math.max(0, this.over - dt); if (this.over === 0) this.overStep = 0; }
+    if (m > limit + 3) { this.over += dt; const step = 1.4 + this.overStep * 3.2; if (this.over > step && !this.watch) { this.overStep++; const by = Math.round(m - limit); c.emit('overspeed', { by }); S.fault('road', 2 + this.overStep * 1.5 + by * .2); S.note('speeding'); this.take(-Math.min(80, 10 * this.overStep + 2 * by), `${by} mph over the limit`, -Math.min(4, this.overStep)); } } else if (m < limit + 1) { this.over = Math.max(0, this.over - dt); if (this.over === 0) this.overStep = 0; }
     /* doors on the move */
     if (b.doors > .15 && v > .5) this.fault('doors', 10, -50, 'Moving with the doors open', 6, -6, 'care');
     /* signals: only if nobody else reports them */
     this.signal(b, v);
     /* on route */
-    const off = Math.abs(b.off || 0); this.off = off > 11 ? this.off + dt : Math.max(0, this.off - dt * 3); const away = c.mods.drive ? !!b.offroute : this.offOn ? off > 7 : this.off > 1.6; if (!this.offOn && away) { this.offOn = true; c.emit('offroute', { on: true }); this.fault('offroute', 8, -40, 'Off route', 20, -5); c.emit('say', { who: 'Control', kind: 'control', text: this.control('off') }); } else if (this.offOn && !away) { this.offOn = false; this.off = 0; c.emit('offroute', { on: false }); c.emit('say', { who: 'Control', kind: 'control', text: this.control('back') }); }
+    const off = Math.abs(b.off || 0); this.off = off > 11 ? this.off + dt : Math.max(0, this.off - dt * 3); const away = c.mods.drive ? !!b.offroute : this.offOn ? off > 7 : this.off > 1.6; if (this.watch) this.offOn = false; else if (!this.offOn && away) { this.offOn = true; c.emit('offroute', { on: true }); this.fault('offroute', 8, -40, 'Off route', 20, -5); c.emit('say', { who: 'Control', kind: 'control', text: this.control('off') }); } else if (this.offOn && !away) { this.offOn = false; this.off = 0; c.emit('offroute', { on: false }); c.emit('say', { who: 'Control', kind: 'control', text: this.control('back') }); }
     /* stuck: no ground made for a while with nothing to wait for */
     if (Math.abs(b.s - this.farS) > 6) { this.farS = b.s; this.prog = 0; } else if (this.phase === 'run' || this.ready && b.doors < .05 && c.mods.input && c.mods.input.axes.throttle > .25) this.prog += dt * (c.mods.input && c.mods.input.axes.throttle > .25 && v < .3 ? 4 : 1);
     this.stuck = this.prog > 45;
     if (this.phase === 'atstop') this.stepStop(dt, b, v); else this.stepRun(dt, b, v);
     if (this.done) return;
     /* mood settles towards a level set by punctuality */
-    const L = P.late = this.lateness(), aim = 72 - clamp((L - 90) / 12, 0, 30); S.mood += (aim - S.mood) * dt * (S.mood > aim ? .004 : .010);
+    const L = P.late = this.watch ? 0 : this.lateness(), aim = 72 - clamp((L - 90) / 12, 0, 30); S.mood += (aim - S.mood) * dt * (S.mood > aim ? .004 : .010);
     P.mood = S.mood; P.score = Math.round(S.points); P.aboard = this.aboard.length; P.standing = this.standing; P.clock = this.startHour + this.t / 3600;
   }
   signal(b, v) {
     const net = this.ctx.mods.net; if (!net || !net.nextSignal) { this.sig = null; return; } let g = null; try { g = net.nextSignal(P0(this), b.s + this.front); } catch (e) { this.ctx.warn('nextSignal', e); }
-    const o = this.sigWas; if (o && (!g || g.s > o.s + 2) && b.s + this.front > o.s && b.s + this.front < o.s + 8) { if (o.state === 'r' && v > .5 && !(this.quiet > 0)) this.ctx.emit('redlight', { id: o.id }); else if (this.waitedRed && o.state !== 'r') { this.give(20, 'Waited for green'); this.score.note('greens'); } this.waitedRed = false; }
+    const o = this.sigWas; if (o && (!g || g.s > o.s + 2) && b.s + this.front > o.s && b.s + this.front < o.s + 8) { if (o.state === 'r' && v > .5 && !(this.quiet > 0) && !this.watch) this.ctx.emit('redlight', { id: o.id }); else if (this.waitedRed && o.state !== 'r') { this.give(20, 'Waited for green'); this.score.note('greens'); } this.waitedRed = false; }
     if (g) { const d = g.s - b.s - this.front; if (d < 14 && v < .3 && g.state === 'r') this.waitedRed = true; this.sig = d < 130 && d > -1 ? g.state : null; this.sigD = d; this.sigWas = { s: g.s, state: g.state, id: g.id ?? 's' + Math.round(g.s) }; } else { this.sig = null; this.sigWas = null; }
   }
   stepStop(dt, b, v) {
@@ -164,7 +165,7 @@ export class Shift {
     if (!this.pub.bell && wants && d < Math.min(this.bellT, (this.stops[i].s - (this.stops[i - 1] ? this.stops[i - 1].s : 0)) * .6)) { this.pub.bell = true; this.ctx.emit('bell', { stop: i }); }
     if (d < 75 && !this.appr) { this.appr = { peak: 0 }; this.phaseHarsh = 0; }
     if (d < 45 && d > -30) { const m = this.aid = this.measure(i); if (this.still > .35 && m.along > -13 && m.along < 9 && m.gap < 5) { this.phase = 'atstop'; this.aid = null; this.serveBegin(i); return; } } else this.aid = null;
-    if (last) { if (d < -45 || d < -9 && this.still > 2.5) { this.score.mark('stops', .2); this.score.note('missed'); this.ctx.emit('say', { who: 'Control', kind: 'control', text: "You're a bit past the stand. That's fine, let them off there." }); this.served += this.aboard.length; this.aboard.length = 0; this.finish(); } } else if (d < -24) this.miss();
+    if (last) { if (d < -45 || d < -9 && this.still > 2.5) { this.score.mark('stops', .2); this.score.note('missed'); if (!this.watch) this.ctx.emit('say', { who: 'Control', kind: 'control', text: "You're a bit past the stand. That's fine, let them off there." }); this.served += this.aboard.length; this.aboard.length = 0; this.finish(); } } else if (d < -24) this.miss();
   }
   finish() { if (this.done) return; const r = this.report(); this.end(); this.ctx.emit('shift:end', { report: r }); }
   report(early) {

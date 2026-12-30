@@ -85,7 +85,7 @@ export function create(ctx) {
   /* ---------- running ---------- */
   function tick() {
     if (!link) { drawView(); return; }
-    const t = now(), live = !lost && t - seen <= STALE * 2, m = ctx.mods.input && ctx.mods.input.menuOpen ? 1 : 0, rv = ctx.state.bus.reversing ? 1 : 0, key = m + rv * 2;
+    const t = now(), live = !lost && t - seen <= STALE * 2, m = ctx.mods.input && ctx.mods.input.menuOpen || ctx.state.watch ? 1 : 0, rv = ctx.state.bus.reversing ? 1 : 0, key = m + rv * 2;
     if (ever && t - seen > 700 && ctx.phase !== 'boot' && (lost || t - readAt > 1000)) { if (noteT !== Infinity && !paused && t - lostAt < 60000 && !(ctx.phase === 'drive' && ctx.mods.input.device !== 'pad')) note(ctx.phase === 'drive' ? 'Phone lost. Braking gently, reconnecting' : 'Phone lost. Reconnecting', true); if (t - lostAt > 60000 || ctx.phase === 'drive' && ctx.mods.input.device !== 'pad') noteT = 0; }
     if (noteEl && t > noteT) noteEl.className = noteEl.className.replace('on', '').trim();
     if (who && t - seen > HOLD) forget();

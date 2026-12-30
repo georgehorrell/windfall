@@ -51,6 +51,7 @@ export const DEFAULTS = { steerHelp: 'gentle', sens: 5, invert: false, cam: 'cab
 export function initSettings(ctx) {
   if (ctx.settings) return ctx.settings;
   const s = ctx.settings = { ...DEFAULTS, ...store.get('settings', {}) }, tier = () => { if (!ctx.q.has('tier')) ctx.quality.tier = s.quality === 'best' || s.quality === 'high' ? 2 : 1; };
+  if (s.cam === 'upper') s.cam = 'seat';                                                             // the top deck went when the buses became single deckers
   tier();
   ctx.setSetting = (k, v) => { s[k] = v; store.set('settings', s); if (k === 'quality') tier(); ctx.emit('settings', settingsOut(ctx, k)); };
   return s;

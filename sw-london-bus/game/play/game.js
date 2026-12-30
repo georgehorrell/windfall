@@ -2,10 +2,11 @@
 import { loading, createMenu } from './menu.js';
 import { createHud } from './hud.js';
 import { Shift, timetable } from './game-shift.js';
-import { initSettings, settingsOut, store, cleanStop } from './ui-kit.js';
+import { initSettings, settingsOut, store } from './ui-kit.js';
 import { pending } from '../core/assets.js';
 import { state as line } from '../core/fetch.js';
 import { clamp } from '../core/geo.js';
+import { createWatch } from './watch.js';
 
 /* "All shifts" on the title screen: R68 and 33, both ways, any length. ?full adds the other routes, which have not been driven from end to end yet. */
 export const FULL_ROUTES = true;
@@ -23,28 +24,13 @@ export async function create(ctx) {
     full: FULL_ROUTES || ctx.q.has('full'), presets: () => FIRST.filter(valid), timetable: p => timetable(ctx.data.routes[p.route], p.from, p.to), key: p => p.route + ':' + p.from + '-' + p.to,
     length: p => ctx.data.routes[p.route].stops[p.to].s - ctx.data.routes[p.route].stops[p.from].s, minutes: p => Math.max(1, Math.round(act.timetable(p)[p.to].arr / 60)),
     preview(p, d) { if (d) setEnv(d); else setEnv({ hour: 15.25, weather: 'clear' }); }, start: o => begin(o), resume, rescue() { resume(); rescue(); }, restart() { begin(last); }, endEarly() { finish(shift.report(true)); shift.end(); }, quit() { leave(); },
-    watch(on) { ctx.watch = !!on; W.at = 0; W.end = W.still = 0; const c = drive()?.cams; if (c) c.watch = null; if (on && !W.begun) { W.begun = true; const r = ctx.data.routes[WROUTES[0]]; if (r) hop(r, Math.max(0, r.stops[0].s - (drive()?.doorOffset || 0))); } return WVIEW[0][1]; },
-    watchView() { W.at = (W.at + 1) % WVIEW.length; const c = drive()?.cams; if (c) { c.watch = WVIEW[W.at][0]; c.cut(); } return WVIEW[W.at][1]; },
-    watchNext() { const l = WROUTES.filter(i => ctx.data.routes[i]), r = ctx.data.routes[l[(l.indexOf(drive()?.route?.id) + 1) % l.length]]; return hop(r, Math.max(0, r.stops[0].s - (drive()?.doorOffset || 0))); },
-    watchInfo() { const r = drive()?.route, b = ctx.state.bus; if (!r) return ''; const n = r.stops.find(s => s.s - (drive().doorOffset || 0) > b.s - 3); return `${r.route} to ${r.to}. ` + (n ? `Next stop: ${cleanStop(n.name)}` : 'Last stop'); },
-    retip() { store.set('coached', false); },
+    watching: () => watch.on, watch: o => begin({ ...o, watch: true }), watchNext() { begin({ route: watch.after(shift.pub.route), watch: true, hour: last.hour, weather: last.weather }); }, driveHere() { const p = shift.pub, at = shift.phase === 'atstop' && shift.here < shift.to; begin({ route: p.route, from: at ? shift.here : Math.max(0, p.next - 1), to: shift.to, s: at ? undefined : ctx.state.bus.s, hour: ctx.state.env.hour, weather: ctx.state.env.weather }); }, retip() { store.set('coached', false); },
   };
-  /* only watching (menu.js watch()): the title's own drive, let run. At the end of a route the next one starts behind a cut */
-  const W = { begun: false, at: 0, end: 0, still: 0 }, WVIEW = [[null, 'Auto'], ['cab', 'Cab'], ['chase', 'Behind'], ['road', 'Roadside']], WROUTES = ['R68-in', 'R68-out', '33-in', '33-out'];
-  async function hop(r, s) {
-    if (busy) return; busy = true; W.end = W.still = 0;
-    try { menu.veil(true, `${r.route} to ${r.to}`); await new Promise(f => setTimeout(f, 420)); ctx.hold = true; ctx.placeBus(r, s); const b = ctx.state.bus; b.ind = 0; await within(ctx.stream.settle(b.x, b.y, b.h, () => {}, true), 60); await shaders(); drive()?.cams?.cut(); } catch (e) { ctx.warn('watch', e); }
-    ctx.hold = false; await new Promise(f => setTimeout(f, 150)); menu.veil(false); busy = false;
-  }
-  function watching(dt) {
-    const d = drive(), b = ctx.state.bus, r = d && d.route; if (!r || busy) return; W.still = Math.abs(b.v) < .1 ? W.still + dt : 0;
-    if (b.s > r.drive.length - d.front - 4 && W.still > 7) act.watchNext(); else if (W.still > (d.want?.why === 'blocked' ? 40 : 110)) hop(r, Math.min(b.s + 30, r.drive.length - d.front - 2));      // held up for good: carry on a little further along
-  }
-  const hud = createHud(ctx), menu = createMenu(ctx, act);
+  const hud = createHud(ctx), menu = createMenu(ctx, act), watch = createWatch(ctx, { hud, get shift() { return shift; }, veil: (on, t) => menu.veil(on, t), pause: () => pause(), resume: () => resume(), wake: () => wake(), next: id => { const e = last || {}; begin({ route: id, watch: true, hour: e.hour, weather: e.weather }); } });
 
   /* ---------- scenes ---------- */
   function setEnv(d) { const e = ctx.state.env, h = d.hour ?? e.hour, w = d.weather ?? e.weather; if (e.hour === h && e.weather === w) return; e.hour = h; e.weather = w; ctx.emit('env', { hour: h, weather: w }); }
-  function scene() { W.begun = false; const p = FIRST.find(valid) || { route: Object.keys(ctx.data.routes)[0], from: 0 }, r = ctx.data.routes[p.route]; setEnv({ hour: 15.25, weather: 'clear' }); ctx.placeBus(r, r.stops[p.from].s + 14); }
+  function scene() { const p = FIRST.find(valid) || { route: Object.keys(ctx.data.routes)[0], from: 0 }, r = ctx.data.routes[p.route]; setEnv({ hour: 15.25, weather: 'clear' }); ctx.placeBus(r, r.stops[p.from].s + 14); }
   const within = (p, s) => Promise.race([Promise.resolve(p).catch(() => {}), new Promise(r => setTimeout(r, s * 1000))]);
 
   /* ask for every shader the loaded scene needs, together, and give the graphics driver a moment to finish them in the background; asked for one by one while drawing, each would be waited for */
@@ -52,19 +38,19 @@ export async function create(ctx) {
 
   /* ---------- a shift ---------- */
   async function startShift(o) {
-    const r = ctx.data.routes[o.route] || Object.values(ctx.data.routes)[0], n = r.stops.length - 1, from = clamp(o.from | 0, 0, n - 1), to = clamp(o.to ?? from + 7, from + 1, n);
+    const r = ctx.data.routes[o.route] || Object.values(ctx.data.routes)[0], n = r.stops.length - 1, from = clamp(o.from | 0, 0, n - 1), to = clamp(o.to ?? (o.watch ? n : from + 7), from + 1, n); if (o.watch) watch.enter(); else watch.leave();
     if (shift) shift.end(); hud.reset(); if (o.hour !== undefined || o.weather) setEnv(o); const e = ctx.state.env;
-    last = { route: r.id, from, to, name: o.name, hour: e.hour, weather: e.weather, match: o.match }; shift = new Shift(ctx, { ...last, seed: o.seed });
-    const s = o.s ?? shift.stops[from].s - shift.door; ctx.placeBus(r, Math.max(0, s)); const b = ctx.state.bus; b.doors = 0; b.ind = 0; if (!ctx.q.has('cam')) { const d = drive(); if (d && d.setCam) d.setCam(S.cam); else b.cam = S.cam; }
+    last = { route: r.id, from, to, name: o.name, hour: e.hour, weather: e.weather, match: o.match, watch: !!o.watch }; shift = new Shift(ctx, { ...last, seed: o.seed });
+    const s = o.s ?? shift.stops[from].s - shift.door; ctx.placeBus(r, Math.max(0, s)); const b = ctx.state.bus; b.doors = 0; b.ind = 0; if (!ctx.q.has('cam') && !o.watch) { const d = drive(); if (d && d.setCam) d.setCam(S.cam); else b.cam = S.cam; }
     const bm = ctx.mods.bus; if (bm && bm.setBlind) try { bm.setBlind(r.route, r.to); } catch (x) { ctx.warn('blind', x); }
     let next = from; while (next < to && r.stops[next].s < s - 30) next++;
     if (o.s !== undefined && Math.abs(shift.stops[next].s - shift.door - s) > 1.5) { shift.phase = 'run'; shift.here = Math.max(from, next - 1); shift.pub.next = next; shift.t = Math.max(0, shift.time[next].arr - 40); } else shift.next0 = true;
     ctx.emit('shift:start', { shift: shift.pub }); ctx.emit('cam', { cam: b.cam });
     shift.spawn(shift.pub.next); shift.spawn(shift.pub.next + 1); if (shift.next0) shift.startAtStop();
-    if (!o.instant) { menu.veil(true, 'Bringing the bus round'); ctx.hold = true; await within(ctx.stream.settle(b.x, b.y, b.h, () => {}, true), 90); await shaders(); ctx.hold = false; }
+    if (!o.instant) { menu.veil(true, o.watch ? `${r.route} to ${r.to}` : 'Bringing the bus round'); ctx.hold = true; await within(ctx.stream.settle(b.x, b.y, b.h, () => {}, true), 90); await shaders(); ctx.hold = false; }
     if (ctx.missing.length) { ctx.emit('toast', { text: 'Some things did not load. Open the game again on a better connection' }); ctx.missing.length = 0; }
-    coach = S.tips && !store.get('coached', false) && !SHOT ? new Coach() : null; lull = 0;
-    menu.hide(); setPhase('drive'); if (!o.instant) { await new Promise(r => setTimeout(r, 120)); menu.veil(false); say(`${e.hour < 12 ? 'Morning' : e.hour < 17 ? 'Afternoon' : 'Evening'}, ${r.route}. Control here. Leave when you're ready.`); }
+    coach = S.tips && !o.watch && !store.get('coached', false) && !SHOT ? new Coach() : null; lull = 0;
+    menu.hide(); setPhase('drive'); if (!o.instant) { await new Promise(r => setTimeout(r, 120)); menu.veil(false); if (o.watch) wake(); else say(`${e.hour < 12 ? 'Morning' : e.hour < 17 ? 'Afternoon' : 'Evening'}, ${r.route}. Control here. Leave when you're ready.`); }
     return shift;
   }
   const say = (text, who = 'Control', kind = 'control') => ctx.emit('say', { who, text, kind });
@@ -78,9 +64,9 @@ export async function create(ctx) {
     const free = !!ctx.state.bus.deadEnd; const d = drive(); if (d && d.recover && !resN) d.recover(); else if (d && d.reset) d.reset(s); else ctx.placeBus(r, s); shift.quiet = 1.5; shift.prog = 0; shift.stuck = false; shift.off = 0; if (shift.offOn && !d) { shift.offOn = false; ctx.emit('offroute', { on: false }); } if (!free) ctx.emit('score', { delta: -20, reason: 'Put back on the road', tone: 'bad' });
   }
   ctx.on('button', ({ name }) => { if (ctx.phase !== 'drive') return; if (name === 'menu') pause(); else if (name === 'view' && shift && (shift.stuck || shift.offOn)) rescue(); });
-  ctx.on('hidden', () => { if (!SHOT) pause(); }); ctx.on('pad:lost', () => { if (ctx.phase === 'drive') { pause(); hud.toast('Controller disconnected'); } });
-  ctx.on('score', d => { if (d && d.delta && ctx.phase === 'drive') hud.pop(Math.round(d.delta), d.reason || '', d.tone); });
-  ctx.on('shift:end', d => { reportT = 1.4; act.final = d.report; });
+  ctx.on('hidden', () => { if (!SHOT && !watch.on) pause(); }); ctx.on('pad:lost', () => { if (ctx.phase === 'drive' && !watch.on) { pause(); hud.toast('Controller disconnected'); } });
+  ctx.on('score', d => { if (d && d.delta && ctx.phase === 'drive' && !watch.on) hud.pop(Math.round(d.delta), d.reason || '', d.tone); });
+  ctx.on('shift:end', d => { if (watch.on) { const id = shift.pub.route; setTimeout(() => { if (watch.on && shift && shift.done) begin({ route: watch.after(id), watch: true, hour: last.hour, weather: last.weather }); }, 0); return; } reportT = 1.4; act.final = d.report; });
   function finish(r) {
     reportT = 0; let rem = null; const s = ctx.mods.script; if (s && s.report) try { rem = s.report({ ...r, grade: undefined, harsh: r.log.harsh, red: r.log.red, kerb: r.log.kerb, missed: r.log.missed, speed: r.log.speeding, offroute: r.log.offroute, collision: (r.log.bump || 0) + (r.log.person || 0) + (r.log.mirror || 0) || undefined }); } catch (e) { ctx.warn('script.report', e); }
     const rp = rem && !Array.isArray(rem) && typeof rem === 'object' ? rem : null; if (rp) { rem = rp.remarks; r.headline = rp.headline; if (rp.grade && !r.early) { r.grade = rp.grade; r.verdict = rp.title || r.verdict; } r.quote = rp.quote; }
@@ -88,7 +74,7 @@ export async function create(ctx) {
     const all = store.get('best', {}), k = act.key(r), me = { grade: r.grade, total: r.total, score: r.score, date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), t: Date.now() }, list = [...(all[k] || []), me].sort((a, b) => b.total - a.total || b.score - a.score).slice(0, 5); if (!r.early) { all[k] = list; store.set('best', all); }
     setPhase('report'); hud.setPrompt(null); menu.report(r, rem, r.early ? all[k] || [] : list, r.early ? -1 : list.indexOf(me));
   }
-  function leave() { if (shift) shift.end(); shift = null; ctx.state.shift = null; toTitle(); }
+  function leave() { watch.leave(); if (shift) shift.end(); shift = null; ctx.state.shift = null; toTitle(); }
   function toTitle() { scene(); setPhase('title'); menu.title(); }
 
   /* ---------- what the display needs this frame ---------- */
@@ -134,13 +120,13 @@ export async function create(ctx) {
   };
 
   function update(dt) {
-    menu.update(dt); const ph = ctx.phase;
+    menu.update(dt); const ph = ctx.phase; if (ph === 'drive' && shift && watch.on) { if (ctx.hold) return; if (!shift.done) shift.update(dt); hud.update(dt, view()); watch.update(dt); return; }
     if (ph === 'drive' && shift) {
       if (!drive()) stand(dt);
       shift.update(dt); if (reportT > 0 && (reportT -= dt) <= 0) { finish(act.final); return; }
       if (shift && !shift.done) { const p = promptFor(dt); p ? hud.setPrompt(...p) : hud.setPrompt(null); }
       if (shift) hud.update(dt, view());
-    } else { hud.update(dt, null); if (ctx.watch && ph === 'title') watching(dt); }
+    } else hud.update(dt, null);
   }
   /* a stand-in for the driving model, so shifts can be played before it lands */
   function stand(dt) { const b = ctx.state.bus, a = input.axes, r = shift.route; b.a = b.doors > .05 ? -3 : a.throttle * 1.6 - a.brake * 4 - (b.v > 0 ? .15 : 0); b.v = Math.max(0, b.v + b.a * dt); b.s += b.v * dt; const p = r.drive.at(b.s); b.x = p.x; b.y = p.y; b.h = r.drive.smoothHeading(b.s); b.z = ctx.data.height(p.x, p.y); b.limit = r.limitAt(b.s); b.doors = clamp(b.doors + (b.doorWant ? 1 : -1) * dt / 1.4, 0, 1); }
@@ -167,7 +153,7 @@ export async function create(ctx) {
   // Full screen and an awake screen, where the browser allows them. iPhones only do the second.
   let lock = null; const wake = async () => { try { if (!lock && navigator.wakeLock && !document.hidden) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => lock = null); } } catch {} };
   function awake() { wake(); document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); }); try { const d = document.documentElement; if (input.device === 'touch' && d.requestFullscreen && !matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches) d.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); } catch {} }
-  return { startShift, update, pause, resume, rescue, menu, hud, get shift() { return shift; }, FULL_ROUTES: act.full };
+  return { startShift, update, pause, resume, rescue, menu, hud, get shift() { return shift; }, watch, act, FULL_ROUTES: act.full };
 }
 
 /* Plain, useful remarks from the log, for when the script module has none. */

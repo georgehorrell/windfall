@@ -38,7 +38,7 @@ export async function create(ctx) {
   /* ---------- memory between shifts ---------- */
   const H = { n: 0, enc: {}, flags: {}, mail: [], seen: [] };
   try { const o = JSON.parse(globalThis.localStorage.getItem(KEY)); if (o && typeof o === 'object') { for (const k in H) if (o[k] && typeof o[k] === typeof H[k] && Array.isArray(o[k]) === Array.isArray(H[k])) H[k] = o[k]; } } catch (e) { /* private mode or first visit */ }
-  const save = () => { if (H.seen.length > 900) H.seen = H.seen.slice(-900); try { globalThis.localStorage.setItem(KEY, JSON.stringify(H)); } catch (e) { /* keep playing */ } };
+  const save = () => { if (ctx.state.shift?.watch) return; if (H.seen.length > 900) H.seen = H.seen.slice(-900); try { globalThis.localStorage.setItem(KEY, JSON.stringify(H)); } catch (e) { /* keep playing */ } };
   let used = new Set(), seen = new Map(H.seen.map((k, i) => [k, i]));
   /* Never twice in a run; between runs, whatever was heard longest ago. */
   function fresh(list) {
@@ -285,6 +285,6 @@ export async function create(ctx) {
     return { grade: G, title: g[2], pct: Math.round(pct), headline: one(R.HEAD[G]), remarks: rem, text: rem.join(' '), quote: { who: q[0], text: q[1] }, notes: t.notes.slice() };
   }
 
-  return { update, report, force(id) { force = id; if (run) run.forced = false; },                                    // force: the test pages' way to ask for one encounter linesFor: (tag, n = 1) => { const o = []; while (o.length < n) { const l = pick(tag); if (!l) break; o.push({ who: l.who, text: fill(l.text) }); } return o; },
+  return { update, report, stop: stopAll, force(id) { force = id; if (run) run.forced = false; },                                    // force: the test pages' way to ask for one encounter linesFor: (tag, n = 1) => { const o = []; while (o.length < n) { const l = pick(tag); if (!l) break; o.push({ who: l.who, text: fill(l.text) }); } return o; },
     get encounter() { return enc && { id: enc.e.id, phase: enc.phase }; }, get count() { return run ? run.count : 0; }, get plan() { return run && run.slots.slice(); }, history: H, tags: Object.keys(byTag) };
 }
