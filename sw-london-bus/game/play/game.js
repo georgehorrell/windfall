@@ -101,7 +101,7 @@ export async function create(ctx) {
   }
   function promptFor(dt) {
     const b = ctx.state.bus, at = shift.phase === 'atstop', open = b.doors > .5, v = Math.abs(b.v);
-    if (shift.stuck) return ['stuck', ['Stuck?', { view: 1 }, 'puts you back on the road'], 'warn']; if (shift.offOn) return ['off', ['Off route.', { view: 1 }, 'puts you back'], 'warn'];
+    if (shift.stuck) return ['stuck', ['Stuck?', { view: 1 }, 'to get back on the road'], 'warn']; if (shift.offOn) return ['off', ['Off route.', { view: 1 }, 'to get back on it'], 'warn'];
     const rh = reverseHint(dt, b, at, v); if (rh) return rh;
     if (coach) { const c = coach.step(dt, b, shift, at, open, v); if (c) return c; if (coach.over) { coach = null; store.set('coached', true); } }
     if (at) {

@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."; ROOT=$PWD; REPO=$(git rev-parse --show-toplevel); WT=${BUS_PAGES:-/tmp/claude-0/s/457095916408/scratchpad/pages}
 git -C "$REPO" fetch -q origin gh-pages
 if [ -e "$WT/.git" ]; then git -C "$WT" checkout -q --detach origin/gh-pages; else git -C "$REPO" worktree add -q --detach "$WT" origin/gh-pages; fi
-N=$(( $(sed -n 's/^version //p' "$WT/bus/VERSION" 2>/dev/null || echo 0) + 1 ))
+N=${BUS_VERSION:-$(( $(sed -n "s/^version \([0-9]*\).*/\1/p" "$WT/bus/VERSION" 2>/dev/null || echo 0) + 1 ))}
 if [ "${SKIP_BUILD:-}" ]; then grep -q . dist/index.html; else node tools/build.mjs --version "$N"; fi
 rm -rf "$WT/bus"; mkdir "$WT/bus"; cp -r dist/. "$WT/bus/"; echo "version $N" > "$WT/bus/VERSION"
 cd "$WT"; git add -A bus

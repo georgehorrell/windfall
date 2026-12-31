@@ -24,7 +24,7 @@ export function createHud(ctx) {
   const aBus = el('div', { class: 'a-bus' }), aFlag = el('div', { class: 'a-flag' }), aTxt = el('div', { class: 'a-txt' }), aGap = el('div', { class: 'a-txt' });
   const aid = el('div', { class: 'h-aid' }, el('div', { class: 'a-kerb' }, aFlag, aBus), el('div', { class: 'a-row' }, aTxt, aGap));
   /* words */
-  const prompt = el('div', { class: 'h-prompt', 'aria-live': 'polite' }), subs = el('div', { class: 'h-subs' }), dlg = el('div', { class: 'h-dialog' }), low = el('div', { class: 'h-low' }, aid, prompt, subs, dlg);
+  const prompt = el('div', { class: 'h-prompt', 'aria-live': 'polite', onpointerdown: e => { if (!prompt.classList.contains('tap')) return; e.stopPropagation(); ctx.emit('button', { name: 'view' }); } }), subs = el('div', { class: 'h-subs' }), dlg = el('div', { class: 'h-dialog' }), low = el('div', { class: 'h-low' }, aid, prompt, subs, dlg);
   const hud = el('div', { id: 'hud' }, next, mood, speed, low), toast = el('div', { class: 'toast', role: 'status' });
   root.append(hud, toast);
 
@@ -32,9 +32,10 @@ export function createHud(ctx) {
   let pKey = null, pParts = null;
   function setPrompt(key, parts, tone = '') {
     const k = key && key + ctx.mods.input.device; if (k === pKey) return; pKey = k; pParts = parts;
-    prompt.className = 'h-prompt ' + tone + (key ? ' on' : ''); if (key) prompt.replaceChildren(...parts.map(p => typeof p === 'string' ? el('span', {}, p) : p.view ? viewButton() : glyph(p.g) || '').filter(Boolean));
+    const touch = ctx.mods.input.device === 'touch', view = !!key && parts.some(p => p.view);      // the ones that put you back on the road: up out of the way of what you are stuck behind; by touch the whole box is the button
+    prompt.className = 'h-prompt ' + tone + (key ? ' on' : '') + (view ? ' top' : '') + (view && touch ? ' tap' : ''); if (view) hud.append(prompt); else low.insertBefore(prompt, subs);
+    if (key) prompt.replaceChildren(...parts.map(p => typeof p === 'string' ? el('span', {}, p) : p.view ? touch ? el('b', {}, 'Tap') : glyph('view') : glyph(p.g) || '').filter(Boolean));
   }
-  const viewButton = () => input.device === 'touch' ? el('button', { class: 'p-btn', onpointerdown: e => { e.stopPropagation(); ctx.emit('button', { name: 'view' }); } }, 'Tap here') : glyph('view');
 
   /* ---------- subtitles ---------- */
   let q = [], cur = null, subT = 0;
