@@ -78,14 +78,19 @@ export async function create(ctx) {
   function poseParked(o) { const c = Math.cos(o.h) * 1.3, s = Math.sin(o.h) * 1.3, a = ground(o.x + c, o.y + s), b = ground(o.x - c, o.y - s); o.z = (a + b) / 2; o.m = matrixAt(o.x, o.y, o.h, a, b, 2.6, o.z).clone(); o.set = 0; }
 
   // ---- moving vehicles: the simulation and its surroundings
-  const cam = new THREE.Vector3(), hidden = v => { const dx = v.x - cam.x, dy = v.y + cam.z, d = Math.hypot(dx, dy); if (d > 260) return true; if (Math.hypot(v.x - B.x, v.y - B.y) < 40) return false; SP.center.set(v.x, (v.z || 0) + 1, -v.y); SP.radius = 4; return d > 60 && !FR.intersectsSphere(SP); };
+  const cam = new THREE.Vector3(), hidden = v => { const dx = v.x - cam.x, dy = v.y + cam.z, d = Math.hypot(dx, dy); if (d > 260) return true; if (Math.hypot(v.x - B.x, v.y - B.y) < 40) return false; SP.center.set(v.x, (v.z || 0) + 1, -v.y); SP.radius = 4; return d > 60 && !FR.intersectsSphere(SP) && !inMirror(v); };
+  function inMirror(v) {                                              // the cones of the two door mirrors (bus/mirrors.js: left 60 m, right 75 m, 7.5 degrees outward), a little generous
+    const C = Math.cos(B.h), S = Math.sin(B.h), dx = v.x - B.x, dy = v.y - B.y, back = 5.4 - (dx * C + dy * S), out = -dx * S + dy * C; if (back < 0 || back > 82) return false;
+    return back < 66 && Math.abs(Math.atan2(out - 1.5, back) - .13) < .42 || Math.abs(Math.atan2(-out - 1.5, back) - .13) < .42;
+  }
   const people = (x, y, r) => { const p = ctx.mods.people; if (!p || !p.obstaclesNear) return []; const a = p.obstaclesNear(x, y, r) || []; for (const o of a) { o.person = true; o.len ||= .5; o.wid ||= .5; } return a; };
   function start() { sim = new Sim({ net: net(), bus: () => busOb, busAhead, people, blocks, busBox, busStop: s => { const g = route && net().nextSignal && net().nextSignal(route, s + 3); return g && g.state !== 'g' && !(g.state === 'a' && B.v > 5) ? g.s - s - 6 : 1e9; }, parked: (x, y, r) => statics.near(x, y, r, _pk), emit: (n, d) => { ctx.emit(n, d); if (n === 'honk') ctx.emit('sfx', { name: 'honk', ...d }); }, hidden, get route() { return route && ctx.data.routes[route].drive; } }, dims); sim.onRemove = hide; obj.sim = sim; }
   const _pk = [], target = () => { const h = ctx.state.env.hour, i = Math.floor(h) % 24, f = h - Math.floor(h); return Math.round([24, 34, 44][tier()] * (HOURS[i] * (1 - f) + HOURS[(i + 1) % 24] * f)); };
+  const BUS_ONLY = new Set([8190, 8191]);      // the bus road at Hampton Court station: only buses start there
   function tryspawn(rMin, rMax, initial) {
     const N = net(), a = sim.R() * 7, r = rMin + sim.R() * (rMax - rMin), x = B.x + Math.cos(a) * r, y = B.y + Math.sin(a) * r, L = N.lanesNear(x, y, 30).filter(l => l.kind === 'road' && l.line.length > 14 && l.next.length); if (!L.length) return false;
     let sum = 0; const w = L.map(l => { const q = (l.route ? 6 : 1) * (l.cls <= 2 ? 3 : l.cls <= 4 ? 1.6 : .35); sum += q; return q; }); let t = sim.R() * sum, l = L[0]; for (let i = 0; i < L.length; i++) if ((t -= w[i]) <= 0) { l = L[i]; break; }
-    const kind = sim.pick(ctx.state.env.hour, l.cls), s = sim.R() * (l.line.length - 8) + 4, p = l.line.at(s); if ((kind === 'lorry' || kind === 'bus') && !l.route) return false; const d = Math.hypot(p.x - B.x, p.y - B.y); if (d < (initial ? 24 : 70) || d > 420) return false;
+    const kind = sim.pick(ctx.state.env.hour, l.cls), s = sim.R() * (l.line.length - 8) + 4, p = l.line.at(s); if ((kind === 'lorry' || kind === 'bus') && !l.route || kind !== 'bus' && BUS_ONLY.has(l.id) && l.name === 'Station Approach') return false; const d = Math.hypot(p.x - B.x, p.y - B.y); if (d < (initial ? 24 : 70) || d > 420) return false;
     if (!initial && !(d > 235 || hidden({ x: p.x, y: p.y, z: B.z }) && d > 95)) return false; for (const o of sim.v) if ((o.x - p.x) ** 2 + (o.y - p.y) ** 2 < (o.len / 2 + dims[kind].len / 2 + 9) ** 2) return false; for (const o of statics.near(p.x, p.y, dims[kind].len / 2 + 1)) if (Math.abs(l.line.nearest(o.x, o.y, s, 15).off) < 1.6) return false;
     const v = sim.spawn(kind, l, s); if (!v) return false; dress(v, sim.R); body.adopt(v); if (kind === 'bus') v.paint = 0; v.z = ground(v.x, v.y); return true;
   }
@@ -105,8 +110,8 @@ export async function create(ctx) {
     let x, y, h, o = d || {}, line = null; if (a && typeof a === 'object') { o = a; const r = ctx.data.routes[a.route || route], s = a.s; line = r.drive; const p = line.at(s); h = line.smoothHeading(s); x = p.x; y = p.y; } else { x = a; y = b; h = c || 0; }
     const model = { lorry: 'lorry', parked: o.model || 'suvl', bus: 'bus', satnav: 'lorry', school: 'suvl' }[kind] || (dims[kind] ? kind : null), D = dims[model] || { stag: { len: 2.1, wid: .8 }, deer: { len: 1.7, wid: .6 }, swan: { len: 1, wid: .7 }, works: { len: 11, wid: 2.4 } }[kind] || { len: o.len || 2, wid: o.wid || 1 };
     let side = kind === 'parked' ? .5 : 0; x += -Math.sin(h) * side; y += Math.cos(h) * side; if (kind === 'bus' && o.route) h += Math.PI;
-    obj.clearAround(x, y, D.len / 2 + 7);
-    const v = { id: 's' + ++seed, kind: model || kind, x, y, h, z: ground(x, y), len: D.len, wid: D.wid, v: 0, a: 0, parked: false, block: true, hold: true, scripted: true, noPass: kind !== 'parked' && !o.passable, hz: kind === 'parked' || kind === 'lorry' || !!o.hazards, steer: 0, roll: 0, still: 0, driverless: o.driver === false }; let prop = null;
+    const meets = kind === 'bus' && Math.abs(h - (line ? line.smoothHeading(o.s) : h)) > 2; if (meets) obj.clearAround(x - Math.cos(h) * 9, y - Math.sin(h) * 9, D.len / 2 + 15); else obj.clearAround(x, y, D.len / 2 + 7);   // the bus that comes the other way needs room to back up
+    const v = { id: 's' + ++seed, kind: model || kind, x, y, h, z: ground(x, y), len: D.len, wid: D.wid, v: 0, a: 0, parked: false, block: true, hold: true, scripted: true, noPass: kind !== 'parked' && !o.passable, hz: kind === 'parked' || kind === 'lorry' || !!o.hazards, steer: 0, roll: 0, still: 0, driverless: o.driver === false, keep: meets ? 18 : 0 }; let prop = null;
     if (model) { dress(v, rng(hash2(x * 10, y * 10))); v.ind = v.hz ? 2 : 0; if (o.paint) v.paint = o.paint; body.adopt(v); } if (kind === 'works') { prop = works(x, y, h); prop.light('r'); }
     blocks.add(v); scripted.add(v);
     const H = { v, get x() { return v.x; }, get y() { return v.y; }, get h() { return v.h; }, set(p) { Object.assign(v, p); },
@@ -114,9 +119,9 @@ export async function create(ctx) {
         if (v.gone || !v.hold) return; v.hold = false; v.hz = false; v.ind = 0; v.noPass = false;
         if (kind === 'works') { prop.light('a'); setTimeout(() => prop && prop.light('g'), 1600); v.wid = .9; const q = 1.35; v.x += -Math.sin(h) * q; v.y += Math.cos(h) * q; prop.g.position.set(v.x, v.z, -v.y); v.off = true; return; }
         if (!model) { blocks.delete(v); v.gone = true; return; }
-        const N = net(), at = N && N.laneAt && N.laneAt(v.x, v.y, v.h, 7); if (at && sim && at.lane.kind === 'road') { blocks.delete(v); const n = sim.spawn(model, at.lane, at.s, { v: 0, scripted: true }); body.adopt(n); Object.assign(n, { dent: v.dent, id: v.id, paint: v.paint, metal: v.metal, plate: v.plate, dirt: v.dirt, gpu: v.gpu, lod: v.lod, phase: v.phase, late: v.late, z: v.z, mesh: v.mesh, h: v.h, x: v.x, y: v.y }); n.lat = at.off; n.latT = n.bias; v.gpu = -1; v.mesh = null; v.gone = true; scripted.delete(v); H.v = n; } else H.remove();
+        const N = net(), at = N && N.laneAt && N.laneAt(v.x, v.y, v.h, 7); if (at && sim && at.lane.kind === 'road') { blocks.delete(v); const n = sim.spawn(model, at.lane, at.s, { v: 0, scripted: true }); body.adopt(n); Object.assign(n, { dent: v.dent, id: v.id, paint: v.paint, metal: v.metal, plate: v.plate, dirt: v.dirt, gpu: v.gpu, lod: v.lod, phase: v.phase, late: v.late, z: v.z, mesh: v.mesh, h: v.h, x: v.x, y: v.y }); n.lat = at.off; n.latT = n.bias; if (v.keep) { n.keep = v.keep; sim.release(n, at.off); } v.gpu = -1; v.mesh = null; v.gone = true; scripted.delete(v); H.v = n; } else H.remove();
       },
-      remove() { const w = H.v; if (w !== v && sim && sim.v.includes(w)) sim.remove(w); blocks.delete(v); scripted.delete(v); hide(v); dropMesh(v); v.gone = true; if (prop) { ctx.scene.remove(prop.g); prop = null; } } };
+      remove() { const w = H.v; if (w !== v && sim && sim.v.includes(w)) w.scripted = false;   /* it has driven off: from here on ordinary traffic, which goes when nobody is looking */  blocks.delete(v); scripted.delete(v); hide(v); dropMesh(v); v.gone = true; if (prop) { ctx.scene.remove(prop.g); prop = null; } } };
     return H;
   };
   obj.clearAround = (x, y, r = 20) => { if (sim) for (const v of [...sim.v]) if (Math.hypot(v.x - x, v.y - y) < r + v.len / 2) sim.remove(v); for (const l of cells.values()) for (let i = l.length - 1; i >= 0; i--) { const o = l[i]; if (Math.hypot(o.x - x, o.y - y) < 1.2 + o.len / 2) { hide(o); o.dead = true; statics.del(o, o.cell); l.splice(i, 1); } } };
@@ -159,7 +164,8 @@ export async function create(ctx) {
     if (sim) {
       if (pendingFill && (frameNo % 20 === 1)) fill(); if (dt > 0 && ctx.phase !== 'paused') { const n = dt > .034 ? 2 : 1; for (let i = 0; i < n; i++) sim.update(dt / n, B, ctx.state.env.hour); afterHits(dt); }
       const want = target(); if (sim.v.length < want && frameNo % 6 === 0) tryspawn(90, 400, false);
-      for (let i = sim.v.length - 1; i >= 0; i--) { const v = sim.v[i], d2 = (v.x - B.x) ** 2 + (v.y - B.y) ** 2; if (v.gone && hidden(v) || d2 > 450 * 450 || v.gone && v.lane && !v.lane.next.length || d2 > 280 * 280 && sim.v.length > want + 3 && !v.scripted) { dropMesh(v); sim.remove(v); } }
+      for (let i = sim.v.length - 1; i >= 0; i--) { const v = sim.v[i], d2 = (v.x - B.x) ** 2 + (v.y - B.y) ** 2; if (v.gone && !v.phys) v.v = 0;   // at the end of its road it waits there until nobody is looking
+        if (v.gone && hidden(v) || d2 > 450 * 450 || d2 > 280 * 280 && sim.v.length > want + 3 && !v.scripted) { dropMesh(v); sim.remove(v); } }
     }
     blobN = poolN = glareN = 0; fleet.U.uWet.value = ctx.state.env.wet; fleet.blob.material.uniforms.uK.value = .8 - .25 * night;
     if (sim) for (const v of sim.v) { const c = Math.cos(v.h) * v.wb / 2, s = Math.sin(v.h) * v.wb / 2; v.zf = ground(v.x + c, v.y + s); v.zr = ground(v.x - c, v.y - s); v.z = (v.zf + v.zr) / 2; if (v.phys || v.shunted) { draw(v, dt, true); continue; } v.pitch = damp(v.pitch || 0, v.two ? 0 : clamp(v.a * .0065, -.03, .016), 5, dt); const w = (v.steer || 0) * v.v * v.v / (v.wb || 1.1); v.lean = damp(v.lean || 0, v.two ? clamp(-w * .1, -.3, .3) + (v.two === 1 ? Math.sin(v.roll * .42) * .02 : 0) : clamp(w * .008, -.03, .03), 5, dt); draw(v, dt, true); }

@@ -286,5 +286,7 @@ export async function create(ctx) {
   }
 
   return { update, report, stop: stopAll, force(id) { force = id; if (run) run.forced = false; },                                    // force: the test pages' way to ask for one encounter linesFor: (tag, n = 1) => { const o = []; while (o.length < n) { const l = pick(tag); if (!l) break; o.push({ who: l.who, text: fill(l.text) }); } return o; },
+    /* what is standing in the road for a story, while it lasts; end(): the animal walks off, the vehicle drives on */
+    get scene() { return enc && enc.staged && enc.handle ? { id: enc.e.id, s: enc.s, phase: enc.phase, end: finish } : null; },
     get encounter() { return enc && { id: enc.e.id, phase: enc.phase }; }, get count() { return run ? run.count : 0; }, get plan() { return run && run.slots.slice(); }, history: H, tags: Object.keys(byTag) };
 }
