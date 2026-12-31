@@ -24,7 +24,7 @@ export async function create(ctx) {
   function busState(dt) {
     const d = ctx.mods.bus && ctx.mods.bus.dims, L = busBox.len = d && d.length || 10.9, fo = L / 2 - (d ? (d.wheelbase || 5.8) / 2 + (d.frontOverhang || 2.6) : 5.4) ; busBox.wid = d && d.width || 2.55;
     const off = -fo; busBox.mid = off; busBox.rx = B.x; busBox.ry = B.y; busBox.s = B.s; busBox.lock = B.lock || 0; busBox.idle = Math.abs(B.v) < .3 ? busT : 0; busBox.h = B.h; busBox.x = B.x + Math.cos(B.h) * off; busBox.y = B.y + Math.sin(B.h) * off; busBox.v = B.v;
-    busT = Math.abs(B.v) < .3 ? busT + dt : 0; busBox.atStop = B.doors > .05 || B.ind === 1 || B.handbrake || busT > 9; if (Math.abs(B.v) < .3 && (B.doors > .05 || B.ind === 1)) { stopX = B.x; stopY = B.y; } busBox.pullOut = B.ind === -1 && B.v < 2.5 && B.doors < .5 && (B.x - stopX) ** 2 + (B.y - stopY) ** 2 < 225; busOb = busBox;      // pulling out only where it has just stood: indicating right to turn is no pulling out, and made everybody wait for good
+    busT = Math.abs(B.v) < .3 ? busT + dt : 0; busBox.out = !!B.out; busBox.ind = B.ind || 0; busBox.holdS = B.holdS ?? null; busBox.serving = B.doors > .05 || !!B.handbrake || B.ind === 1 && !!(ctx.data.routes[B.route || ctx.state.shift?.route?.id]?.stops || []).some(q => Math.abs(q.s - B.s) < 7); busBox.atStop = B.doors > .05 || B.ind === 1 || B.handbrake || busT > 9; if (Math.abs(B.v) < .3 && (B.doors > .05 || B.ind === 1)) { stopX = B.x; stopY = B.y; } busBox.pullOut = B.ind === -1 && B.v < 2.5 && B.doors < .5 && (B.x - stopX) ** 2 + (B.y - stopY) ** 2 < 225; busOb = busBox;      // pulling out only where it has just stood: indicating right to turn is no pulling out, and made everybody wait for good
   }
   const ahead = []; function busAhead() {                              // where the bus will be, for people judging gaps
     ahead.length = 0; const c = Math.cos(B.h), s = Math.sin(B.h); for (let u = -5; u <= 5.4; u += 2.4) ahead.push({ x: B.x + c * u, y: B.y + s * u, t: 0 }); const r = route && ctx.data.routes[route]; if (B.v < .6) return ahead;
@@ -60,6 +60,7 @@ export async function create(ctx) {
   const hide = o => { if (o.gpu >= 0) { fleet.release(o.gpu); o.gpu = -1; o.lod = -1; } };
 
   // ---- parked cars, by cell
+  const letby = []; fetch('assets/cars/letby.json').then(r => r.ok ? r.json() : []).catch(() => []).then(a => letby.push(...a));      // where a cyclist can wait at the kerb: tools/cars_letby.py
   let bayP = null; const bays = () => bayP ||= fetch('assets/cars/bays.json').then(r => r.ok ? r.json() : []).catch(() => []).then(a => { const m = new Map(); for (const [x, y, h, len, , fixed] of a) { const k = Math.floor(x / 250) + '_' + Math.floor(y / 250); if (!m.has(k)) m.set(k, []); m.get(k).push({ x, y, h, len, fixed, kind: 'bay' }); } return m; });
   let drvP = null; const drives = () => drvP ||= fetch('assets/cars/drives.json').then(r => r.ok ? r.json() : []).catch(() => []).then(a => new Map(a.map(([x, y, m]) => [x + '_' + y, m])));      // driveway cars the net puts on the footway: tools/cars_drives.py
   const obj = { name: 'traffic',
@@ -92,7 +93,7 @@ export async function create(ctx) {
     return back < 66 && Math.abs(Math.atan2(out - 1.5, back) - .13) < .42 || Math.abs(Math.atan2(-out - 1.5, back) - .13) < .42;
   }
   const people = (x, y, r) => { const p = ctx.mods.people; if (!p || !p.obstaclesNear) return []; const a = p.obstaclesNear(x, y, r) || []; for (const o of a) { o.person = true; o.len ||= .5; o.wid ||= .5; } return a; };
-  function start() { sim = new Sim({ net: net(), bus: () => busOb, busAhead, people, blocks, busBox, busStop: s => { const g = route && net().nextSignal && net().nextSignal(route, s + 3); return g && g.state !== 'g' && !(g.state === 'a' && B.v > 5) ? g.s - s - 6 : 1e9; }, parked: (x, y, r) => statics.near(x, y, r, _pk), emit: (n, d) => { ctx.emit(n, d); if (n === 'honk') ctx.emit('sfx', { name: 'honk', ...d }); }, hidden, get route() { return route && ctx.data.routes[route].drive; } }, dims); sim.onRemove = v => { hide(v); dropMesh(v); }; obj.sim = sim; }
+  function start() { sim = new Sim({ letby, net: net(), bus: () => busOb, busAhead, people, blocks, busBox, busStop: s => { const g = route && net().nextSignal && net().nextSignal(route, s + 3); return g && g.state !== 'g' && !(g.state === 'a' && B.v > 5) ? g.s - s - 6 : 1e9; }, parked: (x, y, r) => statics.near(x, y, r, _pk), emit: (n, d) => { ctx.emit(n, d); if (n === 'honk') ctx.emit('sfx', { name: 'honk', ...d }); }, hidden, get route() { return route && ctx.data.routes[route].drive; } }, dims); sim.onRemove = v => { hide(v); dropMesh(v); }; obj.sim = sim; }
   const _pk = [], target = () => { const h = ctx.state.env.hour, i = Math.floor(h) % 24, f = h - Math.floor(h); return Math.round([24, 34, 44][tier()] * (HOURS[i] * (1 - f) + HOURS[(i + 1) % 24] * f)); };
   const BUS_ONLY = new Set([8190, 8191]);      // the bus road at Hampton Court station: only buses start there
   function tryspawn(rMin, rMax, initial) {

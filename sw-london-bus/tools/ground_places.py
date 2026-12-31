@@ -113,7 +113,7 @@ _r=_j.load(open(_o.path.join(_o.path.dirname(_o.path.abspath(__file__)),'survey/
 NOYELLOW+=[(e['line'],e['from'],e['to'],'rl'[e['side']>0]) for e in _r['rows'] if e.get('off') is None]
 # route, s, to the left of the drive line, what: words (with height and width) and arrows s l r, 20 for the roundel; read along the route
 # painted by hand in place of the road's own middle line: route, from, to, lines as [points (s, metres left of the drive line), mark, gap]
-LANES=[]      # goes back in with the traffic that keeps to it: set43g; two lanes before Clifford Avenue (air photo 2008; tools/net_sheen.py)
+LANES=[('33-in',4745,4809,[([(4745,-3.35),(4759,-4.6),(4809,-4.6)],2,0),([(4760,-1.45),(4808.5,-1.45)],1,5)])]      # two lanes before Clifford Avenue (air photo 2008; tools/net_sheen.py)
 MARKS=[('R68-in',10563,0,'20'),('R68-in',11101,0,'20'),('R68-out',3396,0,'20'),('R68-out',4178,0,'20'),('R68-out',13510,-2.66,'r'),('R68-out',13530,-2.66,'r'),('R68-out',12396,0,'SLOW',2.8,2.2),('R68-in',13210,-.3,'20'),('R68-in',13455,0,'SLOW',2.8,2.2),('R68-in',13555,0,'SLOW',2.8,2.2),('R68-in',13808,0,'20'),('R68-in',13926,0,'s'),('R68-in',14284,0,'20'),('R68-in',14329,0,'s'),('R68-out',527,-2.2,'20'),('R68-out',238,0,'20'),
  ('R68-in',12571,-11.,'ENTRY',1.1,2.6),('R68-in',12573,-11.,'NO',1.1,1.3),('R68-in',12571,-14.3,'ENTRY',1.1,2.6),('R68-in',12573,-14.3,'NO',1.1,1.3)]
 BOXED=[('R68-out',1978,1989,2.6)]                      # yellow box over one carriageway, kerb to kerb: route, from, to, spacing
