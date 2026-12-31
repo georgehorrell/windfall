@@ -142,6 +142,8 @@ export async function create(ctx) {
     enc.hold = clamp(2.5 + (time || 0) * .25, 3, 12.5);                                                                            // on the road the time it costs is spent for real
     enc.phase = 'reply'; enc.t = 0; enc.go = c.go || null; save();
   }
+  /* the bus stands for a reason of its own: at a stop, or for a red light in front of it */
+  function heldUp() { if (bus.doors || stops().some(q => Math.abs(q.s - bus.s) < 14)) return true; const g = ctx.mods.net?.nextSignal?.(run.route.id, bus.s + 4); return !!g && g.state !== 'g' && g.dist < 70; }
   function stepEncounter(dt) {
     if (!enc) return; const v = Math.abs(bus.v), talking = talkT > 0 || queue.some(q => q.pri >= 4); enc.t += dt; enc.life = (enc.life || 0) + dt;
     if (enc.life > 180 && !(enc.staged && enc.phase === 'wait')) { finish(); return; }                // whatever happened, it is over now
@@ -149,6 +151,7 @@ export async function create(ctx) {
       if (enc.beast && !enc.handle) { if ((enc.look = (enc.look || 0) - dt) <= 0) { enc.look = .25; putBeast(); } if (!enc) return; }
       const d = enc.s - bus.s; if (d < -8 || enc.life > 400) { finish(); return; }
       if (d > 45 && d < 160 && enc.handle) { if (bus.queueing && v < .3) enc.held = (enc.held || 0) + dt; else if (v > 2) enc.held = 0; if (enc.held > 20) { finish(); return; } }      // the queue in front of it reaches back to us: we would never get near enough for it to begin, so let the road go
+      if (d >= 160 && enc.handle) { if (v > 2) enc.held = 0; else if (v < 1 && !heldUp()) enc.held = (enc.held || 0) + dt; if (enc.held > 20) { finish(); return; } }      // and so does a longer one
       if (d > 45 || !enc.handle) { enc.near = 0; return; } if (!enc.near) enc.life = Math.min(enc.life, 60); enc.near = (enc.near || 0) + dt;
       if (v < 2 && bus.horn && enc.e.horn !== undefined) { open(); answer(enc.e.horn, true); return; }
       if (v < .3) { enc.still = (enc.still || 0) + dt; if (enc.still > .8) open(); } else enc.still = 0;
