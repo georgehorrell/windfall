@@ -62,7 +62,16 @@ export async function create(ctx) {
   function rescue() {
     if (!shift) return; const b = ctx.state.bus, r = shift.route; resN = Math.abs(b.s - resAt) < 45 ? resN + 1 : 0; resAt = b.s;
     let s = clamp(b.s + (resN ? 24 * resN : 0), 0, r.drive.length - 1); if (shift.phase === 'atstop') s = Math.max(s, b.s); else s = Math.min(s, shift.stops[shift.pub.next].s - shift.door - 2);
-    const free = !!ctx.state.bus.deadEnd; const d = drive(), st = shift.stops.find(q => q.s - shift.door > b.s + 3); if (d && d.recover) { if (d.recover(false, { again: resN > 0, max: st ? st.s - shift.door - 2 : undefined }) === false) return; } else if (d && d.reset) d.reset(s); else ctx.placeBus(r, s); shift.quiet = 1.5; shift.prog = 0; shift.stuck = false; shift.off = 0; if (shift.offOn && !d) { shift.offOn = false; ctx.emit('offroute', { on: false }); } if (!free) ctx.emit('score', { delta: -20, reason: 'Put back on the road', tone: 'bad' });
+    const free = !!ctx.state.bus.deadEnd; const d = drive(), st = shift.stops.find(q => q.s - shift.door > b.s + 3); if (d && d.recover) { const o = { again: resN > 0, max: st ? st.s - shift.door - 2 : undefined, sweep: true }, got = d.recover(false, o); if (got === false) return; if (got === 'sweep') { sweep(o, free); return; } } else if (d && d.reset) d.reset(s); else ctx.placeBus(r, s); putBack(free);
+  }
+  function putBack(free) {
+    const d = drive(); shift.quiet = 1.5; shift.prog = 0; shift.stuck = false; shift.off = 0; if (shift.offOn && !d) { shift.offOn = false; ctx.emit('offroute', { on: false }); } if (!free) ctx.emit('score', { delta: -20, reason: 'Put back on the road', tone: 'bad' });
+  }
+  /* no way on or back with the traffic as it is: a short cut, and the streets are filled anew. Nothing vanishes while it is on the picture */
+  async function sweep(o, free) {
+    if (busy) return; busy = true; const b = ctx.state.bus, wait = s => new Promise(r => setTimeout(r, s * 1000)); let ok = false; menu.veil(true, ''); ctx.hold = true;
+    try { await wait(.4); if (shift) ok = drive().recover(false, { ...o, swept: true }) === true; if (ok) await within(ctx.stream.settle(b.x, b.y, b.h, () => {}, true), 20); } catch (e) { ctx.warn('rescue', e); }
+    ctx.hold = false; await wait(.12); menu.veil(false); busy = false; if (ok && shift) putBack(free); else if (shift) hud.toast('No room to put the bus back yet. Try again in a moment');
   }
   ctx.on('button', ({ name }) => { if (ctx.phase !== 'drive') return; if (name === 'menu') pause(); else if (name === 'view' && shift && (shift.stuck || shift.offOn)) rescue(); });
   ctx.on('hidden', () => { if (!SHOT && !watch.on) pause(); }); ctx.on('pad:lost', () => { if (ctx.phase === 'drive' && !watch.on) { pause(); hud.toast('Controller disconnected'); } });

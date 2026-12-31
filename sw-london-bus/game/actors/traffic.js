@@ -30,7 +30,7 @@ export async function create(ctx) {
     ahead.length = 0; const c = Math.cos(B.h), s = Math.sin(B.h); for (let u = -5; u <= 5.4; u += 2.4) ahead.push({ x: B.x + c * u, y: B.y + s * u, t: 0 }); const r = route && ctx.data.routes[route]; if (B.v < .6) return ahead;
     if (r && Math.abs(B.off || 0) < 4) for (let t = .4; t <= 4.4; t += .4) { const p = r.drive.at(B.s + 5.4 + B.v * t); ahead.push({ x: p.x, y: p.y, t }); } else for (let t = .4; t < 3; t += .4) ahead.push({ x: B.x + c * (5.4 + B.v * t), y: B.y + s * (5.4 + B.v * t), t }); return ahead;
   }
-  ctx.on('bus:placed', e => { route = e.route || route; settleAround(); });
+  ctx.on('bus:placed', e => { const same = !e.route || e.route === route; route = e.route || route; busT = 0; if (!(ctx.state.keep && same)) settleAround(); });      // keep: a player put back in lane on the same route: the street stays as it is
   ctx.on('shift:start', e => { route = e.shift && e.shift.route || route; });
 
   // ---- being hit (traffic_phys.js moves them, this keeps the books)
@@ -112,7 +112,7 @@ export async function create(ctx) {
     let side = kind === 'parked' ? .5 : 0; x += -Math.sin(h) * side; y += Math.cos(h) * side; if (kind === 'bus' && o.route) h += Math.PI;
     const meets = kind === 'bus' && Math.abs(h - (line ? line.smoothHeading(o.s) : h)) > 2; if (meets) obj.clearAround(x - Math.cos(h) * 9, y - Math.sin(h) * 9, D.len / 2 + 15); else obj.clearAround(x, y, D.len / 2 + 7);   // the bus that comes the other way needs room to back up
     const v = { id: 's' + ++seed, kind: model || kind, x, y, h, z: ground(x, y), len: D.len, wid: D.wid, v: 0, a: 0, parked: false, block: true, hold: true, scripted: true, noPass: kind !== 'parked' && !o.passable, hz: kind === 'parked' || kind === 'lorry' || !!o.hazards, steer: 0, roll: 0, still: 0, driverless: o.driver === false, keep: meets ? 18 : 0 }; let prop = null;
-    if (model) { dress(v, rng(hash2(x * 10, y * 10))); v.ind = v.hz ? 2 : 0; if (o.paint) v.paint = o.paint; body.adopt(v); } if (kind === 'works') { prop = works(x, y, h); prop.light('r'); }
+    if (model) { dress(v, rng(hash2(x * 10, y * 10))); v.ind = v.hz ? 2 : 0; if (o.paint) v.paint = o.paint; body.adopt(v); } if (kind === 'works') { prop = works(x, y, h); prop.g.userData.fleet = 'works'; v.mesh2 = prop.g; prop.light('r'); }
     blocks.add(v); scripted.add(v);
     const H = { v, get x() { return v.x; }, get y() { return v.y; }, get h() { return v.h; }, set(p) { Object.assign(v, p); },
       release() {
@@ -124,6 +124,7 @@ export async function create(ctx) {
       remove() { const w = H.v; if (w !== v && sim && sim.v.includes(w)) w.scripted = false;   /* it has driven off: from here on ordinary traffic, which goes when nobody is looking */  blocks.delete(v); scripted.delete(v); hide(v); dropMesh(v); v.gone = true; if (prop) { ctx.scene.remove(prop.g); prop = null; } } };
     return H;
   };
+  obj.takeAway = id => { const v = sim && sim.v.find(v => v.id === id); if (!v || v.scripted) return false; sim.remove(v); return true; };      // one ordinary vehicle, and nothing else
   obj.clearAround = (x, y, r = 20) => { if (sim) for (const v of [...sim.v]) if (Math.hypot(v.x - x, v.y - y) < r + v.len / 2) sim.remove(v); for (const l of cells.values()) for (let i = l.length - 1; i >= 0; i--) { const o = l[i]; if (Math.hypot(o.x - x, o.y - y) < 1.2 + o.len / 2) { hide(o); o.dead = true; statics.del(o, o.cell); l.splice(i, 1); } } };
   obj.obstaclesNear = (x, y, r, out = []) => { statics.near(x, y, r, _a); for (const o of _a) out.push(o); if (sim) for (const o of sim.v) if ((o.x - x) ** 2 + (o.y - y) ** 2 < (r + o.len / 2) ** 2) out.push(o); for (const o of blocks) if ((o.x - x) ** 2 + (o.y - y) ** 2 < (r + o.len / 2) ** 2) out.push(o); return out; }; const _a = [];
   obj.leadVehicle = (id, s, look = 60) => {
@@ -132,6 +133,9 @@ export async function create(ctx) {
     return best;
   };
   obj.overlaps = () => { const r = []; if (sim) for (const v of sim.v) { if (v.gone) continue; for (const o of sim.hash.near(v.x, v.y, v.len / 2 + 1, [])) if (o !== v && String(o.id) > String(v.id) && overlap(v, o, -.12)) r.push([v, o]); for (const o of statics.near(v.x, v.y, v.len / 2 + 1, [])) if (overlap(v, o, -.12)) r.push([v, o]); } return r; };   // for the checks
+  /* for the checks: what is drawn must belong to a vehicle that exists. Returns nothing when all is well, else what is wrong */
+  obj.strays = () => { const own = new Set(), slot = new Map(), bad = []; const see = o => { if (o.mesh) own.add(o.mesh); if (o.mesh2) own.add(o.mesh2); if (o.gpu >= 0) { if (slot.has(o.gpu)) bad.push(`${o.id} and ${slot.get(o.gpu)} share a model`); slot.set(o.gpu, o.id); } }; if (sim) sim.v.forEach(see); scripted.forEach(see); for (const l of cells.values()) l.forEach(see);
+    for (const m of ctx.scene.children) if (m.userData.fleet && !own.has(m)) bad.push(`${m.userData.fleet} without a vehicle at ${m.position.x.toFixed(0)}, ${(-m.position.z).toFixed(0)}`); fleet.items.forEach((q, i) => { if (q && !slot.has(i)) bad.push(`car model ${i} without a vehicle`); }); return bad; };
   obj.bodies = body; obj.vehicles = () => sim ? sim.v : []; obj.fleet = fleet; obj.dims = dims; obj.blocks = blocks; obj.parkedCount = () => [...cells.values()].reduce((a, l) => a + l.length, 0);
 
   // ---- other buses of the fleet
@@ -142,7 +146,7 @@ export async function create(ctx) {
   const inst = fleet.inst, lights = { n: 0, g: 0 }; let frameNo = 0; const LOD = [[10, 38], [15, 62], [20, 85]];
   function draw(o, dt, moving) {
     const dx = o.x - cam.x, dy = o.y + cam.z, d = Math.sqrt(dx * dx + dy * dy), L = LOD[tier()];
-    if (o.kind === 'bus') { if (!wantBus()) return; if (!o.mesh) { o.mesh = busSrc.clone(); ctx.scene.add(o.mesh); } o.mesh.visible = d < 420; o.mesh.position.set(o.x, o.z, -o.y); o.mesh.rotation.set(0, o.h, Math.atan2((o.zf || o.z) - (o.zr || o.z), dims.bus.wb), 'YXZ'); lamps(o, d, 1.02, 5.3); return; }
+    if (o.kind === 'bus') { if (!wantBus()) return; if (!o.mesh) { o.mesh = busSrc.clone(); o.mesh.userData.fleet = 'bus'; ctx.scene.add(o.mesh); } o.mesh.visible = d < 420; o.mesh.position.set(o.x, o.z, -o.y); o.mesh.rotation.set(0, o.h, Math.atan2((o.zf || o.z) - (o.zr || o.z), dims.bus.wb), 'YXZ'); lamps(o, d, 1.02, 5.3); return; }
     const far = o.parked ? 230 : 420; if (d > far) { hide(o); return; } if (!show(o)) return;
     const k = o.lod < 0 ? 1 : 1.12; let lod = d < L[0] * (o.lod === 0 ? k : 1) ? 0 : d < L[1] * (o.lod === 1 ? k : 1) ? 1 : 2; o.lod = lod; fleet.setLod(o.gpu, lod);
     const i = o.gpu * INST * 4; const dn = o.dent; if (dn) { inst[i + 16] = dn.x; inst[i + 17] = dn.z; inst[i + 18] = -dn.y; inst[i + 19] = dn.depth; } if (moving) { const D = dims[o.kind], c = Math.cos(o.h), s = Math.sin(o.h); matrixAt(o.x - c * D.mid, o.y - s * D.mid, o.h, o.zf, o.zr, D.wb || 2.6, o.z); fleet.setMatrix(o.gpu, M4); } else if (!o.set || o.set !== o.gpu + 1) { fleet.setMatrix(o.gpu, o.m); o.set = o.gpu + 1; }

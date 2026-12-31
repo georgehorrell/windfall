@@ -32,7 +32,7 @@ export async function create(ctx) {
     if (!still || T > .1) { relT = revHold = 0; return; } if (B < .1) { relT += H; revHold = 0; } else if (relT > .08 && B > .35) { revHold += H; if (revHold >= .4) setRev(true); } else if (relT <= .08) relT = revHold = 0;
   }
 
-  function placed(e) {
+  function placed(e) { if (!ctx.state.keepRiders) asked = { s: -1e9, t: -1e9, n: 0 };
     const r = ctx.data.routes[e.route] || route; if (!route || r !== route || !track) { route = r; track = new Track(r, D); track.surf = surf; track.net = () => ctx.mods.net; }
     sim.place(b.x, b.y, b.h, b.z); sim.z = surf(b.x, b.y).z; sim.wt = null; sim.sampled = false;
     Object.assign(track, { dock: null, dockW: 0, user: 0, d1: 0, d2: 0, avoid: [], seen: [], waits: still }); lastS = b.s = e.s; b.off = 0; b.v = 0; b.ind = 0;
@@ -49,21 +49,33 @@ export async function create(ctx) {
     return [...out];
   }
   const rides = o => !!o.hit && !o.scripted && !isPerson(o.kind);      // ordinary traffic
+  /* how far on the bus may be put without passing a light that is not green */
+  function lights(s) { const N = ctx.mods.net; let f = s + FRONT - 1; for (let i = 0; i < 8 && N?.nextSignal; i++) { const g = N.nextSignal(route.id, f); if (!g || g.s > s + 130) break; if (g.state !== 'g') return g.s - FRONT - 1; f = g.s + .5; } return 1e9; }
+  /* only behind the cut: no ordinary car, moving or parked, in the way for the next 15 m and more */
+  function roomAhead() { const T = ctx.mods.traffic; if (T) for (const v of query(b.x, b.y, 45, true)) if (rides(v) || v.parked) { const q = route.drive.nearest(v.x, v.y, b.s + 10, 50), a = Math.abs(Math.cos(v.h - route.drive.smoothHeading(q.s))), c = Math.sqrt(1 - a * a), l = (v.len * a + v.wid * c) / 2, w = (v.wid * a + v.len * c) / 2; if (q.s + l > b.s - 5 && q.s - l < b.s + FRONT + 18 && Math.abs(q.off) < w + (v.parked ? .9 : 1.6)) { if (v.parked) T.clearAround(v.x, v.y, .1); else T.takeAway ? T.takeAway(v.id) : T.clearAround(v.x, v.y, .1); } } }
   /* where to: {at, off: [cars to take away]} or null. A free place first. By itself: the second time at the same place it may take away a car that will not move (behind the cut).
-     For a person: back in lane where they are, then further on or back, and past a car only the third time, or when there is no free place at all */
+     For a person: back in lane where they are, then (or at once, with a car right in front) further on or back, and past a car only the third time, or when there is no free place at all */
   function findSpot(s, again, own, o) {
-    const ok = (d, w) => s + d > 1 && s + d < route.drive.length - 1 && !(own && d > 0 && s + d > (o?.max ?? 1e9)) && clearAt(s + d, true, w), free = l => { for (const d of l) if (!between(s, s + d).length && ok(d)) return { at: s + d, off: [] }; }, past = l => { if (ctx.mods.traffic?.clearAround) for (const d of l) { const w = between(s, s + d); if (w.every(rides) && ok(d, own ? [] : w)) return { at: s + d, off: w }; } };
+    if (o?.swept) {      // behind the cut the streets are filled anew: ordinary cars, parked ones too, are not in the way; people, animals and the story's vehicles are
+      const all = query(b.x, b.y, 150, true).filter(q => rides(q) || q.parked);
+      for (const d of [16, 20, 25, 32, 40, 0, -10, -20, -30, -45, -60]) if (s + d > 1 && s + d < route.drive.length - 1 && !(d > 0 && s + d > Math.min(o.max ?? 1e9, lights(s))) && (!d || between(s, s + d).every(rides)) && clearAt(s + d, true, all)) return { at: s + d, off: [] }; return null;
+    }
+    const red = own ? lights(s) : 1e9, ok = (d, w) => s + d > 1 && s + d < route.drive.length - 1 && !(own && d > 0 && s + d > Math.min(o?.max ?? 1e9, red)) && clearAt(s + d, true, w), free = l => { for (const d of l) if (!between(s, s + d).length && ok(d)) return { at: s + d, off: [] }; }, past = l => { if (ctx.mods.traffic?.clearAround) for (const d of l) { const w = between(s, s + d); if (w.every(rides) && !(own && w.length > 2) && ok(d, own ? [] : w)) return { at: s + d, off: w }; } };
     const on = [16, 20, 25, 32, 40, 50, 62, 75, 90], back = own ? [-10, -20, -30, -40, -55, -75, -100] : [0, -10, -20], near = [0, 4, 8, -5, 13, -10, 18, 24, -16, 32, 40], n = own ? asked.n : ctx.time - lastRec.t < 150 && Math.abs(s - lastRec.s) < 40 ? 2 : 0;
-    if (!again && n < 2) return free(near) || own && (free(back) || past(on)) || null;
+    if (!again && n < (own ? 1 : 2)) return free(near) || own && (free(back) || past(on)) || null;
     return n < 2 ? free(on) || free(back) || own && past(on) || null : free(on) || past(on) || own && free(back) || null;
   }
   /* now: at once, without a cut. For a person who asks (o): o.max = no further than this s, o.again = past it; only where there is room. Returns whether the bus was moved */
   function recover(now, o) {
-    if (!route) return false; const own = !autoOn(); if (!own && ctx.time < noRoom) return false; const s = lastS, again = stuckT > .5 && block || Math.abs(s - recS) < 14 || !!o?.again, t0 = ctx.time; if (own) asked = { s, t: t0, n: t0 - asked.t < 150 && Math.abs(s - asked.s) < 60 ? asked.n + 1 : 0 }; const to = findSpot(s, again, own, o); if (!own && !to) { noRoom = ctx.time + 5; recS = s; return false; }   // jammed on something, or back so soon: go past it
+    if (!route) return false; const own = !autoOn(); if (!own && ctx.time < noRoom) return false; const s = lastS, again = stuckT > .5 && block || Math.abs(s - recS) < 14 || !!o?.again, t0 = ctx.time; if (own) asked = { s, t: t0, n: t0 - asked.t < 150 && Math.abs(s - asked.s) < 60 ? asked.n + 1 : 0 }; if (own && !asked.n && between(s, s + 6).some(rides)) asked.n = 1; const to = findSpot(s, again, own, o); const sc = ctx.mods.script?.scene, story = own && sc && sc.s > s - 8 && sc.s < s + 60; if (story && asked.n >= 2) sc.end();      // a story stands in the road: no cut helps, the third press ends it (the animal walks off, the vehicle drives on)
+    const first = own && between(s, s + 14).map(q => ({ q, d: route.drive.nearest(q.x, q.y, s + 8, 30).s - (q.len || .5) / 2 })).filter(q => q.d > s + FRONT - 1).sort((m, n) => m.d - n.d)[0];
+    if (own && o?.sweep && !o.swept && !story && !(first && !rides(first.q)) && (!to ? asked.n >= 1 : asked.n >= 2 && to.at <= s)) return 'sweep';      // no way on or back, or the third time and still none on (a whole queue is not jumped in view): play/ does it again behind a cut
+    if (o?.swept && !to) { roomAhead(); ctx.emit('recover', { s }); return true; }      // somebody stands in every place: the bus stays, what was in front of it is gone
+    if (!own && !to) { noRoom = ctx.time + 5; recS = s; return false; }   // jammed on something, or back so soon: go past it
     if (auto.on && auto.cut && now !== true) return auto.cut(() => recover(true)); if (!own) { recS = s; lastRec = { s, t: ctx.time }; } const at = to ? to.at : s, ok = !!to;
     if (own) { if (!ok) { ctx.emit('toast', { text: 'No room to put the bus back yet. Try again in a moment' }); return false; } recS = s; }
-    const sv = auto.served, late = [doorWant, b.doors]; place(at); auto.served = sv; if (to) for (const c of to.off) ctx.mods.traffic.clearAround(c.x, c.y, .1);      // the bus first: with somebody driving, what it was put past is behind it by now
-     if (!auto.on) [doorWant, b.doors] = late; b.recovered = (b.recovered || 0) + 1; ctx.emit('recover', { s: at }); if (!ctx.state.watch) ctx.emit('toast', { text: 'Back in lane' }); return true;
+    const sv = auto.served, late = [doorWant, b.doors]; ctx.state.keep = own && !o?.swept; ctx.state.keepRiders = own; try { place(at); } finally { ctx.state.keep = ctx.state.keepRiders = false; } auto.served = sv; if (to) for (const c of to.off) { const T = ctx.mods.traffic; if (T.takeAway) T.takeAway(c.id); else T.clearAround(c.x, c.y, .1); }      // the bus first: with somebody driving, what it was put past is behind it by now
+    if (o?.swept) roomAhead(); if (!auto.on) [doorWant, b.doors] = late; b.recovered = (b.recovered || 0) + 1; ctx.emit('recover', { s: at }); if (!ctx.state.watch) ctx.emit('toast', { text: 'Back in lane' }); return true;
   }
   const posts = (x, y, r) => { const o = []; for (const m of ['furniture', 'nature']) { const l = ctx.mods[m]?.obstaclesNear?.(x, y, r); if (l) for (const e of l) if (!e.soft) { e.post = true; o.push(e); } } return o; };
   function query(x, y, r, moving) { const o = []; for (const m of moving ? ['traffic', 'people', 'script'] : ['traffic', 'people', 'script', 'buildings', 'riverside_ferry', 'riverside_river', 'furniture', 'nature']) { const f = ctx.mods[m]; if (f && f.obstaclesNear) try { const l = f.obstaclesNear(x, y, r); if (l) for (const e of l) o.push(e); } catch (e) { ctx.warn('drive obstacles ' + m, e); } } return o; }
@@ -153,10 +165,10 @@ export async function create(ctx) {
     const scene = ctx.mods.script?.scene, held = scene && scene.s > s - 8 && scene.s < s + 60; if (!held) sceneT = 0; else if (sim.v < .4) { jamT = idleT = 0; if (!(sig && !sig.over && sig.state !== 'g' && sig.s < scene.s)) sceneT += dt; if (sceneT > 90) { sceneT = 0; scene.end(); } }
     const ahead = track.seen?.find(e => e.s > s && e.s < s + 14 && Math.abs(e.off - track.shift(e.s)) < e.ho + D.width / 2), queue = ahead && !ahead.fixed && !ahead.o.parked && !ahead.post && ahead.o.hit; if (jamT > (queue ? 100 : 25)) { jamT = 0; recS = s; recover(); return { throttle: 0, brake: .5 }; }
     // meaning to go and not going, with nothing to wait for: against a wall, or wedged. Past it, then
-    if (sim.v > .5 || dwellT > 0) idleT = 0; else if (sim.v < .2 && !(to !== null && to - s < .7) && /^(limit|bend|stop|squeeze)$/.test(want.why)) idleT += dt; if (idleT > (ctx.time - heldT < 1 ? 30 : 8)) {      // a car that only waits will move on by itself
+    if (sim.v > .5 || dwellT > 0) idleT = 0; else if (sim.v < .2 && !(to !== null && to - s < 1) && /^(limit|bend|stop|squeeze)$/.test(want.why)) idleT += dt; if (idleT > (ctx.time - heldT < 1 ? 30 : 8)) {      // a car that only waits will move on by itself
       idleT = 0; stuckT = Math.max(stuckT, 1); block ||= { kind: 'wall' }; recS = s; recover(); return { throttle: 0, brake: .5 }; }
     if (dwellT > 0) { const R = ctx.mods.people?.riders; if (dwellT < 2.2 && dwellT > 1.9 && (holdDoors < 20 && R && (R.job && (R.job.now || R.job.list.length) || R.off?.length) || holdDoors < 75 && auto.hold && auto.hold())) { holdDoors += dt; return { throttle: 0, brake: .5 }; } dwellT -= dt; if (dwellT < 1.9) setDoors(false); if (dwellT < 1.2) b.ind = -1; return { throttle: 0, brake: .5 }; }
-    if (to !== null && to - s < .7 && sim.v < .08) { auto.served = next.i; dwellT = auto.dwell + 2; holdDoors = 0; setDoors(true); ctx.emit('auto:stop', { stop: next.i, s: b.s, gap: gapNow() }); return { throttle: 0, brake: .5 }; }
+    if (to !== null && to - s < 1 && sim.v < .08) { auto.served = next.i; dwellT = auto.dwell + 2; holdDoors = 0; setDoors(true); ctx.emit('auto:stop', { stop: next.i, s: b.s, gap: gapNow() }); return { throttle: 0, brake: .5 }; }
     if (to !== null && to - s < 45) b.ind = 1; else if (b.ind === 1 && !turnSoon()) b.ind = 0; else if (b.ind === -1 && sim.v > 5 && !turnSoon()) b.ind = 0; const ts = turnSoon(); if (ts && !(to !== null && to - s < 45)) b.ind = ts;
     // last metres: creep up to the mark; from walking pace she still rolls most of a metre before the brakes hold her
     const w = to !== null && to - s < 3 && to - s > .95 ? Math.max(want.why === 'stop' ? .45 : 0, want.v) : want.v; return pedals(sim, w, dt, true, want.a);
