@@ -54,7 +54,7 @@ SHEEN_BEND = [(2921.6, 3512.6), (2918.8, 3505.4), (2913.4, 3498.), (2906.2, 3491
 # s 0-5095, Hampton Court to Broad Street, from the Mapillary drive of 2 July 2026 (CC BY-SA 4.0) and the Commons photos in data/survey/street_photos.json.
 # (s0, s1, side, behind the footway, type, height, seed); type None = open ground, nothing invented there. IRON seed: height of the brick below in decimetres, +40 for red brick
 IRON, RUBBLE, BANK, POSTS = 11, 12, 13, 10
-WEST = [(425, 818, -1, .35, POSTS, 1., 1), (830, 856, -1, .35, POSTS, 1., 1), (858, 894, -1, .1, IRON, 2.1, 44), (440, 468, 1, 0, RENDER, 1., 2), (478, 512, 1, 0, WALLHEDGE, 1.2, 163), (522, 560, 1, 0, WALL, 1.5, 163), (566, 612, 1, 0, FENCE, 1., 12), (615, 625, 1, 0, WALL, 1.4, 199),
+WEST = [(425, 818, -1, .35, POSTS, 1., 2), (830, 856, -1, .35, POSTS, 1., 2), (858, 894, -1, .1, IRON, 2.1, 44), (440, 468, 1, 0, RENDER, 1., 2), (478, 512, 1, 0, WALLHEDGE, 1.2, 163), (522, 560, 1, 0, WALL, 1.5, 163), (566, 612, 1, 0, FENCE, 1., 12), (615, 625, 1, 0, WALL, 1.4, 199),
     (626, 662, 1, 0, WALL, 1.9, 199), (664, 704, 1, 0, WALL, 1.6, 199), (710, 736, 1, 0, WALLHEDGE, 1.5, 199), (738, 764, 1, 0, WALL, 2., 199), (776, 842, 1, 0, None, 0, 0),
     (846, 886, 1, 0, HEDGE, 1.7, 40), (890, 926, 1, 0, WALL, 1.8, 199), (1002, 1032, 1, 0, WALL, 1.2, 163), (1036, 1062, 1, 0, DARK, 1., 0), (1066, 1110, 1, 0, RUBBLE, 1.7, 0), (1112, 1468, 1, 0, None, 0, 0), (1470, 1522, 1, .2, POSTS, .8, 1), (1524, 1722, 1, 0, None, 0, 0),
     (1502, 1610, -1, 0, IRON, 2.3, 10), (1612, 1762, -1, 0, WALL, 2.7, 199), (1774, 1796, -1, 0, WALL, 1.4, 199), (1799, 1894, -1, 0, WALL, 2.8, 199), (1726, 1744, 1, 0, WALL, 2.2, 199), (1746, 1800, 1, 0, WALL, 2., 198), (1832, 1896, 1, .3, IRON, 1.3, 0),

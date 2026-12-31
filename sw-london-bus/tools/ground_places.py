@@ -67,7 +67,7 @@ def reserve(rows=None):
     for id,a,b,k in RESERVE if rows is None else rows:
         g,o=L(id),L(id.replace('-in','-out')); p=substring(g,a,b); u,v=(o.project(Point(p.coords[i])) for i in(-1,0)); out.append((k,Polygon([*p.coords,*substring(o,u,v).coords]).buffer(0)))
     return out
-def MIDL(): return [(e[0],e[1],e[2],'r') for e in MIDDLE]      # MIDDLE in the form along() takes
+def MIDL(): return [(e[0],e[1],e[2],'r') for e in MIDDLE]+[(e[0],e[1],e[2],'r') for e in LANES]      # MIDDLE in the form along() takes
 def along(it,w=14):
     """[(entry, outline)] of the strip beside a drive line on the entry's side"""
     import gzip,numpy as np
@@ -112,6 +112,8 @@ TRACK=[('R68-in',868,1141,'r',0.0,0.3,'TARMAC',0,0),('R68-in',1157,1183,'r',0.0,
 _r=_j.load(open(_o.path.join(_o.path.dirname(_o.path.abspath(__file__)),'survey/parked_rows.json')))      # parked cars read off photographs: paved strips behind the kerb with the footway behind them, and no yellow lines under a row at the kerb
 NOYELLOW+=[(e['line'],e['from'],e['to'],'rl'[e['side']>0]) for e in _r['rows'] if e.get('off') is None]
 # route, s, to the left of the drive line, what: words (with height and width) and arrows s l r, 20 for the roundel; read along the route
+# painted by hand in place of the road's own middle line: route, from, to, lines as [points (s, metres left of the drive line), mark, gap]
+LANES=[]      # goes back in with the traffic that keeps to it: set43g; two lanes before Clifford Avenue (air photo 2008; tools/net_sheen.py)
 MARKS=[('R68-in',10563,0,'20'),('R68-in',11101,0,'20'),('R68-out',3396,0,'20'),('R68-out',4178,0,'20'),('R68-out',13510,-2.66,'r'),('R68-out',13530,-2.66,'r'),('R68-out',12396,0,'SLOW',2.8,2.2),('R68-in',13210,-.3,'20'),('R68-in',13455,0,'SLOW',2.8,2.2),('R68-in',13555,0,'SLOW',2.8,2.2),('R68-in',13808,0,'20'),('R68-in',13926,0,'s'),('R68-in',14284,0,'20'),('R68-in',14329,0,'s'),('R68-out',527,-2.2,'20'),('R68-out',238,0,'20'),
  ('R68-in',12571,-11.,'ENTRY',1.1,2.6),('R68-in',12573,-11.,'NO',1.1,1.3),('R68-in',12571,-14.3,'ENTRY',1.1,2.6),('R68-in',12573,-14.3,'NO',1.1,1.3)]
 BOXED=[('R68-out',1978,1989,2.6)]                      # yellow box over one carriageway, kerb to kerb: route, from, to, spacing
@@ -123,6 +125,8 @@ RESERVE=[('R68-in',12690,13085,'ROUGH'),('R68-in',276,392,'BRICK')]
 REDROAD=[('R68-out',14648,14672,4.2)]
 # no zigzags along the island where a crossing leads over one carriageway of two: middle of the crossing
 # signal crossings in one-way shopping streets: zigzags at the kerbs only, eight before and two after, nothing written, pale blisters (photographs 2021)
+# one lane each way now, whatever the map says: Castelnau, 45 frames of July 2026 (cycle lane at each kerb, broken line in the middle)
+ONELANE=[('33-in',85,800,'b')]
 # one-way streets without a lane line (photographs 2021)
 NOLANES=[('R68-in',10640,10850,'b')]
 ONEWAYZIG=[(1697.0,3339.0)]
@@ -152,3 +156,5 @@ OVER+=[(k,0,0,p) for p,_,k in RAISED]
 # words on the road: x, y, the way the driver looks, text, height, width. Richmond Circus, photos 2025
 WORDS=[(1946.4,3700.3,1.16,'TAXIS',1.5,1.9),(2196.2,3886.7,-2.66,'A307',2.8,1.7),(2194.6,3889.0,-2.66,'A316',2.8,1.7),(2193.2,3892.0,-2.66,'A316',2.8,1.7),
  (2128.2,3861.9,-2.78,'RICHMOND',2.8,2.5),(2127.0,3865.0,-2.78,'A316',2.8,1.7),(2125.8,3868.0,-2.78,'A316',2.8,1.7)]
+# front gardens begin closer to the kerb than the usual paving: from, to, side, metres of footway behind the kerb (air photo 2008, street photos; 33-in 3104-3542, 4407 and R68-in 2456 are estimates)
+NARROW=[('33-in',1290,1512,'r',2.4),('33-in',1512,1556,'r',2.4),('33-in',1557,1572,'r',2.4),('33-in',2784,2850,'l',2.8),('33-in',3104,3127,'r',2.4),('33-in',3450,3496,'r',2.4),('33-in',3504,3542,'r',2.4),('33-in',4407,4421,'r',2.4),('33-in',4655,4697,'l',2.5),('33-in',4900,4950,'r',2.9),('33-in',5203,5219,'r',3.6),('33-in',11175,11230,'r',2.3),('33-in',11260,11279,'l',2.0),('33-in',11360,11423,'l',2.1),('33-in',11409,11462,'r',2.0),('33-in',11423,11485,'l',2.2),('33-in',11472,11520,'r',2.0),('33-in',11504,11546,'l',2.0),('33-in',11674,11709,'r',2.2),('33-in',11711,11723,'r',2.0),('33-in',11803,11830,'l',1.6),('33-in',11985,12000,'l',2.0),('33-in',13350,13446,'r',2.1),('R68-in',1784,1800,'r',2.5),('R68-in',2408,2434,'r',2.0),('R68-in',2456,2480,'l',2.6),('R68-in',2612,2904,'l',1.7),('R68-in',3656,3692,'l',2.0),('R68-in',6336,6387,'l',2.4),('R68-in',8696,8727,'l',3.0)]

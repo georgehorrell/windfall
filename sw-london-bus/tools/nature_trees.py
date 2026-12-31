@@ -43,7 +43,7 @@ class Tree:
         if P.get('pollard'):
             m = P['pollard']; az = s.u(0, 6)
             for k in range(m):
-                t = .72 + .28 * (k + .5) / m; p, r, d = s.at(T, t); az += GA; c = nrm(rot(d, rot(perp(d), d, az), s.u(.5, .95))); l = H * s.u(.2, .32); B = s.grow(p, c, l, r * .62, 1, tip=.6); s.knuckle(*s.at(B, 1.))
+                t = .8 + .2 * (k + .5) / m; p, r, d = s.at(T, t); az += GA; c = nrm(rot(d, rot(perp(d), d, az), 1.15 - 1.05 * k / (m - 1) + s.u(-.1, .1))); l = H * (.36 + .2 * k / (m - 1)) * s.u(.9, 1.1); B = s.grow(p, c, l, r * .55, 1, tip=.5); s.knuckle(*s.at(B, 1.))
                 for q in range(2): p2, r2, d2 = s.at(B, s.u(.45, .8)); c2 = nrm(rot(d2, rot(perp(d2), d2, s.u(0, 6)), .8) + UP * .3); B2 = s.grow(p2, c2, l * s.u(.35, .6), r2 * .6, 2, tip=.75); s.knuckle(*s.at(B2, 1.))
             s.knuckle(*s.at(T, 1.)); return
         n = P['limbs']; az = s.u(0, 6.28); st = P['clear'] / P['trunk'] / H if P['clear'] < tl else .8
@@ -62,6 +62,9 @@ class Tree:
         if P.get('round'):      # the crown a plane has in the photographs: clumps that stick out come back to a full, slightly uneven dome, those deep inside go out to it
             W, y0, y1, bare = P['round']; mid = np.array([0, (y0 + y1) / 2, 0]); Q = np.array([W, (y1 - y0) / 2, W])
             for i, g in enumerate(got): e = (g - mid) / Q; l = np.linalg.norm(e) + 1e-6; got[i] = mid + e / l * (min(l, s.u(.86, 1.06)) if l > .62 else .62 + .3 * l) * Q
+        if P.get('ball'):       # a cut-back plane: its shoots stand out from the knuckles on all sides and close to one round head
+            n = len(got); got = []
+            for i in range(n): y = 1 - 2 * (i + .5) / n; q = math.sqrt(1 - y * y); w0 = i * GA + s.u(-.3, .3); got.append(mid + np.array([q * math.cos(w0), y, q * math.sin(w0)]) * Q * s.u(.68, .84))
         lump, mine, n0 = [], [], len(s.cards)
         for g in got:
             R = size * H * s.u(.8, 1.2); g = mid + (g - mid) * (1. if loose else .92); g[1] = max(g[1], P['clear'] * .85 + R * flat * .8); az = s.u(0, 6.28); lump.append((g, R))
@@ -123,7 +126,7 @@ dome = lambda t: math.sqrt(max(.12, 1 - (max(0, t) * 1.05 - .28) ** 2 / .62)); o
 D = dict(gnarl=(.05, .16, .24, .3), trop=(.0, .05, .04, .0), seg=(.6, .5, .4, .35), ang=(.95, .75, .75, .7), ratio=(.42, .48, .5, .5), kids=(1.7, 2.4), levels=3, thick=.017, cards=2.2, card=1.05, cdroop=.1, leader=1, flat=.8)
 SPEC = [
  ('plane', 47, dict(D, mass=(30, .14, 40, 1.7, .06), split=(1.25, 1.02, .66, 1.), bury=.8, round=(7.6, 5.6, 17., .7), mt=[('maple', 1)], H=18, r=.36, trunk=.6, clear=3.7, limbs=14, shape=dome, bark=0, tiles=[('maple', 3), ('bare', 2)], ratio=(.44, .46, .5, .5), kids=(1.15, 1.7), cards=1.4, card=1.35, gnarl=(.05, .2, .28, .3))),
- ('pollard', 12, dict(D, mass=(13, .13, 24, 1.15, .35), mt=[('maple', 1)], H=8.5, r=.27, trunk=.62, clear=3, pollard=6, limbs=0, shape=dome, bark=0, tiles=[('whip', 1)], cards=9, card=1.75, thin=2, fat=1.25, gnarl=(.05, .22, .3, .3), ttip=.75)),
+ ('pollard', 12, dict(D, mass=(14, .2, 26, 1.25, .08), ball=1, round=(3.9, 3., 9.9, .95), mt=[('maple', 1)], H=8.5, r=.33, trunk=.4, clear=2.9, pollard=9, limbs=0, shape=dome, bark=0, tiles=[('whip', 1)], cards=9, card=1.75, thin=2, fat=1.25, gnarl=(.05, .22, .3, .3), ttip=.75)),
  ('lime', 13, dict(D, mass=(26, .135, 40, 1.45, .12), mt=[('gold', 1)], H=13, r=.24, trunk=.82, clear=2.6, limbs=17, shape=oval, bark=1, tiles=[('gold', 3), ('bare', 2)], ratio=(.33, .46, .5, .5), kids=(1.5, 2.), ang=(.85, .7, .7, .7), cards=1.5, card=1.2, ttip=.3)),
  ('maple', 14, dict(D, mass=(20, .16, 40, 1.3, .12), mt=[('maple', 1)], H=10, r=.19, trunk=.66, clear=2.5, limbs=13, shape=dome, bark=5, tiles=[('maple', 4), ('bare', 1)], ratio=(.4, .48, .5, .5), kids=(1.7, 2.2), cards=1.7, card=1.05)),
  ('birch', 15, dict(D, mass=(24, .1, 30, 1.25, .4), mt=[('birch', 1)], H=12, r=.13, trunk=.92, clear=2.4, limbs=24, shape=oval, bark=3, tiles=[('birch', 1)], ratio=(.24, .5, .5, .5), kids=(1.8, 2), ang=(.75, .7, .7, .7), trop=(0, .03, -.25, -.4), levels=2, cards=3., card=1.25, cdroop=-.95, ttip=.12, gnarl=(.05, .12, .2, .2))),

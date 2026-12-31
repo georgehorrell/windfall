@@ -238,6 +238,9 @@ class Bake:
             U=F.union(shapely.union_all(bi)); T=U.buffer(3,quad_segs=2).buffer(-3.05,quad_segs=2).intersection(Z)
             T=shapely.union_all([p for p in polys(T.buffer(-.2).buffer(.2)) if p.area>3])
         F=F.union(T).simplify(.05)
+        nr=[p.difference(S.buffer(.15+e[4])) for e,p in GP.along(GP.NARROW,17) if p.intersects(BB)]      # front gardens that begin right behind a narrow footway
+        F0=F
+        if nr: F=shapely.union_all([p for p in polys(F.difference(shapely.union_all(nr))) if p.area>1])
         R=shapely.union_all([p for p in s.river if p.intersects(BB)]).intersection(BB) if any(p.intersects(BB) for p in s.river) else Polygon()
         deck=SK.union(F); W=R.difference(deck.buffer(.3)); wet=not W.is_empty
         parks=[(k,p.intersection(BB)) for k,p in s.parks if p.intersects(BB)]
@@ -252,8 +255,8 @@ class Bake:
                 if g.area<38 or g.area>5000 and pk is None or not g.intersects(BB): continue
                 c=g.centroid; d=g.distance(F); big=g.area>300
                 far=s.deep.contains(c)
-                if not .4<d<(24 if big or far else 15): continue      # Castelnau's villas stand far back
-                mr=np.array(g.minimum_rotated_rectangle.exterior.coords)[:4]; q=shapely.shortest_line(c,FE); e=np.array(q.coords[1])-np.array([c.x,c.y]); e/=np.hypot(*e)+1e-9
+                if d<=.4 or g.distance(F0)>=(24 if big or far else 15): continue      # Castelnau's villas stand far back
+                mr=np.array(g.minimum_rotated_rectangle.exterior.coords)[:4]; q=shapely.shortest_line(c,F0.boundary); e=np.array(q.coords[1])-np.array([c.x,c.y]); e/=np.hypot(*e)+1e-9
                 m=[(mr[k]+mr[(k+1)%4])/2-[c.x,c.y] for k in range(4)]; k=max(range(4),key=lambda k:m[k]@e/np.hypot(*m[k])); a,bb_=mr[k],mr[(k+1)%4]; f=m[k]/np.hypot(*m[k])
                 st=Polygon([a-f*1.,bb_-f*1.,bb_+f*(d+4),a+f*(d+4)]).difference(used)
                 st=[p for p in polys(st) if p.area>4 and p.distance(g)<.3]
@@ -400,6 +403,11 @@ class Bake:
         for c in s.cross(cx,cy,8):
             nx,ny=-math.sin(c['h']),math.cos(c['h'])
             for sg in(1,-1): out.append((c['x']+nx*sg*c['len']/2,c['y']+ny*sg*c['len']/2,c['width']/2+.1))
+        if not hasattr(s,'drv'): f=os.path.join(ROOT,'tools/survey/ground_drives.json'); s.drv=json.load(open(f)) if os.path.exists(f) else []      # openings for the cars in front gardens: [x, y, heading out to the road, width], from the front walls
+        for x,y,h,w in s.drv:
+            if not(x0-8<x<x0+274 and y0-8<y<y0+274): continue
+            r=LineString([(x-math.cos(h)*2,y-math.sin(h)*2),(x+math.cos(h)*4,y+math.sin(h)*4)]).intersection(S.boundary)
+            if not r.is_empty: k=min((g for g in shapely.get_parts(r)),key=lambda g:g.distance(Point(x,y))).representative_point(); out.append((k.x,k.y,w/2-.15))
         out+=[c for c in GP.FLUSH if x0-20<c[0]<x0+286 and y0-20<c[1]<y0+286]
         for g,_ in s.fuel:
             if g.distance(box(x0,y0,x0+266,y0+266))<4:

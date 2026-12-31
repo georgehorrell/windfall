@@ -347,6 +347,7 @@ for d in OPS:
     if d.get('left'): q1, q2 = q2, q1
     if q1.area < 3 or q2.area < 3: print('cut missed', d); continue
     n = Body(); n.__dict__.update(o.__dict__); bid += 1; n.bid = bid; n.alias = d['new']; n.slab = o if d.get('shop') else None; o.alias = name; n.front_of = None
+    if 'was' in d: n.moved, n.len0, n.c0 = d['was'][0], d['was'][1], Point(d['was'][2:]); n.trades = d.get('trades')      # [metres the front has moved back, its length, the middle x, y of the house on the map]: names are drawn by the old place, so no neighbour is renamed
     if d.get('shop'): o.front_of = n
     for w, q in ((n, q1), (o, q2)):
         q = q.simplify(d.get('tol', .1)); w.q = q; w.ring = orient(q); w.holes = []; w.roofs = []; w.rg = None; w.multi = False; w.kind = 'flat'; w.top = w.eaves; w.lone = False; w.cutpiece = True
@@ -458,6 +459,8 @@ for o in bodies:                                             # those the old rul
     if how == 'photo' and not was: continue                  # set with the override
     o.sell = dict(m=e.m, n=e.n, how=how, trades=trades, late=not was, street=e.street, keep=id(o) in told_)      # keep: details from a photo are placed along the front it had
     if was and id(o) not in told_: o.shop = True; o.front = e; nshop += 1
+for o in bodies:                                             # a shop split off by a cut: its point on the map lies in the house behind, the trade comes from the cut
+    if getattr(o, 'trades', None) and o.sell is None and o.front is not None: o.shop = True; o.sell = dict(m=o.front.m, n=o.front.n, how='cut', trades=list(o.trades), late=False, street=o.front.street, keep=True)
 print('shops by', dict(collections.Counter(v[1] for v in SELL.values())), 'points placed by', dict(_by), 'not placed', len(UNPLACED), 'left as houses', dict(collections.Counter(NOSELL.values())))
 stacked = {o.bid for o in bodies if o.upper}
 # deep single-storey shop blocks in the centres: the front range really stands two or three floors high

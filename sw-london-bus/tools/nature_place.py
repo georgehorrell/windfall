@@ -16,10 +16,10 @@ from ground_bake import polys, hsh, MAINHW
 SP = {n: i for i, n in enumerate('plane pollard lime maple birch cherry oak ash chestnut willow conifer evergreen small hornbeam cedar'.split())}
 FT = ['wall', 'wallhedge', 'hedge', 'wallrail', 'fence', 'laurel', 'plate']
 SPN = list(SP)
-SH = dict(plane=19.59, pollard=9.93, lime=15.39, maple=11.01, birch=13.2, cherry=7.31, oak=14.15, ash=17.4, chestnut=17.36, willow=12.46, conifer=9.55, evergreen=7.92, small=7.73, hornbeam=14.15, cedar=17.4)      # model heights, printed by nature_trees.py
+SH = dict(plane=19.59, pollard=10.3, lime=15.39, maple=11.01, birch=13.2, cherry=7.31, oak=14.15, ash=17.4, chestnut=17.36, willow=12.46, conifer=9.55, evergreen=7.92, small=7.73, hornbeam=14.15, cedar=17.4)      # model heights, printed by nature_trees.py
 MAP = {'Maple': [('maple', 7), ('hornbeam', 2)], 'Plane': [('plane', 6), ('pollard', 5)], 'Cypress': [('conifer', 1)], 'Chestnut/ Sweet Chestnut': [('chestnut', 1)], 'Other': [('small', 4), ('cherry', 3), ('maple', 2), ('ash', 1)], 'Apple': [('cherry', 1), ('small', 1)], 'Cherry': [('cherry', 4), ('small', 1)], 'Birch': [('birch', 1)],
   'Lime': [('lime', 6), ('pollard', 3)], 'Willow': [('willow', 1)], 'Hornbeam': [('hornbeam', 1)], 'Pine': [('conifer', 1)], 'Whitebeam': [('small', 1)], 'Hawthorn': [('small', 1)], 'Ash': [('ash', 1)], 'Oak': [('oak', 1)], 'Beech': [('oak', 1), ('lime', 1)], 'Black Locust': [('ash', 2), ('lime', 1)], 'Poplar': [('hornbeam', 1)], 'Hazel': [('small', 1)], 'Elm': [('lime', 1)], 'Alder': [('hornbeam', 2), ('birch', 1)], 'Pear': [('small', 2), ('cherry', 1)]}
-SW = dict(plane=7.7, pollard=4., lime=5.2, maple=5.2, birch=3.7, cherry=4.6, oak=7.4, ash=6.1, chestnut=8.7, willow=6.2, conifer=2.8, evergreen=3.1, small=2.9, hornbeam=4.2, cedar=10.)      # model half widths
+SW = dict(plane=7.7, pollard=4.5, lime=5.2, maple=5.2, birch=3.7, cherry=4.6, oak=7.4, ash=6.1, chestnut=8.7, willow=6.2, conifer=2.8, evergreen=3.1, small=2.9, hornbeam=4.2, cedar=10.)      # model half widths
 RAD = dict(plane=.42, pollard=.32, lime=.3, maple=.25, birch=.17, cherry=.17, oak=.4, ash=.3, chestnut=.42, willow=.4, conifer=.6, evergreen=.6, small=.15, hornbeam=.24, cedar=.7)
 def pick(w, u):
     t = sum(q for _, q in w) * u

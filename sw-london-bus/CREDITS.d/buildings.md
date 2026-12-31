@@ -93,3 +93,9 @@ Storage building in Lower Mortlake Road, shops in Hampton Road a garden wall in 
 - Mapillary, CC BY-SA 4.0, (c) Mapillary contributors: 1069609103646776
 - KartaView, CC BY-SA 4.0, (c) KartaView contributors (2019): 515596173, 518618225
 - Panoramax, CC BY-SA 4.0 (contributors as named above): d49aa11f
+
+Stone building in York Street in Twickenham, a pub, a corner building and three houses in west Teddington, shops in Teddington High Street and houses in Mortlake Road, corrected by eye. None of these photographs is included in the game:
+- KartaView, CC BY-SA 4.0, (c) KartaView contributors (2019): 515596237, 518618425, 518618721
+- Mapillary, CC BY-SA 4.0: alexanderar (2021): 3874911749211535
+- Wikimedia Commons, CC BY-SA 2.0, page numbers: Philip Halling (190746612), Colin Smith (13887105)
+- Panoramax (2024), CC BY-SA 4.0, PanierAvide: 9197acdc, 6dc0ea59, 7d391964, d2b8795e, c183fd0a, 0da9a37b, 2f9f4f76, bd778de6, 43671801, 51da42c2

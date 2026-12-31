@@ -22,4 +22,23 @@ for (const f of fs.readdirSync(D + '/nature')) { const m = /^(-?\d+)_(-?\d+)\.js
   if (FIX && ch) save(`${D}/nature/${f}`, { ...d, t: T, s: Sh, f: F }); }
 for (const f of fs.readdirSync(D + '/net')) if (/^t_/.test(f)) { const d = js(`${D}/net/${f}`); let ch = false;
   for (const c of d.furn) c[2] = c[2].filter(r => { const [k, x, y, , o] = r; n[k] = (n[k] || 0) + 1; if (!inRoad(x, y, .1)) return true; hit(k + (o?.sv ? ' (surveyed)' : ''), x, y); ch = true; const q = kerb(x, y); if (!q) return false; r[1] = +q[0].toFixed(2); r[2] = +q[1].toFixed(2); return true; }); if (FIX && ch) save(`${D}/net/${f}`, d); }
-console.log('checked', JSON.stringify(n)); console.log('metres of boundary well inside a footway', walk); console.log('in the carriageway', JSON.stringify(bad)); if (FIX) console.log('fixed', list.length); else if (list.length) { console.log(JSON.stringify(list.slice(0, 30))); process.exit(1); }
+/* every shape nature, furniture and bridges build, near and distant, all qualities: a number that is not one makes a mesh vanish or flash on some phones, and nothing else reports it */
+async function numbers() {
+  const G = path.join(D, '..'), was = [globalThis.fetch, globalThis.location], wrong = []; let count = 0; globalThis.location = { href: 'file:///', origin: '-' };
+  globalThis.fetch = async u => { const b = fs.readFileSync(path.join(G, String(u))); return { ok: true, status: 200, arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) }; };
+  const look = (name, a, max = Infinity) => { count++; let c = 0; for (let i = 0; i < a.length; i++) if (!Number.isFinite(a[i]) || a[i] >= max) c++; if (c) wrong.push(`${name}: ${c} of ${a.length}`); };
+  const mesh = (name, g) => { for (const k in g.attributes) look(name + ' ' + k, g.attributes[k].array); if (g.index) look(name + ' corners', g.index.array, g.attributes.position.count); };
+  const at = async f => import(new URL('../game/' + f, import.meta.url)), [data, garden, trees, furn, bridges] = await Promise.all(['core/data.js', 'world/nature_garden_build.js', 'world/nature_trees.js', 'world/furniture_models.js', 'world/ground_bridges.js'].map(at));
+  const tj = JSON.parse(fs.readFileSync(D + '/terrain.json')), H = await data.terrain(tj), W = tj.width, lim = (v, b) => v < 0 ? 0 : v > b ? b : v;
+  const height = (x, y) => { const u = lim((x - tj.x0) / tj.step, W - 1.001), v = lim((tj.y1 - y) / tj.step, tj.height - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * W + i; return ((H[k] * (1 - a) + H[k + 1] * a) * (1 - b) + (H[k + W] * (1 - a) + H[k + W + 1] * a) * b) * tj.scale; };
+  const br = bridges.createBridges({ data: { height } }, null);
+  for (const f of fs.readdirSync(D + '/nature')) { const m = /^(-?\d+)_(-?\d+)\.json/.exec(f); if (!m) continue; const cx = +m[1], cy = +m[2], X = cx * 250 + 125, Y = cy * 250 + 125, d = js(`${D}/nature/${f}`);
+    for (const [kind, L] of [['tree', d.t], ['shrub', d.s], ['front', d.f]]) L.forEach((a, i) => { if (!a.every(Number.isFinite)) wrong.push(`${kind} ${i} of cell ${cx}_${cy}`); });
+    if (d.f.length || d.s.length) for (const [q, det] of [[-1, 0], [0, 0], [0, 1], [1, 0], [1, 1], [2, 0], [2, 1], [3, 0], [3, 1]]) { const p = garden.build(d, (x, z) => height(X + x, Y - z), q, det); for (const k in p) if (ArrayBuffer.isView(p[k])) look(`garden ${cx}_${cy} quality ${q} detail ${det} ${k}`, p[k], k === 'I' ? p.P.length / 3 : Infinity); } }
+  for (let cx = tj.x0 / 250 | 0; cx <= (tj.x0 + W * tj.step) / 250; cx++) for (let cy = (tj.y1 - tj.height * tj.step) / 250 | 0; cy <= tj.y1 / 250; cy++) for (const lod of [0, 1, 2]) br.build(cx, cy, lod).forEach((o, i) => mesh(`bridge ${i} in ${cx}_${cy} distance ${lod}`, o.geometry));
+  const b = gun(path.join(G, 'assets/nature/trees.bin.gz')); trees.decodeTrees(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)).forEach(s => s.lods.forEach((g, k) => mesh(`tree ${s.name} ${k}`, g)));
+  for (const k in furn.MODELS) if (furn.MODELS[k].length < 2) for (const far of [false, true]) mesh(`${k}${far ? ' far' : ''}`, furn.MODELS[k](far));
+  [globalThis.fetch, globalThis.location] = was; console.log('shapes: arrays looked at', count, 'with invalid numbers', wrong.length); return wrong;
+}
+const wrong = FIX ? [] : await numbers();
+console.log('checked', JSON.stringify(n)); console.log('metres of boundary well inside a footway', walk); console.log('in the carriageway', JSON.stringify(bad)); if (FIX) console.log('fixed', list.length); else if (list.length || wrong.length) { if (wrong.length) console.log('invalid numbers', JSON.stringify(wrong.slice(0, 30))); console.log(JSON.stringify(list.slice(0, 30))); process.exit(1); }

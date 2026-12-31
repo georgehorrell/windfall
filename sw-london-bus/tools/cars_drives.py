@@ -23,6 +23,8 @@ for f in glob.glob(os.path.join(ROOT, 'game/data/nature/*_*.json.gz')):
     trunks += [Point(cx * 250 + t[0] / 10, cy * 250 + t[1] / 10) for t in json.loads(gzip.open(f).read()).get('t', [])]
 TT = shapely.STRtree(trunks); ST = shapely.STRtree([box(p[0] / 10, p[1] / 10, p[2], LEN, 1.8) for p in slots])
 FOOT, ROAD = (2, 3, 4), (0, 1)
+# at least this far in (tenths): the front walls here stand back from the kerb by more than the ground data shows (tools/furniture walls, 12-31)
+NEED = {(35480, 37994): 27, (35634, 38038): 28, (33497, 37223): 34, (-7704, -2260): 24, (-8403, -1439): 13, (-9276, -504): 16}
 def on(x, y, h, m, kinds):
     """metres of the car's length that lie on these kinds of ground, on its worst side"""
     c, s = math.cos(h), math.sin(h); n = 0
@@ -47,7 +49,7 @@ for i, p in enumerate(slots):
     far = lambda q: next((d / 4 for d in range(0, 80) if raw(x + c * d / 4 * q, y + s * d / 4 * q) in ROAD), 99); back = -1 if far(1) < far(-1) else 1      # away from the road
     if fits(x, y, h, 0, back) == 2: N['right'] += 1; continue
     got = None; why = ''
-    for t in range(0, 51):                                    # into the garden; where the paving reaches the house, as near to it as it goes
+    for t in range(NEED.get((p[0], p[1]), 0), 51):                                    # into the garden; where the paving reaches the house, as near to it as it goes
         m = back * t / 10; g = box(x + c * m, y + s * m, h, LEN + .2, WID)
         why = 'house' if len(W.btree.query(g, 'intersects')) else 'tree' if len(TT.query(g, 'intersects')) else 'car' if any(j != i for j in ST.query(g, 'intersects')) or any(g.intersects(q) for q in placed.values()) else ''
         if why == 'house': break

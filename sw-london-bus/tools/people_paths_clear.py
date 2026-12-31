@@ -68,7 +68,9 @@ def clear(rows, touch=lambda g: True):
         if r[0] in FLAT: continue
         n = (r[4].get('len') or 2) if r[0] == 'guardrail' and len(r) > 4 else 2 if r[0] == 'guardrail' else 0
         D += [(r[1] - math.sin(r[3]) * t, r[2] + math.cos(r[3]) * t, .15) for t in np.arange(-n / 2, n / 2 + .01, .4)] if n else [(r[1], r[2], RAD.get(r[0], .22))]
-    D = [Point(x, y).buffer(r + .3, quad_segs=3) for x, y, r in D]; TD = shapely.STRtree(D); rep = {}
+    s = open(ROOT + '/tools/nature_swept.py').read(); BOXES = dict(math=math, np=np, shapely=shapely, Point=Point, LineString=LineString, Polygon=Polygon); exec(s[s.index('BOX = dict('):s.index("D = load('game/data/drives")], BOXES)
+    long = [g for r in items if r[0] in ('wheelie', 'cyclestand', 'dirsign') if not (g := BOXES['outline'](r[0], r[1], r[2], r[3], r[4] if len(r) > 4 and isinstance(r[4], dict) else {})).is_empty]      # these are far from round
+    D = [Point(x, y).buffer(r + .3, quad_segs=3) for x, y, r in D] + [g.buffer(.3, quad_segs=3) for g in long]; TD = shapely.STRtree(D); rep = {}
     def step(name, near, ok, keep, least):
         nonlocal L; o = []; mv = left = n = 0
         for b, c, l in L:

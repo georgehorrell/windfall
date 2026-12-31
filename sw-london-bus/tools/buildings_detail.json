@@ -112256,6 +112256,348 @@ null,
 "note": "set back about 5 m, 9.7 m from the 33-in; photo 2019 and aerial 2008, about 1 m uncertain"
 },
 {
+"op": "ring",
+"id": "3377_5073",
+"ring": [
+[
+3385.4,
+5071.3
+],
+[
+3382.54,
+5078.92
+],
+[
+3365.6,
+5072.9
+],
+[
+3367.2,
+5068.2
+],
+[
+3374.9,
+5070.9
+],
+[
+3376.0,
+5068.0
+]
+],
+"note": "front straightened to the main wall, the bay stands in front of it as in the photo"
+},
+{
+"op": "ring",
+"id": "3375_5081",
+"ring": [
+[
+3382.2,
+5079.2
+],
+[
+3380.06,
+5086.22
+],
+[
+3367.4,
+5081.9
+],
+[
+3370.2,
+5075.3
+]
+],
+"note": "front straightened to the main wall, the bay stands in front of it as in the photo"
+},
+{
+"op": "ring",
+"id": "3373_5088",
+"ring": [
+[
+3379.6,
+5086.8
+],
+[
+3377.4,
+5093.17
+],
+[
+3365.1,
+5089.1
+],
+[
+3366.2,
+5085.9
+],
+[
+3368.4,
+5086.7
+],
+[
+3369.5,
+5083.5
+]
+],
+"note": "front straightened to the main wall, the bay stands in front of it as in the photo"
+},
+{
+"op": "ring",
+"id": "3370_5096",
+"ring": [
+[
+3376.5,
+5094.8
+],
+[
+3374.11,
+5101.98
+],
+[
+3361.6,
+5097.6
+],
+[
+3364.1,
+5090.5
+]
+],
+"note": "front straightened to the main wall, the bay stands in front of it as in the photo"
+},
+{
+"op": "ring",
+"id": "3367_5104",
+"ring": [
+[
+3373.9,
+5102.4
+],
+[
+3372.0,
+5108.9
+],
+[
+3359.3,
+5104.7
+],
+[
+3360.5,
+5101.0
+],
+[
+3362.9,
+5101.8
+],
+[
+3363.9,
+5099.1
+]
+],
+"note": "front straightened to the main wall, the bay stands in front of it as in the photo"
+},
+{
+"op": "ring",
+"id": "3365_5112",
+"ring": [
+[
+3371.3,
+5110.1
+],
+[
+3368.72,
+5117.26
+],
+[
+3356.3,
+5113.0
+],
+[
+3357.8,
+5108.8
+],
+[
+3360.3,
+5109.7
+],
+[
+3361.3,
+5106.6
+]
+],
+"note": "front straightened to the main wall, the bay stands in front of it as in the photo"
+},
+{
+"op": "ring",
+"at": [
+3359.5,
+5122.5
+],
+"ring": [
+[
+3368.2,
+5117.3
+],
+[
+3365.6,
+5124.8
+],
+[
+3363.4,
+5127.7
+],
+[
+3353.7,
+5130.5
+],
+[
+3351.5,
+5122.7
+],
+[
+3356.8,
+5121.2
+],
+[
+3359.4,
+5114.1
+]
+],
+"note": "end house, front straightened"
+},
+{
+"op": "ring",
+"at": [
+-1933.9,
+-646.2
+],
+"ring": [
+[
+-1929.97,
+-645.27
+],
+[
+-1937.4,
+-642.0
+],
+[
+-1939.3,
+-646.5
+],
+[
+-1931.87,
+-649.67
+]
+],
+"note": "laser 2012 and 2022: this row stands further back than on the map"
+},
+{
+"op": "ring",
+"at": [
+-1932.0,
+-641.7
+],
+"ring": [
+[
+-1928.07,
+-640.77
+],
+[
+-1935.5,
+-637.4
+],
+[
+-1937.4,
+-642.0
+],
+[
+-1929.97,
+-645.27
+]
+],
+"note": "laser 2012 and 2022: this row stands further back than on the map"
+},
+{
+"op": "ring",
+"at": [
+-1935.5,
+-651.0
+],
+"ring": [
+[
+-1930.51,
+-650.26
+],
+[
+-1939.3,
+-646.5
+],
+[
+-1940.9,
+-650.2
+],
+[
+-1933.5,
+-656.0
+],
+[
+-1932.71,
+-655.36
+]
+],
+"note": "laser 2012 and 2022: this row stands further back than on the map"
+},
+{
+"op": "ring",
+"at": [
+-1929.4,
+-635.7
+],
+"ring": [
+[
+-1923.94,
+-633.72
+],
+[
+-1932.2,
+-630.1
+],
+[
+-1935.5,
+-637.4
+],
+[
+-1927.24,
+-641.12
+]
+],
+"note": "laser 2012 and 2022: this row stands further back than on the map"
+},
+{
+"op": "cut",
+"id": "-1929_-636",
+"line": [
+[
+-1925.23,
+-633.17
+],
+[
+-1928.53,
+-640.57
+]
+],
+"new": "-1929_-636_shop",
+"left": true,
+"tol": 0.3,
+"trades": [
+15
+],
+"was": [
+0.7,
+8.1,
+-1929.4,
+-635.73
+]
+},
+{
 "id": "2125_3915",
 "storeys": 3,
 "eaves": 9.6,
@@ -115766,6 +116108,2255 @@ null,
 ]
 },
 "note": "PHOTO KartaView 518618225 (2019): white painted brick, roof terrace with a black rail, pale sign and a green awning"
+},
+{
+"id": "1661_3253",
+"wall": "render",
+"wallColour": "#e7e6df",
+"face": {
+"p": [
+[
+"w",
+[
+1.5,
+4.0
+],
+1.05,
+4.9,
+1.95,
+"sash66",
+{
+"c": "#f4f3ee",
+"d": 0.2,
+"sill": 0.9,
+"sc": "#e7e6df"
+}
+],
+[
+"w",
+[
+1.5,
+4.0
+],
+0.95,
+7.55,
+1.25,
+"sash66",
+{
+"c": "#f4f3ee",
+"d": 0.2,
+"sill": 0.8,
+"sc": "#e7e6df"
+}
+],
+[
+"b",
+0.0,
+5.64,
+4.05,
+4.25,
+0.36,
+"#e7e6df"
+],
+[
+"b",
+0.0,
+5.64,
+3.85,
+4.05,
+0.2,
+"#e7e6df"
+],
+[
+"b",
+0.0,
+5.64,
+0,
+0.5,
+0.1,
+"#e7e6df"
+],
+[
+"b",
+0.0,
+5.64,
+9.2,
+9.5,
+0.3,
+"#e7e6df"
+],
+[
+"b",
+0.0,
+5.64,
+7.0,
+7.12,
+0.06,
+"#e7e6df"
+],
+[
+"s",
+0.5,
+2.2,
+0.62,
+3.1,
+{
+"st": 0,
+"c": "#e7e6df",
+"sc": "#e7e6df",
+"n": 2,
+"kind": 3,
+"look": -2
+}
+],
+[
+"g",
+[
+0.5,
+2.84,
+0.71,
+3.03,
+0.93,
+3.1,
+0.5,
+3.1
+],
+0.03,
+"#e7e6df",
+{}
+],
+[
+"g",
+[
+1.35,
+3.1,
+0.93,
+3.1,
+1.14,
+3.03,
+1.35,
+2.84
+],
+0.03,
+"#e7e6df",
+{}
+],
+[
+"g",
+[
+1.35,
+2.84,
+1.56,
+3.03,
+1.78,
+3.1,
+1.35,
+3.1
+],
+0.03,
+"#e7e6df",
+{}
+],
+[
+"g",
+[
+2.2,
+3.1,
+1.78,
+3.1,
+1.99,
+3.03,
+2.2,
+2.84
+],
+0.03,
+"#e7e6df",
+{}
+],
+[
+"s",
+2.6,
+3.9,
+0.62,
+3.1,
+{
+"st": 0,
+"c": "#e7e6df",
+"sc": "#e7e6df",
+"n": 2,
+"kind": 3,
+"look": -2
+}
+],
+[
+"g",
+[
+2.6,
+2.84,
+2.76,
+3.03,
+2.92,
+3.1,
+2.6,
+3.1
+],
+0.03,
+"#e7e6df",
+{}
+],
+[
+"g",
+[
+3.25,
+3.1,
+2.92,
+3.1,
+3.09,
+3.03,
+3.25,
+2.84
+],
+0.03,
+"#e7e6df",
+{}
+],
+[
+"g",
+[
+3.25,
+2.84,
+3.41,
+3.03,
+3.58,
+3.1,
+3.25,
+3.1
+],
+0.03,
+"#e7e6df",
+{}
+],
+[
+"g",
+[
+3.9,
+3.1,
+3.58,
+3.1,
+3.74,
+3.03,
+3.9,
+2.84
+],
+0.03,
+"#e7e6df",
+{}
+],
+[
+"s",
+4.35,
+5.3,
+0.62,
+3.1,
+{
+"st": 0,
+"c": "#e7e6df",
+"sc": "#e7e6df",
+"n": 1,
+"kind": 3,
+"look": -2
+}
+],
+[
+"g",
+[
+4.35,
+2.84,
+4.59,
+3.03,
+4.82,
+3.1,
+4.35,
+3.1
+],
+0.03,
+"#e7e6df",
+{}
+],
+[
+"g",
+[
+5.3,
+3.1,
+4.82,
+3.1,
+5.06,
+3.03,
+5.3,
+2.84
+],
+0.03,
+"#e7e6df",
+{}
+],
+[
+"b",
+0.18,
+0.4,
+0.5,
+3.12,
+0.05,
+"#e7e6df"
+],
+[
+"b",
+2.3,
+2.52,
+0.5,
+3.12,
+0.05,
+"#e7e6df"
+],
+[
+"b",
+2.28,
+2.5,
+0.5,
+3.12,
+0.05,
+"#e7e6df"
+],
+[
+"b",
+4.0,
+4.22,
+0.5,
+3.12,
+0.05,
+"#e7e6df"
+],
+[
+"b",
+4.03,
+4.25,
+0.5,
+3.12,
+0.05,
+"#e7e6df"
+],
+[
+"b",
+5.4,
+5.62,
+0.5,
+3.12,
+0.05,
+"#e7e6df"
+],
+[
+"f",
+0.8,
+4.8,
+3.2,
+3.8,
+0.03,
+"#e7e6df",
+0,
+{
+"lc": "#1d1d1e",
+"fin": 3
+}
+],
+[
+"h",
+0.6,
+3.0,
+1.15,
+0.7,
+"#1e1f20",
+{
+"shop": 0,
+"lc": "#f0f0ec"
+}
+],
+[
+"h",
+0.6,
+4.6,
+1.1,
+0.75,
+"#26559a",
+{
+"ic": 11,
+"lc": "#e9eef6"
+}
+]
+]
+},
+"sides": [
+{
+"wall": [
+[
+1657.4,
+3245.6
+],
+[
+1667.0,
+3250.6
+]
+],
+"face": {
+"p": [
+[
+"w",
+[
+2.2,
+5.4,
+8.6
+],
+1.05,
+4.9,
+1.95,
+"sash66",
+{
+"c": "#f4f3ee",
+"d": 0.2,
+"sill": 0.9,
+"sc": "#e7e6df"
+}
+],
+[
+"w",
+[
+2.2,
+5.4,
+8.6
+],
+0.95,
+7.55,
+1.25,
+"sash66",
+{
+"c": "#f4f3ee",
+"d": 0.2,
+"sill": 0.8,
+"sc": "#e7e6df"
+}
+],
+[
+"b",
+0.0,
+10.82,
+4.05,
+4.25,
+0.36,
+"#e7e6df"
+],
+[
+"b",
+0.0,
+10.82,
+3.85,
+4.05,
+0.2,
+"#e7e6df"
+],
+[
+"b",
+0.0,
+10.82,
+0,
+0.5,
+0.1,
+"#e7e6df"
+],
+[
+"b",
+0.0,
+10.82,
+9.2,
+9.5,
+0.3,
+"#e7e6df"
+],
+[
+"b",
+0.0,
+10.82,
+7.0,
+7.12,
+0.06,
+"#e7e6df"
+],
+[
+"s",
+0.6,
+3.5,
+0.62,
+3.1,
+{
+"st": 0,
+"c": "#e7e6df",
+"sc": "#e7e6df",
+"n": 2,
+"kind": 3,
+"look": -2
+}
+],
+[
+"g",
+[
+0.6,
+2.84,
+0.96,
+3.03,
+1.32,
+3.1,
+0.6,
+3.1
+],
+0.03,
+"#e7e6df",
+{}
+],
+[
+"g",
+[
+2.05,
+3.1,
+1.32,
+3.1,
+1.69,
+3.03,
+2.05,
+2.84
+],
+0.03,
+"#e7e6df",
+{}
+],
+[
+"g",
+[
+2.05,
+2.84,
+2.41,
+3.03,
+2.77,
+3.1,
+2.05,
+3.1
+],
+0.03,
+"#e7e6df",
+{}
+],
+[
+"g",
+[
+3.5,
+3.1,
+2.77,
+3.1,
+3.14,
+3.03,
+3.5,
+2.84
+],
+0.03,
+"#e7e6df",
+{}
+],
+[
+"s",
+3.95,
+6.85,
+0.62,
+3.1,
+{
+"st": 0,
+"c": "#e7e6df",
+"sc": "#e7e6df",
+"n": 2,
+"kind": 3,
+"look": -2
+}
+],
+[
+"g",
+[
+3.95,
+2.84,
+4.31,
+3.03,
+4.67,
+3.1,
+3.95,
+3.1
+],
+0.03,
+"#e7e6df",
+{}
+],
+[
+"g",
+[
+5.4,
+3.1,
+4.68,
+3.1,
+5.04,
+3.03,
+5.4,
+2.84
+],
+0.03,
+"#e7e6df",
+{}
+],
+[
+"g",
+[
+5.4,
+2.84,
+5.76,
+3.03,
+6.12,
+3.1,
+5.4,
+3.1
+],
+0.03,
+"#e7e6df",
+{}
+],
+[
+"g",
+[
+6.85,
+3.1,
+6.12,
+3.1,
+6.49,
+3.03,
+6.85,
+2.84
+],
+0.03,
+"#e7e6df",
+{}
+],
+[
+"s",
+7.3,
+10.2,
+0.62,
+3.1,
+{
+"st": 0,
+"c": "#e7e6df",
+"sc": "#e7e6df",
+"n": 2,
+"kind": 3,
+"look": -2
+}
+],
+[
+"g",
+[
+7.3,
+2.84,
+7.66,
+3.03,
+8.03,
+3.1,
+7.3,
+3.1
+],
+0.03,
+"#e7e6df",
+{}
+],
+[
+"g",
+[
+8.75,
+3.1,
+8.03,
+3.1,
+8.39,
+3.03,
+8.75,
+2.84
+],
+0.03,
+"#e7e6df",
+{}
+],
+[
+"g",
+[
+8.75,
+2.84,
+9.11,
+3.03,
+9.47,
+3.1,
+8.75,
+3.1
+],
+0.03,
+"#e7e6df",
+{}
+],
+[
+"g",
+[
+10.2,
+3.1,
+9.47,
+3.1,
+9.84,
+3.03,
+10.2,
+2.84
+],
+0.03,
+"#e7e6df",
+{}
+],
+[
+"b",
+0.28,
+0.5,
+0.5,
+3.12,
+0.05,
+"#e7e6df"
+],
+[
+"b",
+3.6,
+3.82,
+0.5,
+3.12,
+0.05,
+"#e7e6df"
+],
+[
+"b",
+3.63,
+3.85,
+0.5,
+3.12,
+0.05,
+"#e7e6df"
+],
+[
+"b",
+6.95,
+7.17,
+0.5,
+3.12,
+0.05,
+"#e7e6df"
+],
+[
+"b",
+6.98,
+7.2,
+0.5,
+3.12,
+0.05,
+"#e7e6df"
+],
+[
+"b",
+10.3,
+10.52,
+0.5,
+3.12,
+0.05,
+"#e7e6df"
+],
+[
+"f",
+3.0,
+9.4,
+3.2,
+3.8,
+0.03,
+"#e7e6df",
+0,
+{
+"lc": "#1d1d1e",
+"fin": 3
+}
+]
+]
+}
+},
+{
+"wall": [
+[
+1667.0,
+3250.6
+],
+[
+1668.4,
+3254.0
+]
+],
+"face": {
+"p": [
+[
+"w",
+[
+1.84
+],
+1.05,
+4.9,
+1.95,
+"sash66",
+{
+"c": "#f4f3ee",
+"d": 0.2,
+"sill": 0.9,
+"sc": "#e7e6df"
+}
+],
+[
+"w",
+[
+1.84
+],
+0.95,
+7.55,
+1.25,
+"sash66",
+{
+"c": "#f4f3ee",
+"d": 0.2,
+"sill": 0.8,
+"sc": "#e7e6df"
+}
+],
+[
+"b",
+0.0,
+3.68,
+4.05,
+4.25,
+0.36,
+"#e7e6df"
+],
+[
+"b",
+0.0,
+3.68,
+3.85,
+4.05,
+0.2,
+"#e7e6df"
+],
+[
+"b",
+0.0,
+3.68,
+0,
+0.5,
+0.1,
+"#e7e6df"
+],
+[
+"b",
+0.0,
+3.68,
+9.2,
+9.5,
+0.3,
+"#e7e6df"
+],
+[
+"b",
+0.0,
+3.68,
+7.0,
+7.12,
+0.06,
+"#e7e6df"
+],
+[
+"s",
+0.99,
+2.69,
+0,
+2.85,
+{
+"st": 0.02,
+"c": "#f1f0ea",
+"n": 2,
+"kind": 3,
+"look": -2,
+"rec": 0.2,
+"door": [
+[
+1.84,
+1.6
+]
+]
+}
+]
+]
+}
+}
+],
+"set": 49,
+"note": "PHOTO Mapillary 2020-21 (alexanderar): smooth cream render without joints, dark shop windows with flat-arched heads; the third face partly guessed"
+},
+{
+"style": "victorian",
+"storeys": 3,
+"eaves": 8.9,
+"trim": "#e4e1d8",
+"windows": {
+"type": "sash11",
+"colour": "#efeee8",
+"w": 0.95,
+"h": 1.6,
+"lintel": "surround",
+"sill": 0.8
+},
+"floors": [
+[],
+[
+0.3,
+0.74
+],
+[
+0.3,
+0.74
+]
+],
+"front": {
+"boundary": "wall",
+"path": true,
+"surface": "slab"
+},
+"set": 49,
+"id": "-1488_-175",
+"wall": "render",
+"wallColour": "#d3d0c6",
+"bays": [
+{
+"at": 0.36,
+"w": 2.5,
+"floors": 1,
+"kind": "cant",
+"colour": "#dcd9d0"
+}
+],
+"door": {
+"at": 0.8,
+"porch": "columns",
+"colour": "#23303a",
+"steps": 2
+},
+"note": "PHOTO KartaView 515596237 (2019): terrace of three, weathered white, blue-grey and pale brick, each with a bay and a porch with columns; bay and door places partly guessed"
+},
+{
+"style": "victorian",
+"storeys": 3,
+"eaves": 8.9,
+"trim": "#e4e1d8",
+"windows": {
+"type": "sash11",
+"colour": "#efeee8",
+"w": 0.95,
+"h": 1.6,
+"lintel": "surround",
+"sill": 0.8
+},
+"floors": [
+[],
+[
+0.3,
+0.74
+],
+[
+0.3,
+0.74
+]
+],
+"front": {
+"boundary": "wall",
+"path": true,
+"surface": "slab"
+},
+"set": 49,
+"id": "-1482_-177b",
+"wall": "render",
+"wallColour": "#93a3ae",
+"bays": [
+{
+"at": 0.36,
+"w": 2.5,
+"floors": 1,
+"kind": "cant",
+"colour": "#a9b6bd"
+}
+],
+"door": {
+"at": 0.8,
+"porch": "columns",
+"colour": "#23303a",
+"steps": 2
+},
+"note": "PHOTO KartaView 515596237 (2019): terrace of three, weathered white, blue-grey and pale brick, each with a bay and a porch with columns; bay and door places partly guessed"
+},
+{
+"style": "victorian",
+"storeys": 3,
+"eaves": 8.9,
+"trim": "#e4e1d8",
+"windows": {
+"type": "sash11",
+"colour": "#efeee8",
+"w": 0.95,
+"h": 1.6,
+"lintel": "surround",
+"sill": 0.8
+},
+"floors": [
+[],
+[
+0.3,
+0.74
+],
+[
+0.3,
+0.74
+]
+],
+"front": {
+"boundary": "wall",
+"path": true,
+"surface": "slab"
+},
+"set": 49,
+"id": "-1482_-177",
+"wall": "stock",
+"wallColour": "#a98f68",
+"bays": [
+{
+"at": 0.36,
+"w": 2.5,
+"floors": 1,
+"kind": "cant",
+"colour": "#ddd9cd"
+}
+],
+"door": {
+"at": 0.8,
+"porch": "columns",
+"colour": "#23303a",
+"steps": 2
+},
+"note": "PHOTO KartaView 515596237 (2019): terrace of three, weathered white, blue-grey and pale brick, each with a bay and a porch with columns; bay and door places partly guessed"
+},
+{
+"style": "edwardian",
+"storeys": 2,
+"eaves": 6.4,
+"upperWall": null,
+"trim": "#f3f2ee",
+"roof": "clay",
+"roofType": "gable",
+"ridge": "along",
+"pitch": 36,
+"windows": {
+"type": "edwardian",
+"colour": "#f3f2ee",
+"w": 0.95,
+"h": 1.4,
+"lintel": "none",
+"sill": 0.85
+},
+"floors": [
+[],
+[
+[
+0.17,
+0.95,
+1.4,
+0.85
+]
+]
+],
+"gables": [],
+"chimneys": 1,
+"pots": 4,
+"shopfront": false,
+"set": 50,
+"id": "3377_5073",
+"wall": "orange",
+"wallColour": "#b0593a",
+"roofColour": "#8a5140",
+"bays": [
+{
+"at": 0.742,
+"w": 3.3,
+"floors": 2,
+"kind": "cant",
+"colour": "#efeee9",
+"panel": "#b0593a",
+"gable": true,
+"gableWall": "#efece4",
+"studs": "#8a4a34",
+"panelWall": "orange"
+}
+],
+"door": {
+"at": 0.17,
+"porch": "recess",
+"colour": "#2c3338",
+"steps": 1
+},
+"note": "PHOTO Panoramax 2024 (s 13,987, 14,034 and 14,081): orange-red brick, white bay of two floors under a gable with thin timbers"
+},
+{
+"style": "edwardian",
+"storeys": 2,
+"eaves": 6.4,
+"upperWall": null,
+"trim": "#f3f2ee",
+"roof": "clay",
+"roofType": "gable",
+"ridge": "along",
+"pitch": 36,
+"windows": {
+"type": "edwardian",
+"colour": "#f3f2ee",
+"w": 0.95,
+"h": 1.4,
+"lintel": "none",
+"sill": 0.85
+},
+"floors": [
+[],
+[
+[
+0.17,
+0.95,
+1.4,
+0.85
+]
+]
+],
+"gables": [],
+"chimneys": 1,
+"pots": 4,
+"shopfront": false,
+"set": 50,
+"id": "3375_5081",
+"wall": "render",
+"wallColour": "#eceae2",
+"roofColour": "#5d463c",
+"bays": [
+{
+"at": 0.714,
+"w": 3.3,
+"floors": 2,
+"kind": "cant",
+"colour": "#f3f2ee",
+"panel": "#eceae2",
+"gable": true,
+"gableWall": "#efeee8",
+"studs": "#cfccc2"
+}
+],
+"door": {
+"at": 0.17,
+"porch": "hood",
+"colour": "#33414a",
+"steps": 1
+},
+"note": "PHOTO Panoramax 2024 (s 13,987, 14,034 and 14,081): white render, white bay of two floors under a gable with thin timbers"
+},
+{
+"style": "edwardian",
+"storeys": 2,
+"eaves": 6.4,
+"upperWall": null,
+"trim": "#f3f2ee",
+"roof": "clay",
+"roofType": "gable",
+"ridge": "along",
+"pitch": 36,
+"windows": {
+"type": "edwardian",
+"colour": "#f3f2ee",
+"w": 0.95,
+"h": 1.4,
+"lintel": "none",
+"sill": 0.85
+},
+"floors": [
+[],
+[
+[
+0.17,
+0.95,
+1.4,
+0.85
+]
+]
+],
+"gables": [],
+"chimneys": 1,
+"pots": 4,
+"shopfront": false,
+"set": 50,
+"id": "3373_5088",
+"wall": "render",
+"wallColour": "#b3b8bc",
+"roofColour": "#6a4c40",
+"bays": [
+{
+"at": 0.703,
+"w": 3.1,
+"floors": 2,
+"kind": "cant",
+"colour": "#f1f1ee",
+"panel": "#a9afb4",
+"gable": true,
+"gableWall": "#e3e4e2",
+"studs": "#8d959b"
+}
+],
+"door": {
+"at": 0.17,
+"porch": "hood",
+"colour": "#3a4248",
+"steps": 1
+},
+"note": "PHOTO Panoramax 2024 (s 13,987, 14,034 and 14,081): grey render, white bay of two floors under a gable with thin timbers"
+},
+{
+"style": "edwardian",
+"storeys": 2,
+"eaves": 6.4,
+"upperWall": null,
+"trim": "#f3f2ee",
+"roof": "clay",
+"roofType": "gable",
+"ridge": "along",
+"pitch": 36,
+"windows": {
+"type": "edwardian",
+"colour": "#f3f2ee",
+"w": 0.95,
+"h": 1.4,
+"lintel": "none",
+"sill": 0.85
+},
+"floors": [
+[],
+[
+[
+0.17,
+0.95,
+1.4,
+0.85
+]
+]
+],
+"gables": [],
+"chimneys": 1,
+"pots": 4,
+"shopfront": false,
+"set": 50,
+"id": "3370_5096",
+"wall": "render",
+"wallColour": "#efeee9",
+"roofColour": "#5b4238",
+"bays": [
+{
+"at": 0.722,
+"w": 3.3,
+"floors": 2,
+"kind": "cant",
+"colour": "#f3f2ee",
+"panel": "#efeee9",
+"gable": true,
+"gableWall": "#efeee9",
+"studs": "#b9b7ae"
+}
+],
+"door": {
+"at": 0.17,
+"porch": "recess",
+"colour": "#6d2a26",
+"steps": 1
+},
+"note": "PHOTO Panoramax 2024 (s 13,987, 14,034 and 14,081): white render, white bay of two floors under a gable with thin timbers"
+},
+{
+"style": "edwardian",
+"storeys": 2,
+"eaves": 6.4,
+"upperWall": null,
+"trim": "#f3f2ee",
+"roof": "clay",
+"roofType": "gable",
+"ridge": "along",
+"pitch": 36,
+"windows": {
+"type": "edwardian",
+"colour": "#f3f2ee",
+"w": 0.95,
+"h": 1.4,
+"lintel": "none",
+"sill": 0.85
+},
+"floors": [
+[],
+[
+[
+0.17,
+0.95,
+1.4,
+0.85
+]
+]
+],
+"gables": [],
+"chimneys": 1,
+"pots": 4,
+"shopfront": false,
+"set": 50,
+"id": "3367_5104",
+"wall": "red",
+"wallColour": "#96442f",
+"roofColour": "#7d4638",
+"bays": [
+{
+"at": 0.704,
+"w": 3.12,
+"floors": 2,
+"kind": "cant",
+"colour": "#f3f2ee",
+"panel": "#8c3526",
+"gable": true,
+"gableWall": "#efeee9",
+"studs": "#2a2724",
+"panelWall": "red"
+}
+],
+"door": {
+"at": 0.17,
+"porch": "hood",
+"colour": "#e9e7df",
+"steps": 1
+},
+"note": "PHOTO Panoramax 2024 (s 13,987, 14,034 and 14,081): dark red brick, white bay of two floors under a gable with thin timbers"
+},
+{
+"style": "edwardian",
+"storeys": 2,
+"eaves": 6.4,
+"upperWall": null,
+"trim": "#f3f2ee",
+"roof": "clay",
+"roofType": "gable",
+"ridge": "along",
+"pitch": 36,
+"windows": {
+"type": "edwardian",
+"colour": "#f3f2ee",
+"w": 0.95,
+"h": 1.4,
+"lintel": "none",
+"sill": 0.85
+},
+"floors": [
+[],
+[
+[
+0.17,
+0.95,
+1.4,
+0.85
+]
+]
+],
+"gables": [],
+"chimneys": 1,
+"pots": 4,
+"shopfront": false,
+"set": 50,
+"id": "3365_5112",
+"wall": "render",
+"wallColour": "#b3b8bc",
+"roofColour": "#6a4c40",
+"bays": [
+{
+"at": 0.724,
+"w": 3.3,
+"floors": 2,
+"kind": "cant",
+"colour": "#f1f1ee",
+"panel": "#a9afb4",
+"gable": true,
+"gableWall": "#e3e4e2",
+"studs": "#8d959b"
+}
+],
+"door": {
+"at": 0.17,
+"porch": "hood",
+"colour": "#3a4248",
+"steps": 1
+},
+"note": "PHOTO Panoramax 2024 (s 13,987, 14,034 and 14,081): grey render, white bay of two floors under a gable with thin timbers"
+},
+{
+"style": "edwardian",
+"storeys": 2,
+"eaves": 6.4,
+"upperWall": null,
+"trim": "#f3f2ee",
+"roof": "clay",
+"roofType": "gable",
+"ridge": "along",
+"pitch": 36,
+"windows": {
+"type": "edwardian",
+"colour": "#f3f2ee",
+"w": 0.95,
+"h": 1.4,
+"lintel": "stone",
+"sill": 0.85
+},
+"floors": [
+[],
+[
+[
+0.17,
+0.95,
+1.4,
+0.85
+]
+]
+],
+"gables": [],
+"chimneys": 1,
+"pots": 4,
+"shopfront": false,
+"set": 50,
+"id": "3360_5123",
+"wall": "red",
+"wallColour": "#96442f",
+"roofColour": "#7d4638",
+"bays": [
+{
+"at": 0.735,
+"w": 3.3,
+"floors": 2,
+"kind": "cant",
+"colour": "#f3f2ee",
+"panel": "#8c3526",
+"gable": true,
+"gableWall": "#efeee9",
+"studs": "#2a2724",
+"panelWall": "red"
+}
+],
+"door": {
+"at": 0.17,
+"porch": "hood",
+"colour": "#e9e7df",
+"steps": 1
+},
+"note": "PHOTO Panoramax 2024 (s 13,987, 14,034 and 14,081): dark red brick with white bands over the windows",
+"front_wall": [
+[
+3368.2,
+5117.3
+],
+[
+3365.6,
+5124.8
+]
+]
+},
+{
+"id": "3469_5016",
+"style": "victorian",
+"storeys": 2,
+"eaves": 4.9,
+"wall": "painted",
+"wallColour": "#e9e7df",
+"trim": "#efeee8",
+"roof": "clay",
+"roofColour": "#5a473c",
+"roofType": "hip",
+"pitch": 36,
+"bays": [],
+"gables": [],
+"chimneys": 1,
+"pots": 2,
+"door": null,
+"shopfront": false,
+"front_wall": [
+[
+3461.9,
+5019.2
+],
+[
+3472.8,
+5009.6
+]
+],
+"face": {
+"p": [
+[
+"w",
+[
+13.02
+],
+1.05,
+3.05,
+1.15,
+"casement",
+{
+"c": "#f4f3ee",
+"d": 0.1,
+"sill": 0.4,
+"sc": "#e9e7df"
+}
+],
+[
+"w",
+[
+4.6
+],
+1.0,
+3.05,
+1.05,
+"casement",
+{
+"c": "#f4f3ee",
+"d": 0.1,
+"sill": 0.4,
+"sc": "#e9e7df"
+}
+],
+[
+"b",
+0.0,
+14.52,
+0,
+0.38,
+0.04,
+"#3b3b3c"
+]
+]
+},
+"sides": [
+{
+"wall": [
+[
+3472.8,
+5009.6
+],
+[
+3476.7,
+5014.0
+]
+],
+"face": {
+"p": [
+[
+"b",
+0.0,
+5.88,
+0,
+0.38,
+0.04,
+"#3b3b3c"
+],
+[
+"b",
+1.4,
+3.0,
+3.95,
+4.05,
+0.05,
+"#e9e7df"
+],
+[
+"b",
+1.4,
+1.5,
+2.9,
+3.95,
+0.05,
+"#e9e7df"
+],
+[
+"b",
+2.9,
+3.0,
+2.9,
+3.95,
+0.05,
+"#e9e7df"
+]
+]
+}
+}
+],
+"set": 50,
+"note": "PHOTO Panoramax 2024 (s 13,939): old house of white painted brick, dark plinth, brown hipped tile roof, hardly any window to the road"
+},
+{
+"id": "26_-294",
+"veranda": {
+"from": 0.0,
+"to": 0.66,
+"d": 2.3,
+"y0": 2.72,
+"y1": 3.7,
+"posts": 4,
+"end": "#4a1f1e",
+"lead": 1
+},
+"shopfront": [
+{
+"kind": 7,
+"fascia": "#2a1a17",
+"lettering": "#d8c79a",
+"frame": "#2e2b26",
+"stall": "#2e2b26",
+"awning": false
+}
+],
+"set": 50,
+"note": "PHOTO KartaView 518618721 (2019): veranda with a steep lead-grey roof and a wine-red end, dark open front below, long pale upper floor"
+},
+{
+"id": "-623_-426",
+"trim": "#f4f3ee",
+"wallColour": "#a9764c",
+"joinery": "#f6f5ef",
+"bays": [
+{
+"at": 0.72,
+"w": 2.7,
+"floors": 2,
+"from": 1,
+"kind": "square",
+"colour": "#f4f4f0",
+"panel": "#9a5038",
+"panelWall": "red",
+"proj": 0.45
+}
+],
+"floors": [
+[],
+[
+[
+0.22
+]
+],
+[
+[
+0.22
+],
+[
+0.72,
+2.2,
+1.6
+]
+]
+],
+"rails": [
+{
+"at": 0.72,
+"w": 2.4,
+"d": 0.12,
+"from": 2
+}
+],
+"set": 50,
+"note": "PHOTO KartaView 518618425 (2019): white shopfront, white oriel with a brick-red apron on the first floor, railing before the window above"
+},
+{
+"id": "-630_-422",
+"wallColour": "#a9764c",
+"set": 50
+},
+{
+"id": "-636_-418",
+"wallColour": "#a9764c",
+"set": 50
+},
+{
+"id": "-1498_-148",
+"sides": [
+{
+"wall": [
+[
+-1502.4,
+-140.2
+],
+[
+-1503.2,
+-152.1
+]
+],
+"floors": [
+[
+[
+0.2,
+1.25,
+1.8,
+0.8,
+"sash22"
+],
+[
+0.45,
+1.25,
+1.8,
+0.8,
+"sash22"
+],
+[
+0.75,
+1.25,
+1.8,
+0.8,
+"sash22"
+]
+],
+[
+[
+0.2,
+1.05,
+1.6,
+0.8,
+"sash22"
+],
+[
+0.5,
+1.05,
+1.6,
+0.8,
+"sash22"
+],
+[
+0.8,
+1.05,
+1.6,
+0.8,
+"sash22"
+]
+]
+]
+},
+{
+"wall": [
+[
+-1503.2,
+-152.1
+],
+[
+-1501.6,
+-154.5
+]
+],
+"face": {
+"p": [
+[
+"b",
+0.46,
+0.86,
+0,
+2.95,
+0.14,
+"#23292c"
+],
+[
+"b",
+0.42,
+0.9,
+0,
+0.45,
+0.18,
+"#23292c"
+],
+[
+"b",
+0.41,
+0.91,
+2.72,
+2.95,
+0.22,
+"#23292c"
+],
+[
+"b",
+2.02,
+2.42,
+0,
+2.95,
+0.14,
+"#23292c"
+],
+[
+"b",
+1.98,
+2.46,
+0,
+0.45,
+0.18,
+"#23292c"
+],
+[
+"b",
+1.97,
+2.47,
+2.72,
+2.95,
+0.22,
+"#23292c"
+],
+[
+"b",
+0.46,
+2.42,
+2.42,
+2.95,
+0.12,
+"#23292c"
+],
+[
+"b",
+0.0,
+2.88,
+2.95,
+3.57,
+0.12,
+"#1b1a1a"
+],
+[
+"b",
+0.0,
+2.88,
+3.5,
+3.62,
+0.2,
+"#1b1a1a"
+],
+[
+"b",
+0.92,
+1.96,
+0,
+2.12,
+0.05,
+"#4f9099"
+],
+[
+"b",
+1.0,
+1.38,
+0.25,
+0.85,
+0.075,
+"#467f88"
+],
+[
+"b",
+1.0,
+1.38,
+1.0,
+1.95,
+0.075,
+"#467f88"
+],
+[
+"b",
+1.5,
+1.88,
+0.25,
+0.85,
+0.075,
+"#467f88"
+],
+[
+"b",
+1.5,
+1.88,
+1.0,
+1.95,
+0.075,
+"#467f88"
+],
+[
+"b",
+0.84,
+2.04,
+2.1,
+2.2,
+0.06,
+"#23292c"
+],
+[
+"b",
+0.92,
+1.96,
+2.18,
+2.42,
+0.03,
+"#8fa6a6"
+],
+[
+"w",
+[
+1.44
+],
+1.05,
+4.45,
+1.6,
+"sash22",
+{
+"c": "#efdc9a",
+"d": 0.1,
+"sill": 0.6,
+"sc": "#c8382e"
+}
+]
+]
+}
+}
+],
+"set": 50,
+"note": "PHOTO KartaView 515596237 (2019): blue-grey pilasters and head round the teal corner door"
+},
+{
+"id": "3339_5197",
+"wall": "painted",
+"wallColour": "#dcdbd6",
+"upperWall": null,
+"trim": "#efeee9",
+"bays": [
+{
+"at": 0.67,
+"w": 2.9,
+"floors": 2,
+"kind": "cant",
+"colour": "#f3f2ee",
+"panel": "#dcdbd6",
+"panelWall": "painted",
+"gable": true,
+"gableWall": "#e4e3dd",
+"studs": "#c4c2ba"
+}
+],
+"set": 50,
+"note": "PHOTO Panoramax 2024, camera 36 m before the number in the file name: end house painted white"
+},
+{
+"id": "3340_5206",
+"wall": "painted",
+"wallColour": "#c9c7be",
+"upperWall": null,
+"trim": "#efeee9",
+"bays": [
+{
+"at": 0.33,
+"w": 2.9,
+"floors": 2,
+"kind": "cant",
+"colour": "#f3f2ee",
+"panel": "#c9c7be",
+"panelWall": "painted",
+"gable": true,
+"gableWall": "#dad8cf",
+"studs": "#b5b2a8"
+}
+],
+"set": 50,
+"note": "PHOTO Panoramax 2024, camera 36 m before the number in the file name: second house, weathered pale paint"
+},
+{
+"id": "3368_5370",
+"wall": "red",
+"wallColour": "#a04b34",
+"bays": [
+{
+"at": 0.67,
+"w": 2.9,
+"floors": 2,
+"kind": "cant",
+"colour": "#f3f2ee",
+"panel": "#a04b34",
+"panelWall": "red",
+"gable": true,
+"gableWall": "#efeee9",
+"studs": null
+}
+],
+"set": 50,
+"note": "PHOTO Panoramax 2024, camera 36 m before the number in the file name: brighter red brick, plain white gable"
+},
+{
+"id": "3368_5379",
+"wall": "red",
+"wallColour": "#a04b34",
+"bays": [
+{
+"at": 0.33,
+"w": 2.9,
+"floors": 2,
+"kind": "cant",
+"colour": "#f3f2ee",
+"panel": "#a04b34",
+"panelWall": "red",
+"gable": true,
+"gableWall": "#efeee9",
+"studs": null
+}
+],
+"set": 50,
+"note": "PHOTO Panoramax 2024, camera 36 m before the number in the file name: brighter red brick, plain white gable"
+},
+{
+"id": "3368_5390",
+"wall": "red",
+"wallColour": "#a04b34",
+"bays": [
+{
+"at": 0.67,
+"w": 2.9,
+"floors": 2,
+"kind": "cant",
+"colour": "#f3f2ee",
+"panel": "#a04b34",
+"panelWall": "red",
+"gable": true,
+"gableWall": "#efeee9",
+"studs": null
+}
+],
+"set": 50,
+"note": "PHOTO Panoramax 2024, camera 36 m before the number in the file name: brighter red brick, plain white gable"
+},
+{
+"id": "3367_5401",
+"wall": "red",
+"wallColour": "#a04b34",
+"bays": [
+{
+"at": 0.33,
+"w": 2.9,
+"floors": 2,
+"kind": "cant",
+"colour": "#f3f2ee",
+"panel": "#a04b34",
+"panelWall": "red",
+"gable": true,
+"gableWall": "#efeee9",
+"studs": null
+}
+],
+"set": 50,
+"note": "PHOTO Panoramax 2024, camera 36 m before the number in the file name: brighter red brick, plain white gable"
+},
+{
+"id": "3339_5197",
+"front_wall": [
+[
+3345.4,
+5192.3
+],
+[
+3346.2,
+5200
+]
+],
+"windows": {
+"type": "sash66",
+"colour": "#f3f2ee",
+"w": 1.05,
+"h": 1.7,
+"lintel": "none",
+"sill": 0.75
+},
+"band": false,
+"sides": [
+{
+"wall": [
+[
+3333.6,
+5193.6
+],
+[
+3345.4,
+5192.3
+]
+],
+"finish": "red",
+"wallColour": "#7d4a38",
+"floors": [
+[],
+[]
+]
+}
+],
+"set": 50,
+"note": "PHOTO Panoramax 2024, camera 36 m before the number in the file name: flank of bare brown brick"
+},
+{
+"id": "3340_5206",
+"windows": {
+"type": "sash66",
+"colour": "#f3f2ee",
+"w": 1.05,
+"h": 1.7,
+"lintel": "none",
+"sill": 0.75
+},
+"band": false,
+"set": 50,
+"note": "PHOTO Panoramax 2024, camera 36 m before the number in the file name: plain window heads"
+},
+{
+"id": "3360_5320",
+"veranda": {
+"from": 0.01,
+"to": 0.43,
+"d": 1.35,
+"y0": 5.75,
+"y1": 6.6,
+"posts": 4,
+"deck": 3.35,
+"colour": "#eeece6",
+"roof": "#6a4238"
+},
+"door": {
+"at": 0.24,
+"porch": "recess",
+"colour": "#28303a",
+"steps": 1
+},
+"floors": [
+[],
+[
+[
+0.12,
+0.8,
+1.9,
+0.45
+],
+[
+0.31,
+0.8,
+1.9,
+0.45
+]
+]
+],
+"set": 50,
+"note": "PHOTO Panoramax 2024, camera 36 m before the number in the file name: white timber balcony of two floors on arched posts"
+},
+{
+"style": "victorian",
+"storeys": 2,
+"eaves": 6.0,
+"roof": "slate",
+"roofType": "gable",
+"ridge": "along",
+"pitch": 34,
+"rim": false,
+"shopfront": false,
+"chimneys": 1,
+"set": 51,
+"note": "laser 2012 and 2022: this row stands further back than on the map",
+"id": "-1934_-646"
+},
+{
+"style": "victorian",
+"storeys": 2,
+"eaves": 6.0,
+"roof": "slate",
+"roofType": "gable",
+"ridge": "along",
+"pitch": 34,
+"rim": false,
+"shopfront": false,
+"chimneys": 1,
+"set": 51,
+"note": "laser 2012 and 2022: this row stands further back than on the map",
+"id": "-1932_-642"
+},
+{
+"style": "victorian",
+"storeys": 2,
+"eaves": 6.0,
+"roof": "slate",
+"roofType": "gable",
+"ridge": "along",
+"pitch": 34,
+"rim": false,
+"shopfront": false,
+"chimneys": 1,
+"set": 51,
+"note": "laser 2012 and 2022: this row stands further back than on the map",
+"id": "-1935_-651"
+},
+{
+"id": "-1929_-636",
+"roof": "slate",
+"roofType": "gable",
+"ridge": "along",
+"pitch": 34,
+"rim": false,
+"eaves": 6.0,
+"style": "victorian",
+"storeys": 2,
+"wall": "stock",
+"shopfront": false,
+"set": 50,
+"note": "PHOTO Commons 116937889 (2012), laser 2012: upper floor stands back behind the shop"
+},
+{
+"id": "-1929_-636_shop",
+"style": "parade",
+"storeys": 1,
+"eaves": 3.3,
+"roofType": "flat",
+"parapet": 0,
+"wall": "stock",
+"shops": [
+106
+],
+"shopfront": [
+{
+"name": "Press Gang",
+"kind": 15,
+"fascia": "#22315e",
+"lettering": "#e9ebf2",
+"frame": "#3a3d45",
+"stall": "#6a4a38",
+"awning": false
+}
+],
+"chimneys": 0,
+"set": 50,
+"note": "PHOTO Commons 116937889 (2012): single-storey shop with a deep blue sign standing in front of the house"
 },
 {
 "op": "ring",

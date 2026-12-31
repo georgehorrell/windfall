@@ -17,15 +17,15 @@ export function kit(h, b, lod) {
     },
     /* a straight bar lying on the wall */
     stick(F, u0, v0, u1, v1, w, m, d = .035) { const l = Math.hypot(u1 - u0, v1 - v0) || 1, x = -(v1 - v0) / l * w / 2, y = (u1 - u0) / l * w / 2; F.poly([u0 - x, v0 - y, u1 - x, v1 - y, u1 + x, v1 + y, u0 + x, v0 + y], d, m); },
-    win(F, holes, c, w, v0, v1, type, col, rev, sill, head) {
-      const a = c - w / 2, e = c + w / 2; if (!hi) { F.glass(a, e, v0, v1, .02, type, col, sd += 7); return; }
-      holes.push({ u0: a, u1: e, v0, v1 }); F.glass(a, e, v0, v1, -.13, type, col, sd += 7); F.reveal(a, e, v0, v1, .13, rev); if (sill) F.box(a - .1, e + .1, v0 - .13, v0, 0, .1, sill, 'FLRTB'); if (head) F.box(a - .12, e + .12, v1, v1 + .24, 0, .05, head, 'FLRTB');
+    win(F, holes, c, w, v0, v1, type, col, rev, sill, head, dep = .13, gb = 0) {
+      const a = c - w / 2, e = c + w / 2; if (!hi) { F.glass(a, e, v0, v1, .02, type, col, sd += 7, 0, gb); return; }
+      holes.push({ u0: a, u1: e, v0, v1 }); F.glass(a, e, v0, v1, -dep, type, col, sd += 7, 0, gb); F.reveal(a, e, v0, v1, dep, rev); if (sill) F.box(a - .1, e + .1, v0 - .13, v0, 0, .1, sill, 'FLRTB'); if (head) F.box(a - .12, e + .12, v1, v1 + .24, 0, .05, head, 'FLRTB');
     },
     /* opening with a round head: springs at vs, radius half the width; returns the crown */
-    arch(F, holes, c, w, v0, vs, type, col, m, rim, dep = .16) {
+    arch(F, holes, c, w, v0, vs, type, col, m, rim, dep = .16, gb = 0) {
       const r = w / 2, a = c - r, e = c + r, top = vs + r, n = hi ? 6 : 3, q = k => { const t = Math.PI * k / (2 * n); return [Math.cos(t) * r, vs + Math.sin(t) * r]; }; holes.push({ u0: a, u1: e, v0, v1: top });
       for (const s of [1, -1]) { const p = []; for (let k = 0; k <= n; k++) { const t = q(k); p.push([c + s * t[0], t[1]]); } p.push([c + s * r, top]); if (s > 0) p.reverse(); F.poly(p.flat(), 0, m); }
-      if (type !== undefined) F.glass(a, e, v0, top, -dep, type, col, sd += 7); if (hi) { F.side(a, v0, vs, -dep, 0, 1, m, 90, 210); F.side(e, v0, vs, -dep, 0, -1, m, 90, 210); F.level(v0, a, e, -dep, 0, 1, m, 160, 255); }
+      if (type !== undefined) F.glass(a, e, v0, top, -dep, type, col, sd += 7, 0, gb); if (hi) { F.side(a, v0, vs, -dep, 0, 1, m, 90, 210); F.side(e, v0, vs, -dep, 0, -1, m, 90, 210); F.level(v0, a, e, -dep, 0, 1, m, 160, 255); }
       for (let k = 0; k < 2 * n; k++) { const t0 = Math.PI * k / (2 * n), t1 = Math.PI * (k + 1) / (2 * n), p = (t, R, d) => F.at(c + Math.cos(t) * R, vs + Math.sin(t) * R, d); if (hi) quad3(h.o, p(t0, r, .06), p(t0, r, -dep), p(t1, r, -dep), p(t1, r, .06), rim || m, [0, 0, dep, 0, dep, .4, 0, .4], 170); if (rim) quad3(h.o, p(t0, r, .06), p(t0, r + .24, .06), p(t1, r + .24, .06), p(t1, r, .06), rim, [0, 0, .24, 0, .24, .4, 0, .4]); }
       return top;
     },
@@ -42,28 +42,28 @@ export const flat = (h, P, v, m) => plane3(h.o, P.map(p => [p[0], h.z0 + v, p[1]
 
 /* The bank between York Street and Church Street: cream Portland stone, a flat centre under a clock pediment, both sides swept back in a curve */
 function fork(h, b, lod) {
-  const K = kit(h, b, lod), { hi, at } = K, st = mat(L.ASHLAR, 160, 163, 172, 130, 0, 7), dr = paint([214, 210, 200], 170, 110, 5), jt = paint([150, 141, 124], 200, 60, 5), H = 10.9, T = 12, lo = h.bottom - .2, sc = [242, 240, 234];
-  const side = P => K.curve(P.map(p => at(...p)), 12), A = side([[162.2, 1854.6], [159.5, 1849.1], [158.9, 1844.6], [159.6, 1840.9]]), B = side([[165.5, 1835.7], [167.1, 1835.1], [169.9, 1835.2], [172.8, 1836], [177.6, 1839.3]]), path = [...A, ...B], n = path.length - 1;
+  const K = kit(h, b, lod), { hi, at } = K, st = mat(L.ASHLAR, 146, 144, 144, 130, 0, 7), dr = paint([186, 179, 162], 170, 110, 5), dk = paint([150, 143, 127], 190, 110, 5), jt = paint([104, 96, 80], 200, 60, 5), N = 10, OF = 1, H = 10.9, T = 12, lo = h.bottom - .2, sc = [242, 240, 234];
+  const side = P => K.curve(P.map(p => at(...p)), N), A = side([[162.2, 1854.6], [159.5, 1849.1], [158.9, 1844.6], [159.6, 1840.9]]), B = side([[165.5, 1835.7], [167.1, 1835.1], [169.9, 1835.2], [172.8, 1836], [177.6, 1839.3]]), path = [...A, ...B], n = path.length - 1;
   for (let e = 0; e < n; e++) {
-    const F = K.line(path[e], path[e + 1]), l = F.len, mid = e === 12, k = e < 12 ? e : e - 13, holes = [];
+    const F = K.line(path[e], path[e + 1]), l = F.len, mid = e === N, k = e < N ? e + 1 : e - N - 1, holes = [], vou = (c, r, vs) => { if (hi) for (let q = 0; q < 8; q++) { const a = Math.PI * (q + .5) / 8, x = Math.cos(a), y = Math.sin(a); K.stick(F, c + x * (r + .02), vs + y * (r + .02), c + x * (r + .52), vs + y * (r + .52), .045, jt, .012); } };
     if (mid) for (const i of [0, 1, 2]) {
-      const c = l * (.2 + .3 * i); if (i !== 1) { const t = K.arch(F, holes, c, 1.5, .85, 2.55, W.SASH11, sc, st, dr, .2); F.box(c - .16, c + .16, t - .12, t + .5, 0, .2, dr, 'FLRTB'); }
-      K.win(F, holes, c, 1.15, 5.25, 7.3, W.SASH11, sc, st, dr); F.box(c - .85, c - .6, 5.1, 7.5, 0, .1, dr, 'FLR'); F.box(c + .6, c + .85, 5.1, 7.5, 0, .1, dr, 'FLR'); F.box(c - .95, c + .95, 7.5, 7.68, 0, .3, dr, 'FLRTB'); if (i === 1) F.poly([c - .95, 7.68, c + .95, 7.68, c, 8.2], .2, dr); else F.poly([c - .95, 7.68, c + .95, 7.68, c + .6, 7.95, c + .22, 8.06, c - .22, 8.06, c - .6, 7.95], .2, dr);
-      K.win(F, holes, c, 1.1, 8.75, 10.05, W.SASH11, sc, st, dr); F.box(c - .72, c + .72, 10.05, 10.2, 0, .08, dr, 'FLRTB'); for (const u of [c - .68, c + .56]) F.box(u, u + .12, 8.7, 10.05, 0, .07, dr, 'FLR');
-      if (i === 1) { if (hi) { holes.push({ u0: c - .8, u1: c + .8, v0: .1, v1: 3.1 }); F.reveal(c - .8, c + .8, .1, 3.1, .3, st); } F.glass(c - .8, c + .8, .1, 3.1, hi ? -.3 : .02, W.DOORMOD, [120, 34, 34], 9); for (const u of [c - 1.35, c - 1.0, c + .82, c + 1.17]) F.box(u, u + .19, lo, 3.25, .35, .54, dr, 'FLR'); F.box(c - 1.5, c + 1.5, 3.25, 3.85, 0, .75, dr, 'FLRTB'); F.box(c - 1.62, c + 1.62, 3.75, 3.95, 0, .9, dr, 'FLRTB'); }
-    } else if (k % 3 === 1) { const c = l / 2, w = l - .12, t = K.arch(F, holes, c, Math.min(w, 1.05), .95, 2.65, W.SASH11, sc, st, null, .2); F.box(c - .13, c + .13, t - .1, t + .42, 0, .14, dr, 'FLRTB'); K.win(F, holes, c, Math.min(w, .98), 5.25, 7.15, W.SASH11, sc, st, dr, dr); K.win(F, holes, c, Math.min(w, .92), 8.75, 9.95, W.SASH11, sc, st, dr, dr); }
+      const c = l * (.2 + .3 * i); if (i !== 1) { const t = K.arch(F, holes, c, 1.6, .85, 2.5, W.SASH11, sc, st, null, .34, OF); vou(c, .8, 2.5); F.box(c - .16, c + .16, t - .12, t + .5, 0, .2, dr, 'FLRTB'); }
+      K.win(F, holes, c, 1.25, 5.2, 7.35, W.SASH11, sc, st, dr, null, .3, OF); F.box(c - .88, c - .65, 5.1, 7.5, 0, .16, dr, 'FLR'); F.box(c + .65, c + .88, 5.1, 7.5, 0, .16, dr, 'FLR'); F.box(c - .95, c + .95, 7.5, 7.68, 0, .42, dr, 'FLRTB'); if (i === 1) F.poly([c - .95, 7.68, c + .95, 7.68, c, 8.2], .2, dk); else F.poly([c - .95, 7.68, c + .95, 7.68, c + .6, 7.95, c + .22, 8.06, c - .22, 8.06, c - .6, 7.95], .2, dk);
+      K.win(F, holes, c, 1.2, 8.7, 10.05, W.SASH11, sc, st, dr, null, .28, OF); F.box(c - .72, c + .72, 10.05, 10.22, 0, .18, dr, 'FLRTB'); for (const u of [c - .76, c + .62]) F.box(u, u + .14, 8.65, 10.05, 0, .12, dr, 'FLR');
+      if (i === 1) { if (hi) { holes.push({ u0: c - .8, u1: c + .8, v0: .1, v1: 3.1 }); F.reveal(c - .8, c + .8, .1, 3.1, .3, st); } F.glass(c - .8, c + .8, .1, 3.1, hi ? -.3 : .02, W.DOORMOD, [62, 24, 24], 9); for (const u of [c - 1.35, c - 1.0, c + .82, c + 1.17]) F.box(u, u + .19, lo, 3.25, .35, .54, dr, 'FLR'); F.box(c - 1.5, c + 1.5, 3.25, 3.85, 0, .75, dr, 'FLRTB'); F.box(c - 1.62, c + 1.62, 3.75, 3.95, 0, .9, dr, 'FLRTB'); }
+    } else if (k % 2 === 1) { const c = l / 2, w = l - .1, aw = Math.min(w, 1.15), t = K.arch(F, holes, c, aw, .9, 2.6, W.SASH11, sc, st, null, .32, OF); vou(c, aw / 2, 2.6); F.box(c - .13, c + .13, t - .1, t + .42, 0, .14, dr, 'FLRTB'); K.win(F, holes, c, Math.min(w, 1.12), 5.2, 7.25, W.SASH11, sc, st, dr, null, .28, OF); K.win(F, holes, c, Math.min(w, 1.05), 8.7, 9.98, W.SASH11, sc, st, dr, null, .26, OF); }
     F.wall(0, l, lo, H, st, holes, .15); F.box(-.02, l + .02, lo, .55, 0, .1, dr, 'FT'); const fc = 'F' + (e === 0 ? 'L' : '') + (e === n - 1 ? 'R' : '');
-    if (hi) for (let v = .95; v < 3.95; v += .43) { let u = 0; for (const q of [...holes.filter(q => q.v0 < v && q.v1 > v - .05).sort((p, r) => p.u0 - r.u0), { u0: l, u1: l }]) { F.rect(u, q.u0, v, v + .04, .006, jt); u = q.u1; } }
-    F.box(-.02, l + .02, 4.1, 4.32, 0, .12, dr, fc + 'TB'); F.box(-.04, l + .04, 4.32, 4.5, 0, .26, dr, fc + 'TB'); if (!mid) F.box(-.02, l + .02, 8.2, 8.34, 0, .08, dr, fc + 'TB');
-    F.box(-.02, l + .02, 10.3, 10.52, 0, .12, dr, fc + 'B'); F.box(-.06, l + .06, 10.72, H + .1, 0, .55, dr, fc + 'TB'); if (hi) for (let u = .1; u < l - .12; u += .38) F.box(u, u + .18, 10.52, 10.72, 0, .42, dr, 'FLRB');
-    if (!mid) { F.box(-.02, l + .02, H, T - .14, -.28, 0, dr, fc + 'K'); F.box(-.04, l + .04, T - .14, T, -.34, .07, dr, fc + 'TBK'); if (hi && k % 3 !== 1) F.rect(.12, l - .12, H + .3, T - .3, .015, jt); }
+    if (hi) for (let v = .95; v < 3.95; v += .43) { let u = 0; for (const q of [...holes.filter(q => q.v0 < v && q.v1 > v - .05).sort((p, r) => p.u0 - r.u0), { u0: l, u1: l }]) { F.rect(u, q.u0, v, v + .06, .006, jt); u = q.u1; } }
+    F.box(-.02, l + .02, 4.1, 4.32, 0, .14, dk, fc + 'TB'); F.box(-.04, l + .04, 4.32, 4.52, 0, .36, dr, fc + 'TB'); if (!mid) F.box(-.02, l + .02, 8.2, 8.36, 0, .16, dr, fc + 'TB');
+    F.box(-.02, l + .02, 10.3, 10.52, 0, .14, dk, fc + 'B'); F.box(-.06, l + .06, 10.72, H + .1, 0, .55, dr, fc + 'TB'); if (hi) for (let u = .1; u < l - .12; u += .38) F.box(u, u + .18, 10.52, 10.72, 0, .42, dk, 'FLRB');
+    if (!mid) { F.box(-.02, l + .02, H, T - .14, -.28, 0, dr, fc + 'K'); F.box(-.04, l + .04, T - .14, T, -.34, .07, dr, fc + 'TBK'); if (hi && k % 2 !== 1) F.rect(.12, l - .12, H + .3, T - .3, .015, jt); }
     else {                                                                    // the pediment, its clock and the roof behind it
       const y = H + .1, c = l / 2, R = 2.75, u0 = -.55, u1 = l + .55; F.poly([u0, y, u1, y, c, y + R], .05, st); for (const [p, q] of [[F.at(u0, y, .3), F.at(c, y + R, .3)], [F.at(c, y + R, .3), F.at(u1, y, .3)]]) beam(h.o, p, q, .6, .26, dr); if (hi) for (let i = 1; i < 15; i++) for (const g of [1, -1]) { const t = i / 15, u = c + g * (c + .55) * t; F.box(u - .08, u + .08, y + R * (1 - t) - .24, y + R * (1 - t) - .06, .05, .4, dr, 'FLRB'); }
-      K.roof(F, u0, u1, -3.4, .3, y + .2, R, mat(L.SLATE), true); F.box(c - .25, c + .25, y + R + .1, y + R + .55, -.3, .4, dr, 'FLRTK'); const v = y + 1.08; K.disc(F, c, v, .82, .1, dr); K.disc(F, c, v, .66, .13, paint([246, 244, 238], 90)); const ink = paint([24, 24, 24], 90); if (hi) for (let i = 0; i < 12; i++) { const a = i * .5236; K.stick(F, c + Math.cos(a) * .47, v + Math.sin(a) * .47, c + Math.cos(a) * .61, v + Math.sin(a) * .61, .05, ink, .14); } K.stick(F, c, v, c + .3, v + .12, .05, ink, .15); K.stick(F, c, v, c + .08, v + .52, .035, ink, .15);
+      K.roof(F, u0, u1, -3.4, .3, y + .2, R, mat(L.SLATE), true); F.box(c - .25, c + .25, y + R + .1, y + R + .55, -.3, .4, dr, 'FLRTK'); const v = y + 1.1, ink = paint([22, 22, 24], 90), face = paint([244, 242, 235], 90); K.disc(F, c, v, 1.0, .09, dk); K.disc(F, c, v, .86, .11, ink); K.disc(F, c, v, .79, .13, face); for (let i = 0; i < 12; i++) { const a = i * .5236; K.stick(F, c + Math.cos(a) * .5, v + Math.sin(a) * .5, c + Math.cos(a) * .72, v + Math.sin(a) * .72, i % 3 ? .08 : .13, ink, .14); } K.stick(F, c, v, c + .32, v + .16, .1, ink, .15); K.stick(F, c, v, c + .06, v + .62, .07, ink, .15);
     }
   }
   const back = [[177.6, 1839.3], [173.8, 1845.7], [170.7, 1843.6], [165.4, 1849], [169, 1852.7], [163.1, 1857.2], [162.2, 1854.6]].map(p => at(...p)), br = mat(L.STOCK, 150, 146, 140, 170, 0, 5); for (let i = 0; i + 1 < back.length; i++) { const F = K.line(back[i], back[i + 1]), holes = []; if (F.len > 4 && hi) for (const v of [1.2, 5.2, 8.7]) for (let u = 1.3; u < F.len - .9; u += 2.6) K.win(F, holes, u, .95, v, v + 1.6, W.SASH11, sc, br, dr); F.wall(0, F.len, lo, T, br, holes); }
-  flat(h, [...path, ...back.slice(1, -1)], H + .06, mat(L.FELT)); for (const e of [3, 9, 17, 22]) K.stack(K.line(path[e], path[e + 1]), .5, -1.6, H, T + 1.7, 1.5, dr, 0);
+  flat(h, [...path, ...back.slice(1, -1)], H + .06, mat(L.FELT)); for (const e of [16]) K.stack(K.line(path[e], path[e + 1]), .5, -1.6, H, T + 1.9, 1.4, mat(L.STOCK, 120, 112, 104, 170, 0, 5), 3);
 }
 
 /* The white and red block that curves from London Road into York Street: one piece of front per half bay */

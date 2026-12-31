@@ -2,7 +2,7 @@
    API: spawnWaiting(stop, n), board(stop, cb), alight(n, cb), aboard, actor(kind, opts), obstaclesNear(x, y, r), stats. */
 import * as THREE from 'three';
 import { Rig, HEAD } from './people_rig.js';
-import { pose, propMatrix, figureMatrix, setArm } from './people_pose.js';
+import { pose, propMatrix, figureMatrix, setArm, BAGS } from './people_pose.js';
 import { gzJson } from '../core/data.js';
 import { clamp, damp, rng, wrapAngle } from '../core/geo.js';
 import { Crowd } from './people_crowd.js';
@@ -12,15 +12,19 @@ import { BEASTS } from './people_animals.js';
 import { Driver } from './people_driver.js';
 const lin = v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }, C = h => [lin(h >> 16), lin(h >> 8 & 255), lin(h & 255)];
 const L = (...a) => a.map(C);
+/* Cloth: the grading deepens colours in the shade, so dyes go in a quarter greyer. Black, navy and grey are listed more often, as most coats in the photographs of these streets are. */
+const D = (...a) => a.map(h => { const c = C(h), y = c[0] * .2126 + c[1] * .7152 + c[2] * .0722; return c.map(v => y + (v - y) * .74); });
 export const PAL = {
-  puffer: L(0x17191d, 0x1d2430, 0x2b3a2e, 0x4a2326, 0x6b5a3c, 0x3b4654, 0x8a4a22, 0x5d6166, 0x23384f), coat: L(0x23262b, 0x1b2130, 0x5b4a38, 0x3d3f42, 0x7a6347), wool: L(0x8c6f4e, 0x2a2c31, 0x5a2430, 0x3d4a5c, 0x6d6a64, 0xa89880, 0x2f4238, 0x91594a),
-  hoodie: L(0x55595d, 0x20242a, 0x31445c, 0x5a2c30, 0x3c4a3c, 0x8a8578, 0x6e4a62), hivis: L(0x23262b), field: L(0x4d4a34, 0x3b3630, 0x5a4a36, 0x34393a), gilet: L(0x232c3b, 0x2f3b2e, 0x3a3230), parka: L(0x3f4433, 0x1f2836, 0x5c5140, 0x26282b, 0x6a3a2a, 0x46525a), sport: L(0x1f5a78, 0x8c2f55, 0x2b2e33, 0x4b6b2e),
-  rain: L(0xb58a1e, 0x27506b, 0x8a2f2c, 0x30584a), old: L(0x6a5c48, 0x4a5262, 0x74686a, 0x3c4a40, 0x5c3a40, 0x8a8272), school: L(0x23252a), rower: L(0x1c2c4a), fan: L(0x23382c, 0x20242a, 0x1f3a5c), ghost: L(0xb9bcc4), kid: L(0xb5382c, 0x2c6ea0, 0xc79a28, 0x7a4a9a, 0x3a8a5a),
-  denim: L(0x3a4a62, 0x2a3446, 0x1c2230, 0x56657c), suit: L(0x25272c, 0x2c3140, 0x3a3a3c), work: L(0x2a2d33, 0x3c3a34), chino: L(0x7a6a50, 0x4a463c, 0x363c48, 0x5e5a50), tights: L(0x17181b, 0x1f2028, 0x2c2024), dark: L(0x17181b, 0x1d2129, 0x25262a), schoolb: L(0x303338), navy: L(0x141c30),
-  accent: L(0x7a2430, 0x2c4a6c, 0xb08a3a, 0x3c5a44, 0x8a8a86, 0x24262a, 0x6a3a6a, 0xa8573a), bag: L(0x1e2126, 0x3a2c22, 0x2d3d52, 0x4c4f38, 0x6a2f2f, 0x70604a), shoe: L(0x2a1d15, 0x17181a, 0x3c2a1c),
+  puffer: D(0x17191d, 0x17191d, 0x1b1d20, 0x1d2430, 0x1d2430, 0x2b3038, 0x33352f, 0x2b3a2e, 0x3d2426, 0x6b5a3c, 0x5d6166, 0x23384f), coat: D(0x1b1c1f, 0x23262b, 0x1b2130, 0x1b2130, 0x3d3f42, 0x5b4a38, 0x8a7355), wool: D(0x1f2024, 0x2a2c31, 0x2a2c31, 0x27303e, 0x8c6f4e, 0x6d6a64, 0xa89880, 0x4a2830, 0x4c4d50),
+  hoodie: D(0x55595d, 0x20242a, 0x20242a, 0x2a3342, 0x77787a, 0x31445c, 0x4a2c30, 0x3c4a3c), hivis: L(0x23262b), field: D(0x4d4a34, 0x3b3630, 0x5a4a36, 0x34393a), gilet: D(0x232c3b, 0x2f3b2e, 0x3a3230), parka: D(0x3f4433, 0x1f2836, 0x1f2836, 0x26282b, 0x26282b, 0x5c5140, 0x46525a), sport: D(0x1f5a78, 0x8c2f55, 0x2b2e33, 0x4b6b2e),
+  rain: D(0xa5842c, 0x27405a, 0x27405a, 0x6a2f2c, 0x30483e), old: D(0x6a5c48, 0x4a5262, 0x74686a, 0x3c4a40, 0x5c3a40, 0x8a8272), school: L(0x23252a), rower: L(0x1c2c4a), fan: L(0x23382c, 0x20242a, 0x1f3a5c), ghost: L(0xb9bcc4), kid: L(0xb5382c, 0x2c6ea0, 0xc79a28, 0x7a4a9a, 0x3a8a5a),
+  denim: D(0x3a4a62, 0x2a3446, 0x2a3446, 0x1c2230, 0x1c2230, 0x1b1c20, 0x56657c), suit: L(0x25272c, 0x2c3140, 0x3a3a3c), work: L(0x2a2d33, 0x3c3a34), chino: D(0x7a6a50, 0x4a463c, 0x363c48, 0x5e5a50), tights: L(0x17181b, 0x1f2028, 0x2c2024), dark: L(0x17181b, 0x1d2129, 0x25262a), schoolb: L(0x303338), navy: L(0x141c30),
+  accent: D(0x24262a, 0x24262a, 0x55575a, 0x8a8a86, 0x7a2430, 0x2c3a50, 0x8f7a50, 0x3c4a40, 0x5a4650), bag: D(0x1e2126, 0x3a2c22, 0x2d3d52, 0x4c4f38, 0x6a2f2f, 0x70604a), shoe: L(0x2a1d15, 0x17181a, 0x3c2a1c), trainer: L(0xd6d6d1, 0xd6d6d1, 0xb9bbbb, 0x26272a, 0x26272a, 0x5d6268), shopper: L(0xd9641c, 0xd9641c, 0xb08a5c, 0xc9c7bd, 0x2f6b46, 0x24262a, 0x8b2a34, 0x2c4f86),
   hair: L(0x2a1c12, 0x3b2818, 0x5a3d22, 0x14100d, 0x7a5a34, 0x9a7a4a), dark_hair: L(0x0b0908, 0x120d0b, 0x1a120d), grey: L(0x8a8884, 0xb4b2ae, 0x6c6a66),
 };
-const DARK = new Set(['hoodie_m', 'puffer_w', 'parka_m', 'parka_w', 'knit_m', 'field_m', 'office_w', 'hoodie_w', 'pupil_g']);
+/* About one in five wears a colour that shows from across the road: a coat, or else the scarf. */
+const COLOURED = new Set(['puffer', 'coat', 'wool', 'parka', 'hoodie']), COAT = L(0x223f70, 0x223f70, 0x1f4c38, 0x1f4c38, 0x641f2e, 0x641f2e, 0x2a5a72), RAIN = L(0xcf9e1c, 0xb23a2a, 0x2a6a9a), SCARF = L(0xb98a26, 0xb98a26, 0x7c2234, 0x2a5688, 0x2c6448);
+const TRAINERS = new Set(['puffer_m', 'parka_m', 'puffer_w', 'parka_w', 'rower_m', 'fan_m']), DARK = new Set(['hoodie_m', 'puffer_w', 'parka_m', 'parka_w', 'knit_m', 'field_m', 'office_w', 'hoodie_w', 'pupil_g']);
 const ADULT = ['puffer_m', 'suit_m', 'hoodie_m', 'hivis_m', 'field_m', 'gilet_m', 'parka_m', 'knit_m', 'coat_w', 'puffer_w', 'parka_w', 'office_w', 'rain_w', 'hoodie_w'], OLD = ['old_m', 'old_w', 'old_w2'], PUPIL = ['pupil_b', 'pupil_g'];
 const GAIT = { m: ['walk_a', 'walk_b', 'walk_c'], f: ['walk_b', 'walk_c', 'walk_d'] }, IDLE = ['idle_a', 'idle_b', 'idle_c', 'idle_d', 'idle_e'];
 
@@ -28,7 +32,7 @@ export async function create(ctx) {
   const rig = await new Rig(ctx, 210).load(), R = rng(ctx.q.has('seed') ? +ctx.q.get('seed') : 20251104), pick = a => a[R() * a.length | 0], ready = a => rig.late.size ? a.filter(n => !rig.late.has(n)) : a, people = new Set(), byId = new Map(); let nid = 1;
   const eye = new THREE.Vector3(), m = new THREE.Matrix4(), pm = new THREE.Matrix4(), fr = new THREE.Frustum(), vp = new THREE.Matrix4(), sph = new THREE.Sphere();
   const W = {
-    ctx, rig, R, pick, ready, people, ADULT, OLD, PUPIL, IDLE,
+    ctx, rig, R, pick, ready, people, BAGS, SHOPPER: PAL.shopper, ADULT, OLD, PUPIL, IDLE,
     z(x, y, water) { const g = ctx.mods.ground; if (g && g.surface) { const q = g.surface(x, y, W._s ||= {}); if (q && Number.isFinite(q.z)) return q.z; } const h = ctx.data.height(x, y); return Number.isFinite(h) ? h + (water ? 0 : .12) : 0; },
     water(x, y) { const g = ctx.mods.ground; return !!(g && g.surface) && g.surface(x, y, W._s ||= {}).kind === 'water'; },
     foot(x, y) { if (!W.water(x, y)) return W.z(x, y); const h = ctx.data.height(x, y); return Number.isFinite(h) ? h + .12 : 0; },      // for people on foot: the deck of a bridge, never the river under it
@@ -38,7 +42,7 @@ export async function create(ctx) {
     chooseVariant() { const h = W.hour(), school = h > 15 && h < 16.4 || h > 7.9 && h < 8.8, r = R(); if (school && r < .42) return pick(ready(PUPIL)); if (r > .9 && h > 8.5 && h < 19) return pick(ready(OLD)); return pick(ready(ADULT)); },
     make(name, o = {}) {
       name ||= W.chooseVariant(); let f = rig.add(name); if (!f) { if (!rig.free.length) return null; f = rig.add('puffer_m') || rig.add(rig.names[0]); if (!f) return null; }
-      const e = f.v.meta, P = PAL, cols = { hair: pick(e.old ? P.grey : DARK.has(name) ? P.dark_hair : P.hair), top: pick(P[e.pal] || P.coat), bot: pick(P[e.bot === 'school' ? 'schoolb' : e.bot] || P.dark), acc: e.pal === 'gilet' ? pick(L(0x6a7480, 0xa8a090, 0x4a3038)) : e.kid ? P.schoolb[0] : pick(P.accent), bag: pick(P.bag), shoe: e.smart ? P.shoe[1] : pick(P.shoe) }; if (o.cols) for (const c in o.cols) cols[c] = C(o.cols[c]); rig.colour(f, cols);
+      const e = f.v.meta, P = PAL, cols = { hair: pick(e.old ? P.grey : DARK.has(name) ? P.dark_hair : P.hair), top: pick(P[e.pal] || P.coat), bot: pick(P[e.bot === 'school' ? 'schoolb' : e.bot] || P.dark), acc: e.pal === 'gilet' ? pick(L(0x6a7480, 0xa8a090, 0x4a3038)) : e.kid ? P.schoolb[0] : pick(P.accent), bag: pick(P.bag), shoe: e.smart ? P.shoe[1] : pick(TRAINERS.has(name) ? P.trainer : P.shoe) }; if (!e.animal && !e.kid) { const u = R(); if (e.pal === 'rain') { if (u < .4) cols.top = pick(RAIN); } else if (COLOURED.has(e.pal)) { if (u < .13) cols.top = pick(COAT); else if (u < .21) cols.acc = pick(SCARF); } } if (o.cols) for (const c in o.cols) cols[c] = C(o.cols[c]); rig.colour(f, cols);
       const p = { id: nid++, f, kind: 'person', name, meta: e, x: 0, y: 0, z: 0, h: 0, sp: 0, v: 0, mv: 0, sit: 0, it: R() * 9, idle: pick(IDLE), gait: e.old ? 'walk_old' : pick(GAIT[e.sex || 'm'] || GAIT.m), seed: R() * 99, arms: [{ name: null, want: null, w: 0 }, { name: null, want: null, w: 0 }], props: [], scale: (o.scale || 1) * (.965 + R() * .07), stickLen: 1, role: 'free', age: 0, fade: 0, acc: 0 };
       if (e.animal) { p.animal = BEASTS[name]; p.idle = null; } const c = rig.clips[p.gait]; p.pace = c ? c.stride * f.v.leg / c.dur * (.93 + R() * .16) * p.scale : 1.3; if (e.old) p.pace = Math.max(.62, p.pace); f.ph = R(); people.add(p); byId.set(p.id, p); return p;
     },
@@ -71,6 +75,8 @@ export async function create(ctx) {
   /* moved aside by the bus; says how much it could not take */
   const shove = (p, dx, dy) => { const d = Math.hypot(dx, dy); if (!(d > 0) || p.inside) return 0; const k = Math.min(1, .5 / d); if (W.blocked(p.x + dx * k, p.y + dy * k)) return d; p.x += dx * k; p.y += dy * k; return d * (1 - k); };
   ctx.on('collision', e => { try { if (!e) return; const o = e.obstacle, b = ctx.state.bus, x = e.x ?? o?.x ?? b.x + Math.cos(b.h) * 5.4, y = e.y ?? o?.y ?? b.y + Math.sin(b.h) * 5.4; let who = null; if (/^person/.test(e.kind || '') && o) { for (const p of people) if ('p' + p.id === o.id) who = p; if (who) crowd.hit(who, e); } crowd.gasp(x, y, who); if (!who) riders.jolt(e); } catch (q) { ctx.warn('people collision', q); } });
+  /* the driver has waited for these long enough: off the road, all of them */
+  ctx.on('road:clear', e => { try { const s = new Set((e?.people || []).map(o => o.id)), b = ctx.state.bus; for (const p of people) if (s.has('p' + p.id) && !p.flee && !p.fall) { if (p.owner) p.heel = 20; else if (!p.scripted) p.flee = crowd.refuge(p, b) || crowd.aside(p, b); } } catch (q) { ctx.warn('people clear', q); } });
   ctx.on('kerb', e => { try { riders.jolt({ impulse: 1500 * Math.min(3, Math.abs(e?.speed || 1)) }); } catch (q) { ctx.warn('people kerb', q); } });
   const api = {
     name: 'people', rig, W, people, crowd, riders, actors, driver, stats: { ms: 0, n: 0 },

@@ -87,7 +87,17 @@ def slice_radius(P, y, band, th, ease=0., c=None):
     for a, e in zip(H, D):
         den = np.cos(th) * e[1] - np.sin(th) * e[0]; den = np.where(abs(den) < 1e-9, 1e-9, den); t = (a[0] * e[1] - a[1] * e[0]) / den; u = (a[0] * np.sin(th) - a[1] * np.cos(th)) / den; r = np.where((u >= -1e-6) & (u <= 1 + 1e-6) & (t > 0), np.maximum(r, t), r)
     return c, r + ease
-def coat(b, tile, hem=.0, ease=.02, sleeve=.014, quilt=0., rows=.075, flare=.05, wrinkle=.004, tris=1900, slot=TOP, sleeves=True, slim=False, seed=1, waist=0., name='coat'):
+def seam(E, keep, by):
+    """the points of the lower edge in the order in which the edge runs (sorted by angle alone, neighbours can swap and the skirt sewn on leaves slits)"""
+    s = set(keep.tolist()); nb = {}
+    for a, b in E:
+        if a in s and b in s: nb.setdefault(a, []).append(b); nb.setdefault(b, []).append(a)
+    p = [int(by[0])]
+    while (q := [n for n in nb.get(p[-1], []) if n not in p[-2:] and (n not in p)]): p.append(q[0])
+    at = {int(v): i for i, v in enumerate(by)}
+    if len(p) != len(by) or p[0] not in nb[p[-1]]: print('SEAM open', len(p), len(by)); return by
+    d = np.diff([at[v] for v in p]); return np.array(p if (d == 1).sum() >= (d == -1).sum() else p[:1] + p[:0:-1])
+def coat(b, tile, hem=.0, ease=.02, sleeve=.014, quilt=0., rows=.075, flare=.05, wrinkle=.004, tris=1900, slot=TOP, sleeves=True, slim=False, seed=1, waist=0., drop=None, name='coat'):
     """Outer garment: MakeHuman's clothing helper shell pushed outwards, plus a skirt grown from its lower edge down to `hem` metres below the hip line.
     Tile layout: v 0..0.62 torso (u = angle, back seam at 0 and 1, front at .5; v = height below the collar, 1.12 m deep), .65..1 sleeve (u = angle, v = shoulder to cuff)."""
     v = b.v; J = b.J; Q = BF[group('helper-tights')]; c = v[Q].mean(1); W = b.W; arm = b.arm(W); yh = J[B['thigh_l'], 1] + .02; yn = J[B['neck_01'], 1] + .012; keep = (c[:, 1] > yh) & (c[:, 1] < yn + .01)
@@ -103,13 +113,16 @@ def coat(b, tile, hem=.0, ease=.02, sleeve=.014, quilt=0., rows=.075, flare=.05,
     # bridge the hollows of the torso the way cloth does
     tor = A < .5; grid = np.linspace(-np.pi, np.pi, 73); ys = np.arange(yh, J[B['upperarm_l'], 1] - .08, .03); tv = b.v[b.torso]; R = [slice_radius(tv, y, .03, grid) for y in ys]; ce = np.array([r[0] for r in R]); rr = np.array([r[1] for r in R]); fy = np.clip((V[:, 1] - yh) / .03, 0, len(ys) - 1.001); iy = fy.astype(int); fr = fy - iy
     cx = ce[iy, 0] * (1 - fr) + ce[iy + 1, 0] * fr; ig = (np.arctan2(V[:, 2], V[:, 0] - cx) + np.pi) / (2 * np.pi) * 72; i0 = np.clip(ig.astype(int), 0, 71); fg = ig - i0; g = lambda k: rr[k, i0] * (1 - fg) + rr[k, i0 + 1] * fg
-    want = g(iy) * (1 - fr) + g(iy + 1) * fr + ease * (1 - waist * np.exp(-((V[:, 1] - J[B['spine_01'], 1] - .03) / .09) ** 2)); rad = np.maximum(np.hypot(V[:, 0] - cx, V[:, 2]), .02); use = tor * smooth(ys[-1] + .04, ys[-1] - .06, V[:, 1]) * smooth(.45, .15, A) * (.35 if slim else 1)
+    if not slim:                                                       # a jacket hangs from the chest and shoulder blades: below them it never follows the body back in, it only gives a little
+        k_ = (drop if drop is not None else .994 - .012 * waist)
+        for i in range(len(ys) - 2, -1, -1): rr[i] = np.maximum(rr[i], rr[i + 1] * k_)
+    want = g(iy) * (1 - fr) + g(iy + 1) * fr + ease * (1 - .5 * waist * np.exp(-((V[:, 1] - J[B['spine_01'], 1] - .03) / .09) ** 2)); rad = np.maximum(np.hypot(V[:, 0] - cx, V[:, 2]), .02); use = tor * smooth(ys[-1] + .04, ys[-1] - .06, V[:, 1]) * smooth(.45, .15, A) * (.35 if slim else 1)
     k = 1 + use * (want / rad - 1); V[:, 0] = cx + (V[:, 0] - cx) * k; V[:, 2] *= k; V = laplace(V, Q, 2, .4, fixed=hemv)
     # skirt
-    c0 = np.array([ce[0, 0], 0.]); th = np.arctan2(V[hemv, 2], V[hemv, 0] - c0[0]); o = hemv[np.argsort(th)]; th = np.sort(th); ho = max(hem, .03); nr = max(1, int(np.ceil(ho / .055))); r0 = np.hypot(V[o, 0] - c0[0], V[o, 2]); prev = o; rp = r0; nV, nW, nQ = [V], [W], [Q]; cnt = len(V)
+    c0 = np.array([ce[0, 0], 0.]); th = np.arctan2(V[hemv, 2], V[hemv, 0] - c0[0]); o = seam([k for k, n_ in ed.items() if n_ == 1], hemv, hemv[np.argsort(th)]); th = np.arctan2(V[o, 2], V[o, 0] - c0[0]); j = int(np.argmin(th)); o = np.roll(o, -j); th = np.sort(th); ho = max(hem, .03); nr = max(1, int(np.ceil(ho / .055))); r0 = np.hypot(V[o, 0] - c0[0], V[o, 2]); prev = o; rp = r0; nV, nW, nQ = [V], [W], [Q]; cnt = len(V)
     for r in range(1, nr + 1):
         y = yh - ho * r / nr; f = r / nr; rn = np.maximum(r0 * (1 - .3 * f), slice_radius(tv, y, .03, th, ease * .9, c0)[1]) + flare * f * ho; rn = np.maximum(rn, rp - .012); rp = rn; rn = rn + .2 * flare * f * (np.sin(th * 7 + seed) + .7 * np.sin(th * 11 + 2.1 * seed))
-        P = np.stack([c0[0] + np.cos(th) * rn, np.full(len(o), y), np.sin(th) * rn], 1); wt = smooth(-.02, .26, yh - y) * .94; L = smooth(.09, -.09, P[:, 2]); kn = smooth(J[B['calf_l'], 1] + .06, J[B['calf_l'], 1] - .2, y) * .5; w = np.zeros((len(o), NB)); hs = smooth(0, .1, yh - y)
+        P = np.stack([c0[0] + np.cos(th) * rn, np.full(len(o), y), np.sin(th) * rn], 1); wt = smooth(-.03, .17, yh - y) * .96; L = smooth(.09, -.09, P[:, 2]); kn = smooth(J[B['calf_l'], 1] + .06, J[B['calf_l'], 1] - .2, y) * .5; w = np.zeros((len(o), NB)); hs = smooth(0, .1, yh - y)
         w[:, 0] = 1 - wt; w[:, B['thigh_l']] = wt * L * (1 - kn); w[:, B['thigh_r']] = wt * (1 - L) * (1 - kn); w[:, B['calf_l']] = wt * L * kn; w[:, B['calf_r']] = wt * (1 - L) * kn; w = W[o] * (1 - hs) + w * hs
         ids = np.arange(cnt, cnt + len(o)); cnt += len(o); nV.append(P); nW.append(w); nQ.append(np.stack([prev, np.roll(prev, -1), np.roll(ids, -1), ids], 1)); prev = ids
     V, W = np.concatenate(nV), np.concatenate(nW); sk = np.concatenate(nQ[1:]); body = nQ[1]; sk = sk if outward(V, body) else sk[:, ::-1]; Q = np.concatenate([Q, sk])
@@ -163,7 +176,7 @@ def cap(b, tile, low, off=.012, slot=ACC, tris=420, puff=0., top=0., cuff=.0, na
         for i in range(m + 1):
             el = np.pi / 2 - (np.pi / 2 - lo) * i / m; d = np.array([np.cos(el) * np.cos(t), np.sin(el), np.cos(el) * np.sin(t)]); h = b.skin.ray_cast(Vector(ce + d * .4), Vector(-d))[0]; r = np.linalg.norm(np.array(h) - ce) if h else .1
             if d[1] < .4 and abs(d[2]) > .75: r = min(r, rz + .006)      # ears are pressed flat
-            P[i, k] = ce + d * (r + off + puff * np.sin(np.pi * min(1, i / m * 1.05)) + (cuff if i >= m - 2 else 0)) + [0, top * np.cos(np.pi / 2 * i / m) ** 2, 0]
+            P[i, k] = ce + d * (r + off + puff * np.sin(np.pi * min(1, i / m * 1.05)) + (cuff if i >= m - 3 else 0)) + [0, top * np.cos(np.pi / 2 * i / m) ** 2, 0]
     if shape: P = shape(P, ce, th)
     Q = laplace(P.reshape(-1, 3), np.array([[i * n + j, (i + 1) * n + j, (i + 1) * n + (j + 1) % n, i * n + (j + 1) % n] for i in range(m) for j in range(n)]), 2, .3).reshape(P.shape); Q[0] = Q[0].mean(0); P = np.concatenate([Q, (Q[-1:] - ce) * [.93, 1, .93] + ce + [0, .004, 0]]); return solid(P, bw(P.shape[:2], **{bone: 1}), tile, slot, tris, name=name, uv=uv)
 def ball(c, r, tile, slot, tris, n=16, m=10, W=None, noise=0., uv=(0, 0, 1, 1), name='ball', sq=1.):
@@ -181,22 +194,27 @@ def tube(pts, r, tile, slot, tris, W, n=6, uv=(0, 0, 1, 1), flat=1., name='tube'
     P = pts[:, None] + r[:, None, None] * (np.cos(a)[None, :, None] * u[:, None] * flat + np.sin(a)[None, :, None] * w[:, None]); return solid(P, np.repeat(np.asarray(W)[:, None], n, 1), tile, slot, tris, uv=uv, name=name)
 def hit(T, o, d, far=.7):
     h = T.ray_cast(Vector(o + d * far), Vector(-d))[0]; return None if h is None else np.array(h)
+def on_cloth(c, P, k=5):
+    """what the cloth under each point hangs on, so that a strap goes where the coat goes"""
+    d, i = cKDTree(c.V).query(P, k); w = 1 / (d + 2e-3) ** 2; w /= w.sum(1, keepdims=True); return (np.asarray(c.W)[i] * w[..., None]).sum(1)
 def rucksack(b, coatp, tile='bag', slot=BAG, s=1.):
     J = b.J; T = bvh(coatp.V, coatp.F); y = J[B['spine_03'], 1] + .06; X = np.array([1., 0, 0]); back = min(hit(T, np.array([0, yy, 0]), -X)[0] for yy in (y - .15, y, y + .12)); c = np.array([back - .070 * s, y - .02, 0]); Wb = {'spine_03': .75, 'spine_02': .25}
     parts = [ball(c, (.088 * s, .225 * s, .150 * s), tile, slot, 330, 22, 14, Wb, .03, uv=(0, 0, 1, .7), sq=.55, name='bag'), ball(c + [-.082 * s, -.07 * s, 0], (.035 * s, .095 * s, .115 * s), tile, slot, 110, 16, 8, Wb, .02, uv=(0, .7, .6, 1), sq=.6, name='pocket')]
     for z in (.105, -.105):
         P = []
         for a in np.linspace(168, -38, 22):
-            d = np.array([np.cos(np.radians(a)), np.sin(np.radians(a)), 0]); o = np.array([J[B['spine_03'], 0], y, z * s + np.sign(z) * .035 * smooth(20, -38, a)]); h = hit(T, o, d); P.append(h + d * .008 if h is not None else o + d * .13)
-        P = np.array(P); P[1:-1] = (P[:-2] + P[1:-1] * 2 + P[2:]) / 4; parts.append(tube(P, .024 * s, tile, slot, 70, b.near_w(P, sel=b.torso), 6, flat=.25, uv=(.62, .72, 1, 1), name='strap'))
+            d = np.array([np.cos(np.radians(a)), np.sin(np.radians(a)), 0]); o = np.array([J[B['spine_03'], 0], y, z * s + np.sign(z) * .035 * smooth(20, -38, a)]); h = hit(T, o, d); P.append(h + d * .014 if h is not None else o + d * .13)
+        P = np.array(P); P[1:-1] = (P[:-2] + P[1:-1] * 2 + P[2:]) / 4; parts.append(tube(P, .023 * s, tile, slot, 120, on_cloth(coatp, P), 6, flat=.36, uv=(.62, .72, 1, 1), name='strap'))
     return parts
 def handbag(b, coatp, side=1, tile='bag', slot=BAG, size=(.14, .12, .05), drop=.0):
     J = b.J; T = bvh(coatp.V, coatp.F); hip = J[0, 1] + .05 - drop; hz = np.abs(coatp.V[(np.abs(coatp.V[:, 1] - hip) < .05) & (b.arm(coatp.W) < .3)][:, 2]).max(); c = np.array([.0, hip, side * (hz * .92 + size[2] + .012)]); sh = np.array([J[B['upperarm_l'], 0], J[B['upperarm_l'], 1] + .062, side * .115]); P = []
     for xo in (1, -1):
-        a = c + [xo * size[0] * .8, size[1] * .9, -side * .02]; seg = [a + (sh - a) * t for t in np.linspace(0, 1, 9)]
+        a = c + [xo * size[0] * .8, size[1] * .9, -side * .02]; seg = [a + (sh - a) * t + [xo * .062 * np.sin(np.pi * t ** 1.3), 0, 0] for t in np.linspace(0, 1, 14)]      # in front of the arm and behind it
         for i, q in enumerate(seg):
             ctr = np.array([0, q[1], 0]); d = q - ctr; l = np.linalg.norm(d); d /= l + 1e-9; h = hit(T, ctr, d, .8)
-            if h is not None and l < np.linalg.norm(h - ctr) + .008 < .3: seg[i] = h + d * .008
+            if h is not None and l < np.linalg.norm(h - ctr) + .014 < .3: seg[i] = h + d * .014
+            if q[1] > J[B['upperarm_l'], 1] - .06:                     # over the shoulder: on top of the cloth, not in it
+                g = hit(T, np.array([seg[i][0], J[B['spine_03'], 1], seg[i][2]]), np.array([0, 1., 0])); seg[i][1] = max(seg[i][1], g[1] + .012) if g is not None else seg[i][1]
         P += seg if xo == 1 else seg[::-1][1:]
-    P = np.array(P); t = smooth(c[1], sh[1], P[:, 1])[:, None]; W = bw((len(P),), pelvis=.7, spine_01=.3) * (1 - t) + b.near_w(P, sel=b.torso) * t
-    return [ball(c, size, tile, slot, 190, 16, 9, {'pelvis': .7, 'spine_01': .3}, .02, uv=(0, 0, 1, .7), sq=.5, name='handbag'), tube(P, .011, tile, slot, 80, W, 5, flat=.4, uv=(.62, .72, 1, 1), name='strap')]
+    P = np.array(P); P[1:-1] = (P[:-2] + P[1:-1] * 2 + P[2:]) / 4; t = smooth(c[1], sh[1], P[:, 1])[:, None]; W = bw((len(P),), pelvis=.7, spine_01=.3) * (1 - t) + on_cloth(coatp, P) * t
+    return [ball(c, size, tile, slot, 190, 16, 9, {'pelvis': .7, 'spine_01': .3}, .02, uv=(0, 0, 1, .7), sq=.5, name='handbag'), tube(P, .011, tile, slot, 150, W, 5, flat=.5, uv=(.62, .72, 1, 1), name='strap')]

@@ -1,6 +1,6 @@
 """Footway centre lines for pedestrians: the kerb line pushed outwards, kept clear of buildings. python3 tools/people_paths.py -> game/assets/people/paths.json.gz
 [[busy 0..100, closed 0/1, [x0,y0,dx,dy,...] dm], ...] ordered with the carriageway on the right-hand side."""
-import gzip, json, multiprocessing as mp, os, sys, numpy as np, shapely
+import gzip, hashlib, json, multiprocessing as mp, os, sys, numpy as np, shapely
 from shapely.geometry import Polygon, LineString, Point, box
 from shapely.ops import linemerge
 from shapely.strtree import STRtree
@@ -9,7 +9,18 @@ from people_busy import busy, shops
 routes = shapely.union_all([LineString(xy(r['line'])).simplify(2) for r in load('data/routes.json.gz')]); zone = routes.buffer(130, quad_segs=4)
 sys.path.insert(0, R + '/tools'); import ground_bake as GB; bake = GB.Bake(); CX = lambda v: int(np.floor(v / 250))
 cells = [tuple(map(int, c.split('_'))) for c in json.load(open(f'{R}/game/data/ground/index.json'))]; cells = [c for c in cells if zone.intersects(box(c[0] * 250, c[1] * 250, c[0] * 250 + 250, c[1] * 250 + 250))]
-def kerb(c): return bake.road((c[0] * 250 - 32, c[1] * 250 - 32, c[0] * 250 + 282, c[1] * 250 + 282))[0].intersection(box(c[0] * 250, c[1] * 250, c[0] * 250 + 250, c[1] * 250 + 250)).buffer(.02)
+def kerb0(c): return bake.road((c[0] * 250 - 32, c[1] * 250 - 32, c[0] * 250 + 282, c[1] * 250 + 282))[0].intersection(box(c[0] * 250, c[1] * 250, c[0] * 250 + 250, c[1] * 250 + 250)).buffer(.02)
+def kerb(c):                                                           # PEOPLE_KERBS=folder keeps each square's kerb for as long as the baked ground there and around it stays the same
+    d = os.environ.get('PEOPLE_KERBS')
+    if not d: return kerb0(c)
+    h = hashlib.sha1(SRC)
+    for i in range(-1, 2):
+        for k in range(-1, 2):
+            q = f'{R}/game/data/ground/{c[0] + i}_{c[1] + k}.bin.gz'; h.update(gzip.open(q).read() if os.path.exists(q) else b'-')
+    q = f'{d}/{c[0]}_{c[1]}_{h.hexdigest()}.wkb'
+    if os.path.exists(q): return shapely.from_wkb(open(q, 'rb').read())
+    g = kerb0(c); open(q + f'.{os.getpid()}', 'wb').write(shapely.to_wkb(g)); os.replace(q + f'.{os.getpid()}', q); return g
+SRC = b''.join(open(f'{R}/tools/{n}', 'rb').read() for n in sorted(os.listdir(R + '/tools')) if n.startswith('ground_') and n.endswith('.py'))
 with mp.get_context('fork').Pool(4) as pool: S = shapely.union_all(pool.map(kerb, cells, chunksize=4))      # the very kerb line the ground is baked with: bays, bus stops, patches and refuges
 B = [Polygon(xy(p[9])).buffer(0) for c in load('data/buildings.json.gz')['cells'].values() for b in c for p in b if p[0] < 25 and len(p[9]) > 5]
 for x, y in cells:                                                     # and the buildings as they stand in the game (Barnes is only there), and front walls, hedges and fences
@@ -33,12 +44,12 @@ for e in json.load(open(f'{R}/tools/survey/parked_rows.json'))['strips']:
     u = shapely.union_all([LineString([q[0], *p, q[-1]]), *stops]).difference(S.buffer(1.5, quad_segs=5)).difference(BU); STRIPS.append(u); INNER.append(inner); L = shapely.union_all([L.difference(inner), u])
 L = linemerge([g for g in L.geoms]) if L.geom_type != 'LineString' else L
 RAS = {}
-def wet(x, y):                                                         # last word to the baked ground: no line on the carriageway or over open water
+def wet(x, y):                                                         # last word to the baked ground: no line on the carriageway, along a bank or over open water
     c = (CX(x), CX(y))
     if c not in RAS:
         try: z = gzip.open(f'{R}/game/data/ground/{c[0]}_{c[1]}.bin.gz').read(); e = len(z) - int(np.frombuffer(z[:44], '<u4')[9]); RAS[c] = np.frombuffer(z[e - 250000:e], 'u1').reshape(500, 500)
         except FileNotFoundError: RAS[c] = None
-    r = RAS[c]; return r is not None and r[int((y - c[1] * 250) * 2), int((x - c[0] * 250) * 2)] in (0, 1, 20)
+    r = RAS[c]; return r is not None and r[int((y - c[1] * 250) * 2), int((x - c[0] * 250) * 2)] in (0, 1, 11, 20)
 def dry(g):
     n = max(2, int(g.length / .5)); q = shapely.get_coordinates(shapely.line_interpolate_point(g, np.linspace(0, g.length, n + 1))); w = [wet(*p) for p in q]
     if not any(w): return [g]

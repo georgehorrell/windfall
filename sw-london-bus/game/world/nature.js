@@ -11,8 +11,8 @@ import { create as createGarden } from './nature_garden.js';
 import { create as createSolid } from './nature_solid.js';
 import { N, RANGE, treeMaterial, treeDepth, farMaterial, farCore, farDepth } from './nature_mat.js';
 const CAP = [40, 90], FAR = 5200, A = 'assets/nature/';
-/* leaf colour of single trees, from dull straw to olive and brown: hue and saturation measured on crowns in photographs of 2 to 13 November (Hampton Hill, Hampton Court, Richmond). EVER: leaves that stay green */
-const HUE = SUMMER ? [[.70, .56, .60], [.60, .54, .60], [.68, .58, .52], [.80, .60, .54]] : [[.98, .80, 1.45], [.78, .72, 1.15], [1.1, .80, 1.35], [.62, .60, .92], [1.2, .92, 1.75], [.86, .82, 1.2], [.96, .66, .95]], GREEN = [.94, .94, .84], EVER = [[.86, .90, .95], [.74, .84, .82], [.8, .82, .9]], SX = SUMMER ? '_summer.webp' : '.webp';
+/* leaf colour of single trees, from dull straw to olive and brown: hue and saturation measured on crowns in photographs of 2 to 13 November (Hampton Hill, Hampton Court, Richmond). EVER: leaves that stay green. NEEDLE: conifers and cedars, darker and greyer (belt at R68 12,860 to 13,700) */
+const HUE = SUMMER ? [[.70, .56, .60], [.60, .54, .60], [.68, .58, .52], [.80, .60, .54]] : [[.98, .80, 1.45], [.78, .72, 1.15], [1.1, .80, 1.35], [.62, .60, .92], [1.2, .92, 1.75], [.86, .82, 1.2], [.96, .66, .95]], GREEN = [.94, .94, .84], EVER = [[.86, .90, .95], [.74, .84, .82], [.8, .82, .9]], NEEDLE = [[.80, .65, .80], [.70, .59, .72], [.77, .60, .82]], SX = SUMMER ? '_summer.webp' : '.webp';
 export async function create(ctx) {
   const root = new THREE.Group(); root.name = 'nature'; ctx.scene.add(root); root.matrixAutoUpdate = false;
   const [cards, bark, barkN, far, farN, bin, index] = await Promise.all([tex(A + 'cards' + SX, { repeat: false }), tex(A + 'bark.webp'), tex(A + 'bark_n.webp', { srgb: false }), tex(A + 'far' + SX, { repeat: false, aniso: 1 }), tex(A + 'far_n' + SX, { srgb: false, repeat: false, aniso: 1 }), gz(A + 'trees.bin.gz'), fetch('data/nature/index.json').then(r => r.json())]);
@@ -33,7 +33,7 @@ export async function create(ctx) {
   const cast = card(new THREE.MeshBasicMaterial(), 1500); cast.m.castShadow = true; cast.m.customDepthMaterial = farDepth(); cast.m.layers.set(3); cast.m.name = 'trees far shadow';
   /* ---- records */
   const PLUM = [.5, .19, 1.2];      // the purple-leaved plums on the central strip at Kew
-  const mk = (d, cx, cy) => d.t.map(t => { const x = cx * CELL + t[0] / 10, y = cy * CELL + t[1] / 10, S = sp[t[2]], r = rng(t[4] * 7919 + t[0] * 31 + t[1]), sc = t[3] / 100, b = t[5] / 256 * Math.PI * 2, k = t[5] >= 0 ? t[6] / 10 : 0, ever = t[2] === 10 || t[2] === 11 || t[2] === 14, C = ever && !SUMMER ? EVER : HUE, u = C[r() * C.length | 0], h = t[8] ? PLUM : SUMMER && ever ? GREEN : u, v = .84 + r() * .3, yaw = r() * 6.2832;
+  const mk = (d, cx, cy) => d.t.map(t => { const x = cx * CELL + t[0] / 10, y = cy * CELL + t[1] / 10, S = sp[t[2]], r = rng(t[4] * 7919 + t[0] * 31 + t[1]), sc = t[3] / 100, b = t[5] / 256 * Math.PI * 2, k = t[5] >= 0 ? t[6] / 10 : 0, ever = t[2] === 10 || t[2] === 11 || t[2] === 14, C = ever && !SUMMER ? t[2] === 11 ? EVER : NEEDLE : HUE, u = C[r() * C.length | 0], h = t[8] ? PLUM : SUMMER && ever ? GREEN : u, v = .84 + r() * .3, yaw = r() * 6.2832;
     const m = new THREE.Matrix4().makeRotationY(yaw); const W = (t[7] || 100) / 100, wx = sc * (.93 + r() * .14) * W; m.scale(new THREE.Vector3(wx, sc, wx)); const z = ctx.data.height(x, y) - .04; m.setPosition(x, z, -y);
     return { x, z, y: -y, s: t[2], sc, yaw, m: m.elements, ex: Math.cos(b) * k, ey: -Math.sin(b) * k, c: [h[0] * v, h[1] * v, h[2] * v, .85 + r() * .3 + 2 * Math.round(S.w * wx * 4)], w: S.w * W, h: S.h, d: 0, L: -1, P: -1, k: 1, fi: -1, o: false, wo: false }; });
   const data = (cx, cy) => { const k = cellKey(cx, cy); return have.has(k) ? once(`data/nature/${k}.json.gz`) : Promise.resolve(null); };

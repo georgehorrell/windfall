@@ -59,6 +59,34 @@ class Out:
                 for q in t: ix+=[m[a] for a in q]
         return np.array(vs,int).reshape(-1,8),np.array(ix,int)
 import net_manor_data as MANOR
+def even(D,reach=17.,sg=7.):
+    """the dashes of centre lines, moved sideways onto one even line: where the middle shifts, a painter's line swings over gently and no dash stands askew. In: [(a,b)], out the same in the same order"""
+    n=len(D)
+    if n<2: return D
+    E=np.array([p for d in D for p in d],float); H=E[1::2]-E[::2]; ln=np.hypot(*H.T); H=H/np.maximum(ln,1e-6)[:,None]; own=np.arange(2*n)//2
+    def on(e):                                                 # the dash that carries on from this end: near, ahead, hardly to the side, much the same way
+        i=e//2; u=H[i]*(1 if e%2 else -1); v=E-E[e]; al=v@u; la=np.abs(v@[-u[1],u[0]]); w=np.where(np.arange(2*n)%2==0,1,-1)*(H[own]@u)
+        ok=(al>-.5)&(al<8.)&(la<1.7)&(w>.8)&(own!=i); return int(np.argmin(np.where(ok,al+2*la,1e9))) if ok.any() else -1
+    nx=[on(e) for e in range(2*n)]; nx=[k if k>=0 and nx[k]==e else -1 for e,k in enumerate(nx)]; out=[]
+    for i in range(n):
+        m=(E[2*i]+E[2*i+1])/2; t=H[i]; X=[]; Y=[]; W=[]
+        def add(j,far):
+            for e in(2*j,2*j+1): v=E[e]-m; X.append(v@t); Y.append(t[0]*v[1]-t[1]*v[0]); W.append(math.exp(-(far/sg)**2/2)*max(.3,min(1,ln[j]/4)))
+        add(i,0); ends=[0,0]
+        for sd in(1,0):
+            e=2*i+sd; far=0.
+            for _ in range(12):
+                k=nx[e]
+                if k<0 or k//2==i: break
+                j=k//2; far=math.dist((E[2*j]+E[2*j+1])/2,m)
+                if far>reach: break
+                add(j,far); ends[sd]=1; e=k^1
+        if sum(ends)==0: out.append(D[i]); continue
+        X,Y,W=np.array(X),np.array(Y),np.sqrt(W); dg=2 if sum(ends)==2 and len(X)>=8 else 1
+        c=np.polyfit(X,Y,dg,w=W); q=[]
+        for x in(-ln[i]/2,ln[i]/2): y=float(np.polyval(c,x)); q.append((float(m[0]+t[0]*x-t[1]*y),float(m[1]+t[1]*x+t[0]*y)))
+        out.append(tuple(q))
+    return out
 def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
     x0,y0=cx*250,cy*250
     D=np.array(dr).reshape(-1,3)
@@ -111,6 +139,21 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
     RT=shapely.union_all([p for e,p in GP.along(GP.REDROUTE)]); shapely.prepare(RT)
     NOD=shapely.union_all([z for z in(CZ,RZ,*HZ) if not z.is_empty]); shapely.prepare(NOD)
     # ---- lines along each road
+    CL=[]; OL=shapely.union_all([p for _,p in GP.along(GP.ONELANE,5)]); shapely.prepare(OL)
+    def finish(a,b,of,on,wd,ow,r):
+        l_=LineString([a,b])
+        if on==4 and shapely.intersects(NOD,l_):       # a long dash stops at a crossing, a ring and a hatched area
+            l_=max(getattr(l_.difference(NOD),'geoms',[l_.difference(NOD)]),key=lambda z:z.length)
+            if l_.length<1: return
+            a,b=l_.coords[0],l_.coords[-1]
+        c=((a[0]+b[0])/2,(a[1]+b[1])/2)
+        if ow and shapely.contains_xy(NL,*c): return
+        if of==0 and shapely.contains_xy(MZ,*c): MID.append(LineString([a,b])); return
+        if o.own(*c) and not shapely.intersects(WZ,LineString([a,b])) and not shapely.contains_xy(CZ,*c) and not shapely.contains_xy(RZ,*c) and inS(*c):
+            if shapely.contains_xy(DB,*c):
+                q=.1/max(.01,math.dist(a,b)); w_=((a[1]-b[1])*q,(b[0]-a[0])*q); a,b=(1.15*a[0]-.15*b[0],1.15*a[1]-.15*b[1]),(1.15*b[0]-.15*a[0],1.15*b[1]-.15*a[1])
+                for v in(1,-1): o.seg(2,(a[0]+v*w_[0],a[1]+v*w_[1]),(b[0]+v*w_[0],b[1]+v*w_[1]),.1,WHITE,r)
+            else: o.seg(2,a,b,wd,WHITE,r)
     for i in near:
         id_,t,g,na,nb=s.links[i]; hw=s.hw[i]; w=width(t); L=g.length; ow=oneway(t)
         if hw in('service','track','pedestrian') or L<4: continue
@@ -121,7 +164,8 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
             return max(q)/2+.5 if len(q)>1 else 0
         a0,a1=trim(na,0),L-trim(nb,1)
         if a1-a0<2: continue
-        n,lw,back=split(t,1); 
+        n,lw,back=split(t,1)
+        if not ow and shapely.contains_xy(OL,*g.interpolate(.5,normalized=True).coords[0]): n=back=1      # the bus lane the map still has is gone: one broken line in the middle
         lines=[]                                                 # (offset, mark, gap, width, from, to)
         if not ow and w>=5.5:
             if main:
@@ -148,19 +192,8 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
                         if of==0 and WD.near.contains(Point(a)):
                             y=NW.middle(s.w,[a,b]); a,b=(a[0]+y[0][0],a[1]+y[0][1]),(b[0]+y[1][0],b[1]+y[1][1])
                             if HZ and any(z_.contains(Point((a[0]+b[0])/2,(a[1]+b[1])/2)) for z_ in HZ): continue
-                    l_=LineString([a,b])
-                    if on==4 and shapely.intersects(NOD,l_):       # a long dash stops at a crossing, a ring and a hatched area
-                        l_=max(getattr(l_.difference(NOD),'geoms',[l_.difference(NOD)]),key=lambda z:z.length)
-                        if l_.length<1: continue
-                        a,b=l_.coords[0],l_.coords[-1]
-                    c=((a[0]+b[0])/2,(a[1]+b[1])/2)
-                    if ow and shapely.contains_xy(NL,*c): continue
-                    if of==0 and shapely.contains_xy(MZ,*c): MID.append(LineString([a,b])); continue
-                    if o.own(*c) and not shapely.intersects(WZ,LineString([a,b])) and not shapely.contains_xy(CZ,*c) and not shapely.contains_xy(RZ,*c) and inS(*c):
-                        if shapely.contains_xy(DB,*c):
-                            q=.1/max(.01,math.dist(a,b)); w_=((a[1]-b[1])*q,(b[0]-a[0])*q); a,b=(1.15*a[0]-.15*b[0],1.15*a[1]-.15*b[1]),(1.15*b[0]-.15*a[0],1.15*b[1]-.15*a[1])
-                            for v in(1,-1): o.seg(2,(a[0]+v*w_[0],a[1]+v*w_[1]),(b[0]+v*w_[0],b[1]+v*w_[1]),.1,WHITE,r)
-                        else: o.seg(2,a,b,wd,WHITE,r)
+                    if on in(1,4) and hw in MAINHW: CL.append((a,b,of,on,wd,ow,r))               # drawn below, once the whole line is known
+                    else: finish(a,b,of,on,wd,ow,r)
         # roundels, arrows, patches, covers
         lim=str(t.get('maxspeed','20 mph'))
         if main and lim.startswith('20') and L>45 and hsh(id_,9)<.22 and not any(math.hypot(g.centroid.x-x,g.centroid.y-y)<110 for x,y in M20):
@@ -191,6 +224,9 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
         if main and rn(3)<.75:                                 # the joint where two widths of surfacing meet
             n_=int(L/5); of=.35 if rn(4)<.5 else -.4
             for j in range(n_): o.seg(1,pt(g,j*5,of+.05*math.sin(j*1.7)),pt(g,j*5+5,of+.05*math.sin(j*1.7+1.7)),.035,TAR,90)
+    for k_ in(1,4):
+        C_=[q for q in CL if q[3]==k_]
+        for (a,b),q in zip(even(even([q[:2] for q in C_])),C_): finish(a,b,*q[2:])
     # ---- marked bays, and the hatching that leads up to a refuge
     sv=s.w.sv; DP=sv.DEPTH; BY=[]
     def path(ps,wd,col,r=190,on=0,gap=0):
@@ -493,6 +529,14 @@ def places(o,MID,path,S,poles,CG):
             if abs(w0-w1)<.4 and w0<13:
                 h=math.atan2(q[1]-p[1],q[0]-p[0]); c=((p[0]+q[0])/2,(p[1]+q[1])/2); C=lambda e,f:(c[0]+math.sin(h)*e+math.cos(h)*f,c[1]-math.cos(h)*e+math.sin(h)*f)
                 if o.own(*c): cycle(lambda z,y_:fseg(C(*z),C(*y_),.07))
+    for id,a,b,W_ in GP.LANES:
+        l=LN(id)
+        if not near(l,a,b): continue
+        for P_,on,gap in W_:
+            u=P_[0][0]; O_=lambda u:np.interp(u,[p[0] for p in P_],[p[1] for p in P_])
+            while u<P_[-1][0]-.3:
+                e=min(P_[-1][0],u+on); p,q=pt(l,u,O_(u)),pt(l,e,O_(e)); u=e+gap
+                if o.own((p[0]+q[0])/2,(p[1]+q[1])/2): o.seg(2,p,q,.1,WHITE,190)
     for id,u,of,what,*z in GP.MARKS:
         x,y,h=pth(LN(id),u,of)
         if what=='20': roundel(o,x,y,h) if o.own(x,y) else 0
