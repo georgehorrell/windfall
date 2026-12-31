@@ -23,7 +23,7 @@ await steps(260); await pic('4faded');
 if (by === 'touch') await tap('[data-btn=right]'); else await press('right'); await steps(20); await pic('5cab');
 for (const n of ['chase', 'road', 'seat']) { if (by === 'touch') await tap('[data-btn=right]'); else await press('right'); await steps(20); if (n !== 'chase' || size === 'phone') await pic('6' + n); }
 if (by === 'touch') await tap('[data-btn=right]'); else await press('right'); await steps(5);
-if (a.includes('--ask')) { await p.evaluate(() => window.__bus.mods.script.force('schoolrun')); await until(() => !!document.querySelector('.h-dialog.on'), 12000); await steps(60); await pic('7ask'); await until(() => !!document.querySelector('.d-choice.chosen'), 900); await pic('8chosen'); await until(() => !document.querySelector('.h-dialog.on'), 900); }
+if (a.includes('--ask')) { await p.evaluate(() => window.__bus.mods.script.force('schoolrun')); await until(() => window.__bus.mods.script.encounter?.phase === 'ask', 12000); await steps(60); await pic('7talk'); await until(() => !window.__bus.mods.script.encounter, 1800); }
 if (by === 'touch') await tap('[data-btn=menu]'); else await press('menu'); await p.waitForTimeout(400); await pic('9pause');
 if (a.includes('--here')) { if (by === 'touch') await tap('[data-f=here]'); else { await press('down'); await press('A'); } await until(() => window.__bus.phase === 'drive' && !window.__bus.hold && !window.__bus.state.watch); await p.waitForTimeout(500); await steps(30); await pic('10drive'); }
 else { if (by === 'touch') await tap('[data-f=end]'); else { await press('down'); await press('down'); await press('mright'); await press('A'); } await p.waitForTimeout(400); await steps(20); await pic('10title'); }

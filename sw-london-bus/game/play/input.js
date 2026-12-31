@@ -1,5 +1,5 @@
 // Gamepad (standard mapping, Backbone first), touch and keyboard, all reduced to `axes` and named buttons.
-// Buttons go first to `captures` (menus, dialogue); anything not taken there becomes a `button` event for the bus.
+// Buttons go first to `captures` (menus); anything not taken there becomes a `button` event for the bus.
 import { clamp, damp } from '../core/geo.js';
 import { el, icon, initSettings } from './ui-kit.js';
 
@@ -50,13 +50,12 @@ export async function create(ctx) {
     for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, up);
     return b;
   };
-  const extra = el('div', { class: 't-extra' }, btn('B', 'handbrake', 'Handbrake', 'wide'), btn('X', 'kneel', 'Kneel', 'wide'), btn('up', 'wipers', 'Wipers', 'wide'), btn('down', 'lights', 'Lights', 'wide'));
+  const extra = el('div', { class: 't-extra' }, btn('right', 'camera', 'View', 'wide'), btn('B', 'handbrake', 'Handbrake', 'wide'), btn('X', 'kneel', 'Kneel', 'wide'), btn('up', 'wipers', 'Wipers', 'wide'), btn('down', 'lights', 'Lights', 'wide'));
   const more = el('div', { class: 'tb t-more', role: 'button', 'aria-label': 'More controls' }, icon('more'));
   more.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); touched(e); layer.classList.toggle('extra'); });
   layer.append(look, steerZone, pedalZone,
-    el('div', { class: 't-left' }, btn('LB', 'left', 'Indicate left'), btn('RB', 'right', 'Indicate right')),
-    el('div', { class: 't-right' }, btn('Y', 'horn', 'Horn'), btn('A', 'doors', 'Doors', 'wide t-doors')),
-    el('div', { class: 't-top' }, more, btn('right', 'camera', 'Change camera'), btn('menu', 'pause', 'Pause')), extra);
+    el('div', { class: 't-right' }, btn('A', 'doors', 'Doors', 'wide t-doors'), btn('Y', 'horn', 'Horn')),
+    el('div', { class: 't-top' }, more, btn('menu', 'pause', 'Pause')), extra);
   root.append(layer);
   const touched = e => { if (e.pointerType !== 'mouse') setDevice('touch'); };
   const zone = (z, start, move, end) => {
@@ -86,6 +85,8 @@ export async function create(ctx) {
   addEventListener('pointerdown', touched, true);
   for (const t of ['gesturestart', 'contextmenu', 'dblclick']) addEventListener(t, e => e.preventDefault(), { passive: false });
   addEventListener('touchmove', e => { if (!e.target.closest || !e.target.closest('.scroll')) e.preventDefault(); }, { passive: false });
+  /* a phone, whether held or in a controller: the display keeps to what is needed to drive (ui.css, data-compact) */
+  const small = matchMedia('(max-height:520px)'), compact = () => body.toggleAttribute('data-compact', small.matches || body.dataset.device === 'touch'); small.addEventListener('change', compact); ctx.on('device', compact); compact();
   setDevice(ctx.q.get('device') || (matchMedia('(pointer: coarse)').matches ? 'touch' : 'key'));
 
   /* ---------- gamepad ---------- */

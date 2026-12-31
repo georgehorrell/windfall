@@ -1,25 +1,26 @@
 /* Encounters as data. script.js runs them.
-   at: 'stop' (dialogue once the doors are open), 'road' (something blocks the lane; `told` is the version used at a stop when nothing can be staged), 'radio' (control, answered at the next standstill).
+   at: 'stop' (once the doors are open), 'road' (something blocks the lane; `told` is the version used at a stop when nothing can be staged), 'radio' (control, answered at the next standstill).
    ahead: a stop that must still be to come. horn: the choice that sounding the horn makes.
    area: tags from script.js AREA, omit for anywhere. hours [from,to] on a 24 h clock (to may pass 24). weather, match (true only / false never), needs (a flag set earlier), cool (shifts before it returns).
-   Node: [who, text, [choices]]. Choice: c(label, mood, score, seconds lost, replies, extra). The LAST choice is what happens if the driver says nothing.
+   Node: [who, text, [choices]]. Choice: c(label, mood, score, seconds lost, replies, extra). One is picked by script.js, never by the player; its label is what the driver says.
    extra: go (next node), set / clear (flag kept between shifts), echo {in: stops later, say, mood, score}, mail (control's radio message at the start of a later shift), note (what the supervisor writes).
    Voice: believable if overheard on a real bus. Short, plain, usually unfinished; people react to what happened and nobody is being clever. A note is a supervisor's plain record. */
 const c = (label, mood, score, time, say, x) => ({ label, fx: { mood, score, time }, say: say.map(r => { const i = r.indexOf('|'); return [r.slice(0, i).trim(), r.slice(i + 1).trim()]; }), ...x });
+const a = (label, mood, score, time, say, x) => c(label, mood, score, time, say, { ...x, act: true });      // something the driver does, not says: the label is never shown
 
 export const ENCOUNTERS = [
 /* ---- the starting list ---- */
 { id: 'parakeets', star: true, at: 'stop', area: ['court', 'hampton', 'hamptonhill', 'lab', 'lock', 'richmond'], hours: [7, 17], w: 1.2, actor: 'parakeets', sfx: 'parakeets',
   start: ['Woman by the doors', 'There\'s a bird in here. One of those green ones.', [
-    c('Open all the doors and wait', 4, 40, 15, ['Man further back| Mind your head.', 'Woman by the doors| It\'s out. It\'s gone.'], { free: true, note: 'A parakeet got on. Opened the doors until it left.' }),
-    c('Leave it, it\'ll find its way out', 6, 30, 0, ['Woman by the doors| It\'s just sat on the rail.'], { echo: { in: 2, say: ['Woman by the doors| That bird\'s gone, by the way.'], mood: 3 }, note: 'A parakeet got on and was left alone. It got off again.' }),
-    c('Ask everyone to sit still', 5, 20, 5, ['Man further back| It\'s right above you.', 'Woman by the doors| I know. I\'m not moving.'], { note: 'A parakeet got on. Kept everyone in their seats.' })]] },
+    a('Open all the doors and wait', 4, 40, 15, ['Man further back| Mind your head.', 'Woman by the doors| It\'s out. It\'s gone.'], { free: true, note: 'A parakeet got on. Opened the doors until it left.' }),
+    a('Leave it, it\'ll find its way out', 6, 30, 0, ['Woman by the doors| It\'s just sat on the rail.'], { echo: { in: 2, say: ['Woman by the doors| That bird\'s gone, by the way.'], mood: 3 }, note: 'A parakeet got on and was left alone. It got off again.' }),
+    a('Ask everyone to sit still', 5, 20, 5, ['Man further back| It\'s right above you.', 'Woman by the doors| I know. I\'m not moving.'], { note: 'A parakeet got on. Kept everyone in their seats.' })]] },
 
 { id: 'stag', star: true, at: 'road', kind: 'stag', area: ['court', 'hampton', 'hamptonhill', 'lab'], w: 1.4, cool: 3, sfx: 'stag', horn: 1,
   start: ['Stag', 'A stag is standing in the road.', [
-    c('Stop and wait', 5, 60, 25, ['Woman by the window| Is that a deer?', 'Man beside her| He\'s not moving, is he.', 'Woman by the window| There he goes.'], { note: 'Waited for a stag to clear the road.' }),
-    c('One short toot', -4, -20, 35, ['Man in a waxed jacket| Don\'t do that, he\'ll go for you.', 'Man in a waxed jacket| Oh. He\'s going.'], { note: 'Used the horn on a stag. Please don\'t, they can charge.' }),
-    c('Tell control', 3, 30, 30, ['Control| Received. Don\'t try and get past it.', 'Control| Give me a shout when you\'re moving.'], { note: 'Reported a stag in the road and waited.' })]],
+    a('Stop and wait', 5, 60, 25, ['Woman by the window| Is that a deer?', 'Man beside her| He\'s not moving, is he.', 'Woman by the window| There he goes.'], { note: 'Waited for a stag to clear the road.' }),
+    a('One short toot', -4, -20, 35, ['Man in a waxed jacket| Don\'t do that, he\'ll go for you.', 'Man in a waxed jacket| Oh. He\'s going.'], { note: 'Used the horn on a stag. Please don\'t, they can charge.' }),
+    a('Tell control', 3, 30, 30, ['Control| Received. Don\'t try and get past it.', 'Control| Give me a shout when you\'re moving.'], { note: 'Reported a stag in the road and waited.' })]],
   told: ['Man in a waxed jacket', 'There\'s a stag in the road up there. Just so you know.', [
     c('Thanks. I\'ll give him a minute', 4, 40, 15, ['Man in a waxed jacket| Yeah, I would.'], { note: 'Was warned about a stag and held back.' }),
     c('Is he moving?', 3, 20, 8, ['Man in a waxed jacket| Not when I went past.'], { note: 'Was warned about a stag in the road.' })]] },
@@ -64,18 +65,18 @@ export const ENCOUNTERS = [
 
 { id: 'satnav', star: true, at: 'road', kind: 'lorry', area: ['kingston', 'kew', 'twick', 'richmond', 'stadium', 'sheen', 'surbiton', 'fulwell'], w: 1.2, cool: 3, horn: 2,
   start: ['Lorry driver', 'Sorry. I can\'t get through there. Sat-nav sent me this way.', [
-    c('Help him back it out', 5, 80, 35, ['You| Keep coming. Left a bit. Whoa, whoa, stop.', 'Lorry driver| Cheers, driver.'], { note: 'Helped a lorry driver reverse out of the way.' }),
-    c('Tell control and wait', 1, 40, 40, ['Control| Received. Stay where you are, I\'ll let the others know.'], { note: 'Reported a lorry blocking the road.' }),
-    c('Toot', -4, -10, 40, ['Lorry driver| I\'m trying! Give me a minute!'], { note: 'Hooted at a lorry that was stuck.' })]],
+    a('Help him back it out', 5, 80, 35, ['You| Keep coming. Left a bit. Whoa, whoa, stop.', 'Lorry driver| Cheers, driver.'], { note: 'Helped a lorry driver reverse out of the way.' }),
+    a('Tell control and wait', 1, 40, 40, ['Control| Received. Stay where you are, I\'ll let the others know.'], { note: 'Reported a lorry blocking the road.' }),
+    a('Toot', -4, -10, 40, ['Lorry driver| I\'m trying! Give me a minute!'], { note: 'Hooted at a lorry that was stuck.' })]],
   told: ['Lorry driver, on foot', 'Can I get a lorry through this way? It\'s fourteen foot.', [
     c('Not under the bridge, no', 6, 60, 15, ['Lorry driver, on foot| So which way do I go?', 'You| Back to the main road, and follow the signs.'], { note: 'Turned a lorry round before it reached the low bridge.' }),
     c('Where are you trying to get to?', 4, 20, 8, ['Lorry driver, on foot| Woking.', 'Woman by the doors| You want the A316 for that.'], { note: 'Gave directions to a lost lorry driver.' })]] },
 
 { id: 'swan', star: true, at: 'road', kind: 'swan', area: ['bridge'], w: 4, cool: 2, horn: 1,
   start: ['Swan', 'A swan has sat down in the middle of the bridge.', [
-    c('Wait', 5, 60, 25, ['Woman by the window| What\'s going on?', 'Man beside her| There\'s a swan.', 'Woman by the window| It\'s getting up. There.'], { note: 'Waited for a swan on Richmond Bridge.' }),
-    c('Toot', -5, -30, 40, ['Boy by the window| It\'s coming over here!', 'Man beside her| Don\'t beep at it.'], { note: 'Used the horn on a swan. Please don\'t.' }),
-    c('Get someone to shoo it', 7, 40, 20, ['Man by the doors| I\'m not going near that.', 'Woman with a bike| Go on. Off you go. Shoo.', 'Man by the doors| She\'s done it. Fair play.'], { note: 'A cyclist moved a swan off Richmond Bridge.' })]],
+    a('Wait', 5, 60, 25, ['Woman by the window| What\'s going on?', 'Man beside her| There\'s a swan.', 'Woman by the window| It\'s getting up. There.'], { note: 'Waited for a swan on Richmond Bridge.' }),
+    a('Toot', -5, -30, 40, ['Boy by the window| It\'s coming over here!', 'Man beside her| Don\'t beep at it.'], { note: 'Used the horn on a swan. Please don\'t.' }),
+    a('Get someone to shoo it', 7, 40, 20, ['Man by the doors| I\'m not going near that.', 'Woman with a bike| Go on. Off you go. Shoo.', 'Man by the doors| She\'s done it. Fair play.'], { note: 'A cyclist moved a swan off Richmond Bridge.' })]],
   told: ['Cyclist', 'There\'s a swan in the road, up on the bridge.', [
     c('Is it moving?', 4, 30, 8, ['Cyclist| Not really, no.'], { note: 'Was warned about a swan on the bridge.' }),
     c('Thanks. I\'ll tell control.', 5, 30, 5, ['Control| Received. I\'ll put that out.'], { note: 'Reported a swan on the bridge.' })]] },
@@ -83,7 +84,7 @@ export const ENCOUNTERS = [
 { id: 'schoolrun', star: true, at: 'road', kind: 'parked', area: ['marble', 'lock', 'strawberry', 'teddington', 'kingston', 'ham', 'hampton', 'sheen'], hours: [8, 16.5], w: 1.3, cool: 2, horn: 1,
   start: ['Woman in a parked car', 'I\'ll be two minutes! I\'m just getting my daughter!', [
     c('All right. Two minutes.', 3, 50, 15, ['Man at the front| She can\'t park there.', 'Woman in a parked car| Sorry! Sorry, I\'m going!'], { note: 'Waited for a car blocking the road at a school.' }),
-    c('Toot', -2, 0, 10, ['Woman in a parked car| All right, all right! Calm down!'], { note: 'Hooted at a parked car outside a school.' }),
+    a('Toot', -2, 0, 10, ['Woman in a parked car| All right, all right! Calm down!'], { note: 'Hooted at a parked car outside a school.' }),
     c('You\'re blocking the bus', 6, 50, 18, ['Woman in a parked car| I know, I know. She\'s just coming.'], { set: 'parent', note: 'Told a woman she was parked in the way of the bus.' })]],
   told: ['Lollipop lady', 'They\'re all over the zigzags again. Go steady.', [
     c('I\'ll pull up behind them', 5, 50, 10, ['Lollipop lady| Thank you. They might shift for you.'], { note: 'Helped clear the zigzags outside a school.' }),
@@ -98,7 +99,7 @@ export const ENCOUNTERS = [
   start: ['Man in a ruff', 'Evening. Do you still stop by the church?', [
     c('We do. Have you got a pass?', 6, 60, 8, ['Man in a ruff| Yes. I\'ve had it a while.'], { go: 'two', note: 'Picked up a man in a ruff at Hampton Court. He had a valid pass.' }),
     c('Come on. Mind the step.', 6, 50, 4, ['Man in a ruff| Thank you. It used to be higher.'], { set: 'ghost', echo: { in: 1, say: ['Woman by the window| Where\'s that man gone? The one in the ruff.', 'Man beside her| He didn\'t get off.'], mood: 2 }, note: 'Picked up a man in a ruff. Nobody saw him get off.' }),
-    c('Shut the doors', -3, -10, 0, ['Woman by the doors| Aren\'t you letting him on?', 'Woman by the doors| Oh. He\'s gone.'], { stay: 'gone', note: 'Shut the doors on a man in a ruff.' })]],
+    a('Shut the doors', -3, -10, 0, ['Woman by the doors| Aren\'t you letting him on?', 'Woman by the doors| Oh. He\'s gone.'], { stay: 'gone', note: 'Shut the doors on a man in a ruff.' })]],
   two: ['Man in a ruff', 'There. It should still work.', [
     c('It does. Sit down.', 6, 40, 5, ['Woman by the doors| It\'s cold down here all of a sudden.'], { set: 'ghost', echo: { in: 1, say: ['Woman by the window| Where\'s that man gone? The one in the ruff.', 'Man beside her| He didn\'t get off.'], mood: 2 } }),
     c('That photo\'s not very clear', 7, 50, 10, ['Man in a ruff| No. They never come out.'], { set: 'ghost', echo: { in: 1, say: ['Woman by the window| There was a man sat there a minute ago.'], mood: 2 } })]] },
@@ -107,12 +108,6 @@ export const ENCOUNTERS = [
   start: ['Man in a ruff', 'Evening. Same again, please. I\'ve got the pass.', [
     c('You got off quietly last time', 6, 50, 8, ['Man in a ruff| Did I? Sorry. I do that.'], { clear: 'ghost', note: 'The man in the ruff was back. His pass is still valid.' }),
     c('Go on, then', 5, 50, 4, ['Man in a ruff| Thank you, driver.', 'Girl| Mum, who\'s he talking to?'], { clear: 'ghost', note: 'The man in the ruff was back. His pass is still valid.' })]] },
-
-{ id: 'regulate', star: true, at: 'radio', area: null, w: 1.3, cool: 3,
-  start: ['Control', 'Driver, you\'re catching up the one in front. Hold there a minute for me, please.', [
-    c('Tell the passengers, and say sorry', 4, 70, 40, ['You| Sorry, everyone. We\'ve been told to wait here for a minute.', 'Man near the back| For God\'s sake.', 'Control| Thanks, driver. You can go now.'], { note: 'Held to regulate the service and told the passengers why.' }),
-    c('OK, control. Holding here.', 6, 50, 40, ['Woman by the window| Why have we stopped?', 'Man beside her| Dunno. Waiting for time, I think.', 'Control| That\'s fine, driver. Carry on.'], { note: 'Held to regulate the service.' }),
-    c('Sorry, control, you\'re breaking up', 5, -40, 0, ['Control| I can hear you fine, driver.'], { mail: 'Control| Driver, we\'ve had your radio looked at. There\'s nothing wrong with it.', note: 'Didn\'t hold when asked. Said it was the radio.' })]] },
 
 /* ---- first milestone neighbours ---- */
 { id: 'paddle', at: 'stop', area: ['lock', 'strawberry', 'twick', 'kingston'], hours: [8, 18], w: 1.4, actor: 'paddleboarder',
@@ -199,15 +194,15 @@ export const ENCOUNTERS = [
 
 { id: 'umbrella', at: 'radio', w: 1.2, cool: 4,
   start: ['Control', 'Driver, a lady\'s left an umbrella on your bus. Black one. Can you have a look?', [
-    c('Look under the seats', 3, 60, 15, ['You| I\'ve got three here.', 'Control| Right. Hand them all in when you finish, please.'], { note: 'Found three umbrellas. All handed in.' }),
-    c('Ask the passengers', 5, 40, 10, ['You| Has anyone seen a black umbrella?', 'Girl at the back| There\'s one here.', 'Control| That\'ll be it. I\'ll let her know.'], { note: 'Found a lost umbrella.' }),
+    a('Look under the seats', 3, 60, 15, ['You| I\'ve got three here.', 'Control| Right. Hand them all in when you finish, please.'], { note: 'Found three umbrellas. All handed in.' }),
+    a('Ask the passengers', 5, 40, 10, ['You| Has anyone seen a black umbrella?', 'Girl at the back| There\'s one here.', 'Control| That\'ll be it. I\'ll let her know.'], { note: 'Found a lost umbrella.' }),
     c('I can\'t see it from here', 4, -20, 0, ['Control| OK. Have a look when you finish.'], { note: 'Was asked to look for an umbrella at the end of the shift.' })]] },
 
 { id: 'standoff', at: 'road', kind: 'bus', area: ['lock', 'teddington', 'strawberry', 'twick', 'ham', 'hampton', 'kingston', 'surbiton', 'sheen'], w: 1, cool: 3, horn: 2,
   start: ['Woman at the front', 'There\'s another bus coming. You won\'t both fit through there.', [
-    c('Wave him through', 4, 60, 18, ['Woman at the front| Ooh, that\'s tight.', 'Man at the front| He\'s through.'], { note: 'Gave way to another bus in a narrow road.' }),
-    c('Go, and wave thanks', 5, 50, 6, ['Man at the front| You\'re all right this side. Plenty of room.'], { note: 'Got past another bus in a narrow road.' }),
-    c('Toot', -2, -10, 12, ['Schoolboy| Why are we beeping?', 'Woman at the front| He\'s backing up.'], { note: 'Hooted at another bus in a narrow road.' })]],
+    a('Wave him through', 4, 60, 18, ['Woman at the front| Ooh, that\'s tight.', 'Man at the front| He\'s through.'], { note: 'Gave way to another bus in a narrow road.' }),
+    a('Go, and wave thanks', 5, 50, 6, ['Man at the front| You\'re all right this side. Plenty of room.'], { note: 'Got past another bus in a narrow road.' }),
+    a('Toot', -2, -10, 12, ['Schoolboy| Why are we beeping?', 'Woman at the front| He\'s backing up.'], { note: 'Hooted at another bus in a narrow road.' })]],
   told: ['Driver of the bus behind', 'I\'m right behind you. Do you want me to go in front?', [
     c('Yeah, you go', 6, 40, 8, ['Driver of the bus behind| All right. I\'ll take the next few stops.'], { note: 'Agreed with the driver behind to swap places.' }),
     c('No, I\'m just off', 7, 50, 4, ['Driver of the bus behind| OK. I\'ll give you a minute.'], { note: 'Spoke to the driver behind about the gap.' })]] },
@@ -237,7 +232,7 @@ export const ENCOUNTERS = [
 
 { id: 'mute', at: 'stop', hours: [8, 19], w: 1.1, cool: 3, actor: 'commuter',
   start: ['Man on a video call', 'Sorry, can everyone keep it down? I\'m in a meeting.', [
-    c('Make the announcements anyway', 7, 30, 4, ['You| Move down inside the bus, please.', 'Man on a video call| No, no, I\'m on a bus. Sorry. Go on.'], { note: 'A passenger asked for quiet during a video call.' }),
+    a('Make the announcements anyway', 7, 30, 4, ['You| Move down inside the bus, please.', 'Man on a video call| No, no, I\'m on a bus. Sorry. Go on.'], { note: 'A passenger asked for quiet during a video call.' }),
     c('Who\'s it with?', 8, 40, 10, ['Man on a video call| The Frankfurt office.', 'Voice on the laptop| Hello! Is that the driver?'], { set: 'klaus', note: 'Said hello to somebody\'s meeting in Frankfurt.' }),
     c('It\'s a bus, I can\'t do that', 3, 40, 2, ['Woman opposite| You\'re the only one talking.'], { note: 'A passenger asked for quiet during a video call.' })]] },
 
@@ -347,7 +342,7 @@ export const ENCOUNTERS = [
 { id: 'henry', at: 'stop', area: ['court', 'hampton'], hours: [9, 19], w: 1.6, cool: 3, actor: 'henry',
   start: ['Man dressed as Henry the Eighth', 'Are we all right to get on like this? We\'ve only just finished at the palace.', [
     c('Course. Good day?', 6, 50, 6, ['Man dressed as Henry the Eighth| Long. Three school trips.'], { note: 'Picked up two actors from Hampton Court Palace.' }),
-    c('Lower the step for him', 8, 60, 8, ['Man dressed as Henry the Eighth| Cheers. I can\'t bend in this.'], { note: 'Lowered the bus for a man in a heavy costume.' }),
+    a('Lower the step for him', 8, 60, 8, ['Man dressed as Henry the Eighth| Cheers. I can\'t bend in this.'], { note: 'Lowered the bus for a man in a heavy costume.' }),
     c('As long as you tap in', 5, 50, 5, ['Man dressed as Henry the Eighth| Yeah, hang on. It\'s in here somewhere.'], { note: 'Picked up two actors from Hampton Court Palace.' })]] },
 
 { id: 'oneway', at: 'stop', area: ['kingston'], w: 2, cool: 3, actor: 'man',
@@ -376,9 +371,9 @@ export const ENCOUNTERS = [
 
 { id: 'hounds', at: 'road', kind: 'deer', area: ['ham', 'court', 'hamptonhill', 'lab', 'sheen'], w: 1.1, cool: 4, horn: 1,
   start: ['Woman at the front', 'They\'re all coming across. Look at them all.', [
-    c('Wait for all of them', 6, 60, 25, ['Boy by the window| Six, seven... there\'s another one.', 'Woman at the front| Is that it? I think that\'s it.'], { note: 'Waited for a herd of deer to cross.' }),
-    c('Toot', -5, -30, 35, ['Man in a waxed jacket| No, don\'t. You\'ll scatter them.'], { note: 'Used the horn on a herd of deer. Please don\'t.' }),
-    c('Dip the lights and wait', 5, 70, 22, ['Woman by the window| Look at the little one.'], { note: 'Dipped the lights and waited for a herd of deer.' })]],
+    a('Wait for all of them', 6, 60, 25, ['Boy by the window| Six, seven... there\'s another one.', 'Woman at the front| Is that it? I think that\'s it.'], { note: 'Waited for a herd of deer to cross.' }),
+    a('Toot', -5, -30, 35, ['Man in a waxed jacket| No, don\'t. You\'ll scatter them.'], { note: 'Used the horn on a herd of deer. Please don\'t.' }),
+    a('Dip the lights and wait', 5, 70, 22, ['Woman by the window| Look at the little one.'], { note: 'Dipped the lights and waited for a herd of deer.' })]],
   told: ['Park ranger', 'There\'s deer out on the road. Take it slowly, please.', [
     c('How many?', 7, 50, 5, ['Park ranger| About thirty. Somebody left a gate open.'], { note: 'Was warned about deer on the road.' }),
     c('Will do. Thanks.', 5, 50, 4, ['Park ranger| Lovely. Ta.'], { note: 'Was warned about deer on the road.' })]] },
@@ -409,6 +404,6 @@ export const ENCOUNTERS = [
 
 { id: 'fogman', at: 'stop', weather: ['fog'], w: 2.5, cool: 3, actor: 'man',
   start: ['Man in a woolly hat', 'What number is this? I couldn\'t see the front.', [
-    c('Tell him the number', 7, 50, 5, ['Man in a woolly hat| Oh, good. That\'s the one.'], { note: 'Told a passenger the bus number in the fog.' }),
+    a('Tell him the number', 7, 50, 5, ['Man in a woolly hat| Oh, good. That\'s the one.'], { note: 'Told a passenger the bus number in the fog.' }),
     c('I can\'t see much myself', 8, 50, 6, ['Man in a woolly hat| No. It\'s even worse by the river.'], { note: 'Drove in thick fog.' })]] },
 ];

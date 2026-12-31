@@ -77,7 +77,7 @@ export async function create(ctx) {
   on('offroute', d => { if (d.on !== false && once('off', 5)) play('squelch', { to: 'cab', g: .35 }); }); on('stop:missed', () => { mix && mix.gasp(.8); play('bell', { to: 'cab', g: .4, in: .4 }); play('bell', { to: 'cab', g: .4, in: .75 }); });
   on('stop:arrive', () => { play('creak1', { to: 'cab', g: .10 }); }); on('doors:open', () => mix && mix.gasp(.12)); on('doors:closed', () => play('thump1', { g: .16 }));
   on('score', d => { if (live() && !ctx.state.watch && Math.abs(d.delta || 0) >= 5 && once('score', 1.2)) play(d.tone === 'bad' ? 'bad' : 'good', { to: 'ui', g: d.tone === 'bad' ? .22 : .17 }); });
-  on('recover', () => play('uiBack', { to: 'ui', g: .6 })); on('toast', () => { if (once('toast', .8)) play('uiMove', { to: 'ui', g: .6 }); }); on('dialog', () => play('uiOk', { to: 'ui', g: .4 })); on('dialog:choice', () => play('uiMove', { to: 'ui', g: .8 }));
+  on('recover', () => play('uiBack', { to: 'ui', g: .6 })); on('toast', () => { if (once('toast', .8)) play('uiMove', { to: 'ui', g: .6 }); });
   on('button', d => { if (live() && /^(up|down|LB|RB|X)$/.test(d.name)) play('click', { to: 'cab', g: .4 }); });
   const SFX = {
     parakeets() { for (let i = 0; i < 9; i++) play('parakeet' + (i % 3), { to: inside() ? 'cab' : 'town', g: .30 + .15 * R(), vary: .12, in: i * .34 + R() * .25, pan: R() * 1.6 - .8 }); }, stag: () => play('stag', { to: 'town', g: 1, must: 1 }), choir: () => play('choir', { to: 'cab', g: .6, must: 1 }), rugby: () => play('rugby', { to: 'town', g: .8, must: 1 }),
@@ -89,7 +89,6 @@ export async function create(ctx) {
 
   // lines: the script and control emit `say`, the HUD writes them, we speak them
   ctx.on('say', d => { if (d && d.text && !d.voiced && ctx.phase !== 'paused') say(d.text, d.who || 'Passenger', d.kind || 'passenger', { shown: true, dur: d.dur }); });
-  on('dialog', d => { if (d.text) say(d.text, d.who || 'Passenger', 'passenger', { shown: true }); });
 
   // stops
   let told = '', close = -1; const shift = () => ctx.state.shift, stopOf = i => { const s = shift(); return s && ctx.data.routes[s.route]?.stops[i]; };

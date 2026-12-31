@@ -108,16 +108,24 @@ export async function create(ctx) {
     const held = v < .25 && !at && b.doors < .05 && shift.sig !== 'r' && shift.sig !== 'ra' && (b.stuck || bumped < 6 || input.axes.throttle > .25); revT = held ? revT + dt : 0;
     if (revT >= 3) { revShow = 9; revSeen = true; store.set('reversed', true); } return null;
   }
+  /* By touch the indicators look after themselves: left coming up to a stop, right to pull away. */
+  let doorsOn = null; const touchDoors = document.querySelector('.t-doors');
+  function byTouch() {
+    const b = ctx.state.bus, at = shift.phase === 'atstop', touch = input.device === 'touch'; if (!touch) return;
+    const near = Math.abs(b.v) < 1.35 && (at || b.doors > .02 || Math.abs(shift.d) < 25), cue = at && (!shift.doorsWere && b.doors < .1 || b.doors > .5 && shift.ready); const k = (near ? 1 : 0) + (cue ? 2 : 0); if (k !== doorsOn) { doorsOn = k; touchDoors?.classList.toggle('here', near); touchDoors?.classList.toggle('cue', cue); }
+    if (b.ind === 2 || !drive()) return; if (at) b.ind = b.doors < .1 && shift.doorsWere && shift.ready ? -1 : b.ind; else if (shift.d < 50 && shift.d > -2 && b.v < 10) b.ind = 1; else if (b.ind === 1 || b.ind === -1 && b.v > 5) b.ind = 0;
+  }
   function promptFor(dt) {
     const b = ctx.state.bus, at = shift.phase === 'atstop', open = b.doors > .5, v = Math.abs(b.v);
     if (shift.stuck) return ['stuck', ['Stuck?', { view: 1 }, 'to get back on the road'], 'warn']; if (shift.offOn) return ['off', ['Off route.', { view: 1 }, 'to get back on it'], 'warn'];
     const rh = reverseHint(dt, b, at, v); if (rh) return rh;
     if (coach) { const c = coach.step(dt, b, shift, at, open, v); if (c) return c; if (coach.over) { coach = null; store.set('coached', true); } }
     if (at) {
+      const t = input.device === 'touch';      // by touch the Doors button lights up instead of a box saying so
       if (shift.here === shift.to) return shift.doorsWere ? ['end', ['End of the shift. Everyone off']] : ['endo', [{ g: 'A' }, 'Open the doors, last stop']];
-      if (!shift.doorsWere && !open && (shift.wantOff || shift.waiting[shift.here])) return ['open', [{ g: 'A' }, 'Open the doors']];
-      if (open && shift.ready) { lull += dt; const early = shift.time[shift.here].dep - shift.t; if (early > 75 && shift.here !== shift.from) return ['early', [`${Math.round(early / 60) || 1} min early. Wait, or`, { g: 'A' }, 'go']]; return shift.runner ? ['run', ['Somebody is running for it. Wait, or go?']] : ['shut', [{ g: 'A' }, 'Close the doors']]; } lull = 0; if (open) return shift.ex ? ['load', [shift.ex.off > 0 ? 'Passengers getting off' : 'Passengers getting on']] : null;
-      if (shift.ready && b.doors < .1) return shift.pub.served.length < 3 ? ['go', [{ g: 'RB' }, 'Signal, then', { g: 'RT' }, 'pull away']] : null; return null;
+      if (!shift.doorsWere && !open && (shift.wantOff || shift.waiting[shift.here])) return t ? null : ['open', [{ g: 'A' }, 'Open the doors']];
+      if (open && shift.ready) { lull += dt; const early = shift.time[shift.here].dep - shift.t; if (early > 75 && shift.here !== shift.from) return ['early', [`${Math.round(early / 60) || 1} min early. Wait, or`, { g: 'A' }, 'go']]; return shift.runner ? ['run', ['Somebody is running for it. Wait, or go?']] : t ? null : ['shut', [{ g: 'A' }, 'Close the doors']]; } lull = 0; if (open) return shift.ex ? ['load', [shift.ex.off > 0 ? 'Passengers getting off' : 'Passengers getting on']] : null;
+      if (shift.ready && b.doors < .1) return shift.pub.served.length < 3 && !t ? ['go', [{ g: 'RB' }, 'Signal, then', { g: 'RT' }, 'pull away']] : null; return null;
     }
     return null;
   }
@@ -126,7 +134,7 @@ export async function create(ctx) {
     this.t += dt;
     if (this.k === 'steer') { if (at || v < 1.5) { this.t = 0; return null; } if (this.t < 1.2) return null; if (this.t > 8) { this.k = 'speed'; this.t = 0; } return ['c-st', S.steerHelp === 'off' ? [{ g: 'LS' }, 'Steer'] : [{ g: 'LS' }, 'Small movements are enough'], 'tip']; }
     if (this.k === 'speed') { if (this.t > 7) { this.k = 'stop'; this.t = 0; } return at ? null : ['c-sp', [{ g: 'RT' }, `Keep it under ${sh.limit}, no rush`], 'tip']; }
-    if (this.k === 'stop') { if (at) { this.k = 'look'; this.t = 0; return null; } if (sh.pub.next === sh.to && sh.d > 200) this.k = 'look'; if (sh.d < 32) return ['c-s3', [{ g: 'LT' }, 'Ease in beside the flag'], 'tip']; if (sh.d < 80) return ['c-s2', [{ g: 'LT' }, 'Brake early and gently'], 'tip']; if (sh.d < 150) return ['c-s1', [{ g: 'LB' }, 'Signal left for the stop'], 'tip']; return null; }
+    if (this.k === 'stop') { if (at) { this.k = 'look'; this.t = 0; return null; } if (sh.pub.next === sh.to && sh.d > 200) this.k = 'look'; if (sh.d < 32) return ['c-s3', [{ g: 'LT' }, 'Ease in beside the flag'], 'tip']; if (sh.d < 80) return ['c-s2', [{ g: 'LT' }, 'Brake early and gently'], 'tip']; if (sh.d < 150 && input.device !== 'touch') return ['c-s1', [{ g: 'LB' }, 'Signal left for the stop'], 'tip']; return null; }
     if (this.k === 'look') { if (at || v < 3 || sh.d < 150) { this.t = 0; if (sh.pub.served.length > 4) this.over = true; return null; } if (this.t > 2 && this.t < 8) return ['c-lk', input.device === 'touch' ? [{ g: 'right' }, 'Change view, or drag the road to look round'] : [{ g: 'right' }, 'Change view', { g: 'RS' }, 'look round'], 'tip']; if (this.t >= 8) this.over = true; return null; }
     this.over = true; return null;
   };
@@ -136,7 +144,7 @@ export async function create(ctx) {
     if (ph === 'drive' && shift) {
       if (!drive()) stand(dt);
       shift.update(dt); if (reportT > 0 && (reportT -= dt) <= 0) { finish(act.final); return; }
-      if (shift && !shift.done) { const p = promptFor(dt); p ? hud.setPrompt(...p) : hud.setPrompt(null); }
+      if (shift && !shift.done) { byTouch(); const p = promptFor(dt); p ? hud.setPrompt(...p) : hud.setPrompt(null); }
       if (shift) hud.update(dt, view());
     } else hud.update(dt, null);
   }

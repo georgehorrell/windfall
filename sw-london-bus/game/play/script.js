@@ -1,5 +1,5 @@
 /* Encounters, passengers' talk, control's radio and the shift report. Content lives in lines*.js; this file decides when it is heard.
-   Emits: say {who,text,kind,dur}, dialog {id,who,text,choices:[{label}],timeout}, dialog:end {id}, mood/score {delta,reason}, time {delta s, + = lost}, sfx {name}, encounter {id,on}.
+   Emits: say {who,text,kind,dur}, mood/score {delta,reason}, time {delta s, + = lost}, sfx {name}, encounter {id,on}.
    ?enc=<id> forces an encounter at the first chance (dev). */
 import { parseLines, parseChats, hash } from './lines.js';
 import { ENCOUNTERS } from './lines_encounters.js';
@@ -65,21 +65,21 @@ export async function create(ctx) {
   }
   const busyTalk = p => talkT > 0 || queue.some(q => q.pri >= p);
   function react(tags, { chance = 1, pri = 1, ttl = 4, gap = 20, delay = .5 } = {}) {
-    if (!run || rand() > chance || enc && enc.open || run.react < gap || busyTalk(pri)) return false;
+    if (!run || rand() > chance || enc && enc.phase === 'ask' || run.react < gap || busyTalk(pri)) return false;
     const l = pick(...[].concat(tags)); if (!l) return false; run.react = 0; say(l.who, l.text, { pri, ttl, delay }); return true;
   }
   function speech(dt) {
     talkT -= dt; quiet = talkT > 0 ? 0 : quiet + dt; run.react += dt; run.crash += dt;
     for (const q of queue) { q.delay -= dt; if (q.delay <= 0 && talkT <= 0) q.ttl -= dt * (q.pri >= 3 ? 0 : 1); }
     queue = queue.filter(q => q.ttl > 0);
-    if (talkT > 0 || enc && enc.open) return;
+    if (talkT > 0) return;
     const i = queue.findIndex(q => q.delay <= 0); if (i < 0) return; const q = queue.splice(i, 1)[0], dur = durOf(q.text);
     talkT = dur + .35; quiet = 0; own = true; ctx.emit('say', { who: q.who, text: q.text, kind: q.kind, dur }); own = false;
   }
   ctx.on('say', d => { if (!own && d && d.text) { if (d.kind === 'control') queue = queue.filter(q => q.kind !== 'control' || !q.once); talkT = Math.max(talkT, Math.min(4, durOf(d.text))); quiet = 0; } });
 
   /* ---------- encounters ---------- */
-  let enc = null;                                            // the one in progress: {e, node, phase, t, open, handle, s, stop}
+  let enc = null;                                            // the one in progress: {e, node, phase, t, handle, s, stop}
   const drops = [];                                          // staged things to clear away, with a deadline
   const hourIn = (h, w) => !w || (h >= w[0] && h <= w[1]) || (h + 24 >= w[0] && h + 24 <= w[1]);
   const BEAST = new Set(['stag', 'deer', 'swan']), canStage = () => !!(ctx.mods.traffic && ctx.mods.traffic.spawnScripted);
@@ -110,37 +110,38 @@ export async function create(ctx) {
   }
   const owed = k => run.slots.length && run.slots[0] <= k;
   function begin(e, o) {
-    enc = { e, node: 'start', phase: 'wait', t: 0, wait: o.wait ?? 2.2, open: null, ...o }; run.slots.shift(); run.sinceEnc = 0; run.count++;
+    enc = { e, node: 'start', phase: 'wait', t: 0, wait: o.wait ?? 2.2, ...o }; run.slots.shift(); run.sinceEnc = 0; run.count++;
     H.enc[e.id] = H.n; save(); if (e.sfx && !enc.beast) ctx.emit('sfx', { name: e.sfx }); ctx.emit('encounter', { id: e.id, on: true });
     if (e.at === 'stop' && e.actor && ctx.mods.people && ctx.mods.people.actor) try { enc.handle = ctx.mods.people.actor(e.actor, { route: run.route.id, stop: o.stop, board: true }); } catch (x) { ctx.warn('script actor', x); }
   }
   const letGo = h => { if (h) { try { h.release && h.release(); } catch (x) { ctx.warn('script release', x); } if (h.blocks) drops.push({ h, t: 25 }); } };   // a released actor is an ordinary passenger from then on
   function finish() {
     if (!enc) return; const e = enc.e; if (enc.stay && enc.handle && enc.handle.decline) try { enc.handle.decline(); } catch (x) { ctx.warn('script decline', x); }                     // stay: they are not coming with us
-    if (enc.open) { const id = enc.open; enc.open = null; ctx.emit('dialog:end', { id }); }
     if (enc.answered && e.needs) { delete H.flags[e.needs]; } letGo(enc.handle); enc = null; if (ctx.state) ctx.state.talk = null; save(); ctx.emit('encounter', { id: e.id, on: false });
   }
   const nodeOf = () => enc.told && enc.node === 'start' ? enc.e.told : enc.e[enc.node];
-  function openDialog() {
-    const n = nodeOf(); enc.open = enc.e.id + ':' + enc.node; enc.phase = 'ask'; enc.t = 0; talkT = 0; queue = queue.filter(q => q.pri >= 3);
-    const face = enc.handle; if (ctx.state) ctx.state.talk = () => face && face.head || null;
-    ctx.emit('dialog', { id: enc.open, who: n[0], text: n[1], choices: n[2].map(c => ({ label: c.label })), timeout: 16, road: !!enc.staged });
+  /* Somebody says something, the driver answers by themselves, they answer back: a few short lines that come and go. Nothing waits for the player. The horn is the only answer that is theirs to give. */
+  function open() {
+    const n = nodeOf(); enc.phase = 'ask'; enc.t = 0; queue = queue.filter(q => q.pri >= 3);
+    const face = enc.handle; if (ctx.state && ctx.state.watch) ctx.state.talk = () => face && face.head || null;      // the camera turns to them only when nobody is driving
+    say(BEAST.has(enc.e.kind) && !enc.told ? '' : n[0], n[1], { pri: 5, ttl: 40 });
   }
-  function answer(i, silent) {
-    if (!enc || !enc.open) return; const n = nodeOf(), id = enc.open; let c = n[2][i]; if (!c) { c = n[2][n[2].length - 1]; silent = true; }
-    enc.open = null; ctx.emit('dialog:end', { id }); enc.answered = true;
-    const k = silent ? .5 : 1, why = c.label.replace(/\.$/, ''), { mood, score, time } = c.fx;
-    if (mood) ctx.emit('mood', { delta: Math.round(mood * k), reason: why });
-    if (score && !(silent && score > 0)) ctx.emit('score', { delta: score, reason: score > 0 ? 'Good with people' : 'Could have gone better', tone: score > 0 ? 'good' : 'bad' });
-    if (time && !enc.handle?.blocks) ctx.emit('time', { delta: time, reason: why });
+  function reply() {
+    const c = nodeOf()[2], all = c.map((_, i) => i).filter(i => !enc.staged || i !== enc.e.horn), kind = all.filter(i => c[i].fx.mood > 0), spoken = kind.filter(i => !c[i].act), l = spoken.length ? spoken : kind.length ? kind : all;
+    return l[Math.floor(rand() * l.length)] ?? 0;
+  }
+  function answer(i, own) {
+    if (!enc || enc.phase !== 'ask') return; const c = nodeOf()[2][i], why = c.label.replace(/\.$/, ''), { mood, score, time } = c.fx; enc.answered = true;
+    if (mood && (own || mood > 0)) ctx.emit('mood', { delta: mood, reason: why });
+    if (own && score) ctx.emit('score', { delta: score, reason: score > 0 ? 'Good with people' : 'Used the horn', tone: score > 0 ? 'good' : 'bad' });
+    if (own) queue = queue.filter(q => q.pri < 4); else if (!c.act) say('You', /[.?!]$/.test(c.label) ? c.label : c.label + '.', { pri: 5, ttl: 40 });
     c.say.forEach(r => say(r[0], r[1], { pri: 4, ttl: 40 }));
     if (c.stay === 'gone' && enc.handle && enc.handle.decline) enc.handle.decline('gone'); else enc.stay = c.stay;
     if (c.free) { letGo(enc.handle); enc.handle = null; } if (c.set) H.flags[c.set] = H.n; if (c.clear) delete H.flags[c.clear]; if (c.mail) H.mail.push({ n: H.n, text: c.mail }); if (c.note) tally.notes.push(c.note);
-    if (c.echo) run.echoes.push({ at: Math.min(run.at + c.echo.in, run.to - 1), ...c.echo });
-    enc.hold = clamp(2.5 + (time || 0) * .25, 3, 12.5);                                                                            // on the road the time a choice costs is spent for real
-    enc.phase = 'reply'; enc.t = 0; enc.go = !silent && c.go || null; save();
+    if (c.echo) run.echoes.push({ at: Math.min(run.at + c.echo.in, run.to - 1), say: c.echo.say, mood: Math.max(0, c.echo.mood || 0) });
+    enc.hold = clamp(2.5 + (time || 0) * .25, 3, 12.5);                                                                            // on the road the time it costs is spent for real
+    enc.phase = 'reply'; enc.t = 0; enc.go = c.go || null; save();
   }
-  ctx.on('dialog:choice', d => { if (enc && enc.open && d && d.id === enc.open) answer(d.index ?? -1, d.index < 0 || d.timeout); });
   function stepEncounter(dt) {
     if (!enc) return; const v = Math.abs(bus.v), talking = talkT > 0 || queue.some(q => q.pri >= 4); enc.t += dt; enc.life = (enc.life || 0) + dt;
     if (enc.life > 180 && !(enc.staged && enc.phase === 'wait')) { finish(); return; }                // whatever happened, it is over now
@@ -149,23 +150,25 @@ export async function create(ctx) {
       const d = enc.s - bus.s; if (d < -8 || enc.life > 400) { finish(); return; }
       if (d > 45 && d < 160 && enc.handle) { if (bus.queueing && v < .3) enc.held = (enc.held || 0) + dt; else if (v > 2) enc.held = 0; if (enc.held > 20) { finish(); return; } }      // the queue in front of it reaches back to us: we would never get near enough for it to begin, so let the road go
       if (d > 45 || !enc.handle) { enc.near = 0; return; } if (!enc.near) enc.life = Math.min(enc.life, 60); enc.near = (enc.near || 0) + dt;
-      if (v < 2 && bus.horn && enc.e.horn !== undefined) { openDialog(); answer(enc.e.horn); return; }
-      if (v < .3) { enc.still = (enc.still || 0) + dt; if (enc.still > .8) openDialog(); } else enc.still = 0;
+      if (v < 2 && bus.horn && enc.e.horn !== undefined) { open(); answer(enc.e.horn, true); return; }
+      if (v < .3) { enc.still = (enc.still || 0) + dt; if (enc.still > .8) open(); } else enc.still = 0;
       if (enc.near > 60) finish(); return;
     }
     if (enc.phase === 'wait') {
       if (v > 1) { if (enc.t > .5) { run.slots.unshift(run.at); delete H.enc[enc.e.id]; run.skip.add(enc.e.id); run.count--; finish(); } return; }   // pulled away before it started: try again later
-      if (enc.t > enc.wait && talkT <= 0 && (!enc.handle || enc.handle.there !== false || enc.t > 10)) openDialog(); else if (enc.t > 14) openDialog(); return;
+      if (enc.t > enc.wait && talkT <= 0 && (!enc.handle || enc.handle.there !== false || enc.t > 10)) open(); else if (enc.t > 14) open(); return;
     }
-    if (enc.phase === 'ask') { if (v > 2.2) answer(-1, true); else if (enc.t > 17.5) answer(-1, true); return; }
+    if (enc.phase === 'ask') {
+      if (enc.staged && bus.horn && enc.t > .5 && enc.e.horn !== undefined) answer(enc.e.horn, true); else if (enc.t > 1 && !talking || enc.t > 25) answer(reply()); return;
+    }
     if (enc.phase === 'reply') {
       if (enc.staged && !enc.freed) { if (enc.t < enc.hold) return; enc.freed = true; letGo(enc.handle); enc.handle = null; }
       if (talking && enc.t < 40) return;
-      if (enc.go && v < .3 && enc.e[enc.go]) { enc.node = enc.go; enc.go = null; openDialog(); return; } finish();
+      if (enc.go && enc.e[enc.go]) { enc.node = enc.go; enc.go = null; open(); return; } finish();
     }
   }
   function enterLeg(k) {                                      // between stop k and k + 1
-    for (const x of run.echoes.filter(x => x.at <= k)) { x.say.forEach((r, i) => say(...split(r), { pri: 3, ttl: 40, delay: 3 + i * .1 })); if (x.mood) ctx.emit('mood', { delta: x.mood, reason: 'It came good' }); if (x.score) ctx.emit('score', { delta: x.score, reason: 'It came good', tone: 'good' }); }
+    for (const x of run.echoes.filter(x => x.at <= k)) { x.say.forEach((r, i) => say(...split(r), { pri: 3, ttl: 40, delay: 3 + i * .1 })); if (x.mood) ctx.emit('mood', { delta: x.mood, reason: 'It came good' }); }
     run.echoes = run.echoes.filter(x => x.at > k);
     if (enc || !canStage() || k + 1 > run.to || bus.off > 12) return;
     const a = stops()[k].s, b = stops()[k + 1].s, br = run.bridge !== null && run.bridge > a && run.bridge < b, area = br ? 'bridge' : run.areas[k + 1];
@@ -222,7 +225,7 @@ export async function create(ctx) {
   on('collision', d => { tally.collision++; run.smooth = 0; if (aboard()) crash(d); });
   /* A scrape gets one remark at most. Only a serious crash, or hitting somebody, gets two people talking. */
   function crash({ kind = '', speed = 2 }) {
-    const person = /^person/.test(kind); if (enc && enc.open || run.crash < 20) return;
+    const person = /^person/.test(kind); if (enc && enc.phase === 'ask' || run.crash < 20) return;
     if (!person && speed < 4.5) { if (speed > 1 || kind === 'mirror') react(kind === 'mirror' ? 'collision:mirror' : 'collision', { chance: .7, pri: 2 }); return; }
     queue = queue.filter(q => q.pri > 3); run.crash = run.react = 0; run.next = Math.max(run.next, 60);
     [person ? 'collision:person' : 'collision:bad', person ? 'collision:help' : 'collision:after'].forEach((tag, i) => { const l = pick(tag); if (l) say(l.who, l.text, { pri: 3, ttl: 8, delay: .3 + i * 3.5 }); });

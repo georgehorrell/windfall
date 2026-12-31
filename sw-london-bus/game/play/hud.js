@@ -1,4 +1,4 @@
-// The driving display: next stop, lateness, speed, mood, prompts, subtitles, dialogue, score pops. Reads state, never writes it.
+// The driving display: next stop, lateness, speed, mood, prompts, subtitles, score pops. Reads state, never writes it.
 import { el, icon, glyph, mph, cleanStop } from './ui-kit.js';
 import { clamp } from '../core/geo.js';
 
@@ -24,7 +24,7 @@ export function createHud(ctx) {
   const aBus = el('div', { class: 'a-bus' }), aFlag = el('div', { class: 'a-flag' }), aTxt = el('div', { class: 'a-txt' }), aGap = el('div', { class: 'a-txt' });
   const aid = el('div', { class: 'h-aid' }, el('div', { class: 'a-kerb' }, aFlag, aBus), el('div', { class: 'a-row' }, aTxt, aGap));
   /* words */
-  const prompt = el('div', { class: 'h-prompt', 'aria-live': 'polite', onpointerdown: e => { if (!prompt.classList.contains('tap')) return; e.stopPropagation(); ctx.emit('button', { name: 'view' }); } }), subs = el('div', { class: 'h-subs' }), dlg = el('div', { class: 'h-dialog' }), low = el('div', { class: 'h-low' }, aid, prompt, subs, dlg);
+  const prompt = el('div', { class: 'h-prompt', 'aria-live': 'polite', onpointerdown: e => { if (!prompt.classList.contains('tap')) return; e.stopPropagation(); ctx.emit('button', { name: 'view' }); } }), subs = el('div', { class: 'h-subs' }), low = el('div', { class: 'h-low' }, aid, prompt, subs);
   const hud = el('div', { id: 'hud' }, next, mood, speed, low), toast = el('div', { class: 'toast', role: 'status' });
   root.append(hud, toast);
 
@@ -48,26 +48,14 @@ export function createHud(ctx) {
   function stepSubs(dt) {
     if (cur && (subT -= dt) > 0) return;
     if (cur) { cur = null; cls(subs, 'on', false); }
-    if (!q.length || dialog) return;
+    if (!q.length) return;
     cur = q.shift(); subT = cur.dur || clamp(1.4 + cur.text.length * .055, 2.4, 8) * (q.length > 1 ? .75 : 1);
-    subs.replaceChildren(el('b', { class: 'w-' + (cur.kind || 'passenger') }, cur.who ? name(cur.who) : WHO[cur.kind] || 'Passenger'), el('span', {}, cur.text)); cls(subs, 'on', true);
+    const who = cur.who === '' ? null : cur.who ? name(cur.who) : WHO[cur.kind] || 'Passenger';
+    subs.replaceChildren(...(who ? [el('b', { class: 'w-' + (cur.kind || 'passenger') }, who)] : []), el('span', {}, cur.text)); cls(subs, 'on', true);
   }
 
-  /* ---------- dialogue ---------- */
   const name = w => !w ? 'Passenger' : / two$/.test(w) ? 'Other ' + w[0].toLowerCase() + w.slice(1, -5) : w.replace(/, one$/, '');   // two people of a kind talking: Friend, Other friend
-  let dialog = null; const BTN = ['A', 'X', 'Y'];
-  function choose(i) { if (!dialog || dialog.age < .35 || !dialog.choices[i]) return; const d = dialog; closeDialog(); ctx.emit('dialog:choice', { id: d.id, index: i }); }
-  function closeDialog() { dialog = null; cls(dlg, 'on', false); cls(hud, 'talking', false); }
-  function drawDialog() {
-    const d = dialog, bar = el('i');
-    dlg.replaceChildren(el('div', { class: 'd-who' }, name(d.who), d.timeout ? el('span', { class: 'd-time' }, bar) : null), el('p', {}, d.text),
-      el('div', { class: 'd-choices' }, d.choices.map((c, i) => el('button', { class: 'd-choice', onpointerdown: e => { e.preventDefault(); e.stopPropagation(); }, onclick: () => choose(i) }, input.device === 'touch' ? null : glyph(BTN[i], 'menu') && (input.device === 'key' ? el('span', { class: 'gl gl-key' }, i + 1) : glyph(BTN[i])), el('span', {}, c.label)))));
-    d.bar = bar;
-  }
-  ctx.on('dialog', d => { if (!d) return; dialog = { ...d, choices: (d.choices || []).slice(0, 3), age: 0 }; if (!dialog.choices.length) dialog.choices = [{ label: 'Carry on' }]; q = q.filter(x => x.kind !== 'passenger'); drawDialog(); cls(dlg, 'low', !!d.road); cls(dlg, 'side', !d.road); cls(dlg, 'on', true); cls(hud, 'talking', true); });
-  ctx.on('dialog:end', d => { if (dialog && (!d || !d.id || d.id === dialog.id)) closeDialog(); });
-  ctx.on('device', () => { if (dialog) drawDialog(); const k = pParts; pKey = null; if (k && prompt.classList.contains('on')) prompt.replaceChildren(); });
-  if (input) input.captures.push((n) => { if (!dialog || ctx.phase !== 'drive' || input.menuOpen || dialog.age < .35) return false; const i = BTN.indexOf(n); if (i < 0 || i >= dialog.choices.length) return false; choose(i); return true; });
+  ctx.on('device', () => { const k = pParts; pKey = null; if (k && prompt.classList.contains('on')) prompt.replaceChildren(); });
 
   /* ---------- pops ---------- */
   function pop(delta, reason, tone) {
@@ -84,7 +72,6 @@ export function createHud(ctx) {
     if (toastT > 0 && (toastT -= dt) <= 0) cls(toast, 'on', false);
     const on = ctx.phase === 'drive' && !!view; cls(hud, 'on', on); if (!on) return;
     stepSubs(dt); for (const p of [...pops.children]) if ((p._life -= dt) <= 0) { p._gone = true; p.classList.add('gone'); if (p._life < -.4) p.remove(); }
-    if (dialog) { dialog.age += dt; if (dialog.timeout) { st(dialog.bar, 'transform', `scaleX(${clamp(1 - dialog.age / dialog.timeout, 0, 1).toFixed(3)})`); if (dialog.age > dialog.timeout + .5) { const d = dialog; closeDialog(); ctx.emit('dialog:choice', { id: d.id, index: -1, timeout: true }); } } }
     const b = ctx.state.bus, S = ctx.state.shift, v = view;
     /* speed */
     const m = mph(Math.abs(b.v)), lim = v.limit; txt(sNum, m < .5 ? 0 : Math.round(m)); txt(sLim, lim); cls(speed, 'over', m > lim + 3); cls(speed, 'near', m > lim + .5 && m <= lim + 3);
@@ -101,11 +88,11 @@ export function createHud(ctx) {
     slowT -= dt; if (slowT <= 0) { slowT = .25; txt(mWord, MOODS.find(x => S.mood >= x[0])[1]); st(mFill, 'transform', `scaleX(${(S.mood / 100).toFixed(3)})`); mood.dataset.tone = S.mood > 50 ? 'good' : S.mood > 30 ? 'mid' : 'bad'; txt(mAboard, S.aboard + (S.standing > 0 ? ` aboard, ${S.standing} standing` : ' aboard')); }
     shownScore += (S.score - shownScore) * Math.min(1, dt * 7); if (Math.abs(S.score - shownScore) < 1) shownScore = S.score; txt(mScore, Math.round(shownScore).toLocaleString('en-GB'));
     /* stopping aid */
-    const a = v.aid; cls(aid, 'on', !!a && !dialog); if (a) {
+    const a = v.aid; cls(aid, 'on', !!a && !(a.along < -25 && 'compact' in document.body.dataset)); if (a) {
       const k = clamp(a.along / 16, -1, 1); st(aBus, '--x', (k * 30).toFixed(1) + '%'); st(aBus, '--y', (clamp(a.gap === null ? .6 : a.gap, 0, 2) * .42).toFixed(2) + 'em');
       txt(aTxt, Math.abs(a.along) < 1.2 ? 'Level with flag' : a.along < 0 ? Math.round(-a.along) + ' m to flag' : Math.round(a.along) + ' m past flag'); txt(aGap, a.gap === null ? '' : 'Kerb ' + (a.gap < .95 ? Math.max(0, Math.round(a.gap * 10) * 10) + ' cm' : a.gap.toFixed(1) + ' m')); cls(aid, 'good', Math.abs(a.along) < 2.5 && (a.gap === null || a.gap < .75));
     }
   }
-  const reset = () => { q = []; cur = null; cls(subs, 'on', false); closeDialog(); pops.replaceChildren(); shownScore = 0; setPrompt(null); };
-  return { update, setPrompt, pop, toast: showToast, reset, get dialog() { return dialog; } };
+  const reset = () => { q = []; cur = null; cls(subs, 'on', false); pops.replaceChildren(); shownScore = 0; setPrompt(null); };
+  return { update, setPrompt, pop, toast: showToast, reset };
 }

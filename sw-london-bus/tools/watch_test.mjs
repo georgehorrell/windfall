@@ -11,7 +11,6 @@ await p.evaluate(async o => {
   const T = () => Math.round(c.time); c.on('shift:start', d => { const s = d.shift; w.cur = { route: s.route, t: c.time, stops: [], to: s.to }; w.trips.push(w.cur); w.ev.push([T(), 'START', s.route, 'watch ' + s.watch]); });
   c.on('auto:stop', d => w.cur && w.cur.stops.push(d.stop)); c.on('shift:end', () => { w.cur.end = c.time; });
   for (const e of ['stop:missed', 'collision', 'kerb', 'redlight', 'offroute', 'score', 'recover', 'encounter']) c.on(e, d => w.ev.push([T(), e, JSON.stringify(d && { ...d, obstacle: undefined, person: undefined })?.slice(0, 150)]));
-  c.on('dialog', d => { w.d = T(); w.ev.push([T(), 'dialog', d.id, d.choices.length]); }); c.on('dialog:choice', d => w.ev.push([T(), 'choice', d.id, d.index, 'after ' + (T() - w.d) + ' s']));
   await c.mods.game.startShift({ route: o.route, watch: true, instant: true, hour: o.hour, weather: o.weather });
 }, { route, hour: +g('hour', 15.25), weather: g('weather', 'clear') });
 const trips = g('hours', 0) ? 1e9 : +g('trips', 1), max = g('hours', 0) ? g('hours', 0) * 3600 : +g('max', 9000), t0 = Date.now(); let t = 0, done = 0, still = 0, last = -1;
@@ -26,7 +25,7 @@ for (; t < max && done < trips;) {
       if (i % 30 === 29) await new Promise(r => setTimeout(r, 0));
     } const b = c.state.bus, s = c.state.shift; w.step = (performance.now() - q) / 300; return { k, s: b.s, v: b.v, next: s.next, ph: c.phase, ev: w.ev.splice(0), done: w.trips.filter(x => x.end).length, why: c.mods.drive.want?.why, step: w.step };
   });
-  t += r.k / 30; if (a.includes('--v')) for (const e of r.ev) console.log('  ', ...e); else for (const e of r.ev) if (!/score|dialog/.test(e[1]) && !(e[1] === 'encounter' && /false/.test(e[2]))) console.log('  ', ...e);
+  t += r.k / 30; if (a.includes('--v')) for (const e of r.ev) console.log('  ', ...e); else for (const e of r.ev) if (!/score/.test(e[1]) && !(e[1] === 'encounter' && /false/.test(e[2]))) console.log('  ', ...e);
   still = Math.abs(r.s - last) < .5 ? still + 10 : 0; last = r.s; if (still >= 60 && still % 30 === 0) console.log('STANDING', still, 's at', r.s.toFixed(0), r.why, 'next', r.next);
   if (Math.round(t / 10) % 60 === 0) console.log(`t${t.toFixed(0)} s${r.s.toFixed(0)} next${r.next} ${r.ph} step ${r.step.toFixed(1)}ms`);
   if (r.done > done) { done = r.done; console.log(await p.evaluate(() => { const w = window.__w, x = w.trips.filter(x => x.end).at(-1), miss = []; for (let i = 0; i <= x.to; i++) if (!x.stops.includes(i)) miss.push(i); return `TRIP ${x.route}: ${Math.round(x.end - x.t)} s, ${new Set(x.stops).size} of ${x.to + 1} stops, not called at: ${miss.join(',') || 'none'}`; }), '|', await mem()); }

@@ -10,10 +10,10 @@ let bt = {}, totals = [], last = new Set(), used = {}, big = 0, nears = new Map(
 async function shift(id, hour, weather, match) {
   const H = {}, r = routes[id], n = r.stops.length - 1, cut = { '33-in': [7, 40], '33-out': [0, 33] }[id] || [0, n], b = { s: r.stops[cut[0]].s, v: 0, off: 0, doors: 1, kneel: 0, x: 0, y: 0 }, heard = []; let t = 0, dlg = null; const blocks = [];
   const ctx = { rand, state: { bus: b, env: { hour, weather, rain: weather === 'rain' ? .8 : weather === 'drizzle' ? .4 : 0, night: hour > 18 ? 1 : 0 }, shift: { route: id, from: cut[0], to: cut[1], next: cut[0] + 1, late: 0, mood: 75, aboard: 9, standing: 2, match } }, data: { routes }, phase: 'drive', q: new URLSearchParams(), on(e, f) { (H[e] ||= []).push(f); }, emit(e, d) { for (const f of H[e] || []) f(d); }, warn(w, e) { throw e; }, mods: { traffic: { spawnScripted: (k, o) => { const h = { s: o.s, held: true, release() { h.held = false; }, remove() { h.held = false; } }; blocks.push(h); return h; } }, people: { actor: () => ({ release() {} }) } } };
-  ctx.on('say', d => heard.push([t, d.who, d.text])); ctx.on('dialog', d => { heard.push([t, d.who, d.text]); dlg = { id: d.id, n: d.choices.length, at: t + 3 + rand() * 5 }; });
+  ctx.on('say', d => heard.push([t, d.who, d.text]));
   const m = await create(ctx), sh = ctx.state.shift, dt = .1; ctx.emit('shift:start', { shift: sh }); let k = cut[0], dwell = 10; ctx.emit('doors:open');
   while (t < 7200) {
-    t += dt; if (dlg && t > dlg.at) { const d = dlg; dlg = null; ctx.emit('dialog:choice', { id: d.id, index: Math.floor(rand() * d.n) }); }
+    t += dt; 
     const block = blocks.find(h => h.held && h.s > b.s && h.s - b.s < 14);
     if (dwell > 0) { if (!dlg) dwell -= dt; if (rand() < .012) ctx.emit('passenger:board', { person: {} }); if (rand() < .012) ctx.emit('passenger:alight', {}); if (dwell <= 0) { b.doors = 0; ctx.emit('stop:depart', { stop: k }); if (k >= cut[1]) break; k++; sh.next = k; sh.aboard = 3 + Math.floor(rand() * 14); sh.late = Math.max(-100, Math.min(400, sh.late + (rand() - .4) * 60)); } }
     else if (block) b.v = 0;
