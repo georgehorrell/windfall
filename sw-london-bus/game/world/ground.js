@@ -45,7 +45,8 @@ export async function create(ctx) {
   }
   function get(cx, cy) {
     const k = cellKey(cx, cy); let c = cells.get(k);
-    if (!c) { c = { cx, cy, live: 0, data: null, geo: null }; c.p = (have.has(k) ? make(cx, cy).catch(e => (ctx.warn('ground cell ' + k, e), null)) : Promise.resolve(null)).then(d => (c.data = d, c)); cells.set(k, c); trim(); }
+    const ask = () => { c.bad = false; c.p = (have.has(k) ? make(cx, cy).catch(e => (c.bad = true, ctx.warn('ground cell ' + k, e), null)) : Promise.resolve(null)).then(d => (c.data = d, c)); };
+    if (!c) { c = { cx, cy, live: 0, data: null, geo: null }; ask(); cells.set(k, c); trim(); } else if (c.bad) ask();      // bad: a flat sheet stands in until it can be fetched
     return c.p;
   }
   function trim() { if (cells.size < 70) return; const b = ctx.state.bus; for (const [k, c] of cells) if (!c.live && Math.hypot((c.cx + .5) * CELL - b.x, (c.cy + .5) * CELL - b.y) > 1100) cells.delete(k); }
@@ -86,7 +87,7 @@ export async function create(ctx) {
       if (!c.geo) { c.geo = { ground: split(d.ground), decal: d.decal && decalMat && geom(d.decal, 'dk'), water: d.water && geom(d.water) }; d.ground = d.decal = d.water = d.web = null; }
       if (!c.mat) { c.mat = spare.pop() || shadeGround(new THREE.MeshStandardMaterial(), U, t); c.mat.userData.field.value = t; }
       { const e = { X0, Y0, g: c.geo.ground, far: add(c.geo.ground.far, c.mat, 'ground'), q: c.geo.ground.full.map(g => add(g, c.mat, 'ground')) }; pick(e); shown.add(grp.userData.ground = e); } if (c.geo.water) add(c.geo.water, waterMat, 'water'); if (!lod && c.geo.decal) add(c.geo.decal, decalMat, 'paint').renderOrder = 1;
-    } else { const r = sheet(c); z0 = r.z0; add(r.g, far, 'ground'); }
+    } else { grp.userData.again = c.bad; const r = sheet(c); z0 = r.z0; add(r.g, far, 'ground'); }
     for (const b of bridges.build(cx, cy, lod).concat(lod ? [] : street.build(cx, cy) || [])) { b.position.y = -z0; b.updateMatrix(); grp.add(b); }
     grp.position.set(X0, z0, -Y0); grp.updateMatrixWorld(true); grp.matrixAutoUpdate = false; for (const m of grp.children) m.matrixAutoUpdate = false;
     return grp;

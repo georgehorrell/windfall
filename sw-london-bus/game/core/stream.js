@@ -1,6 +1,7 @@
 import { CELL, cellKey, toCell, hyp } from './geo.js';
 /* Keeps 250 m cells around the focus loaded. A provider is { name, order, async loadCell(cx, cy, lod) -> Object3D|null, unloadCell?(cx, cy, obj) }.
-   lod 0 = near (full detail), 1 = far. loadCell is called again when the lod changes; the old object stays until the new one is ready. */
+   lod 0 = near (full detail), 1 = far. loadCell is called again when the lod changes; the old object stays until the new one is ready.
+   A cell that could not be fetched (loadCell throws, or its object says userData.again) is asked for again after 5 s, then 10, 20, at most 40: a bus does drive through places without a signal. */
 export class Streamer {
   constructor(ctx) { this.ctx = ctx; this.providers = []; this.cells = new Map(); this.near = 1; this.far = 2; this.busy = 0; this.maxBusy = 3; this.version = 0; this.stale = true; this.last = [1e9, 0, 0]; this.calls = 0; }
   add(p) { if (p) { this.providers.push(p); this.stale = true; } }
@@ -29,6 +30,7 @@ export class Streamer {
     for (const w of want) for (const p of this.providers) {
       if (this.busy >= this.maxBusy) return;
       const c = this.cells.get(cellKey(w.cx, w.cy)); let e = c.parts.get(p);
+      if (e && e.again && !e.loading && performance.now() > e.again) e.lod = -1;
       if (e && (e.loading || e.lod === c.lod || (e.lod === 0 && c.lod === 1 && w.d < (this.near + .5) * CELL))) continue;
       if (!e) c.parts.set(p, e = { obj: null, lod: -1 });
       this.load(p, c, e, c.lod);
@@ -36,10 +38,12 @@ export class Streamer {
   }
   async load(p, c, e, lod) {
     e.loading = true; this.busy++;
-    let o = null; try { o = await p.loadCell(c.cx, c.cy, lod); } catch (err) { this.ctx.warn(p.name, err); }
+    let o = null, bad = false; try { o = await p.loadCell(c.cx, c.cy, lod); bad = !!o?.userData.again; } catch (err) { bad = true; this.ctx.warn(p.name, err); }
+    e.fails = bad ? (e.fails || 0) + 1 : 0; e.again = bad ? performance.now() + Math.min(40, 5 * 2 ** (e.fails - 1)) * 1000 : 0;
     if (o && this.ctx.prime) await this.ctx.prime(o);   // fx/lean.js: buffers go to the graphics card a piece per frame
     this.busy--; e.loading = false; this.stale = true;
     if (e.dead || this.cells.get(cellKey(c.cx, c.cy)) !== c) { if (o) this.release(p, c, o); return; }
+    if (bad && !o) { e.lod = lod; return; }                // what is there stays
     if (e.obj) this.release(p, c, e.obj);
     e.obj = o; e.lod = lod; if (o) this.ctx.scene.add(o); this.version++;
   }

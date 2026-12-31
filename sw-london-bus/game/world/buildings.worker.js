@@ -1,10 +1,12 @@
 // Turns a cell file (tools/buildings_data.py) into two merged meshes: solid surfaces and detail (glass, doors, signs).
 import { gzJson } from '../core/data.js';
+import { steadyFetch } from '../core/fetch.js';
 import { rng, clamp } from '../core/geo.js';
 import { L, W, Stream, Frame, mat, paint, quad3, plane3, beam } from './buildings.mesh.js';
 import { special } from './buildings.special.js';
 const VIC = 0, EDW = 1, THIRTIES = 2, POSTWAR = 3, PARADE = 4, MODERN = 5, SHED = 6, PLAIN = 7;
 const hex = s => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
+steadyFetch();   // a worker has its own fetch
 let SIGNS = null, index = null;
 const TOWNS = [['Teddington', -1700, -700, 650, 600]];   // name, world box in metres
 const pick = (r, a) => a[Math.min(a.length - 1, r * a.length | 0)];
@@ -639,15 +641,15 @@ class House {
 const inside = (q, x, y) => { let c = false; for (let i = 0, j = q.length - 2; i < q.length; j = i, i += 2) if (q[i + 1] > y !== q[j + 1] > y && x < (q[j] - q[i]) * (y - q[i + 1]) / (q[j + 1] - q[i + 1]) + q[i]) c = !c; return c; };
 
 const files = new Map();
-async function cell(key) { if (!files.has(key)) { if (files.size > 60) files.delete(files.keys().next().value); files.set(key, index.has(key) ? gzJson(self.base + 'data/buildings/' + key + '.json.gz') : Promise.resolve(null)); } return files.get(key); }
+async function cell(key) { if (!files.has(key)) { if (files.size > 60) files.delete(files.keys().next().value); const p = index.has(key) ? gzJson(self.base + 'data/buildings/' + key + '.json.gz') : Promise.resolve(null); files.set(key, p); p.catch(() => files.delete(key)); } return files.get(key); }
 async function make(cx, cy, lod) {
   const d = await cell(cx + '_' + cy); if (!d) return null; const t0 = performance.now(), o = new Stream(false), g = new Stream(true), poly = [];
   for (const b of d.b) try { const h = new House(o, g, b.map(v => Array.isArray(v) ? v.map(w => Array.isArray(w) ? w.slice() : w) : v), cx, cy, lod ? 0 : 2); if (typeof b[14] === 'string') special(h, b, lod); else h.build(); for (const p of h.poly) poly.push(p); } catch (e) { console.error('building ' + cx + '_' + cy, e.stack); }
   if (!o.n) return null; const O = o.done(lod ? 1 : 4), G = g.done(lod ? 1 : 2); let r = 0, y0 = 1e9, y1 = -1e9; for (let i = 0; i < O.p.length; i += 3) { r = Math.max(r, Math.hypot(O.p[i], O.p[i + 2])); y0 = Math.min(y0, O.p[i + 1]); y1 = Math.max(y1, O.p[i + 1]); }
   return { O, G, r: Math.hypot(r, (y1 - y0) / 2), ym: (y0 + y1) / 2, poly, ms: performance.now() - t0 };
 }
-let ready;
+let ready = null; const lists = () => ready ||= Promise.all([fetch(self.base + 'assets/buildings/signs.json').then(r => r.json()), fetch(self.base + 'data/buildings/index.json').then(r => r.json())]).then(([s, i]) => { SIGNS = s.map(v => [v[0], v[1], hex(v[2]), hex(v[3]), hex(v[4]), v[5]]); index = new Set(i); }).catch(e => { ready = null; throw e; });
 self.onmessage = async e => {
-  const m = e.data; if (m.base !== undefined) { self.base = m.base; ready = Promise.all([fetch(m.base + 'assets/buildings/signs.json').then(r => r.json()), fetch(m.base + 'data/buildings/index.json').then(r => r.json())]).then(([s, i]) => { SIGNS = s.map(v => [v[0], v[1], hex(v[2]), hex(v[3]), hex(v[4]), v[5]]); index = new Set(i); }); return; }
-  try { await ready; const r = await make(m.cx, m.cy, m.lod), T = []; if (r) for (const s of [r.O, r.G]) for (const k in s) if (s[k] && s[k].buffer) T.push(s[k].buffer); self.postMessage({ id: m.id, r }, T); } catch (err) { self.postMessage({ id: m.id, err: String(err && err.stack || err) }); }
+  const m = e.data; if (m.base !== undefined) { self.base = m.base; lists().catch(() => {}); return; }
+  try { await lists(); const r = await make(m.cx, m.cy, m.lod), T = []; if (r) for (const s of [r.O, r.G]) for (const k in s) if (s[k] && s[k].buffer) T.push(s[k].buffer); self.postMessage({ id: m.id, r }, T); } catch (err) { self.postMessage({ id: m.id, err: String(err && err.stack || err) }); }
 };

@@ -30,7 +30,7 @@ export async function create(ctx) {
   const U = { tA: { value: tA }, tN: { value: tN }, tS: { value: tS }, tD: { value: tD }, uWet: { value: 0 }, uNight: { value: 0 }, uLit: { value: 0 }, uShop: { value: 1 }, uTime: { value: 0 }, uGW: { value: .05 }, uGS: { value: .1 }, uOn: { value: 0 } };
   const solid = opaqueMaterial(U), detail = detailMaterial(U);
   const wk = ctx.worker('world/buildings.worker.js'), wait = new Map(); let id = 0; const stats = { cells: 0, ms: 0, max: 0, tris: 0, bytes: 0 };
-  wk.onmessage = e => { const f = wait.get(e.data.id); wait.delete(e.data.id); if (e.data.err) { ctx.warn('buildings.worker', new Error(e.data.err)); f && f(null); } else f && f(e.data.r); };
+  wk.onmessage = e => { const f = wait.get(e.data.id); wait.delete(e.data.id); f && f(e.data.err ? { err: e.data.err } : e.data.r); };
   wk.onerror = e => { ctx.warn('buildings.worker', new Error(e.message + ' ' + e.filename + ':' + e.lineno)); for (const f of wait.values()) f(null); wait.clear(); };
   wk.postMessage({ base: new URL('./', document.baseURI).href });
   const attrs = s => { const A = { position: new THREE.BufferAttribute(s.p, 3), normal: new THREE.BufferAttribute(s.nr, 4, true), aUv: new THREE.BufferAttribute(s.uv, 2), aC: new THREE.BufferAttribute(s.c, 4, true), aD: new THREE.BufferAttribute(s.d, 4) }; if (s.s) A.aS = new THREE.BufferAttribute(s.s, 2); for (const k in s) if (s[k] && s[k].byteLength) stats.bytes += s[k].byteLength; stats.tris += s.i.length / 3; letGo(A.normal, A.aUv, A.aC, A.aD, A.aS); return A; };
@@ -48,7 +48,7 @@ export async function create(ctx) {
   return {
     name: 'buildings', materials: { solid, detail }, uniforms: U, stats,
     async loadCell(cx, cy, lod) {
-      const r = await new Promise(f => { wait.set(++id, f); wk.postMessage({ id, cx, cy, lod }); }); if (!r) return null; stats.cells++; stats.ms += r.ms; stats.max = Math.max(stats.max, r.ms);
+      const r = await new Promise(f => { wait.set(++id, f); wk.postMessage({ id, cx, cy, lod }); }); if (!r) return null; if (r.err) throw new Error(r.err); stats.cells++; stats.ms += r.ms; stats.max = Math.max(stats.max, r.ms);
       const G = new THREE.Group(); G.name = 'buildings ' + cellKey(cx, cy); G.position.set((cx + .5) * 250, 0, -(cy + .5) * 250);
       const A = attrs(r.O); for (const q of r.O.parts) G.add(mesh(A, r.O.i, q, solid, true)); if (r.G.i.length) { const B = attrs(r.G); for (const q of r.G.parts) G.add(mesh(B, r.G.i, q, detail, false)); }
       G.traverse(o => { o.matrixAutoUpdate = false; o.updateMatrix(); });

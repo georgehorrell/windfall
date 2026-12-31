@@ -1,4 +1,4 @@
-/* A phone's line drops out. Files of the game are asked for up to three times, and a download that has gone silent is given up and started again. Covers everything that uses fetch: models, compressed textures, data. Pictures loaded by the browser itself (Image) and workers are not covered. */
+/* A phone's line drops out. Files of the game are asked for up to three times, and a download that has gone silent is given up and started again. Covers everything that uses fetch: models, compressed textures, data. Each worker has to call steadyFetch itself. Pictures loaded by the browser (Image) are not covered. */
 const SILENT = 15000, PAUSE = [800, 2500], own = u => new URL(u, location.href).origin === location.origin;
 const real = globalThis.fetch.bind(globalThis);
 export const state = { retries: 0, waiting: 0, bytes: 0 };
