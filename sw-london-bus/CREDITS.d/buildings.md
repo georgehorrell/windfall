@@ -84,3 +84,6 @@ Flats in Red Lion Street, Richmond, corrected by eye. The photograph is not incl
 
 Brick colours compared with white paint in the same picture, and buildings at Manor Circus, corrected by eye. None of these photographs is included in the game:
 - Wikimedia Commons, CC BY-SA 2.0, page numbers: Christian K (148023710), N Chadwick (161062723), David Howard (122383983)
+
+Hill Street, King Street corner, The Quadrant, Lower Mortlake Road and Manor Circus in Richmond, corrected by eye with the laser heights of 2022. None of these photographs is included in the game:
+- Mapillary, CC BY-SA 4.0: alexanderar (2021): 463949331549928; southglos (2025): 1062251449186195, 4915150352044040, 1426877748418823
