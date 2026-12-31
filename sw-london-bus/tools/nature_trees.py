@@ -59,18 +59,23 @@ class Tree:
         got = [tips[int(np.argmax(tips[:, 1]))]]                             # lumps spread evenly over the ends of the branches: always the end furthest from those already taken
         while len(got) < min(count, len(tips)): d = np.min([np.linalg.norm(tips - g, axis=1) for g in got], 0); got.append(tips[int(np.argmax(d * r.uniform(.8, 1.2, len(tips))))])
         mid = np.mean(got, 0); mid[0] = mid[2] = 0
+        if P.get('round'):      # the crown a plane has in the photographs: clumps that stick out come back to a full, slightly uneven dome, those deep inside go out to it
+            W, y0, y1, bare = P['round']; mid = np.array([0, (y0 + y1) / 2, 0]); Q = np.array([W, (y1 - y0) / 2, W])
+            for i, g in enumerate(got): e = (g - mid) / Q; l = np.linalg.norm(e) + 1e-6; got[i] = mid + e / l * (min(l, s.u(.86, 1.06)) if l > .62 else .62 + .3 * l) * Q
         lump, mine, n0 = [], [], len(s.cards)
         for g in got:
             R = size * H * s.u(.8, 1.2); g = mid + (g - mid) * (1. if loose else .92); g[1] = max(g[1], P['clear'] * .85 + R * flat * .8); az = s.u(0, 6.28); lump.append((g, R))
+            few = P['round'][3] if P.get('round') and g[1] > mid[1] + .55 * Q[1] else 1      # November: the top has let go of part of its leaves
             for k in range(per):
+                if few < 1 and r.random() > few: continue
                 y = 1 - 1.72 * (k + .5) / per; q = math.sqrt(max(0, 1 - y * y)); az += GA; n = np.array([q * math.cos(az), y, q * math.sin(az)]); n = nrm(n + r.normal(size=3) * .18); p = g + n * np.array([R, R * flat, R]) * s.u(.72, 1.02)
                 if np.dot(p - g, g - mid) < -.55 * R * np.linalg.norm(g - mid) and r.random() < .7: continue       # the side towards the middle of the tree is hidden
                 tan = nrm(np.cross(n, r.normal(size=3))); c = nrm(tan * .55 + n * .6 + r.normal(size=3) * .42 + UP * (.25 + P['cdroop'] * .5)) if loose else nrm(tan * .8 + n * .5 + UP * (.3 + P['cdroop'] * .5)) if flat > .5 else nrm(np.array([math.cos(az * 1.7), s.u(-.12, .16), math.sin(az * 1.7)])); sd = nrm(np.cross(n if flat > .5 else nrm(UP + r.normal(size=3) * .22), c)); z = card * s.u(.8, 1.2)      # flat masses are the plates of a cedar
                 if loose: sd = rot(sd, c, s.u(-1.1, 1.1))      # turned at random: laid flat on the clump they looked like shingles
                 mine.append((len(lump) - 1, p)); s.cards.append((p - c * z * .5, c, sd, z, TILE[names[int(r.choice(len(names), p=w))]], .95, nrm(n * .75 + nrm(g - mid) * .35), .45 + .55 * min(1, max(0, .5 + .6 * n[1])) * min(1, .55 + .5 * np.linalg.norm((p - mid) / np.array([P['H'] * .33] * 3)))))
         if loose:      # leaves deep inside a neighbouring lump are never seen, only painted over: out. The outline stays as it was
-            G = np.array([g for g, _ in lump]); Q = np.array([[R, R * flat, R] for _, R in lump]); f = P.get('bury', .85)
-            hid = [bool(((d := np.linalg.norm((q - G) / Q, axis=1)) < f)[np.arange(len(G)) != i].any()) for i, q in mine]; s.cards = s.cards[:n0] + [c for c, h in zip(s.cards[n0:], hid) if not h]
+            G = np.array([g for g, _ in lump]); Z = np.array([[R, R * flat, R] for _, R in lump]); f = P.get('bury', .85)
+            hid = [bool(((d := np.linalg.norm((q - G) / Z, axis=1)) < f)[np.arange(len(G)) != i].any()) for i, q in mine]; s.cards = s.cards[:n0] + [c for c, h in zip(s.cards[n0:], hid) if not h]
     def knuckle(s, p, r, d):
         """swollen fist where the shoots are cut back every winter, with a brush of new whips"""
         s.br.append((9, np.array([p - d * r * 1.2, p - d * r * .2, p + d * r * 1.1, p + d * r * 2.1]), np.array([r * .95, r * 1.75, r * 1.7, r * .5]), 0))
@@ -117,7 +122,7 @@ def az_ph(p): return (math.sin(p[0] * 1.7 + p[1] * 2.3 + p[2] * 3.1) * .5 + .5)
 dome = lambda t: math.sqrt(max(.12, 1 - (max(0, t) * 1.05 - .28) ** 2 / .62)); oval = lambda t: max(.18, math.sin(math.pi * min(1, .16 + .8 * max(0, t)))) ; cone = lambda t: max(.1, 1 - .88 * max(0, t)); narrow = lambda t: max(.3, math.sin(math.pi * min(1, .3 + .62 * max(0, t))))
 D = dict(gnarl=(.05, .16, .24, .3), trop=(.0, .05, .04, .0), seg=(.6, .5, .4, .35), ang=(.95, .75, .75, .7), ratio=(.42, .48, .5, .5), kids=(1.7, 2.4), levels=3, thick=.017, cards=2.2, card=1.05, cdroop=.1, leader=1, flat=.8)
 SPEC = [
- ('plane', 47, dict(D, mass=(28, .145, 40, 1.75, .1), split=(1.25, 1.02, .68, 1.), bury=.8, mt=[('maple', 1)], H=18, r=.36, trunk=.6, clear=3.7, limbs=14, shape=dome, bark=0, tiles=[('maple', 3), ('bare', 2)], ratio=(.44, .46, .5, .5), kids=(1.15, 1.7), cards=1.4, card=1.35, gnarl=(.05, .2, .28, .3))),
+ ('plane', 47, dict(D, mass=(30, .14, 40, 1.7, .06), split=(1.25, 1.02, .66, 1.), bury=.8, round=(7.6, 5.6, 17., .7), mt=[('maple', 1)], H=18, r=.36, trunk=.6, clear=3.7, limbs=14, shape=dome, bark=0, tiles=[('maple', 3), ('bare', 2)], ratio=(.44, .46, .5, .5), kids=(1.15, 1.7), cards=1.4, card=1.35, gnarl=(.05, .2, .28, .3))),
  ('pollard', 12, dict(D, mass=(13, .13, 24, 1.15, .35), mt=[('maple', 1)], H=8.5, r=.27, trunk=.62, clear=3, pollard=6, limbs=0, shape=dome, bark=0, tiles=[('whip', 1)], cards=9, card=1.75, thin=2, fat=1.25, gnarl=(.05, .22, .3, .3), ttip=.75)),
  ('lime', 13, dict(D, mass=(26, .135, 40, 1.45, .12), mt=[('gold', 1)], H=13, r=.24, trunk=.82, clear=2.6, limbs=17, shape=oval, bark=1, tiles=[('gold', 3), ('bare', 2)], ratio=(.33, .46, .5, .5), kids=(1.5, 2.), ang=(.85, .7, .7, .7), cards=1.5, card=1.2, ttip=.3)),
  ('maple', 14, dict(D, mass=(20, .16, 40, 1.3, .12), mt=[('maple', 1)], H=10, r=.19, trunk=.66, clear=2.5, limbs=13, shape=dome, bark=5, tiles=[('maple', 4), ('bare', 1)], ratio=(.4, .48, .5, .5), kids=(1.7, 2.2), cards=1.7, card=1.05)),

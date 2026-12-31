@@ -197,11 +197,11 @@ function greyhouse(h, b, lod) {
 }
 /* The red-brick house by the bend in Hampton with its open timber gallery on the first floor under one big tiled roof */
 function gallery(h, b, lod) {
-  const K = kit(h, b, lod), { hi } = K, br = h.tint('red', '#a5563c'), tl = h.tint('rooftile', '#74402f'), wd = paint([112, 84, 60], 200, 30, 4), cr = paint([208, 200, 176], 170, 50), og = paint([206, 92, 48], 120), lo = h.bottom - .3, H = 5.2, P = ring(b), I = near(K, P, -2070.5, -1917.2), F = K.line(P[I], P[(I + 1) % P.length]), l = F.len, D = 2.6, z = l + 4.4;
+  const K = kit(h, b, lod), { hi } = K, br = h.tint('red', '#a5563c'), tl = h.tint('rooftile', '#74402f'), wd = paint([112, 84, 60], 200, 30, 4), cr = paint([208, 200, 176], 170, 50), og = paint([206, 92, 48], 120), lo = h.bottom - .3, H = 5.2, P = ring(b), I = near(K, P, -2070.5, -1917.2), F = K.line(P[I], P[(I + 1) % P.length]), l = F.len, D = 1.3, z = l + 4.4;
   plain(h, K, P, lo, H, br); const Q = ring(b); F.box(0, l, lo, 2.55, 0, D, cr, 'FLR'); F.level(2.55, 0, l, 0, D, 1, wd); F.box(-.05, l, 2.4, 2.62, D, D + .08, wd, 'FLRTB'); F.box(1.2, 2.2, .05, 2.1, D, D + .04, og, 'FLRT'); F.box(5.2, 6.2, .05, 2.1, D, D + .04, og, 'FLRT');
   const n = 5; for (let k = 0; k <= n; k++) { const u = .09 + k * (l - .18) / n; F.box(u - .08, u + .08, 2.62, H, D - .16, D, wd, 'FLRK'); if (k < n) { const w = (l - .18) / n; K.stick(F, u, H - .75, u + .55, H - .1, .1, wd, D - .04); K.stick(F, u + w - .55, H - .1, u + w, H - .75, .1, wd, D - .04); } } F.box(0, l, 3.5, 3.62, D - .14, D, wd, 'FTKB'); if (hi) for (const u of seq(Math.round(l / .16), .08, l - .08)) F.box(u - .025, u + .025, 2.62, 3.5, D - .1, D - .05, wd, 'FLRK'); F.box(0, l, H - .22, H, D - .2, D + .02, wd, 'FKB'); F.level(H - .02, 0, l, 0, D, -1, wd, 120);
   for (const u of [1.6, 4, 6.4]) F.glass(u - .5, u + .5, 2.75, 4.7, .02, W.DOORGLASS, [226, 222, 210], u * 7 | 0); const S = K.line(P[(I + P.length - 1) % P.length], P[I]); S.glass(S.len / 2 - .5, S.len / 2 + .5, 3.2, 4.5, .02, W.CASE30, [240, 238, 232], 3);
-  hipped(h, F, -.45, z + .3, -7.4, D + .45, H, 3.7, tl); K.stack(F, 1.4, -4.4, H + 1, H + 5, 1.2, br, 3);
+  F.level(H, -.45, z + .3, -7.4, D + .45, -1, cr, 150); hipped(h, F, -.45, z + .3, -7.4, D + .45, H, 3.7, tl); K.stack(F, 1.4, -4.4, H + 1, H + 5, 1.2, br, 3);
 }
 /* Twickenham library, after a photograph of 2019: rusticated stone below with round-headed windows, red brick above with paired windows between stone columns, a carved pediment on the middle bay, a hooded porch and a small louvred cupola */
 function twlib(h, b, lod) {

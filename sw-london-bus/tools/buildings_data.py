@@ -847,7 +847,9 @@ def names(R=150.):                                            # no name twice wi
     ban = lambda s, x, y: any(t in SIGNN[s] and not (x0 < x < x1 and y0 < y < y1) for t, x0, y0, x1, y1 in TOWN); G = collections.defaultdict(list); c_ = lambda x, y: (int(x // R), int(y // R)); st_ = collections.Counter()
     def used(x, y):
         a, b = c_(x, y); return {s for i in (-1, 0, 1) for j in (-1, 0, 1) for X_, Y_, s in G[a + i, b + j] if math.hypot(X_ - x, Y_ - y) < R}
-    put = lambda x, y, s: G[c_(x, y)].append((x, y, s)); L_ = []
+    PUB = [k for k, v in enumerate(SIGNK) if v == 4]; at4 = collections.defaultdict(list)      # public houses: every name as far as possible from the last place it was used
+    def put(x, y, s): G[c_(x, y)].append((x, y, s)); at4[s].append((x, y))
+    L_ = []
     for o in bodies:
         v = getattr(o, 'ov', {}); f = o.front
         if v.get('inn'): put(o.q.centroid.x, o.q.centroid.y, v['inn']['name'])
@@ -862,6 +864,7 @@ def names(R=150.):                                            # no name twice wi
         out = []; tight = crowd[id(o)] > 80
         for i, (p, s, t) in enumerate(zip(P, S, told)):
             if i and s >= 0 and S[i - 1] >= 0 and told[i - 1] == t and (S[i - 1] == s and (t or SIGNK[s] in (4, 8)) or not t and SIGNK[s] == SIGNK[S[i - 1]] == 4): out.append((out[-1] or 0) % 1000 + 1000 if out[-1] is not None else None); st_['one shop over several units'] += 1; continue      # a department store, supermarket or public house
+            if s in PUB and s < 117: s = min((k for k in PUB if not ban(k, *p)), key=lambda k: (-min([math.hypot(a - p[0], b - p[1]) for a, b in at4[k]] + [9e3]), zlib.crc32(('%.0f %.0f %d' % (*p, k)).encode()))); st_['public house'] += 1; out.append(s); put(*p, s); continue
             U_ = used(*p); free = [k for k in range(117) if k not in U_ and (SIGNK[k] != 4 or s >= 0 and SIGNK[s] == 4) and not ban(k, *p)]
             if s >= 0 and s in free: pass
             else:

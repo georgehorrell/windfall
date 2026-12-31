@@ -190,7 +190,17 @@ Twice Round|charity|fredoka|#0e7c86|#ffffff|#ffffff|2|charity shop
 Kindly Used|charity|poppins|#8a2f6b|#ffffff|#ffffff|2|good things again
 The Idle Heron|pub|abril|#1c2a26|#e6c67c|#e6c67c|3|ales and dinners
 The Lamplighter's Rest|pub|cinzel|#30161a|#e4bf76|#e4bf76|3|public house
-Spoken Wheel|bike|oswald|#f3f3f0|#c0392b|#1a1a1a|1|bicycles'''.split('\n')
+Spoken Wheel|bike|oswald|#f3f3f0|#c0392b|#1a1a1a|1|bicycles
+The Painted Oar|pub|dmserif|#20342c|#e7cf94|#e7cf94|3|ales and pies
+The Hare & Anchor|pub|abril|#3a1417|#e8c783|#e8c783|3|family run
+The Copper Weathervane|pub|playfair|#1b2230|#dfae6c|#dfae6c|3|free house
+The Two Herons|pub|garamond|#2b3a40|#f0e4c4|#c9a765|1|kitchen and bar
+The Malt & Mitre|pub|cinzel|#17171a|#d9b463|#d9b463|3|cask ales
+The Weir Keeper|pub|baskerville|#4a2a1c|#efd9a8|#efd9a8|3|garden at the rear
+The Quarter Moon|pub|yeseva|#1a2747|#ead7a0|#ead7a0|3|wines and spirits
+The Cobbler's Dog|pub|rye|#24301f|#e4c987|#e4c987|0|good beer - warm fire
+The Last Lamp|pub|limelight|#241a26|#dcb872|#dcb872|3|public house
+The Orchard Gate|pub|dmserif|#f0ebdd|#2d4634|#8a5a2c|1|food served all day'''.split('\n')
 S2 = [q.split('|') for q in S2]; assert len(S2) <= 64 and all(len(q) == 8 for q in S2)
 # words on posters: places 117 on (free rows of the second column)
 WORDS = 'NEW SEASON|OPENING SOON|SALE|HALF PRICE|MADE BY HAND|COFFEE TO GO|WINTER EDIT|MEET THE MAKERS'.split('|')

@@ -87,3 +87,9 @@ Brick colours compared with white paint in the same picture, and buildings at Ma
 
 Hill Street, King Street corner, The Quadrant, Lower Mortlake Road and Manor Circus in Richmond, corrected by eye with the laser heights of 2022. None of these photographs is included in the game:
 - Mapillary, CC BY-SA 4.0: alexanderar (2021): 463949331549928; southglos (2025): 1062251449186195, 4915150352044040, 1426877748418823
+
+Storage building in Lower Mortlake Road, shops in Hampton Road a garden wall in Twickenham and a hall in Mortlake Road, corrected by eye with the laser heights of 2022. None of these photographs is included in the game:
+- Mapillary, CC BY-SA 4.0: southglos (2025): 1262050335629116, 720112290635309, 1247107480096819, 1740182616868069
+- Mapillary, CC BY-SA 4.0, (c) Mapillary contributors: 1069609103646776
+- KartaView, CC BY-SA 4.0, (c) KartaView contributors (2019): 515596173
+- Panoramax, CC BY-SA 4.0 (contributors as named above): d49aa11f

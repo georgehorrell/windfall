@@ -528,8 +528,9 @@ class House {
   /* an open arcade under the upper floors, measured from photographs: shops set back by c.deep behind columns, piers or round arches in the plane of the wall. u in metres from the left */
   arcade(F, len, bot, w, hi, c, nU) {
     const D = c.deep, Y = c.y, T = c.top, m = paint(hex(c.colour), 170, 50, this.seed & 255), st = c.stone ? paint(hex(c.stone), 150, 70, 3) : m, R = F.span(0, -D, len, -D), g = Math.min(Y - .1, 3.5), uw = len / nU;
-    for (let i = 0; i < nU; i++) this.shopfront(R, i * uw, (i + 1) * uw, bot, g, this.sn + (this.un = (this.un ?? -1) + 1), hi, w, i);
-    R.rect(0, len, g, Y, 0, m, 190); F.level(.03, 0, len, -D, 0, 1, paint([112, 107, 98], 200), 210); F.level(Y, 0, len, -D, -.01, -1, m, 150, 200); F.side(0, bot, Y, -D, 0, 1, m, 170); F.side(len, bot, Y, -D, 0, -1, m, 170);
+    if (c.dark) { const n = Math.max(1, Math.round(len / 2.7)), k = paint([30, 30, 31], 110), W_ = len / n; R.rect(0, len, bot, Y, 0, k, 120); for (let i = 0; i < n; i++) { R.glass(i * W_ + .16, (i + 1) * W_ - .16, .4, 3.1, .02, W.SHOP, [30, 31, 32], this.sn * 7 + i * 5, i % 3 ? 3 : 7, 4); if (hi > 1) for (const u of [i * W_, (i + .5) * W_]) R.box(u - .05, u + .05, bot, 3.25, 0, .1, k, 'FLR'); } R.box(0, len, 3.1, 3.55, 0, .14, k, 'FB'); }
+    else for (let i = 0; i < nU; i++) this.shopfront(R, i * uw, (i + 1) * uw, bot, g, this.sn + (this.un = (this.un ?? -1) + 1), hi, w, i);
+    if (!c.dark) R.rect(0, len, g, Y, 0, m, 190); F.level(.03, 0, len, -D, 0, 1, paint([112, 107, 98], 200), 210); F.level(Y, 0, len, -D, -.01, -1, m, 150, 200); F.side(0, bot, Y, -D, 0, 1, m, 170); F.side(len, bot, Y, -D, 0, -1, m, 170);
     const A = c.arches || []; if (A.length) {
       const q = hi > 1 ? 14 : hi ? 9 : 6, Q = A.map(a => a.length ? { u: a[0], r: a[1], s: a[2], d: a[3] || 0 } : { u: a, r: c.r, s: c.spring, d: 0 }), X = (a, i) => { const t = Math.PI * (1 - i / q); return [a.u + Math.cos(t) * a.r, a.s + Math.sin(t) * a.r]; }, sill = a => a.d ? .55 : bot; let u = 0;
       const pier = (a, b, sp) => { F.rect(a, b, bot, T, 0, m); if (hi) { if (sp) F.box(a, b, sp - .34, sp, 0, .09, st, 'FLRTB'); F.box(a, b, bot, .42, 0, .05, m, 'FLRT'); } };
