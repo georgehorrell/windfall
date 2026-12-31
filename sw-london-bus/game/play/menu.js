@@ -2,6 +2,7 @@
 // Screens are plain DOM. Anything with data-f can be reached by pad, keys, mouse and thumb alike.
 import { el, icon, glyph, brand, device, store, km, hhmm, cleanStop, cleanLetter } from './ui-kit.js';
 import { clamp } from '../core/geo.js';
+import { SEASON } from '../world/season.js';
 
 const TIMES = [[8.1, 'Morning'], [11.5, 'Midday'], [15.25, 'Low sun'], [16.6, 'Dusk'], [21.4, 'Night']];
 const WEATHER = [['clear', 'Clear'], ['overcast', 'Overcast'], ['drizzle', 'Drizzle'], ['rain', 'Rain'], ['fog', 'Fog']];
@@ -89,6 +90,7 @@ export function createMenu(ctx, act) {
   /* ---------- title ---------- */
   const routeChip = id => el('span', { class: 'chip' }, id.split('-')[0]);
   function title() {
+    if (turned) return again();                                                                      // the season was changed during the drive that has just ended
     stack = []; const best = store.get('best', {}), presets = act.presets();
     const mk = () => panel('title', el('div', { class: 't-col' }, brand(), el('div', { class: 't-main' },
       presets.map((p, i) => btn(p.name, () => duty(p), { id: 'p' + i, first: i === 0, class: i === 0 ? 'hero' : 'second', lead: routeChip(p.route), sub: `${p.to - p.from + 1} stops, ${km(act.length(p))}, about ${act.minutes(p)} min` + (best[act.key(p)] ? `. Best grade ${best[act.key(p)][0].grade}` : '') })),
@@ -133,11 +135,14 @@ export function createMenu(ctx, act) {
     show({ name: 'duty', e: mk(), back: () => { back(); act.preview(null); } });
   }
   /* ---------- settings ---------- */
+  /* the season's pictures are chosen while loading: on the title a change loads the page again, during a drive that waits until the title comes back */
+  let turned = '', soon = 0; const again = () => { const u = new URL(location.href); u.searchParams.delete('season'); clearTimeout(soon); soon = setTimeout(() => location.replace(u.href), 350); };
+  const turn = v => { if (v === (turned || SEASON)) return; turned = v === SEASON ? '' : v; ctx.setSetting('season', v); clearTimeout(soon); if (turned && ctx.phase !== 'paused') again(); };
   const lv = Array.from({ length: 11 }, (_, i) => [i, String(i)]), put = k => v => ctx.setSetting(k, v), g = k => () => S[k], yn = [[false, 'Off'], [true, 'On']];
   function settings() {
     const mk = () => panel('settings', head('Settings'), el('div', { class: 'rows scroll two' },
       el('h3', {}, 'Driving'), row('Steering help', [['off', 'Off'], ['gentle', 'Gentle'], ['strong', 'Strong']], g('steerHelp'), put('steerHelp'), { first: true, note: 'Keeps the bus in its lane' }), row('Sensitivity', lv.slice(1), g('sens'), put('sens'), { bar: true }), row('Invert look', yn, g('invert'), put('invert')), row('Driving tips', yn, g('tips'), v => { ctx.setSetting('tips', v); if (v) act.retip(); }),
-      el('h3', {}, 'Picture'), row('Start in', [['cab', 'Cab'], ['chase', 'Behind the bus'], ['road', 'Roadside'], ['seat', 'Passenger seat']], g('cam'), put('cam'), { note: 'Camera view' }), row('Graphics', [['auto', 'Auto'], ['smooth', 'Smooth'], ['balanced', 'Balanced'], ['best', 'Best']], () => ({ low: 'smooth', high: 'best' })[S.quality] || S.quality, put('quality'), { note: 'Auto suits this device' }), row('Show frame rate', yn, g('fps'), put('fps')), row('Subtitles', yn, g('subtitles'), put('subtitles')),
+      el('h3', {}, 'Picture'), row('Start in', [['cab', 'Cab'], ['chase', 'Behind the bus'], ['road', 'Roadside'], ['seat', 'Passenger seat']], g('cam'), put('cam'), { note: 'Camera view' }), row('Graphics', [['auto', 'Auto'], ['smooth', 'Smooth'], ['balanced', 'Balanced'], ['best', 'Best']], () => ({ low: 'smooth', high: 'best' })[S.quality] || S.quality, put('quality'), { note: 'Auto suits this device' }), row('Season', [['autumn', 'Autumn'], ['summer', 'Summer']], () => turned || SEASON, turn, { note: ctx.phase === 'paused' ? 'From the next start' : 'Loads the game again' }), row('Show frame rate', yn, g('fps'), put('fps')), row('Subtitles', yn, g('subtitles'), put('subtitles')),
       el('h3', {}, 'Sound'), row('Everything', lv, g('volume'), put('volume'), { bar: true }), row('Voices', lv, g('voices'), put('voices'), { bar: true }), row('Engine', lv, g('engine'), put('engine'), { bar: true }), row('Street', lv, g('ambience'), put('ambience'), { bar: true }), row('Music', lv, g('music'), put('music'), { bar: true })), mkHints([['A', 'Change'], ['B', 'Back']]));
     show({ name: 'settings', e: mk(), back });
   }

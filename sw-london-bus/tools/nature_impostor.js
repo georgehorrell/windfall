@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { decodeTrees } from '/game/world/nature_trees.js';
 const TW = 136, TH = 256, K = 4, r = new THREE.WebGLRenderer({ preserveDrawingBuffer: true }), T = new THREE.TextureLoader(), A = '/game/assets/nature/';
-const [cards, bark, buf] = await Promise.all([T.loadAsync(A + 'cards.webp'), T.loadAsync(A + 'bark.webp'), fetch(A + 'trees.bin.gz').then(async q => new Response(new Blob([await q.arrayBuffer()]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())]);
+const [cards, bark, buf] = await Promise.all([T.loadAsync(A + (location.search === '?summer' ? 'cards_summer.webp' : 'cards.webp')), T.loadAsync(A + 'bark.webp'), fetch(A + 'trees.bin.gz').then(async q => new Response(new Blob([await q.arrayBuffer()]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())]);
 for (const t of [cards, bark]) { t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; }
 const sp = decodeTrees(buf), mat = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { cards: { value: cards }, bark: { value: bark }, mode: { value: 0 } },
   vertexShader: 'attribute vec4 aux; varying vec2 q; varying vec4 a; varying vec3 n; void main() { q = uv; a = aux; n = normalMatrix * normal; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1. ); }',

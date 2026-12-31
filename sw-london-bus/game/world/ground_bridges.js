@@ -74,7 +74,7 @@ export function createBridges(ctx, material) {
         for (const sg of [1, -1]) { const o = sg * (e + .12), p = [at(a, o, za), at(c, o, zc), at(c, o, zc + .55), at(a, o, za + .55)]; sg > 0 ? m.quad(p[1], p[0], p[3], p[2], b.trim, b.tint + 25) : m.quad(...p, b.trim, b.tint + 25); }      // voussoir ring
       }
     }
-    for (let k = 0; k < b.n; k++) for (const s of [b.from + k * (span + pier), b.from + k * (span + pier) + span]) { const q = at(s, e, wb), r = at(s, -e, wb), t = b.water + .92, up = p => [p[0], p[1], t]; s === b.from + k * (span + pier) ? m.quad(q, r, up(r), up(q), b.trim, 110) : m.quad(r, q, up(q), up(r), b.trim, 110); }
+    for (let k = 0; k < b.n; k++) for (const s of [b.from + k * (span + pier), b.from + k * (span + pier) + span]) { const q = at(s, e, wb), r = at(s, -e, wb), t = b.water + .92, up = p => [p[0], p[1], t]; s === b.from + k * (span + pier) ? m.quad(r, q, up(q), up(r), b.trim, 110) : m.quad(q, r, up(r), up(q), b.trim, 110); }
     for (let k = 0; k + 1 < b.n; k++) for (const sg of [1, -1]) {                                     // cutwaters
       const s0 = b.from + k * (span + pier) + span, z = b.water + 1.5, a = at(s0, sg * e, wb), c = at(s0 + pier, sg * e, wb), t = at(s0 + pier / 2, sg * (e + pier * .62), wb), U = p => [p[0], p[1], z], top = at(s0 + pier / 2, sg * e, z + 1.6);
       if (sg > 0) { m.quad(t, a, U(a), U(t), b.trim, b.tint); m.quad(c, t, U(t), U(c), b.trim, b.tint); m.quad(U(t), U(a), top, top, b.trim, b.tint); m.quad(U(c), U(t), top, top, b.trim, b.tint); }

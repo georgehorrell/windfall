@@ -66,8 +66,10 @@ export class Rig {
         .replace('#include <map_fragment>', /* glsl */`#include <map_fragment>
           if(vTint.a < .99 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) > vTint.a) discard;
           diffuseColor.rgb *= vTint.rgb; float isSkin = step(abs(vSlot - 1.), .5), isHair = step(abs(vSlot - 2.), .5), isShoe = step(6.5, vSlot);`)
+        .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nif(isSkin + isHair + isShoe < .5){ material.specularF90 = .15; material.specularColorBlended *= .6; }')      // cloth does not mirror a low sun along its edges as plastic would
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = isSkin > .5 ? .52 : isHair > .5 ? .55 : isShoe > .5 ? .42 : .88;')
-        .replace('#include <aomap_fragment>', /* glsl */`float fao = mix(.25, 1., vSurf.x); reflectedLight.indirectDiffuse *= fao; reflectedLight.indirectSpecular *= fao * fao * (isSkin > .5 ? .7 : .5); reflectedLight.directDiffuse *= mix(.45, 1., smoothstep(0., .6, vSurf.x)); reflectedLight.directSpecular *= vSurf.x;
+        .replace('#include <aomap_fragment>', /* glsl */`{ float rim = smoothstep(.02, .22, dot(nonPerturbedNormal, normalize(vViewPosition))); reflectedLight.directSpecular *= rim; reflectedLight.directDiffuse *= mix(.1, 1., rim); }  /* a low sun behind an edge seen from the side: one pixel of light a hundred times brighter than the cloth, which broke into dots and flickered */
+          float fao = mix(.25, 1., vSurf.x); reflectedLight.indirectDiffuse *= fao; reflectedLight.indirectSpecular *= fao * fao * (isSkin > .5 ? .7 : .5); reflectedLight.directDiffuse *= mix(.45, 1., smoothstep(0., .6, vSurf.x)); reflectedLight.directSpecular *= vSurf.x;
           /* after dark the bus's own ceiling lights fall on whoever is inside it, less on the driver behind the cab door */
           if (uSaloon > .01) { vec3 iw = (vec4(-vViewPosition, 0.) * viewMatrix).xyz + cameraPosition; vec2 ir = iw.xz - fxBus.xy; vec3 il = vec3(ir.x * fxBus.z - ir.y * fxBus.w, iw.y - fxBusDim.z, ir.x * fxBus.w + ir.y * fxBus.z);
             float ii = (1. - smoothstep(fxBusDim.x - .25, fxBusDim.x - .1, abs(il.x))) * (1. - smoothstep(fxBusDim.y - .2, fxBusDim.y + .05, abs(il.z))) * step(.2, il.y) * step(il.y, fxBusDim.w); ii *= 1. - .85 * step(.3, il.z) * step(fxBusDim.x - 2.7, il.x);
@@ -188,6 +190,7 @@ export class Rig {
       let j = i, x = G[4 * i], y = G[4 * i + 1], z = G[4 * i + 2], w = G[4 * i + 3];
       if (i >= NB) { const h = f.v.limb[0][i - NB]; j = h.i + 1; if (f.lod === 2) { x = G[4 * j]; y = G[4 * j + 1]; z = G[4 * j + 2]; w = G[4 * j + 3]; } else { qa.set(G[4 * j], G[4 * j + 1], G[4 * j + 2], G[4 * j + 3]); roll(qb, qa, qc.set(G[4 * j + 4], G[4 * j + 5], G[4 * j + 6], G[4 * j + 7]), h.f); qa.multiply(qb.slerp(ID, .06)); x = qa.x; y = qa.y; z = qa.z; w = qa.w; } }       // the forearm as it lies near the wrist: rolled with the hand, not bent
       const a = 1 - 2 * (y * y + z * z), b = 2 * (x * y - z * w), c = 2 * (x * z + y * w), d = 2 * (x * y + z * w), e = 1 - 2 * (x * x + z * z), g = 2 * (y * z - x * w), h = 2 * (x * z - y * w), k = 2 * (y * z + x * w), l = 1 - 2 * (x * x + y * y), X = J[3 * j], Y = J[3 * j + 1], Z = J[3 * j + 2];
+      if (f.bare && i < NB) { let w = 0; for (const q of f.v.limb[0]) if (i > q.i + 1 && i < q.i + 6) w = q.i + 2; if (w) { D.fill(0, o, o + 12); D[o + 3] = P[3 * w]; D[o + 7] = P[3 * w + 1]; D[o + 11] = P[3 * w + 2]; continue; } }      // other hands sit on these wrists: ours drawn together to a point
       D[o] = a; D[o + 1] = b; D[o + 2] = c; D[o + 3] = P[3 * j] - (a * X + b * Y + c * Z); D[o + 4] = d; D[o + 5] = e; D[o + 6] = g; D[o + 7] = P[3 * j + 1] - (d * X + e * Y + g * Z); D[o + 8] = h; D[o + 9] = k; D[o + 10] = l; D[o + 11] = P[3 * j + 2] - (h * X + k * Y + l * Z);
     }
     this.dirty = true;

@@ -274,6 +274,7 @@ def clips():
     for n, p, t in A.quiet(J): C[n] = A.idle(p, J, t, 7)
     return C
 def write(models, C):
+    from people_turn import turned
     head = dict(bones=BONES, parent=PARENT, variants=[], clips=[]); blob = bytearray()
     def put(a, delta=1):
         """columns apart, each as differences, 16-bit values as low bytes then high bytes: gzip then does twice as well"""
@@ -281,6 +282,7 @@ def write(models, C):
     for m in models:
         e = dict(name=m['name'], **m['meta'], **({'par': m['b'].par} if getattr(m['b'], 'par', None) else {}), h=round(float(m['b'].h), 3), J=np.round(m['b'].J, 4).tolist(), lod=[])
         for V, F, uv, N, W, ao, sl in m['L']:
+            F = turned(V, F, N)[0]
             c = V[F].mean(1); c = ((c - c.min(0)) / (np.ptp(c, axis=0).max() + 1e-9) * 31).astype(int); F = F[np.lexsort((c[:, 2], c[:, 0], c[:, 1], sl[F[:, 0]]))]; _, i0 = np.unique(F, return_index=True); od = F.ravel()[np.sort(i0)]; rm = np.empty(len(V), int); rm[od] = np.arange(len(od)); F = rm[F]; V, uv, N, W, ao, sl = V[od], uv[od], N[od], W[od], ao[od], sl[od]      # draw order from the feet up, vertices in order of first use
             i = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, i, 1); w /= w.sum(1, keepdims=True); w8 = (w * 15).round().astype(int) * 17; w8[:, 0] += 255 - w8.sum(1); i[w8 == 0] = 0
             e['lod'].append(dict(nv=len(V), ni=F.size, p=put(((V / 4 * 32767 / 5).round() * 5).astype(np.int16)), n=put(np.concatenate([(N * 127 / 6).round() * 6, (sl[:, None] / 8 * 127).round()], 1).astype(np.int8)), uv=put((uv * 4095).round().astype(np.uint16) * 16), si=put(i.astype(np.uint8), 0), sw=put(w8.astype(np.uint8), 0), ao=put((ao * 15).round().astype(np.uint8) * 17), ix=put(F.astype(np.uint16))))

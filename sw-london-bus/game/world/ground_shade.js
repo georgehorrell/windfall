@@ -1,6 +1,7 @@
 /* Shader extensions for the ground, road paint and water. All extend MeshStandardMaterial so light, shadow and fog are the scene's own. */
 import * as THREE from 'three';
 import { tex } from '../core/assets.js';
+import { SUMMER } from './season.js';
 /*            layer, metres per tile, roughness, normal strength,  tint r g b (linear multiplier on the photo) */
 const KINDS = [
   [0, 1.5, .9, .55, .535, .585, .665],         // road: dark, close-graded, smooth
@@ -28,6 +29,12 @@ const GAIN = [.24, .3, 0, .95, .95, .45], MEAN = [[.1653, .18], [.1551, .078], [
 const T2 = KINDS.map((k, i) => { const c = GAIN[i] || 0, [m, v] = MEAN[k[0]] || [1, 0], n = 1 / (1 + c * v); return `vec2(${((1 - c) * n).toFixed(4)},${(c / m * n).toFixed(4)})`; }).join(',');
 const inject = (s, at, code, before) => s.replace(`#include <${at}>`, before ? code + `\n#include <${at}>` : `#include <${at}>\n` + code);
 
+/* July: mown lawns green with paler, drier patches; rough grass taller, straw-tipped in drifts, with white and yellow flowers that fade out before they are smaller than a pixel */
+const SUMMER_GRASS = `if (k > 8.5) {
+      a *= mix(vec3(1.12, 1.16, .95), vec3(1.36, 1.44, 1.04), smoothstep(.35, .72, n1.r + (n2.a - .5) * .3));
+      float fp = 1. - smoothstep(.006, .03, length(fwidth(w))); if (fp > 0. && vRot.z < .5) { vec2 q = w * 7., c = floor(q); float h = fract(sin(dot(c, vec2(12.99, 78.23))) * 43758.5), r = length(fract(q) - .3 - .4 * vec2(h, fract(h * 57.3)));
+        a = mix(a, fract(h * 13.7) < .6 ? vec3(.62, .62, .55) : vec3(.6, .42, .03), fp * step(1. - .14 * smoothstep(.45, .7, n1.b), h) * (1. - smoothstep(.09, .15, r))); }
+    } else a *= mix(vec3(1.1, 1.14, .95), vec3(1.24, 1.28, .98), smoothstep(.45, .8, n1.r));`;
 const SHEEN = '.85';                                                    // share of the dry shine against the sun taken from hard surfaces
 export function shadeGround(m, U, field) {
   const F = m.userData.field = { value: field }; m.roughness = 1; m.metalness = 0; m.defines.FX_WET = 1;
@@ -60,7 +67,7 @@ float gRough; vec3 gN; float gFlat; float gSoft, gBlade;`)
     float g = (1. - smoothstep(.02, .55, d + (n2.b - .5) * .35)); a = mix(a, a * vec3(.42, .39, .34), g * .85);      // silt along the channel
   } else if (grass) {
     a = mix(a, a * vec3(1.25, 1.1, .85), smoothstep(.4, .9, n1.r + (n2.g - .5) * .5) * .6); a *= .78 + .5 * n2.b;
-    if (k > 8.5) a = mix(a, a * vec3(.75, .8, .7), (1. - smoothstep(.3, .5, n1.g)));
+${SUMMER ? SUMMER_GRASS : 'if (k > 8.5) a = mix(a, a * vec3(.75, .8, .7), (1. - smoothstep(.3, .5, n1.g)));'}
   } else {
     a *= 1. + m * .45; a *= .82 + .3 * vG.y;
     if (k > 2.5 && k < 4.5 || k == 13.) { vec2 sl = floor(uv * vec2(3.2, 8.6)); if (k < 3.5) { float c = floor(uv.x * 4.), y = uv.y + fract(mod(c, 4.) * .7), r = fract(y); sl = vec2(c, floor(y) * 3. + step(.375, r) + step(.6875, r)); } float h = fract(sin(dot(sl, vec2(41.3, 289.1))) * 9173.7); a *= .74 + .48 * h * h + .14 * h; }
@@ -74,8 +81,9 @@ float gRough; vec3 gN; float gFlat; float gSoft, gBlade;`)
   if (abs(k - 2.) < .5) { float s = abs(fract(vUvw.x / .915) - .5); a *= mix(.35, 1., (1. - smoothstep(.485, .5, s))); float h = fract(sin(floor(vUvw.x / .915) * 12.98) * 437.5); a *= (.82 + .3 * h) * vec3(.97, 1., 1.04); if (vRot.z > .5) a *= .8; }
   // fallen leaves
   gBlade = grass && k < 9.5 ? 1. : 0.; gSoft = grass ? 1. : 0.;
+  ${SUMMER ? 'leaf = 0.;' : ''}
   float drift = smoothstep(.38, .62, n1.r + (n2.b - .5) * .3);                   // swept off the lanes by traffic; elsewhere they lie in drifts
-  float ld = leaf * (road ? .8 * (1. - smoothstep(.3, .95, d + (n2.b - .5) * .4)) + .03 : grass ? .85 : .05 + .22 * drift + .5 * (1. - smoothstep(.12, .7, abs(d) + (n2.b - .5) * .35))) + (road ? (1. - smoothstep(.05, .7, d)) * (.12 + leaf * .7) : grass ? .1 + leaf * .25 : 0.) + (n2.a - .5) * .5 * step(.02, leaf) * (road ? 1. - smoothstep(.4, 1., d) : grass ? 1. : .35);
+  float ld = (road ? 0. : smoothstep(.58, 1., leaf) * .75) + leaf * (road ? .8 * (1. - smoothstep(.3, .95, d + (n2.b - .5) * .4)) + .03 : grass ? .85 : .05 + .22 * drift + .5 * (1. - smoothstep(.12, .7, abs(d) + (n2.b - .5) * .35))) + (road ? (1. - smoothstep(.05, .7, d)) * (.12 + leaf * .7) : grass ? .1 + leaf * .25 : 0.) + (n2.a - .5) * .5 * step(.02, leaf) * (road ? 1. - smoothstep(.4, 1., d) : grass ? 1. : .35);
   if (ld > .06 && vRot.z < .5 && k < 12.5) { vec2 lu = w / 1.35; float op = texture(uNrm, vec3(lu, 6.)).b, cut = 1. - texture2D(uNoise, w * .31).r * ld * 1.5; float q = smoothstep(cut, cut + .12, op); vec3 lc = texture(uAlb, vec3(lu, 6.)).rgb * vec3(.62, .62, .42); a = mix(a, lc * (.5 + .7 * n2.b), q); ro = mix(ro, .85, q); nk = mix(nk, .3, q); gSoft = max(gSoft, q); gBlade *= 1. - q; }
   // rain: dark, glossy, then standing water where it cannot drain
   float por = road ? .5 : grass ? .72 : .55; a *= mix(1., por, uWet); ro = mix(ro, ro * (road ? .34 : grass ? .8 : .5), uWet);
@@ -97,7 +105,7 @@ float gRough; vec3 gN; float gFlat; float gSoft, gBlade;`)
 #endif`);
     m.userData.shader = s;
   };
-  m.customProgramCacheKey = () => 'ground9'; return m;
+  m.customProgramCacheKey = () => 'ground9' + SUMMER; return m;
 }
 
 /* mode: 0 white, 1 yellow, 2 patch, 3 tar, 4 cover, 5 round cover, 6 gully, 7 buff blisters, 8 red blisters, 9 buff surfacing, 10 stud, 11 maroon lane surfacing, 12 red route lines, 13 rainbow crossing, 14 fresh yellow (box junctions, bus stops on red routes) */

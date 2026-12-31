@@ -479,6 +479,10 @@ class Bake:
         yy,xx=np.mgrid[0:512,0:512]*.5; gx,gy=xx+X,yy+Y; wob=np.sin(gx*.71+1.3*np.sin(gy*.37))*np.sin(gy*.63+1.1*np.sin(gx*.29))+.5*np.sin(gx*1.9+gy*.8)*np.sin(gy*1.7-gx*.6)
         L=np.clip((nd.gaussian_filter(tz,6)*120+nd.gaussian_filter(tz,13)*330)*(1+.45*wob),0,1)
         Bb=np.clip(L*140,0,255)
+        import ground_places as GP
+        for l,w,e in GP.LEAVES:
+            l=LineString(l)
+            if l.distance(box(x0,y0,x0+250,y0+250))<e: Bb=np.maximum(Bb,255*np.clip((e-shapely.distance(l,shapely.points(gx,gy)))/(e-w),0,1)**1.5*(.85+.15*np.clip(wob,-1,1)))
         Rr=np.clip(Rr,0,255); im=np.stack([Rr,Gg,Bb],2).astype('u1'); f=io.BytesIO(); Image.fromarray(im).save(f,'WEBP',quality=86,method=6,use_sharp_yuv=True); return f.getvalue()
     def water(s,W,R,x0,y0):
         if R is None or R.is_empty or R.area<1: return np.zeros((0,3),int),np.zeros(0,int),(0.,0.)

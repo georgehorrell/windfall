@@ -8,7 +8,8 @@ export class B {
   constructor() { this.p = []; this.n = []; this.c = []; this.f = []; this.i = []; this.set('steel'); }
   set(col, rough = .5, metal = 0, glow = 0, lift = 0) { this.col = lin(COL[col] || col); this.fin = [rough, metal, glow / 16, lift]; return this; }
   v(x, y, z, nx, ny, nz, lift) { const l = Math.hypot(nx, ny, nz); if (l > 1e-6) { nx /= l; ny /= l; nz /= l; } this.p.push(x, y, z); this.n.push(nx, ny, nz); this.c.push(...this.col); this.f.push(this.fin[0], this.fin[1], this.fin[2], lift ?? this.fin[3]); return this.p.length / 3 - 1; }
-  quad(a, b, c, d, n) { const k = [a, b, c, d].map(q => this.v(...q, ...n)); this.i.push(k[0], k[1], k[2], k[0], k[2], k[3]); return this; }
+  /* the four corners may come either way round: the face turns to where its normal points, or it would be drawn from behind only */
+  quad(a, b, c, d, n) { const [ux, uy, uz, vx, vy, vz] = [c[0] - a[0], c[1] - a[1], c[2] - a[2], d[0] - b[0], d[1] - b[1], d[2] - b[2]], [p, q, r, s] = (uy * vz - uz * vy) * n[0] + (uz * vx - ux * vz) * n[1] + (ux * vy - uy * vx) * n[2] < 0 ? [d, c, b, a] : [a, b, c, d], k = [p, q, r, s].map(q => this.v(...q, ...n)); this.i.push(k[0], k[1], k[2], k[0], k[2], k[3]); return this; }
   /* box by centre and size, long edges broken by a small chamfer so they catch the light */
   box(x, y, z, sx, sy, sz, ch = 0, yaw = 0) {
     const c = Math.cos(yaw), s = Math.sin(yaw), T = (a, b, d) => [x + a * c + d * s, y + b, z - a * s + d * c], N = (a, b, d) => [a * c + d * s, b, -a * s + d * c], X = sx / 2, Y = sy / 2, Z = sz / 2, q = Math.min(ch, X, Y, Z), F = (P, n) => this.quad(T(...P[0]), T(...P[1]), T(...P[2]), T(...P[3]), N(...n)), r = Math.SQRT1_2;
@@ -16,7 +17,7 @@ export class B {
     F([[-X + q, Y, Z - q], [X - q, Y, Z - q], [X - q, Y, -Z + q], [-X + q, Y, -Z + q]], [0, 1, 0]); F([[-X + q, -Y, -Z + q], [X - q, -Y, -Z + q], [X - q, -Y, Z - q], [-X + q, -Y, Z - q]], [0, -1, 0]);
     F([[-X + q, -Y + q, Z], [X - q, -Y + q, Z], [X - q, Y - q, Z], [-X + q, Y - q, Z]], [0, 0, 1]); F([[X - q, -Y + q, -Z], [-X + q, -Y + q, -Z], [-X + q, Y - q, -Z], [X - q, Y - q, -Z]], [0, 0, -1]);
     if (q > 0) for (const a of [1, -1]) { for (const b of [1, -1]) { // vertical and top edges
-      const w = (P, n) => F(a * b > 0 ? P : P.slice().reverse(), n); w([[a * X, -Y + q, b * (Z - q)], [a * X, Y - q, b * (Z - q)], [a * (X - q), Y - q, b * Z], [a * (X - q), -Y + q, b * Z]].reverse(), [a * r, 0, b * r]); }
+      const w = (P, n) => F(a * b < 0 ? P : P.slice().reverse(), n); w([[a * X, -Y + q, b * (Z - q)], [a * X, Y - q, b * (Z - q)], [a * (X - q), Y - q, b * Z], [a * (X - q), -Y + q, b * Z]].reverse(), [a * r, 0, b * r]); }
       const u = (P, n) => F(a > 0 ? P : P.slice().reverse(), n); u([[a * X, Y - q, Z - q], [a * X, Y - q, -Z + q], [a * (X - q), Y, -Z + q], [a * (X - q), Y, Z - q]], [a * r, r, 0]); u([[-X + q, Y - q, a * Z], [X - q, Y - q, a * Z], [X - q, Y, a * (Z - q)], [-X + q, Y, a * (Z - q)]], [0, r, a * r]); }
     return this;
   }

@@ -60,7 +60,7 @@ The looks of about 240 houses along the 33 (Castelnau, Rocks Lane, Upper Richmon
 Teddington library, Richmond, East Twickenham and Kew, corrected by eye; hand-made models in `game/world/buildings.marks2.js`. None of these photographs is included in the game:
 - Wikimedia Commons / Geograph, CC BY-SA 2.0, page numbers: John S Turner (148426958), Colin Smith (13894978), Richard Rogerson (134478093), Stephen Craven (104809538, 104809667, 105104154), Stephen McKay (136760086), Stacey Harris (109263507, 109263570, 109263643, 109263669), Ian S (157281373), Jim Osley (121902005), Alex McGregor (140567819), Dylan Moore (164565184), N Chadwick (159131939, 161062211, 161062573), James Emmans (135197623), David Howard (141844781, 142179666)
 - Mapillary, CC BY-SA 4.0, (c) Mapillary contributors (2014, 2021, 2025)
-- Panoramax (2024), CC BY-SA 4.0: PanierAvide, Milhouse
+- Panoramax (2024 and 2025), CC BY-SA 4.0: PanierAvide, Milhouse
 
 Hampton Court Road, St Margarets, Twickenham, Hampton Hill and Lower Richmond Road, single houses and rows, corrected by eye; hand-made models of the old stables, the villa and the library in Garfield Road. None of these photographs is included in the game:
 - Wikimedia Commons, CC BY-SA 2.0, page numbers: Colin Smith (13175061, 106794134, 13892752), Jaggery (142173174, 142172999), Stacey Harris (106342611), David Howard (137991394, 120595774, 188271786, 125940535, 122383993), Stephen McKay (203545610), Robin Webster (114705597), N Chadwick (152657250, 152656976, 161062538, 161062260, 161062277)
@@ -77,3 +77,6 @@ Petrol station at Manor Circus, corrected by eye with the laser heights of 2022.
 
 Flats in Red Lion Street, Richmond, corrected by eye. The photograph is not included in the game:
 - Wikimedia Commons, CC BY-SA 2.0, page number: Stacey Harris (109263372)
+
+Brick colours compared with white paint in the same picture, and buildings at Manor Circus, corrected by eye. None of these photographs is included in the game:
+- Wikimedia Commons, CC BY-SA 2.0, page numbers: Christian K (148023710), N Chadwick (161062723), David Howard (122383983)

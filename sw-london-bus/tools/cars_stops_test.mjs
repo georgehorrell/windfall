@@ -1,0 +1,15 @@
+/* Before each release: node tools/cars_stops_test.mjs   (or for one stop: route=33-out stop=1; other game folder: dir=q42)
+   The bus is set down standing at ten distances before the mark of two stops, autopilot on, no other traffic: it must open the doors there and not be put back past the stop.
+   Up to version 34.1 it was caught between .7 and .95 m: too near to creep on, too far to open. Ends with 1 if any case fails. */
+import { serve } from './serve.mjs'; import { createRequire } from 'module'; const { chromium } = createRequire('/')('playwright');
+const A = Object.fromEntries(process.argv.slice(2).map(a => a.split('='))), sv = await serve(0, A.dir || 'game'), b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 320, height: 148 } }); p.on('pageerror', e => console.log('PAGEERROR', e.message));
+await p.goto(`http://127.0.0.1:${sv.port}/index.html?shot&nearonly&route=${A.route || 'R68-in'}&from=0&to=99`); await p.waitForFunction(() => document.title === 'SHOT READY', null, { timeout: 400000, polling: 500 });
+const CASES = A.route ? [{ route: A.route, stop: A.stop }] : [{ route: '33-out', stop: 1 }, { route: 'R68-in', stop: 33 }]; let bad = 0, all = 0;
+for (const X of CASES) { const r = await p.evaluate(async A => { const c = window.__bus, D = c.mods.drive, out = [], R = c.data.routes[A.route], st = R.stops[+A.stop], mark = st.s - D.doorOffset, q = c.state.bus; c.renderer.render = () => {}; if (c.mods.light) c.mods.light.render = () => {};
+  let ev = []; c.on('auto:stop', e => ev.push(['OPENED', q.s])); c.on('bus:placed', () => ev.push(['PUT BACK', q.s])); const step = async n => { for (let i = 0; i < n; i++) { c.step(1 / 60); if (c.hold || i % 60 === 0) await new Promise(r => setTimeout(r, 5)); } };
+  for (const d of [.5, .65, .72, .8, .88, .94, 1.0, 1.3, 2, 6]) { await c.mods.game.startShift({ route: A.route, from: +A.stop - 1, s: mark - 25, watch: true, instant: true, hour: 8, weather: 'clear' }); await c.stream.settle(q.x, q.y, q.h, () => {}, true); await step(6);
+    for (const v of [...c.mods.traffic.sim.v]) c.mods.traffic.sim.remove(v); const s = mark - d, P = R.drive.at(s), Z = D.sim; Z.x = P.x; Z.y = P.y; Z.h = R.drive.smoothHeading(s); Z.v = 0; D.auto.served = +A.stop - 1; ev = []; const t0 = c.time; let got = null, s1 = 0; await step(3); s1 = q.s;
+    for (let i = 0; i < 720 && !got; i++) { await step(1); if (ev.length) got = ev[0]; } out.push(`stop ${A.stop}, set down ${(mark - s1).toFixed(2)} m before: ${got ? got[0] + ' after ' + (c.time - t0).toFixed(1) + ' s at ' + (mark - got[1]).toFixed(2) + ' m' : 'NOTHING in 12 s, ' + (mark - q.s).toFixed(2) + ' m, ' + D.want?.why}`); }
+  return out; }, X);
+  for (const l of r) { const ok = l.includes('OPENED'); all++; bad += !ok; console.log((ok ? 'ok     ' : 'FAULT  ') + X.route + ' ' + l); } }
+console.log(bad ? `FAULT: ${bad} of ${all} cases did not open the doors` : `all ${all} cases ok`); await b.close(); sv.close(); process.exit(bad || !all ? 1 : 0);

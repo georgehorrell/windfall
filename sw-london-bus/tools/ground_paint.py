@@ -199,6 +199,11 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
             for sg in(1,-1): path([P(d*(l+.5+k*2),sg*(w*(1-k/5)+.1)) for k in range(6)],.1,WHITE)
             for k in range(1,5): v=w*(1-(k-.3)/5); path([P(d*(l+.4+k*2-.9),-v),P(d*(l+.4+k*2-.2),v)],.15,WHITE)
         for sg in(1,-1): path([P(u,sg*(w+.22)) for u in np.linspace(-l,l,4)],.1,WHITE)
+    for r_,a,b,d_ in GP.INSET:
+        l=LineString((np.array(GP._D[r_]['line'],float).reshape(-1,2)/10).tolist())
+        if not shapely.ops.substring(l,a,b).buffer(6).intersects(BB): continue
+        def e(u,v): p,q,c=l.interpolate(u-1),l.interpolate(u+1),l.interpolate(u); h=math.hypot(q.x-p.x,q.y-p.y); return (c.x-(q.y-p.y)/h*v,c.y+(q.x-p.x)/h*v)
+        for u in np.arange(a+.6,b-.9,1.5): path([e(u,d_),e(u+.9,d_)],.09,WHITE)
     for e in GP.HATCH:
         l=HL[e[0],e[1]]; n=int(l.length/2)
         if not l.buffer(9).intersects(BB): continue
@@ -372,7 +377,7 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
                 a,b=(np.array(ls.interpolate(k*6+z).coords[0]) for z in(0,4))
                 if not o.own(*((a+b)/2)) or shapely.contains_xy(CZ,*((a+b)/2)): continue
                 o.seg(2,a,b,.1,WHITE,200)
-                if k%10!=4: continue
+                if k%10!=min(4,int(ls.length/6)-1): continue
                 t=(b-a)/4; n=np.array([-t[1],t[0]]); m=(a+b)/2
                 if not S.contains(Point(m+n*1.2)) or S.boundary.distance(Point(m+n*.8))>S.boundary.distance(Point(m-n*.8)): n=-n        # n: towards the kerb
                 t=np.array([n[1],-n[0]]); C=lambda u,v:m+n*(.72-u)+t*v; L_=lambda *z:[o.seg(2,C(*i),C(*j),.07,WHITE,195) for i,j in zip(z,z[1:])]

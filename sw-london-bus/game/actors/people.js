@@ -25,11 +25,13 @@ const ADULT = ['puffer_m', 'suit_m', 'hoodie_m', 'hivis_m', 'field_m', 'gilet_m'
 const GAIT = { m: ['walk_a', 'walk_b', 'walk_c'], f: ['walk_b', 'walk_c', 'walk_d'] }, IDLE = ['idle_a', 'idle_b', 'idle_c', 'idle_d', 'idle_e'];
 
 export async function create(ctx) {
-  const rig = await new Rig(ctx).load(), R = rng(ctx.q.has('seed') ? +ctx.q.get('seed') : 20251104), pick = a => a[R() * a.length | 0], ready = a => rig.late.size ? a.filter(n => !rig.late.has(n)) : a, people = new Set(), byId = new Map(); let nid = 1;
+  const rig = await new Rig(ctx, 210).load(), R = rng(ctx.q.has('seed') ? +ctx.q.get('seed') : 20251104), pick = a => a[R() * a.length | 0], ready = a => rig.late.size ? a.filter(n => !rig.late.has(n)) : a, people = new Set(), byId = new Map(); let nid = 1;
   const eye = new THREE.Vector3(), m = new THREE.Matrix4(), pm = new THREE.Matrix4(), fr = new THREE.Frustum(), vp = new THREE.Matrix4(), sph = new THREE.Sphere();
   const W = {
     ctx, rig, R, pick, ready, people, ADULT, OLD, PUPIL, IDLE,
     z(x, y, water) { const g = ctx.mods.ground; if (g && g.surface) { const q = g.surface(x, y, W._s ||= {}); if (q && Number.isFinite(q.z)) return q.z; } const h = ctx.data.height(x, y); return Number.isFinite(h) ? h + (water ? 0 : .12) : 0; },
+    water(x, y) { const g = ctx.mods.ground; return !!(g && g.surface) && g.surface(x, y, W._s ||= {}).kind === 'water'; },
+    foot(x, y) { if (!W.water(x, y)) return W.z(x, y); const h = ctx.data.height(x, y); return Number.isFinite(h) ? h + .12 : 0; },      // for people on foot: the deck of a bridge, never the river under it
     road(x, y) { const g = ctx.mods.ground; if (!g || !g.surface) return false; const q = g.surface(x, y, W._s ||= {}); return q.kind === 'road'; },
     blocked(x, y) { const b = ctx.mods.buildings; return !!(b && b.blockedAt && b.blockedAt(x, y)); },
     hour: () => ((ctx.state.env.hour % 24) + 24) % 24, rain: () => ctx.state.env.rain || 0,
@@ -48,7 +50,7 @@ export async function create(ctx) {
     body() { const b = ctx.mods.bus; return b && (b.body || b.root && b.root.body || b.root) || null; }, setArm, clamp, damp, wrapAngle,
   };
   ctx.camera.updateMatrixWorld(); fr.setFromProjectionMatrix(vp.multiplyMatrices(ctx.camera.projectionMatrix, ctx.camera.matrixWorldInverse));
-  const riders = new Riders(W), actors = new Actors(W, riders), driver = new Driver(W); let paths = null; try { paths = await gzJson('assets/people/paths.json.gz'); } catch (e) { ctx.warn('people paths', e); } const crowd = new Crowd(W, paths, riders);
+  const riders = new Riders(W), actors = new Actors(W, riders), driver = new Driver(W); let paths = null; try { paths = await gzJson('assets/people/paths.json.gz'); } catch (e) { ctx.warn('people paths', e); } const crowd = new Crowd(W, paths, riders, await gzJson('assets/furniture/works.json.gz').catch(() => null));
   W.crowd = crowd; W.riders = riders; W.actors = actors;
   const inv = new THREE.Matrix4(), v3 = new THREE.Vector3();
   function draw(p, dt, time) {
@@ -73,7 +75,7 @@ export async function create(ctx) {
   const api = {
     name: 'people', rig, W, people, crowd, riders, actors, driver, stats: { ms: 0, n: 0 },
     spawnWaiting: (i, n) => riders.spawnWaiting(i, n), board: (i, cb) => riders.board(i, cb), alight: (n, cb) => riders.alight(n, cb), get aboard() { return riders.aboard; }, actor: (k, o) => actors.make(k, o || {}),
-    obstaclesNear(x, y, r) { const o = []; for (const p of people) if (!p.inside && !p.air && !p.ghostly && p.role !== 'queue' && !(p.owner && (p.owner.role === 'queue' || p.owner.inside)) && !W.riders.leaving.has(p) && Math.abs(p.x - x) < r && Math.abs(p.y - y) < r) { const q = p.obs ||= { id: 'p' + p.id, len: p.animal ? p.animal.len || .6 : .45, wid: p.animal ? p.animal.wid || .4 : .5, kind: p.animal ? 'person-' + p.kind : 'person', mass: p.animal ? p.animal.mass || ((p.animal.len || .6) > 1.2 ? 150 : 15) : p.meta.kid ? 35 : 75, x: 0, y: 0, h: 0, v: 0, hit: c => crowd.hit(p, c || {}), push: (dx, dy) => shove(p, dx, dy) }; q.x = p.x; q.y = p.y; q.h = p.sp < 0 ? p.h + Math.PI : p.mh ?? p.h; q.v = Math.abs(p.v || 0); o.push(q); } return o; },   // one lasting object per person, brought up to date when asked for
+    obstaclesNear(x, y, r) { const o = []; for (const p of people) if (!p.inside && !p.air && !p.ghostly && !p.thru && p.role !== 'queue' && !(p.owner && (p.owner.role === 'queue' || p.owner.inside)) && !W.riders.leaving.has(p) && Math.abs(p.x - x) < r && Math.abs(p.y - y) < r) { const q = p.obs ||= { id: 'p' + p.id, len: p.animal ? p.animal.len || .6 : .45, wid: p.animal ? p.animal.wid || .4 : .5, kind: p.animal ? 'person-' + p.kind : 'person', mass: p.animal ? p.animal.mass || ((p.animal.len || .6) > 1.2 ? 150 : 15) : p.meta.kid ? 35 : 75, x: 0, y: 0, h: 0, v: 0, hit: c => crowd.hit(p, c || {}), push: (dx, dy) => shove(p, dx, dy) }; q.x = p.x; q.y = p.y; q.h = p.sp < 0 ? p.h + Math.PI : p.mh ?? p.h; q.v = p.gt > 1.2 ? 0 : Math.abs(p.v || 0); o.push(q); } return o; },   // one lasting object per person, brought up to date when asked for
     update(dt, time) {
       const t0 = performance.now(); W.frame = (W.frame || 0) + 1; const live = ctx.phase === 'title' || ctx.phase === 'menu' || ctx.phase === 'drive', B = W.body(); if (B) B.updateWorldMatrix(true, false);
       const cam = ctx.camera; cam.updateMatrixWorld(); fr.setFromProjectionMatrix(vp.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); eye.setFromMatrixPosition(cam.matrixWorld); W.eye = eye; W.inv = B ? inv.copy(B.matrixWorld).invert() : null;

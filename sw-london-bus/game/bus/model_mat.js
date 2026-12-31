@@ -8,6 +8,7 @@ export async function makeMaterials(ctx) {
   const CODE = 'diffuseColor.rgb *= vColor.rgb * vColor.rgb;', ROUGH = 'float roughnessFactor = vColor.a < .5 ? vColor.a / .49 : (vColor.a - .51) / .49;', METAL = 'float metalnessFactor = step(vColor.a, .5);';
   const AMB = `#include <lights_fragment_end>
     reflectedLight.indirectDiffuse *= uAmb; reflectedLight.indirectSpecular *= uAmb;`, FILL = `#include <aomap_fragment>
+    { float rim = smoothstep(.02, .22, dot(nonPerturbedNormal, normalize(vViewPosition))); reflectedLight.directSpecular *= rim; reflectedLight.directDiffuse *= mix(.1, 1., rim); }
     { vec3 wn = inverseTransformDirection(normal, viewMatrix); reflectedLight.indirectDiffuse += diffuseColor.rgb * uFill * (.80 + .20 * wn.y); }`;
   /* fr: replacements in the fragment shader; u: uniforms */
   const make = (o, fr = {}, u = {}, pars = '', vs = null, vpars = '') => {

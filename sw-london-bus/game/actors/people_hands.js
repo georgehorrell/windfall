@@ -38,9 +38,11 @@ export class Hands {
     const { D, H } = this, nv = H.nv, g = new THREE.BufferGeometry(), two = (T, a, w, f) => { const r = new T(a.length * 2); r.set(a); r.set(a, a.length); if (f) f(r); return r; }, pos = new Float32Array(nv * 6); for (let i = 0; i < nv * 3; i++) pos[i] = pos[nv * 3 + i] = D.p[i] / 40000;
     const n4 = (a, w) => { const r = new a.constructor(nv * 4); for (let i = 0; i < nv; i++) for (let k = 0; k < w; k++) r[4 * i + k] = a[w * i + k]; return r; }, c = n4(D.c, 3); for (let i = 0; i < nv; i++) c[4 * i + 3] = D.m[i] * 60;
     const nn = new Int8Array(nv * 6), ix = new Uint16Array(H.ni * 2); nn.set(D.n); nn.set(D.n, nv * 3); for (let i = 0; i < H.ni; i += 3) { ix[i] = D.ix[i]; ix[i + 1] = D.ix[i + 1]; ix[i + 2] = D.ix[i + 2]; ix[H.ni + i] = D.ix[i] + nv; ix[H.ni + i + 1] = D.ix[i + 2] + nv; ix[H.ni + i + 2] = D.ix[i + 1] + nv; }
+    // hands and cuffs first, then the sleeves: from outside only the first part is drawn, on the wrists of the seated figure
+    { const N = H.ni * 2, own = t => { for (let k = 0; k < 3; k++) if (D.si[4 * (ix[t + k] % nv)] < F2) return false; return true; }, a = [], z = []; for (let t = 0; t < N; t += 3) (own(t) ? a : z).push(ix[t], ix[t + 1], ix[t + 2]); this.short = a.length; ix.set(a); ix.set(z, a.length); }
     const A = (k, a, w, z) => g.setAttribute(k, new THREE.BufferAttribute(a, w, z)); A('position', pos, 3); A('normal', nn, 3, true); A('uv', two(Uint16Array, D.uv), 2, true); A('aSi', two(Uint8Array, D.si), 4); A('aSw', two(Uint8Array, D.sw), 4, true); A('aCol', two(Uint8Array, c), 4, true); A('aShade', this.shade, 2, true); g.setIndex(new THREE.BufferAttribute(ix, 1));
-    const U = this.U = { uB: { value: this.dq }, uOpen: { value: new THREE.Vector2() }, uAmb: bus?.U?.ambIn || { value: .62 }, uFill: bus?.U?.fillCab || { value: new THREE.Color(.05, .0465, .041) } };
-    const PARS = /* glsl */`attribute vec4 aSi; attribute vec4 aSw; attribute vec4 aCol; attribute vec2 aShade; uniform vec4 uB[84]; uniform vec2 uOpen; varying vec4 vCol; varying float vShade; varying vec2 vRaw;
+    const U = this.U = { uB: { value: this.dq }, uOpen: { value: new THREE.Vector2() }, uOver: { value: 0 }, uAmb: bus?.U?.ambIn || { value: .62 }, uFill: bus?.U?.fillCab || { value: new THREE.Color(.05, .0465, .041) } };
+    const PARS = /* glsl */`attribute vec4 aSi; attribute vec4 aSw; attribute vec4 aCol; attribute vec2 aShade; uniform vec4 uB[84]; uniform vec2 uOpen; uniform float uOver; varying vec4 vCol; varying float vShade; varying vec2 vRaw;
       vec3 turn(vec4 q, vec3 v){ return v + 2. * cross(q.xyz, cross(q.xyz, v) + q.w * v); }`;
     const m = this.mat = new THREE.MeshStandardMaterial({ map, normalMap: nrm, normalScale: new THREE.Vector2(1.3, 1.3), roughness: 1, metalness: 0 }); m.customProgramCacheKey = () => 'hands';
     m.onBeforeCompile = s => {
@@ -49,14 +51,16 @@ export class Hands {
         .replace('#include <beginnormal_vertex>', /* glsl */`int arm = aShade.y > .5 ? 42 : 0; float side = aShade.y > .5 ? -1. : 1.; vec4 qr = vec4(0.), qd = vec4(0.), q0 = uB[(arm + 2 * int(aSi.x + .5))];
           for(int k = 0; k < 4; k++){ float w = aSw[k]; if(w > 0.){ int b = arm + 2 * int(aSi[k] + .5); vec4 r = uB[b]; if(dot(r, q0) < 0.) w = -w; qr += w * r; qd += w * uB[b + 1]; } } float ql = 1. / length(qr); qr *= ql; qd *= ql;
           vec3 objectNormal = turn(qr, normal); objectNormal.z *= side; vCol = aCol; vShade = aCol.a < .4 ? mix(aShade.x, max(aShade.x, .84), aShade.y > .5 ? uOpen.y : uOpen.x) : aShade.x; vRaw = uv;`)
-        .replace('#include <begin_vertex>', 'vec3 transformed = turn(qr, position) + 2. * (qr.w * qd.xyz - qd.w * qr.xyz + cross(qr.xyz, qd.xyz)); transformed.z *= side;');
+        .replace('#include <begin_vertex>', 'vec3 transformed = turn(qr, position) + 2. * (qr.w * qd.xyz - qd.w * qr.xyz + cross(qr.xyz, qd.xyz)); transformed.z *= side;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nif(uOver > 0. && aCol.a > .4 && aCol.a < .6){ vec4 cz = projectionMatrix * (mvPosition + vec4(0., 0., uOver, 0.)); gl_Position.z = cz.z / cz.w * gl_Position.w; }');      // on the figure two layers of coat lie on each other: this one always wins, or they show through in patches
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vCol; varying float vShade; varying vec2 vRaw; uniform float uAmb; uniform vec3 uFill;')
         .replace('#include <map_fragment>', /* glsl */`float mt = vCol.a * 4.25, cloth = step(1.5, mt), isNail = (1. - cloth) * smoothstep(.5, .9, mt), skin = 1. - cloth; vec3 col = vCol.rgb * vCol.rgb;
           if(cloth > .5){ vec2 w = vec2(vRaw.x * 180., vRaw.y * 700.); float fd = 1. - smoothstep(.25, .8, max(length(dFdx(w)), length(dFdy(w)))); float tw = sin((w.x + w.y) * 6.2832) * .5 + .5; col *= mix(1., .8 + .4 * tw, fd * (mt > 2.5 ? .0 : 1.)); diffuseColor.rgb = col; } else diffuseColor *= texture2D(map, vMapUv);`)
+        .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nif(cloth > .5){ material.specularF90 = .15; material.specularColorBlended *= .6; }')
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = cloth > .5 ? .92 : mix(.50, .26, isNail);')
         .replace('#include <normal_fragment_maps>', 'if(cloth < .5){\n#include <normal_fragment_maps>\n}')
         .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse *= uAmb; reflectedLight.indirectSpecular *= uAmb;')
-        .replace('#include <aomap_fragment>', /* glsl */`{ vec3 wn = inverseTransformDirection(normal, viewMatrix); reflectedLight.indirectDiffuse += diffuseColor.rgb * uFill * (.80 + .20 * wn.y); float sh = vShade * vShade;
+        .replace('#include <aomap_fragment>', /* glsl */`{ float rim = smoothstep(.02, .22, dot(nonPerturbedNormal, normalize(vViewPosition))); reflectedLight.directSpecular *= rim; reflectedLight.directDiffuse *= mix(.1, 1., rim); } { vec3 wn = inverseTransformDirection(normal, viewMatrix); reflectedLight.indirectDiffuse += diffuseColor.rgb * uFill * (.80 + .20 * wn.y); float sh = vShade * vShade;
           reflectedLight.indirectDiffuse *= mix(vec3(sh), pow(vec3(sh + .001), vec3(.74, 1., 1.05)), skin); reflectedLight.indirectSpecular *= sh * sh * mix(.35, .8, skin); reflectedLight.directDiffuse *= mix(.35, 1., sh); reflectedLight.directSpecular *= sh * mix(.4, 1., skin); }`);
     };
     const M = new THREE.Mesh(g, m); M.name = 'driverHands'; g.boundingSphere = new THREE.Sphere(V(-.15, .05, 0), .75); M.receiveShadow = true; M.castShadow = false; M.visible = false; return M;
@@ -136,8 +140,10 @@ export class Hands {
   /* the grip at a place on the rim (degrees), blended from the table into row r */
   at(t, r) { const f = clamp((t - T0) / DT, 0, (T1 - T0) / DT - .001), i = f | 0, k = f - i, a = i * ROWS, T = this.tab; for (let j = 0; j < ROWS; j++) r[j] = T[a + j] * (1 - k) + T[a + ROWS + j] * k; return r; }
   /* t: place in degrees, open 0 closed .. 1 let go, lift: metres off the rim, live: small idle movement (radians) */
-  pose(arm, t, open, live, time) {
-    const r = this.at(t, this.row[arm]); QC.fromArray(r, 0).normalize(); if (this.U) this.U.uOpen.value.setComponent(arm, open);
+  outside(on) { this.U.uOver.value = on ? .014 : 0; this.mesh.geometry.setDrawRange(0, on ? this.short : Infinity); }
+  /* elbow: where it really is [x, y, z of the wheel's frame, left side], if the arm belongs to somebody */
+  pose(arm, t, open, live, time, elbow = null) {
+    const r = this.at(t, this.row[arm]); if (elbow) { VA.set(elbow[0] - r[4], elbow[1] - r[5], elbow[2] - r[6]).setLength(this.Lf); r[7] = r[4] + VA.x; r[8] = r[5] + VA.y; r[9] = r[6] + VA.z; } QC.fromArray(r, 0).normalize(); if (this.U) this.U.uOpen.value.setComponent(arm, open);
     if (open > 0) {
       const p = VE.copy(this.ax.p).applyQuaternion(QC), l = VF.copy(this.ax.l).applyQuaternion(QC), k = S(.30, 1, open) * .030; for (let j = 0; j < 3; j++) { const m = -p.getComponent(j) * k; r[4 + j] += m; r[7 + j] += m * .4; }
       QC.premultiply(QD.setFromAxisAngle(l, -open * .05)); QC.toArray(r, 0);

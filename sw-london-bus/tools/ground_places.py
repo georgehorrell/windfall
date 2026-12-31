@@ -47,7 +47,7 @@ FOOT=[('R68-in',13160,13450,'l','BRICK'),('R68-in',13450,13860,'l','TARMAC'),('R
  ('R68-in',4070,4320,'l','TARMAC'),('R68-in',4530,4592,'l','LAWN',12),('R68-in',4592,4640,'l','LAWN',4),('R68-in',8208,8385,'b','MIXED',27),('R68-in',0,140,'b','TARMAC'),('R68-out',14600,14700,'b','TARMAC'),('R68-out',12950,13040,'l','BRICK'),('R68-out',13040,13205,'l','FLAGS'),('R68-out',12860,14395,'r','TARMAC'),('R68-out',13205,13830,'l','TARMAC'),('R68-out',13830,13900,'l','FLAGS'),('R68-out',13900,14395,'l','TARMAC'),
  ('33-in',1535,1600,'l','TARMAC'),('33-in',2060,2460,'b','TARMAC'),('33-in',2585,2755,'l','TARMAC')]
 YESYELLOW=[('33-in',90,1150,'l'),('33-in',1240,1560,'l')]              # double lines right through (photographs July 2026)
-ADVISORY=[('R68-in',2700,2900,'b',1.35),('R68-in',7160,7560,'b',1.5)]        # advisory cycle lanes (Mapillary 2022 at s 7202, 7259, 7556)
+ADVISORY=[('R68-in',2700,2900,'b',1.35),('R68-in',7160,7560,'b',1.5),('R68-in',8216,8238,'l',1.5),('R68-in',8276,8324,'l',1.5),('R68-out',6500,6538,'l',1.5),('R68-out',6425,6462,'l',1.5)]        # advisory cycle lanes (Mapillary 2022 at s 7202, 7259, 7556); King Street in the four stretches of the map (Commons 190746612, 172039123)
 DASHED=[[(1946.4,3696.9),(1947.8,3700.8),(1949.4,3704.4),(1951.1,3708.1),(1952.7,3711.7),(1954.4,3715.4),(1956.2,3719.1),(1958.1,3722.8),(1960.3,3726.3),(1962.7,3729.7),(1965.0,3732.9)]]      # dashed line round the taxi bay in Kew Road (February 2021)
 DOUBLE=[('33-in',2262,2345,'b')]                  # double white line over the railway bridge (July 2026)
 DRIVES=[('33-in',90,1160,'b')]                      # carriage drives of the villas on Castelnau (July 2026)
@@ -86,6 +86,7 @@ OVER=[('CONC',.15,0,[(3246,4229.5),(3262,4231),(3273,4231),(3273,4221),(3246,421
  ('TARMAC',0.,1,[(3134.5,4167.5),(3160.0,4171.3),(3160.0,4178.0),(3157.5,4187.0),(3142.0,4187.0),(3135.5,4181.0)]),      # Richmond Fire Station: forecourt down to the road (photo, aerial)
  ('TARMAC',0.45,2,[(-843.9,-2852.0),(-835.3,-2843.4),(-831.2,-2841.8),(-826.5,-2834.6),(-818.8,-2826.8),(-813.3,-2821.0),(-809.5,-2826.0),(-799.5,-2832.5),(-801.5,-2839.5),(-805.5,-2850.0),(-809.5,-2858.0),(-814.0,-2865.0),(-819.0,-2870.0),(-836.0,-2862.5),(-841.5,-2856.0)]),
  ('GRAVEL',1.1,0,[(-796.0,-2867.5),(-791.5,-2847.0),(-788.0,-2837.0),(-780.0,-2837.5),(-773.0,-2834.0),(-772.5,-2826.0),(-770.0,-2826.0),(-765.5,-2832.5),(-769.5,-2841.5),(-775.0,-2846.5),(-787.0,-2860.0),(-792.0,-2869.5)]),
+ ('GRAVEL',.26,0,[(-1953.4,-1473.5),(-1954.2,-1475.0),(-1954.75,-1478.5),(-1954.2,-1478.7),(-1954.7,-1485.0),(-1932.2,-1485.0),(-1929.6,-1474.9),(-1929.2,-1473.5)]),      # villa's forecourt behind the gate (Commons 152725792)
  ('SETTS',1.1,1,[(-788.0,-2837.0),(-784.0,-2828.0),(-779.5,-2818.0),(-776.0,-2811.0),(-773.5,-2818.0),(-772.5,-2826.0),(-773.0,-2834.0),(-780.0,-2837.5)]),
  ('LAWN',0,0,[(-790.0,-2846.0),(-787.5,-2838.5),(-784.0,-2837.8),(-780.5,-2839.5),(-783.0,-2843.0)]),
  ('LAWN',0,0,[(-776.0,-2811.0),(-773.0,-2803.0),(-770.0,-2803.0),(-770.0,-2815.0),(-772.0,-2821.0)]),
@@ -96,11 +97,15 @@ HATCH=[('R68-in',118,268,-4.5,1.)]
 # the ground between the two bus lines of a road in two halves, up to the kerbs: rough grass at Kew (Mapillary 2025), rows of rust-brown setts north of Hampton Court Bridge (2 July 2026)
 # A316 and Mortlake Road, read off Mapillary 2025 and Panoramax 2024, s good to about 5 m
 NOLINE=[('R68-in',11938,13135,'')]                     # no lines along the kerbs between the two carriageways
+LEAVES=[([(-1953.3,-1455.4),(-1954.0,-1469.0)],.5,2.2)]      # fallen creeper leaves at a wall's foot: line, full width, where they end (Commons 152725672)
+INSET=[('R68-out',1466,1494,1.75),('R68-out',1556,1658,1.75),('R68-out',1679,1719,1.75),('R68-out',1729,1757,1.75),('R68-out',1775,1824,1.75)]      # those bays are cut into the footway (net_width_data.FIRM): broken line where the kerb would run, that far left of the drive line
 REDGAP=[('R68-out',1775,1824,'l'),('R68-out',1729,1757,'l'),('R68-out',1679,1719,'l'),('R68-out',1556,1660,'l'),('R68-out',1466,1494,'l')]      # bays: the red lines stop
 # painted middle: route, from, to, width, red surface from-to, lanes for turning right in it (from, to)
 MIDDLE=[('R68-in',11580,11934,1.4,[(11580,11934)],[(11696,11716),(11904,11924)]),('R68-in',12040,12246,1.4,[(12232,12246)],[(12108,12128)])]
 # a strip behind the kerb: route, from, to, side, nearest and farthest edge from the kerb, surface, line on its far edge (0 none, 1 solid, 2 broken), cycle symbols every so many metres
 TRACK=[('R68-in',11398,11474,'l',.3,1.5,'TARMAC',2,24),('R68-out',2142,2201,'l',0.0,0.6,'BRICK',0,0),('R68-out',2142,2201,'l',0.6,2.1,'TARMAC',1,22)]
+_r=_j.load(open(_o.path.join(_o.path.dirname(_o.path.abspath(__file__)),'survey/parked_rows.json')))      # parked cars read off photographs: paved strips behind the kerb with the footway behind them, and no yellow lines under a row at the kerb
+NOYELLOW+=[(e['line'],e['from'],e['to'],'rl'[e['side']>0]) for e in _r['rows'] if e.get('off') is None]
 # route, s, to the left of the drive line, what: words (with height and width) and arrows s l r, 20 for the roundel; read along the route
 MARKS=[('R68-in',13210,-.3,'20'),('R68-in',13455,0,'SLOW',2.8,2.2),('R68-in',13555,0,'SLOW',2.8,2.2),('R68-in',13808,0,'20'),('R68-in',13926,0,'s'),('R68-in',14284,0,'20'),('R68-in',14329,0,'s'),('R68-out',527,-2.2,'20'),('R68-out',238,0,'20'),
  ('R68-in',12571,-11.,'ENTRY',1.1,2.6),('R68-in',12573,-11.,'NO',1.1,1.3),('R68-in',12571,-14.3,'ENTRY',1.1,2.6),('R68-in',12573,-14.3,'NO',1.1,1.3)]
@@ -123,6 +128,12 @@ FLUSH=[(3149,4183.5,8.5),(-780,-2824,11),(-776,-2834,5),(-821,-2862,5),(-817,-28
 BOXES=[((3139.0,4170.4),(3159.4,4173.0),6.5,2.6,1),((6686.4,6098.3),(6703.0,6128.1),3.75,2.7),((6477.2,5665.3),(6472.7,5651.7),7.2,2.6),((6007.5,3914.3),(5984.5,3914.8),6.3,2.6)]      # Washington Road (photo 2026); Rocks Lane / Upper Richmond Road, the half against the south side (aerial 2008, photo 2026)
 from net_kerbs import ROUNDS as _R
 OVER+=[('LAWN',0,0,p) for p,_ in _R]          # grass up to the kerb, nobody walks there
+def _strip(e,a,b):
+    """outline between a and b metres to the side of the drive line"""
+    from shapely.geometry import LineString
+    from shapely.ops import substring
+    along([]); L=_D[e['line']]['line']; l=substring(LineString([(x/10,y/10) for x,y in zip(L[::2],L[1::2])]),e['from'],e['to']).simplify(.1); s=e['side']; p=list(l.offset_curve(a*s).coords) if a else list(l.coords); q=list(l.offset_curve(b*s).coords); return p+q[::-1]
+OVER+=[(k,0.,0,_strip(e,a,b)) for e in _r['strips'] for k,a,b in(('TARMAC',0.,e['paved']),('FLAGS',e['paved'],e['slabs']))]
 # ground held up by a low wall: outline (the middle of the wall), height in cm above the road, surface. Manor Circus: a bed behind pale rubble stone; Richmond Circus: lawn under trees behind weathered brick (photos 2025; heights and the wall's line on the east side are estimates)
 RAISED=[([(2922.4, 4191.9), (2923.3, 4190.7), (2924.0, 4189.3), (2924.5, 4187.9), (2924.6, 4186.3), (2924.5, 4184.6), (2924.1, 4182.9), (2923.4, 4181.2), (2922.4, 4179.7), (2921.2, 4178.3), (2919.8, 4177.1), (2918.3, 4176.1), (2916.6, 4175.4), (2914.9, 4175.0), (2913.2, 4174.9), (2911.6, 4175.0), (2910.2, 4175.5), (2908.8, 4176.2), (2907.6, 4177.1), (2906.7, 4178.3), (2906.0, 4179.7), (2905.5, 4181.1), (2905.4, 4182.7), (2905.5, 4184.4), (2905.9, 4186.1), (2906.6, 4187.8), (2907.6, 4189.3), (2908.8, 4190.7), (2910.2, 4191.9), (2911.7, 4192.9), (2913.4, 4193.6), (2915.1, 4194.0), (2916.8, 4194.1), (2918.4, 4194.0), (2919.8, 4193.5), (2921.2, 4192.8)],45,'ROUGH'),
  ([(2071.4, 3876.6), (2080.9, 3879.5), (2088.8, 3880.6), (2100.1, 3882.9), (2140.1, 3889.0), (2146.8, 3890.3), (2157.0, 3890.8), (2159.6, 3888.6), (2160.4, 3884.0), (2160.2, 3882.8), (2158.5, 3882.6), (2131.8, 3872.6), (2132.2, 3869.8), (2099.8, 3859.3), (2094.0, 3857.1), (2085.7, 3854.2), (2079.1, 3854.1), (2073.1, 3855.9), (2068.9, 3859.1), (2066.1, 3863.9), (2065.7, 3868.3), (2066.7, 3873.0)],60,'LAWN')]

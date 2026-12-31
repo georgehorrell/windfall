@@ -120,6 +120,12 @@ TILES = [  # (seed, [ (x, angle, length, radius) ], params)
     ('cherry', 13, [(.5, 0, .9, .007)], dict(B, leaf=[tone(i, (.95, .66, .56)) for i in tan] + yellow[:2] + gbeech, dens=.85, size=.12, hang=.3, bark=red, gap=[.06, .06, .07])),
     ('dry', 14, [(.5, 0, .9, .006), (.5, .5, .6, .005), (.5, -.55, .6, .005)], dict(B, leaf=beech[:3] + olive * 2 + gbeech, dens=1, size=.1, gap=[.085, .055, .055], sub=.6, bark=brown)),
 ]
+# summer: the same twigs in full leaf, dark olive greens read off street photographs of July (Kew Road, Lower Richmond Road); the bare twigs carry leaves too, so the crowns close up without new tree models
+SUMMER = os.environ.get('SEASON') == 'summer'
+if SUMMER:
+    q = lambda L, mul, sat=1.: [tone(i, mul, sat) for i in L]; lm, pl, ok_, be = q(gheart, (.76, .97, .90), .9), q(gmap, (.60, .74, 1.05), .85), q(goak, (.62, .86, .80), 1.), q(gbeech, (.60, .88, .74), 1.)
+    NEW = dict(bare=dict(leaf=be, dens=1, per=2, size=.12, hang=.15), whip=dict(leaf=pl, dens=1, size=.15, hang=.12), birch=dict(leaf=q(gheart, (.92, 1.12, .90), .9), dens=1), gold=dict(leaf=lm, dens=1), maple=dict(leaf=pl), oak=dict(leaf=ok_), rust=dict(leaf=q(gbeech, (.55, .84, .66)), dens=1), willow=dict(leaf=q(willow, (.66, .84, .8)), dens=.95), cherry=dict(leaf=q(gbeech, (.68, .86, .72)), dens=1), dry=dict(leaf=q(gbeech, (.74, 1.02, .78)) + ok_))
+    TILES = [(n, sd, st, {**P, **NEW.get(n, {})}) for n, sd, st, P in TILES]
 def grass(seed):
     r = np.random.default_rng(seed); im = Image.new('RGBA', (S, S)); src = []
     for n in ('001', '006'):
@@ -150,7 +156,7 @@ def main():
     # channel by channel: resizing RGBA multiplies by alpha and left the clear parts black, which the smaller mip levels drew round every twig like a pen line
     small = np.dstack([np.asarray(Image.fromarray(sheet[..., i], 'F').resize((1280, 1280), Image.LANCZOS)) for i in range(4)]); small = np.clip(small, 0, 1)
     for k in range(16): y, x = k // 4 * 320, k % 4 * 320; t = small[y:y + 320, x:x + 320]; small[y:y + 320, x:x + 320] = refill(t)
-    Image.fromarray((small * 255 + .5).astype(np.uint8), 'RGBA').save(OUT + '/cards.webp', quality=74, alpha_quality=90, method=6, exact=True)
+    Image.fromarray((small * 255 + .5).astype(np.uint8), 'RGBA').save(OUT + ('/cards_summer.webp' if SUMMER else '/cards.webp'), quality=74, alpha_quality=90, method=6, exact=True)
     if sys.argv[2:] == ['cards']: return
     # bark: strips 256 wide, 1024 long
     def load(p, w, h): return np.asarray(Image.open(p).convert('RGB').resize((w, h), Image.LANCZOS)).astype(np.float32) / 255

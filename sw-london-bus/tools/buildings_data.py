@@ -45,6 +45,8 @@ OVERRIDES  three sources, later ones win field by field: tools/survey/overrides_
  rose      {"at", "y", "r", "colour": stone, "door": "#.."} a church front: a round window with tracery in a pointed stone arch, over a pair of pointed doors
  fascia    {"y", "h", "colour"} a plain painted band round every street wall, as over the ground floor of a pub
  agent     1: an estate agent's board on the upper wall
+ stack     {"h": metres above the ridge, "colour"} red-brick chimney stacks of a known height
+ gableBoards "#.." horizontal painted boards on the gable ends that face no street
  deco      {"colour", "stripes": n} deep bands between the rows of windows on every street wall;  stripes: striped piers between n shop units
  dado      {"h", "colour", "arches": [{"at", "w", "h"}] blind arches} tiles or paint below the windows of every street wall;  rails [{"at", "w", "d", "from"}] curved balconies with iron rails;  balustrade {"from", "to", "colour"} over part of the front;  lantern {"at", "d", "r", "h", "y", "colour"} an eight-sided louvred turret on the roof
  inn       {"name": place in signs.json, "board", "letters", "y": the name on every street wall longer than 5 m, "hang": [share of the front, height] a painted sign, "icon"} a public house without a shopfront
@@ -144,7 +146,7 @@ SPECIAL = [('archfront', 1904, 3621), ('hilltheatre', -1718, -300), ('stalbans',
     ('terrace', 234, 29.5, (231, 37.5), (228, 45.5), (225, 53.5), (222.1, 61.5), (219.1, 69.5), (216.1, 77.4)), ('oriel', 214, 1913), ('clock', 1915, 3481, (1922, 3481)), ('nose', 1881, 3489),
     ('mitre', -838, -2836, (-838, -2836), (-830, -2824)), ('store', 1862, 3468, (1862, 3468), (1862, 3460)), ('firest', 3150, 4156), ('crown', 2664, 4030), ('white54', 2720, 4067), ('quadb', 2554, 3980), ('terr', 1640, 3170), ('redarch', 1653, 3150), ('tower', 1665, 3127), ('townhall', 1655, 3209), ('redcorner', 1660, 3236),
     ('york', 424, 1960), ('temple', -2011, -1970), ('stjohn', 2079, 3797), ('ststephen', 1203, 2591), ('montp', 876, 2337), ('cinema', 1745, 3168), ('library', -278, -260),
-    ('marblepub', 811, 2356), ('redbands', 1991, 3808), ('theatre', 2018, 3809), ('station', 1980, 3697), ('postarch', 1695, 3356), ('postred', 1704, 3357), ('glassoffice', 2218, 3876), ('showroom', 2825, 4171), ('stables', -939, -2666), ('villa', -1968, -1937), ('greyhouse', -1733, -2078), ('gallery', -2074, -1912), ('twlib', 173, 1944)]   # further points: other parts of the footprint that the model takes in; the rest of it stays
+    ('marblepub', 811, 2356), ('redbands', 1991, 3808), ('theatre', 2018, 3809), ('station', 1980, 3697), ('postarch', 1695, 3356), ('postred', 1704, 3357), ('glassoffice', 2218, 3876), ('showroom', 2825, 4171), ('stables', -939, -2666), ('villa', -1968, -1937), ('greyhouse', -1733, -2078), ('gallery', -2074, -1912), ('twlib', 173, 1944), ('huf', -1321, -2365), ('kewvilla', -1927, -1489), ('chalet', -1352, -2352, (-1352, -2352), (-1347, -2345))]   # further points: other parts of the footprint that the model takes in; the rest of it stays
 
 LF = {}                                                      # laser survey of the roofs, by place in the source
 for r_ in rd('data/survey/roofs.json.gz')['buildings']:
@@ -588,14 +590,18 @@ def kerbout(f): v = kerbline(f, 0, f.l); return round(v if v < 30 else getattr(f
 def shoplist(): json.dump(dict(shops=[dict(id=nameof(o), x=round(o.q.centroid.x, 1), y=round(o.q.centroid.y, 1), how=o.sell['how'] if o.sell else 'photo', new=bool(o.sell and o.sell['late']), street=o.front.street, front=[round(v, 1) for v in (*o.front.a, *o.front.b)], out=[round(v, 3) for v in o.front.n], kerb=kerbout(o.front), eaves=round(o.eaves, 1), style=o.style, wall=o.wall, trades=o.sell['trades'] if o.sell else []) for o in bodies if o.shop and o.front is not None],
     houses=[dict(id=nameof(o), x=round(o.q.centroid.x, 1), y=round(o.q.centroid.y, 1), why=NOSELL[id(o)], was=boxrule(o) is not None) for o in bodies if id(o) in NOSELL], unplaced=UNPLACED), open(os.environ['SHOPDBG'], 'w'))
 if os.environ.get('SHOPDBG'): import atexit; atexit.register(shoplist)      # the list for paving and hedges, written at the end
-def rim(o, d, h, flank=False): return any(rim1(o, d, h, flank, t) for t in (.35, .8, 1.5))
-def rim1(o, d, h, flank, tol):                                 # slopes rising d metres inwards from the open sides, with a flat top nobody sees: mansards, and roofs too deep for a ridge
+def rim(o, d, h, flank=False): return any(rim1(o, d, h, flank, t, True) for t in (.35, .6, .8, 1.2, 1.5)) or any(rim1(o, d, h, flank, t) for t in (.35, .8, 1.5))
+def rim1(o, d, h, flank, tol, nojog=False):                                 # slopes rising d metres inwards from the open sides, with a flat top nobody sees: mansards, and roofs too deep for a ridge
     q = o.q.simplify(tol); q = q if q.geom_type == 'Polygon' and q.area > .9 * o.q.area else o.q; R_ = orient(q); n = len(R_); sl = []
     for i in range(n):
         a, b = R_[i], R_[(i + 1) % n]; L = LineString([a, b]); w = 0
         for e in o.E:
             if e.code >= 2 or flank and e.code == 1: w += LineString([e.a, e.b]).buffer(.4).intersection(L).length
         k_ = getattr(o, 'only', None); sl.append(w > .5 * L.length and (k_ is None or abs(math.cos(math.atan2(b[1] - a[1], b[0] - a[0]) - k_)) > .8))
+    if nojog:                                                # a short step in a wall would carry its own slope: a slab standing up out of the roof
+        for i in range(n):
+            (ax, ay), (bx, by), (cx_, cy_), (dx_, dy_) = R_[i - 1], R_[i], R_[(i + 1) % n], R_[(i + 2) % n]
+            if sl[i] and math.dist(R_[i], R_[(i + 1) % n]) < 1.3 and (bx - ax) * (dx_ - cx_) + (by - ay) * (dy_ - cy_) > .8 * math.dist(R_[i - 1], R_[i]) * math.dist(R_[(i + 1) % n], R_[(i + 2) % n]): return False
     for _ in range(6):
         W = []
         for i in range(n):
@@ -706,6 +712,7 @@ def polish(o, ov):                                           # free-text survey 
         m = ((sd['wall'][0][0] + sd['wall'][1][0]) / 2, (sd['wall'][0][1] + sd['wall'][1][1]) / 2); e = min((e for e in o.E if e.l > 1.5), key=lambda e: math.dist(e.m, m)); e.side = {k: v for k, v in sd.items() if k != 'wall'}; e.code = max(e.code, 4); e.kerb = kerb(Point(e.m))
     O.pop('sides', None); sf = ov.get('shopfront')
     if isinstance(sf, list): O['sf'] = [[colour(u.get('fasciaColour') or u.get('fascia') or (sv.get('fascia') if len(sf) == 1 or not isinstance(sv.get('fascia'), list) else 0)), colour(u.get('letterColour') or u.get('lettering')), colour(u.get('frame')), colour(u.get('stallColour') or u.get('stall') or sv.get('stallRiser')), (colour(u.get('awning') or sv.get('awning')) or '#4a4c50') if (u.get('awning') or sv.get('awning')) and not re.search('retracted|none|strip$|cassette', str(u.get('awning') or sv.get('awning'))) else 0, 1 if 'strip' in str(u.get('awning')) else 0] for u in sf]
+FD = (.74, .82, .86, .9, .78, .95)                          # depth of the shop fascias in Broad Street and the High Street, m: measured on twelve dash camera frames (median .29 of the height of the shopfront)
 lost = []
 for ov in OV:
     if 'to' in ov: ln = LineString([ov['at'], ov['to']]); hit = [bodies[j] for j in tr.query(ln.buffer(9)) if bodies[j].q.centroid.distance(ln) < 9]
@@ -906,7 +913,7 @@ def free_(name, x, y, r, extra=None):
     cx, cy = int(x // 250), int(y // 250); X, Y = cx * 250, cy * 250; z0 = height(x, y)
     cells['%d_%d' % (cx, cy)].append([0, 0, 0, 7, int(round(z0 * 100)), 0, 0, 40, 1, 0, [v for a, b in ((-r, -r), (r, -r), (r, r), (-r, r)) for v in (dm(x + a - X), dm(y + b - Y))], [], [], [], name, 0, [X, Y], extra(z0) if extra else []])
 cm = lambda v: int(round(v * 100))
-free_('gates', -767.7, -2837.2, .6); free_('lantern', 1934.5, 3627.6, 1); free_('dome', 1896.4, 3489, 1.5)
+free_('gates', -767.7, -2837.2, .6); free_('kewwall', -1954.6, -1476.7, .4); free_('lantern', 1934.5, 3627.6, 1); free_('dome', 1896.4, 3489, 1.5)
 def lamps_(z0):                                              # on the parapet, 9.65 m from the middle of the deck; a second lamp stands outside the first at both ends
     v = []
     for t, k in ((25.4, 9.65), (25.4, 12.2), (50.5, 9.65), (89.5, 9.65), (114.6, 9.65), (114.6, 12.2)):
@@ -917,6 +924,7 @@ free_('lamps', -846, -2949, 1.5, lamps_)
 def footbr_(z0):
     road = max(height(3129.8 + 5.2 * t / 38, 4210.6 - 38.2 * t / 38) for t in range(39)); return [cm(road + 5.75 - z0), cm(height(3135, 4214) - z0), cm(height(3132.4, 4191.5) - z0), cm(height(3126, 4172) - z0)]
 free_('footbr', 3132.4, 4191.5, 1, footbr_)
+PLOTS = [(Point(h_['at']), h_['plot']) for h_ in json.load(open(os.path.join(ROOT, 'tools/survey/plot_depths.json')))['houses']]
 # petrol stations: colour (0 blue, 1 red), top above the ground in cm, islands, outline anticlockwise; outlines and heights from the laser and the map
 def forec_(x, y, col, top, isl, ring): free_('forec', x, y, 1.2, lambda z0: [col, top, len(isl)] + [dm(v) for i in isl for v in i] + [dm(v) for q in ring for v in q])
 forec_(6636, 6072, 0, 500, [(6631, 6070.5, 6638.5, 6079.5), (6638.5, 6064, 6643.5, 6072)], [(6633.9, 6088.9), (6627.2, 6081.8), (6620.1, 6070.9), (6640, 6058.3), (6646.9, 6069.2), (6640.7, 6073.2), (6645.8, 6081.5)])
@@ -978,6 +986,7 @@ for o in bodies:
             A = np.array([[v[0] - X, v[1] - Y, 1] for v in g]); q_ = np.linalg.lstsq(A, np.array([v[2] for v in g]), rcond=None)[0]; h1 = float(q_ @ [c_[0] / 10, c_[1] / 10, 1]); h_ = h1 if h_ is None else max(h_, h1)
         if h_ is None: ch.remove(c_); stat['chimney without a roof'] += 1
         elif c_[2] / 10 - 1.25 > h_ - .2: c_.append(dm(c_[2] / 10 - 1.25 - h_ + .5)); stat['chimney made longer'] += 1
+    if o.shop and o.front is not None and -625 < o.q.centroid.x < 300 and -482 < o.q.centroid.y < -250 and 'fd' not in getattr(o, 'ov', {}): o.ov = {**getattr(o, 'ov', {}), 'fd': FD[int(o.q.centroid.x * 7 + o.q.centroid.y * 3) % len(FD)]}; stat['deep fascia'] += 1
     if o.roof == CLAY and tilecol(o) and 'roofColour' not in getattr(o, 'ov', {}): o.ov = {**getattr(o, 'ov', {}), 'roofColour': tilecol(o)}; stat['roof colour from the air'] += 1
     n = getattr(o, 'ov', {}).get('storeys') or (1 if o.eaves - o.base < 4.5 and not o.shop else 0) or max(1, round(o.eaves - o.base) and round((o.eaves - o.base) / {VIC: 3.0, EDW: 2.9, THIRTIES: 2.65, POSTWAR: 2.75, PARADE: 3.15, MODERN: 2.9, SHED: 2.8}.get(o.style, 2.9)))
     fl = (1 if o.shop else 0) | (2 if o.nb == 1 else 0) | (4 if o.nb >= 1 else 0) | (0 if o.rp or o.multi else 8) | (64 if o.multi else 0) | (16 if o.upper else 0) | (32 if o.rear else 0)
@@ -987,6 +996,11 @@ for o in bodies:
     elif pl:
         en = reach(f, pl[0] / 10); stat['front reaches the paving' if en is None else 'path end moved' if max(en) > 0 else 'no paving in front'] += 1
         if en: o.ov = {**getattr(o, 'ov', {}), 'front': {**getattr(o, 'ov', {}).get('front', {}), 'end': en}}
+    if pl:                                                   # gardens cut short by a parking strip (tools/survey/plot_depths.json)
+        for q_, d_ in PLOTS:
+            if o.q.contains(q_):
+                pl = [min(pl[0], d_), *pl[1:]]; fr_ = getattr(o, 'ov', {}).get('front', {}); stat['garden cut short'] += 1
+                if fr_.get('end'): o.ov = {**o.ov, 'front': {**fr_, 'end': [min(v, d_) for v in fr_['end']]}}
     if pl:                                                   # on a slope: the ground at the four corners of the plot too
         c4 = [int(round((height(q[0] + f.n[0] * e, q[1] + f.n[1] * e) + r - z0) * 100)) for e, r in ((.3, 0), (pl[0] / 10, .1)) for q in (f.a, f.b)]
         if max(abs(c4[0] - c4[1]), abs(c4[2] - c4[3])) > 15 or max(map(abs, c4[:2])) > 25: pl = pl[:4] + c4; stat['plot on a slope'] += 1

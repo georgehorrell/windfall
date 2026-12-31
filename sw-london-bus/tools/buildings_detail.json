@@ -966,7 +966,7 @@
 {
 "op": "drop",
 "id": "-449_-460",
-"max": 2,
+"max": 4,
 "note": "a sliver in front of the public house",
 "set": 34
 },
@@ -61706,5 +61706,1061 @@
 }
 ],
 "note": "PHOTO Mapillary 1599559660388838 (2021): white front, black eaves and frames, dark shop sign"
+},
+{
+"id": "280_-254",
+"gableBoards": "#ddd3b4",
+"stack": {
+"h": 2.1,
+"colour": "#a0573c"
+},
+"wallColour": "#d9d3d2",
+"roofColour": "#6e3d2c",
+"note": "set 44, dash camera 518618833: brown-red tiles, cream boards on the gable end, tall red stack, pale lilac-white wall"
+},
+{
+"id": "274_-256",
+"roofColour": "#5e3a2e",
+"wallColour": "#6f5b47",
+"note": "set 44, dash camera 518618833"
+},
+{
+"id": "291_-253",
+"wallColour": "#7a6243",
+"note": "set 44, dash camera 518618833"
+},
+{
+"style": "parade",
+"storeys": 1,
+"eaves": 4.0,
+"roofType": "flat",
+"parapet": 0.3,
+"wall": "render",
+"wallColour": "#d8ccb0",
+"floors": [
+[]
+],
+"chimneys": 0,
+"shopfront": [
+{
+"kind": 1,
+"name": "Curl Up & Dye",
+"fascia": "#e2d5b2",
+"frame": "#5a4a3c",
+"stall": "#5a4a3c",
+"awning": "#1f4fa0"
+}
+],
+"fd": 0.95,
+"front": {
+"boundary": "open",
+"path": false,
+"drive": false
+},
+"note": "PHOTO KartaView 2019 dash camera frames: single-storey cream front with a deep fascia and a blue awning, standing in front of the older shop",
+"set": 44,
+"at": [
+-550,
+-438.2
+]
+},
+{
+"id": "-549_-431",
+"shopfront": false,
+"floors": [
+[]
+],
+"front": {
+"boundary": "open",
+"path": false,
+"drive": false
+},
+"note": "PHOTO KartaView 2019 dash camera frames: its shop is the strip in front",
+"set": 44
+},
+{
+"id": "-539_-421",
+"wallColour": "#8c4630",
+"shopfront": [
+{
+"kind": 11,
+"name": "Teddington Tablets",
+"fascia": "#2b3236",
+"lettering": "#f0f0ec",
+"frame": "#dcdcd8",
+"stall": "#dcdcd8",
+"awning": false
+}
+],
+"fd": 0.95,
+"note": "PHOTO KartaView 2019 dash camera frames: one wide shop, slate-dark fascia across the full width",
+"set": 44
+},
+{
+"id": "-533_-432",
+"style": "parade",
+"wallColour": "#6e3828",
+"shopfront": [
+{
+"kind": 5,
+"name": "Granny's Attic Trust",
+"fascia": "#1b2a5c",
+"frame": "#1b2a5c",
+"stall": "#1b2a5c",
+"awning": false
+}
+],
+"panels": [
+{
+"at": 0.25,
+"w": 1.75,
+"colour": "#e4e4df",
+"edge": false,
+"top": 1.0
+},
+{
+"at": 0.75,
+"w": 1.75,
+"colour": "#e4e4df",
+"edge": false,
+"top": 1.0
+}
+],
+"band": false,
+"fd": 0.9,
+"note": "PHOTO KartaView 2019 dash camera frames: red-brown brick piers, white panels over the full height behind the windows",
+"set": 44,
+"eaves": 12.1
+},
+{
+"id": "-525_-431",
+"style": "parade",
+"wallColour": "#6e3828",
+"shopfront": [
+{
+"kind": 14,
+"name": "Nuts, Bolts & Remorse",
+"fascia": "#141414",
+"lettering": "#f0f0ec",
+"frame": "#2a2a2c",
+"stall": "#1c1c1e",
+"awning": false
+}
+],
+"panels": [
+{
+"at": 0.125,
+"w": 1.75,
+"colour": "#e4e4df",
+"edge": false,
+"top": 1.0
+},
+{
+"at": 0.375,
+"w": 1.75,
+"colour": "#e4e4df",
+"edge": false,
+"top": 1.0
+},
+{
+"at": 0.625,
+"w": 1.75,
+"colour": "#e4e4df",
+"edge": false,
+"top": 1.0
+},
+{
+"at": 0.875,
+"w": 1.75,
+"colour": "#e4e4df",
+"edge": false,
+"top": 1.0
+}
+],
+"band": false,
+"fd": 0.9,
+"note": "PHOTO KartaView 2019 dash camera frames: red-brown brick piers, white panels over the full height behind the windows; black fascia, goods outside",
+"set": 44,
+"front_wall": [
+[
+-529.8,
+-440.0
+],
+[
+-520.8,
+-440.5
+]
+],
+"eaves": 12.1
+},
+{
+"id": "-489_-444",
+"style": "parade",
+"storeys": 1,
+"eaves": 4.2,
+"roofType": "flat",
+"parapet": 0.1,
+"wall": "render",
+"wallColour": "#2e1610",
+"trim": "#2e1610",
+"floors": [
+[]
+],
+"chimneys": 0,
+"shopfront": [
+{
+"kind": 7,
+"fascia": "#321812",
+"lettering": "#d8c8a0",
+"frame": "#2a130e",
+"stall": "#321812",
+"awning": false
+}
+],
+"fd": 0.95,
+"front": {
+"boundary": "open",
+"path": false,
+"drive": false
+},
+"note": "PHOTO KartaView 2019 dash camera frames: restaurant front of dark red-brown boards with grey glass",
+"set": 44
+},
+{
+"id": "-483_-432",
+"shopfront": [
+{
+"kind": 15,
+"name": "Sole Mates",
+"fascia": "#3b7fb4",
+"lettering": "#f4f4f0",
+"frame": "#f0f0ec",
+"stall": "#f0f0ec",
+"awning": false
+}
+],
+"fd": 0.95,
+"note": "PHOTO KartaView 2019 dash camera frames: cobbler: light blue fascia, white frame",
+"set": 44
+},
+{
+"wall": "render",
+"wallColour": "#ecebe6",
+"parapet": 0.15,
+"fd": 0.95,
+"note": "PHOTO KartaView 2019 dash camera frames: deep white fascia with a cornice right to the top, brown awnings",
+"set": 44,
+"at": [
+-92,
+-308
+],
+"eaves": 3.9
+},
+{
+"id": "77_-300",
+"style": "victorian",
+"storeys": 1,
+"eaves": 3.9,
+"roofType": "flat",
+"parapet": 0.15,
+"wall": "render",
+"wallColour": "#efeee9",
+"trim": "#efeee9",
+"floors": [
+[]
+],
+"chimneys": 0,
+"shopfront": false,
+"door": {
+"at": 0.5,
+"colour": "#16191c",
+"type": "panel",
+"porch": "recess"
+},
+"note": "PHOTO KartaView 2019 dash camera frames: white ground floor with joints and a black panelled door between two shops",
+"set": 44
+},
+{
+"id": "90_-300",
+"wallColour": "#b3a07e",
+"trim": "#b3a07e",
+"note": "PHOTO KartaView 2019 dash camera frames: pillars and frieze of darker buff stone, black shopfronts",
+"set": 44
+},
+{
+"id": "89m",
+"wallColour": "#b3a07e",
+"note": "PHOTO KartaView 2019 dash camera frames: pillars and frieze of darker buff stone",
+"set": 44
+},
+{
+"id": "-219_-410",
+"style": "modern",
+"storeys": 6,
+"eaves": 19.9,
+"roofType": "flat",
+"parapet": 0.6,
+"parapetColour": "#7f5c46",
+"wall": "brown",
+"wallColour": "#8a6450",
+"trim": "#b9b2a6",
+"joinery": "#3c4046",
+"shopfront": false,
+"fins": null,
+"chimneys": 0,
+"note": "GUESS: building site in the 2019 frames; height from the 2022 laser survey (19.9 m), plain brick, no photo of the finished building",
+"set": 44
+},
+{
+"id": "-267_-407",
+"style": "modern",
+"storeys": 6,
+"eaves": 19.9,
+"roofType": "flat",
+"parapet": 0.6,
+"parapetColour": "#7f5c46",
+"wall": "brown",
+"wallColour": "#8a6450",
+"trim": "#b9b2a6",
+"joinery": "#3c4046",
+"shopfront": false,
+"fins": null,
+"chimneys": 0,
+"note": "GUESS: building site in the 2019 frames; height from the 2022 laser survey (19.9 m), plain brick, no photo of the finished building",
+"set": 44
+},
+{
+"id": "-256_-397",
+"style": "modern",
+"storeys": 6,
+"eaves": 19.9,
+"roofType": "flat",
+"parapet": 0.6,
+"parapetColour": "#7f5c46",
+"wall": "brown",
+"wallColour": "#8a6450",
+"trim": "#b9b2a6",
+"joinery": "#3c4046",
+"shopfront": false,
+"fins": null,
+"chimneys": 0,
+"note": "GUESS: building site in the 2019 frames; height from the 2022 laser survey (19.9 m), plain brick, no photo of the finished building",
+"set": 44
+},
+{
+"id": "-288_-364",
+"eaves": 9.4,
+"wallColour": "#74604e",
+"strip": {
+"colour": "#8a2430",
+"sill": 0.95,
+"h": 2.0,
+"lift": 1.7
+},
+"note": "PHOTO KartaView 2019 dash camera frames: offices: two full floors above the pavement, long red-framed windows under the eaves; eaves height from the laser survey",
+"set": 44
+},
+{
+"id": "-271_-363",
+"eaves": 10.1,
+"wallColour": "#74604e",
+"strip": {
+"colour": "#8a2430",
+"sill": 0.95,
+"h": 2.0,
+"lift": 0
+},
+"note": "PHOTO KartaView 2019 dash camera frames: offices: two full floors above the pavement, long red-framed windows under the eaves; eaves height from the laser survey",
+"set": 44
+},
+{
+"id": "-474_-434",
+"wallColour": "#74483a",
+"canopy": {
+"y": 3.45,
+"h": 1.15,
+"d": 2.7,
+"colour": "#dcdad3"
+},
+"render_band": null,
+"note": "PHOTO KartaView 2019 dash camera frames: dark red-brown brick, grey metal dormers, one deep pale concrete canopy over the footway",
+"set": 44
+},
+{
+"id": "-463_-434",
+"wallColour": "#74483a",
+"render_band": [
+"#cfcabd",
+0.95
+],
+"note": "PHOTO KartaView 2019 dash camera frames: dark red-brown brick, grey metal dormers, one deep pale concrete canopy over the footway",
+"set": 44
+},
+{
+"id": "-455_-435",
+"wallColour": "#74483a",
+"render_band": [
+"#cfcabd",
+0.95
+],
+"note": "PHOTO KartaView 2019 dash camera frames: dark red-brown brick, grey metal dormers, one deep pale concrete canopy over the footway",
+"set": 44
+},
+{
+"id": "-445_-434",
+"wallColour": "#74483a",
+"render_band": [
+"#cfcabd",
+0.95
+],
+"note": "PHOTO KartaView 2019 dash camera frames: dark red-brown brick, grey metal dormers, one deep pale concrete canopy over the footway",
+"set": 44
+},
+{
+"id": "-474_-434",
+"shopfront": [
+{
+"kind": 11,
+"name": "Pope's Pills",
+"fascia": "#161d38",
+"lettering": "#f0f0ec",
+"frame": "#c9ccd0",
+"stall": "#161d38",
+"awning": false
+}
+],
+"note": "PHOTO KartaView 2019 dash camera frames: navy pharmacy fascia",
+"set": 44
+},
+{
+"id": "280_-254",
+"eaves": 3.8,
+"pitch": 33,
+"maxrise": 3.0,
+"stack": {
+"h": 1.6,
+"colour": "#a0573c"
+},
+"note": "laser: eaves 3.6, ridge 6.8 m",
+"set": 44
+},
+{
+"id": "-463_-434",
+"shopfront": [
+{
+"kind": 7,
+"name": "Brewed Awakening",
+"fascia": "#8e1c22",
+"lettering": "#f0ece4",
+"frame": "#1e1c1c",
+"stall": "#1e1c1c",
+"awning": false
+}
+],
+"note": "PHOTO KartaView 2019 dash camera frames: red fascia, black front",
+"set": 44
+},
+{
+"id": "-455_-435",
+"shopfront": [
+{
+"kind": 11,
+"name": "Specs Appeal",
+"fascia": "#1d3594",
+"lettering": "#f0f0ec",
+"frame": "#e4e4e0",
+"stall": "#1d3594",
+"awning": false
+}
+],
+"note": "PHOTO KartaView 2019 dash camera frames: blue fascia, white frames",
+"set": 44
+},
+{
+"id": "-445_-434",
+"shopfront": [
+{
+"kind": 8,
+"name": "Olive & Regret",
+"fascia": "#1f3a26",
+"lettering": "#e8e0c0",
+"frame": "#1f3a26",
+"stall": "#1f3a26",
+"awning": false
+},
+{
+"kind": 14,
+"fascia": "#25272b",
+"lettering": "#f0f0ec",
+"frame": "#25272b",
+"stall": "#25272b",
+"awning": false
+}
+],
+"note": "PHOTO KartaView 2019 dash camera frames: dark green health food shop, then a wide carpet shop with a slate-black fascia",
+"set": 44
+},
+{
+"shopfront": [
+{
+"kind": 10,
+"name": "Oar Inspiring",
+"fascia": "#1c2026",
+"lettering": "#f0f0ec",
+"frame": "#1c2026",
+"stall": "#1c2026",
+"awning": false
+}
+],
+"note": "PHOTO KartaView 2019 dash camera frames: black fascia and frames between white pillars, no awning",
+"set": 44,
+"at": [
+-505,
+-442.6
+]
+},
+{
+"id": "-37_-310",
+"shopfront": [
+{
+"kind": 2,
+"fascia": "#e6e6e2",
+"lettering": "#1b2340",
+"frame": "#e0e0dc",
+"stall": "#e6e6e2",
+"awning": "#1b2340"
+}
+],
+"note": "PHOTO KartaView 2019 dash camera frames: estate agent: deep white fascia, navy awnings",
+"set": 44
+},
+{
+"at": [
+-86,
+-311
+],
+"eaves": 3.9,
+"parapet": 0.15,
+"note": "PHOTO KartaView 2019 dash camera frames and laser: one low flat-roofed shop, the fascia reaches nearly to the top",
+"set": 44
+},
+{
+"at": [
+-78,
+-310
+],
+"eaves": 3.9,
+"parapet": 0.15,
+"note": "PHOTO KartaView 2019 dash camera frames and laser: one low flat-roofed shop, the fascia reaches nearly to the top",
+"set": 44
+},
+{
+"at": [
+-73,
+-310
+],
+"eaves": 3.9,
+"parapet": 0.15,
+"note": "PHOTO KartaView 2019 dash camera frames and laser: one low flat-roofed shop, the fascia reaches nearly to the top",
+"set": 44
+},
+{
+"at": [
+-67,
+-310
+],
+"eaves": 3.9,
+"parapet": 0.15,
+"note": "PHOTO KartaView 2019 dash camera frames and laser: one low flat-roofed shop, the fascia reaches nearly to the top",
+"set": 44
+},
+{
+"at": [
+-62,
+-310
+],
+"eaves": 3.9,
+"parapet": 0.15,
+"note": "PHOTO KartaView 2019 dash camera frames and laser: one low flat-roofed shop, the fascia reaches nearly to the top",
+"set": 44
+},
+{
+"at": [
+-56,
+-309
+],
+"eaves": 3.9,
+"parapet": 0.15,
+"note": "PHOTO KartaView 2019 dash camera frames and laser: one low flat-roofed shop, the fascia reaches nearly to the top",
+"set": 44
+},
+{
+"at": [
+-51,
+-309
+],
+"eaves": 3.9,
+"parapet": 0.15,
+"note": "PHOTO KartaView 2019 dash camera frames and laser: one low flat-roofed shop, the fascia reaches nearly to the top",
+"set": 44
+},
+{
+"id": "-525_-431",
+"goods": 1,
+"note": "PHOTO KartaView 2019 dash camera frames: goods standing against the shop wall",
+"set": 44
+},
+{
+"at": [
+-142,
+-311
+],
+"goods": 1,
+"note": "PHOTO KartaView 2019 dash camera frames: goods standing against the shop wall",
+"set": 44
+},
+{
+"at": [
+-92,
+-308
+],
+"eaves": 5.2,
+"sh": 4.75,
+"fd": 1.15,
+"parapet": 0.12,
+"cornice": "#ecebe6",
+"note": "PHOTO heights read off the 2019 KartaView frames with the drawn walls laid over them: front parapet above the flat roof the laser sees",
+"set": 44
+},
+{
+"at": [
+-84.5,
+-308
+],
+"eaves": 5.2,
+"sh": 4.8,
+"fd": 0.95,
+"parapet": 0.12,
+"cornice": "#24345e",
+"note": "PHOTO heights read off the 2019 KartaView frames with the drawn walls laid over them: front parapet above the flat roof the laser sees",
+"set": 44
+},
+{
+"at": [
+-78.5,
+-308
+],
+"eaves": 4.9,
+"sh": 4.55,
+"fd": 0.95,
+"parapet": 0.12,
+"note": "PHOTO heights read off the 2019 KartaView frames with the drawn walls laid over them: front parapet above the flat roof the laser sees",
+"set": 44
+},
+{
+"at": [
+-72.8,
+-308
+],
+"eaves": 4.7,
+"sh": 4.4,
+"fd": 0.95,
+"parapet": 0.12,
+"cornice": "#1c1c1c",
+"note": "PHOTO heights read off the 2019 KartaView frames with the drawn walls laid over them: front parapet above the flat roof the laser sees",
+"set": 44
+},
+{
+"at": [
+-67.2,
+-308
+],
+"eaves": 4.3,
+"sh": 4.0,
+"fd": 0.8,
+"parapet": 0.12,
+"cornice": "#ecebe6",
+"note": "PHOTO heights read off the 2019 KartaView frames with the drawn walls laid over them: front parapet above the flat roof the laser sees",
+"set": 44
+},
+{
+"at": [
+-61.9,
+-307.6
+],
+"eaves": 4.5,
+"sh": 4.2,
+"fd": 0.9,
+"parapet": 0.12,
+"note": "PHOTO heights read off the 2019 KartaView frames with the drawn walls laid over them: front parapet above the flat roof the laser sees",
+"set": 44
+},
+{
+"at": [
+-56.2,
+-307.4
+],
+"eaves": 4.5,
+"sh": 4.2,
+"fd": 0.9,
+"parapet": 0.12,
+"note": "PHOTO heights read off the 2019 KartaView frames with the drawn walls laid over them: front parapet above the flat roof the laser sees",
+"set": 44
+},
+{
+"at": [
+-50.7,
+-307.1
+],
+"eaves": 4.4,
+"sh": 4.1,
+"fd": 0.9,
+"parapet": 0.12,
+"note": "PHOTO heights read off the 2019 KartaView frames with the drawn walls laid over them: front parapet above the flat roof the laser sees",
+"set": 44
+},
+{
+"id": "90_-300",
+"eaves": 4.6,
+"sh": 4.2,
+"fd": 0.75,
+"note": "PHOTO heights read off the 2019 KartaView frames with the drawn walls laid over them: front parapet above the flat roof the laser sees",
+"set": 44
+},
+{
+"id": "77_-300",
+"storeys": 2,
+"eaves": 6.6,
+"parapet": 0.7,
+"wall": "render",
+"wallColour": "#efeee9",
+"trim": "#e8e6e0",
+"cornice": "#e8e6e0",
+"note": "PHOTO KartaView 2019, frame 518618745: the brick storey runs on over the white entrance",
+"set": 44,
+"upperWall": {
+"from": 1,
+"y": 3.8,
+"wall": "stock",
+"wallColour": "#85603a"
+}
+},
+{
+"op": "drop",
+"at": [
+-645.59,
+-450.7
+],
+"max": 22,
+"note": "SHAPE a strip less than a metre deep stood in front of the house without a description; the house behind now shows its own front",
+"set": 44
+},
+{
+"op": "drop",
+"at": [
+1286.07,
+2777.8
+],
+"max": 22,
+"note": "SHAPE a strip less than a metre deep stood in front of the house without a description; the house behind now shows its own front",
+"set": 44
+},
+{
+"op": "drop",
+"at": [
+4376.87,
+3861.3
+],
+"max": 22,
+"note": "SHAPE a strip less than a metre deep stood in front of the house without a description; the house behind now shows its own front",
+"set": 44
+},
+{
+"op": "drop",
+"at": [
+-1656.98,
+-90.2
+],
+"max": 22,
+"note": "SHAPE a strip less than a metre deep stood in front of the house without a description; the house behind now shows its own front",
+"set": 44
+},
+{
+"op": "drop",
+"at": [
+1832.6,
+3291.2
+],
+"max": 22,
+"note": "SHAPE a strip less than a metre deep stood in front of the house without a description; the house behind now shows its own front",
+"set": 44
+},
+{
+"op": "drop",
+"at": [
+-582.2,
+310.55
+],
+"max": 22,
+"note": "SHAPE a strip less than a metre deep stood in front of the house without a description; the house behind now shows its own front",
+"set": 44
+},
+{
+"op": "drop",
+"at": [
+-1768.11,
+-336.55
+],
+"max": 22,
+"note": "SHAPE a strip less than a metre deep stood in front of the house without a description; the house behind now shows its own front",
+"set": 44
+},
+{
+"op": "drop",
+"at": [
+1521.87,
+2917.45
+],
+"max": 22,
+"note": "SHAPE a strip less than a metre deep stood in front of the house without a description; the house behind now shows its own front",
+"set": 44
+},
+{
+"op": "drop",
+"at": [
+52.48,
+-302.3
+],
+"max": 22,
+"note": "SHAPE a strip less than a metre deep stood in front of the house without a description; the house behind now shows its own front",
+"set": 44
+},
+{
+"op": "drop",
+"at": [
+1298.53,
+2718.5
+],
+"max": 22,
+"note": "SHAPE a strip less than a metre deep stood in front of the house without a description; the house behind now shows its own front",
+"set": 44
+},
+{
+"op": "drop",
+"at": [
+-1020.12,
+87.65
+],
+"max": 22,
+"note": "SHAPE a strip less than a metre deep stood in front of the house without a description; the house behind now shows its own front",
+"set": 44
+},
+{
+"at": [
+-1621.4,
+-108.8
+],
+"eaves": 4.35,
+"sh": 3.95,
+"parapet": 0.1,
+"note": "PHOTO heights read off the 2019 KartaView frame 515596181 with the drawn walls laid over it",
+"set": 44
+},
+{
+"at": [
+-550,
+-438.2
+],
+"eaves": 5.8,
+"sh": 5.5,
+"fd": 2.0,
+"parapet": 0.12,
+"note": "PHOTO KartaView 2019 frame 518618461 with the drawn walls laid over it: tall cream panel above the shop window",
+"set": 44
+},
+{
+"id": "80_-340",
+"wallColour": "#8c5242",
+"note": "COLOUR dash camera 518618729, Broad Street 2019: red-brown brick, lighter than before",
+"set": 45
+},
+{
+"op": "join",
+"id": "1699_3295",
+"with": [
+"1707_3288"
+],
+"note": "GUESS the neighbouring front carried on over a strip of 4 square metres; no photo",
+"set": 45
+},
+{
+"id": "56_-300",
+"sides": [
+{
+"wall": [
+[
+51.8,
+-295.7
+],
+[
+52.3,
+-298.9
+]
+],
+"floors": [
+[
+[
+0.5,
+1.3,
+1.5,
+0.9,
+"sash11"
+]
+],
+[
+[
+0.5,
+0.95,
+1.7,
+0.7,
+"sash22"
+]
+]
+]
+},
+{
+"wall": [
+[
+52.3,
+-299.0
+],
+[
+53.4,
+-305.4
+]
+],
+"floors": [
+[
+[
+0.5,
+1.5,
+1.5,
+0.9,
+"sash11"
+]
+],
+[
+[
+0.62,
+0.95,
+1.7,
+0.7,
+"sash22"
+]
+]
+]
+}
+],
+"note": "PHOTO KartaView 2019 frame 518618733: plain cream flank with one window left and right on each floor, the shop only on the main road",
+"set": 45
+},
+{
+"id": "-288_-364",
+"wallColour": "#7d5b43",
+"windows": {
+"type": "modern",
+"colour": "#2a2422",
+"w": 1.0,
+"h": 1.3,
+"lintel": "soldier",
+"sill": 1.3
+},
+"note": "PHOTO KartaView 2019 frames 518618577 and 518618581: brown brick, black frames on the ground floor",
+"set": 45
+},
+{
+"id": "-271_-363",
+"wallColour": "#7d5b43",
+"note": "PHOTO KartaView 2019 frames 518618577 and 518618581: brown brick",
+"set": 45
+},
+{
+"at": [
+-92,
+-308
+],
+"ad": 0.8,
+"ao": 1.0,
+"shopfront": [
+{
+"kind": 2,
+"trade": "estate agent",
+"fascia": "#ecebe6",
+"lettering": "#8a8a8a",
+"frame": "#33221d",
+"stall": "#7a4030",
+"awning": "#2a1b17"
+}
+],
+"note": "PHOTO KartaView 2019, drawn fronts laid over the frame: brown awning hangs about 0.8 m deep, dark brown frames",
+"set": 45
+},
+{
+"at": [
+-87,
+-311
+],
+"ad": 0.9,
+"ao": 1.5,
+"note": "PHOTO KartaView 2019, drawn fronts laid over the frame: striped awning hangs about 0.9 m deep",
+"set": 45
+},
+{
+"id": "-514_-435",
+"wrap": 1,
+"eaves": 4.75,
+"sh": 4.7,
+"fd": 0.95,
+"parapet": 0.12,
+"ad": 0.75,
+"ao": 1.0,
+"shopfront": [
+{
+"kind": 7,
+"name": "Flat White Elephant",
+"frame": "#33251d",
+"fascia": "#5c9ad6",
+"lettering": "#2a211c",
+"stall": "#33251d",
+"awning": "#e9ecec"
+}
+],
+"note": "PHOTO KartaView 2019, drawn fronts laid over the frame: one blue band with dark edges runs round the corner at about 4.7 m, white awnings and brick piers below",
+"set": 45,
+"blackEdge": "#1c1b1d"
+},
+{
+"id": "-510_-442",
+"wrap": 1,
+"eaves": 4.75,
+"sh": 4.7,
+"fd": 0.95,
+"parapet": 0.12,
+"ad": 0.75,
+"ao": 1.0,
+"shopfront": [
+{
+"kind": 7,
+"name": "Flat White Elephant",
+"frame": "#33251d",
+"fascia": "#5c9ad6",
+"lettering": "#2a211c",
+"stall": "#33251d",
+"awning": "#e9ecec"
+}
+],
+"note": "PHOTO KartaView 2019, drawn fronts laid over the frame: one blue band with dark edges runs round the corner at about 4.7 m, white awnings and brick piers below",
+"set": 45,
+"blackEdge": "#1c1b1d"
 }
 ]

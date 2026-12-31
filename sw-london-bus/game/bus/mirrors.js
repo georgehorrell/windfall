@@ -29,8 +29,10 @@ export function createMirrors(ctx, drive) {
     for (const o of N.off) hide(o); for (const o of N.slim) slim.cell(id, o, cam, b, show, hide);
   }
   let wh = null; const wheels = (id, on) => { wh ||= ctx.mods.bus.root.getObjectByName('wheels'); if (wh?.isBatchedMesh) for (let i = id === 'L' ? 1 : 0; i < 4; i += 2) try { wh.setVisibleAt(i, on); } catch { /* a wheel fewer */ } };   // only the pair on this side
+  /* before the first picture of the street the shadow maps have been made but never drawn, and WebGL refuses every draw that wants one (three.js then binds an ordinary texture): wait a frame for them, ten at most */
+  let waited = 0; const noShadows = () => { const l = ctx.mods.light; if (renderer.shadowMap.enabled && l && [l.sun, l.sunFar, l.sunMoving].some(q => q?.castShadow && !(q.shadow.map && renderer.properties.get(q.shadow.map.depthTexture || q.shadow.map.texture).__webglTexture)) && waited < 30) { waited++; return true; } waited = 0; return false; };
   function draw(id, bus) {
-    const s = set[id]; if (!s) return; if (!s.ready) scene.updateMatrixWorld();   // the very first picture comes before the scene has ever been drawn
+    const s = set[id]; if (!s || noShadows()) return; if (!s.ready) scene.updateMatrixWorld();   // the very first picture comes before the scene has ever been drawn
      if (id === 'saloon' && b.reversing) id = 'rear'; const v = VIEW[id], M = (bus.body || bus.root).matrixWorld, a = id === 'rear' ? [-(bus.dims?.length || 10.4) / 2 - .05, 2.75, 0] : bus.anchors[{ L: 'mirrorL', R: 'mirrorR', saloon: 'mirrorSaloon' }[id]];
     pos.set(a[0] - (id === 'saloon' ? .06 : .02), a[1], a[2] + v.side * .04); const y = v.yaw * R, p = v.pitch * R; dir.set(-Math.cos(y) * Math.cos(p), Math.sin(p), v.side * Math.sin(y) * Math.cos(p)); look.copy(pos).add(dir); up.set(0, 1, 0);
     m.lookAt(pos, look, up).setPosition(pos); cam.matrix.multiplyMatrices(M, m); cam.matrixWorld.copy(cam.matrix); cam.matrixWorldInverse.copy(cam.matrixWorld).invert(); cam.matrixWorldNeedsUpdate = false; cam.fov = v.fov; cam.aspect = s.asp; cam.far = v.far; cam.near = id === 'saloon' ? .05 : .12; cam.updateProjectionMatrix();

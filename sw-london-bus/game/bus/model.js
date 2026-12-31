@@ -21,6 +21,13 @@ function plain(mesh, keepUv = false) {
   }
   g.setIndex(new THREE.BufferAttribute(Uint32Array.from(s.index.array), 1)); g.applyMatrix4(mesh.matrixWorld); return g;
 }
+/* the parts of a mesh that lie wholly inside a box of the bus, moved: the driver's seat is baked at the back of its rails */
+function slide(mesh, lo, hi, dx) {
+  const g = mesh.geometry, A = g.attributes.position, n = A.count, I = g.index.array, up = new Int32Array(n).map((_, i) => i), v = new V3(), inv = mesh.matrix.clone().invert(), at = new Map(), P = new Float32Array(3 * n); const top = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
+  for (let i = 0; i < n; i++) { v.fromBufferAttribute(A, i).applyMatrix4(mesh.matrix).toArray(P, 3 * i); const k = Math.round(P[3 * i] * 2e3) + ',' + Math.round(P[3 * i + 1] * 2e3) + ',' + Math.round(P[3 * i + 2] * 2e3), o = at.get(k); if (o === undefined) at.set(k, i); else up[top(i)] = top(o); }
+  for (let k = 0; k < I.length; k += 3) { const a = top(I[k]); up[top(I[k + 1])] = a; up[top(I[k + 2])] = a; } const out = new Uint8Array(n); for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) if (P[3 * i + j] < lo[j] || P[3 * i + j] > hi[j]) out[top(i)] = 1;
+  const B = new THREE.BufferAttribute(new Float32Array(3 * n), 3); let moved = 0; for (let i = 0; i < n; i++) { const on = !out[top(i)]; moved += on; v.fromArray(P, 3 * i); if (on) v.x += dx; v.applyMatrix4(inv); B.setXYZ(i, v.x, v.y, v.z); } mesh.geometry = g.clone().setAttribute('position', B); return moved;
+}
 function flipped(g) { const q = g.clone().scale(-1, 1, 1), i = q.index.array; for (let k = 0; k < i.length; k += 3) { const t = i[k]; i[k] = i[k + 1]; i[k + 1] = t; } return q; }
 class Batch {                                                        // many rigid moving parts, one draw
   constructor(parts, material, name) { this.parts = parts; let v = 0, i = 0; const G = new Map(); for (const p of parts) if (!G.has(p.g)) { G.set(p.g, -1); v += p.g.attributes.position.count; i += p.g.index.count; }
@@ -60,6 +67,7 @@ export async function create(ctx) {
   put2('low', GI, 'ledIn', disp.ledMat, { recv: false });
   for (const [n, mat] of [['cab', M.cab], ['cabdecal', M.cabDecal], ['cablamps', M.lampIn]]) put2('cab', GC, n, mat);
   put2('dash', GC, 'cabtex', M.cabTex); put2('roof', GC, 'cabroof', M.cabTex);
+  { const d = AN.driver, f = d.floor; let k = 0; for (const n of ['cab', 'cabtex']) for (const m of body.children) if (m.name === n) k += slide(m, [d.x - .50, f - .01, d.z - .34], [d.x + .30, 2.12, d.z + .33], .22); if (!k) ctx.warn?.('bus', 'driver seat not found, left where it is'); body.userData.seatMoved = k; }
   if (disp.clusterMat) { put2('cab', GC, 'cluster', disp.clusterMat, { recv: false }); put2('cab', GC, 'etm', disp.etmMat, { recv: false }); }
   put2('cab', GC, 'cabglass', M.screen, { recv: false, order: 8 });
   for (const m of dm) { body.add(m.mesh); sets[m.set].push(m.mesh); }

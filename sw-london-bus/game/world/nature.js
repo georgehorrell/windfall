@@ -6,15 +6,16 @@ import { letGoOf } from '../core/letgo.js';
 import { swapIn } from '../core/later.js';
 import { cellKey, CELL, rng } from '../core/geo.js';
 import { decodeTrees } from './nature_trees.js';
+import { SUMMER } from './season.js';
 import { create as createGarden } from './nature_garden.js';
 import { create as createSolid } from './nature_solid.js';
 import { N, RANGE, treeMaterial, treeDepth, farMaterial, farCore, farDepth } from './nature_mat.js';
 const CAP = [40, 90], FAR = 5200, A = 'assets/nature/';
 /* leaf colour spread per species: how far single trees drift towards green, straw or brown */
-const HUE = [[.94, .98, .82], [.8, .96, .76], [.9, .95, .86], [1.14, .93, .8]];
+const HUE = SUMMER ? [[.70, .56, .60], [.60, .54, .60], [.68, .58, .52], [.80, .60, .54]] : [[.94, .98, .82], [.8, .96, .76], [.9, .95, .86], [1.14, .93, .8]], GREEN = [.94, .94, .84], SX = SUMMER ? '_summer.webp' : '.webp';
 export async function create(ctx) {
   const root = new THREE.Group(); root.name = 'nature'; ctx.scene.add(root); root.matrixAutoUpdate = false;
-  const [cards, bark, barkN, far, farN, bin, index] = await Promise.all([tex(A + 'cards.webp', { repeat: false }), tex(A + 'bark.webp'), tex(A + 'bark_n.webp', { srgb: false }), tex(A + 'far.webp', { repeat: false, aniso: 1 }), tex(A + 'far_n.webp', { srgb: false, repeat: false, aniso: 1 }), gz(A + 'trees.bin.gz'), fetch('data/nature/index.json').then(r => r.json())]);
+  const [cards, bark, barkN, far, farN, bin, index] = await Promise.all([tex(A + 'cards' + SX, { repeat: false }), tex(A + 'bark.webp'), tex(A + 'bark_n.webp', { srgb: false }), tex(A + 'far' + SX, { repeat: false, aniso: 1 }), tex(A + 'far_n' + SX, { srgb: false, repeat: false, aniso: 1 }), gz(A + 'trees.bin.gz'), fetch('data/nature/index.json').then(r => r.json())]);
   Object.assign(N.cards, { value: cards }); N.bark.value = bark; N.barkN.value = barkN; N.far.value = far; N.farN.value = farN; for (const t of [barkN, farN]) if (!t.isCompressedTexture) t.format = THREE.RGFormat;      // two channels, half the memory; the shader works out the third
   bark.anisotropy = barkN.anisotropy = 6;
   const have = new Set(index), sp = decodeTrees(bin), cells = new Map();
@@ -32,7 +33,7 @@ export async function create(ctx) {
   const cast = card(new THREE.MeshBasicMaterial(), 1500); cast.m.castShadow = true; cast.m.customDepthMaterial = farDepth(); cast.m.layers.set(3); cast.m.name = 'trees far shadow';
   /* ---- records */
   const PLUM = [.5, .19, 1.2];      // the purple-leaved plums on the central strip at Kew
-  const mk = (d, cx, cy) => d.t.map(t => { const x = cx * CELL + t[0] / 10, y = cy * CELL + t[1] / 10, S = sp[t[2]], r = rng(t[4] * 7919 + t[0] * 31 + t[1]), sc = t[3] / 100, b = t[5] / 256 * Math.PI * 2, k = t[5] >= 0 ? t[6] / 10 : 0, h = t[8] ? PLUM : HUE[r() * 4 | 0], v = .84 + r() * .3, yaw = r() * 6.2832;
+  const mk = (d, cx, cy) => d.t.map(t => { const x = cx * CELL + t[0] / 10, y = cy * CELL + t[1] / 10, S = sp[t[2]], r = rng(t[4] * 7919 + t[0] * 31 + t[1]), sc = t[3] / 100, b = t[5] / 256 * Math.PI * 2, k = t[5] >= 0 ? t[6] / 10 : 0, u = HUE[r() * 4 | 0], h = t[8] ? PLUM : SUMMER && (t[2] === 10 || t[2] === 11 || t[2] === 14) ? GREEN : u, v = .84 + r() * .3, yaw = r() * 6.2832;
     const m = new THREE.Matrix4().makeRotationY(yaw); const W = (t[7] || 100) / 100, wx = sc * (.93 + r() * .14) * W; m.scale(new THREE.Vector3(wx, sc, wx)); const z = ctx.data.height(x, y) - .04; m.setPosition(x, z, -y);
     return { x, z, y: -y, s: t[2], sc, yaw, m: m.elements, ex: Math.cos(b) * k, ey: -Math.sin(b) * k, c: [h[0] * v, h[1] * v, h[2] * v, .85 + r() * .3 + 2 * Math.round(S.w * wx * 4)], w: S.w * W, h: S.h, d: 0, L: -1, P: -1, k: 1, fi: -1, o: false, wo: false }; });
   const data = (cx, cy) => { const k = cellKey(cx, cy); return have.has(k) ? once(`data/nature/${k}.json.gz`) : Promise.resolve(null); };

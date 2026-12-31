@@ -1,0 +1,299 @@
+{
+ "note": "rows: parked cars, read by tools/cars_bays.py. strips: paved strip behind the kerb for cars at an angle, up to `paved` metres from the drive line, footway up to `slabs`; `walk`: garden walls stand this far from the kerb; read by tools/ground_places.py and tools/nature_bays.py. away: cars of game/data/net that do not exist, taken out by tools/cars_away.py. Photographs were read, none is in the game. yellow: why the double yellow lines are left out along this row. single: one car each, compass: where its nose points.",
+ "rows": [
+  {
+   "line": "R68-in",
+   "side": 1,
+   "from": 11658,
+   "to": 11784,
+   "n": 43,
+   "angle": 74,
+   "pitch": 2.7,
+   "off": 6.6,
+   "sure": 3,
+   "source": "aerial 2007/08; Mapillary June 2025 (read only)"
+  },
+  {
+   "line": "R68-in",
+   "side": 1,
+   "from": 11800,
+   "to": 11814,
+   "n": 6,
+   "angle": 74,
+   "pitch": 2.7,
+   "off": 6.6,
+   "sure": 3,
+   "source": "aerial 2007/08; Mapillary June 2025 (read only)"
+  },
+  {
+   "line": "R68-in",
+   "side": 1,
+   "from": 11855,
+   "to": 11900,
+   "n": 16,
+   "angle": 74,
+   "pitch": 2.7,
+   "off": 6.6,
+   "sure": 3,
+   "source": "aerial 2007/08; Mapillary June 2025 (read only)"
+  },
+  {
+   "line": "R68-in",
+   "side": 1,
+   "from": 3915,
+   "to": 3983,
+   "n": 4,
+   "sure": 3,
+   "source": "aerial 2007/08; KartaView October 2019; Commons 152657053 (2019)",
+   "yellow": "photographed: Commons 152657053 shows a dashed bay line and no yellow lines"
+  },
+  {
+   "line": "R68-in",
+   "side": 1,
+   "from": 5594,
+   "to": 5635,
+   "n": 2,
+   "sure": 3,
+   "source": "aerial 2007/08; KartaView October 2019; Commons 105553696 (2010)",
+   "yellow": "INFERRED from cars parked there in the photographs; no picture shows the kerb line itself"
+  },
+  {
+   "line": "R68-in",
+   "side": -1,
+   "from": 5815,
+   "to": 5895,
+   "n": 5,
+   "sure": 2,
+   "source": "KartaView October 2019",
+   "yellow": "INFERRED from cars parked there in the photographs; no picture shows the kerb line itself"
+  },
+  {
+   "line": "R68-in",
+   "side": -1,
+   "from": 5930,
+   "to": 5998,
+   "n": 4,
+   "sure": 3,
+   "source": "aerial 2007/08; KartaView October 2019",
+   "yellow": "INFERRED from cars parked there in the photographs; no picture shows the kerb line itself"
+  },
+  {
+   "line": "R68-in",
+   "side": 1,
+   "from": 4505,
+   "to": 4575,
+   "n": 2,
+   "off": 9.5,
+   "sure": 2,
+   "source": "aerial 2007/08; KartaView October 2019 (service road)"
+  },
+  {
+   "line": "R68-in",
+   "side": -1,
+   "from": 5435,
+   "to": 5460,
+   "n": 4,
+   "sure": 2,
+   "source": "KartaView October 2019",
+   "yellow": "INFERRED from cars parked there in the photographs; no picture shows the kerb line itself",
+   "note": "5,412-5,430 and 5,462-5,475: no room beside the bus"
+  },
+  {
+   "line": "R68-in",
+   "side": -1,
+   "from": 5536,
+   "to": 5580,
+   "n": 7,
+   "sure": 2,
+   "source": "KartaView October 2019",
+   "yellow": "INFERRED from cars parked there in the photographs; no picture shows the kerb line itself",
+   "note": "nearer 5,640 the bus passes within .5 m of the kerbside cars seen in the photographs: left out"
+  },
+  {
+   "line": "R68-out",
+   "side": 1,
+   "from": 1466,
+   "to": 1494,
+   "n": 3,
+   "off": 2.8,
+   "sure": 2,
+   "source": "photographs June 2025 (read only), numbers of cars; bays from tools/net_width_data.py"
+  },
+  {
+   "line": "R68-out",
+   "side": 1,
+   "from": 1575,
+   "to": 1638,
+   "n": 10,
+   "off": 2.8,
+   "sure": 2,
+   "source": "photographs June 2025 (read only), numbers of cars; bays from tools/net_width_data.py"
+  },
+  {
+   "line": "R68-out",
+   "side": 1,
+   "from": 1679,
+   "to": 1719,
+   "n": 7,
+   "off": 2.8,
+   "sure": 2,
+   "source": "photographs June 2025 (read only), numbers of cars; bays from tools/net_width_data.py"
+  },
+  {
+   "line": "R68-out",
+   "side": 1,
+   "from": 1729,
+   "to": 1757,
+   "n": 4,
+   "off": 2.8,
+   "sure": 2,
+   "source": "photographs June 2025 (read only), numbers of cars; bays from tools/net_width_data.py"
+  },
+  {
+   "line": "R68-out",
+   "side": 1,
+   "from": 1775,
+   "to": 1824,
+   "n": 5,
+   "off": 2.8,
+   "sure": 2,
+   "source": "photographs June 2025 (read only), numbers of cars; bays from tools/net_width_data.py"
+  }
+ ],
+ "strips": [
+  {
+   "line": "R68-in",
+   "side": 1,
+   "from": 11650,
+   "to": 11906,
+   "walk": 9.3,
+   "source": "aerial 2007/08: paved strip straight behind the kerb, footway behind it, garden walls about 9.3 m from the kerb; Mapillary June 2025, no bay lines",
+   "paved": 9.0,
+   "slabs": 11.4
+  }
+ ],
+ "away": [
+  {
+   "at": [
+    -832.9,
+    -357.6
+   ],
+   "why": "R68-in 4709 left: one car in the aerial, not four"
+  },
+  {
+   "at": [
+    -827.1,
+    -359.2
+   ],
+   "why": "R68-in 4715 left, same"
+  },
+  {
+   "at": [
+    -815.5,
+    -362.4
+   ],
+   "why": "R68-in 4727 left, same"
+  },
+  {
+   "at": [
+    883.8,
+    2390.2
+   ],
+   "why": "R68-in 9291-9321 right: kerb empty in the aerial, no photograph shows a car"
+  },
+  {
+   "at": [
+    889.6,
+    2391.9
+   ],
+   "why": "R68-in 9291-9321 right: kerb empty in the aerial, no photograph shows a car"
+  },
+  {
+   "at": [
+    893.5,
+    2393.0
+   ],
+   "why": "R68-in 9291-9321 right: kerb empty in the aerial, no photograph shows a car"
+  },
+  {
+   "at": [
+    905.1,
+    2396.4
+   ],
+   "why": "R68-in 9291-9321 right: kerb empty in the aerial, no photograph shows a car"
+  },
+  {
+   "at": [
+    912.9,
+    2399.1
+   ],
+   "why": "R68-in 9291-9321 right: kerb empty in the aerial, no photograph shows a car"
+  }
+ ],
+ "single": [
+  {
+   "at": [
+    2894.6,
+    4205.7
+   ],
+   "compass": 346,
+   "len": 4.7,
+   "source": "petrol station at Manor Circus: number of cars after Commons 105106096 (2010), places chosen beside our pumps, not read from a photograph"
+  },
+  {
+   "at": [
+    2902.0,
+    4207.9
+   ],
+   "compass": 166,
+   "len": 4.7,
+   "source": "petrol station at Manor Circus: number of cars after Commons 105106096 (2010), places chosen beside our pumps, not read from a photograph"
+  },
+  {
+   "at": [
+    2898.1,
+    4206.9
+   ],
+   "compass": 346,
+   "len": 4.7,
+   "source": "petrol station at Manor Circus: number of cars after Commons 105106096 (2010), places chosen beside our pumps, not read from a photograph"
+  }
+ ],
+ "skip": [
+  {
+   "at": [
+    204.53,
+    1920.85
+   ],
+   "why": "33-in 9480: the driven bus passes 0.25 m from it, mirrors take .25"
+  },
+  {
+   "at": [
+    227.93,
+    1937.24
+   ],
+   "why": "R68-out 6270: the driven bus passes 0.37 m from it, mirrors take .25"
+  },
+  {
+   "at": [
+    9.0,
+    -311.24
+   ],
+   "why": "R68-in 5597: the driven bus passes 0.39 m from it, mirrors take .25"
+  },
+  {
+   "at": [
+    14.75,
+    -310.95
+   ],
+   "why": "R68-in 5602: the driven bus passes 0.4 m from it, mirrors take .25"
+  },
+  {
+   "at": [
+    208.91,
+    1924.17
+   ],
+   "why": "33-in 9474: the driven bus passes 0.4 m from it, mirrors take .25"
+  }
+ ]
+}

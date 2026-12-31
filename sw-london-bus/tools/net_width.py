@@ -134,6 +134,7 @@ def apply(W):
             for j,g in enumerate(W.spoly):
                 if W.sgrade[j]==0 and g.intersects(cut): W.spoly[j]=g.difference(cut)
         W.spoly.append(new); W.sgrade.append(0); W.sband.append(0); W.bands.append(new)
+    for q in getattr(M,'FIRM',[]): W.spoly.append(Polygon(q)); W.sgrade.append(0); W.sband.append(0)      # corners read by hand: laid after the cuts, so no reading of the straight takes them away
 def middle(W,C):
     """how far the painted middle lies from the link's line at points C (+ left of the inbound line), with the normal there: for the centre dashes"""
     o=[]

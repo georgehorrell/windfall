@@ -47,7 +47,7 @@ export const store = {
   get(k, d) { try { const v = localStorage.getItem('riverside-bus:' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem('riverside-bus:' + k, JSON.stringify(v)); } catch {} },
 };
-export const DEFAULTS = { steerHelp: 'gentle', sens: 5, invert: false, cam: 'cab', volume: 8, voices: 8, engine: 7, ambience: 7, music: 7, quality: 'auto', fps: false, subtitles: true, tips: true };
+export const DEFAULTS = { steerHelp: 'gentle', sens: 5, invert: false, cam: 'cab', volume: 8, voices: 8, engine: 7, ambience: 7, music: 7, quality: 'auto', season: 'autumn', fps: false, subtitles: true, tips: true };
 export function initSettings(ctx) {
   if (ctx.settings) return ctx.settings;
   const s = ctx.settings = { ...DEFAULTS, ...store.get('settings', {}) }, tier = () => { if (!ctx.q.has('tier')) ctx.quality.tier = s.quality === 'best' || s.quality === 'high' ? 2 : 1; };
