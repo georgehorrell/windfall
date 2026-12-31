@@ -158,6 +158,191 @@
    "off": 2.8,
    "sure": 2,
    "source": "photographs June 2025 (read only), numbers of cars; bays from tools/net_width_data.py"
+  },
+  {
+   "line": "R68-in",
+   "side": 1,
+   "n": 3,
+   "from": 3320,
+   "to": 3410,
+   "source": "aerial 2007/08; Commons 125923455 (2014), 135304440 (2016)",
+   "sure": 2,
+   "yellow": "INFERRED from cars parked there in the photographs; no picture shows the kerb line itself"
+  },
+  {
+   "line": "R68-in",
+   "side": -1,
+   "n": 2,
+   "from": 3590,
+   "to": 3680,
+   "source": "aerial 2007/08; Commons 125923442 (2014), 142020361 (2018)",
+   "sure": 2,
+   "yellow": "INFERRED from cars parked there in the photographs; no picture shows the kerb line itself"
+  },
+  {
+   "line": "R68-in",
+   "side": 1,
+   "n": 2,
+   "from": 3645,
+   "to": 3703,
+   "source": "aerial 2007/08; Commons 125923442 (2014)",
+   "sure": 2,
+   "yellow": "INFERRED from cars parked there in the photographs; no picture shows the kerb line itself"
+  },
+  {
+   "line": "R68-in",
+   "side": 1,
+   "n": 1,
+   "from": 3915,
+   "to": 3992,
+   "source": "aerial 2007/08; KartaView 2019-10; Commons 152657053 (2019)",
+   "sure": 2,
+   "yellow": "INFERRED from cars parked there in the photographs; no picture shows the kerb line itself"
+  },
+  {
+   "line": "R68-in",
+   "side": 1,
+   "n": 2,
+   "from": 4743,
+   "to": 4790,
+   "source": "aerial 2007/08; KartaView 2019-10; Commons 152654545 (2019)",
+   "sure": 2,
+   "yellow": "INFERRED from cars parked there in the photographs; no picture shows the kerb line itself"
+  },
+  {
+   "line": "R68-in",
+   "side": -1,
+   "n": 1,
+   "from": 5062,
+   "to": 5095,
+   "source": "aerial 2007/08; KartaView 2019-10",
+   "sure": 2,
+   "yellow": "INFERRED from cars parked there in the photographs; no picture shows the kerb line itself"
+  },
+  {
+   "line": "R68-in",
+   "side": -1,
+   "n": 1,
+   "from": 5592,
+   "to": 5645,
+   "source": "aerial 2007/08; KartaView 2019-10",
+   "sure": 2,
+   "yellow": "INFERRED from cars parked there in the photographs; no picture shows the kerb line itself"
+  },
+  {
+   "line": "33-in",
+   "side": -1,
+   "n": 3,
+   "from": 12628,
+   "to": 12698,
+   "source": "KartaView 2019 12645_518618365; 12702_518618349; aerial 2008",
+   "sure": 2,
+   "yellow": "INFERRED from cars parked there in the photographs; no picture shows the kerb line itself"
+  },
+  {
+   "line": "33-in",
+   "side": 1,
+   "n": 2,
+   "from": 12700,
+   "to": 12792,
+   "source": "KartaView 2019 12702_518618349; 12747_518618337; aerial 2008",
+   "sure": 2,
+   "yellow": "INFERRED from cars parked there in the photographs; no picture shows the kerb line itself"
+  },
+  {
+   "line": "33-in",
+   "side": -1,
+   "n": 2,
+   "from": 12700,
+   "to": 12792,
+   "source": "KartaView 2019 12702_518618349; 12747_518618337; aerial 2008",
+   "sure": 2,
+   "yellow": "INFERRED from cars parked there in the photographs; no picture shows the kerb line itself"
+  },
+  {
+   "line": "33-in",
+   "side": 1,
+   "n": 4,
+   "from": 12798,
+   "to": 12878,
+   "source": "KartaView 2019 12795_518618321; 12844_518618305; aerial 2008",
+   "sure": 2,
+   "yellow": "INFERRED from cars parked there in the photographs; no picture shows the kerb line itself"
+  },
+  {
+   "line": "33-in",
+   "side": -1,
+   "n": 3,
+   "from": 12798,
+   "to": 12876,
+   "source": "KartaView 2019 12795_518618321; 12844_518618305; aerial 2008",
+   "sure": 2,
+   "yellow": "INFERRED from cars parked there in the photographs; no picture shows the kerb line itself"
+  },
+  {
+   "line": "33-in",
+   "side": -1,
+   "n": 1,
+   "from": 13386,
+   "to": 13474,
+   "source": "KartaView 2019 13401_518618101; 13445_518618081; aerial 2008",
+   "sure": 2,
+   "yellow": "INFERRED from cars parked there in the photographs; no picture shows the kerb line itself"
+  },
+  {
+   "line": "R68-in",
+   "side": 1,
+   "n": 8,
+   "from": 2405,
+   "to": 2515,
+   "source": "Commons 152725792, 152725672, 152606417 (all 2019)",
+   "sure": 2,
+   "yellow": "INFERRED from cars parked there in the photographs; no picture shows the kerb line itself"
+  },
+  {
+   "line": "R68-in",
+   "side": -1,
+   "n": 6,
+   "from": 9066,
+   "to": 9128,
+   "sure": 2,
+   "source": "aerial 2007/08: kerb set back for parking, never more cars than it shows"
+  },
+  {
+   "line": "R68-in",
+   "side": -1,
+   "n": 4,
+   "from": 9392,
+   "to": 9424,
+   "sure": 2,
+   "source": "aerial 2007/08: inset bay, the kerb steps out again at 9,424, never more cars than it shows"
+  },
+  {
+   "line": "33-in",
+   "side": 1,
+   "n": 6,
+   "from": 5543,
+   "to": 5590,
+   "sure": 2,
+   "source": "aerial 2007/08: lay-by, never more cars than it shows"
+  },
+  {
+   "line": "33-in",
+   "side": 1,
+   "n": 2,
+   "from": 4148,
+   "to": 4215,
+   "sure": 2,
+   "source": "aerial 2007/08: marked bay, never more cars than it shows"
+  },
+  {
+   "line": "33-in",
+   "side": 1,
+   "n": 1,
+   "from": 4317,
+   "to": 4338,
+   "sure": 2,
+   "source": "aerial 2007/08: marked bay, never more cars than it shows"
   }
  ],
  "strips": [
@@ -257,6 +442,28 @@
    "compass": 346,
    "len": 4.7,
    "source": "petrol station at Manor Circus: number of cars after Commons 105106096 (2010), places chosen beside our pumps, not read from a photograph"
+  },
+  {
+   "at": [
+    1934.96,
+    3647.0
+   ],
+   "compass": 198.7,
+   "len": 5.3,
+   "kind": "taxi",
+   "sure": 3,
+   "source": "match/r68/ph/11090_797856690850368.jpg, 2021: three black cabs in the inset bay; two fit clear of the side road"
+  },
+  {
+   "at": [
+    1936.65,
+    3652.53
+   ],
+   "compass": 195.1,
+   "len": 5.3,
+   "kind": "taxi",
+   "sure": 3,
+   "source": "match/r68/ph/11090_797856690850368.jpg, 2021: three black cabs in the inset bay; two fit clear of the side road"
   }
  ],
  "skip": [
@@ -294,6 +501,50 @@
     1924.17
    ],
    "why": "33-in 9474: the driven bus passes 0.4 m from it, mirrors take .25"
+  },
+  {
+   "at": [
+    1000.96,
+    2428.51
+   ],
+   "why": "two wheels on the pavement: tools/cars_wheels.mjs"
+  },
+  {
+   "at": [
+    213.66,
+    1927.35
+   ],
+   "why": "two wheels on the pavement: tools/cars_wheels.mjs"
+  },
+  {
+   "at": [
+    223.07,
+    1934.07
+   ],
+   "why": "two wheels on the pavement: tools/cars_wheels.mjs"
+  }
+ ],
+ "lane": [
+  {
+   "at": [
+    -1020.85,
+    -299.74
+   ],
+   "why": "traffic.js leaves a car here out: it would stand in the lane of moving traffic (clearOfLanes)"
+  },
+  {
+   "at": [
+    -1015.4,
+    -300.84
+   ],
+   "why": "traffic.js leaves a car here out: it would stand in the lane of moving traffic (clearOfLanes)"
+  },
+  {
+   "at": [
+    -997.99,
+    -304.31
+   ],
+   "why": "traffic.js leaves a car here out: it would stand in the lane of moving traffic (clearOfLanes)"
   }
  ]
 }

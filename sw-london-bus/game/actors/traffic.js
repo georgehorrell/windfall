@@ -13,7 +13,7 @@ const M4 = new THREE.Matrix4(), M5 = new THREE.Matrix4(), P0 = new THREE.Vector3
 
 export async function create(ctx) {
   const fleet = await createFleet(ctx, 460), kindOf = {}, dims = {}; ctx.scene.add(fleet.group);
-  fleet.models.forEach((m, i) => { kindOf[m.name] = i; dims[m.name] = { len: m.len, wid: m.wid, ht: m.ht, wb: m.axles[0] - m.axles[1], R: m.R, mid: (m.axles[0] + m.axles[1]) / 2 }; });
+  fleet.models.forEach((m, i) => { kindOf[m.name] = i; dims[m.name] = { len: m.len, wid: m.wid, ht: m.ht, wb: m.axles[0] - m.axles[1], R: m.R, mid: (m.axles[0] + m.axles[1]) / 2, ax: m.axles, ty: m.tracky ? m.tracky[0] : m.wid / 2 - .17 }; });
   dims.bus = { len: 10.9, wid: 2.55, ht: 4.3, wb: 5.6, R: .48, mid: 0 };
   const height = ctx.data.height, B = ctx.state.bus, net = () => ctx.mods.net, tier = () => clamp(ctx.quality.tier | 0, 0, 2);
   const ground = (x, y) => { const g = ctx.mods.ground; if (g && g.surface) { const s = g.surface(x, y); if (s && s.kind === 'deck') return s.z; } return height(x, y); };
@@ -60,14 +60,15 @@ export async function create(ctx) {
   const hide = o => { if (o.gpu >= 0) { fleet.release(o.gpu); o.gpu = -1; o.lod = -1; } };
 
   // ---- parked cars, by cell
-  let bayP = null; const bays = () => bayP ||= fetch('assets/cars/bays.json').then(r => r.ok ? r.json() : []).catch(() => []).then(a => { const m = new Map(); for (const [x, y, h, len] of a) { const k = Math.floor(x / 250) + '_' + Math.floor(y / 250); if (!m.has(k)) m.set(k, []); m.get(k).push({ x, y, h, len, kind: 'bay' }); } return m; });
+  let bayP = null; const bays = () => bayP ||= fetch('assets/cars/bays.json').then(r => r.ok ? r.json() : []).catch(() => []).then(a => { const m = new Map(); for (const [x, y, h, len, , fixed] of a) { const k = Math.floor(x / 250) + '_' + Math.floor(y / 250); if (!m.has(k)) m.set(k, []); m.get(k).push({ x, y, h, len, fixed, kind: 'bay' }); } return m; });
+  let drvP = null; const drives = () => drvP ||= fetch('assets/cars/drives.json').then(r => r.ok ? r.json() : []).catch(() => []).then(a => new Map(a.map(([x, y, m]) => [x + '_' + y, m])));      // driveway cars the net puts on the footway: tools/cars_drives.py
   const obj = { name: 'traffic',
     async loadCell(cx, cy, lod) {
-      const N = net(); const g = new THREE.Object3D(); g.name = 'parked'; if (!N || !N.parking) return g; const slots = (await N.parking(cx, cy)).concat((await bays()).get(cx + '_' + cy) || []), list = []; slots.forEach((p, i) => {
-        const r = rng(hash2(Math.round(p.x * 10), Math.round(p.y * 10)) + 11); const fill = p.kind === 'drive' ? .62 : p.kind === 'bay' ? .8 : .78; if (r() > fill) return;
-        let t = r() * 99.1, kind = 'hatch'; for (const [k, w] of PARK) if ((t -= w) <= 0) { kind = k; break; } const room = (p.len || 5) - .35; if (dims[kind].len > room) kind = dims.hatch.len <= room ? 'hatch' : dims.supermini.len <= room ? 'supermini' : null; if (!kind) return;
-        const D = dims[kind], flip = r() < (p.kind === 'drive' ? .3 : .26) ? Math.PI : 0, h = p.h + flip + (r() - .5) * .045, o = { id: 'p' + cx + '_' + cy + '_' + i, kind, x: p.x - Math.sin(p.h) * (r() - .5) * .14 + Math.cos(p.h) * (r() - .5) * Math.min(.5, room - D.len), y: p.y + Math.cos(p.h) * (r() - .5) * .14, h, len: D.len, wid: D.wid, v: 0, parked: true, steer: (r() - .5) * .5 * (r() < .3 ? 1 : .15) };
-        dress(o, r); body.adopt(o); if (list.some(q => overlap(q, o, .1))) return; if (busOb && overlap(busOb, o, 1) || p.kind !== 'drive' && !clearOfLanes(N, o)) return; list.push(o);
+      const N = net(); const g = new THREE.Object3D(); g.name = 'parked'; if (!N || !N.parking) return g; const DR = await drives(), slots = (await N.parking(cx, cy)).concat((await bays()).get(cx + '_' + cy) || []), list = []; slots.forEach((p, i) => {
+        const mv = DR.get(Math.round(p.x * 10) + '_' + Math.round(p.y * 10)) || 0; if (mv === 99) return; const r = rng(hash2(Math.round(p.x * 10), Math.round(p.y * 10)) + 11); const fill = p.kind === 'drive' ? .62 : p.kind === 'bay' ? .8 : .78; if (r() > fill && !p.fixed) return;
+        let t = r() * 99.1, kind = 'hatch'; for (const [k, w] of PARK) if ((t -= w) <= 0) { kind = k; break; } if (p.fixed && dims[p.fixed]) kind = p.fixed; const room = (p.len || 5) - .35; if (dims[kind].len > room) kind = dims.hatch.len <= room ? 'hatch' : dims.supermini.len <= room ? 'supermini' : null; if (!kind) return;
+        const D = dims[kind], flip = r() < (p.kind === 'drive' ? .3 : .26) && !p.fixed ? Math.PI : 0, h = p.h + flip + (r() - .5) * .045, o = { id: 'p' + cx + '_' + cy + '_' + i, kind, x: p.x - Math.sin(p.h) * (r() - .5) * .14 + Math.cos(p.h) * (r() - .5) * Math.min(.5, room - D.len), y: p.y + Math.cos(p.h) * (r() - .5) * .14, h, len: D.len, wid: D.wid, v: 0, parked: true, off: p.kind === 'drive', steer: (r() - .5) * .5 * (r() < .3 ? 1 : .15) };
+        o.x += Math.cos(p.h) * mv / 10; o.y += Math.sin(p.h) * mv / 10; dress(o, r); body.adopt(o); if (list.some(q => overlap(q, o, .1))) return; if (busOb && overlap(busOb, o, 1) || p.kind !== 'drive' && !clearOfLanes(N, o)) return; list.push(o);
       });
       g.userData.list = list; g.visible = false; const old = cells.get(cx + '_' + cy); if (old) drop(old); cells.set(cx + '_' + cy, list); for (const o of list) { const k = moved.get(o.id); if (k) Object.assign(o, k); statics.add(o); o.cell = cellKey(o); poseParked(o); } return g;
     },
@@ -75,7 +76,14 @@ export async function create(ctx) {
   };
   const moved = new Map(), drop = l => { for (const o of l) { if (o.dirty) moved.set(o.id, { x: o.x, y: o.y, h: o.h, dent: o.dent, dirty: true }); o.dead = true; if (o.alarm) { alarmSet.delete(o); ctx.emit('alarm', { x: o.x, y: o.y, on: false, id: o.id }); } hide(o); statics.del(o, o.cell); } l.length = 0; };
   const matrixAt = (x, y, h, zf, zr, wb, z0) => { const p = Math.atan2(zf - zr, wb), c = Math.cos(p), s = Math.sin(p); X.set(Math.cos(h) * c, s, -Math.sin(h) * c); Z.set(Math.sin(h), 0, Math.cos(h)); Y.crossVectors(Z, X).normalize(); M4.makeBasis(X, Y, Z); M4.setPosition(x, z0, -y); return M4; };
-  function poseParked(o) { const c = Math.cos(o.h) * 1.3, s = Math.sin(o.h) * 1.3, a = ground(o.x + c, o.y + s), b = ground(o.x - c, o.y - s); o.z = (a + b) / 2; o.m = matrixAt(o.x, o.y, o.h, a, b, 2.6, o.z).clone(); o.set = 0; }
+  // on all four wheels: the ground under each, paving and gardens a kerb higher than the road. A wheel hard at the kerb counts as in the road. Until the ground is there, by the kind of place; set again as soon as it is.
+  let seatN = 0; const seatS = {}, seatH = [0, 0, 0, 0];
+  function poseParked(o) {
+    const D = dims[o.kind], c = Math.cos(o.h), s = Math.sin(o.h), G = ctx.mods.ground, A = D.ax, w = D.ty; let sure = true;
+    for (let i = 0; i < 4; i++) { const a = i < 2 ? A[0] : A[1], b = i & 1 ? -w : w, x = o.x + c * a - s * b, y = o.y + s * a + c * b, g = G && G.surface && G.surface(x, y, seatS); if (g && g.kind === 'deck') { seatH[i] = g.z; continue; } let up = o.off ? .12 : 0; if (!g || g.raw === undefined || g.raw < 0) sure = false; else { up = g.raw < 2 ? 0 : .12; if (up && !o.off) { const q = b * (1 - .4 / w); if (G.surface(o.x + c * a - s * q, o.y + s * a + c * q, seatS).raw < 2) up = 0; } } seatH[i] = height(x, y) + up; }
+    const [fl, fr, rl, rr] = seatH, wb = A[0] - A[1], p = Math.atan2(fl + fr - rl - rr, 2 * wb), q = (fr + rr - fl - rl) / (4 * w), cp = Math.cos(p), sp = Math.sin(p); o.z = (fl + fr + rl + rr) / 4 - Math.tan(p) * (A[0] + A[1]) / 2; o.sure = sure;
+    X.set(c * cp, sp, -s * cp); Z.set(s, q, c).normalize(); Y.crossVectors(Z, X).normalize(); Z.crossVectors(X, Y); M4.makeBasis(X, Y, Z); M4.setPosition(o.x, o.z, -o.y); o.m = M4.clone(); o.set = 0;
+  }
 
   // ---- moving vehicles: the simulation and its surroundings
   const cam = new THREE.Vector3(), hidden = v => { const dx = v.x - cam.x, dy = v.y + cam.z, d = Math.hypot(dx, dy); if (d > 260) return true; if (Math.hypot(v.x - B.x, v.y - B.y) < 40) return false; SP.center.set(v.x, (v.z || 0) + 1, -v.y); SP.radius = 4; return d > 60 && !FR.intersectsSphere(SP) && !inMirror(v); };
@@ -174,7 +182,7 @@ export async function create(ctx) {
     blobN = poolN = glareN = 0; fleet.U.uWet.value = ctx.state.env.wet; fleet.blob.material.uniforms.uK.value = .8 - .25 * night;
     if (sim) for (const v of sim.v) { const c = Math.cos(v.h) * v.wb / 2, s = Math.sin(v.h) * v.wb / 2; v.zf = ground(v.x + c, v.y + s); v.zr = ground(v.x - c, v.y - s); v.z = (v.zf + v.zr) / 2; if (v.phys || v.shunted) { draw(v, dt, true); continue; } v.pitch = damp(v.pitch || 0, v.two ? 0 : clamp(v.a * .0065, -.03, .016), 5, dt); const w = (v.steer || 0) * v.v * v.v / (v.wb || 1.1); v.lean = damp(v.lean || 0, v.two ? clamp(-w * .1, -.3, .3) + (v.two === 1 ? Math.sin(v.roll * .42) * .02 : 0) : clamp(w * .008, -.03, .03), 5, dt); draw(v, dt, true); }
     for (const v of scripted) if (dims[v.kind]) { if (v.phys) v.z = ground(v.x, v.y); v.zf = v.zr = v.z; draw(v, dt, true); }
-    for (const l of cells.values()) for (const o of l) { if (o.phys) { poseParked(o); } draw(o, dt, false); }
+    seatN = (seatN + 1) % 20; for (const l of cells.values()) for (let i = 0; i < l.length; i++) { const o = l[i]; if (o.phys || !o.sure && i % 20 === seatN) poseParked(o); draw(o, dt, false); }
     fleet.blob.count = blobN; fleet.blob.instanceMatrix.needsUpdate = true; fleet.pool.count = poolN; fleet.pool.visible = poolN > 0; if (poolN) { fleet.pool.instanceMatrix.needsUpdate = true; fleet.poolCol.needsUpdate = true; } fleet.glare.geometry.instanceCount = glareN; fleet.glare.visible = glareN > 0; if (glareN) { fleet.gP.needsUpdate = true; fleet.gC.needsUpdate = true; } fleet.flush();
   };
   return obj;

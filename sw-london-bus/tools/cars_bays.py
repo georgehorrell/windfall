@@ -1,4 +1,4 @@
-"""Cars in the marked bays the net bake leaves empty: python3 tools/cars_bays.py   writes game/assets/cars/bays.json, [x, y, h, length] in metres and radians; a fifth 1: stands at an angle, nose away from the road.
+"""Cars in the marked bays the net bake leaves empty: python3 tools/cars_bays.py   writes game/assets/cars/bays.json, [x, y, h, length] in metres and radians; a fifth 1: stands at an angle, nose away from the road; a sixth: always there, and of this kind (a cab on its rank).
 The bays are the surveyed ones in net_kerbs.py. A place is used only when it is clear of the swept path of every bus route both ways, of stops, crossings, side-road mouths, buildings and of the cars the net already has."""
 import sys, os, json, gzip, glob, math, collections, numpy as np, shapely
 from shapely.geometry import Point, LineString
@@ -16,12 +16,24 @@ for f in glob.glob(os.path.join(ROOT, 'game/data/net/t_*.json.gz')):
     for _, _, L in json.loads(gzip.open(f).read())['park']: have += [box(p[0] / 10, p[1] / 10, p[2], p[4] / 10 + .5, 1.9) for p in L]
 HT = shapely.STRtree(have); links = [(LineString(xy(l[4])), W.tag(l[0]).get('highway')) for l in W.links.values()]; LT = shapely.STRtree([a for a, _ in links])
 P = [(p[3], p[4], p[5]) for p in idx['poles']]; X = [(c[0], c[1]) for c in idx['crossings']]
+import ground_places as GP                                     # cycle lanes: painted ones by route and s, those of the measured streets as a strip 1.6 m from the kerb
+CL = [p for e, p in GP.along([e for e in (*GP.ADVISORY, *GP.EDGE) if e[4] > 1], 7.)]
+for r in W.wd.R if getattr(W, 'wd', None) else []:
+    for j, sg in ((0, 1), (1, -1)):
+        k = 0
+        while k < r.n:
+            e = k
+            while e < r.n and r.use[j, e] in ('c', 'k'): e += 1
+            if e - k > 1: q = [r.P[i] + sg * r.N[i] * r.n_[j, i] for i in range(k, e)]; o = [r.P[i] + sg * r.N[i] * (r.n_[j, i] - 1.6) for i in range(k, e)]; CL.append(shapely.Polygon([*q, *o[::-1]]).buffer(0))
+            k = max(e, k + 1)
+CY = shapely.STRtree(CL); print('cycle lanes', len(CL), round(sum(c.area for c in CL)), 'm2')
 def why(x, y, h, L, along=None, crossing=10):
     """what stands against a car here; along: the way of the road, when the car does not stand along it"""
     g = box(x, y, h, L, 1.85); h = h if along is None else along; c, s = math.cos(h), math.sin(h)
     if len(HT.query(g, 'intersects')): return 'there already'
     if len(T.query(g, 'intersects')): return "bus's swept path"
     if len(W.btree.query(g, 'intersects')): return 'building'
+    if len(CY.query(g, 'intersects')): return 'cycle lane'
     if any(math.hypot(a - x, b - y) < crossing + L / 2 for a, b in X): return 'crossing'
     for a, b, k in P:
         f, l = (x - a) * math.cos(k) + (y - b) * math.sin(k), -(x - a) * math.sin(k) + (y - b) * math.cos(k)
@@ -97,6 +109,7 @@ def row(o):
             if not g and any(abs((u - x) * math.cos(h) + (v - y) * math.sin(h)) < 1.7 + (.9 if ang else L / 2) and 2.5 < (u - x) * nx + (v - y) * ny < 14 for u, v in drives): g = 'drive'
             if not g and any(q.intersects(z) for z in mine): g = 'there already'
             if g != "bus's swept path": break
+        if not g and any(math.hypot(x - z['at'][0], y - z['at'][1]) < 1.5 for z in J.get('lane', [])): g = 'moving lane'
         if g: R[g] += 1; continue
         for d in (0, .1, -.1, .2, -.2, .3, -.3, .4, -.4):                       # a hand's breadth along the road, so that the game does not leave this one out
             if shown(round(x + math.cos(h) * d, 2), round(y + math.sin(h) * d, 2)): x += math.cos(h) * d; y += math.sin(h) * d; break
@@ -107,11 +120,11 @@ p = os.path.join(ROOT, 'tools/survey/parked_rows.json')
 J = json.load(open(p)) if os.path.exists(p) else {}
 for o in J.get('rows', []): N += row(o)
 for o in J.get('single', []):                                          # only what is solid counts here: a forecourt has no kerb and no stop
-    x, y = o['at']; h = math.radians(90 - o['compass']); L = o['len']; g = box(x, y, h, L, 1.85)
-    for d in (0, .1, -.1, .2, -.2, .3, -.3, .4, -.4):
+    x, y = o['at']; h = math.radians(90 - o['compass']); L = o['len']; g = box(x, y, h, L - .4 if o.get('kind') else L, 1.85)
+    for d in (0,) if o.get('kind') else (0, .1, -.1, .2, -.2, .3, -.3, .4, -.4):
         if shown(round(x + math.cos(h) * d, 2), round(y + math.sin(h) * d, 2)): x += math.cos(h) * d; y += math.sin(h) * d; break
     r = 'there already' if len(HT.query(g, 'intersects')) or any(g.intersects(z) for z in mine) else "bus's swept path" if len(T.query(g, 'intersects')) else 'building' if len(W.btree.query(g, 'intersects')) else 'tree' if len(TT.query(g.buffer(.4), 'intersects')) else 'added'
     N[r] += 1; print('single', o['at'], r)
-    if r == 'added': out.append([round(x, 2), round(y, 2), round(h, 3), L]); mine.append(g)
+    if r == 'added': out.append([round(x, 2), round(y, 2), round(h, 3), L] + ([0, o['kind']] if o.get('kind') else [])); mine.append(g)
 n = len(out); out = [q for q in out if not any(math.hypot(q[0] - s['at'][0], q[1] - s['at'][1]) < 1.5 for s in J.get('skip', []))]; N['skipped, too near the driven bus'] = n - len(out)
 print(dict(N)); json.dump(out, open(os.environ.get('OUT', os.path.join(ROOT, 'game/assets/cars/bays.json')), 'w'), separators=(',', ':'))

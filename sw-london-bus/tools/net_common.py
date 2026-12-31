@@ -99,8 +99,15 @@ class World:
                     for p in h:
                         if len(p)>9 and len(p[9])>=6 and p[0]<25:
                             q=Polygon(xy(p[9])); w._b.append(q if q.is_valid else q.buffer(0))
-            w._b0=w._b; w._b=set_back(w._b); w.btree=STRtree(w._b)
+            w._b=outlines(w._b); w._b0=w._b; w._b=set_back(w._b); w.btree=STRtree(w._b)
         return w._b
+def outlines(B):
+    """whole buildings the map has in the wrong place (tools/survey/outline_moves.json: drop = a point in each old one, add = the new outlines)"""
+    f=os.path.join(ROOT,'tools/survey/outline_moves.json')
+    for m in json.load(open(f)) if os.path.exists(f) else []:
+        n=len(B); D=[Point(p) for p in m['drop']]; B=[q for q in B if not any(q.distance(p)<.05 for p in D)]+[Polygon(q) for q in m['add']]
+        if n+len(m['add'])-len(B)!=len(D): print('outlines: expected',len(D),'old buildings, found',n+len(m['add'])-len(B),m['why'])
+    return B
 def set_back(B):
     """fronts the map has in the wrong place, moved as tools/buildings_data.py moves them (tools/survey/front_moves.json: wall = both ends of the front, by = metres the real wall stands further back)"""
     f=os.path.join(ROOT,'tools/survey/front_moves.json')
