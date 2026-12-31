@@ -400,7 +400,7 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
             if ls.geom_type!='LineString' or ls.length<8: continue
             c=np.array(shapely.segmentize(ls,6.).coords)
             for a,b in zip(c,c[1:]):
-                if o.own((a[0]+b[0])/2,(a[1]+b[1])/2) and not shapely.contains_xy(CZ,*((a+b)/2)): o.seg(2,a,b,.15,WHITE,205)
+                if o.own((a[0]+b[0])/2,(a[1]+b[1])/2) and not shapely.contains_xy(CZ,*((a+b)/2)): o.seg(2,a,b,e[5] if len(e)>5 else .15,WHITE,205)
     for r,ins in((0,.28),(1,.42)):
         B=S.buffer(-ins,quad_segs=3).simplify(.03).boundary
         for ls in shapely.get_parts(B):

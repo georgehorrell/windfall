@@ -7,6 +7,9 @@ import net_width as W
 ROOT=W.ROOT; old,X0,Y0,R=sys.argv[1],*map(float,sys.argv[2:5])
 def table(f): s=importlib.util.spec_from_file_location('t',f); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
 new=W.M; W.M=table(old); A=W.Shift(); W.M=new; B=W.Shift(); ra,rb=A.R[0],B.R[0]      # R68 stretches only
+CH=np.zeros(ra.n,bool)      # where the two tables differ at all
+for u,v in((ra.d,rb.d),(ra.a[None],rb.a[None]),(ra.b[None],rb.b[None])): CH|=(np.abs(u-v)>1e-4).any(0)
+CH=np.convolve(CH,np.ones(3),'same')>0; from shapely.geometry import MultiLineString; import shapely; _i=np.where(np.diff(np.r_[0,CH.astype(int),0]))[0]; NEAR=shapely.union_all([LineString(ra.P[a:max(b,a+2)]) for a,b in zip(_i[::2],_i[1::2])]).buffer(15); shapely.prepare(NEAR)
 rd=lambda f:json.load(gzip.open(f))
 def wr(f,o):
     with open(f,'wb') as h: h.write(gzip.compress(json.dumps(o,separators=(',',':'),ensure_ascii=False).encode(),9,mtime=0))
@@ -15,9 +18,9 @@ def move(p):
     if math.hypot(p[0]-X0,p[1]-Y0)>R: return p
     from shapely.geometry import Point
     q=Point(p)
-    if ra.L.distance(q)>14: return p
+    if not shapely.intersects_xy(NEAR,*p) or ra.L.distance(q)>14: return p
     i=float(np.interp(ra.L.project(q),ra.arc,np.arange(ra.n))); k=min(int(i),ra.n-2); f=i-k; c=ra.P[k]*(1-f)+ra.P[k+1]*f; n=ra.N[k]*(1-f)+ra.N[k+1]*f; n/=np.hypot(*n); o=(p-c)@n
-    t=np.arange(-14,14.01,.05); v=t+np.array([A.val(ra,i,z) for z in t]); u=float(np.interp(o,np.maximum.accumulate(v),t)); return p+n*(B.val(rb,i,u)-A.val(ra,i,u))
+    t=np.arange(max(-14,o-4),min(14,o+4)+.01,.2); v=t+np.array([A.val(ra,i,z) for z in t]); u=float(np.interp(o,np.maximum.accumulate(v),t)); return p+n*(B.val(rb,i,u)-A.val(ra,i,u))
 def curve(P,step):
     g=LineString(P); q=np.array(g.segmentize(step).coords); n=np.array([move(p) for p in q])
     if np.abs(n-q).max()<.02: return None

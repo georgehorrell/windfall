@@ -13,7 +13,8 @@ function kerb(x, y) { for (let r = .25; r < 6; r += .25) { let b = null; for (le
 const bad = {}, n = {}, list = [], hit = (t, x, y) => { bad[t] = (bad[t] || 0) + 1; list.push([t, +x.toFixed(1), +y.toFixed(1)]); }; let walk = 0;
 for (const f of fs.readdirSync(D + '/nature')) { const m = /^(-?\d+)_(-?\d+)\.json/.exec(f); if (!m) continue; const X = m[1] * 250, Y = m[2] * 250, d = js(`${D}/nature/${f}`);
   let ch = false; const pts = (L, t, m) => L.filter(o => { n[t] = (n[t] || 0) + 1; const x = X + o[0] / 10, y = Y + o[1] / 10; if (!inRoad(x, y, m)) return true; hit(t, x, y); ch = true; return false; }); const T = pts(d.t, 'tree', .15), Sh = pts(d.s, 'shrub', .3), F = [];
-  for (const a of d.f) { let run = [a[3], a[4]], cut = false; const end = () => { if (run.length > 3) F.push([a[0], a[1], a[2], ...run]); run = []; };
+  for (const a of d.f) { if (a[0] === 18 && a[2] === 2) { F.push(a); continue; }      // park gates that stand open across their drive
+    let run = [a[3], a[4]], cut = false; const end = () => { if (run.length > 3) F.push([a[0], a[1], a[2], ...run]); run = []; };
     for (let i = 3; i + 3 < a.length; i += 2) { const p = [a[i], a[i + 1]], q = [a[i + 2], a[i + 3]], l = Math.hypot(q[0] - p[0], q[1] - p[1]) / 10, k = Math.max(1, Math.ceil(l / .5)); n.front = (n.front || 0) + 1; let on = false, prev = p;
       for (let j = 0; j <= k; j++) { const u = [p[0] + (q[0] - p[0]) * j / k, p[1] + (q[1] - p[1]) * j / k], x = X + u[0] / 10, y = Y + u[1] / 10; if (deep(x, y)) walk += .5; if (inRoad(x, y)) { if (!on) { hit('front', x, y); if (j > 1) run.push(Math.round(prev[0]), Math.round(prev[1])); end(); } on = cut = true; } else { if (on) run = [Math.round(u[0]), Math.round(u[1])]; on = false; prev = u; } }
       if (!on) run.push(q[0], q[1]); }

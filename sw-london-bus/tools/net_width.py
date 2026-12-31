@@ -22,7 +22,7 @@ class Ref:
             i=slice(int(math.ceil(s0/STEP)),int(s1//STEP)+1); r.n_[0,i],r.n_[1,i]=l,q; k[i]=True; r.use[0,i],r.use[1,i]=ul,uq; r.sure[i]=True
             if m is None: a[i]=b[i]=0; continue
             if ul=='p' and uq=='p' and l+q-2*PARK<6.1: uq=r.use[1,i]=''; print('  %s %d-%d: %.1f m, too tight for two buses between two rows of parked cars: one row only'%(name,s0,s1,l+q))
-            r.hat[i]=h; r.pm[i]=m; f=lambda edge:min(3.7,edge)
+            r.hat[i]=h; r.pm[i]=m; cap=max([3.7]+[c for u,v,c in getattr(M,'LANE',{}).get(name,[]) if u<=s0<=v]); f=lambda edge:min(cap,edge)
             cy=1.1 if ul=='c' else 0; wl=l-cy-(PARK if ul in tuple('pbs') and ul else 0)-(m+h/2); wr=q-(PARK if uq in tuple('pbs') and uq else 0)+(m-h/2); a[i]=m+h/2+f(wl)/2; b[i]=m-h/2-(min(4.1,wr) if uq=='k' else f(wr))/2+3.45
             if ul=='c': a[i]-=.35; b[i]-=.2 if uq=='k' else 0        # clear of the posts on the cycle lane's line
             if ul in tuple('pbs') and ul: a[i]=min(a[i][0],l-PARK-BY)

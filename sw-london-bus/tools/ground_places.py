@@ -47,6 +47,7 @@ if _o.path.exists(_f): PAVED+=[(k,a,[(x/10,y/10) for x,y in zip(q[::2],q[1::2])]
 FOOT=[('R68-in',13160,13450,'l','BRICK'),('R68-in',13450,13860,'l','TARMAC'),('R68-in',13640,13832,'l','ROUGH',4),('R68-in',13838,13862,'l','BRICK'),
  ('R68-out',2914,2997,'l','TARMAC'),('R68-out',2603,2914,'l','BRICK'),('R68-out',2428,2603,'l','TARMAC'),('R68-out',2288,2428,'l','BRICK'),('R68-out',1454,1855,'l','TARMAC'),('R68-out',916,1336,'l','TARMAC'),
  ('R68-in',4070,4320,'l','TARMAC'),('R68-in',4530,4592,'l','LAWN',12),('R68-in',4592,4640,'l','LAWN',4),('R68-in',8208,8385,'b','MIXED',27),('R68-in',0,140,'b','TARMAC'),('R68-out',14600,14700,'b','TARMAC'),('R68-out',12950,13040,'l','BRICK'),('R68-out',13040,13205,'l','FLAGS'),('R68-out',12860,14395,'r','TARMAC'),('R68-out',13205,13830,'l','TARMAC'),('R68-out',13830,13900,'l','FLAGS'),('R68-out',13900,14395,'l','TARMAC'),
+ ('R68-in',868,1141,'r','BANK'),('R68-in',1157,1183,'r','BANK'),('R68-in',1188.5,1512,'r','BANK'),      # Bushy Park: a stone bank right behind the kerb, no footway (July 2026)
  ('33-in',1535,1600,'l','TARMAC'),('33-in',2060,2460,'b','TARMAC'),('33-in',2585,2755,'l','TARMAC')]
 YESYELLOW=[('33-in',90,1150,'l'),('33-in',1240,1560,'l')]              # double lines right through (photographs July 2026)
 ADVISORY=[('R68-in',2700,2900,'b',1.35),('R68-in',7160,7560,'b',1.5),('R68-in',8216,8238,'l',1.5),('R68-in',8276,8324,'l',1.5),('R68-out',6500,6538,'l',1.5),('R68-out',6425,6462,'l',1.5)]        # advisory cycle lanes (Mapillary 2022 at s 7202, 7259, 7556); King Street in the four stretches of the map (Commons 190746612, 172039123)
@@ -55,7 +56,7 @@ DOUBLE=[('33-in',2262,2345,'b')]                  # double white line over the r
 DRIVES=[('33-in',90,1160,'b')]                      # carriage drives of the villas on Castelnau (July 2026)
 REDROUTE=[('33-in',2490,4830,'b'),('R68-in',11330,14400,'b'),('R68-out',141,3172,'b')]      # South Circular (photographs 2014, July 2026) and A316 and Mortlake Road (Mapillary 2025, frames from s 11574 to 14370): double red lines
 NOYELLOW=[('R68-in',118,272,'b'),('R68-out',13830,14395,'l'),('R68-out',13190,13800,'l')]          # none painted here
-EDGE=[('R68-out',13940,14285,'l',1.7),('R68-out',13205,13800,'l',.5)]           # a solid white line this far from the kerb: the cycle lane
+EDGE=[('R68-out',13940,14285,'l',1.7),('R68-out',13205,13800,'l',.32,.1)]           # a solid white line this far from the kerb: the cycle lane; Hampton Court Road's edge line is a thin one
 def reserve(rows=None):
     """[(kind, outline)] for RESERVE, or for other rows of the same form"""
     import numpy as np
@@ -105,16 +106,17 @@ REDGAP=[('R68-out',1775,1824,'l'),('R68-out',1729,1757,'l'),('R68-out',1679,1719
 # painted middle: route, from, to, width, red surface from-to, lanes for turning right in it (from, to)
 MIDDLE=[('R68-in',11580,11934,1.4,[(11580,11934)],[(11696,11716),(11904,11924)]),('R68-in',12040,12246,1.4,[(12232,12246)],[(12108,12128)])]
 # a strip behind the kerb: route, from, to, side, nearest and farthest edge from the kerb, surface, line on its far edge (0 none, 1 solid, 2 broken), cycle symbols every so many metres
-TRACK=[('R68-in',11398,11474,'l',.3,1.5,'TARMAC',2,24),('R68-out',2142,2201,'l',0.0,0.6,'BRICK',0,0),('R68-out',2142,2201,'l',0.6,2.1,'TARMAC',1,22)]
+TRACK=[('R68-in',868,1141,'r',0.0,0.3,'TARMAC',0,0),('R68-in',1157,1183,'r',0.0,0.3,'TARMAC',0,0),('R68-in',1188.5,1512,'r',0.0,0.3,'TARMAC',0,0),      # the gutter between that kerb and the bank
+ ('R68-in',11398,11474,'l',.3,1.5,'TARMAC',2,24),('R68-out',2142,2201,'l',0.0,0.6,'BRICK',0,0),('R68-out',2142,2201,'l',0.6,2.1,'TARMAC',1,22)]
 _r=_j.load(open(_o.path.join(_o.path.dirname(_o.path.abspath(__file__)),'survey/parked_rows.json')))      # parked cars read off photographs: paved strips behind the kerb with the footway behind them, and no yellow lines under a row at the kerb
 NOYELLOW+=[(e['line'],e['from'],e['to'],'rl'[e['side']>0]) for e in _r['rows'] if e.get('off') is None]
 # route, s, to the left of the drive line, what: words (with height and width) and arrows s l r, 20 for the roundel; read along the route
-MARKS=[('R68-in',10563,0,'20'),('R68-out',4178,0,'20'),('R68-in',13210,-.3,'20'),('R68-in',13455,0,'SLOW',2.8,2.2),('R68-in',13555,0,'SLOW',2.8,2.2),('R68-in',13808,0,'20'),('R68-in',13926,0,'s'),('R68-in',14284,0,'20'),('R68-in',14329,0,'s'),('R68-out',527,-2.2,'20'),('R68-out',238,0,'20'),
+MARKS=[('R68-in',10563,0,'20'),('R68-out',4178,0,'20'),('R68-out',13510,-2.66,'r'),('R68-out',13530,-2.66,'r'),('R68-out',12396,0,'SLOW',2.8,2.2),('R68-in',13210,-.3,'20'),('R68-in',13455,0,'SLOW',2.8,2.2),('R68-in',13555,0,'SLOW',2.8,2.2),('R68-in',13808,0,'20'),('R68-in',13926,0,'s'),('R68-in',14284,0,'20'),('R68-in',14329,0,'s'),('R68-out',527,-2.2,'20'),('R68-out',238,0,'20'),
  ('R68-in',12571,-11.,'ENTRY',1.1,2.6),('R68-in',12573,-11.,'NO',1.1,1.3),('R68-in',12571,-14.3,'ENTRY',1.1,2.6),('R68-in',12573,-14.3,'NO',1.1,1.3)]
 BOXED=[('R68-out',1978,1989,2.6)]                      # yellow box over one carriageway, kerb to kerb: route, from, to, spacing
 REDSTOP=[('R68-out',2952),('R68-out',453)]                    # bus stops on dark red surface: route, s of the pole
 # a kerb nearly black with age below the stone bank of Bushy Park; brown surfacing on Hampton Court Bridge (dash camera, July 2026)
-DARKKERB=[('R68-out',13190,13830,'l')]
+DARKKERB=[('R68-out',13190,13870,'l')]
 BROWN=[('R68-in',118,268,'b')]
 RESERVE=[('R68-in',12690,13085,'ROUGH'),('R68-in',276,392,'BRICK')]
 REDROAD=[('R68-out',14648,14672,4.2)]
