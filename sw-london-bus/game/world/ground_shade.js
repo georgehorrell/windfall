@@ -20,7 +20,7 @@ const KINDS = [
   [3, 3.0, .88, .8, 1.35, 1.3, 1.17],      // 13 ashlar
   [8, .75, .92, 1.0, 1.0, 1.0, 1.0],       // 14 brick wall, courses 75 mm
   [1, 2.0, .55, .3, .28, .42, .36],        // 15 painted steel
-  [4, .8, .88, 1.2, .62, .92, 1.18],       // 16 granite setts
+  [4, 1.2, .88, 1.2, .62, .92, 1.18],       // 16 granite setts
   [2, 2.4, .86, .3, 1.0, 1.0, 1.0],        // 17 slabs of mixed stone: grey, buff, near-black
 ];
 const T0 = KINDS.map(k => `vec4(${k.slice(0, 4).map(v => v.toFixed(3))})`).join(','), T1 = KINDS.map(k => `vec3(${k.slice(4).map(v => v.toFixed(3))})`).join(','), NK = KINDS.length;
@@ -76,6 +76,7 @@ ${SUMMER ? SUMMER_GRASS : 'if (k > 8.5) a = mix(a, a * vec3(.75, .8, .7), (1. - 
       vec2 q = vUvw.xy; float c = floor(q.y / .3), h0 = fract(sin(c * 78.23) * 437.5), len = h0 < .4 ? .45 : h0 < .8 ? .6 : .9; float u = q.x / len + h0 * 7.3; vec2 id = vec2(floor(u), c); float h = fract(sin(dot(id, vec2(41.3, 289.1))) * 9173.7), g = a.g / .27;
       vec3 st = h < .05 ? vec3(.11, .112, .12) : h < .19 ? vec3(.24, .235, .235) : h < .62 ? vec3(.36, .345, .32) : vec3(.385, .32, .255); vec2 e = min(fract(vec2(u, q.y / .3)), 1. - fract(vec2(u, q.y / .3))) * vec2(len, .3); float px = max(length(fwidth(q)), .002), far = smoothstep(.12, .5, px);
       st *= mix(1., .55, (1. - smoothstep(.004, .004 + px, min(e.x, e.y))) * min(1., .012 / px)); a = mix(st, vec3(.32, .285, .245), far) * mix(1., g, .35) * (1. + m * .3); }
+    if (abs(k - 16.) < .5) a = dot(a, vec3(.25, .65, .1)) * vec3(1.28, 1.25, 1.2);              // the photograph under it is of red blocks; setts are grey
     if (k < 5.5) { a = mix(a, a * vec3(.62, .62, .56), smoothstep(.52, .8, n2.g) * (k == 4. ? .4 : .75)); }
   }
   if (abs(k - 2.) < .5) { float s = abs(fract(vUvw.x / .915) - .5); a *= mix(.35, 1., (1. - smoothstep(.485, .5, s))); float h = fract(sin(floor(vUvw.x / .915) * 12.98) * 437.5); a *= (.82 + .3 * h) * vec3(.97, 1., 1.04); if (vRot.z > .5) a *= .8; }
@@ -126,7 +127,7 @@ uniform highp sampler2DArray uAlb, uNrm; uniform sampler2D uNoise, uIron; unifor
 { float k = floor(vD.x + .5); vec4 n1 = texture2D(uNoise, vW * .11), n2 = texture2D(uNoise, vW * .9); vec3 a = vec3(1.), g = texture(uAlb, vec3(vW / 1.9, 0.)).rgb; float al = 1., ro = .7, r = vD.w;
   if (k < 1.5 || k > 13.5) {                                                         // thermoplastic: cracked, scuffed, thin over the stones
     float lum = g.r / .16; a = k < .5 ? vec3(.62, .61, .57) : mix(vec3(.49, .43, .25), vec3(.44, .35, .14), fract(r * 3.7) * .6 + n1.a * .4); if (k > 13.5) a = vec3(.62, .31, .03); a *= .72 + .28 * smoothstep(.2, .8, n1.r); a *= .9 + .12 * lum;
-    float w = (k < .5 ? .22 + (1. - r) * .3 : .12 + (1. - r) * .16) + (n1.g - .5) * .5 + max(n1.b - .55, 0.) * .7; al = smoothstep(w - .1, w + .1, n2.g * .55 + n1.b * .3 + .32 / max(lum, .5) * .55); if (k > .5) al = max(al, .42); ro = .62;
+    float w = k < .5 ? .08 + (1. - r) * .2 + (n1.g - .5) * .3 + max(n1.b - .55, 0.) * .4 : .12 + (1. - r) * .16 + (n1.g - .5) * .5 + max(n1.b - .55, 0.) * .7; al = smoothstep(w - .1, w + .1, n2.g * .55 + n1.b * .3 + .32 / max(lum, .5) * .55); if (k > .5) al = max(al, .42); ro = .62;
   } else if (k < 2.5) { float h = fract(r * 5.3); a = texture(uAlb, vec3(vW / 1.6, h > .5 ? 1. : 0.)).rgb * .545 * (.62 + .42 * r) * mix(vec3(1.), vec3(.95, .97, 1.02), h); a *= .9 + .2 * n1.r; al = .8 - .25 * smoothstep(.45, .75, n1.g); ro = .95; }
   else if (k < 3.5) { a = vec3(.02, .02, .021); float q = texture2D(uNoise, vW * .31).b; al = smoothstep(.12, .3, n2.r * .7 + n1.g * .3) * (.2 + .6 * smoothstep(.46, .62, q * .6 + n1.r * .4)); ro = .93; }      // tar joints: dull, dark, and only here and there
   else if (k < 8.5) { float t = k > 6.5 ? 3. : k - 4.; vec2 uv = vD.yz; if (k > 6.5) uv = fract(vD.yz * vec2(2., 2.)); uv = clamp(uv, .004, .996); vec4 q = textureGrad(uIron, (uv + vec2(mod(t, 2.), floor(t / 2.))) * .5, dFdx(vD.yz) * .5, dFdy(vD.yz) * .5); a = q.rgb; al = q.a; ro = .5;
@@ -140,7 +141,7 @@ uniform highp sampler2DArray uAlb, uNrm; uniform sampler2D uNoise, uIron; unifor
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gRough;')
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n  reflectedLight.indirectDiffuse *= vec3(1.06, 1., .84);');
   };
-  m.customProgramCacheKey = () => 'grounddecal8'; return m;
+  m.customProgramCacheKey = () => 'grounddecal9'; return m;
 }
 
 export function shadeWater(m, U) {

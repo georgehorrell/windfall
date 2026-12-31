@@ -109,6 +109,7 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
     WZ=shapely.union_all([Polygon([(x+math.cos(h)*u-math.sin(h)*v,y+math.sin(h)*u+math.cos(h)*v) for u,v in((-e[4]/2-.3,-e[5]/2-.6),(e[4]/2+.3,-e[5]/2-.6),(e[4]/2+.3,e[5]/2+.6),(-e[4]/2-.3,e[5]/2+.6))]) for e in GP.MARKS if len(e)>4 for x,y,h in[pth(LineString((np.array(GP._D[e[0]]['line'],float).reshape(-1,2)/10).tolist()),e[1],e[2])]]); shapely.prepare(WZ); o.words=WZ      # lane lines stop for words, no cover or patch lies over them
     MZ=shapely.union_all([p for _,p in GP.along(GP.MIDL())]); MID=[]; shapely.prepare(MZ)      # the solid line there makes way for a painted strip
     RT=shapely.union_all([p for e,p in GP.along(GP.REDROUTE)]); shapely.prepare(RT)
+    NOD=shapely.union_all([z for z in(CZ,RZ,*HZ) if not z.is_empty]); shapely.prepare(NOD)
     # ---- lines along each road
     for i in near:
         id_,t,g,na,nb=s.links[i]; hw=s.hw[i]; w=width(t); L=g.length; ow=oneway(t)
@@ -125,7 +126,7 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
         if not ow and w>=5.5:
             if main:
                 sg0=signalled(*g.interpolate(a0).coords[0]); sg1=signalled(*g.interpolate(a1).coords[0]); bend=False
-                lines.append((0,2,4,.1,a0,a1))
+                lines.append((0,4,2,.1,a0,a1))              # the warning line, 4 m and 2 m: every photo along the 33 and R68 shows it on the main roads
                 if n>1 or back>1:
                     lines[-1]=(0,L,0,.1,a0,a1)
                     for k in range(1,n): lines.append((w/2-lw*k,1,5,.1,a0,a1))
@@ -147,6 +148,11 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
                         if of==0 and WD.near.contains(Point(a)):
                             y=NW.middle(s.w,[a,b]); a,b=(a[0]+y[0][0],a[1]+y[0][1]),(b[0]+y[1][0],b[1]+y[1][1])
                             if HZ and any(z_.contains(Point((a[0]+b[0])/2,(a[1]+b[1])/2)) for z_ in HZ): continue
+                    l_=LineString([a,b])
+                    if on==4 and shapely.intersects(NOD,l_):       # a long dash stops at a crossing, a ring and a hatched area
+                        l_=max(getattr(l_.difference(NOD),'geoms',[l_.difference(NOD)]),key=lambda z:z.length)
+                        if l_.length<1: continue
+                        a,b=l_.coords[0],l_.coords[-1]
                     c=((a[0]+b[0])/2,(a[1]+b[1])/2)
                     if ow and shapely.contains_xy(NL,*c): continue
                     if of==0 and shapely.contains_xy(MZ,*c): MID.append(LineString([a,b])); continue
@@ -169,8 +175,8 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
                 if rn(k+2)<.62: o.rect(1,x,y,h,.98,.8,TAR,r,False); o.rect(3,x,y,h,.72,.62,COVER,r)
                 else: o.rect(3,x,y,h+.3,.66,.66,ROUND,r)
             u+=16+rn(k+3)*(38 if main else 55)
-        u=6+rn(2)*60; k=1000
-        while u<L-6:
+        u=6+rn(2)*60; k=1000; laid=not main and t.get('surface') in('sett','cobblestone','paving_stones')      # no tarmac patches in a street of setts
+        while u<L-6 and not laid:
             k+=11; ty=rn(k); r=int(rn(k+1)*255); sd=1 if rn(k+2)<.5 else -1
             if ty<.4: l,b,of=.55+rn(k+3)*.5,w/2-.25,sd*(w/4)                        # trench from the main to a house
             elif ty<.8: l,b,of=2+rn(k+3)*7,.6+rn(k+4)*1.1,sd*(w/2-.9-rn(k+5)*1.3)       # along the services
@@ -522,10 +528,10 @@ def pt(g,u,of): x,y,h=pth(g,u,of); return (x,y)
 def pth(g,u,of):
     L=g.length; u=min(max(u,0),L); p=g.interpolate(u); a=g.interpolate(max(0,u-1.5)); b=g.interpolate(min(L,u+1.5)); h=math.atan2(b.y-a.y,b.x-a.x); return p.x-math.sin(h)*of,p.y+math.cos(h)*of,h
 def roundel(o,x,y,h):
-    n=20; c,s=math.cos(h),math.sin(h); E=lambda a,f:(x+c*math.sin(a)*1.75*f-s*math.cos(a)*.75*(f if f==1 else f*.98),y+s*math.sin(a)*1.75*f+c*math.cos(a)*.75*f)
+    n=24; c,s=math.cos(h),math.sin(h); q=lambda v:math.copysign(abs(v)**.75,v); E=lambda a,f:(x+c*q(math.sin(a))*2.15*f-s*q(math.cos(a))*.8*(f*.98 if f<1 else 1),y+s*q(math.sin(a))*2.15*f+c*q(math.cos(a))*.8*(f*.98 if f<1 else 1))      # 4.3 m, blunt ends
     for k in range(n):
         a,b=2*math.pi*k/n,2*math.pi*(k+1)/n; o.tri(2,[E(a,1),E(b,1),E(b,.86)],WHITE,180); o.tri(2,[E(a,1),E(b,.86),E(a,.86)],WHITE,180)
-    o.text(x,y,h,'20',1.7,.95,WHITE,180)
+    o.text(x,y,h,'20',2.2,.95,WHITE,180)
 def arrow(o,x,y,h,k):
     c,s=math.cos(h),math.sin(h); P=lambda q:[(x+c*a-s*b,y+s*a+c*b) for a,b in q]
     if not o.own(x,y): return

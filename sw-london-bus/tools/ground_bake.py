@@ -16,7 +16,7 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from net_common import World,load,xy,width,oneway,split,laneoff,ROOT
 import shapely.ops, ground_places as GP, ground_paint as GPA
 OUT=os.path.join(ROOT,'game/data/ground')
-ROAD,SERVICE,KERB,FLAGS,TOWN,TARMAC,BRICK,GRAVEL,LAWN,ROUGH,SOIL,BANK,CONC=range(13); SETTS=16; MIXED=17
+ROAD,SERVICE,KERB,FLAGS,TOWN,TARMAC,BRICK,GRAVEL,LAWN,ROUGH,SOIL,BANK,CONC=range(13); SETTS=16; MIXED=17; ROADSETT=18; ROADPAV=19      # the last two: side streets paved in setts or block paviors, carriageway like any other
 MAINHW={'primary','secondary','trunk','tertiary','primary_link','trunk_link','secondary_link','tertiary_link'}
 CELL=250; TILE=12.5; Q=256
 def polys(g):
@@ -318,6 +318,21 @@ class Bake:
                 for l in shapely.get_parts(g.intersection(bd)):
                     if l.geom_type=='LineString' and l.length>.5: c=l.coords; a=math.atan2(c[-1][1]-c[0][1],c[-1][0]-c[0][0])
                 over+=[(k,a,f,p.intersection(BB).difference(RD).buffer(-.08).buffer(.08)) for k,f,p in((FLAGS,0,g.buffer(5.5).intersection(bd).intersection(SV.buffer(.4))),(SETTS,1,g.buffer(1.45,cap_style='flat').intersection(bd)),(GRAVEL,0,g.buffer(width(t)/2+.3).difference(bd))) if p.intersects(C) and p.area>.2]
+        stone=[]                                             # side streets the map knows as paved in setts or blocks, from the give-way line on
+        for i in near:
+            sf=s.links[i][1].get('surface'); 
+            if sf not in('sett','cobblestone','paving_stones') or s.hw[i] in MAINHW or s.hw[i] in('footway','path','cycleway','steps','pedestrian','track'): continue
+            g=s.links[i][2]; w=width(s.links[i][1]); lo,hi=0.,g.length; ends=[]
+            for m in s.mouths:
+                if m['link']!=i: continue
+                u=g.project(Point(m['x'],m['y'])); ends.append(m)
+                if m['end']==0: lo=max(lo,u)
+                else: hi=min(hi,u)
+            if hi-lo<2: continue
+            z=shapely.ops.substring(g,lo,hi); p=[z.buffer(w/2+1.4,cap_style='flat')]
+            for m in ends: x,y=m['x'],m['y']; p.append(LineString([(x,y),(x+math.cos(m['h'])*5,y+math.sin(m['h'])*5)]).buffer(w/2+6,cap_style='flat'))
+            p=shapely.union_all(p).intersection(S).intersection(BB)
+            if p.area>1: q_=z.interpolate(0); r_=z.interpolate(min(z.length,8)); stone.append((ROADPAV if sf=='paving_stones' else ROADSETT,math.atan2(r_.y-q_.y,r_.x-q_.x),p)); ln(p)
         for *_,p in over: ln(p)
         if not NB.is_empty: ln(NB.simplify(.8).difference(deck))
         walk=deck.difference(S)
@@ -352,6 +367,7 @@ class Bake:
             i=inside(p)&IF; kind[i]=k; xs=[Point(c['x'],c['y']).buffer(3.6) for c in s.cross(cx,cy,8)]
             if k==ROUGH and xs: kind[i&inside(shapely.union_all(xs))]=FLAGS
         kind[inside(K)]=KERB; IS=inside(S); kind[IS]=ROAD; kind[IS&inside(SV)]=SERVICE
+        for k,a,p in stone: i=inside(p)&IS; kind[i]=np.where(kind[i]==SERVICE,k+10,k); ang[i]=a      # +10: was a service road, and stays one for the wheels
         if over:
             thru=S.difference(SV.buffer(.02)).buffer(-.3).buffer(.3); main=inside(thru); edge=inside(K)&inside(thru.buffer(.4))
             for k,a,f,p in over: i=inside(p)&~main&(True if f==1 else ~edge if f==0 else ~(IF&~IS)&~edge); kind[i]=k; ang[i]=a; tint[i]=128
@@ -401,7 +417,7 @@ class Bake:
                 tri.append(np.array(t.exterior.coords)[:3]); own.append(i)
         T=np.round((np.array(tri)-[x0+125,y0+125])*Q).astype(int); own=np.array(own)
         ar=(T[:,1,0]-T[:,0,0])*(T[:,2,1]-T[:,0,1])-(T[:,1,1]-T[:,0,1])*(T[:,2,0]-T[:,0,0]); k=ar!=0; T,own,ar=T[k],own[k],ar[k]; T[ar<0]=T[ar<0][:,::-1]
-        kd=kind[own]; walk=np.isin(kd,(KERB,FLAGS,TOWN,TARMAC)); road=kd<=SERVICE
+        kd=kind[own]; walk=np.isin(kd,(KERB,FLAGS,TOWN,TARMAC)); road=(kd<=SERVICE)|(kd>=ROADSETT); kd=np.where(np.isin(kd,(ROADSETT,ROADSETT+10)),SETTS,np.where(np.isin(kd,(ROADPAV,ROADPAV+10)),BRICK,kd))
         up=np.where(road,0,12)[:,None].repeat(3,1)
         if dr:
             D=np.array(dr); P=T/Q+[x0+125,y0+125]; d=np.hypot(P[:,:,None,0]-D[:,0],P[:,:,None,1]-D[:,1])-D[:,2]; e=np.clip(d/.9,0,1).min(2)
@@ -439,11 +455,11 @@ class Bake:
     def raster(s,faces,kind,dead,x0,y0):
         im=Image.new('L',(2000,2000),ROUGH); d=ImageDraw.Draw(im)          # drawn four times finer: outlines are a pixel fat, and kerbs must not swallow the gutter
         for i in np.argsort(-shapely.area(np.array(faces,object))):
-            f=faces[i]; k=20 if dead[i] else TARMAC if kind[i]==SETTS else TOWN if kind[i]==MIXED else int(kind[i]); d.polygon([((x-x0)*8-.5,(y-y0)*8-.5) for x,y in f.exterior.coords],fill=k)
+            f=faces[i]; k=20 if dead[i] else SERVICE if kind[i]>=ROADSETT+10 else ROAD if kind[i]>=ROADSETT else TARMAC if kind[i]==SETTS else TOWN if kind[i]==MIXED else int(kind[i]); d.polygon([((x-x0)*8-.5,(y-y0)*8-.5) for x,y in f.exterior.coords],fill=k)
         a=np.array(im,np.uint8)[2::4,2::4]
         j,i=np.nonzero(~np.isin(a,(ROAD,SERVICE))); px,py=x0+(i+.5)/2,y0+(j+.5)/2             # a cell whose centre is on the carriageway is carriageway, whatever the drawing made of it (it leaves out a row here and there, and wheels felt a kerb)
         for k in(SERVICE,ROAD):
-            g=[f for q,f in enumerate(faces) if not dead[q] and kind[q]==k]
+            g=[f for q,f in enumerate(faces) if not dead[q] and (kind[q]==k or kind[q]-(18 if k==ROAD else 28) in(0,1))]
             if g and len(i): U=shapely.union_all(g); shapely.prepare(U); m=shapely.contains_xy(U,px,py); a[j[m],i[m]]=k
         return a
     def fields(s,S,near,bi,x0,y0,SV):
