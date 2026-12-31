@@ -26,7 +26,7 @@ export async function loadModels(url = 'assets/cars/cars.bin.gz') {
 }
 
 /* UK registrations by share: greys, black, white, blue, red, the rest. m = metallic flake. */
-export const PAINTS = [[.17, 0x5b6066, 1], [.10, 0x3b3f44, 1], [.07, 0x8d9194, 1], [.19, 0x101113, 1], [.15, 0xe6e7e4, 0], [.06, 0xb9bcbd, 1], [.08, 0x1c3557, 1], [.045, 0x0e2036, 1], [.02, 0x4a7196, 1], [.055, 0x8d1016, 0], [.015, 0x5d1016, 1], [.015, 0x1f3b2c, 1], [.012, 0xc9b89a, 1], [.01, 0xc25a1c, 0], [.008, 0xc7b02a, 0], [.01, 0x6d7a63, 0]];
+export const PAINTS = [[.14, 0x5b6066, 1], [.11, 0x3b3f44, 1], [.05, 0x8d9194, 1], [.21, 0x101113, 1], [.18, 0xe6e7e4, 0], [.11, 0xb9bcbd, 1], [.045, 0x1c3557, 1], [.025, 0x0e2036, 1], [.012, 0x4a7196, 1], [.06, 0x8d1016, 0], [.015, 0x5d1016, 1], [.012, 0x1f3b2c, 1], [.010, 0xc9b89a, 1], [.007, 0xc25a1c, 0], [.006, 0xc7b02a, 0], [.008, 0x6d7a63, 0]];
 export function pickPaint(r) { let t = 0; for (const p of PAINTS) t += p[0]; r *= t; for (const p of PAINTS) if ((r -= p[0]) <= 0) return p; return PAINTS[0]; }
 
 const VERT_PARS = `

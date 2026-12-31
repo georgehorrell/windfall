@@ -1,10 +1,14 @@
 // Where the bus ought to be: the reference path (drive line + pulling into stops + passing parked cars), a small predictive
 // steering controller used by both lane help and the autopilot, and the autopilot's right foot.
 import { clamp, wrapAngle } from '../core/geo.js';
-import { smooth, lockAt, DMAX, brakeDecel, brakeHelp, climbHelp, G, MPH } from './drive_sim.js';
+import { smooth, isTall, lockAt, DMAX, brakeDecel, brakeHelp, climbHelp, G, MPH } from './drive_sim.js';
 const isPerson = k => /person|\bped|people|child|runner|walk/.test(k || '');   // not a moped
+const ENDS = [[1, 1.27], [1, .6], [1, 0], [1, -.6], [1, -1.27], [-1, 1.27], [-1, -1.27]];      // the ends hang over: front and back, across the bus
+/* what does the queue this car stands in wait for? Follow it to the front: 'red', 'claim' or 'yield' (a give-way line), or '' if it waits for us or for nothing we know */
+const front = o => { let n = 0; while (o && n++ < 20) { if (o.id === 'bus') return ''; if (/^(red|claim|yield)$/.test(o.reason)) return o.reason !== 'red' && o.ex === 'bus' ? '' : o.reason; if (!o.lead || o.lead === o) return ''; o = o.lead; } return ''; };
+export const atRed = o => front(o) === 'red', atLine = o => /claim|yield/.test(front(o));
 export class Track {
-  constructor(route, dims) { this.nc = new Map(); this.vc = new Map(); this.surf = null; this.r = route; this.line = route.drive; this.d = dims; this.kerb = new Map(); this.avoid = []; this.dock = null; this.dockW = 0; this.user = 0; this.turns = 0; this.d1 = 0; this.d2 = 0; this.kc = new Map(); }
+  constructor(route, dims) { this.round = new Map(); this.own = false; this.nc = new Map(); this.vc = new Map(); this.surf = null; this.r = route; this.line = route.drive; this.d = dims; this.kerb = new Map(); this.avoid = []; this.dock = null; this.dockW = 0; this.user = 0; this.turns = 0; this.d1 = 0; this.d2 = 0; this.kc = new Map(); }
   /* distance from the drive line to the left and right kerb at s; 9 = no kerb within reach */
   kerbs(s, surf) {
     const k = Math.round(clamp(s, 0, this.line.length)); let e = this.kerb.get(k); if (e) return e; e = [9, 9];
@@ -36,6 +40,11 @@ export class Track {
     const L = this.line, D = this.d, wb = D.wheelbase / 2, at = k => { const q = clamp(s + k, 0, L.length), p = L.at(q), h = L.smoothHeading(q, 2) - this.curv(q) * wb, o = clamp(this.shift(q) + this.user, -7, 7), n = L.smoothHeading(q, 2); return [p.x - Math.sin(n) * o, p.y + Math.cos(n) * o, h]; }, a = at(0), ex = sim.x - a[0], ey = sim.y - a[1], eh = wrapAngle(sim.h - a[2]);
     for (let k = 0; k <= far; k += .5) { const g = Math.max(0, 1 - k / 6), q = k ? at(k) : a, h = q[2] + eh * g, C = Math.cos(h), S = Math.sin(h), dx = x - q[0] - ex * g, dy = y - q[1] - ey * g, f = dx * C + dy * S, l = Math.abs(dy * C - dx * S); if (f < wb + D.frontOverhang + r && f > -wb - D.rearOverhang - r && l < D.width / 2 + r) return k; }
     return null;
+  }
+  /* where the middle of the wheelbase and the heading will be k metres on, along our line from where the bus stands now */
+  poses(sim, s, from, to, step) {
+    const L = this.line, wb = this.d.wheelbase / 2, at = k => { const q = clamp(s + k, 0, L.length), p = L.at(q), n = L.smoothHeading(q, 2), o = clamp(this.shift(q) + this.user, -7, 7); return [p.x - Math.sin(n) * o, p.y + Math.cos(n) * o, n - this.curv(q) * wb]; }, a = at(0), ex = sim.x - a[0], ey = sim.y - a[1], eh = wrapAngle(sim.h - a[2]), out = [];
+    for (let k = from; k <= to; k += step) { const g = Math.max(0, 1 - k / 6), q = at(k); out.push({ k, x: q[0] + ex * g, y: q[1] + ey * g, h: q[2] + eh * g }); } return out;
   }
   nudge(s) {
     const k = Math.floor(s), t = s - k; return this.nud(k) * (1 - t) + this.nud(k + 1) * t;
@@ -69,6 +78,8 @@ export class Track {
   shift(s) {
     let o = this.nudge(s) + this.wide(s); const k = this.dock, c = this.clearOf(s), o0 = o; o += Math.max(0, c - o) * smooth(-.6, -.2, c); const way = o - o0;      // way: how far we give way to the oncoming lane
     if (k && this.dockW > 0) o += (this.dockOff(k, s) - o) * this.dockW * smooth(k.a - k.inn, k.a, s) * (1 - smooth(k.b, k.b + 20, s));
+    if (this.arms?.length) { let lo = -9, hi = 9; for (const q of this.arms) { const w = smooth(q.a - 14, q.a, s) * (1 - smooth(q.b, q.b + 12, s)); if (w <= 0) continue; if (q.right) lo = Math.max(lo, q.lim - 1.5 * (1 - w)); else hi = Math.min(hi, q.lim + 1.5 * (1 - w)); }      // the mirrors past a van: keep off it, or go through the middle, but not over the kerb
+      if (lo > o || hi < o) { const e = this.surf ? this.kerbs(Math.round(s), this.surf) : [9, 9]; o = lo > hi ? (lo + hi) / 2 : lo > o ? Math.max(o, Math.min(lo, e[0] - 1.5)) : Math.min(o, Math.max(hi, 1.5 - e[1])); } }
     let m = 0; for (const q of this.avoid) { const w = smooth(q.a - 17, q.a - 6.5, s) * (1 - smooth(q.b + 6.5, q.b + 17, s)); m = q.off < 0 ? Math.min(m, q.off * w) : Math.max(m, q.off * w); }
     if (m) o = m < 0 ? Math.min(o, m) : m; if (!this.edge?.length) return o;
     const i = Math.floor(s), t = s - i, a = this.room(i), b = this.room(i + 1), lo = a[0] + (b[0] - a[0]) * t; let hi = a[1] + (b[1] - a[1]) * t; if (way > 0) hi = Math.max(Math.min(hi, o0), hi - (.4 + Math.min(.6, 8 * Math.max(0, -this.curv(s)))) * Math.min(1, way * 2));      // ... but the mirror still has to pass the post
@@ -108,6 +119,7 @@ export class Track {
       HX[i] = Math.cos(h); HY[i] = Math.sin(h); X[i] = p.x - HY[i] * o + HX[i] * over; Y[i] = p.y + HX[i] * o + HY[i] * over; const al = zone && q > zone.at - 8 && q < zone.at + 6; if (al) { HX[i] = Math.cos(zone.h); HY[i] = Math.sin(zone.h); } KL[i] = al ? zone.W : k[0] - o; KR[i] = k[1] + o;
     }
     if (tight) for (const e of this.seen || []) if (!e.person && e.still && Math.abs(e.off - this.shift(e.s)) - e.ho > .9 && e.s > s - 6 && e.s < s0 + n + 4) { const mg = e.post ? .08 : .3, mid = this.shift(e.s); for (let i = Math.max(0, Math.floor(e.s - e.hs - s0 - 1)); i <= Math.min(n, Math.ceil(e.s + e.hs - s0 + 1)); i++) { if (e.off < mid) KR[i] = Math.min(KR[i], -(e.off + e.ho) - mg + mid + this.user); else KL[i] = Math.min(KL[i], e.off - e.ho - mg - mid - this.user); } }   // in a tight corner, whoever is waiting for us counts as a kerb
+    const IS = this.own && v < 9 ? (this.islands || []).filter(q => Math.abs(q[0] - sim.x) < 22 && Math.abs(q[1] - sim.y) < 22) : [], PO = this.own && v < 7 ? (this.seen || []).filter(e => (e.post || e.person && e.still && IS.some(q => { const x = e.o.x - q[0], y = e.o.y - q[1], C = Math.cos(q[2]), S = Math.sin(q[2]); return Math.abs(x * C + y * S) < q[3] / 2 + .5 && Math.abs(-x * S + y * C) < q[4] / 2 + .4; })) && Math.hypot(e.o.x - sim.x, e.o.y - sim.y) < 19) : [], nose = D.wheelbase + (D.frontOverhang || 2.65), tail = nose - D.length;      // posts and bollards on islands: the overhanging ends must miss them, not only the wheels
     const wb = D.wheelbase, lock = lockAt(v, wb), rate = .7 / (1 + Math.max(0, v - 2) * .16) * ds / v, hw = D.track / 2 + .18, mL = zone ? .1 : .27;
     const lat = (i, x, y) => (x - X[i]) * -HY[i] + (y - Y[i]) * HX[i], walk = (i, x, y) => { while (i < n && (x - X[i]) * HX[i] + (y - Y[i]) * HY[i] > .5) i++; return i; };
     const run = (a, b, lim = 1e18) => {
@@ -117,6 +129,8 @@ export class Track {
         const C = Math.cos(h), S = Math.sin(h), mx = x + C * wb / 2, my = y + S * wb / 2; im = walk(im, mx, my); ir = walk(ir, x, y); iF = walk(iF, x + C * wb, y + S * wb);
         const e = lat(im, mx, my), he = HX[im] * S - HY[im] * C, w = k > N * .7 ? 1.4 : 1; c += w * (e * e + 1.5 * he * he) + .12 * w * e ** 4;
         if (tight && surf) for (const l of LAT) { const q = l * hw; if (off_(surf(x - S * q, y + C * q).kind)) c += Math.abs(l) > 1.1 ? 4.5 : 15; const X2 = x + C * wb - S * q, Y2 = y + S * wb + C * q; if (off_(surf(X2, Y2).kind)) c += Math.abs(l) > 1.1 ? 3 : 12; }
+        for (const e of PO) { const dx = e.o.x - x, dy = e.o.y - y, F = dx * C + dy * S; if (F > nose + .15 || F < tail - .15) continue; const o = 1.275 + (e.person ? 1.1 : .1) + (e.o.wid || .2) / 2 - Math.abs(-dx * S + dy * C); if (o > 0) c += (e.person ? 400 : 30) * o * o; }
+        for (const q of IS) for (const [F, o] of ENDS) { const u = F > 0 ? nose : tail, dx = x + C * u - S * o - q[0], dy = y + S * u + C * o - q[1], ch = Math.cos(q[2]), sh = Math.sin(q[2]), g = Math.min(q[3] / 2 + .05 - Math.abs(dx * ch + dy * sh), q[4] / 2 + .05 - Math.abs(-dx * sh + dy * ch)); if (g > 0) c += 150 * g * g; }
         const r = lat(ir, x, y), f = lat(iF, x + C * wb, y + S * wb);   // keep every wheel off the kerbs, rear nearside above all
         let t = r + hw + mL - KL[ir]; if (t > 0) c += 24 * t * t; t = -r + hw + .27 - KR[ir]; if (t > 0) c += 24 * t * t; t = f + hw + mL - KL[iF]; if (t > 0) c += 24 * t * t; t = -f + hw + .27 - KR[iF]; if (t > 0) c += 24 * t * t;
       }
@@ -126,17 +140,24 @@ export class Track {
     for (let st = Math.min(.16, lock * .5); st > .004; st *= .5) for (let g = 0; g < 2; g++) for (const [da, db] of DIRS) { const A = clamp(a + da * st, -lock, lock), B = clamp(b + db * st, -lock, lock), c = run(A, B, best); if (c < best - 1e-9) { best = c; a = A; b = B; break; } }
     this.d1 = a; this.d2 = b; this.cost = best / N; return a;
   }
+  /* how fast and which way somebody on foot really goes, from where they have been: who jumps clear of the bus says "standing" */
+  pace(o, e, t) {
+    e.mv = Math.abs(o.v || 0); e.mh = o.h || 0; if (t === undefined) return; const M = this.paces ||= new WeakMap(), q = M.get(o); if (!q || !(t - q.t < .5) || t < q.t) { M.set(o, { x: o.x, y: o.y, t, vx: 0, vy: 0 }); return; }
+    const d = t - q.t; if (d > .03) { const X = (o.x - q.x) / d, Y = (o.y - q.y) / d; if (Math.hypot(X, Y) > 7) q.vx = q.vy = 0; else { q.vx += (X - q.vx) * .5; q.vy += (Y - q.vy) * .5; } q.x = o.x; q.y = o.y; q.t = t; } const v = Math.hypot(q.vx, q.vy); if (v > e.mv + .4) { e.mv = v; e.mh = Math.atan2(q.vy, q.vx); e.still = false; }
+  }
   /* obstacles -> route coordinates; builds the list of parked things to pass */
   scan(list, s, now) {
-    const out = [], L = this.line, hw = this.d.width / 2; this.avoid.length = 0; this.edge = []; this.rooms = new Map(); this.sides = new Map();
+    const out = [], L = this.line, hw = this.d.width / 2; this.avoid.length = 0; this.arms = []; this.edge = []; this.rooms = new Map(); this.sides = new Map();
     for (const o of list) {
       if (o.mode === 'loose') { this.edge.push({ o }); continue; }      // a bin gives way: go round it if there is room, never wait for it
       const n = L.nearest(o.x, o.y, s, 55), ds = n.s - s; if (Math.abs(n.off) > 11 || ds < -14) continue;
       if (n.s >= s + 54 || n.s <= 0) continue;
       const rel = (o.h || 0) - L.smoothHeading(n.s), c = Math.abs(Math.cos(rel)), q = Math.abs(Math.sin(rel)), person = isPerson(o.kind), len = o.len || .5, wid = o.wid || .5;
-      const post = !!o.post, e = { o, post, s: n.s, off: n.off, hs: (len * c + wid * q) / 2, ho: (len * q + wid * c) / 2, v: (o.v || 0) * Math.cos(rel), person, still: Math.abs(o.v || 0) < .2 }; out.push(e);
-      const fixed = !person && e.still && (post || o.parked || /^(parked|skip|barrier|cone|works)/.test(o.kind || '') || this.waits && this.waits.get(o.id ?? o) > 45);
-      e.fixed = fixed; if (!fixed) continue; if (post) { this.edge.push(e); continue; }
+      const post = !!o.post, e = { o, post, s: n.s, off: n.off, hs: (len * c + wid * q) / 2, ho: (len * q + wid * c) / 2, v: (o.v || 0) * Math.cos(rel), person, still: Math.abs(o.v || 0) < .2 }; if (person) this.pace(o, e, now); out.push(e);
+      if (this.own && !post && !person && (e.still || Math.abs(o.v) < 4 && Math.abs(e.s - s) < 16) && isTall(o) && Math.abs(e.off) < 6 && Math.abs(e.off - this.dockAt(n.s)) - e.ho - hw > -.25) { const right = e.off < this.dockAt(n.s), k = this.d.mirrorWidth / 2 + .22 + e.ho, X = this.d.mirrorX, sw = -this.curv(Math.max(0, n.s - X)) * (X * this.d.wheelbase + X * X) / 2; this.arms.push({ a: e.s - e.hs - 6.2, b: e.s + e.hs - 3, right, lim: (right ? e.off + k : e.off - k) - sw });      }      // sw: in a bend the nose runs wide
+      const told = this.own && o.scripted && o.hold && o.noPass && !(this.waits && this.waits.get(o.id ?? o) > 150);      // part of a story and not over yet (road works at red, a lorry stuck): wait in front of it, do not go round. Two and a half minutes is longer than any of them lasts: then it is an obstacle like any other
+      const fixed = !person && e.still && !told && (this.round.has(o.id ?? o) || post || o.parked || /^(parked|skip|barrier|cone|works)/.test(o.kind || '') || this.waits && this.waits.get(o.id ?? o) > (atRed(o) ? 150 : atLine(o) ? 75 : 45));
+      e.told = told; e.fixed = fixed; if (!fixed) continue; if (post) { this.edge.push(e); continue; }
       const base = this.dockAt(n.s), need = hw + e.ho + (post ? .32 : .55);
       if (Math.abs(e.off - base) < need) { const right = e.off - need, left = e.off + need, kl = this.kerbs(n.s, null); if (right < 0 && (e.off > -1.2 || kl[1] < 9 && -right + hw > kl[1])) { if (right > -5.5) this.avoid.push({ a: e.s - e.hs, b: e.s + e.hs, off: right }); } else if (left > 0 && left < 3) this.avoid.push({ a: e.s - e.hs, b: e.s + e.hs, off: left }); }
     }
@@ -155,31 +176,39 @@ export const firm = (v, u, d) => { const n = v > u ? (v * v - u * u) / 2 / Math.
 /* The speed the autopilot wants now. Returns {v, why}; every hazard becomes "be at speed u in d metres". */
 export function wantSpeed(tr, sim, s, o) {
   const front = tr.d.wheelbase / 2 + tr.d.frontOverhang, A = o.decel || 1.15; let v = Math.min(o.limit * MPH * .97, o.cruise || 99), why = 'limit', slow = 0;
-  const cap = (d, u, w, D = A, B) => { const q = Math.sqrt(u * u + 2 * D * Math.max(0, d)); if (q < v) { v = q; why = w; slow = B ? sim.v > .5 ? B : 0 : d > .3 && q > u + .1 ? D : 0; } };
+  let who = null, cur = null;
+  const cap = (d, u, w, D = A, B) => { const q = Math.sqrt(u * u + 2 * D * Math.max(0, d)); if (q < v) { v = q; why = w; who = cur; slow = B ? sim.v > .5 ? B : 0 : d > .3 && q > u + .1 ? D : 0; } };
   for (let d = 0; d < 60; d += 2) { const k = Math.max(Math.abs(tr.curv(s + d)), Math.abs(tr.curv(s + d + 2.5)) * .9); if (k > .004) cap(d - 1, Math.max(1.9, Math.sqrt((k > .06 ? .95 : 1.35) / k)), 'bend'); }
   for (const [d, m] of o.limits || []) cap(d, m * MPH, 'limit');
   if (o.stopAt !== null && o.stopAt !== undefined) cap(o.stopAt - s, 0, 'stop');
   if (o.signal) cap(o.signal.dist - front - o.signal.gap, 0, 'signal', o.signal.A, o.signal.B);      // only when the driver has decided to stop
   if (o.crossing) cap(o.crossing - front - 1.6, 0, 'crossing');
   const hw = tr.d.width / 2; let block = null, cg = 1e9, hard = 0;
-  for (const e of tr.seen || []) {
+  for (const e of tr.seen || []) { cur = e;
     const lane = tr.shift(e.s) + tr.user, gap = e.s - e.hs - s - front, side = Math.abs(e.off - lane) - e.ho - hw; if (e.s < s - 1 || gap < -front) continue;
     if (e.person) {                                                  // only someone ahead, in the road and in the way of the body, or walking into it
-      if (gap > 30) continue; if (o.ignore && o.ignore(e.o)) { if (gap < 8 && tr.meets(sim, s, e.o.x, e.o.y, .5, 4) !== null) cap(0, .7, 'person'); continue; }      // waited, tooted: past them at a crawl
+      if (gap > 30) continue; if (o.ignore && o.ignore(e.o)) { const q = gap < 8 ? tr.meets(sim, s, e.o.x, e.o.y, .5, 6) : null; if (q !== null) { if (q < cg) { cg = q; block = e.o; } cap(0, .7, 'person'); cap(q - 1.6, 0, 'person'); } else if (gap < 8 && tr.meets(sim, s, e.o.x, e.o.y, .8, 4) !== null) cap(0, .7, 'person'); continue; }      // waited, tooted: past them at a crawl where there is room, up to them and no further where there is not
       const k = o.surf ? o.surf(e.o.x, e.o.y).kind : '', on = !k || k === 'road' || k === 'deck';
-      const mv = e.o.v || 0; if ((on || mv > .3) && gap < 14 && sim.v >= 0) {      // out of a tight turn the nose runs wide of the line: would the body itself touch them, where they are or where they will be by then?
-        const T = clamp((gap + 1) / Math.max(1.5, sim.v), .4, 2.5), w = mv * T, rd = f => { const z = o.surf ? o.surf(e.o.x + Math.cos(e.o.h) * w * f, e.o.y + Math.sin(e.o.h) * w * f).kind : ''; return !z || z === 'road' || z === 'deck'; }; let q = on ? tr.meets(sim, s, e.o.x, e.o.y, .55) : null; if (w > .2) for (const f of on ? [.35, .7, 1] : [.3, .5]) { if (!on && !rd(f)) continue; const u = tr.meets(sim, s, e.o.x + Math.cos(e.o.h) * w * f, e.o.y + Math.sin(e.o.h) * w * f, .55); if (u !== null && (q === null || u < q)) q = u; }
-        if (q !== null) { if (q - 1 < cg) { cg = q - 1; block = e.o; } cap(q - 1, 0, 'person'); } }
-      if (gap < -.4) continue; const to = (e.o.v || 0) * Math.sin(e.o.h - tr.line.smoothHeading(e.s)) * (e.off > lane ? -1 : 1);
-      if (side < (on ? .3 + clamp(to, 0, 1.4) * 1.1 : .02) && gap < cg) { cg = gap; block = e.o; } if (block === e.o) cap(gap - 2, 0, 'person');
+      const mv = e.mv, H = e.mh; if (gap < 14 && sim.v >= 0) {      // out of a tight turn the nose runs wide of the line: would the body itself touch them, where they are or where they will be by then?
+        const T = clamp((gap + 1) / Math.max(1.5, sim.v), .4, 2.5), w = mv * T, rd = f => { const z = o.surf ? o.surf(e.o.x + Math.cos(H) * w * f, e.o.y + Math.sin(H) * w * f).kind : ''; return !z || z === 'road' || z === 'deck'; }; let q = tr.meets(sim, s, e.o.x, e.o.y, on ? .55 : .3);      // on an island or the kerb: only if the body would brush them; a hand's breadth past them at walking pace
+        if (!on && q === null && tr.meets(sim, s, e.o.x, e.o.y, .75, 6) !== null) cap(0, 1.3, 'person');
+         if (w > .2) for (const f of on ? [.35, .7, 1] : [.3, .5]) { if (!on && !rd(f)) continue; const u = tr.meets(sim, s, e.o.x + Math.cos(H) * w * f, e.o.y + Math.sin(H) * w * f, .55); if (u !== null && (q === null || u < q)) q = u; }
+        if (q !== null) { if (q - 1 < cg) { cg = q - 1; block = e.o; } cap(q - (on && e.still ? 2.6 : 1), 0, 'person'); } }
+      if (gap < -.4) continue; const to = mv * Math.sin(H - tr.line.smoothHeading(e.s)) * (e.off > lane ? -1 : 1);
+      if (side < (on ? .3 + clamp(to, 0, 1.4) * 1.1 : .02) && gap < cg) { cg = gap; block = e.o; } if (block === e.o) cap(gap - (on && e.still ? 3.4 : 2), 0, 'person');      // somebody who stands there: far enough off to get round them
       continue;
     }
+    if (!e.post && Math.abs(e.o.v || 0) < 1.5 && gap < 34 && gap > -1.5 && isTall(e.o)) { const m = side + hw - tr.d.mirrorWidth / 2; if (m < .22) cap(gap - 3, m < .06 ? .7 : 1.8, 'squeeze'); }      // as tall as a mirror and standing that close: slow down in good time, the look at the swept path reaches only 6 m
     if (e.v < -1 && side < .25 && tr.avoid.some(a => a.a > s - 4)) { const a = tr.avoid.find(a => a.a > s - 4); cap(a.a - s - front - 7, 0, 'oncoming'); continue; }
-    if (e.fixed && gap < 32 && gap > -1 && Math.abs(e.off - (o.off || 0)) - e.ho - hw < (e.post ? .02 : .15)) cap(gap - 1.2, gap < 5 ? .9 : 2.5, 'blocked');   // not round it yet: ease up
-    if (side < (e.post ? 0 : /cycl|moped/.test(e.o.kind || '') ? e.v > .4 ? .45 : .22 : .12) && !(e.fixed && tr.avoid.length && side > -.05)) { cap(gap - 2.4 - (e.v > 1 ? .5 * e.v : 0), Math.max(0, e.v), e.v < .3 ? 'blocked' : 'follow'); const n = firm(sim.v, Math.max(0, e.v), gap - 1.7); if (n > hard) hard = n; }
+    if (e.told && side < .3 && gap > -1) cap(gap - 7, 0, 'blocked');      // far enough off to pull out once the way is free
+    if (e.fixed && gap < 32 && gap > -1 && Math.abs(e.off - (e.post ? lane + ((o.off || 0) - tr.shift(s)) * Math.max(.2, 1 - gap / 9) : o.off || 0)) - e.ho - hw < (e.post ? .02 : .15)) cap(gap - 1.2, gap < 5 ? .9 : 2.5, 'blocked');   // not round it yet: ease up
+    if (side < (e.post ? 0 : /cycl|moped/.test(e.o.kind || '') ? e.v > .4 ? .45 : .22 : .12) && !(e.fixed && tr.avoid.length && side > -.05)) { cap(gap - 2.4 - (e.v > 1 ? .5 * e.v : 0), Math.max(0, e.v), e.v < .3 ? 'blocked' : 'follow'); const n = firm(sim.v, Math.max(0, e.v), gap - 1.7); if (n > hard) hard = n;
+      const short = 2.4 + .5 * e.v - gap; if (e.v > 1 && short > .5) { cap(0, Math.max(0, e.v - Math.min(2.5, .6 * short)), 'follow'); if (gap < 1.5 && sim.v > e.v - 1) hard = Math.max(hard, 2.2); } }      // somebody has just pulled in: drop back, not only keep up with them
+    else if (!e.still && !e.post && e.v > .25 && e.v < 14 && gap < 26 && e.s > s + 1) {      // moving off, or over, into our lane: let them in. How soon are they in our way, at the rate they come across?
+      const to = (e.o.v || 0) * Math.sin(e.o.h - tr.line.smoothHeading(e.s)) * (e.off > lane ? -1 : 1); if (to > .2 && side - .3 < to * Math.min(3, .8 + Math.max(0, gap) / Math.max(1, sim.v - e.v))) { cap(gap - 2.4 - .5 * e.v, Math.max(0, e.v - (gap < 1 ? 1.8 : 0)), 'follow'); const n = Math.max(gap < 1 && sim.v > e.v - 1 ? 2.5 : 0, firm(sim.v, e.v, gap - 1)); if (n > hard) hard = n; } }
     else if (e.still && !e.fixed && !e.post && side < .6 && Math.cos((e.o.h || 0) - tr.line.smoothHeading(e.s)) > .5) cap(gap - 1.5, 3.5, 'blocked');      // round a car that stands in our lane: slowly enough to stop if it doesn't work out
   }
-  return { v, why, a: -Math.max(slow, hard), person: why === 'person' ? block : null };
+  return { v, why, who, a: -Math.max(slow, hard), person: why === 'person' ? block : null };
 }
 const solve = (f, y) => { let lo = 0, hi = 1; for (let i = 0; i < 11; i++) { const m = (lo + hi) / 2; f(m) < y ? lo = m : hi = m; } return hi; };
 /* pedals for an acceleration demand */

@@ -67,7 +67,7 @@ export function busPose(D, s, off, b, o) {
   const f = D.at(Math.min(D.length, s + 2.9), V3), fx = f.x, fy = f.y, g = D.at(Math.max(0, s - 2.9), V3), h = Math.atan2(fy - g.y, fx - g.x), mid = b.mid || 0, c = Math.cos(h), q = Math.sin(h);
   o.x = (fx + g.x) / 2 + c * mid - q * off; o.y = (fy + g.y) / 2 + q * mid + c * off; o.h = h; o.len = b.len; o.wid = b.wid; o.s = s; return o;
 }
-const V3 = {}, V4 = {}, SA = {}, SB = {}, PR = {};
+const V3 = {}, V4 = {}, SA = {}, SB = {}, PR = {}, PO = {};
 const inRect = (r, x, y, m) => { const dx = x - r.x, dy = y - r.y, c = r.c, s = r.q; return Math.abs(dx * c + dy * s) < r.len / 2 + m && Math.abs(-dx * s + dy * c) < r.wid / 2 + m; };
 
 /* Lights in bends so tight that the bus needs the other lane: how far before the signal cars stop, by lane: [m, x, y of the signal]. From the ground the bus really sweeps, not from its route line, as its body turns in later (tools/cars_setback.mjs):
@@ -97,7 +97,7 @@ export class Sim {
 
   /* may v enter turn lane t now? eta: seconds until it gets there */
   free(v, t, eta, dist) {
-    const N = this.net.lanes, mine = v.claim; let run = 0;
+    if (v.after > this.time) { v.why = 'claim'; return false; } const N = this.net.lanes, mine = v.claim; let run = 0;
     const begs = v.wait > 9;
     for (const id of conf(t, this.net)) {
       const c = N.get(id); if (!c) continue; const cl = this.claims.get(id);
@@ -132,7 +132,7 @@ export class Sim {
   }
   /* everything the bus's body will cover in the next few seconds, as a row of rectangles with the time it gets there */
   plan() {
-    const b = this.bus, D = this.env.route, out = this.sweep = []; if (!b || b.atStop && b.v < .3 || b.idle > 7 && !b.pullOut) return; const v0 = Math.max(0, b.v), go = Math.max(v0, 2.2), look = clamp(16 + v0 * 4.2, 20, 48);
+    const b = this.bus, D = this.env.route, out = this.sweep = []; if (!b || b.atStop && b.v < .3 || b.idle > 7 && !b.pullOut) return; const v0 = Math.max(0, b.v), go = Math.max(v0, 2.2), look = clamp(26 + v0 * 4.2, 34, 54);
     const add = (o, d) => { o.d = d; o.t = v0 > 2.2 ? d / v0 : d < 1 ? 0 : d / (v0 * .5 + go * .5); o.c = Math.cos(o.h); o.q = Math.sin(o.h); o.len = b.len; o.wid = b.wid; out.push(o); };
     let on = false; if (D) { const n = D.nearest(b.rx ?? b.x, b.ry ?? b.y, b.s, 40); on = Math.abs(n.off) < 4.5 && Math.cos(D.smoothHeading(n.s) - b.h) > .75;
       if (on) { let end = look; for (const v of this.v) { if ((v.x - b.x) ** 2 + (v.y - b.y) ** 2 > 2500 || v.v > 1 || Math.cos(v.h - b.h) < .3) continue; const m = D.nearest(v.x, v.y, n.s + 20, 32); if (Math.abs(m.off - n.off) < 1.7 && m.s > n.s && Math.cos(v.h - D.smoothHeading(m.s)) > .7) end = Math.min(end, Math.max(0, m.s - v.len / 2 - n.s - b.len / 2)); } const g = this.env.busStop ? this.env.busStop(n.s) : 1e9; end = Math.min(end, Math.max(0, g)); for (let d = 0; d <= end; d += 1.6) add(busPose(D, n.s + d, n.off * Math.exp(-d / 12), b, {}), d); } }
@@ -141,27 +141,47 @@ export class Sim {
   }
   /* how far along its path may v go before it is in the bus's way? 1e9 = all clear */
   yieldTo(v, pts, n) {
-    v.inWay = 0; const b = this.bus, sw = this.sweep; if (!b || !sw.length || v.thin > this.time && b.v < .3) return 1e9; if (v.finish) { if (v.shift && b.v < 1) return 1e9; if (!v.shift) v.finish = false; }      // finishing the overtaking beside a bus that stands and waits for us
+    v.inWay = 0; const b = this.bus, sw = this.sweep; if (!b || !sw.length || v.fav > this.time && b.v < 1 || v.thin > this.time && b.v < .3) return 1e9; if (v.finish) { if (v.shift && b.v < 1) return 1e9; if (!v.shift) v.finish = false; }      // finishing the overtaking beside a bus that stands and waits for us
     const bx = b.x - v.x, by = b.y - v.y; if (bx * bx + by * by > 4900) return 1e9;
     const c = Math.cos(v.h), s = Math.sin(v.h), nose = v.len / 2, bc = Math.cos(b.h), bs = Math.sin(b.h), fwd = -(bx * bc + by * bs), side = Math.abs(bx * bs - by * bc), same = Math.cos(v.h - b.h);
     if (same > .6 && fwd < -b.len / 2 + 1 && side < 6) return 1e9;                             // behind it: ordinary following
+    if (same > .6 && b.v < 2.5 && side < 5 && fwd - v.len / 2 > b.len / 2 - .6) return 1e9; if (same > .6 && side < 5 && v.v > b.v - 1.5 && fwd - v.len / 2 - b.len / 2 > 2 + .6 * b.v) return 1e9;      // past its nose already: it is behind us now, so on we go. So too when well ahead and no slower: braking there only got us wedged beside it
     let inNow = null; for (const r of sw) if ((r.x - v.x) ** 2 + (r.y - v.y) ** 2 < 90 && sat(v, r, SA).d > -.12) { inNow = r; break; }
     if (inNow) { const a = Math.cos(v.h - inNow.h); v.inWay = a < -.3 ? 2 : 1; if (a > .5) return 1e9;
       if (a >= -.3) {                                                  // our nose is in its path, crossways. Out the other side if there is time; if not, and it is only the nose, stay: it used to drive on in front of the bus
         if (b.v > .1) { let t0 = 1e9, deep = 0, out = 0; for (const r of sw) { if ((r.x - v.x) ** 2 + (r.y - v.y) ** 2 < 90) { const z = sat(v, r, SA).d; if (z > -.12) { t0 = Math.min(t0, r.t); deep = Math.max(deep, z); } } for (let j = 0; j < n; j++) if (pts[3 * j + 2] > out && (r.x - pts[3 * j]) ** 2 + (r.y - pts[3 * j + 1]) ** 2 < 60 && inRect(r, pts[3 * j], pts[3 * j + 1], v.wid / 2 + .38)) out = pts[3 * j + 2]; }
           if (deep < 1.3 && t0 < (out + nose) / Math.max(v.v + 1, 3) + 1.5) { v.poke = this.time; v.deep = deep; return 0; } }
-        return 1e9; } }
+        return 1e9; }
+      if (this.outOf(v, pts, n, b)) return 1e9; }
     let q0 = -1, q1 = 0, tb = 1e9, along = 0; const m = v.wid / 2 + (v.two === 1 ? .55 : .38);
     for (let j = 0; j < n; j++) { const x = pts[3 * j], y = pts[3 * j + 1], q = pts[3 * j + 2]; let h = false; for (const r of sw) { if ((r.x - x) ** 2 + (r.y - y) ** 2 > 60 || !inRect(r, x, y, m)) continue; h = true; tb = Math.min(tb, r.t); if (q0 < 0) { const i = j < n - 1 ? j : j - 1; along = Math.cos(Math.atan2(pts[3 * i + 4] - pts[3 * i + 1], pts[3 * i + 3] - pts[3 * i]) - r.h); } break; } if (h) { if (q0 < 0) q0 = q; q1 = q; } else if (q0 >= 0) break; }
     if (q0 < 0) return 1e9; const D = q0 - nose, vv = Math.max(v.v, 1.2), tIn = Math.max(0, D) / vv, tOut = (Math.max(0, q1 + nose)) / Math.max(v.v + 1, 3);
-    if (along > .5 ? tb > tIn + 3.2 && (v.v > b.v - 1 || tb > tIn + 6) : tb > tOut + (along < -.3 ? 2.6 : 2)) return 1e9;
+    const full = along <= .5 && !inNow && v.lead && v.lead !== b && v.lead.lane && v.lead.v < 2.2 && v.gap < q1 + nose + 1.5;      // no room to get out the other side behind the one in front
+    if (!full && (along > .5 ? tb > tIn + 3.2 && (v.v > b.v - 1 || tb > tIn + 6) : tb > tOut + (along < -.3 ? 2.6 : 2))) return 1e9;
     if (inNow && along < -.3) return Math.max(0, D); return D - (along < -.5 ? 3 : along > .5 ? .6 : 1.2);
+  }
+  /* the bus has stopped and waits, a car in front of it waits for the bus: after a moment the nearest one goes, one at a time, as if waved across */
+  wave(b, dt) {
+    if (!b || b.atStop || b.pullOut || b.v > .8) { this.bst = 0; return; } if (b.v < .35) this.bst = (this.bst || 0) + dt; if (!(this.bst > 1.5) || this.waved > this.time) return;
+    const c = Math.cos(b.h), s = Math.sin(b.h); let best = null, bd = 1e9; for (const v of this.v) { const dx = v.x - b.x, dy = v.y - b.y; if (dx * dx + dy * dy > 230 || !v.yielding || v.v > .3 || v.still < .4 || v.two || v.phys || v.fav > this.time - 6 || dx * c + dy * s < 1 || Math.cos(v.h - b.h) < -.6 || v.lead && v.gap < 4) continue; if (v.yd < bd) { bd = v.yd; best = v; } }
+    if (best) { best.fav = this.time + 5; this.waved = this.time + 3; this.stats.waved = (this.stats.waved || 0) + 1; }
+  }
+  /* bodies that overlap, at any speed: a collision is only reported from .5 m/s, a touch at a standstill went unseen */
+  touching(b) {
+    for (const v of this.hash.near(b.x, b.y, 12, _n2)) { const d = sat(v, b, SA).d; if (d > .03 && !v.tb && !v.dead) { v.tb = true; this.stats.touch = (this.stats.touch || 0) + 1; this.env.emit('traffic:touch', { id: v.id, kind: v.kind, deep: d, v: v.v, busV: b.v, s: b.s, x: v.x, y: v.y, lane: v.lane && v.lane.id }); } else if (d < -.1) v.tb = false; }
+  }
+  /* already turned in and coming towards the bus with a flank still over its line: does simply driving on clear it? Stopping there would leave both standing */
+  outOf(v, pts, n, b) {
+    const deep = (x, y, h) => { PO.x = x; PO.y = y; PO.h = h; PO.len = v.len; PO.wid = v.wid; let d = -9; for (const r of this.sweep) if ((r.x - x) ** 2 + (r.y - y) ** 2 < 90) { const z = sat(PO, r, SA).d; if (z > d) d = z; } return d; };
+    const d0 = deep(v.x, v.y, v.h);
+    for (let j = 1; j < n - 1; j++) { const q = pts[3 * j + 2]; if (q < .8) continue; if (q > 9) break; const d = deep(pts[3 * j], pts[3 * j + 1], Math.atan2(pts[3 * j + 4] - pts[3 * j + 1], pts[3 * j + 3] - pts[3 * j])); if (d > d0 + .1) return false; if (d < -.12) return true; }
+    return false;
   }
   update(dt, focus, hour = 12) {
     this.time += dt; const S = this; this.byLane.clear(); this.hash.clear(); this.busPts = this.env.busAhead() || [];
     for (const v of this.v) { this.hash.add(v); let a = this.byLane.get(v.lane); if (!a) this.byLane.set(v.lane, a = []); a.push(v); }
     const bus = this.bus = this.env.bus(); this.people = this.env.people ? this.env.people(focus.x, focus.y, 90) : [];
-    this.plan();
+    this.plan(); this.wave(bus, dt); if (bus && this.tick % 6 === 0) this.touching(bus);
     for (const [k, t] of this.begs) if (t < this.time) this.begs.delete(k);
     for (let i = this.v.length - 1; i >= 0; i--) { const v = this.v[i]; if (v.phys) continue; if (v.hold) { this.held(v, dt); continue; }
       // decisions are taken a few times a second, movement every frame
@@ -232,23 +252,23 @@ export class Sim {
         if (gap < leadGap) { leadGap = gap; lead = o; } follow(gap, Math.max(0, vo), o.keep && al > .5 ? o.keep : o.person ? 2.2 : v.shift && v.shift.o === o ? .5 : o === bus ? (bus.atStop ? 6 : 2.8) : o.hz || o.block ? 6 : 1.8 + (v.id.charCodeAt(1) % 5) * .15); 
       }
     }
-    const yd = this.yieldTo(v, pts, n); if (yd < 1e8) { v.yielding = 1; if (yd < .4) { acc = Math.min(acc, v.v > .3 ? -5.5 : -1); } else follow(yd, 0, .3, .5); why = why || 'yield'; if (v.shift && v.shift.o !== bus) { v.shift = null; v.latT = v.bias; } } else v.yielding = 0;
+    const yd = v.yd = this.yieldTo(v, pts, n); if (yd < 1e8) { v.yielding = 1; if (yd < .4) { acc = Math.min(acc, v.v > .3 ? -5.5 : -1); } else follow(yd, 0, .3, .5); why = why || 'yield'; if (v.shift && v.shift.o !== bus) { v.shift = null; v.latT = v.bias; } } else v.yielding = 0;
     if (v.inWay === 2) this.giveRoom(v, dt); else if (v.inWay === 0 && v.gr) { v.gr = 0; if (!v.tk && !v.shift && !v.sq) v.latT = v.bias; }
     if (v.two === 1 && bus) this.hugKerb(v, bus, dt, a => { if (a < acc) acc = a; });
     if (v.shift && v.shift.o === bus && bus.v > .4) { const c = Math.cos(bus.h), s = Math.sin(bus.h), f = (v.x - bus.x) * c + (v.y - bus.y) * s; if (f < bus.len / 2 + v.len / 2 && v.v < bus.v + 4 && !(bus.v < 5 && this.alongside(v, bus) > 0 && this.wayPast(v, bus))) { const w = Math.max(0, bus.v - 3.5); if (v.v > w) acc = Math.min(acc, -3); why = why || 'dropback'; } }
     this.sides(v); v.beside = v.latT - v.lat > .4 && this.beside(v, objs); v.lead = lead; v.gap = leadGap; this.tuck(v, lead, leadGap, dt);
     if (lead && leadGap < 8 && !why) why = 'lead';
-    if (v.back && !v.rev) v.back = false; if (bus && bus.v <= .1 && !bus.atStop && v.still > 2 && v.poke > this.time - 8 && !v.two) { v.poke = 0; v.back = true; const need = v.deep + .6; if (this.behind(v, need) > need - .2) { v.rev = need; v.still = 0; this.stats.drew = (this.stats.drew || 0) + 1; } else v.back = false; }      // the bus has stopped for our nose: draw it back in
+    if (v.back && !v.rev) v.back = false; if (bus && bus.v <= .1 && !bus.atStop && v.still > 2 && !(v.fav > this.time) && v.poke > this.time - 8 && !v.two) { v.poke = 0; v.back = true; const need = v.deep + .6; if (this.behind(v, need) > need - .2) { v.rev = need; v.still = 0; this.stats.drew = (this.stats.drew || 0) + 1; } else v.back = false; }      // the bus has stopped for our nose: draw it back in
     if (lead === bus && bus && v.still > 3 && bus.v < .1 && !bus.atStop && Math.abs(Math.cos(v.h - bus.h)) < .5 || v.thin > this.time && bus && bus.v < .3 && (bus.x - v.x) ** 2 + (bus.y - v.y) ** 2 < 130) v.thin = this.time + 4;      // half across in front of a bus that has stopped for us: on past it, close if need be
     this.passing(v, lead, leadGap, dt, bus, why);
     // ---- courtesy to a stag party of one: nobody sits for ever
-    v.still = v.v < .25 ? v.still + dt : 0; v.reason = why; v.stuck = v.still && why !== 'red' && !(lead && lead.stuck === 0) ? (v.stuck || 0) + dt : 0; if (v.still > 6 && why !== 'red') this.unjam(v, lead, dt, why); else if (v.still === 0 && v.ghost && (++v.gt > 90)) v.ghost = null;
+    v.still = v.v < .25 ? v.still + dt : 0; v.reason = why; v.stuck = v.still && why !== 'red' && !(lead && lead.stuck === 0) ? (v.stuck || 0) + dt : 0; if (v.still > 6 && why !== 'red') this.unjam(v, lead, dt, why); else if (v.still === 0 && v.ghost && (++v.gt > 90) && !(v.gs && !v.ghost.dead && sat(v, v.ghost, SA).d > -.15)) { v.ghost = null; v.gs = false; } if (v.gs && v.ghost && v.v > 1.2) { v.v = 1.2; v.a = Math.min(v.a, 0); }
     if (v.still > 7 && lead && lead.id === 'bus' && !v.honked && this.R() < dt * .02) { v.honked = true; this.env.emit('honk', { x: v.x, y: v.y, id: v.id }); }
     // ---- move
     acc = clamp(acc, -6.5, 3); v.a = damp(v.a, acc, acc < v.a ? 12 : 5, dt); if (v.v < .3 && acc < .05) { v.v = Math.max(0, v.v - 2 * dt); if (v.v < .06) v.v = 0; v.a = Math.min(v.a, 0); } else v.v = Math.max(0, v.v + v.a * dt);
     v.brake = v.a < -.55 || v.v < .15 && v.still < 25; this.move(v, v.v * (dt - v.lazy), dt - v.lazy);
   }
-  aim(v) { const hi = v.hi ?? 2, lo = v.shift ? -9 : v.lo ?? -9; if (v.beside || !v.shift && !v.two && this.bus && v.latT > v.lat && this.alongside(v, this.bus) > 0) return Math.min(v.lat, hi); return lo > hi ? (lo + hi) / 2 : clamp(v.latT, lo, hi); }
+  aim(v) { const hi = v.hi ?? 2, lo = v.shift ? -9 : v.lo ?? -9; const w = lo > hi ? (lo + hi) / 2 : clamp(v.latT, lo, hi); return v.beside || w > v.lat && !v.two && this.bus && this.alongside(v, this.bus) > 0 ? Math.min(v.lat, hi) : w; }      // level with the bus nobody moves over towards it, whatever the reason
   beside(v, objs) {                                                    // is somebody in the way of moving back in?
     const c = Math.cos(v.h), s = Math.sin(v.h); for (const o of objs) { if (o === v || Math.cos(o.h - v.h) < .5 && !o.person) continue; const dx = o.x - v.x, dy = o.y - v.y, f = dx * c + dy * s, l = -dx * s + dy * c; if (l > .3 && l < (o.wid + v.wid) / 2 + v.latT - v.lat && Math.abs(f) < (o.len + v.len) / 2 + (o.id === 'bus' ? 2 + o.v : 1)) return true; } return false;
   }
@@ -260,7 +280,8 @@ export class Sim {
   /* pull out round something that is not going to move: a bus at its stop, a hazard-lit car, a slow cyclist */
   passing(v, lead, gap, dt, bus, why) {
     // left standing half beside the bus, each waiting for the other: with the road clear all the way past, finish the overtaking; if not, and there is room behind, back out and let the bus go
-    if (v.finish && !v.shift) v.finish = false; if (v.out && this.alongside(v, bus) < 0) { v.out = false; v.latT = v.bias; }
+    if (v.finish && !v.shift) v.finish = false; if (v.finish && v.v < .1 && v.still > 2.5 && !v.rev && bus && bus.v < .2 && this.behind(v, 3) > 1.8) { v.rev = 1.6; v.still = 0; v.latT = Math.min(v.latT, v.lat - .3); this.stats.nudged = (this.stats.nudged || 0) + 1; return; }      // wedged against its flank: back a little, straighten, on
+    if (v.out && this.alongside(v, bus) < 0) { v.out = false; v.latT = v.bias; }
     if (bus && !v.two && v.v < .3 && bus.v < .2 && (!bus.atStop || bus.pullOut) && v.still > 3 && (bus.idle || 0) > 3 && !v.finish && (lead === bus || !lead || why === 'dropback' || why === 'yield')) { const a = this.alongside(v, bus);
       if (a > 0) { if (this.wayPast(v, bus)) { v.latT = Math.min(v.lat, this.offAt(v, bus) - bus.wid / 2 - v.wid / 2 - .6); v.shift = { o: bus, t: 0 }; v.look = 0; v.finish = true; this.stats.finished = (this.stats.finished || 0) + 1; return; }
         if (v.still > 4 && a < 1.3) { const need = a * bus.len + 2.5; if (this.behind(v, need) > need - .5 && this.backOff(v, need)) { v.shift = null; v.latT = v.lat; v.out = true; this.stats.backed = (this.stats.backed || 0) + 1; return; } } } }
@@ -324,9 +345,18 @@ export class Sim {
     for (const o of this.people || _none) { const dx = o.x - v.x, dy = o.y - v.y, f = -(dx * c + dy * s); if (f > 0 && f < 12 && Math.abs(-dx * s + dy * c) < 2) return 0; } return free;
   }
   backOff(v, most = 9) { if (v.rev || v.lane.kind !== 'road' || v.s < 6 || v.revs > 2) return false; const free = this.behind(v, most); if (free < 3) return false; v.rev = free; v.revs = (v.revs || 0) + 1; v.still = 0; return true; }
+  inFront(v) { const b = this.bus; if (!b) return false; const dx = v.x - b.x, dy = v.y - b.y, c = Math.cos(b.h), s = Math.sin(b.h), f = dx * c + dy * s; return f > 0 && f < 25 && Math.abs(dy * c - dx * s) < 6; }
+  /* one stands in the junction and cannot get on for o, and o waits for that very junction (or both wait for the same few metres): after a long wait o goes back a little, or if it has no room v goes past it at walking pace. Never one that queues ahead on v's own way */
+  knot(v, lead, why) {
+    if (v.lane.kind !== 'turn' || v.two || v.ghost && why !== 'claim' || v.rev || v.phys || v.still < 45 || why && why !== 'lead' && why !== 'claim' && why !== 'behind') return false; let o = lead;
+    if (why === 'claim' || !o) { o = v.by && !v.by.dead && Math.hypot(v.by.x - v.x, v.by.y - v.y) < 9 ? v.by : null; const t = v.path.find(l => l.kind === 'turn' && !(v.claim && v.claim.includes(l))); if (t && why === 'claim') for (const id of conf(t, this.net)) for (const q of this.claims.get(id) || _none) if (q !== v && q.still > 45 && Math.hypot(q.x - v.x, q.y - v.y) < 16) o = q; }
+    if (!o || !o.lane || o.id === 'bus' || o.two || o.phys || o.hold || o.block || o.rev || o.still < 45 || o.lane === v.lane || v.path.includes(o.lane) || o.reason && o.reason !== 'claim' && o.reason !== 'red' && o.reason !== 'lead' && o.reason !== 'behind') return false; for (let q = o, n = 0; q && n++ < 12; q = q.lead) if (q.id === 'bus' || q.person) return false;
+    const S = this.stats; S.knots = (S.knots || 0) + 1; this.drop(o); o.after = this.time + 9; o.back = true; const room = this.behind(o, 7); if (room > 3) { o.rev = room; o.still = 0; S.reversed++; } else { o.back = false; v.ghost = o; v.gs = true; v.gt = 0; S.resolved++; S.ghosted++; } return true;
+  }
   unjam(v, lead, dt, why) {
-    const S = this.stats;
+    const S = this.stats; if (this.knot(v, lead, why)) return;
     if (lead && lead.lead === v && !v.ghost && !v.rev && !lead.rev && lead.still > 4) { v.tk = lead.tk = null; if (this.backOff(v)) { S.reversed++; return; } if (this.env.hidden(v) || v.id > lead.id && v.still > 40) { v.ghost = lead; v.gt = 0; S.resolved++; S.ghosted++; } return; }           // nose to nose, or each in the other's way
+    if (lead && lead.by === v && !lead.reason && !lead.lead && lead.lane && !lead.ghost && !v.rev && !lead.rev && lead.still > 8 && v.still > 8 && lead.v < .1) { if (this.backOff(v)) { S.reversed++; return; } if (!v.two && !lead.two && Math.min(v.still, lead.still) > (this.inFront(v) ? 21 : 15)) { lead.ghost = v; lead.gs = true; lead.gt = 0; S.resolved++; S.ghosted++; return; } }           // one follows the other, and that one is stuck against its corner: the one in front goes, at walking pace, later if the bus stands right behind
     if (v.still > 20 && lead && lead.parked && !lead.alarmed && !v.ghost) { v.ghost = lead; v.gt = 0; S.resolved++; return; }
     if (why === 'claim' && v.still > 25) { const t = v.path.find(l => l.kind === 'turn' && !(v.claim && v.claim.includes(l))); if (t) { for (const id of conf(t, this.net)) { const c = this.claims.get(id); if (c) for (const o of c) if (o.still > 15 && o.v < .1 && o.lane !== this.net.lanes.get(id)) this.drop(o); } } }
     if (v.still > 32 && lead && lead.id !== 'bus' && !lead.person && !lead.block && !lead.hold) { let r = lead, n = 0; while (r && r.lead && n++ < 30 && r !== v) r = r.lead; const legit = r && (r.reason === 'red' || r.id === 'bus' || r.reason === 'zebra' || r.person || r.block || r.hold); if (!legit) { if (this.env.hidden(v)) { S.resolved++; v.gone = true; } else if (v.still > 45 && r === v && !v.ghost) { v.ghost = lead; v.gt = 0; S.resolved++; } } }

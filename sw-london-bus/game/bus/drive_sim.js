@@ -2,7 +2,9 @@
 // Reference point: on the ground midway along the wheelbase. Heading anticlockwise from east. Left is positive for steer, yaw and lateral g.
 // pitch > 0 = nose up (three rotation.z), roll > 0 = leaning to the right / offside (three rotation.x).
 import { clamp, wrapAngle } from '../core/geo.js';
-export const DIMS = { length: 10.4, width: 2.52, height: 3.2, wheelbase: 5.35, frontOverhang: 2.65, rearOverhang: 2.4, track: 2.1 };
+/* the bus as built (assets/bus/bus.json, which wins if it differs; tools/drive_test.mjs stops if it does). Shared by the driving and the traffic. mirrorX: glass ahead of the reference point, mirrorWidth: from tip to tip; mirrors only meet what is as tall as TALL */
+export const DIMS = { length: 10.8, width: 2.55, height: 3.2, wheelbase: 5.6, frontOverhang: 2.65, rearOverhang: 2.55, track: 2.12, mirrorWidth: 3.05, mirrorX: 5.78 };
+export const TALL = /van|lorry|truck|tipper|delivery|bus|lamp|post|pole|sign|tree|wall|shelter/, isTall = o => TALL.test(o.kind || '') && !(o.hgt < 2);
 export const G = 9.81, MPH = .44704, H = 1 / 60;
 export const DMAX = .73;                                            // 42 degrees at the front axle: 21 m kerb to kerb circle
 const RATIO = [0, 700, 395, 262, 188, 139, 106], F0 = 27500, P0 = 178000, ALAT = 3.1, REV = 5 * MPH;                         // 5 mph backwards

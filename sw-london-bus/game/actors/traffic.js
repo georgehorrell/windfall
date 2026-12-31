@@ -17,14 +17,14 @@ export async function create(ctx) {
   dims.bus = { len: 10.9, wid: 2.55, ht: 4.3, wb: 5.6, R: .48, mid: 0 };
   const height = ctx.data.height, B = ctx.state.bus, net = () => ctx.mods.net, tier = () => clamp(ctx.quality.tier | 0, 0, 2);
   const ground = (x, y) => { const g = ctx.mods.ground; if (g && g.surface) { const s = g.surface(x, y); if (s && s.kind === 'deck') return s.z; } return height(x, y); };
-  const blocks = new Set(), statics = new Hash(), scripted = new Set(), cells = new Map(); let sim = null, route = null, busOb = null, busT = 0, parkedNear = [], seed = 1;
+  const blocks = new Set(), statics = new Hash(), scripted = new Set(), cells = new Map(); let sim = null, route = null, busOb = null, busT = 0, stopX = 1e9, stopY = 0, parkedNear = [], seed = 1;
 
   // ---- the player's bus as others see it
   const busBox = { id: 'bus', kind: 'bus', x: 0, y: 0, h: 0, len: 10.9, wid: 2.55, v: 0, parked: false };
   function busState(dt) {
     const d = ctx.mods.bus && ctx.mods.bus.dims, L = busBox.len = d && d.length || 10.9, fo = L / 2 - (d ? (d.wheelbase || 5.8) / 2 + (d.frontOverhang || 2.6) : 5.4) ; busBox.wid = d && d.width || 2.55;
     const off = -fo; busBox.mid = off; busBox.rx = B.x; busBox.ry = B.y; busBox.s = B.s; busBox.lock = B.lock || 0; busBox.idle = Math.abs(B.v) < .3 ? busT : 0; busBox.h = B.h; busBox.x = B.x + Math.cos(B.h) * off; busBox.y = B.y + Math.sin(B.h) * off; busBox.v = B.v;
-    busT = Math.abs(B.v) < .3 ? busT + dt : 0; busBox.atStop = B.doors > .05 || B.ind === 1 || B.handbrake || busT > 9; busBox.pullOut = B.ind === -1 && B.v < 2.5 && B.doors < .5; busOb = busBox;
+    busT = Math.abs(B.v) < .3 ? busT + dt : 0; busBox.atStop = B.doors > .05 || B.ind === 1 || B.handbrake || busT > 9; if (Math.abs(B.v) < .3 && (B.doors > .05 || B.ind === 1)) { stopX = B.x; stopY = B.y; } busBox.pullOut = B.ind === -1 && B.v < 2.5 && B.doors < .5 && (B.x - stopX) ** 2 + (B.y - stopY) ** 2 < 225; busOb = busBox;      // pulling out only where it has just stood: indicating right to turn is no pulling out, and made everybody wait for good
   }
   const ahead = []; function busAhead() {                              // where the bus will be, for people judging gaps
     ahead.length = 0; const c = Math.cos(B.h), s = Math.sin(B.h); for (let u = -5; u <= 5.4; u += 2.4) ahead.push({ x: B.x + c * u, y: B.y + s * u, t: 0 }); const r = route && ctx.data.routes[route]; if (B.v < .6) return ahead;

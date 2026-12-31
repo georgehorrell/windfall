@@ -2,8 +2,8 @@
    (sim.vs, sim.wk), a short crush for things that do not move, and positions put right without ever adding speed. No three.js here: tools/drive_test.mjs runs it.
    Obstacles: {x, y, h, len, wid, v, kind, mass?, hit?(e), push?(dx, dy, x, y) -> overlap not taken}. No mass, or no hit and push: it does not move. */
 import { clamp } from '../core/geo.js';
-import { overlap, H } from './drive_sim.js';
-const REST = .15, MU = .35, SLOP = .004, G = 9.81, TALL = /van|lorry|truck|tipper|delivery|bus|lamp|post|pole|sign|tree|wall|shelter/;
+import { overlap, isTall, H } from './drive_sim.js';
+const REST = .15, MU = .35, SLOP = .004, G = 9.81;
 const crushOf = v => Math.min(.42, .05 + .04 * v), LEFT = .02, SPREAD = 6;       // how far things give way at v m/s; all but LEFT springs back; a blow lasts SPREAD steps
 export function createImpact({ sim, emit, now, person, width, length, mid, front }) {
   const touch = new Map(), me = { x: 0, y: 0, h: 0, len: length, wid: width }, mir = { x: 0, y: 0, h: 0, len: .22, wid: .28 }, box = {}, clip = new Map(); let scr = null, wallT = -9, share = 1; const pend = [];
@@ -87,8 +87,8 @@ export function createImpact({ sim, emit, now, person, width, length, mid, front
   }
   /* the mirror arms stick out ahead of the body, at the height of a van's roof */
   function mirrors(o, key, t) {
-    if (Math.abs(sim.v) < .6 || !TALL.test(o.kind || '') || o.hgt < 2 || clip.get(key) > t) return; const c = Math.cos(sim.h), s = Math.sin(sim.h);
-    for (const l of [1, -1]) { const f = front + .06, w = l * (width / 2 + .12); mir.x = sim.x + c * f - s * w; mir.y = sim.y + s * f + c * w; mir.h = sim.h; if (!overlap(mir, box)) continue; velAt(mir.x, mir.y, A); velOf(o, mir.x, mir.y, B); const v = Math.hypot(A.x - B.x, A.y - B.y); if (v < .6 || Math.abs(o.v || 0) > .3 && !o.phys && Math.abs(sim.yaw) < .05) return; clip.set(key, t + 6); sim.vr = clamp(sim.vr + l * .02, -.42, .42);
+    if (Math.abs(sim.v) < .6 || !isTall(o) || clip.get(key) > t) return; const c = Math.cos(sim.h), s = Math.sin(sim.h);
+    for (const l of [1, -1]) { const f = sim.own ? sim.dims.mirrorX : front + .06, w = l * (sim.own ? sim.dims.mirrorWidth / 2 - mir.wid / 2 : width / 2 + .12); mir.x = sim.x + c * f - s * w; mir.y = sim.y + s * f + c * w; mir.h = sim.h; if (!overlap(mir, box)) continue; velAt(mir.x, mir.y, A); velOf(o, mir.x, mir.y, B); const v = Math.hypot(A.x - B.x, A.y - B.y); if (v < .6 || Math.abs(o.v || 0) > .3 && !o.phys && Math.abs(sim.yaw) < .05) return; clip.set(key, t + 6); sim.vr = clamp(sim.vr + l * .02, -.42, .42);
       emit('collision', { kind: 'mirror', speed: Math.min(v, 2), obstacle: o, x: mir.x, y: mir.y, z: sim.z + 2.4, nx: -s * l, ny: c * l, impulse: 60 + 12 * v, strength: .25, scrape: false, mirror: l > 0 ? 'L' : 'R' }); return; }
   }
   return api;

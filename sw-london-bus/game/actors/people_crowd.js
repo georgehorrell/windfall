@@ -181,13 +181,43 @@ export class Crowd {
     const k = Math.tan(b.lock || 0) / 5.35; let m = 9, side = w; for (let d = 0; d <= far; d += .5) { const a = k * d, U = u + 2.675, C = Math.cos(a), S = Math.sin(a), X = Math.abs(a) < 1e-4 ? d : S / k, Y = Math.abs(a) < 1e-4 ? 0 : (1 - C) / k, x = U - X, y = w - Y, f = x * C + y * S - 2.675, l = y * C - x * S; if (f > -5.2 && f < 5.5 && Math.abs(l) - 1.275 < m) { m = Math.abs(l) - 1.275; side = l; } }
     return [m, side];
   }
+  /* the ground the bus will cover in the next two seconds: [x, y, cos, sin, seconds] of its middle every half metre or so. On the autopilot along the route, where it follows it; by hand on the present lock. Once a frame */
+  course(b) {
+    const T = this.rt ||= {}, W = this.W, c = W.ctx; if (T.f === W.frame && T.f !== undefined && T.x === b.x) return T.P; T.f = W.frame; T.x = b.x; const v = Math.max(.6, Math.abs(b.v)), far = 2 + v * 1.8, n = Math.min(16, Math.ceil(far / .7)), P = T.P = [], A = c.mods.drive && c.mods.drive.auto; let l = null, m = null;
+    if (A && A.on) { const sh = c.state.shift, r = sh && (sh.route && sh.route.id || sh.route) || b.route, d = c.data.routes[r]; l = d && d.drive; if (l) { m = l.nearest(b.x, b.y, Number.isFinite(b.s) ? b.s : null, 40); if (Math.abs(m.off) > 2.5 || Math.abs(wrapAngle(l.smoothHeading(m.s) - b.h)) > .9) l = null; } }
+    const k = Math.tan(b.lock || 0) / 5.35, h0 = l ? wrapAngle(b.h - this.along(l, m.s)) : 0;
+    for (let i = 0; i <= n; i++) {
+      const d = far * i / n; let x, y, h; if (l) { const q = l.at(m.s + d), a = l.smoothHeading(m.s + d); x = q.x - Math.sin(a) * m.off; y = q.y + Math.cos(a) * m.off; h = this.along(l, m.s + d) + h0 * Math.max(0, 1 - d / 6); }
+      else { const a = k * d, X = Math.abs(a) < 1e-4 ? d : Math.sin(a) / k, Y = Math.abs(a) < 1e-4 ? 0 : (1 - Math.cos(a)) / k, C = Math.cos(b.h), S = Math.sin(b.h), rx = b.x - C * 2.675, ry = b.y - S * 2.675; h = b.h + a; x = rx + C * X - S * Y + Math.cos(h) * 2.675; y = ry + S * X + C * Y + Math.sin(h) * 2.675; }
+      P.push([x, y, Math.cos(h), Math.sin(h), d / v]);
+    } return P;
+  }
+  /* which way the body points at s: the wheels follow the line, the nose looks into the bend */
+  along(l, s) { const k = wrapAngle(l.smoothHeading(s + 2, 2) - l.smoothHeading(s - 2, 2)) / 4; return l.smoothHeading(s, 2.7) - Math.atan(2.7 * k); }
+  /* how near the bus comes in that time to somebody who goes (vx, vy) for at most `far` metres: 9 = never near. until: only so many seconds ahead */
+  near(P, x, y, vx = 0, vy = 0, far = 5, until = 9) { let m = 9; const sp = hyp(vx, vy) || 1; for (const q of P) { if (q[4] > until) break; const t = Math.min(q[4], far / sp), dx = x + vx * t - q[0], dy = y + vy * t - q[1], u = Math.abs(dx * q[2] + dy * q[3]) - 5.45, w = Math.abs(dy * q[2] - dx * q[3]) - 1.275, g = u > 0 && w > 0 ? hyp(u, w) : Math.max(u, w); if (g < m) m = g; } return m; }
+  /* how far to the left (+) of the middle of its way */
+  sideOf(P, x, y) { let m = 1e9, s = 0; for (const q of P) { const dx = x - q[0], dy = y - q[1], u = Math.abs(dx * q[2] + dy * q[3]); if (u < m) { m = u; s = dy * q[2] - dx * q[3]; } } return s; }
+  /* which way to make room, [x, y], or null to stay put. On the footway: along it or back from the kerb, never down into the road, unless that is all that is left. In the road: the shortest way out that the bus does not reach first, and no turning round halfway */
+  wayOut(p, b, P, sp, until) {
+    const W = this.W, wet = W.road(p.x, p.y), s0 = wet ? this.sideOf(P, p.x, p.y) : 0, stay = this.near(P, p.x, p.y, 0, 0, 5, until), go = road => { let best = null, top = Math.min(stay, .9) + .08; for (let i = 0; i < 16; i++) {
+      const a = i * .3927, X = Math.cos(a), Y = Math.sin(a); if (W.blocked(p.x + X * .4, p.y + Y * .4) || W.water(p.x + X * .4, p.y + Y * .4)) continue; if (!road && (W.road(p.x + X * .15, p.y + Y * .15) || W.road(p.x + X * .5, p.y + Y * .5) || W.road(p.x + X, p.y + Y))) continue;
+      let out = 9; if (wet) for (let d = .6; d < 6; d += .9) if (!W.road(p.x + X * d, p.y + Y * d)) { out = d; break; } const free = this.near(P, p.x, p.y, X * sp, Y * sp, wet ? Math.min(6, out + .5) : 2.5, until); let q = Math.min(free, .9); if (wet) { q += out < 9 ? .4 - out * .06 : 0; const r = Math.min(out, 3); if (Math.abs(s0) > .35 && this.sideOf(P, p.x + X * r, p.y + Y * r) * s0 < 0) q -= .55; } if (p.dodging > 0 && p.way !== undefined) q += .3 * Math.cos(a - p.way); if (q > top) { top = q; best = [X, Y, a, free]; }
+    } return best; };
+    let D = go(wet); if (!wet && stay < .1 && (!D || D[3] < .05)) { const E = go(true); if (E && E[3] > (D ? D[3] : stay) + .1) D = E; } if (D) p.way = D[2]; return D;
+  }
   dodge(p, dt, b) {
     if (p.fall) return this.tumble(p, dt); if (p.flee && Math.abs(b.v) < 1.5) return this.flee(p, dt, b);
-    const C = Math.cos(b.h), S = Math.sin(b.h), dx = p.x - b.x, dy = p.y - b.y, u = dx * C + dy * S, w0 = -dx * S + dy * C, g0 = Math.abs(w0) - 1.275, v = Math.abs(b.v), shut = Math.max(b.doors || 0, b.doorRear || 0) < .3; let w = u > 3 ? w0 - clamp(Math.tan(b.lock || 0) * Math.min(u, 16) ** 2 / 11.2, -6, 6) : w0, g = Math.abs(w) - 1.275; if ((v > .6 && b.v > 0 || v < .3 && shut) && Math.abs(b.lock || 0) > .08 && u > -4 && u < 14 && Math.abs(w0) < 9) { const q = this.sweep(u, w0, b, Math.min(9, 1 + v * 1.8)); if (q[0] < g) { g = q[0]; w = q[1]; } } p.aware = Math.max(0, (p.aware || 0) - dt);    // doors shut: about to pull away, so keep well back
-    const walks = p.role === 'cross' && p.cross && p.cross.on && u - 5.4 > 1.2 + v * .8 + v * v / 6;   // the bus is slowing for them: no need to jump
-    if (!walks && u > -7 && u < 7.5 + v * 1.8 && g < 1.05 && (v > .6 || g < (shut ? .95 : .22) && u < (shut ? 8 : 5.7) && u > -6.2)) {
-      const hot = g < .6 && v > .6 || g < .05 || p.role === 'cross' && p.cross && p.cross.on && g < .85, sg = (g0 < .3 && u < 6.5 ? w0 : w) >= 0 ? 1 : -1; let vo = hot ? 3.4 : 1.15, nx = -S * sg, ny = C * sg; if (this.W.blocked(p.x + nx * .4, p.y + ny * .4) || this.W.water(p.x + nx * .4, p.y + ny * .4)) { vo = hot && g < 0 ? 3.4 : 0; } p.x += nx * vo * dt; p.y += ny * vo * dt; if (g0 < .05 && u < 5.6 && u > -5.6) { p.x += nx * (.05 - g0) * Math.min(1, dt * 14); p.y += ny * (.05 - g0) * Math.min(1, dt * 14); }
-      const face = hot ? Math.atan2(ny, nx) : Math.atan2(-ny, -nx); p.h = wrapAngle(p.h + clamp(wrapAngle(face - p.h), -9 * dt, 9 * dt)); p.sp = hot ? 3 : vo ? -1.1 : 0; p.v = 0; p.dodging = .55; if (hot && !p.leap && g < .3) p.leap = .42; p.look = { x: 1, z: 0 }; p.aware = 1.6;
+    const C = Math.cos(b.h), S = Math.sin(b.h), dx = p.x - b.x, dy = p.y - b.y, u = dx * C + dy * S, w0 = -dx * S + dy * C, g0 = Math.abs(w0) - 1.275, v = Math.abs(b.v), shut = Math.max(b.doors || 0, b.doorRear || 0) < .3; p.aware = Math.max(0, (p.aware || 0) - dt); let w = w0, g = g0, P = null, until = 9; const by = u > -7 && u < 9 + v * 1.8 && Math.abs(w0) < 12;
+    if (by && v > .6 && b.v > 0) { P = this.course(b); until = this.W.road(p.x, p.y) ? 9 : 1.3; g = this.near(P, p.x, p.y, 0, 0, 5, until); }      // under way: by the ground it will cover; on the footway there is time, buses keep to the road
+    else if (by) { w = u > 3 ? w0 - clamp(Math.tan(b.lock || 0) * Math.min(u, 16) ** 2 / 11.2, -6, 6) : w0; g = Math.abs(w) - 1.275; if (v < .3 && shut && Math.abs(b.lock || 0) > .08 && u > -4 && u < 14 && Math.abs(w0) < 9) { const q = this.sweep(u, w0, b, 1 + v * 1.8); if (q[0] < g) { g = q[0]; w = q[1]; } } }      // doors shut: about to pull away, so keep well back
+    const over = p.role === 'cross' ? p : p.role === 'mate' && p.mate, walks = p.role === 'cross' && p.cross && p.cross.on && u - 5.4 > 1.2 + v * .8 + v * v / 6 || v < 1 && (u > 5.4 && this.W.road(p.x, p.y) || (u > 5.4 || g0 > .05) && !!(over && over.cross && over.cross.on));   // the bus is slowing for them: no need to jump. Or it stands or crawls: whoever is in the road in front of it walks on, never back
+    if (by && !walks && g < 1.05 && (P || u < 7.5 + v * 1.8 && (v > .6 || g < (shut ? .95 : .22) && u < (shut ? 8 : 5.7) && u > -6.2))) {
+      const hot = g < .6 && v > .6 || g < .05 || p.role === 'cross' && p.cross && p.cross.on && g < .85; const go = hot || P && this.W.road(p.x, p.y); let vo = hot ? 3.4 : go ? 2.2 : 1.15, nx, ny; const side = (g0 < .3 && u < 6.5 ? w0 : w) >= 0 ? 1 : -1;
+      if (P) { const D = this.wayOut(p, b, P, vo, until); if (D) { nx = D[0]; ny = D[1]; } else { vo = 0; nx = -S * side; ny = C * side; } }
+      else { nx = -S * side; ny = C * side; if (this.W.blocked(p.x + nx * .4, p.y + ny * .4) || this.W.water(p.x + nx * .4, p.y + ny * .4)) vo = hot && g < 0 ? 3.4 : 0; if (!(hot && g < .2) && !this.W.road(p.x, p.y) && this.W.road(p.x + nx * .4, p.y + ny * .4)) vo = 0; }
+      p.x += nx * vo * dt; p.y += ny * vo * dt; if (g0 < .05 && u < 5.6 && u > -5.6) { const m = (.05 - g0) * Math.min(1, dt * 14) * (w0 >= 0 ? 1 : -1); p.x -= S * m; p.y += C * m; }      // the side of the bus itself pushes them off
+      const face = go && vo ? Math.atan2(ny, nx) : Math.atan2(-ny, -nx); p.h = wrapAngle(p.h + clamp(wrapAngle(face - p.h), -9 * dt, 9 * dt)); p.sp = go && vo ? Math.min(vo, 3) : vo ? -1.1 : 0; p.v = vo; if (vo) p.mh = Math.atan2(ny, nx); p.dodging = .55; if (hot && vo && !p.leap && g < .3) p.leap = .42; p.look = { x: 1, z: 0 }; p.aware = 1.6;
     } else if (!((p.dodging = (p.dodging || 0) - dt) > 0)) { p.lift = 0; p.leap = 0; if (v > 2.5 && u > 4 && u < 10 + v * 3 && g < 2.2 && p.role !== 'ride') { const a = wrapAngle(Math.atan2(-dy, -dx) - p.h); p.look = { x: Math.cos(a), z: -Math.sin(a) }; p.aware = .5; } return false; } else if (p.dodging < .4) p.sp = p.v = 0;
     if (p.leap > 0) { p.leap -= dt; p.lift = Math.max(0, Math.sin(Math.PI * clamp(p.leap / .42, 0, 1))) * .24; if (p.leap <= 0) { p.leap = -1; p.lift = 0; } } p.z = damp(p.z, this.W.foot(p.x, p.y), 14, dt); if (p.L && p.role === 'walk') { const n = this.line(p.L).nearest(p.x, p.y, p.s, 12); p.s = n.s; p.lat = n.off; } return true;
   }
@@ -241,13 +271,19 @@ export class Crowd {
     const T = this.W.ctx.mods.traffic, bad = (x, y, h, v, len) => { if (Math.abs(v) < .9) return false; const dx = c.x - x, dy = c.y - y, u = dx * Math.cos(h) + dy * Math.sin(h), w = Math.abs(-dx * Math.sin(h) + dy * Math.cos(h)); return u > -len / 2 - 1 && u - len / 2 < 4 + v * 2.2 && w < c.len / 2 + 1.5; };
     if (!this.gives(X, b)) return false; if (T && T.obstaclesNear) for (const o of T.obstaclesNear(c.x, c.y, 26) || []) if (!o.parked && bad(o.x, o.y, o.h, o.v || 0, o.len || 4.4)) return false; return true;
   }
+  /* the way over when the bus stands across it: round its nose, or its tail if that is nearer. [x, y] of the next corner, or null when nothing is in the way */
+  round(p, X, b) {
+    if (Math.abs(b.v) > 1) return null; const C = Math.cos(b.h), S = Math.sin(b.h), at = (x, y) => [(x - b.x) * C + (y - b.y) * S, -(x - b.x) * S + (y - b.y) * C], [u, w] = at(p.x, p.y), [U, V] = at(X.bx, X.by); if (Math.abs(u) > 12 || Math.abs(w) > 6) return null;
+    let hit = false; for (let i = 1; i < 24 && !hit; i++) { const a = u + (U - u) * i / 24, c = w + (V - w) * i / 24; hit = Math.abs(a) < 5.8 && Math.abs(c) < 1.6; } if (!hit) return null;
+    const k = u > -1 ? 6.2 : -6.2, side = w >= 0 ? 1 : -1, o = Math.abs(u) < 5.9 ? side * Math.max(1.9, Math.min(Math.abs(w), 2.4)) : -side * 2, F = side * V < 0 || Math.abs(u) < 5.9 ? o : side * 2; return [b.x + C * k - S * F, b.y + S * k + C * F];
+  }
   crossing(p, dt, b) {
     const X = p.cross, c = X.c; X.t += dt; c.busy = true; this.busy.add(c);
     if (!X.on) {
       if (!X.at) { X.at = this.goTo(p, X.ax, X.ay, p.pace, dt, .12) || X.t > 5; return; } p.sp = p.v = 0; const h = Math.atan2(X.by - X.ay, X.bx - X.ax); p.h = wrapAngle(p.h + clamp(wrapAngle(h - p.h), -4 * dt, 4 * dt)); p.look = { x: .35, z: Math.sin(X.t * .9) };
       const st = c.kind === 'signal' && c.state ? c.state() : 'g'; X.hold = (X.hold || 0) + dt; if (X.hold > .7 && (c.kind === 'signal' ? st === 'g' : true) && this.clear(c, b, X)) { X.on = true; X.t = 0; p.look = null; } else if (X.t > 60 || Math.abs(b.v) < .15 && !this.gives(X, b) && (X.shut = (X.shut || 0) + dt) > 5) { p.role = 'walk'; p.look = null; p.xcool = 20; this.adopt(p); } return;
     }
-    if (this.yields(p, X, b)) { X.t -= dt; X.wait = true; p.sp = p.v = 0; const a = wrapAngle(Math.atan2(b.y - p.y, b.x - p.x) - p.h); p.look = { x: Math.cos(a), z: -Math.sin(a) }; return; } if (X.wait) { X.wait = false; p.look = null; }
+    if (this.yields(p, X, b)) { X.t -= dt; X.wait = true; p.sp = p.v = 0; const a = wrapAngle(Math.atan2(b.y - p.y, b.x - p.x) - p.h); p.look = { x: Math.cos(a), z: -Math.sin(a) }; return; } if (X.wait) { X.wait = false; p.look = null; } const R = this.round(p, X, b); if (R) { this.goTo(p, R[0], R[1], Math.max(1.15, p.pace), dt, .02); return; }
     const st = c.kind === 'signal' && c.state ? c.state() : 'g'; if (this.goTo(p, X.bx, X.by, Math.max(1.15, p.pace) * (st !== 'g' ? 1.35 : 1.05), dt, .15) || X.t > Math.max(25, c.len / .8)) { p.cross = null; p.over = c; this.adopt(p); p.xcool = 25; }
   }
 }
