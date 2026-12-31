@@ -78,6 +78,22 @@ PLACES['25_22']=dict(clear=[],keep=[],items=[
  ["wand", 6456.05, 5560.76, -0.22, {}],["wand", 6450.39, 5540.65, -0.34, {}],["wand", 6440.12, 5502.03, -0.26, {}]])
 PLACES['25_21']=dict(clear=[],keep=[],items=[
  ["wand", 6429.08, 5460.44, -0.26, {}]])
+# the way into the riverside recreation ground: a dark notice board on two posts and a bin on the grass (photographs of 2025)
+PLACES['1_0']=dict(clear=[],keep=[],items=[["board", 352.0, 11.5, -2.36, {"art": "park", "w": 1.3, "t": 1.0, "b": 0.95, "inset": 0.0, "top": 0.18}],["bin", 357.5, 6.6, -2.36, {}]])
+# King Street, Twickenham: dark blue columns with a swan neck and a bell lantern, phone box beside the bin, lit bollard at the end of the central strip, fruit on racks round the corner at Queen's Road (Wikimedia Commons 190746612, 190746434, 172039123; good to about two metres)
+PLACES['0_6']=dict(clear=[[53.1,1743.6,.5]],keep=[],items=[["lamp", 53.1, 1743.6, -0.95, {"style": "swan", "height": 10}]])
+PLACES['0_7']=dict(clear=[[76.03, 1759.88, 0.5], [112.37, 1778.91, 0.5], [120.52, 1802.24, 0.5], [150.0, 1808.0, 0.5], [150.6, 1861.8, 0.5], [145.5, 1874.6, 0.5]],keep=[],items=[["lamp", 76.03, 1759.88, -0.9, {"style": "swan", "height": 10}],
+ ["lamp", 112.37, 1778.91, 2.38, {"style": "swan", "height": 10}],
+ ["lamp", 120.52, 1802.24, -0.68, {"style": "swan", "height": 10}],
+ ["lamp", 150.0, 1808.0, 2.56, {"style": "swan", "height": 10}],
+ ["lamp", 150.6, 1861.8, -0.35, {"style": "swan", "height": 10}],
+ ["lamp", 145.5, 1874.6, -2.88, {"style": "swan", "height": 10}],
+ ["phone", 153.4, 1805.4, 2.56, {}],
+ ["bollard", 140.96, 1815.83, 2.56, {"style": "lit"}],
+ ["aboard", 151.6, 1813.2, 2.6, {"bays": 1}],
+ ["rack", 88.95, 1772.05, -0.75, {"bays": 0}],
+ ["rack", 83.05, 1773.9, -2.43, {"bays": 0}],
+ ["rack", 84.0, 1772.75, -2.43, {"bays": 0}]])
 if __name__=='__main__':
     p=os.path.join(ROOT,'game/assets/furniture/places.json.gz')
     with open(p,'wb') as f: f.write(gzip.compress(json.dumps(PLACES,separators=(',',':')).encode(),9,mtime=0))

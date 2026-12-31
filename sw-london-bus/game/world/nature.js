@@ -31,7 +31,8 @@ export async function create(ctx) {
   const farM = card(farMaterial(), FAR); farM.m.receiveShadow = true; farM.m.renderOrder = -5; farM.m.name = 'trees far'; const core = new THREE.Mesh(farM.g, farCore()); core.name = 'trees far core'; core.frustumCulled = false; core.matrixAutoUpdate = false; core.renderOrder = 5; core.visible = false; root.add(core);
   const cast = card(new THREE.MeshBasicMaterial(), 1500); cast.m.castShadow = true; cast.m.customDepthMaterial = farDepth(); cast.m.layers.set(3); cast.m.name = 'trees far shadow';
   /* ---- records */
-  const mk = (d, cx, cy) => d.t.map(t => { const x = cx * CELL + t[0] / 10, y = cy * CELL + t[1] / 10, S = sp[t[2]], r = rng(t[4] * 7919 + t[0] * 31 + t[1]), sc = t[3] / 100, b = t[5] / 256 * Math.PI * 2, k = t[5] >= 0 ? t[6] / 10 : 0, h = HUE[r() * 4 | 0], v = .84 + r() * .3, yaw = r() * 6.2832;
+  const PLUM = [.5, .19, 1.2];      // the purple-leaved plums on the central strip at Kew
+  const mk = (d, cx, cy) => d.t.map(t => { const x = cx * CELL + t[0] / 10, y = cy * CELL + t[1] / 10, S = sp[t[2]], r = rng(t[4] * 7919 + t[0] * 31 + t[1]), sc = t[3] / 100, b = t[5] / 256 * Math.PI * 2, k = t[5] >= 0 ? t[6] / 10 : 0, h = t[8] ? PLUM : HUE[r() * 4 | 0], v = .84 + r() * .3, yaw = r() * 6.2832;
     const m = new THREE.Matrix4().makeRotationY(yaw); const W = (t[7] || 100) / 100, wx = sc * (.93 + r() * .14) * W; m.scale(new THREE.Vector3(wx, sc, wx)); const z = ctx.data.height(x, y) - .04; m.setPosition(x, z, -y);
     return { x, z, y: -y, s: t[2], sc, yaw, m: m.elements, ex: Math.cos(b) * k, ey: -Math.sin(b) * k, c: [h[0] * v, h[1] * v, h[2] * v, .85 + r() * .3 + 2 * Math.round(S.w * wx * 4)], w: S.w * W, h: S.h, d: 0, L: -1, P: -1, k: 1, fi: -1, o: false, wo: false }; });
   const data = (cx, cy) => { const k = cellKey(cx, cy); return have.has(k) ? once(`data/nature/${k}.json.gz`) : Promise.resolve(null); };

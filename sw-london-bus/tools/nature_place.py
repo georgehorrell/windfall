@@ -15,6 +15,7 @@ from nature_survey import Survey, TRUNK
 from ground_bake import polys, hsh, MAINHW
 SP = {n: i for i, n in enumerate('plane pollard lime maple birch cherry oak ash chestnut willow conifer evergreen small hornbeam cedar'.split())}
 FT = ['wall', 'wallhedge', 'hedge', 'wallrail', 'fence', 'laurel', 'plate']
+SPN = list(SP)
 SH = dict(plane=19.59, pollard=9.93, lime=15.39, maple=11.01, birch=13.2, cherry=7.31, oak=14.15, ash=17.4, chestnut=17.36, willow=12.46, conifer=9.55, evergreen=7.92, small=7.73, hornbeam=14.15, cedar=17.4)      # model heights, printed by nature_trees.py
 MAP = {'Maple': [('maple', 7), ('hornbeam', 2)], 'Plane': [('plane', 6), ('pollard', 5)], 'Cypress': [('conifer', 1)], 'Chestnut/ Sweet Chestnut': [('chestnut', 1)], 'Other': [('small', 4), ('cherry', 3), ('maple', 2), ('ash', 1)], 'Apple': [('cherry', 1), ('small', 1)], 'Cherry': [('cherry', 4), ('small', 1)], 'Birch': [('birch', 1)],
   'Lime': [('lime', 6), ('pollard', 3)], 'Willow': [('willow', 1)], 'Hornbeam': [('hornbeam', 1)], 'Pine': [('conifer', 1)], 'Whitebeam': [('small', 1)], 'Hawthorn': [('small', 1)], 'Ash': [('ash', 1)], 'Oak': [('oak', 1)], 'Beech': [('oak', 1), ('lime', 1)], 'Black Locust': [('ash', 2), ('lime', 1)], 'Poplar': [('hornbeam', 1)], 'Hazel': [('small', 1)], 'Elm': [('lime', 1)], 'Alder': [('hornbeam', 2), ('birch', 1)], 'Pear': [('small', 2), ('cherry', 1)]}
@@ -71,6 +72,12 @@ EDGES = [('33-in', 2124, 2290, 1, 'clear'), ('33-in', 2124, 2290, -1, 'clear'), 
     ('R68-in', 5970, 6000, 1, (15, .8, 3)), ('R68-in', 5970, 6000, 1, 'lush'), ('R68-in', 6318, 6330, -1, (5, 3., 41)), ('R68-in', 6331, 6352, -1, 'belt'), ('R68-in', 7168, 7182, 1, (8, 1., 2)), ('R68-in', 7176, 7196, -1, 'clear'), ('R68-in', 7176, 7196, -1, 'bare'), ('R68-in', 7368, 7390, 1, (15, 1.4, 3)), ('R68-in', 7368, 7390, 1, 'ivy'), ('R68-in', 7560, 7592, -1, (0, 2.4, 199)),
     ('R68-in', 10794, 10820, 1, 'clear'), ('R68-in', 10794, 10820, 1, 'bare'), ('R68-in', 11570, 11680, -1, (15, 1.8, 3)), ('R68-in', 12150, 12320, -1, (15, 1.8, 3)), ('R68-in', 11980, 12012, -1, (15, 1.8, 3)), ('R68-in', 11980, 12012, -1, 'ivy'), ('R68-in', 12402, 12440, -1, (11, 1.4, 3)), ('R68-in', 12402, 12440, -1, 'lush'),
     ('R68-in', 7455, 7506, -1, (8, 2., 1)), ('R68-in', 7455, 7506, -1, 'tall'), ('R68-out', 12960, 13010, 1, (0, 2., 199)), ('R68-out', 12950, 13010, 1, 'tall')]
+# --- from the photographs of 2024 to 2026 along the R68 (survey lists of 30 December): Hampton Court Road, Kew cemetery and Mortlake Road
+EDGES += [('R68-in', 420, 450, 1, (1, 1.7, 40)), ('R68-in', 500, 545, 1, (0, 1.2, 41)), ('R68-in', 500, 545, 1, 'tall'), ('R68-in', 560, 600, 1, (15, 1.6, 3)), ('R68-in', 1180, 1480, 1, 'wild'),
+    ('R68-in', 1600, 1710, -1, (9, 2.3, 3)), ('R68-in', 1711, 1717, -1, (15, 2.4, 1)), ('R68-in', 1790, 1822, -1, (9, 2.5, 3)), ('R68-in', 1828, 1860, -1, (9, 2.5, 3)), ('R68-in', 1895, 1925, 1, (8, 1.6, 2)),
+    ('R68-in', 1972, 2022, -1, (11, 2.4, 53)), ('R68-in', 7950, 7955, -1, (11, 2.4, 0)), ('R68-in', 8618, 8650, -1, (11, 2.5, 2)),
+    ('R68-in', 2385, 2404, -1, (0, 2.2, 163)), ('R68-in', 2409, 2450, -1, (0, 2.2, 163)), ('R68-in', 2385, 2450, -1, 'birches'), ('R68-in', 2425, 2450, -1, 'ivy'),
+    ('R68-in', 13200, 13420, 1, (9, 1.2, 3)), ('R68-in', 13200, 13620, -1, (1, 2., 50)), ('R68-in', 13200, 13620, -1, 'brick piers'), ('R68-in', 12900, 13130, 1, 'firs'), ('R68-in', 13420, 13800, 1, 'firs')]
 # --- Lower Mortlake Road, R68-in 11,400-12,300: trunks seen in street photographs of 2025, spaced by the crowns in the aerial picture (Environment Agency, OGL). (s, metres to the left, species, height by eye)
 AVENUE = [(10674, 8, 'small', 6), (11408, 10.4, 'plane', 15), (11422, 9.5, 'plane', 18), (11442, 11, 'plane', 18), (11527, 7.2, 'plane', 15), (11547, 5, 'plane', 13), (11556, 4.5, 'lime', 11), (11613, 9, 'plane', 13), (11692, 9, 'plane', 11), (11787, 6.8, 'plane', 18), (11819, 6.5, 'maple', 9), (11833, 6.5, 'small', 6), (11844, 6.3, 'plane', 17),
     (11901, 6.4, 'plane', 13), (11917, 5.7, 'plane', 15), (11936, 6, 'birch', 9.5), (11951, 6.1, 'plane', 16), (12097, 8.6, 'plane', 16), (12127, 12.7, 'plane', 18), (12174, 5, 'plane', 16), (12209, 7.2, 'plane', 13), (12221, 6.8, 'plane', 14), (12234, 7.5, 'plane', 13), (12246, 8.5, 'plane', 12), (12261, 5.5, 'plane', 15), (12278, 5, 'plane', 12),
@@ -78,13 +85,21 @@ AVENUE = [(10674, 8, 'small', 6), (11408, 10.4, 'plane', 15), (11422, 9.5, 'plan
     (11857, -17, 'plane', 15), (11881, -16, 'plane', 13), (11903, -14.8, 'plane', 15), (11969, -17, 'plane', 16), (11997, -17.4, 'cherry', 5.5), (12020, -14.5, 'plane', 15), (12171, -17, 'plane', 15), (12187, -17, 'plane', 14), (12210, -16.5, 'plane', 13), (12221, -16.5, 'maple', 12), (12272, -15, 'plane', 15), (12284, -16, 'plane', 14), (12279, -24, 'conifer', 11)]
 ISLAND = [(2092.0, 3858.3, 'lime', 14), (2092.1, 3877.7, 'lime', 13), (2068.6, 3864.7, 'ash', 13), (2071.0, 3861.1, 'ash', 14), (2096.8, 3870.4, 'ash', 14), (2119.1, 3869.4, 'ash', 14), (2106.9, 3866.7, 'ash', 13), (2108.9, 3873.6, 'ash', 14), (2119.3, 3883.5, 'plane', 17), (2075.0, 3874.8, 'cherry', 7), (2080.4, 3875.6, 'cherry', 7), (2081.5, 3856.1, 'cherry', 7), (2085.2, 3874.0, 'cherry', 7.5),
     (2134.9, 3876.0, 'cherry', 7), (2136.8, 3883.8, 'cherry', 7), (2147.5, 3884.8, 'cherry', 6.5), (2151.1, 3883.3, 'cherry', 6.5), (2065.1, 3867.6, 'small', 7)]      # the small wood on Richmond Circus: trees of the map, seen standing in 2021 and 2025
+# --- Kew: limes on the south side of the A205 planted since the aerial picture, placed by the directions they are seen in from two or three photographs of 2025; the big plane is at the bus stop.  (x, y, species, height)
+SEEN = [(3253, 4193.8, 'plane', 14), (3283, 4200, 'lime', 11), (3321.5, 4215.7, 'maple', 9), (3329.5, 4220.5, 'lime', 10), (3354.5, 4230.3, 'lime', 9), (3402.7, 4237, 'lime', 9.5), (3424, 4247, 'lime', 9), (3446, 4261.7, 'lime', 9), (3463, 4264, 'lime', 11), (3458, 4259.5, 'lime', 10), (3523, 4287.5, 'lime', 11), (3560, 4293.3, 'lime', 8),
+    (3579.6, 4304.5, 'maple', 10), (3586, 4305.7, 'maple', 10), (3599.4, 4314.2, 'plane', 10), (3637.6, 4323, 'lime', 9.5), (3655, 4322.4, 'lime', 10), (3667.5, 4325.9, 'lime', 12)]
+# --- Mortlake Road, R68-in: old planes cut back to knuckles, crowns grown together again; crowns from the aerial picture, trunks from photographs of 2024.  (s, metres to the left, height)
+OLDPLANES = [(14166, 6.2, 12), (14199, 6.3, 13), (14218, 6.4, 13), (14254, 6, 13.5), (14268, 4.5, 13), (14280, 4.5, 13), (14293, 5.3, 13.5), (14307, 4.8, 13), (14325, 5.1, 13.5), (14347, 3.6, 13), (14358, 3.4, 12), (14195, -8.2, 10.5), (14248, -6.8, 13)]
 BEDS = [(11630, 11700), (11714, 11840), (11846, 11925), (11975, 12030), (12262, 12300)]      # low evergreens and a dark timber rail between the path at the kerb and the footway, south side
+# R68 s 11,330-14,400 measured tree by tree (street photographs, aerial, laser; the source stands in each row): these replace the avenue from 11,400 on, the pollards and the Kew list above
+T68 = json.load(open(ROOT + '/tools/survey/trees_r68.json')); AVENUE = [q for q in AVENUE if q[0] < 11400]; OLDPLANES = []; SEEN = []
 if os.environ.get('NO_AVENUE'): AVENUE, ISLAND, BEDS = AVENUE[:1], [], []; EDGES = [q for q in EDGES if not (q[0] == 'R68-in' and 11400 < q[1] < 12500)]
 # nothing of ours inside or right before the landmark buildings (outlines from the buildings survey, 2026): strips either side of a line, and single plants (x, y, radius)
 KEEP_STRIP = [((3129.8, 4210.6), (3135, 4172.4)), ((3130, 4211.6), (3152.3, 4214.1)), ((3151.6, 4216.7), (3124.6, 4213.9)), ((3135.2, 4171.6), (3119.6, 4169.7)), ((3118.0, 4172.7), (3133, 4174.8))]      # footbridge at Manor Circus: its deck and stairs came back as crowns
 KEEP_AREA = [((-1122.7, -2520.1), (-1135.2, -2510.2), (-1140.8, -2517.7), (-1128.5, -2527.3)), ((6623, 6071.5), (6640.5, 6057), (6648, 6066), (6645, 6080), (6638, 6087))]      # canopies of the two petrol stations, Hampton Court Road and Castelnau: open tarmac 6 m round them
 KEEP_SPOT = [(-624.7, -379.8, 3), (357.1, -231.4, 1.5), (193, -278, 5), (3131.7, 4181.0, 1.5), (3131.6, 4176.4, 1.5), (3160.6, 4172.2, 1.2), (1868.6, 3473.1, 1.2), (1673.5, 3110.1, 1), (1663.4, 3106.6, 1), (1659.3, 3124.6, 1), (1673.2, 3131.9, 1), (1722.5, 3152.4, 3.5)]      # fire station doors, the store at the Quadrant, Tower House, the cinema at Richmond Bridge
-KEEP_LINE = [((362, -1), (362, -1.2), 4.),((-765.8, -2834.1), (-769.7, -2840.1), .6), ((1723.2, 3146.4), (1723.2, 3151.8), 1.)]      # walls stop at the Trophy Gates; plain pavement before the cinema
+CLEAR_VIEW = [((-2088, -1815), (-2094, -1846), (-2089, -1888), (-2112, -1905), (-2150, -1884), (-2180, -1884), (-2176, -1912), (-2140, -1915))]      # Hampton church stands free above its wall (photograph): only trees of the tree survey
+KEEP_LINE = [((362, -1), (362, -1.2), 4.),((339, 20.7), (362, -2), 1.6),((-765.8, -2834.1), (-769.7, -2840.1), .6), ((1723.2, 3146.4), (1723.2, 3151.8), 1.)]      # walls stop at the Trophy Gates; plain pavement before the cinema
 NEWKERBS = False                                     # tools/survey/manor.json fits the new kerbs at the crossroads: until those are in, only its trees that stand right under both
 def shop_yards(f=None):
     """([the ground between each shopfront and the kerb, half a metre wider at each side], [middle of the shops that are houses again])"""
@@ -181,10 +196,10 @@ class Place:
         if top is not None and wide is None and not sure:      # sure = seen in a photograph
             if top < 2.4: s.can['cut'] += 1; return False
             size = min(size, max(.35, top * 1.08 / SH[sp]))
-        if gap and s.near(x, y, gap) or s.sv.bare.contains(Point(x, y)) or any((x - a) ** 2 + (y - b) ** 2 < r * r for a, b, r in GONE): return False
+        if gap and s.near(x, y, gap) or s.sv.bare.contains(Point(x, y)) or any((x - a) ** 2 + (y - b) ** 2 < r * r for a, b, r in GONE) or not sure and any((x - a) ** 2 + (y - b) ** 2 < (r + .1) ** 2 for a, b, r, _ in T68['drop']): return False
         q = s.road(x, y, 9); brg, kd = -1, 0
         if q and q[0] > 0: brg = int(round((math.atan2(q[2], q[1]) % (2 * math.pi)) / (2 * math.pi) * 256)) % 256; kd = int(round(q[0] * 10))
-        s.crowns.append((x, y, min(wide * 1.1, SW[sp] * size * 1.45) if wide else SW[sp] * size * .92)); s.pts[int(x // 10), int(y // 10)].append((x, y)); cx, cy = math.floor(x / 250), math.floor(y / 250); s.out[f'{cx}_{cy}']['t'].append([round((x - cx * 250) * 10), round((y - cy * 250) * 10), SP[sp], int(size * 100), int(hsh(x * 10, y * 10) * 256), brg, kd] + ([int(100 * min(1.45, max(.8, wide * 1.15 / (SW[sp] * size))))] if wide else [])); return True
+        s.crowns.append((x, y, min(wide * 1.1, SW[sp] * size * 1.45) if wide else SW[sp] * size * .92)); s.pts[int(x // 10), int(y // 10)].append((x, y)); cx, cy = math.floor(x / 250), math.floor(y / 250); s.out[f'{cx}_{cy}']['t'].append([round((x - cx * 250) * 10), round((y - cy * 250) * 10), SP[sp], int(size * 100), int(hsh(x * 10, y * 10) * 256), brg, kd] + ([int(100 * min(1.45, max(.5 if sure else .8, wide * 1.15 / (SW[sp] * size))))] if wide else [])); return True
     def at68(s, d, o):
         a, b = s.DR.interpolate(d - .5), s.DR.interpolate(d + .5); return a.x + (b.x - a.x) / 2 + (a.y - b.y) * o, a.y + (b.y - a.y) / 2 + (b.x - a.x) * o
     def avenue(s):
@@ -196,6 +211,20 @@ class Place:
             else: bad.append(d); continue
             if s.tree(*p, sp, h / SH[sp], sure=True): s.ave.append(p); s.kn[int(p[0] // 10), int(p[1] // 10)].append(p)
             else: bad.append(d)
+        m = 0      # the same for streets with the trees close to the kerb
+        for x, y, sp, h in [(*q, sp, h) for q0, o, h in OLDPLANES for q, sp in [(s.at68(q0, o), 'pollard')]] + SEEN:
+            for k in range(14):
+                q = s.road(x, y, 8)
+                if (not q or q[0] >= 1.) and s.bdist(x, y) > 1.: break
+                if q and q[0] < 1.: l = math.hypot(q[1], q[2]) + 1e-9; d = (1.05 - q[0]) * (-1 if q[0] > 0 else 1); x += q[1] / l * d; y += q[2] / l * d
+                else: l = math.hypot(q[1], q[2]) + 1e-9 if q else 1; x += (q[1] / l if q else 0) * .3; y += (q[2] / l if q else 0) * .3
+            else: bad.append((round(x), round(y))); continue
+            if s.tree(x, y, sp, h / SH[sp], wide=SW[sp] * h / SH[sp] * 1.12 if sp == 'pollard' else None, sure=True): s.ave.append((x, y)); s.kn[int(x // 10), int(y // 10)].append((x, y)); m += 1
+            else: bad.append((round(x), round(y)))
+        print('Kew and Mortlake Road', m, 'of', len(SEEN) + len(OLDPLANES))
+        for x, y, sp, h, w, *_ in T68['add']:
+            plum = sp in ('plum', 'beech'); sp = {'plum': 'cherry', 'beech': 'maple'}.get(sp, sp)      # purple leaves: a ninth number in the row
+            if s.tree(x, y, sp, h / SH[sp], wide=w / 2.3, sure=True): plum and s.out[f'{math.floor(x / 250)}_{math.floor(y / 250)}']['t'][-1].append(1); s.ave.append((x, y)); s.kn[int(x // 10), int(y // 10)].append((x, y))
         n = 0; r = np.random.default_rng(9)
         for x, y, sp, h in ISLAND:
             q = s.road(x, y, 6)
@@ -205,7 +234,7 @@ class Place:
             for _ in range(4):                                             # the shrubs under them
                 a, b = x + r.uniform(-3.5, 3.5), y + r.uniform(-3.5, 3.5)
                 if (s.road(a, b, 4) or [9])[0] > 1.8: cx, cy = math.floor(a / 250), math.floor(b / 250); s.out[f'{cx}_{cy}']['s'].append([round((a - cx * 250) * 10), round((b - cy * 250) * 10), [5, 6, 1, 7][int(r.integers(0, 4))], int(r.uniform(9, 19)), int(r.integers(0, 256))])
-        print('avenue', len(s.ave) - n, 'of', len(AVENUE), 'no place at', bad, '| island', n)
+        print('avenue', len(s.ave) - n - m, 'of', len(AVENUE), 'no place at', bad, '| island', n)
     def rails(s):
         n = m = 0; r = np.random.default_rng(5)
         def lay(P):
@@ -666,6 +695,19 @@ class Place:
                 for d in np.arange(a + 2, b, 6.): stem(d + r.uniform(-1.5, 1.5), r.uniform(1.8, 3.4), [('oak', 1), ('evergreen', 2), ('maple', 2), ('lime', 1.5), ('ash', 1.5)], (.7, .95), 3.4, 2.)
             elif what == 'belt':
                 for d in np.arange(a, b, 2.3): stem(d + r.uniform(-.4, .4), 1.5 + r.uniform(-.3, .3), [('conifer', 1)], (.8, 1.1), 1.4, 1.6)
+            elif what == 'birches':
+                for d in np.arange(a + 2, b, 4.6): stem(d + r.uniform(-1, 1), r.uniform(1.6, 2.6), [('birch', 1)], (.5, .72), 1.5, 1.6)
+            elif what == 'firs':      # a closed dark row: what the rules put there with leaves becomes a conifer, and the front is filled up
+                def dark(q, g):
+                    if not Z.contains(g) or SPN[q[2]] in ('conifer', 'evergreen', 'cedar'): return True
+                    C['firs'] += 1; return [q[0], q[1], SP['conifer'], int(100 * (.95 + .35 * hsh(g.x, g.y, 7))), *q[4:7]]
+                s.cut('t', dark)
+                for d in np.arange(a, b, 2.4): stem(d + r.uniform(-.4, .4), 1.6 + r.uniform(-.4, .4), [('conifer', 1)], (.95, 1.25), 1.7, 1.6)
+            elif what == 'brick piers':
+                for d in np.arange(a + 1, b, 6.4):
+                    n0 = len(V.lines); V.run(d, d + .5, sg, 0, 2.05, 50)
+                    for ty, h, sd, P in V.lines[n0:]: m = LineString(P).centroid; cx, cy = math.floor(m.x / 250), math.floor(m.y / 250); s.out[f'{cx}_{cy}']['f'].append([ty, int(h * 10), sd] + [int(round((v_ - (cx if i % 2 == 0 else cy) * 250) * 10)) for i, v_ in enumerate(np.array(P).ravel())]); C['piers'] += 1
+                    del V.lines[n0:]
             elif what == 'pier':
                 for u, v in s.gates(V, a, b, sg):
                     for d in (u, v - .5):
@@ -681,6 +723,9 @@ class Place:
     def clearout(s):
         strip = shapely.union_all([LineString(l).buffer(1.3, cap_style='flat') for l in KEEP_STRIP]); lines = shapely.union_all([LineString(l[:2]).buffer(l[2]) for l in KEEP_LINE]); n = collections.Counter()
         area = shapely.union_all([Polygon(q).buffer(6) for q in KEEP_AREA]); strip = shapely.union_all([strip, area]); lines = shapely.union_all([lines, area])
+        CV = shapely.union_all([Polygon(q).convex_hull for q in CLEAR_VIEW]); RT = STRtree([Point(q[:2]) for q in s.raw]); lost = [0]
+        def free(q, g): bad = CV.contains(g) and not len(RT.query(g, 'dwithin', 2)); lost[0] += bad; return not bad
+        s.cut('t', free); print('clear view', lost[0])
         for k, o in s.out.items():
             X, Y = (int(v) * 250 for v in k.split('_')); C = box(X, Y, X + 250, Y + 250); spots = [q for q in KEEP_SPOT if C.distance(Point(q[:2])) < 4]
             if not spots and not C.intersects(strip) and not C.intersects(lines): continue
