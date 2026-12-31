@@ -14,6 +14,7 @@ from scipy.spatial import cKDTree
 from PIL import Image,ImageDraw
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from net_common import World,load,xy,width,oneway,split,laneoff,ROOT
+from net_kerbs import LAST
 import shapely.ops, ground_places as GP, ground_paint as GPA
 OUT=os.path.join(ROOT,'game/data/ground')
 ROAD,SERVICE,KERB,FLAGS,TOWN,TARMAC,BRICK,GRAVEL,LAWN,ROUGH,SOIL,BANK,CONC=range(13); SETTS=16; MIXED=17; ROADSETT=18; ROADPAV=19      # the last two: side streets paved in setts or block paviors, carriageway like any other
@@ -204,6 +205,8 @@ class Bake:
             if st: S=shapely.union_all([S,*[p.buffer(.03).intersection(Z) for p in st]],grid_size=.01)
         S=close(S,3.2,5.); S=shapely.union_all(polys(S.buffer(.01))) if not S.is_empty else S
         if not S.is_empty: S=ease(S)
+        for q in LAST:                                       # carriageway between the kerb table and an island
+            if Polygon(q).intersects(BB): S=S.union(Polygon(q))
         if S.intersects(s.w.sv.U): S=S.difference(s.w.sv.U)   # refuges
         return S,minis,close
     # ---- one cell

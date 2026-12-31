@@ -36,7 +36,8 @@ print(len(cells), 'cells', len(B), 'buildings', len(F), 'walls', flush=True)
 a, b, c = (S.buffer(d, quad_segs=5).boundary for d in (1.5, .85, .6)); a = a.difference(BU); b = b.difference(BU).difference(a.buffer(1.1)); c = c.difference(B3).difference(shapely.union_all([a, b]).buffer(1.1))      # the full footway; where it is narrow, nearer the kerb
 c = shapely.MultiLineString([g for g in getattr(linemerge(list(c.geoms)), 'geoms', [c]) if g.length > 3]); L = shapely.union_all([a, b, c]).intersection(zone)
 INNER = []; STRIPS = []                                                            # tools/survey/parked_rows.json: cars at an angle behind the kerb, the footway runs behind them; at both ends across to the kerb
-for e in json.load(open(f'{R}/tools/survey/parked_rows.json'))['strips']:
+GRASS = [dict(line='R68-in', side=1, **{'from': 11611, 'to': 11634}, paved=6.4, slabs=8.)]      # grass between kerb and footway (Lower Mortlake Road, aerial 2008): people walk on the slabs behind it
+for e in json.load(open(f'{R}/tools/survey/parked_rows.json'))['strips'] + GRASS:
     line = LineString(xy(load('game/data/drives.json.gz')[e['line']]['line'])); mid = (e['paved'] + e['slabs']) / 2; off = lambda s, d: (lambda p, q: (p.x - (q.y - p.y) * d * e['side'], p.y + (q.x - p.x) * d * e['side']))(line.interpolate(s), line.interpolate(s + 1))
     free = lambda s, k: next((s + k * d for d in (0, 1, 2, 3, 4) if not LineString([off(s + k * d, 3), off(s + k * d, mid)]).intersects(BU)), s); s0, s1 = free(e['from'], 1), free(e['to'], -1)      # across to the kerb where no wall stands
     l = shapely.ops.substring(line, s0, s1); far = l.offset_curve(e['side'] * mid); near = l.offset_curve(e['side'] * 2); p = list(far.coords); q = list(near.coords)

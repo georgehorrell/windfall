@@ -22,6 +22,7 @@ const KINDS = [
   [1, 2.0, .55, .3, .28, .42, .36],        // 15 painted steel
   [4, 1.2, .88, 1.2, .62, .92, 1.18],       // 16 granite setts
   [2, 2.4, .86, .3, 1.0, 1.0, 1.0],        // 17 slabs of mixed stone: grey, buff, near-black
+  [1, 2.0, .6, .12, .95, 1.0, 1.05],       // 18 grey paint, its lightness by the tint alone (squared)
 ];
 const T0 = KINDS.map(k => `vec4(${k.slice(0, 4).map(v => v.toFixed(3))})`).join(','), T1 = KINDS.map(k => `vec3(${k.slice(4).map(v => v.toFixed(3))})`).join(','), NK = KINDS.length;
 /* Contrast of the photographed texture, by kind, raised to what ground-level photographs of London roads and pavements show; the mean brightness is kept. [gain, mean and variance of the layer's green] */
@@ -72,7 +73,8 @@ ${SUMMER ? SUMMER_GRASS : 'if (k > 8.5) a = mix(a, a * vec3(.75, .8, .7), (1. - 
     a *= 1. + m * .45; a *= .82 + .3 * vG.y;
     if (k > 2.5 && k < 4.5 || k == 13.) { vec2 sl = floor(uv * vec2(3.2, 8.6)); if (k < 3.5) { float c = floor(uv.x * 4.), y = uv.y + fract(mod(c, 4.) * .7), r = fract(y); sl = vec2(c, floor(y) * 3. + step(.375, r) + step(.6875, r)); } float h = fract(sin(dot(sl, vec2(41.3, 289.1))) * 9173.7); a *= k == 4. ? .93 + .14 * h : .8 + .36 * h * h + .1 * h; if (k == 4.) a *= vec3(1.13, 1.1, 1.06); }
     if (abs(k - 2.) < .5 && vG.y < .002) a *= vec3(.4, .38, .35);
-    if (k > 16.5) {                                                       // courses of 0.3 m, slabs of three lengths, each of its own stone
+    if (k > 17.5) a = vT * vG.y * vG.y * (.85 + .15 * a.g / .16) * (1. + m * .3);
+    else if (k > 16.5) {                                                       // courses of 0.3 m, slabs of three lengths, each of its own stone
       vec2 q = vUvw.xy; float c = floor(q.y / .3), h0 = fract(sin(c * 78.23) * 437.5), len = h0 < .4 ? .45 : h0 < .8 ? .6 : .9; float u = q.x / len + h0 * 7.3; vec2 id = vec2(floor(u), c); float h = fract(sin(dot(id, vec2(41.3, 289.1))) * 9173.7), g = a.g / .27;
       vec3 st = h < .05 ? vec3(.11, .112, .12) : h < .19 ? vec3(.24, .235, .235) : h < .62 ? vec3(.36, .345, .32) : vec3(.385, .32, .255); vec2 e = min(fract(vec2(u, q.y / .3)), 1. - fract(vec2(u, q.y / .3))) * vec2(len, .3); float px = max(length(fwidth(q)), .002), far = smoothstep(.12, .5, px);
       st *= mix(1., .55, (1. - smoothstep(.004, .004 + px, min(e.x, e.y))) * min(1., .012 / px)); a = mix(st, vec3(.32, .285, .245), far) * mix(1., g, .35) * (1. + m * .3); }

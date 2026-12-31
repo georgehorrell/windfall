@@ -416,7 +416,7 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
                 if o.own((p[0]+r[0])/2,(p[1]+r[1])/2): o.seg(2,p,r,.15 if n==0 else .1,YELLOW,205)
     # ---- yellow lines beside the kerb, gullies
     kr=S.intersection(box(x0-3,y0-3,x0+253,y0+253)) if not S.is_empty else S
-    cell=box(x0,y0,x0+250,y0+250); noy=shapely.union_all([p for e,p in GP.along([*GP.NOYELLOW,*GP.REDGAP])]+[p.buffer(.6) for _,p in GP.reserve(GP.NOLINE)]); yy=shapely.union_all([p for e,p in GP.along(GP.YESYELLOW)]); shapely.prepare(yy); rd=shapely.union_all([p for e,p in GP.along(GP.REDROUTE)]); shapely.prepare(rd); eds=[(e,p) for e,p in GP.along(GP.EDGE) if p.intersects(cell)]
+    cell=box(x0,y0,x0+250,y0+250); noy=shapely.union_all([p for e,p in GP.along([*GP.NOYELLOW,*GP.REDGAP])]+[p.buffer(.6) for _,p in GP.reserve(GP.NOLINE)]+[Polygon(p).buffer(.9) for p in GP.BARE]); yy=shapely.union_all([p for e,p in GP.along(GP.YESYELLOW)]); shapely.prepare(yy); rd=shapely.union_all([p for e,p in GP.along(GP.REDROUTE)]); shapely.prepare(rd); eds=[(e,p) for e,p in GP.along(GP.EDGE) if p.intersects(cell)]
     for (e,p),(_,wide) in zip(GP.along(GP.ADVISORY,5.),GP.along(GP.ADVISORY,14)):                      # advisory cycle lane: 4 m of line, 2 m of gap, a cycle every 60 m
         if not wide.intersects(cell): continue
         for ls in shapely.get_parts(shapely.intersection(S.buffer(-e[4],quad_segs=3).simplify(.03).boundary,p)):

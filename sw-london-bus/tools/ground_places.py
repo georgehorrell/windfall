@@ -40,7 +40,8 @@ PAVED=[('TARMAC',.79,[(463,-13),(478,-34),(490,-47),(497,-56),(516,-47),(530,-42
  ('TOWN',0,[(1775.5, 3408.4),(1773.1, 3411.3),(1778.0, 3416.5),(1782.4, 3421.3),(1785.4, 3418.2),(1786.5, 3416.8),(1780.7, 3412.3)]),      # The front steps back beside the corner house, bus shelter in front (photographs 2021, laser 2022)
  ('TOWN',0,[(1722.5,3150.0),(1726.0,3150.4),(1717.9,3168.1),(1713.6,3182.0),(1709.5,3180.2)]),      # Hill Street, before the slanted front of the red block (laser survey)
  ('FLAGS',.19,[(2110.5,3897.9),(2110.5,3913.4),(2113.4,3913.8),(2116.2,3914.2),(2126.0,3906.6),(2129.0,3904.2),(2125.3,3900.0),(2118.5,3899.0)]),      # A316 at Kew Road: slabs up to the white gable (February 2021)
- ('FLAGS',.99,[(6722.4,6180),(6723.9,6179),(6733,6193),(6729,6195.5),(6722.6,6191.2),(6717.3,6183.2)])]      # paving up to the shops at 33-in s 6116-6190      # light paving before the corner building (air photo)
+ ('TOWN',.124,[(1940.5,3478.6),(1948.6,3479.4),(1948.6,3481.6),(1938.8,3480.4)]),('FLAGS',.124,[(1948.6,3479.3),(1960.5,3479.3),(1965.5,3479.0),(1965.5,3480.8),(1960.6,3483.1),(1948.6,3481.6)]),      # Sheen Road, forecourt up to the front (laser survey, air photo)
+  ('FLAGS',.99,[(6722.4,6180),(6723.9,6179),(6733,6193),(6729,6195.5),(6722.6,6191.2),(6717.3,6183.2)])]      # paving up to the shops at 33-in s 6116-6190      # light paving before the corner building (air photo)
 if _o.path.exists(_f): PAVED+=[(k,a,[(x/10,y/10) for x,y in zip(q[::2],q[1::2])]) for k,a,q in _j.load(open(_f)).get('paved',[])]      # in front of Barnes' shops
 
 # footways and kerbside lines as photos of 2026 show them, along a drive line: (route, from, to metres, side l/r/b as driven, kind)
@@ -114,7 +115,7 @@ NOYELLOW+=[(e['line'],e['from'],e['to'],'rl'[e['side']>0]) for e in _r['rows'] i
 # route, s, to the left of the drive line, what: words (with height and width) and arrows s l r, 20 for the roundel; read along the route
 # painted by hand in place of the road's own middle line: route, from, to, lines as [points (s, metres left of the drive line), mark, gap]
 LANES=[('33-in',4745,4809,[([(4745,-3.35),(4759,-4.6),(4809,-4.6)],2,0),([(4760,-1.45),(4808.5,-1.45)],1,5)])]      # two lanes before Clifford Avenue (air photo 2008; tools/net_sheen.py)
-MARKS=[('R68-in',10563,0,'20'),('R68-in',11101,0,'20'),('R68-out',3396,0,'20'),('R68-out',4178,0,'20'),('R68-out',13510,-2.66,'r'),('R68-out',13530,-2.66,'r'),('R68-out',12396,0,'SLOW',2.8,2.2),('R68-in',13210,-.3,'20'),('R68-in',13455,0,'SLOW',2.8,2.2),('R68-in',13555,0,'SLOW',2.8,2.2),('R68-in',13808,0,'20'),('R68-in',13926,0,'s'),('R68-in',14284,0,'20'),('R68-in',14329,0,'s'),('R68-out',527,-2.2,'20'),('R68-out',238,0,'20'),
+MARKS=[('R68-in',10563,0,'20'),('R68-in',11101,-2.2,'20'),('R68-out',3396,0,'20'),('R68-out',4178,0,'20'),('R68-out',13510,-2.66,'r'),('R68-out',13530,-2.66,'r'),('R68-out',12396,0,'SLOW',2.8,2.2),('R68-in',13210,-.3,'20'),('R68-in',13455,0,'SLOW',2.8,2.2),('R68-in',13555,0,'SLOW',2.8,2.2),('R68-in',13808,0,'20'),('R68-in',13926,0,'s'),('R68-in',14284,0,'20'),('R68-in',14329,0,'s'),('R68-out',527,-2.2,'20'),('R68-out',238,0,'20'),
  ('R68-in',12571,-11.,'ENTRY',1.1,2.6),('R68-in',12573,-11.,'NO',1.1,1.3),('R68-in',12571,-14.3,'ENTRY',1.1,2.6),('R68-in',12573,-14.3,'NO',1.1,1.3)]
 BOXED=[('R68-out',1978,1989,2.6)]                      # yellow box over one carriageway, kerb to kerb: route, from, to, spacing
 REDSTOP=[('R68-out',2952),('R68-out',453)]                    # bus stops on dark red surface: route, s of the pole
@@ -141,8 +142,10 @@ FLUSH=[(3149,4183.5,8.5),(-780,-2824,11),(-776,-2834,5),(-821,-2862,5),(-817,-28
 
 # yellow boxes: two corners along the middle of the road, width to the left of it, spacing of the hatching. Castelnau at Trinity Church Road: the half towards Hammersmith Bridge (photo 2026)
 BOXES=[((3139.0,4170.4),(3159.4,4173.0),6.5,2.6,1),((6686.4,6098.3),(6703.0,6128.1),3.75,2.7),((6477.2,5665.3),(6472.7,5651.7),7.2,2.6),((6007.5,3914.3),(5984.5,3914.8),6.3,2.6)]      # Washington Road (photo 2026); Rocks Lane / Upper Richmond Road, the half against the south side (aerial 2008, photo 2026)
-from net_kerbs import ROUNDS as _R
+from net_kerbs import ROUNDS as _R, BROAD as _B
+BARE=[_B]      # islands without yellow lines round them (photographs)
 OVER+=[('LAWN',0,0,p) for p,_ in _R]          # grass up to the kerb, nobody walks there
+OVER+=[('FLAGS',.28,0,[(2274.8, 3926.7), (2282.5, 3928.9), (2289.2, 3930.8), (2292.7, 3929.3), (2296.6, 3930.5), (2295.5, 3934.0), (2291.5, 3933.6), (2281.9, 3931.0), (2274.2, 3928.9)]),('ROUGH',0.,0,[(2268.6, 3923.2), (2269.7, 3923.0), (2274.5, 3924.3), (2281.2, 3926.1), (2288.9, 3928.1), (2290.3, 3928.9), (2290.2, 3930.3), (2289.2, 3930.8), (2282.5, 3928.9), (2275.8, 3927.1), (2269.0, 3925.5), (2267.9, 3924.7)])]      # Lower Mortlake Road: grass between the kerb and the footway along the gardens (air photo 2008)
 def _strip(e,a,b):
     """outline between a and b metres to the side of the drive line"""
     from shapely.geometry import LineString

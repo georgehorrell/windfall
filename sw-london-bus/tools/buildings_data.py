@@ -332,7 +332,7 @@ for d in OPS:
         continue
     if d['op'] == 'drop': bodies = [o for o in bodies if o not in hit]; continue
     if d['op'] == 'ring':                                    # a plainer outline, straightened by eye: {"id", "ring": [[x, y], ...]}
-        o = max(hit, key=lambda o: o.q.area); name = nameof(o); q = Polygon(d['ring']); o.q = q; o.ring = orient(q); o.holes = []; o.roofs = []; o.rg = None; o.multi = False; o.kind = 'flat'; o.top = o.eaves; o.cutpiece = True; o.alias = name; continue
+        o = max(hit, key=lambda o: o.q.area); name = nameof(o); q = Polygon(d['ring']); o.q = q; o.ring = orient(q); o.holes = []; o.roofs = []; o.rg = None; o.multi = False; o.kind = 'flat'; o.top = o.eaves; o.cutpiece = True; o.alias = name; o.trades = d.get('trades'); continue
     if d['op'] == 'round':                                   # a rounded corner: {"id", "p": [x, y] the corner, "r": m from the corner to where the curve starts, "n": pieces}
         o = max(hit, key=lambda o: o.q.area); name = nameof(o); r = [tuple(c[:2]) for c in orient(o.q)]; k = min(range(len(r)), key=lambda i: math.dist(r[i], d['p'])); c, a, b = r[k], r[k - 1], r[(k + 1) % len(r)]
         if math.dist(c, d['p']) > 1.5: print('round missed', d); continue
@@ -861,15 +861,19 @@ def names(R=150.):                                            # no name twice wi
         a = f.l * v.get('shopFrom', 0); w = f.l * v.get('shopTo', 1) / n; P = [(f.a[0] + (f.b[0] - f.a[0]) * (a + w * (i + .5)) / f.l, f.a[1] + (f.b[1] - f.a[1]) * (a + w * (i + .5)) / f.l) for i in range(n)]
         if getattr(o, 'moved', 0): P = [(x + f.n[0] * o.moved, y + f.n[1] * o.moved) for x, y in P]      # the name goes by the old place, so that it stays
         S = list(v.get('shops') or [-1] * n); told = (told + [False] * n)[:n]; L_.append((o, P, S, told))
+    KN = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'survey', 'shop_names.json'); kept = {(a, b): (k, n) for a, b, k, n in json.load(open(KN))} if os.path.exists(KN) and not os.environ.get('NAMES_DUMP') else {}; asked = []      # published names by place: a shop that asks for the same trade as before keeps its name whatever changes around it
+    def keepname(o, p, s):                                   # a trade set from a photo must still be the same; one drawn by lot for a shop without a trade on the map may differ
+        k = kept.get((dm_(p[0]), dm_(p[1]))); return k[1] if k and (not isinstance(getattr(o, 'ov', {}).get('shopfront'), list) or k[0] == (SIGNK[s] if s >= 0 else -1)) else None
+    dm_ = lambda v: int(round(v * 2)); L_ = [(o, P, [s if t else (lambda m: s if m is None else m)(keepname(o, p, s)) for p, s, t in zip(P, S, told)], told, [keepname(o, p, s) is not None and not t for p, s, t in zip(P, S, told)], S) for o, P, S, told in L_]
     crowd = {id(q[0]): 0 for q in L_}; T_ = STRtree([Point(q[1][0]) for q in L_])
     for q in L_: crowd[id(q[0])] = sum(len(L_[k][1]) for k in T_.query(Point(q[1][0]).buffer(R)))
-    for o, P, S, told in sorted(L_, key=lambda q: (not any(q[3]), -(crowd[id(q[0])] > 80), q[1][0][0] // 150, q[1][0][1])):     # the crowded streets first
+    for o, P, S, told, kp, S0 in sorted(L_, key=lambda q: (not any(q[3]), not any(q[4]), -(crowd[id(q[0])] > 80), q[1][0][0] // 150, q[1][0][1])):     # the crowded streets first
         out = []; tight = crowd[id(o)] > 80
         for i, (p, s, t) in enumerate(zip(P, S, told)):
             if i and s >= 0 and S[i - 1] >= 0 and told[i - 1] == t and (S[i - 1] == s and (t or SIGNK[s] in (4, 8)) or not t and SIGNK[s] == SIGNK[S[i - 1]] == 4): out.append((out[-1] or 0) % 1000 + 1000 if out[-1] is not None else None); st_['one shop over several units'] += 1; continue      # a department store, supermarket or public house
-            if s in PUB and s < 117: s = min((k for k in PUB if not ban(k, *p)), key=lambda k: (-min([math.hypot(a - p[0], b - p[1]) for a, b in at4[k]] + [9e3]), zlib.crc32(('%.0f %.0f %d' % (*p, k)).encode()))); st_['public house'] += 1; out.append(s); put(*p, s); continue
+            if s in PUB and s < 117 and not kp[i]: s = min((k for k in PUB if not ban(k, *p)), key=lambda k: (-min([math.hypot(a - p[0], b - p[1]) for a, b in at4[k]] + [9e3]), zlib.crc32(('%.0f %.0f %d' % (*p, k)).encode()))); st_['public house'] += 1; out.append(s); put(*p, s); continue
             U_ = used(*p); free = [k for k in range(117) if k not in U_ and (SIGNK[k] != 4 or s >= 0 and SIGNK[s] == 4) and not ban(k, *p)]
-            if s >= 0 and s in free: pass
+            if s >= 0 and (s in free or kp[i] and s not in U_): pass
             else:
                 kd = SIGNK[s] if s >= 0 else None; c = [k for k in free if SIGNK[k] == kd]; why = 'same trade'
                 if not c and kd in NEAR: c = [k for k in free if SIGNK[k] in NEAR[kd]]; why = 'near trade'
@@ -877,10 +881,12 @@ def names(R=150.):                                            # no name twice wi
                 if not c: st_['joined'] += 1; out.append(None); continue
                 s = min(c, key=lambda k: zlib.crc32(('%.0f %.0f %d' % (*p, k)).encode())); st_[why] += 1
             out.append(s); put(*p, s)
+        asked += [[dm_(p[0]), dm_(p[1]), SIGNK[s0] if s0 >= 0 else -1, s % 1000] for p, s0, s in zip(P, S0, out) if s is not None and s < 1000]
         keep = [s for s in out if s is not None]
         if not keep: st_['HOUSE WITHOUT A NAME'] += 1; keep = [next((k for k, v in enumerate(SIGNN) if v == 'Lease of Life'), 0)]
         o.ov = {**getattr(o, 'ov', {}), 'shops': keep}
         if len(keep) < len(out) and 'sf' in o.ov: o.ov['sf'] = [v for v, s in zip(o.ov['sf'], out) if s is not None]
+    if os.environ.get('NAMES_DUMP'): json.dump(sorted(asked), open(os.environ['NAMES_DUMP'], 'w'), separators=(',', ':'))
     print('shop names', dict(st_), 'units', sum(len(q[1]) for q in L_))
 names()
 cells = collections.defaultdict(list); fronts = []; dm = lambda v: int(round(v * 10)); stat = collections.Counter()

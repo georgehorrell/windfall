@@ -1,7 +1,8 @@
 """Last steps for the walkers' lines; tools/people_paths.py calls them. Alone, on the file as it stands: python3 tools/people_paths_clear.py
 1. out of every bus's way: nearer than .3 m to what body, mirrors and nose sweep on any route, the line goes round it on the footway side; no room there: that piece is dropped
 2. round tree trunks (never crowns), street furniture and what shops put out; no room on either side: the line stays, and is counted
-3. a short line at every stop with footway but no line within 7 m, and at both ends of every crossing without one within 3 m (people_bus.js and people_crowd.js look that far)"""
+3. a short line at every stop with footway but no line within 7 m, and at both ends of every crossing without one within 3 m (people_bus.js and people_crowd.js look that far)
+4. an end that runs across a wall stops short of it"""
 import gzip, json, math, os, sys, numpy as np, shapely
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import substring
@@ -28,6 +29,24 @@ def cell(k):
     try: s += [LineString(q).buffer(.3) for a in load(f'game/data/nature/{k[0]}_{k[1]}.json.gz')['f'] if len(q := P(a, 3, len(a) - 1, 2)) > 1]
     except FileNotFoundError: pass
     SOL[k] = shapely.STRtree(s); return SOL[k]
+WALL = {}
+def walls(k):
+    """the walls, hedges and fences of a cell themselves"""
+    if k not in WALL:
+        try: WALL[k] = shapely.STRtree([LineString(q) for a in load(f'game/data/nature/{k[0]}_{k[1]}.json.gz')['f'] if len(q := [(k[0] * 250 + a[i] / 10, k[1] * 250 + a[i + 1] / 10) for i in range(3, len(a) - 1, 2)]) > 1])
+        except FileNotFoundError: WALL[k] = None
+    return WALL[k]
+def short_of(l, far=3.):
+    """a line whose last few metres run across the end of a wall stops short of it. -> line, metres cut"""
+    cut = 0.
+    for _ in (0, 1):                                                   # one end, then the other
+        l = LineString(l.coords[::-1]); n = min(far, l.length - 8)
+        if n <= 0: continue
+        e = substring(l, l.length - n, l.length); b = e.bounds; h = [t.geometries[i] for i in range(math.floor((b[0] - 20) / 250), math.floor((b[2] + 20) / 250) + 1) for j in range(math.floor((b[1] - 20) / 250), math.floor((b[3] + 20) / 250) + 1) if (t := walls((i, j))) for i in t.query(e, 'intersects')]
+        if not h: continue
+        z = e.intersection(shapely.union_all(h).buffer(.45)); d = min(e.project(Point(p)) for p in shapely.get_coordinates(z)); m = l.length - n + d
+        if m >= 8: cut += l.length - m; l = substring(l, 0, m)
+    return l, cut
 def solid(g):
     b = g.bounds; return any(len(cell((i, j)).query(g, 'intersects')) for i in range(math.floor((b[0] - 40) / 250), math.floor((b[2] + 40) / 250) + 1) for j in range(math.floor((b[1] - 40) / 250), math.floor((b[3] + 40) / 250) + 1))
 def free(g): return not any(wet(*q) for q in shapely.get_coordinates(g.interpolate(np.arange(0, g.length + .25, .25)))) and not solid(g)
@@ -121,6 +140,7 @@ def clear(rows, touch=lambda g: True):
         c = [*ways[1][::-1], *ways[0][1:]]; l = LineString(c).simplify(.08) if len(c) > 1 else None
         if l is None or l.length < 6: none.append(name); continue
         L.append([L[int(T.nearest(Point(x, y)))][0], 0, l]); add += 1; T = shapely.STRtree([l for _, _, l in L])
+    q = [(b, c, *(short_of(l) if not c and touch(l) else (l, 0.))) for b, c, l in L]; L = [[b, c, l] for b, c, l, _ in q]; rep['ends across a wall'] = f'{sum(m > 0 for *_, m in q)} lines, {sum(m for *_, m in q):.1f} m cut'
     rep['stops and crossings'] = f'{add} short lines added; no footway at {none}'; out = []
     for b, c, l in L:
         q = [(round(x * 10), round(y * 10)) for x, y in l.coords]; f = [*q[0]]

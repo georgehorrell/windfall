@@ -1,38 +1,314 @@
 [
-["33-in", 1290, 1512, "R", 2.4, "street photos (Mapillary 2026), width read by eye"],
-["33-in", 1512, 1556, "R", 2.4, "street photos (Mapillary 2026), width read by eye"],
-["33-in", 1557, 1572, "R", 2.4, "street photos (Mapillary 2026), width read by eye"],
-["33-in", 2784, 2850, "L", 2.8, "street photo at 2,775 (Mapillary), width read by eye"],
-["33-in", 3104, 3127, "R", 2.4, "ESTIMATED: no photo, usual width"],
-["33-in", 3450, 3496, "R", 2.4, "ESTIMATED: no photo, usual width"],
-["33-in", 3504, 3542, "R", 2.4, "ESTIMATED: no photo, usual width"],
-["33-in", 4407, 4421, "R", 2.4, "ESTIMATED: no photo, usual width"],
-["33-in", 4655, 4697, "L", 2.5, "aerial photo 2008"],
-["33-in", 4900, 4950, "R", 2.9, "aerial photo 2008"],
-["33-in", 4980, 5025, "R", 4.0, "aerial photo 2008"],
-["33-in", 5203, 5219, "R", 3.6, "aerial photo 2008"],
-["33-in", 11175, 11230, "R", 2.3, "aerial photo 2008"],
-["33-in", 11260, 11279, "L", 2.0, "aerial photo 2008"],
-["33-in", 11360, 11423, "L", 2.1, "aerial photo 2008"],
-["33-in", 11409, 11462, "R", 2.0, "aerial photo 2008, in shade"],
-["33-in", 11423, 11485, "L", 2.2, "aerial photo 2008"],
-["33-in", 11472, 11520, "R", 2.0, "aerial photo 2008, in shade"],
-["33-in", 11504, 11546, "L", 2.0, "aerial photo 2008"],
-["33-in", 11674, 11709, "R", 2.2, "aerial photo 2008, in shade"],
-["33-in", 11711, 11723, "R", 2.0, "aerial photo 2008"],
-["33-in", 11803, 11830, "L", 1.6, "aerial photo 2008"],
-["33-in", 11985, 12000, "L", 2.0, "aerial photo 2008"],
-["33-in", 12662, 12723, "R", 2.3, "aerial photo 2008"],
-["33-in", 12752, 12819, "R", 2.5, "aerial photo 2008"],
-["33-in", 12849, 12882, "R", 2.4, "aerial photo 2008"],
-["33-in", 12993, 13013, "R", 2.4, "aerial photo 2008"],
-["33-in", 13025, 13062, "R", 2.4, "aerial photo 2008"],
-["33-in", 13350, 13446, "R", 2.1, "aerial photo 2008"],
-["R68-in", 1784, 1800, "R", 2.5, "dash camera July 2026 at 1,777 and 1,785, width read by eye"],
-["R68-in", 2408, 2434, "R", 2.0, "Commons 152725792 and 152725672, width read by eye"],
-["R68-in", 2456, 2480, "L", 2.6, "ESTIMATED: no photo, usual width"],
-["R68-in", 2612, 2904, "L", 1.7, "Commons 107563481, 152724691 and 152724627, width read by eye"],
-["R68-in", 3656, 3692, "L", 2.0, "aerial photo 2008, in shade"],
-["R68-in", 6336, 6387, "L", 2.4, "aerial photo 2008, in shade"],
-["R68-in", 8696, 8727, "L", 3.0, "aerial photo 2008"]
+[
+"33-in",
+1290,
+1512,
+"R",
+2.4,
+"street photos (Mapillary 2026), width read by eye"
+],
+[
+"33-in",
+1512,
+1556,
+"R",
+2.4,
+"street photos (Mapillary 2026), width read by eye"
+],
+[
+"33-in",
+1557,
+1572,
+"R",
+2.4,
+"street photos (Mapillary 2026), width read by eye"
+],
+[
+"33-in",
+2784,
+2850,
+"L",
+2.8,
+"street photo at 2,775 (Mapillary), width read by eye"
+],
+[
+"33-in",
+3104,
+3127,
+"R",
+2.4,
+"ESTIMATED: no photo, usual width"
+],
+[
+"33-in",
+3450,
+3496,
+"R",
+2.4,
+"ESTIMATED: no photo, usual width"
+],
+[
+"33-in",
+3504,
+3542,
+"R",
+2.4,
+"ESTIMATED: no photo, usual width"
+],
+[
+"33-in",
+4407,
+4421,
+"R",
+2.4,
+"ESTIMATED: no photo, usual width"
+],
+[
+"33-in",
+4655,
+4697,
+"L",
+2.5,
+"aerial photo 2008"
+],
+[
+"33-in",
+4900,
+4950,
+"R",
+2.9,
+"aerial photo 2008"
+],
+[
+"33-in",
+4980,
+5025,
+"R",
+4.0,
+"aerial photo 2008"
+],
+[
+"33-in",
+5203,
+5219,
+"R",
+3.6,
+"aerial photo 2008"
+],
+[
+"33-in",
+11175,
+11230,
+"R",
+2.3,
+"aerial photo 2008"
+],
+[
+"33-in",
+11260,
+11279,
+"L",
+2.0,
+"aerial photo 2008"
+],
+[
+"33-in",
+11360,
+11423,
+"L",
+2.1,
+"aerial photo 2008"
+],
+[
+"33-in",
+11409,
+11462,
+"R",
+2.0,
+"aerial photo 2008, in shade"
+],
+[
+"33-in",
+11423,
+11485,
+"L",
+2.2,
+"aerial photo 2008"
+],
+[
+"33-in",
+11472,
+11520,
+"R",
+2.0,
+"aerial photo 2008, in shade"
+],
+[
+"33-in",
+11504,
+11546,
+"L",
+2.0,
+"aerial photo 2008"
+],
+[
+"33-in",
+11674,
+11709,
+"R",
+2.2,
+"aerial photo 2008, in shade"
+],
+[
+"33-in",
+11711,
+11723,
+"R",
+2.0,
+"aerial photo 2008"
+],
+[
+"33-in",
+11803,
+11830,
+"L",
+1.6,
+"aerial photo 2008"
+],
+[
+"33-in",
+11985,
+12000,
+"L",
+2.0,
+"aerial photo 2008"
+],
+[
+"33-in",
+12662,
+12723,
+"R",
+2.3,
+"aerial photo 2008"
+],
+[
+"33-in",
+12752,
+12819,
+"R",
+2.5,
+"aerial photo 2008"
+],
+[
+"33-in",
+12849,
+12882,
+"R",
+2.4,
+"aerial photo 2008"
+],
+[
+"33-in",
+12993,
+13013,
+"R",
+2.4,
+"aerial photo 2008"
+],
+[
+"33-in",
+13025,
+13062,
+"R",
+2.4,
+"aerial photo 2008"
+],
+[
+"33-in",
+13350,
+13446,
+"R",
+2.1,
+"aerial photo 2008"
+],
+[
+"R68-in",
+1784,
+1800,
+"R",
+2.5,
+"dash camera July 2026 at 1,777 and 1,785, width read by eye"
+],
+[
+"R68-in",
+2408,
+2434,
+"R",
+2.0,
+"Commons 152725792 and 152725672, width read by eye"
+],
+[
+"R68-in",
+2456,
+2480,
+"L",
+2.6,
+"ESTIMATED: no photo, usual width"
+],
+[
+"R68-in",
+2612,
+2904,
+"L",
+1.7,
+"Commons 107563481, 152724691 and 152724627, width read by eye"
+],
+[
+"R68-in",
+3656,
+3692,
+"L",
+2.0,
+"aerial photo 2008, in shade"
+],
+[
+"R68-in",
+6336,
+6387,
+"L",
+2.4,
+"aerial photo 2008, in shade"
+],
+[
+"R68-in",
+8696,
+8727,
+"L",
+3.0,
+"aerial photo 2008"
+],
+[
+"R68-in",
+11600,
+11625,
+"L",
+5.1,
+"aerial photograph 2008: garden fronts 9.5 to 11 m left of the bus line, footway and grass before them"
+],
+[
+"R68-in",
+11625,
+11641,
+"L",
+5.6,
+"aerial photograph 2008: garden fronts 9.5 to 11 m left of the bus line, footway and grass before them"
+],
+[
+"R68-in",
+11641,
+11660,
+"L",
+7.3,
+"aerial photograph 2008: garden fronts 9.5 to 11 m left of the bus line, footway and grass before them"
+]
 ]

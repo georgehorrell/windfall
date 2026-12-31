@@ -99,3 +99,10 @@ Stone building in York Street in Twickenham, a pub, a corner building and three 
 - Mapillary, CC BY-SA 4.0: alexanderar (2021): 3874911749211535
 - Wikimedia Commons, CC BY-SA 2.0, page numbers: Philip Halling (190746612), Colin Smith (13887105)
 - Panoramax (2024), CC BY-SA 4.0, PanierAvide: 9197acdc, 6dc0ea59, 7d391964, d2b8795e, c183fd0a, 0da9a37b, 2f9f4f76, bd778de6, 43671801, 51da42c2
+
+The block by the railway station in Richmond, the corner row at Manor Road, the junction, the flats and the houses in Barnes and East Sheen, and shops in Stanley Road, corrected by eye; heights from the Environment Agency laser survey credited above. None of these photographs is included in the game:
+- Mapillary, CC BY-SA 4.0: alexanderar (2021): 1008644853004892, 797856690850368, 807713600169013, 299216218403350
+- Mapillary, CC BY-SA 4.0: athuler (2026): 1795644994940991, 1336529831589542, 2508783309635302, 1806677420746008, 1500725652087917
+- Panoramax (2024), CC BY-SA 4.0, PanierAvide: dd7652c9, c183fd0a
+- KartaView, CC BY-SA 4.0, (c) KartaView contributors (2019): 518618229, 518618217, 518618205, 518618193, 518618181, 518618169, 518618157, 518618145, 518618133, 518618121
+- Wikimedia Commons / Geograph, CC BY-SA 2.0: Malc McDonald (126424374)

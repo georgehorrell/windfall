@@ -1,0 +1,19 @@
+"""net_stopback.py: stop lines a little further back, where a bus turning out of the side road swings its nose over the first car's bonnet. Last step on the net; a second run does nothing.
+Hampton Hill High Street at Park Road, northbound (lane 6069, signal 15): 1.5 m, from 3.0 to 4.5 m before the middle of the crossing. R68-out turns there at 10,891 and passed the first car by .16 to .4 m."""
+import json,gzip,math,os
+G=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'game/data/net/')
+rd=lambda f:json.load(gzip.open(G+f))
+def wr(f,o):
+    b=gzip.compress(json.dumps(o,separators=(',',':'),ensure_ascii=False).encode(),9,mtime=0); os.path.exists(G+f) and os.remove(G+f); open(G+f,'wb').write(b)
+BACK=[dict(tile='t_-2_-1',lane=6069,signal=15,group=1,was=363,line=(-1663.79,-119.78),by=1.5)]      # was: the stop on the lane before the move, in tenths
+ix=rd('index.json.gz')
+for q in BACK:
+    f=q['tile']+'.json.gz'; t=rd(f); l=next(l for l in t['lanes'] if l[0]==q['lane']); e=next(e for e in l[10] if e[0]==q['signal']); d=round(q['by']*10)
+    if e[2]!=q['was']: print(q['lane'],'stands at',e[2]/10,': left alone'); continue
+    w=min(ix['signals'][q['signal']][9],key=lambda w:math.dist(w[:2],q['line'])); assert math.dist(w[:2],q['line'])<1 and w[3]==q['group']
+    e[2]-=d; w[0]=round(w[0]-q['by']*math.cos(w[2]),2); w[1]=round(w[1]-q['by']*math.sin(w[2]),2); wr(f,t); n=[]
+    for r,v in ix['routes'].items():
+        for x in v['sig']:
+            if x[1]==q['signal'] and x[2]==q['group']: x[0]-=d; n.append((r,x[0]/10))
+    print(q['lane'],'stops at',e[2]/10,'line',w[:2],n)
+wr('index.json.gz',ix)

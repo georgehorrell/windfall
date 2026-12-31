@@ -9,7 +9,7 @@
    "n": 43,
    "angle": 74,
    "pitch": 2.7,
-   "off": 6.6,
+   "off": 5.0,
    "sure": 3,
    "source": "aerial 2007/08; Mapillary June 2025 (read only)"
   },
@@ -21,7 +21,7 @@
    "n": 6,
    "angle": 74,
    "pitch": 2.7,
-   "off": 6.6,
+   "off": 5.0,
    "sure": 3,
    "source": "aerial 2007/08; Mapillary June 2025 (read only)"
   },
@@ -33,7 +33,7 @@
    "n": 16,
    "angle": 74,
    "pitch": 2.7,
-   "off": 6.6,
+   "off": 5.0,
    "sure": 3,
    "source": "aerial 2007/08; Mapillary June 2025 (read only)"
   },
@@ -373,8 +373,8 @@
    "to": 11906,
    "walk": 9.3,
    "source": "aerial 2007/08: paved strip straight behind the kerb, footway behind it, garden walls about 9.3 m from the kerb; Mapillary June 2025, no bay lines",
-   "paved": 9.0,
-   "slabs": 11.4
+   "paved": 7.0,
+   "slabs": 9.6
   }
  ],
  "away": [

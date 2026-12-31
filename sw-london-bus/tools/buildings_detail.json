@@ -112465,6 +112465,235 @@ null,
 },
 {
 "op": "ring",
+"id": "3392_5144",
+"ring": [
+[
+3385.5,
+5146.1
+],
+[
+3388.0,
+5138.6
+],
+[
+3398.7,
+5142.2
+],
+[
+3396.2,
+5149.7
+]
+],
+"note": "one straight front as in the photo; the notch on the map is the bay"
+},
+{
+"op": "ring",
+"id": "1993_3689",
+"ring": [
+[
+1983.2,
+3714.4
+],
+[
+1967.3,
+3681.9
+],
+[
+1962.8,
+3681.3
+],
+[
+1962.8,
+3678.6
+],
+[
+1979.4,
+3678.6
+],
+[
+1994.9,
+3708.6
+],
+[
+1986.7,
+3712.7
+]
+]
+},
+{
+"op": "ring",
+"id": "1960_3668",
+"ring": [
+[
+1962.8,
+3678.6
+],
+[
+1963.1,
+3676.0
+],
+[
+1958.9,
+3675.9
+],
+[
+1958.8,
+3670.9
+],
+[
+1957.3,
+3670.9
+],
+[
+1957.4,
+3665.3
+],
+[
+1955.4,
+3665.3
+],
+[
+1955.4,
+3654.3
+],
+[
+1961.4,
+3654.3
+],
+[
+1961.4,
+3676.2
+],
+[
+1964.6,
+3676.2
+],
+[
+1964.6,
+3678.6
+]
+]
+},
+{
+"op": "cut",
+"id": "1993_3737",
+"line": [
+[
+1980.0,
+3719.4
+],
+[
+1990.0,
+3724.0
+]
+],
+"new": "st_quad",
+"h": 13.4
+},
+{
+"op": "cut",
+"id": "1987_3645",
+"line": [
+[
+1955.3,
+3700
+],
+[
+1955.3,
+3600
+]
+],
+"new": "st_podium",
+"h": 4.6
+},
+{
+"op": "cut",
+"id": "1987_3645",
+"line": [
+[
+1978.5,
+3600
+],
+[
+1978.5,
+3700
+]
+],
+"new": "st_east",
+"h": 22.0
+},
+{
+"op": "cut",
+"id": "st_east",
+"line": [
+[
+1900,
+3638.7
+],
+[
+2100,
+3638.7
+]
+],
+"new": "st_wing",
+"h": 8.5
+},
+{
+"op": "ring",
+"id": "1947_3489",
+"ring": [
+[
+1934.6,
+3480.3
+],
+[
+1939.2,
+3479.9
+],
+[
+1960.2,
+3482.5
+],
+[
+1957.5,
+3509.1
+],
+[
+1951.0,
+3508.4
+],
+[
+1952.0,
+3499.1
+],
+[
+1954.5,
+3499.4
+],
+[
+1955.2,
+3493.7
+],
+[
+1945.2,
+3491.8
+],
+[
+1941.5,
+3498.9
+],
+[
+1930.9,
+3494.0
+]
+],
+"trades": [
+10
+],
+"note": "front 4 m further back: laser edge and aerial 2008 agree"
+},
+{
+"op": "ring",
 "at": [
 -1933.9,
 -646.2
@@ -118271,6 +118500,2497 @@ null,
 ],
 "set": 50,
 "note": "PHOTO Panoramax 2024, camera 36 m before the number in the file name: white timber balcony of two floors on arched posts"
+},
+{
+"id": "3392_5144",
+"style": "thirties",
+"storeys": 2,
+"eaves": 5.4,
+"wall": "red",
+"wallColour": "#96452f",
+"upperWall": {
+"from": 1,
+"y": 2.95,
+"wall": "render",
+"wallColour": "#eeeeea"
+},
+"trim": "#f0f0ec",
+"roof": "clay",
+"roofColour": "#4a4340",
+"roofType": "gable",
+"ridge": "across",
+"pitch": 46,
+"rim": false,
+"windows": {
+"type": "casement",
+"colour": "#f3f2ee",
+"w": 1.15,
+"h": 1.25,
+"lintel": "none",
+"sill": 0.9
+},
+"front_wall": [
+[
+3385.5,
+5146.1
+],
+[
+3388.0,
+5138.6
+]
+],
+"gables": [
+{
+"at": 0.5,
+"w": 7.7,
+"up": 0,
+"rise": 4.0,
+"shape": "tri",
+"cap": "wood",
+"capColour": "#f0f0ec",
+"wall": "render",
+"wallColour": "#eeeeea",
+"studs": "#2a2724",
+"win": null
+}
+],
+"bays": [
+{
+"at": 0.68,
+"w": 3.0,
+"from": 1,
+"floors": 2,
+"kind": "cant",
+"colour": "#f3f2ee",
+"panel": "#eeeeea"
+},
+{
+"at": 0.2,
+"w": 1.5,
+"from": 1,
+"floors": 2,
+"kind": "cant",
+"colour": "#f3f2ee",
+"panel": "#eeeeea"
+}
+],
+"door": {
+"at": 0.22,
+"porch": "recess",
+"colour": "#3a2c26",
+"steps": 0
+},
+"floors": [
+[
+[
+0.68,
+2.9,
+1.65,
+0.75
+]
+],
+[]
+],
+"veranda": {
+"from": 0,
+"to": 1,
+"d": 0.42,
+"y0": 2.62,
+"y1": 3.05,
+"posts": 0,
+"colour": "#7e3a2c",
+"roof": "#8e4434"
+},
+"sides": [
+{
+"wall": [
+[
+3388.0,
+5138.6
+],
+[
+3398.7,
+5142.2
+]
+],
+"finish": "render",
+"wallColour": "#eeeeea",
+"floors": [
+[],
+[]
+]
+}
+],
+"chimneys": 1,
+"shopfront": false,
+"set": 52,
+"note": "PHOTO Panoramax 2024 (file 14,127): white upper floor and gable with black posts over red brick, red tile skirt, two oriels"
+},
+{
+"id": "6284_5050",
+"style": "parade",
+"storeys": 3,
+"eaves": 9.6,
+"wall": "orange",
+"wallColour": "#a8664f",
+"trim": "#eceae2",
+"roof": "clay",
+"roofColour": "#8a4a38",
+"roofType": "flat",
+"mansard": {
+"h": 4.3,
+"in": 1.5
+},
+"cornice": "#e8e2d2",
+"set": 53,
+"bays": [
+{
+"at": 0.24,
+"w": 2.6,
+"floors": 3,
+"kind": "cant",
+"from": 1,
+"colour": "#efece4",
+"panel": "#a8664f"
+},
+{
+"at": 0.485,
+"w": 2.6,
+"floors": 3,
+"kind": "cant",
+"from": 1,
+"colour": "#efece4",
+"panel": "#a8664f"
+},
+{
+"at": 0.69,
+"w": 2.6,
+"floors": 3,
+"kind": "cant",
+"from": 1,
+"colour": "#efece4",
+"panel": "#a8664f"
+},
+{
+"at": 0.84,
+"w": 2.6,
+"floors": 3,
+"kind": "cant",
+"from": 1,
+"colour": "#efece4",
+"panel": "#a8664f"
+}
+],
+"gables": [
+{
+"at": 0.24,
+"w": 3.1,
+"up": 2.35,
+"rise": 1.5,
+"shape": "tri",
+"cap": "wood",
+"capColour": "#efece4",
+"wall": "render",
+"wallColour": "#eeebe2",
+"win": [
+3,
+0.65,
+1.35,
+0.55
+],
+"depth": 2.5
+},
+{
+"at": 0.485,
+"w": 3.1,
+"up": 2.35,
+"rise": 1.5,
+"shape": "tri",
+"cap": "wood",
+"capColour": "#efece4",
+"wall": "render",
+"wallColour": "#eeebe2",
+"win": [
+3,
+0.65,
+1.35,
+0.55
+],
+"depth": 2.5
+},
+{
+"at": 0.69,
+"w": 3.1,
+"up": 2.35,
+"rise": 1.5,
+"shape": "tri",
+"cap": "wood",
+"capColour": "#efece4",
+"wall": "render",
+"wallColour": "#eeebe2",
+"win": [
+3,
+0.65,
+1.35,
+0.55
+],
+"depth": 2.5
+},
+{
+"at": 0.84,
+"w": 3.1,
+"up": 2.35,
+"rise": 1.5,
+"shape": "tri",
+"cap": "wood",
+"capColour": "#efece4",
+"wall": "render",
+"wallColour": "#eeebe2",
+"win": [
+3,
+0.65,
+1.35,
+0.55
+],
+"depth": 2.5
+}
+],
+"turret": {
+"at": 0.098,
+"r": 1.75,
+"n": 8,
+"rows": 1,
+"up": 4.55,
+"drum": {
+"h": 1.7,
+"colour": "#eceae2"
+},
+"h": 2.9,
+"cap": "bell",
+"capColour": "#6fbf9a",
+"frame": "#cdb27c"
+},
+"note": "PHOTO Mapillary July 2026 (athuler), laser 2012 and 2022: red-brick mansion parade, white bays under white gables, octagonal corner turret with buff window stones, white drum and green copper bell roof; place of the bays within 3 m"
+},
+{
+"id": "6292_5080",
+"style": "parade",
+"storeys": 3,
+"eaves": 9.6,
+"wall": "orange",
+"wallColour": "#a8664f",
+"trim": "#eceae2",
+"roof": "clay",
+"roofColour": "#8a4a38",
+"roofType": "flat",
+"mansard": {
+"h": 4.3,
+"in": 1.5
+},
+"cornice": "#e8e2d2",
+"set": 53,
+"bays": [
+{
+"at": 0.334,
+"w": 2.6,
+"floors": 3,
+"kind": "cant",
+"from": 1,
+"colour": "#efece4",
+"panel": "#a8664f"
+},
+{
+"at": 0.48,
+"w": 2.6,
+"floors": 3,
+"kind": "cant",
+"from": 1,
+"colour": "#efece4",
+"panel": "#a8664f"
+},
+{
+"at": 0.9,
+"w": 3.6,
+"floors": 3,
+"kind": "cant",
+"from": 1,
+"colour": "#efece4",
+"panel": "#a8664f"
+}
+],
+"gables": [
+{
+"at": 0.107,
+"w": 6.4,
+"up": 3.1,
+"rise": 1.3,
+"shape": "tri",
+"cap": "stone",
+"capColour": "#e6e0d0",
+"wall": "orange",
+"wallColour": "#a8664f",
+"win": [
+2,
+1.0,
+1.5,
+0.6
+],
+"depth": 2.5
+},
+{
+"at": 0.334,
+"w": 3.1,
+"up": 2.35,
+"rise": 1.5,
+"shape": "tri",
+"cap": "wood",
+"capColour": "#efece4",
+"wall": "render",
+"wallColour": "#eeebe2",
+"win": [
+3,
+0.65,
+1.35,
+0.55
+],
+"depth": 2.5
+},
+{
+"at": 0.48,
+"w": 3.1,
+"up": 2.35,
+"rise": 1.5,
+"shape": "tri",
+"cap": "wood",
+"capColour": "#efece4",
+"wall": "render",
+"wallColour": "#eeebe2",
+"win": [
+3,
+0.65,
+1.35,
+0.55
+],
+"depth": 2.5
+},
+{
+"at": 0.9,
+"w": 4.4,
+"up": 2.35,
+"rise": 1.5,
+"shape": "tri",
+"cap": "wood",
+"capColour": "#efece4",
+"wall": "render",
+"wallColour": "#eeebe2",
+"win": [
+3,
+0.65,
+1.35,
+0.55
+],
+"depth": 2.5
+}
+],
+"note": "PHOTO Mapillary July 2026 (athuler), laser 2012 and 2022: north half of the mansion parade, brick pediment in the middle, gabled bays, wide gabled bay at the north corner"
+},
+{
+"id": "6293_5008",
+"wall": "brown",
+"wallColour": "#96683f",
+"trim": "#eceae2",
+"roofType": "flat",
+"parapet": 0.7,
+"finials": null,
+"gables": null,
+"worldGables": [
+{
+"p": [
+6294.67,
+5001.17
+],
+"w": 4.81,
+"up": 0.7,
+"rise": 1.25,
+"shape": "shaped",
+"cap": "stone",
+"capColour": "#eceae2",
+"wall": "brown",
+"wallColour": "#96683f",
+"win": null
+},
+{
+"p": [
+6296.6,
+5005.7
+],
+"w": 4.81,
+"up": 0.7,
+"rise": 1.25,
+"shape": "shaped",
+"cap": "stone",
+"capColour": "#eceae2",
+"wall": "brown",
+"wallColour": "#96683f",
+"win": null
+},
+{
+"p": [
+6298.53,
+5010.23
+],
+"w": 4.81,
+"up": 0.7,
+"rise": 1.25,
+"shape": "shaped",
+"cap": "stone",
+"capColour": "#eceae2",
+"wall": "brown",
+"wallColour": "#96683f",
+"win": null
+},
+{
+"p": [
+6297.23,
+5013.5
+],
+"w": 4.85,
+"up": 0.7,
+"rise": 1.25,
+"shape": "shaped",
+"cap": "stone",
+"capColour": "#eceae2",
+"wall": "brown",
+"wallColour": "#96683f",
+"win": null
+},
+{
+"p": [
+6292.67,
+5015.5
+],
+"w": 4.85,
+"up": 0.7,
+"rise": 1.25,
+"shape": "shaped",
+"cap": "stone",
+"capColour": "#eceae2",
+"wall": "brown",
+"wallColour": "#96683f",
+"win": null
+}
+],
+"set": 53,
+"note": "PHOTO Mapillary July 2026 (athuler): three-storey corner block, yellow-brown brick, white bands, scalloped parapet with white caps; count of the scallops by eye"
+},
+{
+"id": "6287_5012",
+"wall": "brown",
+"wallColour": "#96683f",
+"trim": "#eceae2",
+"roofType": "flat",
+"parapet": 0.7,
+"finials": null,
+"gables": null,
+"worldGables": [
+{
+"p": [
+6287.2,
+5015.55
+],
+"w": 5.29,
+"up": 0.7,
+"rise": 1.25,
+"shape": "shaped",
+"cap": "stone",
+"capColour": "#eceae2",
+"wall": "brown",
+"wallColour": "#96683f",
+"win": null
+}
+],
+"set": 53,
+"note": "PHOTO Mapillary July 2026 (athuler): three-storey corner block, yellow-brown brick, white bands, scalloped parapet with white caps; count of the scallops by eye"
+},
+{
+"id": "6283_5010",
+"wall": "brown",
+"wallColour": "#96683f",
+"trim": "#eceae2",
+"roofType": "flat",
+"parapet": 0.7,
+"finials": null,
+"gables": null,
+"worldGables": [
+{
+"p": [
+6281.65,
+5014.1
+],
+"w": 5.94,
+"up": 0.7,
+"rise": 1.25,
+"shape": "shaped",
+"cap": "stone",
+"capColour": "#eceae2",
+"wall": "brown",
+"wallColour": "#96683f",
+"win": null
+}
+],
+"set": 53,
+"note": "PHOTO Mapillary July 2026 (athuler): three-storey corner block, yellow-brown brick, white bands, scalloped parapet with white caps; count of the scallops by eye"
+},
+{
+"id": "6334_5025",
+"wall": "render",
+"wallColour": "#cfa544",
+"roof": "clay",
+"roofColour": "#8b5b45",
+"set": 53,
+"note": "PHOTO Mapillary July 2026 (athuler): low centre behind a wall, yellow rendered gables, tiled roof"
+},
+{
+"id": "1987_3645",
+"style": "parade",
+"wall": "render",
+"wallColour": "#c9c7be",
+"trim": "#d8d6cc",
+"roofType": "flat",
+"shopfront": false,
+"canopy": null,
+"chimneys": 0,
+"front": {
+"boundary": "open",
+"drive": false,
+"path": false
+},
+"set": 54,
+"storeys": 5,
+"eaves": 17.0,
+"fins": {
+"every": 7.2,
+"w": 7.1,
+"sill": 4.0,
+"top": 1.35,
+"gap": 0.65,
+"colour": "#59676c",
+"panel": "#d6d4ca"
+},
+"front_wall": [
+[
+1955.3,
+3654.0
+],
+[
+1955.3,
+3638.7
+]
+],
+"note": "PHOTO Mapillary 2021 (alexanderar), Commons 126424374 (2014), heights from the laser: tall office above the shops, bands of glass between pale bands; it is not in the photographs taken from the station forecourt because they look past it"
+},
+{
+"id": "st_east",
+"style": "parade",
+"wall": "render",
+"wallColour": "#c9c7be",
+"trim": "#d8d6cc",
+"roofType": "flat",
+"shopfront": false,
+"canopy": null,
+"chimneys": 0,
+"front": {
+"boundary": "open",
+"drive": false,
+"path": false
+},
+"set": 54,
+"storeys": 7,
+"eaves": 22.0,
+"fins": {
+"every": 7.2,
+"w": 7.1,
+"sill": 4.0,
+"top": 1.2,
+"gap": 0.65,
+"colour": "#59676c",
+"panel": "#d6d4ca"
+},
+"note": "PHOTO Mapillary 2021 (alexanderar), Commons 126424374 (2014), heights from the laser: higher rear part of the same office; its face is a guess"
+},
+{
+"id": "st_wing",
+"style": "parade",
+"wall": "render",
+"wallColour": "#c9c7be",
+"trim": "#d8d6cc",
+"roofType": "flat",
+"shopfront": false,
+"canopy": null,
+"chimneys": 0,
+"front": {
+"boundary": "open",
+"drive": false,
+"path": false
+},
+"set": 54,
+"storeys": 2,
+"eaves": 8.5,
+"fins": null,
+"note": "PHOTO Mapillary 2021 (alexanderar), Commons 126424374 (2014), heights from the laser: low wing on the side street; its face is a guess"
+},
+{
+"id": "st_podium",
+"style": "parade",
+"wall": "ashlar",
+"wallColour": "#a79e88",
+"trim": "#d8d6cc",
+"roofType": "flat",
+"shopfront": [
+{
+"kind": 6
+},
+{
+"kind": 8
+}
+],
+"canopy": null,
+"chimneys": 0,
+"front": {
+"boundary": "open",
+"drive": false,
+"path": false
+},
+"set": 54,
+"storeys": 1,
+"eaves": 4.6,
+"fins": null,
+"shops": [
+40,
+61
+],
+"gables": [
+{
+"at": 0.3,
+"w": 4.2,
+"up": 0,
+"rise": 1.1,
+"shape": "tri",
+"cap": "stone",
+"capColour": "#b8b09a"
+},
+{
+"at": 0.75,
+"w": 4.2,
+"up": 0,
+"rise": 1.1,
+"shape": "tri",
+"cap": "stone",
+"capColour": "#b8b09a"
+}
+],
+"note": "PHOTO Mapillary 2021 (alexanderar), Commons 126424374 (2014), heights from the laser: stone shopfronts with small pediments in front of the office"
+},
+{
+"id": "1960_3668",
+"style": "parade",
+"wall": "render",
+"wallColour": "#d9d8d2",
+"trim": "#d8d6cc",
+"roofType": "flat",
+"shopfront": [
+{
+"kind": 7,
+"fascia": "#4d1420",
+"lettering": "#f4ece0",
+"frame": "#2a2426",
+"awning": false
+},
+{
+"kind": 12,
+"fascia": "#15161a",
+"lettering": "#e9e9e6",
+"frame": "#15161a",
+"awning": false
+}
+],
+"canopy": null,
+"chimneys": 0,
+"front": {
+"boundary": "open",
+"drive": false,
+"path": false
+},
+"set": 54,
+"storeys": 1,
+"eaves": 4.6,
+"note": "PHOTO Mapillary 2021 (alexanderar), Commons 126424374 (2014), heights from the laser: low flat shops with dark fascias under a white edge"
+},
+{
+"id": "1971_3665",
+"style": "parade",
+"wall": "render",
+"wallColour": "#5e6c79",
+"trim": "#d8d6cc",
+"roofType": "flat",
+"shopfront": false,
+"canopy": null,
+"chimneys": 0,
+"front": {
+"boundary": "open",
+"drive": false,
+"path": false
+},
+"set": 54,
+"storeys": 2,
+"eaves": 9.4,
+"strip": {
+"colour": "#e6e8e6",
+"sill": 3.9,
+"h": 1.0
+},
+"fascia": {
+"y": 8.55,
+"h": 0.85,
+"colour": "#e4e5e2"
+},
+"front_wall": [
+[
+1961.4,
+3676.2
+],
+[
+1961.4,
+3654.3
+]
+],
+"note": "PHOTO Mapillary 2021 (alexanderar), Commons 126424374 (2014), heights from the laser: blue-grey hall behind the low shops, a strip of windows under a white edge; the roof rises to 11 m at the back, drawn level"
+},
+{
+"id": "st_quad",
+"style": "parade",
+"wall": "ashlar",
+"wallColour": "#a9a18f",
+"trim": "#b8b09c",
+"roofType": "flat",
+"shopfront": false,
+"canopy": null,
+"chimneys": 0,
+"front": {
+"boundary": "open",
+"drive": false,
+"path": false
+},
+"set": 54,
+"storeys": 3,
+"eaves": 13.4,
+"fins": null,
+"front_wall": [
+[
+1980.0,
+3719.4
+],
+[
+1983.2,
+3714.4
+]
+],
+"windows": {
+"type": "steel",
+"colour": "#e6e6e0",
+"w": 1.3,
+"h": 1.6,
+"lintel": "none",
+"sill": 0.9
+},
+"floors": [
+[],
+[
+[
+0.28,
+1.8,
+3.3,
+0.5
+],
+[
+0.68,
+1.1,
+1.6
+],
+[
+0.9,
+1.0,
+1.6
+]
+],
+[
+[
+0.28,
+1.8,
+2.9,
+0.6
+],
+[
+0.68,
+1.1,
+1.6
+],
+[
+0.9,
+1.0,
+1.6
+]
+]
+],
+"parapet": 0.5,
+"note": "PHOTO Mapillary 2021 (alexanderar), Commons 126424374 (2014), heights from the laser: curved end of the station front with its stair window, drawn straight"
+},
+{
+"id": "3722_4325",
+"wall": "red",
+"wallColour": "#7a3f33",
+"roof": "clay",
+"roofColour": "#54443a",
+"trim": "#e4e0d6",
+"set": 54,
+"style": "parade",
+"storeys": 2,
+"front_wall": [
+[
+3720.6,
+4332.9
+],
+[
+3717.7,
+4316.9
+]
+],
+"windows": {
+"type": "casement",
+"colour": "#f1f0ec",
+"w": 1.5,
+"h": 1.6,
+"lintel": "none",
+"sill": 0.75
+},
+"floors": [
+[],
+[
+[
+0.09,
+0.7,
+1.5,
+0.8
+],
+[
+0.27,
+1.6,
+1.7,
+0.7
+],
+[
+0.46,
+0.7,
+1.1,
+1.1
+],
+[
+0.63,
+1.5,
+1.6,
+0.7
+],
+[
+0.86,
+1.6,
+1.7,
+0.7
+]
+]
+],
+"shopfront": [
+{
+"kind": 7,
+"fascia": "#2c3a3c",
+"lettering": "#e8e6de",
+"awning": false
+},
+{
+"kind": 6,
+"fascia": "#e9e7e0",
+"lettering": "#2a2a2c",
+"awning": false
+},
+{
+"kind": 15,
+"fascia": "#3a2f2c",
+"lettering": "#e8e0d0",
+"awning": false
+}
+],
+"note": "PHOTO Panoramax 2024 (PanierAvide), s 13,153: red-brown brick row at the roundabout, brown tiles, white windows, shops below"
+},
+{
+"id": "3727_4324",
+"wall": "red",
+"wallColour": "#7a3f33",
+"roof": "clay",
+"roofColour": "#54443a",
+"trim": "#e4e0d6",
+"set": 54,
+"note": "PHOTO Panoramax 2024 (PanierAvide), s 13,153: same brick and tiles as the corner house; this side is not seen"
+},
+{
+"id": "3734_4323",
+"wall": "red",
+"wallColour": "#7a3f33",
+"roof": "clay",
+"roofColour": "#54443a",
+"trim": "#e4e0d6",
+"set": 54,
+"note": "PHOTO Panoramax 2024 (PanierAvide), s 13,153: same brick and tiles as the corner house; this side is not seen"
+},
+{
+"at": [
+3739,
+4317
+],
+"wall": "red",
+"wallColour": "#7a3f33",
+"roof": "clay",
+"roofColour": "#54443a",
+"trim": "#e4e0d6",
+"set": 54,
+"note": "PHOTO Panoramax 2024 (PanierAvide), s 13,153: same brick and tiles as the corner house; this side is not seen"
+},
+{
+"id": "3746_4321",
+"wall": "red",
+"wallColour": "#7a3f33",
+"roof": "clay",
+"roofColour": "#54443a",
+"trim": "#e4e0d6",
+"set": 54,
+"note": "PHOTO Panoramax 2024 (PanierAvide), s 13,153: same brick and tiles as the corner house; this side is not seen"
+},
+{
+"at": [
+3750,
+4315
+],
+"wall": "red",
+"wallColour": "#7a3f33",
+"roof": "clay",
+"roofColour": "#54443a",
+"trim": "#e4e0d6",
+"set": 54,
+"note": "PHOTO Panoramax 2024 (PanierAvide), s 13,153: same brick and tiles as the corner house; this side is not seen"
+},
+{
+"id": "3760_4321",
+"wall": "red",
+"wallColour": "#7a3f33",
+"roof": "clay",
+"roofColour": "#54443a",
+"trim": "#e4e0d6",
+"set": 54,
+"note": "PHOTO Panoramax 2024 (PanierAvide), s 13,153: same brick and tiles as the corner house; this side is not seen"
+},
+{
+"id": "1993_3737",
+"wallColour": "#a7adb0",
+"trim": "#a7adb0",
+"fins": {
+"every": 3.1,
+"w": 3.0,
+"sill": 0.75,
+"top": 0.75,
+"gap": 0.75,
+"colour": "#4e575c",
+"panel": "#a3a9ac"
+},
+"sides": [
+{
+"wall": [
+[
+1976.8,
+3724.2
+],
+[
+1980.0,
+3719.4
+]
+],
+"finish": "concrete",
+"wallColour": "#a7adb0",
+"floors": [
+[],
+[
+[
+0.68,
+1.25,
+2.0,
+0.45
+]
+],
+[
+[
+0.68,
+1.25,
+2.0,
+0.45
+]
+],
+[
+[
+0.68,
+1.25,
+2.0,
+0.45
+]
+],
+[
+[
+0.68,
+1.25,
+2.0,
+0.45
+]
+]
+]
+}
+],
+"set": 54,
+"note": "PHOTO Mapillary 2021 (alexanderar), Commons 126424374 (2014), heights from the laser: grey office: bands of glass along the road, a blank grey end with one upright strip of windows beside the station"
+},
+{
+"id": "5767_3878",
+"style": "modern",
+"storeys": 3,
+"eaves": 10.6,
+"wall": "stock",
+"wallColour": "#cda95f",
+"trim": "#ece8dc",
+"cornice": "#ece8dc",
+"roofType": "flat",
+"parapet": 0.3,
+"rail": true,
+"mansard": {
+"h": 2.5,
+"in": 1.1
+},
+"atticEvery": 2.4,
+"atticKind": "flat",
+"gables": [],
+"chimneys": 0,
+"shopfront": false,
+"windows": {
+"type": "sash66",
+"colour": "#f3f1ec",
+"w": 1.05,
+"h": 1.95,
+"lintel": "brick",
+"sill": 0.7
+},
+"bays": [
+{
+"at": 0.5,
+"w": 3.5,
+"floors": 2,
+"kind": "square",
+"proj": 1.0,
+"foot": 1,
+"top": "balustrade"
+}
+],
+"rails": [],
+"floors": [
+[
+0.3,
+0.7
+],
+[
+0.3,
+0.7
+],
+[
+0.3,
+0.7
+]
+],
+"front": {
+"boundary": "open"
+},
+"set": 55,
+"note": "PHOTO Mapillary July 2026 (athuler): yellow brick flats, three storeys under a mansard with dormers, square bays with white balustrades"
+},
+{
+"id": "5763_3878",
+"style": "modern",
+"storeys": 3,
+"eaves": 10.6,
+"wall": "stock",
+"wallColour": "#cda95f",
+"trim": "#ece8dc",
+"cornice": "#ece8dc",
+"roofType": "flat",
+"parapet": 0.3,
+"rail": true,
+"mansard": {
+"h": 2.5,
+"in": 1.1
+},
+"atticEvery": 2.4,
+"atticKind": "flat",
+"gables": [],
+"chimneys": 0,
+"shopfront": false,
+"windows": {
+"type": "sash66",
+"colour": "#f3f1ec",
+"w": 1.05,
+"h": 1.95,
+"lintel": "brick",
+"sill": 0.7
+},
+"bays": [],
+"rails": [
+{
+"at": 0.5,
+"w": 3.0,
+"d": 0.7,
+"from": 1
+}
+],
+"floors": [
+[
+0.3,
+0.7
+],
+[
+0.3,
+0.7
+],
+[
+0.3,
+0.7
+]
+],
+"front": {
+"boundary": "open"
+},
+"set": 55,
+"note": "PHOTO Mapillary July 2026 (athuler): yellow brick flats, three storeys under a mansard with dormers, square bays with white balustrades"
+},
+{
+"id": "5758_3878",
+"style": "modern",
+"storeys": 3,
+"eaves": 10.6,
+"wall": "stock",
+"wallColour": "#cda95f",
+"trim": "#ece8dc",
+"cornice": "#ece8dc",
+"roofType": "flat",
+"parapet": 0.3,
+"rail": true,
+"mansard": {
+"h": 2.5,
+"in": 1.1
+},
+"atticEvery": 2.4,
+"atticKind": "flat",
+"gables": [],
+"chimneys": 0,
+"shopfront": false,
+"windows": {
+"type": "sash66",
+"colour": "#f3f1ec",
+"w": 1.05,
+"h": 1.95,
+"lintel": "brick",
+"sill": 0.7
+},
+"bays": [
+{
+"at": 0.5,
+"w": 3.5,
+"floors": 2,
+"kind": "square",
+"proj": 1.0,
+"foot": 1,
+"top": "balustrade"
+}
+],
+"rails": [],
+"floors": [
+[
+0.3,
+0.7
+],
+[
+0.3,
+0.7
+],
+[
+0.3,
+0.7
+]
+],
+"front": {
+"boundary": "open"
+},
+"set": 55,
+"note": "PHOTO Mapillary July 2026 (athuler): yellow brick flats, three storeys under a mansard with dormers, square bays with white balustrades"
+},
+{
+"id": "5753_3878",
+"style": "modern",
+"storeys": 3,
+"eaves": 10.6,
+"wall": "stock",
+"wallColour": "#cda95f",
+"trim": "#ece8dc",
+"cornice": "#ece8dc",
+"roofType": "flat",
+"parapet": 0.3,
+"rail": true,
+"mansard": {
+"h": 2.5,
+"in": 1.1
+},
+"atticEvery": 2.4,
+"atticKind": "flat",
+"gables": [],
+"chimneys": 0,
+"shopfront": false,
+"windows": {
+"type": "sash66",
+"colour": "#f3f1ec",
+"w": 1.05,
+"h": 1.95,
+"lintel": "brick",
+"sill": 0.7
+},
+"bays": [],
+"rails": [
+{
+"at": 0.5,
+"w": 3.0,
+"d": 0.7,
+"from": 1
+}
+],
+"floors": [
+[
+0.3,
+0.7
+],
+[
+0.3,
+0.7
+],
+[
+0.3,
+0.7
+]
+],
+"front": {
+"boundary": "open"
+},
+"set": 55,
+"note": "PHOTO Mapillary July 2026 (athuler): yellow brick flats, three storeys under a mansard with dormers, square bays with white balustrades"
+},
+{
+"id": "5748_3878",
+"style": "modern",
+"storeys": 3,
+"eaves": 10.6,
+"wall": "stock",
+"wallColour": "#cda95f",
+"trim": "#ece8dc",
+"cornice": "#ece8dc",
+"roofType": "flat",
+"parapet": 0.3,
+"rail": true,
+"mansard": {
+"h": 2.5,
+"in": 1.1
+},
+"atticEvery": 2.4,
+"atticKind": "flat",
+"gables": [],
+"chimneys": 0,
+"shopfront": false,
+"windows": {
+"type": "sash66",
+"colour": "#f3f1ec",
+"w": 1.05,
+"h": 1.95,
+"lintel": "brick",
+"sill": 0.7
+},
+"bays": [
+{
+"at": 0.5,
+"w": 3.5,
+"floors": 2,
+"kind": "square",
+"proj": 1.0,
+"foot": 1,
+"top": "balustrade"
+}
+],
+"rails": [],
+"floors": [
+[
+0.3,
+0.7
+],
+[
+0.3,
+0.7
+],
+[
+0.3,
+0.7
+]
+],
+"front": {
+"boundary": "open"
+},
+"set": 55,
+"note": "PHOTO Mapillary July 2026 (athuler): yellow brick flats, three storeys under a mansard with dormers, square bays with white balustrades"
+},
+{
+"id": "5743_3879",
+"style": "modern",
+"storeys": 3,
+"eaves": 10.6,
+"wall": "stock",
+"wallColour": "#cda95f",
+"trim": "#ece8dc",
+"cornice": "#ece8dc",
+"roofType": "flat",
+"parapet": 0.3,
+"rail": true,
+"mansard": {
+"h": 2.5,
+"in": 1.1
+},
+"atticEvery": 2.4,
+"atticKind": "flat",
+"gables": [],
+"chimneys": 0,
+"shopfront": false,
+"windows": {
+"type": "sash66",
+"colour": "#f3f1ec",
+"w": 1.05,
+"h": 1.95,
+"lintel": "brick",
+"sill": 0.7
+},
+"bays": [],
+"rails": [
+{
+"at": 0.5,
+"w": 3.0,
+"d": 0.7,
+"from": 1
+}
+],
+"floors": [
+[
+0.3,
+0.7
+],
+[
+0.3,
+0.7
+],
+[
+0.3,
+0.7
+]
+],
+"front": {
+"boundary": "open"
+},
+"set": 55,
+"note": "PHOTO Mapillary July 2026 (athuler): yellow brick flats, three storeys under a mansard with dormers, square bays with white balustrades"
+},
+{
+"id": "5738_3879",
+"style": "modern",
+"storeys": 3,
+"eaves": 10.6,
+"wall": "stock",
+"wallColour": "#cda95f",
+"trim": "#ece8dc",
+"cornice": "#ece8dc",
+"roofType": "flat",
+"parapet": 0.3,
+"rail": true,
+"mansard": {
+"h": 2.5,
+"in": 1.1
+},
+"atticEvery": 2.4,
+"atticKind": "flat",
+"gables": [],
+"chimneys": 0,
+"shopfront": false,
+"windows": {
+"type": "sash66",
+"colour": "#f3f1ec",
+"w": 1.05,
+"h": 1.95,
+"lintel": "brick",
+"sill": 0.7
+},
+"bays": [
+{
+"at": 0.5,
+"w": 3.5,
+"floors": 2,
+"kind": "square",
+"proj": 1.0,
+"foot": 1,
+"top": "balustrade"
+}
+],
+"rails": [],
+"floors": [
+[
+0.3,
+0.7
+],
+[
+0.3,
+0.7
+],
+[
+0.3,
+0.7
+]
+],
+"front": {
+"boundary": "open"
+},
+"set": 55,
+"note": "PHOTO Mapillary July 2026 (athuler): yellow brick flats, three storeys under a mansard with dormers, square bays with white balustrades"
+},
+{
+"id": "5733_3879",
+"style": "modern",
+"storeys": 3,
+"eaves": 10.6,
+"wall": "stock",
+"wallColour": "#cda95f",
+"trim": "#ece8dc",
+"cornice": "#ece8dc",
+"roofType": "flat",
+"parapet": 0.3,
+"rail": true,
+"mansard": {
+"h": 2.5,
+"in": 1.1
+},
+"atticEvery": 2.4,
+"atticKind": "flat",
+"gables": [],
+"chimneys": 0,
+"shopfront": false,
+"windows": {
+"type": "sash66",
+"colour": "#f3f1ec",
+"w": 1.05,
+"h": 1.95,
+"lintel": "brick",
+"sill": 0.7
+},
+"bays": [],
+"rails": [
+{
+"at": 0.5,
+"w": 3.0,
+"d": 0.7,
+"from": 1
+}
+],
+"floors": [
+[
+0.3,
+0.7
+],
+[
+0.3,
+0.7
+],
+[
+0.3,
+0.7
+]
+],
+"front": {
+"boundary": "open"
+},
+"set": 55,
+"note": "PHOTO Mapillary July 2026 (athuler): yellow brick flats, three storeys under a mansard with dormers, square bays with white balustrades"
+},
+{
+"id": "5728_3879",
+"style": "modern",
+"storeys": 3,
+"eaves": 10.6,
+"wall": "stock",
+"wallColour": "#cda95f",
+"trim": "#ece8dc",
+"cornice": "#ece8dc",
+"roofType": "flat",
+"parapet": 0.3,
+"rail": true,
+"mansard": {
+"h": 2.5,
+"in": 1.1
+},
+"atticEvery": 2.4,
+"atticKind": "flat",
+"gables": [],
+"chimneys": 0,
+"shopfront": false,
+"windows": {
+"type": "sash66",
+"colour": "#f3f1ec",
+"w": 1.05,
+"h": 1.95,
+"lintel": "brick",
+"sill": 0.7
+},
+"bays": [
+{
+"at": 0.5,
+"w": 3.5,
+"floors": 2,
+"kind": "square",
+"proj": 1.0,
+"foot": 1,
+"top": "balustrade"
+}
+],
+"rails": [],
+"floors": [
+[
+0.3,
+0.7
+],
+[
+0.3,
+0.7
+],
+[
+0.3,
+0.7
+]
+],
+"front": {
+"boundary": "open"
+},
+"set": 55,
+"note": "PHOTO Mapillary July 2026 (athuler): yellow brick flats, three storeys under a mansard with dormers, square bays with white balustrades"
+},
+{
+"id": "5767_3878",
+"worldGables": [
+{
+"p": [
+5769.8,
+3878.6
+],
+"w": 11.6,
+"up": -1.4,
+"rise": 4.3,
+"shape": "clip",
+"cap": "wood",
+"capColour": "#9a5a40",
+"wall": "render",
+"wallColour": "#e0bd80",
+"win": null,
+"depth": 2
+}
+],
+"sides": [
+{
+"wall": [
+[
+5769.4,
+3872.2
+],
+[
+5769.9,
+3884.8
+]
+],
+"finish": "render",
+"wallColour": "#e0bd80",
+"floors": [
+[],
+[
+[
+0.4,
+0.95,
+0.95,
+2.3,
+null,
+"round"
+],
+[
+0.62,
+0.95,
+0.95,
+2.3,
+null,
+"round"
+]
+],
+[
+[
+0.4,
+0.95,
+0.95,
+1.7,
+null,
+"round"
+],
+[
+0.62,
+0.95,
+0.95,
+1.7,
+null,
+"round"
+]
+]
+]
+}
+],
+"note": "PHOTO Mapillary July 2026 (athuler): end of the flats: yellow rendered gable with four round windows (drawn with round heads)"
+},
+{
+"id": "5791_3874",
+"style": "parade",
+"storeys": 1,
+"eaves": 3.4,
+"wall": "render",
+"wallColour": "#d6d7d5",
+"trim": "#e2e2df",
+"cornice": null,
+"roofType": "flat",
+"mansard": null,
+"rail": false,
+"parapet": 0.2,
+"shopfront": false,
+"door": null,
+"floors": [
+[
+0.3,
+0.7
+]
+],
+"bays": [],
+"gables": [],
+"chimneys": 0,
+"front": {
+"boundary": "open"
+},
+"set": 55,
+"note": "laser: nothing higher than 3.7 m here, so a low building instead of four storeys of flats; what it looks like is a guess, the photographs only show the fence and parked cars in front"
+},
+{
+"id": "5806_3881",
+"style": "parade",
+"storeys": 1,
+"eaves": 3.4,
+"wall": "render",
+"wallColour": "#d6d7d5",
+"trim": "#e2e2df",
+"cornice": null,
+"roofType": "flat",
+"mansard": null,
+"rail": false,
+"parapet": 0.2,
+"shopfront": false,
+"door": null,
+"floors": [
+[
+0.3,
+0.7
+]
+],
+"bays": [],
+"gables": [],
+"chimneys": 0,
+"front": {
+"boundary": "open"
+},
+"set": 55,
+"note": "laser: nothing higher than 3.7 m here, so a low building instead of four storeys of flats; what it looks like is a guess, the photographs only show the fence and parked cars in front"
+},
+{
+"id": "5991_3938",
+"storeys": 2,
+"eaves": 6.7,
+"wall": "orange",
+"wallColour": "#c8745a",
+"roofType": "gable",
+"ridge": "along",
+"pitch": 33,
+"maxrise": 3.0,
+"front_wall": [
+[
+5996.4,
+3933.5
+],
+[
+5996.1,
+3944.3
+]
+],
+"gables": [
+{
+"at": 0.22,
+"w": 4.3,
+"up": 0.2,
+"rise": 3.3,
+"shape": "tri",
+"cap": "wood",
+"capColour": "#efece4",
+"wall": "render",
+"wallColour": "#ece9e0",
+"win": [
+1,
+1.25,
+1.35,
+-1.75
+],
+"studs": "#2b2522"
+},
+{
+"at": 0.78,
+"w": 4.5,
+"up": 0.2,
+"rise": 3.3,
+"shape": "tri",
+"cap": "wood",
+"capColour": "#efece4",
+"wall": "render",
+"wallColour": "#ece9e0",
+"win": [
+1,
+1.25,
+1.35,
+-1.75
+],
+"studs": "#2b2522"
+}
+],
+"floors": [
+[
+[
+0.7,
+1.6,
+1.6,
+1.0
+]
+],
+[
+[
+0.2,
+1.3,
+1.4,
+0.75
+],
+[
+0.49,
+0.95,
+1.4,
+0.75
+],
+[
+0.7,
+1.5,
+1.4,
+0.75
+]
+]
+],
+"door": {
+"at": 0.2,
+"porch": "recess",
+"colour": "#2f2825",
+"steps": 0,
+"w": 1.5
+},
+"bays": [],
+"cupola": {
+"u0": -0.9,
+"u1": 4.0,
+"d0": 3.6,
+"d1": 8.8,
+"y0": 7.4,
+"y1": 11.1,
+"sill": 9.4,
+"rise": 2.9,
+"roof": "#8d6b56",
+"wall": "#ebe8df",
+"studs": "#2b2522"
+},
+"set": 55,
+"note": "PHOTO Mapillary July 2026 (athuler): orange-red brick, two half-timbered gables, a lantern storey of windows under a pyramid roof (laser 13.9 m); lantern drawn from the laser heights"
+},
+{
+"id": "5983_3935",
+"storeys": 2,
+"eaves": 6.8,
+"wallColour": "#c8745a",
+"floors": [
+[
+0.5
+],
+[
+0.3,
+0.7
+]
+],
+"set": 55,
+"note": "PHOTO Mapillary July 2026 (athuler): row beside the lantern house; laser eaves 6.8 m, ridge 9.8 m"
+},
+{
+"id": "5976_3935",
+"storeys": 2,
+"eaves": 6.8,
+"wallColour": "#c8745a",
+"floors": [
+[
+0.5
+],
+[
+0.3,
+0.7
+]
+],
+"set": 55,
+"note": "PHOTO Mapillary July 2026 (athuler): row beside the lantern house; laser eaves 6.8 m, ridge 9.8 m"
+},
+{
+"at": [
+5969.5,
+3935.5
+],
+"storeys": 2,
+"eaves": 6.8,
+"wallColour": "#c8745a",
+"floors": [
+[
+0.5
+],
+[
+0.3,
+0.7
+]
+],
+"set": 55,
+"note": "PHOTO Mapillary July 2026 (athuler): row beside the lantern house; laser eaves 6.8 m, ridge 9.8 m"
+},
+{
+"id": "6458_5472",
+"wall": "brown",
+"wallColour": "#a28a6d",
+"trim": "#cfc4aa",
+"joinery": "#3a3d40",
+"arch": "#cfc4aa",
+"bays": [
+{
+"at": 0.812,
+"w": 2.9,
+"floors": 2,
+"kind": "cant",
+"colour": "#cdc0a4",
+"top": "spire",
+"rise": 2.0
+}
+],
+"gables": [
+{
+"at": 0.188,
+"w": 4.4,
+"up": 0.35,
+"rise": 4.0,
+"shape": "tri",
+"cap": "wood",
+"capColour": "#33363a",
+"wall": "brown",
+"wallColour": "#a28a6d",
+"win": null,
+"oculus": 0.5
+}
+],
+"windows": {
+"type": "sash11",
+"colour": "#f3f1ec",
+"w": 1.05,
+"h": 1.8,
+"lintel": "brick",
+"sill": 0.7
+},
+"floors": [
+[
+[
+0.12,
+1.05,
+1.9,
+0.6
+],
+[
+0.25,
+1.05,
+1.9,
+0.6
+]
+],
+[
+[
+0.12,
+1.05,
+1.75,
+0.6
+],
+[
+0.25,
+1.05,
+1.75,
+0.6
+],
+[
+0.5,
+1.0,
+1.6,
+0.7
+]
+]
+],
+"set": 55,
+"note": "PHOTO Mapillary July 2026 (athuler): s 760: brown brick, steep dark-edged gable with a round window; whether the photograph shows this villa or the next one cannot be told, both are drawn this way"
+},
+{
+"id": "6341_5071",
+"style": "modern",
+"storeys": 1,
+"eaves": 4.6,
+"wall": "render",
+"wallColour": "#c9ccca",
+"trim": "#8b959b",
+"bays": [],
+"gables": [],
+"door": null,
+"chimneys": 0,
+"parapet": 0.25,
+"roofType": "flat",
+"face": {
+"p": [
+[
+"s",
+0.25,
+16.6,
+0,
+3.15,
+{
+"st": 0.3,
+"c": "#30383d",
+"sc": [
+"render",
+"#8f979b"
+],
+"n": 9,
+"kind": 14,
+"look": 2,
+"tr": null,
+"door": [
+[
+7.6,
+1.8
+]
+]
+}
+],
+[
+"b",
+0,
+16.9,
+3.2,
+4.35,
+0.16,
+"#8d989f",
+0
+]
+]
+},
+"set": 55,
+"note": "PHOTO Mapillary July 2026 (athuler): car showroom: glass front under a deep grey fascia; name left out"
+},
+{
+"at": [
+-1036.5,
+155.5
+],
+"front_wall": [
+[
+-1046.4,
+158.1
+],
+[
+-1045.0,
+144.8
+]
+],
+"style": "parade",
+"storeys": 2,
+"bays": [],
+"gables": [],
+"set": 56,
+"eaves": 5.8,
+"wall": "stock",
+"wallColour": "#8e6f48",
+"trim": "#efeee9",
+"roof": "slate",
+"roofColour": "#4a4440",
+"roofType": "hip",
+"ridge": "along",
+"pitch": 38,
+"chimneys": 0,
+"dormers": {
+"front": 2,
+"rear": 0,
+"kind": "gable",
+"w": 1.5
+},
+"windows": {
+"type": "upvc",
+"colour": "#f3f3f0",
+"w": 1.5,
+"h": 1.2,
+"lintel": "soldier",
+"sill": 0.9
+},
+"floors": [
+[],
+[
+[
+0.16,
+1.5,
+1.2,
+0.9
+],
+[
+0.38,
+1.1,
+1.2,
+0.9
+],
+[
+0.62,
+1.1,
+1.2,
+0.9
+],
+[
+0.85,
+1.1,
+1.2,
+0.9
+]
+]
+],
+"shopfront": [
+{
+"kind": 5,
+"fascia": "#a32227",
+"lettering": "#f2f0ea",
+"frame": "#22262c",
+"awning": false
+},
+{
+"kind": 9,
+"fascia": "#1e5c9a",
+"lettering": "#f2f0ea",
+"frame": "#e8e8e4",
+"awning": false
+}
+],
+"sides": [
+{
+"wall": [
+[
+-1031.5,
+159.1
+],
+[
+-1046.4,
+158.1
+]
+],
+"finish": "stock",
+"wallColour": "#8e6f48",
+"floors": [
+[
+[
+0.8,
+2.3,
+1.9,
+0.5
+]
+],
+[
+[
+0.1,
+1.0,
+1.2,
+0.9
+],
+[
+0.34,
+1.0,
+1.2,
+0.9
+],
+[
+0.55,
+1.0,
+1.2,
+0.9
+],
+[
+0.64,
+1.0,
+1.2,
+0.9
+]
+]
+]
+}
+],
+"note": "PHOTO KartaView October 2019: brown brick corner, slate roof with white gabled dormers, shops on the main road, one shop window in the side street"
+},
+{
+"id": "-1039_137",
+"style": "parade",
+"storeys": 2,
+"bays": [],
+"gables": [],
+"set": 56,
+"eaves": 6.2,
+"wall": "stock",
+"wallColour": "#a07a4e",
+"trim": "#ece8dc",
+"roof": "slate",
+"roofType": "gable",
+"ridge": "along",
+"pitch": 32,
+"windows": {
+"type": "sash11",
+"colour": "#f3f1ec",
+"w": 1.05,
+"h": 1.6,
+"lintel": "soldier",
+"sill": 0.7
+},
+"floors": [
+[],
+[
+[
+0.42,
+0.95,
+1.55,
+0.75
+],
+[
+0.62,
+0.95,
+1.55,
+0.75
+]
+]
+],
+"note": "PHOTO KartaView October 2019: two storeys of stock brick over the shop, a pair of sashes"
+},
+{
+"at": [
+-1040,
+130.3
+],
+"style": "parade",
+"storeys": 2,
+"bays": [],
+"gables": [],
+"set": 56,
+"eaves": 6.0,
+"wall": "painted",
+"wallColour": "#eeece6",
+"trim": "#eeece6",
+"roof": "slate",
+"roofType": "gable",
+"ridge": "along",
+"pitch": 32,
+"windows": {
+"type": "upvc",
+"colour": "#f3f3f0",
+"w": 1.5,
+"h": 1.2,
+"lintel": "soldier",
+"sill": 0.9
+},
+"floors": [
+[],
+[
+[
+0.35,
+1.6,
+1.5,
+0.75
+],
+[
+0.76,
+0.8,
+1.2,
+1.05
+]
+]
+],
+"shopfront": [
+{
+"kind": 2,
+"fascia": "#1f2a55",
+"lettering": "#eef0f4",
+"frame": "#eeece6",
+"awning": false
+}
+],
+"note": "PHOTO KartaView October 2019: white painted brick, dark blue fascia, white shop window frames"
+},
+{
+"id": "-1016_37",
+"style": "parade",
+"storeys": 2,
+"bays": [],
+"gables": [],
+"set": 56,
+"eaves": 6.2,
+"wall": "painted",
+"wallColour": "#eadfc4",
+"trim": "#eadfc4",
+"roof": "slate",
+"roofType": "hip",
+"ridge": "along",
+"pitch": 32,
+"windows": {
+"type": "sash11",
+"colour": "#f3f1ec",
+"w": 1.05,
+"h": 1.6,
+"lintel": "soldier",
+"sill": 0.7
+},
+"shopfront": [
+{
+"kind": 4,
+"fascia": "#17171a",
+"lettering": "#e6dfcd",
+"frame": "#17171a",
+"awning": false
+}
+],
+"note": "PHOTO KartaView October 2019: corner: cream upper floor, black shopfront with lamps on brackets; only its edge is in the photograph"
+},
+{
+"id": "-1019_73",
+"front_wall": [
+[
+-1030.4,
+72.2
+],
+[
+-1029.0,
+67.5
+]
+],
+"style": "parade",
+"storeys": 2,
+"bays": [],
+"gables": [],
+"set": 56,
+"eaves": 5.9,
+"wall": "painted",
+"wallColour": "#f0efeb",
+"trim": "#eae6da",
+"roof": "slate",
+"roofColour": "#45403e",
+"roofType": "hip",
+"ridge": "along",
+"pitch": 30,
+"windows": {
+"type": "sash11",
+"colour": "#f3f1ec",
+"w": 1.05,
+"h": 1.6,
+"lintel": "soldier",
+"sill": 0.7
+},
+"floors": [
+[],
+[
+[
+0.5,
+1.6,
+1.5,
+0.75
+]
+]
+],
+"shopfront": [
+{
+"kind": 3,
+"fascia": "#e3d6a6",
+"lettering": "#4a3326",
+"frame": "#d3b3ae",
+"awning": false
+}
+],
+"sides": [
+{
+"wall": [
+[
+-1006.7,
+76.8
+],
+[
+-1028.8,
+74.3
+]
+],
+"finish": "stock",
+"wallColour": "#8f7049",
+"floors": [
+[],
+[
+[
+0.82,
+0.95,
+1.6,
+0.75
+]
+]
+]
+}
+],
+"note": "PHOTO KartaView October 2019: corner: white painted upper floor, cream fascia, brown brick along the side street"
+},
+{
+"id": "-1037_173",
+"style": "parade",
+"storeys": 2,
+"bays": [],
+"gables": [],
+"set": 56,
+"eaves": 6.3,
+"wall": "stock",
+"wallColour": "#a07a4e",
+"trim": "#b25a3f",
+"roof": "slate",
+"roofType": "gable",
+"ridge": "along",
+"pitch": 34,
+"note": "not in a photograph: continues the parade beside it"
+},
+{
+"at": [
+-1037,
+193.4
+],
+"style": "parade",
+"storeys": 2,
+"bays": [],
+"gables": [],
+"set": 56,
+"eaves": 6.3,
+"wall": "stock",
+"wallColour": "#a07a4e",
+"trim": "#b25a3f",
+"roof": "slate",
+"roofType": "gable",
+"ridge": "along",
+"pitch": 34,
+"windows": {
+"type": "sash11",
+"colour": "#f3f1ec",
+"w": 1.05,
+"h": 1.6,
+"lintel": "soldier",
+"sill": 0.7
+},
+"note": "PHOTO KartaView October 2019: the parade runs through without a gap"
+},
+{
+"id": "-1053_260",
+"style": "victorian",
+"storeys": 2,
+"eaves": 6.4,
+"wall": "stock",
+"wallColour": "#9a7448",
+"trim": "#b0603f",
+"roof": "slate",
+"roofType": "hip",
+"pitch": 32,
+"windows": {
+"type": "sash11",
+"colour": "#f3f1ec",
+"w": 1.05,
+"h": 1.6,
+"lintel": "brick",
+"sill": 0.7
+},
+"set": 56,
+"note": "PHOTO KartaView October 2019: yellow brick with red dressings"
+},
+{
+"id": "-1052_268",
+"style": "victorian",
+"storeys": 2,
+"eaves": 6.6,
+"wall": "stock",
+"wallColour": "#9a7448",
+"trim": "#b0603f",
+"roof": "slate",
+"roofType": "hip",
+"pitch": 32,
+"bays": [
+{
+"at": 0.28,
+"w": 3.0,
+"floors": 2,
+"kind": "cant"
+}
+],
+"windows": {
+"type": "sash11",
+"colour": "#f3f1ec",
+"w": 1.05,
+"h": 1.6,
+"lintel": "brick",
+"sill": 0.7
+},
+"set": 56,
+"note": "PHOTO KartaView October 2019: yellow brick with red dressings and a canted bay over both floors, behind a hedge"
 },
 {
 "style": "victorian",

@@ -16,6 +16,6 @@ for i in 1 2 3; do nice python3 tools/nature_swept.py --fix | tail -1; nice node
 nice python3 tools/nature_swept.py > /dev/null || nice python3 tools/nature_swept.py --fix --last | tail -1
 nice python3 tools/nature_paving.py --fix      # again: a wall cut back above can leave a shrub in the open
 for i in 1 2 3; do nice python3 tools/nature_drives.py --fix; nice python3 tools/nature_gaps.py --fix | tail -1; done      # a 3 m opening before every car on a driveway (tools/cars_drives.py first)
-nice python3 tools/nature_paving.py --fix | tail -1; nice python3 tools/nature_slabs.py --fix      # an opening can leave a shrub in the open
+nice python3 tools/nature_push.py --fix; nice python3 tools/nature_paving.py --fix | tail -1; nice python3 tools/nature_slabs.py --fix; nice python3 tools/nature_drives.py --fix      # an opening can leave a shrub in the open
 nice python3 tools/nature_sight.py --fix | tail -1      # signals, signs and stop flags stay in view
 nice python3 tools/nature_stops.py | tail -4; nice python3 tools/nature_swept.py | tail -1; nice node tools/nature_check.mjs | tail -1; nice node tools/net_test.mjs | tail -1

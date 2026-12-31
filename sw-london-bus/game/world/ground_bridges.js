@@ -1,7 +1,7 @@
 /* Bridges. The terrain grid already carries every deck, so roads and footways cross by themselves; this adds what you see: arches, spandrels, parapets, girders. */
 import * as THREE from 'three';
 import { Line, CELL, toCell, cellKey } from '../core/geo.js';
-const STONE = 13, BRICK = 14, CONC = 12, STEEL = 15, GRASS = 9;
+const STONE = 13, BRICK = 14, CONC = 12, STEEL = 15, PAINT = 18, GRASS = 9;
 /* pts: deck centreline (m); e: centre to the inner face of the parapet; river bridges: from, to = where the water lies along pts, n arches, w water level; ends: where the parapets on the left and on the right stop short of the end of pts */
 const RIVER = [
   { name: 'Richmond Bridge', pts: [1561, 2990, 1611.5, 3038, 1651.4, 3074, 1664.7, 3086.7], e: 6.1, from: 14, to: 120, n: 5, water: 3.72, wall: STONE, trim: STONE, tint: 205, rail: 'balusters' },
@@ -9,11 +9,11 @@ const RIVER = [
   { name: 'Hampton Court Bridge', pts: [-812.2, -2872.3, -817.3, -2889.3, -871.3, -3005.3, -876.3, -3018.3], e: 9.4, ends: [128, 126], from: 18, to: 122, n: 3, water: 4.34, wall: BRICK, trim: STONE, tint: 150, rail: 'balusters' },
   { name: 'Kew Bridge', pts: [2972.1, 6470, 2973.4, 6317, 2977.5, 6163.2], e: 8, from: 66, to: 178, n: 3, water: 1.72, wall: STONE, trim: STONE, tint: 150, rail: 'solid' },
 ];
-/* road over railway or stream: brick parapets. sides: 1 left, -1 right, 0 both */
+/* road over railway or stream: brick parapets, or a riveted girder (rail). sides: 1 left, -1 right, 0 both */
 const OVER = [
   { pts: [-26.5, 2219.6, -20.9, 2211.7, -1.5, 2184.3], e: 6.1, h: 1.3, side: 1 }, { pts: [-6.9, 2181.2, -20.7, 2200.4, -31.7, 2215.8], e: 4.55, h: 1.3, side: 1 },
   { pts: [-1122.3, 481.8, -1133.3, 509.5], e: 6.1, h: 1.3 }, { pts: [-649.8, 297.8, -629.9, 303.6], e: 6.25, h: 1.3 }, { pts: [-2351.4, -206.1, -2351, -217.4, -2350.2, -223.4], e: 6.1, h: 1.3 }, { pts: [-2239.3, 3499.4, -2239.5, 3526.9], e: 6.25, h: 1.35 },
-  { pts: [2122, 3730.3, 2127.5, 3720, 2132.7, 3710.2, 2138.7, 3694.8, 2142.5, 3682.3, 2147, 3664.8], e: 6.1, h: 1.3 }, { pts: [2187.8, -3947.4, 2187.3, -3942.3, 2183.8, -3917.9], e: 7.7, h: 1.35 }, { pts: [6120.7, 4078, 6128.6, 4087.7, 6155.2, 4118.6], e: 6.7, h: 1.3 },
+  { pts: [2122, 3730.3, 2127.5, 3720, 2132.7, 3710.2, 2138.7, 3694.8, 2142.5, 3682.3, 2147, 3664.8], e: 6.1, h: 1.3 }, { pts: [2187.8, -3947.4, 2187.3, -3942.3, 2183.8, -3917.9], e: 7.7, h: 1.35 }, { pts: [6120.7, 4078, 6128.6, 4087.7, 6155.2, 4118.6], e: 6.7, h: 1.05, rail: 'riveted' },
   { pts: [-1973.3, -874.9, -1970.4, -855.6], e: 6.1, h: 1.05 }, { pts: [-2178.6, -820.6, -2156.2, -834.9], e: 6.1, h: 1.05 },
 ];
 /* railway over road: x, y of the crossing, h = the way the railway runs, half the clear width between abutments, half-width of the deck */
@@ -55,6 +55,18 @@ export function createBridges(ctx, material) {
       } else { m.beam(p, q, .2, -.3, h - .12, kind, tint, i === 0 || i === n - 1); m.beam(p, q, .25, h - .12, h, trim, 150, i === 0 || i === n - 1); }
     }
   }
+  /* riveted girder in grey paint, a flat flange on top, pale patches of newer paint in the fields between the stiffeners, and square mesh in a steel frame above it (Barnes, photographs of 2026) */
+  function riveted(m, L, off, h, sg) {
+    const n = Math.round(L.length / 2.05), w = .008; let bar = 0; for (let i = 0; i < n; i++) {
+      const p = deck(L, L.length * i / n, off), q = deck(L, L.length * (i + 1) / n, off), u = [0, 1, 2].map(k => q[k] - p[k]), l = Math.hypot(u[0], u[1]), nx = u[1] / l * sg, ny = -u[0] / l * sg, at = (t, o = 0, z = 0) => [p[0] + u[0] * t / l + nx * o, p[1] + u[1] * t / l + ny * o, p[2] + u[2] * t / l + z];
+      m.beam(p, q, .1, -.3, h - .05, PAINT, 96, i === 0 || i === n - 1); m.beam(p, q, .2, h - .05, h, PAINT, 120); m.beam(at(0, .1), at(l, .1), .05, h - .17, h - .05, PAINT, 108, false); m.beam(at(-.13, .13), at(.13, .13), .035, -.05, h - .05, PAINT, 84);
+      const v = (i * 7919 % 13) / 13, a = .19 + .06 * v, b = l - .18 - .1 * (1 - v), z0 = .08 + .07 * v, z1 = h - .2 - .06 * (1 - v), c = .07, f = .112, T = 128 + Math.round(40 * v), Q = (t0, t1, y0, y1) => sg > 0 ? m.quad(at(t0, f, y0), at(t1, f, y0), at(t1, f, y1), at(t0, f, y1), PAINT, T) : m.quad(at(t1, f, y0), at(t0, f, y0), at(t0, f, y1), at(t1, f, y1), PAINT, T);
+      if (i % 5 !== 3) { Q(a + c, b - c, z0, z1); Q(a, a + c, z0 + c, z1 - c); Q(b - c, b, z0 + c, z1 - c); }
+      m.beam(at(-.035), at(.035), .035, h, h + .58, PAINT, 96); for (const z of [h + .04, h + .55]) m.beam(p, q, .02, z, z + .035, PAINT, 96, false);
+      for (let z = h + .15; z < h + .5; z += .1) m.beam(p, q, w, z - w, z + w, PAINT, 104, false);
+      for (let k = 1; k < 20; k++) m.beam(at(l * k / 20 - w), at(l * k / 20 + w), w, h + .06, h + .55, PAINT, 104, false);
+    }
+  }
   function river(b, X0, Y0, lod) {
     const L = new Line(b.pts), m = Mesher(X0, Y0), e = b.e + .22, S = (b.to - b.from), pier = b.n > 3 ? 3.2 : 4.2, span = (S - pier * (b.n - 1)) / b.n, wb = b.water - 1.2;
     const end = sg => b.ends ? b.ends[sg > 0 ? 0 : 1] : L.length;
@@ -85,7 +97,7 @@ export function createBridges(ctx, material) {
   }
   function over(b, X0, Y0) {
     const L = new Line(b.pts), m = Mesher(X0, Y0); for (const sg of b.side ? [b.side] : [1, -1]) {
-      parapet(m, L, -0, L.length, sg * (b.e + .22), BRICK, STONE, b.h, 90, 'solid', true);
+      if (b.rail === 'riveted') riveted(m, L, sg * (b.e + .22), b.h, sg); else parapet(m, L, -0, L.length, sg * (b.e + .22), BRICK, STONE, b.h, 90, 'solid', true);
       for (const [s, f] of [[0, -1], [L.length, 1]]) { const p = deck(L, s, sg * (b.e + .22)), h = L.smoothHeading(s, 3); m.beam([p[0] - .35 * Math.cos(h), p[1] - .35 * Math.sin(h), p[2]], [p[0] + .35 * Math.cos(h), p[1] + .35 * Math.sin(h), p[2]], .36, -.4, b.h + .2, BRICK, 110); }
     } return m.done();
   }

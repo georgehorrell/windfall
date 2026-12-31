@@ -32,6 +32,12 @@ class Ref:
         for n_,s0,s1 in getattr(M,'OUTER',[]):
             if n_==name: i=slice(int(s0//STEP),int(s1//STEP)+1); r.out[i]=np.maximum(3.45,r.g[1][i]-1.65)
         b+=r.out-3.45; r.out=gauss(r.out,5)
+        r.four=None; F=os.path.join(ROOT,'tools/survey/net_a316.json')      # two lanes each way (A316): kerbs, hatched strip and the four lanes read every 2 m, old and new places
+        if name=='R68-in' and getattr(M,'A316',0) and os.path.exists(F):
+            Z=np.array(json.load(open(F)),float); r.four=(Z[:,0]/STEP,Z)
+            for z in Z:
+                i=int(z[0]/STEP)
+                if z[14]: r.n_[0,i],r.n_[1,i]=z[1],-z[2]; k[i]=True; a[i]=b[i]=0; r.sure[i]=True; r.pm[i]=z[3]; r.hat[i]=2.4*z[15]
         idx=np.where(k)[0]
         def fill(v,base,ramp,join):
             """between two measured stretches straight across, beyond them back to what was there"""
@@ -49,6 +55,7 @@ class Ref:
         for q in(0,1): v=np.where(k,r.n_[q],np.nan); r.n_[q]=fill(v,r.g[q],14,46)
         z=np.zeros(r.n); idx=np.where(k&~np.isin(np.arange(r.n)*STEP,[v for u in getattr(M,'LATE',{}).get(name,[]) for v in range(*u)]))[0]; k2=np.zeros(r.n,bool); k2[idx]=True; r.a=gauss(fill(np.where(k2,a,np.nan),z,30,46),5); r.b=gauss(fill(np.where(k2,b,np.nan),z,30,46),5)
         r.d=gauss((r.n_-r.g).T,2.2).T; r.d[np.abs(r.d)<.04]=0; r.on=(np.abs(r.d).max(0)>0)|(np.abs(r.a)>.02)|(np.abs(r.b)>.02)
+        if r.four: i=r.four[0].astype(int); r.on[i]|=np.abs(r.four[1][:,4:8]-r.four[1][:,8:12]).max(1)>.02
         j=np.where(r.on)[0]; r.on[np.clip(j-1,0,r.n-1)]=True; r.on[np.clip(j+1,0,r.n-1)]=True
     def runs(r,kerb=False):
         on=r.on
@@ -88,6 +95,11 @@ class Shift:
     def val(w,r,i,o,lane=True):
         g=lambda v:float(np.interp(i,np.arange(r.n),v)); gl,gr=g(r.g[0]),g(r.g[1]); dl,dr=g(r.d[0]),g(r.d[1]); a,b=(g(r.a),g(r.b)) if lane else (dl,-dr)
         pl,pr=max(3.6,1.7*dl+.7),max(3.6,1.7*dr+.7); X=[-gr-pr,-gr-.7,-gr,-min(g(r.out),gr-.3),0,gl,gl+.7,gl+pl]; Y=[0,-dr,-dr,b,a,dl,dl,0]
+        if lane and r.four and r.four[0][0]<=i<=r.four[0][-1]:      # each lane from its old to its new place; the bus's line lies up to .5 m beside its lane and goes to the same place
+            q=[float(np.interp(i,r.four[0],r.four[1][:,j])) for j in range(4,14)]; n,l=q[:4],q[4:8]; u=float(np.interp(i,r.four[0],np.abs(r.four[1][:,4:8]-r.four[1][:,8:12]).max(1)))>.02
+            if u:
+                w_=1-float(np.interp(i,r.four[0],r.four[1][:,16])); E=lambda k,line:sorted([(l[k],n[k])]+([(line,n[k]+(line-l[k])*w_)] if .02<abs(l[k]-line)<.8 else []))
+                e4,e1=E(3,q[9]),E(0,q[8]); K=e4+[(l[2],n[2]),(l[1],n[1])]+e1; lo,hi=K[0][0],K[-1][0]; X=[-gr-pr,min(-gr-.7,lo-1.2),min(-gr,lo-.6)]+[p for p,_ in K]+[max(gl,hi+.6),max(gl+.7,hi+1.2),gl+pl]; Y=[0,-dr,-dr]+[v-p for p,v in K]+[dl,dl,0]; return float(np.interp(o,X,Y))
         if gr<4.2: X=[-gr-pr,-gr-.7,-gr,-gr*.6,0,gl,gl+.7,gl+pl]
         return float(np.interp(o,X,Y))
     def move(w,p):
