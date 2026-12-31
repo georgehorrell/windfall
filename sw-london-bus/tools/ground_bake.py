@@ -313,7 +313,7 @@ class Bake:
         for _,_,p in paved: ln(p)
         over=[(globals()[k],a,f,p) for k,a,f,p in((k,a,f,Polygon(o).buffer(0)) for k,a,f,o in GP.OVER) if p.intersects(C)]
         for g,c in s.fuel:
-            if g.intersects(C): over+=[(TARMAC,0.,2,g)]+([(CONC,0.,2,c)] if not c.is_empty else [])
+            if g.intersects(C): over=[(TARMAC,0.,2,g)]+([(CONC,0.,2,c)] if not c.is_empty else [])+over      # first, so that what is laid by hand stays on top
         dz=shapely.union_all([p for e,p in GP.along(GP.DRIVES,26)]) if GP.DRIVES else Polygon()
         if dz.intersects(C):                                 # private drives: a narrow strip of setts across the footway, gravel behind the gate
             mn=[i for i in named if s.hw[i] in MAINHW]; bd=shapely.union_all([s.links[i][2].buffer(width(s.links[i][1])/2+2.9,quad_segs=6) for i in mn]+[p.buffer(2.9) for p in polys(S.difference(SV.buffer(.02)).buffer(-.3).buffer(.3))]) if mn else Polygon()
@@ -384,6 +384,9 @@ class Bake:
         for L_,w_ in((GP.DARKKERB,kind==KERB),(GP.BROWN,kind==ROAD)):
             for e,p in GP.along(L_):
                 if p.intersects(BB): tint[inside(p)&w_]=0
+        bp=kind==BRICK; tint[bp]=np.maximum(tint[bp],1)       # block paving with 0: buff blocks between kerb and cycle track
+        for e,p in GP.along([(*e[:5],float(e[5]),*e[6:]) for e in GP.TRACK if e[6]=='BRICK']):
+            if p.intersects(BB): tint[bp&inside(p.intersection(S.buffer(e[5])))]=0
         dead=inside(W); 
         deckf=inside(R)&~dead
         M=s.mesh(faces,kind,ang,tint,dead,deckf,dr,x0,y0,C)

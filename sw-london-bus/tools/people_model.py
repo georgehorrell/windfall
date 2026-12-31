@@ -20,11 +20,11 @@ def head_parts(b, skin, tone=(1, 1, 1), hair=None, brow='eyebrow001', beard=0., 
     P.append(body_part(b, T.HEAD, t, SKIN, 1500, name='head')); yn = J[B['neck_01'], 1]
     P.append(body_part(b, T.FLAT, fl, SKIN, 110, lambda c: (c[:, 1] > yn - (flat or .05)) & (np.abs(c[:, 2]) < .13), name='neck'))
     if hands:
-        P.append(body_part(b, T.HANDS, ht, SKIN, 640, name='hands')); wr = J[B['hand_l']], J[B['lowerarm_l']]; d = (wr[0] - wr[1]) / np.linalg.norm(wr[0] - wr[1]); L = np.linalg.norm(wr[0] - wr[1]); P.append(body_part(b, T.FLAT, fl, SKIN, 70, lambda c: (((c * [1, 1, -1] if True else c) * 1)[:, 1] < 9) & (((np.stack([c[:, 0], c[:, 1], -np.abs(c[:, 2])], 1)) - wr[1]) @ d > L * .72) & (np.abs(c[:, 2]) > .2), name='wrist'))
+        P.append(body_part(b, T.HANDS, ht, SKIN, 640, lambda c: c[:, 1] > J[B['calf_l'], 1] + .08, name='hands')); wr = J[B['hand_l']], J[B['lowerarm_l']]; d = (wr[0] - wr[1]) / np.linalg.norm(wr[0] - wr[1]); L = np.linalg.norm(wr[0] - wr[1]); P.append(body_part(b, T.FLAT, fl, SKIN, 70, lambda c: (c[:, 1] > J[B['calf_l'], 1] + .08) & (((np.stack([c[:, 0], c[:, 1], -np.abs(c[:, 2])], 1)) - wr[1]) @ d > L * .72) & (np.abs(c[:, 2]) > .2), name='wrist'))
     e = tile('eye_' + eyes, lambda: T.Tile(T.core('eyes', 'Low-Poly', eyes, (0, 0, 1, 1), (56, 56))[..., :3])); P.append(asset_part(b, 'eyes', 'Low-Poly', (0, 0, 1, 1), e, SK, 120))
-    br = tile(brow, lambda: T.hair(brow, (72, 40)) if False else brow_tile(brow)); P.append(asset_part(b, 'eyebrows', brow, (0, 0, 1, 1), br, HAIR, 60, push=.0006))
+    br = tile(brow, lambda: T.hair(brow, (72, 40)) if False else brow_tile(brow)); P.append(calm(b, asset_part(b, 'eyebrows', brow, (0, 0, 1, 1), br, HAIR, 60, push=.0006))); P.append(lips(b))
     if hair:
-        h = tile(hair, lambda: T.hair(hair)); p = asset_part(b, 'hair', hair, (0, 0, 1, 1), h, HAIR, hairtris or 1050); c = np.array([J[B['head'], 0] + .005, b.eye[1] + .01, 0]); n = p.V - c; n /= np.linalg.norm(n, axis=1, keepdims=True); sg = np.sign((p.N * n).sum(1, keepdims=True)); p.N = p.N * np.where(sg == 0, 1, sg) * .45 + n * .8; p.N /= np.linalg.norm(p.N, axis=1, keepdims=True)
+        h = tile(hair, lambda: T.hair(hair)); p = asset_part(b, 'hair', hair, (0, 0, 1, 1), h, HAIR, hairtris or 1050); p = whole(p) if hair == 'short04' else p; c = np.array([J[B['head'], 0] + .005, b.eye[1] + .01, 0]); n = p.V - c; n /= np.linalg.norm(n, axis=1, keepdims=True); sg = np.sign((p.N * n).sum(1, keepdims=True)); p.N = p.N * np.where(sg == 0, 1, sg) * .45 + n * .8; p.N /= np.linalg.norm(p.N, axis=1, keepdims=True)
         if cut is not None: q = p.V[p.F].mean(1) - [c[0], b.eye[1], 0]; p = p.keep(q[:, 1] < np.array([cut(t) for t in np.arctan2(q[:, 2], q[:, 0])]) + .006); q = p.V[p.F].mean(1) - [c[0], b.eye[1], 0]; p = p.keep(np.abs(np.arctan2(q[:, 2], q[:, 0])) > 1.05)      # and no fringe under a hat
         else:                                                          # nor one over an eye: what hangs lower is combed up to the brow, never cut through the middle of a lock
             q = p.V - [c[0], b.eye[1], 0]; lo = np.interp(np.abs(q[:, 2]), [0, .048, .078], [.034, .028, -.05]); m = (q[:, 0] > .02) & (q[:, 1] < lo + .012); d = lo + .012 - q[:, 1]; k = smooth(.02, .045, q[:, 0]); y = q[:, 1] + k * np.where(m, d - .012 * (1 - np.exp(-np.maximum(d, 0) / .012)) * .5, 0); p.V = p.V.copy(); p.V[:, 1] = np.where(m, y, q[:, 1]) + b.eye[1]
@@ -34,6 +34,24 @@ def head_parts(b, skin, tone=(1, 1, 1), hair=None, brow='eyebrow001', beard=0., 
             if h is not None and r < (R := np.linalg.norm(np.array(h) - ce)) + .005: p.V[i] = ce + d * (R + .005)
         P.append(p)
     return P
+def whole(p):
+    """only the largest piece: the loose cards of a quiff thin down to black squares on the forehead"""
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components as cc
+    n = p.F.max() + 1; q = np.concatenate([p.F[:, [0, 1]], p.F[:, [1, 2]]]); l = cc(coo_matrix((np.ones(len(q)), (q[:, 0], q[:, 1])), (n, n)), False)[1][p.F[:, 0]]; return p.keep(l == np.bincount(l).argmax())
+def calm(b, p):
+    """the brows as drawn dip hard towards the nose, a scowl on every face: most of the slope and some of the height of the arch go"""
+    p.V = p.V.copy(); z = np.abs(p.V[:, 2]); y = p.V[:, 1]; a, c = np.polyfit(z, y, 1); m = y.mean(); g = m + (a * .12) * (z - z.mean()); p.V[:, 1] = g + (y - (a * z + c)) * .85 + .0012
+    x0 = p.V[:, 0].copy()
+    for i, q in enumerate(p.V):                                        # back on to the skin at the new height
+        h = b.skin.ray_cast(Vector((q[0] + .05, q[1], q[2])), Vector((-1, 0, 0)))[0]
+        if h is not None and abs(h[0] - x0[i]) < .02: p.V[i, 0] = h[0] + .0011
+    return p
+def lips(b):
+    """a dark strip just behind the closed lips: thinned to budget they gape by a hair, and daylight showed through"""
+    v = b.v; i = target('mouth/mouth-lowerlip-volume-incr')[0]; j = target('mouth/mouth-upperlip-volume-incr')[0]; y = (v[i, 1].mean() + v[j, 1].mean()) / 2; k = np.concatenate([i, j]); w = np.abs(v[k, 2]).max() * .8; G = []
+    for z in np.linspace(-w, w, 5):
+        h = b.skin.ray_cast(Vector((v[k, 0].max() + .05, y + .004, z)), Vector((-1, 0, 0)))[0]; x = h[0] if h is not None else v[k, 0].mean(); G.append([[x - .0065, y + .003, z], [x - .0065, y - .003, z]])
+    G = np.array(G).transpose(1, 0, 2); return grid_part(G, bw(G.shape[:2], head=1), tile('lips', lambda: T.Tile(np.full((4, 4, 3), [.30, .15, .13]))), SK, 8, closed=False, name='eye')
 def brow_tile(n):
     i = T.core('eyebrows', n, '', size=(80, 40)); return T.Tile(np.full(i.shape[:2] + (3,), .5), np.clip((i[..., 3] - .28) * 1.8 + .28, 0, 1))
 fix_light = lambda l: (l @ np.array([.21, .72, .07])) > .10                    # shirt, tie and cuffs of the suit
@@ -45,7 +63,7 @@ def fixed_split(p, mask):
 def jeans(b, tris=850, push=.0, src='male_casualsuit05'):
     t = tile('jeans', lambda: T.recolour('clothes', 'male_casualsuit05', (270, 208), .3, None, JEANS)[0]); return asset_part(b, 'clothes', src, JEANS if src == 'male_casualsuit05' else (0, .39, .72, 1), t, BOT, tris, push)
 def shoes(b, k, tris=360):
-    n = {'brown': 'shoes01', 'black': 'shoes01', 'trainer': 'shoes02', 'trainer2': 'shoes05'}[k]; keep = {'brown': .7, 'black': .1, 'trainer': .15}.get(k, .9); t = tile('shoe_' + k, lambda: T.Tile(T.core('clothes', n, 'diffuse', size=(144, 144))[..., :3]) if keep == .9 else T.recolour('clothes', n, (144, 144), keep)[0]); return asset_part(b, 'clothes', n, (0, 0, 1, 1), t, SK if keep == .9 else SHOE, tris, mask=lambda c: c[:, 1] < b.J[B['foot_l'], 1] + .045)
+    n = {'brown': 'shoes01', 'black': 'shoes01', 'trainer': 'shoes02', 'trainer2': 'shoes05'}[k]; keep = {'brown': .7, 'black': .1, 'trainer': .15}.get(k, .9); t = tile('shoe_' + k, lambda: T.Tile(T.core('clothes', n, 'diffuse', size=(144, 144))[..., :3]) if keep == .9 else T.shoe(n, keep)); return asset_part(b, 'clothes', n, (0, 0, 1, 1), t, SK if keep == .9 else SHOE, tris, mask=lambda c: c[:, 1] < b.J[B['foot_l'], 1] + .045)
 def suit(b, tris=2100, jacket=True):
     f = {}; 
     def mk(): t, f['m'] = T.recolour('clothes', 'male_elegantsuit01', (352, 352), .1, fix_light); return t
@@ -58,7 +76,7 @@ def field(b, tris=2000):
     def mk2(): t = T.Tile(np.zeros((2, 2, 3))); return t
     t = tile('field', mk); field.m = f.get('m', getattr(field, 'm', None)); P = asset_part(b, 'clothes', 'male_casualsuit05', (0, 0, 1, 1), t, TOP, tris); c = P.uv.mean(1); P = P.keep(~((c[:, 0] < .6) & (c[:, 1] > .55))); P.tris = tris; return fixed_split(P, field.m)
 def leggings(b, tris=600, name='plain', slot=BOT, push=.004, top=None):
-    t = tile(name, lambda: T.small(name)); y1 = (top or b.J[0, 1] + .10); return body_part(b, T.FLAT, t, slot, tris, lambda c: (c[:, 1] < y1) & (c[:, 1] > b.J[B['foot_l'], 1] - .03), name='leggings', push=push + .010 * smooth(b.J[B['foot_l'], 1] + .14, b.J[B['foot_l'], 1] + .04, b.v[:, 1:2]))
+    t = tile(name, lambda: T.small(name)); y1 = (top or b.J[0, 1] + .10); return body_part(b, T.FLAT, t, slot, tris, lambda c: (c[:, 1] < y1) & (c[:, 1] > b.J[B['foot_l'], 1] - .03), name='leggings', push=(push + .006 * smooth(b.J[B['foot_l'], 1] + .16, b.J[B['foot_l'], 1] + .08, b.v[:, 1:2])) * smooth(b.J[B['foot_l'], 1] + .005, b.J[B['foot_l'], 1] + .055, b.v[:, 1:2]) - .001)
 def outer(b, kind, **k): return coat(b, tile(kind, lambda: T.cloth(kind)), **k)
 def collar(b, c, h=.05, slot=TOP, t='plain', gap=0, r=.018, tris=170, lean=.0):
     """stand collar"""
@@ -97,7 +115,14 @@ def glasses(b, slot=SK):
 F = lambda n, w=1.: (n, w)
 def BODY(g, age, m=.5, w=.5, h=.5, race=(0, 0, 1), face=0, p=.6):
     """macro sliders plus a repeatable handful of facial targets"""
-    r = np.random.RandomState(face + 7); ex = []
+    r = np.random.RandomState(face + 7); ex = []; q = np.random.RandomState(face + 70); n = 'expression/units/' + ('african', 'asian', 'caucasian')[int(np.argmax(race))] + '/'; kid = age < .3
+    for s in ('left', 'right'): ex += [(n + f'eyebrows-{s}-inner-up', .25 + .2 * q.rand()), (n + f'eyebrows-{s}-extern-up', -.15)]
+    ex += [(n + 'mouth-corner-puller', (.10 if kid else .03) + .16 * q.rand()), ('mouth/mouth-angles-up', .35 * q.rand())]
+    if kid:                                                            # a child's face: big eyes, round cheeks, short nose, small chin; none of the grown-up noses and jaws below
+        c = np.interp(age, [.1, .27], [1, .5])
+        for s in 'lr': ex += [(f'eyes/{s}-eye-scale-incr', .55 * c), (f'cheek/{s}-cheek-volume-incr', .45 * c), (f'cheek/{s}-cheek-bones-decr', .5 * c)]
+        ex += [('head/head-age-decr', .6 * c), ('head/head-fat-incr', .2 * c), ('nose/nose-scale-vert-decr', .45 * c), ('nose/nose-hump-decr', .5), ('nose/nose-point-up', .35 * c), ('nose/nose-scale-horiz-decr', .2), ('chin/chin-height-decr', .35 * c), ('chin/chin-width-decr', .3), ('mouth/mouth-scale-horiz-decr', .25)]
+        return Body(gender=g, age=age, muscle=m, weight=w, height=h, prop=p, race=race, extra=[(a, k) for a, k in ex if os.path.exists(f'{MH}/targets/{a}.target') or print('no target', a)])
     for t, a in (('head/head-oval', .6), ('head/head-round', .5), ('head/head-square', .45), ('head/head-rectangular', .4), ('nose/nose-hump-incr', .7), ('nose/nose-scale-horiz-incr', .5), ('nose/nose-scale-vert-incr', .5), ('nose/nose-point-up', .5), ('nose/nose-point-down', .5), ('chin/chin-width-incr', .5), ('chin/chin-prominent-incr', .4), ('chin/chin-height-incr', .4), ('mouth/mouth-scale-horiz-incr', .5), ('mouth/mouth-scale-horiz-decr', .5), ('mouth/mouth-lowerlip-volume-incr', .5), ('ears/l-ear-scale-incr', 0), ('forehead/forehead-scale-vert-incr', .4), ('neck/neck-scale-vert-incr', .3)):
         x = r.rand(); 
         if x > .45 and a and os.path.exists(f'{MH}/targets/{t}.target'): ex.append((t, a * r.rand()))
@@ -111,24 +136,24 @@ tile('knit', lambda: T.small('knit')); tile('bag', lambda: T.small('bag')); M = 
 @variant('puffer_m', sex='m', pal='puffer', bot='denim')
 def _(): b = BODY(1, .56, .55, .55, .55, WHITE, 1); c = outer(b, 'puffer', ease=.034, sleeve=.027, quilt=.012, seed=2, hem=.10, flare=0); return b, head_parts(b, 'ym', hair='short02', stubble=.7, eyes='blue', brow='eyebrow003', seed=1) + [c, collar(b, c, .062, t='ribbed', r=.022), jeans(b), shoes(b, 'trainer')]
 @variant('suit_m', sex='m', pal='coat', bot='suit', smart=1)
-def _(): b = BODY(1, .70, .5, .6, .6, WHITE, 2); c = outer(b, 'overcoat', hem=.40, ease=.026, sleeve=.018, seed=3, flare=.06); return b, head_parts(b, 'mm', hair='short04', eyes='grey', brow='eyebrow005', stubble=.2, seed=2) + [c, collar(b, c, .04, r=.02)] + suit(b, 2100, False) + [shoes(b, 'black')] + scarf(b, c, tail=.30, tris=420)
+def _(): b = BODY(1, .70, .5, .6, .6, WHITE, 2); c = outer(b, 'overcoat', hem=.40, ease=.026, sleeve=.018, seed=3, flare=.06); return b, head_parts(b, 'mm', hair='short02', eyes='grey', brow='eyebrow005', beard=.12, seed=2) + [c, collar(b, c, .04, r=.02)] + suit(b, 2100, False) + [shoes(b, 'black')] + scarf(b, c, tail=.30, tris=420)
 @variant('hoodie_m', sex='m', pal='hoodie', bot='denim', young=1)
-def _(): b = BODY(1, .46, .6, .42, .62, (1, 0, 0), 3); c = outer(b, 'hoodie', ease=.022, sleeve=.018, seed=4, hem=.05, flare=0); return b, head_parts(b, 'bm', hair='afro01', brow='eyebrow010', seed=3) + [c, hood_down(b, c), jeans(b), shoes(b, 'trainer2')] + rucksack(b, c)
+def _(): b = BODY(1, .46, .6, .42, .62, (1, 0, 0), 3); c = outer(b, 'hoodie', ease=.022, sleeve=.018, seed=4, hem=.05, flare=0); return b, head_parts(b, 'bm', hair='afro01', brow='eyebrow010', seed=3) + [c, hood_down(b, c), jeans(b), shoes(b, 'trainer2')] + rucksack(b, c) + glasses(b)
 @variant('hivis_m', sex='m', pal='hivis', bot='work')
-def _(): b = BODY(1, .66, .7, .75, .5, WHITE, 4); c = outer(b, 'hivis', ease=.026, sleeve=.020, seed=5, hem=.07, flare=0, slot=SK); lw = lambda t: .046; return b, head_parts(b, 'mm', (.97, .88, .86), hair='short03', beard=.62, eyes='brown', seed=4, cut=BEAN) + [c, collar(b, c, .05, slot=ACC), jeans(b), shoes(b, 'brown')] + beanie(b)
+def _(): b = BODY(1, .66, .7, .75, .5, WHITE, 4); c = outer(b, 'hivis', ease=.026, sleeve=.020, seed=5, hem=.07, flare=0, slot=SK); lw = lambda t: .046; return b, head_parts(b, 'mm', (.97, .88, .86), hair='short03', beard=.3, eyes='brown', seed=4, cut=BEAN) + [c, collar(b, c, .05, slot=ACC), jeans(b), shoes(b, 'brown')] + beanie(b)
 @variant('field_m', sex='m', pal='field', bot='denim')
 def _(): b = BODY(1, .58, .5, .5, .5, (.25, .35, .4), 5); return b, head_parts(b, 'ym2', SA, hair='short01', beard=.85, eyes='brown', brow='eyebrow009', seed=5, flat=.09) + field(b) + [jeans(b), shoes(b, 'brown')]
 @variant('gilet_m', sex='m', pal='gilet', bot='chino')
 def _():
-    b = BODY(1, .76, .5, .68, .58, WHITE, 6); k = outer(b, 'knit', ease=.012, sleeve=.013, slot=ACC, tris=700, seed=6, hem=.04, flare=0); c = outer(b, 'puffer', sleeves=False, ease=.032, quilt=.010, seed=7, tris=1100); return b, head_parts(b, 'mm', PALE, hair='short04', eyes='lightblue', brow='eyebrow002', seed=6) + [k, c, collar(b, c, .06, r=.022), jeans(b), shoes(b, 'brown')] + glasses(b)
+    b = BODY(1, .76, .5, .68, .58, WHITE, 6); k = outer(b, 'knit', ease=.012, sleeve=.013, slot=ACC, tris=700, seed=6, hem=.04, flare=0); c = outer(b, 'puffer', sleeves=False, ease=.032, quilt=.010, seed=7, tris=1100); return b, head_parts(b, 'mm', PALE, hair='short03', eyes='lightblue', brow='eyebrow002', seed=6) + [k, c, collar(b, c, .06, r=.022), jeans(b), shoes(b, 'brown')] + glasses(b)
 @variant('parka_m', sex='m', pal='parka', bot='denim')
-def _(): b = BODY(1, .5, .45, .4, .48, (0, 1, 0), 7); c = outer(b, 'parka', hem=.18, ease=.030, sleeve=.024, seed=8); return b, head_parts(b, 'aym', hair='short01', brow='eyebrow006', seed=7) + [c, collar(b, c, .06), hood_down(b, c, s=1.15), jeans(b), shoes(b, 'trainer')] + rucksack(b, c)
+def _(): b = BODY(1, .5, .45, .4, .48, (0, 1, 0), 7); c = outer(b, 'parka', hem=.18, ease=.030, sleeve=.024, seed=8); return b, head_parts(b, 'aym', hair='short03', brow='eyebrow006', seed=7) + [c, collar(b, c, .06), hood_down(b, c, s=1.15), jeans(b), shoes(b, 'trainer')] + rucksack(b, c)
 @variant('coat_w', sex='f', pal='wool', bot='tights', smart=1)
 def _(): b = BODY(0, .58, .45, .45, .6, WHITE, 8); c = outer(b, 'wool', hem=.46, ease=.022, sleeve=.017, waist=.7, seed=9, flare=.09); return b, head_parts(b, 'yf', hair='bob02', eyes='blue', brow='eyebrow011', seed=8) + [c, collar(b, c, .045), leggings(b), shoes(b, 'black')] + scarf(b, c) + handbag(b, c, 1)
 @variant('puffer_w', sex='f', pal='puffer', bot='dark')
 def _(): b = BODY(0, .5, .5, .55, .5, (1, 0, 0), 9); c = outer(b, 'puffer', hem=.42, ease=.030, sleeve=.023, quilt=.012, waist=.4, seed=10, flare=.02); return b, head_parts(b, 'bf', hair='afro01', brow='eyebrow012', seed=9) + [c, collar(b, c, .065, t='ribbed'), hood_down(b, c, s=.9), leggings(b), shoes(b, 'trainer')]
 @variant('parka_w', sex='f', pal='parka', bot='denim', young=1)
-def _(): b = BODY(0, .44, .45, .4, .45, (0, 1, 0), 10); c = outer(b, 'parka', hem=.24, ease=.028, sleeve=.022, waist=.5, seed=11); return b, head_parts(b, 'ayf', hair='ponytail01', brow='eyebrow011', seed=10) + [c, collar(b, c, .055), hood_down(b, c), jeans(b, push=-.002), shoes(b, 'trainer')] + rucksack(b, c, s=.92)
+def _(): b = BODY(0, .44, .45, .4, .45, (0, 1, 0), 10); c = outer(b, 'parka', hem=.24, ease=.028, sleeve=.022, waist=.5, seed=11); return b, head_parts(b, 'ayf', hair='bob01', brow='eyebrow011', seed=10) + [c, collar(b, c, .055), hood_down(b, c), jeans(b, push=-.002), shoes(b, 'trainer')] + rucksack(b, c, s=.92)
 @variant('office_w', sex='f', pal='wool', bot='suit', smart=1)
 def _(): b = BODY(0, .66, .5, .58, .45, (.3, .3, .4), 11); c = outer(b, 'overcoat', hem=.30, ease=.024, sleeve=.018, waist=.5, seed=12); return b, head_parts(b, 'mf', SAF, hair='long01', brow='eyebrow008', seed=11, flat=.09) + [c, collar(b, c, .035), leggings(b, push=.012), shoes(b, 'black')] + handbag(b, c, -1, size=(.17, .15, .055)) + scarf(b, c, tail=.42, r=.034)
 @variant('jogger_w', sex='f', pal='sport', bot='dark', sport=1)
@@ -138,7 +163,7 @@ def _(): b = BODY(0, .76, .45, .66, .42, WHITE, 13); c = outer(b, 'rain', hem=.2
 @variant('hoodie_w', sex='f', pal='hoodie', bot='dark', young=1)
 def _(): b = BODY(0, .42, .5, .5, .5, (.4, 0, .6), 14); c = outer(b, 'hoodie', ease=.024, sleeve=.020, hem=.09, flare=0, seed=15); return b, head_parts(b, 'bmf', (1.22, 1.32, 1.42), hair='Braid01', brow='eyebrow012', seed=14) + [c, hood_down(b, c), leggings(b), shoes(b, 'trainer2')] + handbag(b, c, 1)
 @variant('knit_m', sex='m', pal='puffer', bot='denim')
-def _(): b = BODY(1, .62, .55, .62, .45, (.9, 0, .1), 15); c = outer(b, 'wool', hem=.16, ease=.026, sleeve=.020, seed=16, flare=.02); return b, head_parts(b, 'bmm', hair=None, beard=.5, brow='eyebrow010', seed=15) + [c, collar(b, c, .055), jeans(b), shoes(b, 'black')] + beanie(b)
+def _(): b = BODY(1, .62, .55, .62, .45, (.9, 0, .1), 15); c = outer(b, 'wool', hem=.16, ease=.026, sleeve=.020, seed=16, flare=.02); return b, head_parts(b, 'bmm', hair=None, beard=.95, brow='eyebrow010', seed=15) + [c, collar(b, c, .055), jeans(b), shoes(b, 'black')] + beanie(b)
 @variant('old_m', sex='m', pal='old', bot='chino', old=1)
 def _(): b = BODY(1, .97, .4, .5, .42, WHITE, 16); c = outer(b, 'parka', hem=.10, ease=.028, sleeve=.022, seed=17); return b, head_parts(b, 'om', hair='short04', eyes='blue', brow='eyebrow005', seed=16, cut=CAPL) + [c, collar(b, c, .045), jeans(b, push=.004), shoes(b, 'brown')] + flatcap(b) + scarf(b, c, tail=0, tris=300, r=.032) + glasses(b)
 @variant('old_w', sex='f', pal='old', bot='tights', old=1)
@@ -146,9 +171,9 @@ def _(): b = BODY(0, .98, .35, .62, .35, WHITE, 17); c = outer(b, 'wool', hem=.4
 @variant('old_w2', sex='f', pal='old', bot='suit', old=1)
 def _(): b = BODY(0, .92, .45, .72, .4, (1, 0, 0), 18); c = outer(b, 'overcoat', hem=.36, ease=.028, sleeve=.022, seed=19); return b, head_parts(b, 'bof', hair='short02', brow='eyebrow012', seed=18, cut=BEAN) + [c, collar(b, c, .045), leggings(b, push=.013), shoes(b, 'black')] + beanie(b) + handbag(b, c, -1)
 @variant('pupil_b', sex='m', pal='school', bot='school', kid=1)
-def _(): b = BODY(1, .26, .45, .45, .5, WHITE, 19); c = outer(b, 'blazer', ease=.020, sleeve=.017, hem=.05, seed=20, slot=SK, flare=0); return b, head_parts(b, 'ym2', PALE, hair='short01', eyes='green', brow='eyebrow006', seed=19, flat=.09) + [c, jeans(b), shoes(b, 'black')] + rucksack(b, c, s=1.0)
+def _(): b = BODY(1, .27, .45, .45, .5, WHITE, 19); c = outer(b, 'blazer', ease=.020, sleeve=.017, hem=.05, seed=20, slot=SK, flare=0); return b, head_parts(b, 'yf', PALE, hair='short02', eyes='brown', brow='eyebrow006', seed=19, flat=.09) + [c, jeans(b), shoes(b, 'black')] + rucksack(b, c, s=1.0)
 @variant('pupil_g', sex='f', pal='school', bot='tights', kid=1)
-def _(): b = BODY(0, .24, .45, .45, .5, (.2, .3, .5), 20); c = outer(b, 'blazer', ease=.019, sleeve=.016, hem=.05, seed=21, slot=SK, flare=0); y = b.J[0, 1] + .06; return b, head_parts(b, 'yf2', SAF, hair='ponytail01', brow='eyebrow011', seed=20, flat=.09) + [c, skirt(b, y, b.J[B['calf_l'], 1] + .07, 'pleat', ACC, 420, .22, .006), leggings(b, push=.002), shoes(b, 'black')] + rucksack(b, c, s=.95)
+def _(): b = BODY(0, .255, .45, .45, .5, (.2, .3, .5), 20); c = outer(b, 'blazer', ease=.019, sleeve=.016, hem=.05, seed=21, slot=SK, flare=0); y = b.J[0, 1] + .06; return b, head_parts(b, 'yf2', SAF, hair='long01', brow='eyebrow006', seed=20, flat=.09) + [c, skirt(b, y, b.J[B['calf_l'], 1] + .07, 'pleat', ACC, 420, .22, .006), leggings(b, push=.002), shoes(b, 'black')] + rucksack(b, c, s=.95)
 @variant('kid', sex='f', pal='kid', bot='dark', kid=1, small=1)
 def _(): b = BODY(.3, .085, .5, .55, .5, (.2, .2, .6), 31); c = outer(b, 'puffer', ease=.022, sleeve=.018, quilt=.008, rows=.055, seed=31, hem=.05); return b, head_parts(b, 'yf', hair='short02', eyes='brown', brow='eyebrow006', seed=31, cut=BEAN) + [c, collar(b, c, .035, t='ribbed'), leggings(b, push=.006), shoes(b, 'trainer2')] + beanie(b, pom=True)
 # ---- scripted figures

@@ -33,6 +33,7 @@ def wanted():
     L.append((G.FLAGS,Polygon([(1948.5,3675.5),(1966.5,3675.5),(1968,3685),(1973,3696),(1983,3716),(1977,3728),(1988,3735),(2003,3754),(1994,3757),(1980,3740),(1968,3722),(1958,3706),(1950,3692)]),1.17,'station'))
     import ground_places as GP; Z=shapely.union_all([p for _,p in GP.along([e for e in GP.FOOT if e[4]=='MIXED'],30)]); L=[(G.MIXED if k==G.FLAGS and g.centroid.within(Z) else k,g,a,w) for k,g,a,w in L]      # the paving of King Street goes on up to the shopfronts
     return L
+import ground_places as _GP; BEDS=shapely.union_all([Polygon(o).buffer(0) for k,_,_,o in _GP.OVER if k=='SOIL'])
 def cell(b,cx,cy,W,B):
     x0,y0=cx*CELL+125,cy*CELL+125; h,V,T,ki,bi,mid,ras,web=read(b); P=V[:,:2]/Q; K=V[T[:,0]]
     yard=np.isin(K[:,2],YARD)|((K[:,2]==G.TARMAC)&(K[:,4]==0)&(K[:,5]==128)); tp=shapely.polygons(P[T]); mv=lambda g:shapely.transform(g,lambda a:a-[x0,y0])
@@ -41,7 +42,7 @@ def cell(b,cx,cy,W,B):
     for k,g,a,why in W:                                      # petrol stations: tarmac right up to the footway, no ragged strip of lawn in between
         if why=='petrol' and k==G.TARMAC:
             if deck is None: deck=shapely.union_all(tp[~yard],grid_size=1/Q)
-            m=mv(g); g=shapely.transform(shapely.union_all([m,shapely.convex_hull(shapely.union_all([m,deck.intersection(m.buffer(4.5))])).intersection(m.buffer(6))]),lambda z:z+[x0,y0])
+            m=mv(g); g=shapely.transform(shapely.union_all([m,shapely.convex_hull(shapely.union_all([m,deck.intersection(m.buffer(4.5))])).intersection(m.buffer(6))]),lambda z:z+[x0,y0]).difference(BEDS)      # planted ground laid by hand stays
         W2.append((k,g,a,why))
     W=W2
     for k,g,a,why in reversed(W):                            # the last one wins

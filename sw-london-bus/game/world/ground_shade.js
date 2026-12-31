@@ -73,6 +73,7 @@ ${SUMMER ? SUMMER_GRASS : 'if (k > 8.5) a = mix(a, a * vec3(.75, .8, .7), (1. - 
     a *= 1. + m * .45; a *= .82 + .3 * vG.y;
     if (k > 2.5 && k < 4.5 || k == 13.) { vec2 sl = floor(uv * vec2(3.2, 8.6)); if (k < 3.5) { float c = floor(uv.x * 4.), y = uv.y + fract(mod(c, 4.) * .7), r = fract(y); sl = vec2(c, floor(y) * 3. + step(.375, r) + step(.6875, r)); } float h = fract(sin(dot(sl, vec2(41.3, 289.1))) * 9173.7); a *= k == 4. ? .93 + .14 * h : .8 + .36 * h * h + .1 * h; if (k == 4.) a *= vec3(1.13, 1.1, 1.06); }
     if (abs(k - 2.) < .5 && vG.y < .002) a *= vec3(.4, .38, .35);
+    if (abs(k - 6.) < .5 && vG.y < .002) a = dot(a, vec3(.45, .4, .15)) * vec3(2.4, 1.78, 1.04);      // buff blocks beside a cycle track
     if (k > 17.5) a = vT * vG.y * vG.y * (.85 + .15 * a.g / .16) * (1. + m * .3);
     else if (k > 16.5) {                                                       // courses of 0.3 m, slabs of three lengths, each of its own stone
       vec2 q = vUvw.xy; float c = floor(q.y / .3), h0 = fract(sin(c * 78.23) * 437.5), len = h0 < .4 ? .45 : h0 < .8 ? .6 : .9; float u = q.x / len + h0 * 7.3; vec2 id = vec2(floor(u), c); float h = fract(sin(dot(id, vec2(41.3, 289.1))) * 9173.7), g = a.g / .27;

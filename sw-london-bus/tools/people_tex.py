@@ -22,14 +22,22 @@ def norm_tint(rgb, m=None, keep=.0):
 def noise(h, w, s, seed, wrapx=True):
     r = np.random.RandomState(seed).randn(h, w); n = gf(r, s, mode=('nearest', 'wrap') if wrapx else 'nearest'); return n / (n.std() + 1e-9)
 HEAD = (.636, .172, .998, .858); HANDS = (.352, .795, .782, 1.0); FLAT = (0., .012, .66, .87)
+def even(l):
+    """studio photographs: blotches of colour half as strong, light skin a little deeper (low sun burnt it out), dark skin less red"""
+    L = (l @ [.2126, .7152, .0722])[..., None]; m = L[L > .02].mean(); mu = l.reshape(-1, 3)[(L > .02).ravel()].mean(0) / m; c = l / (L + 1e-4); c = mu + (c - mu) * .6; g = np.array([1., 1., 1.]); k = np.clip((.22 - m) / .12, 0, 1) * .14; c = c * (1 - k) + g * k; return c * L * (.86 if m > .22 else 1)
+def shoe(name, keep, size=(144, 144)):
+    """leather or trainer for tinting. The sole is dark: at the toe a corner of it shows; trainers without the grime of the photographed pair"""
+    d = core('clothes', name, 'diffuse', (0, 0, 1, 1), size); t, _ = recolour('clothes', name, size, keep); h, w = t.rgb.shape[:2]; y, x = np.mgrid[0:h, 0:w] / np.array([h, w]).reshape(2, 1, 1); l = lin(t.rgb); on = d[..., :3].sum(-1) > .12
+    if name == 'shoes02': L = (l @ [.2126, .7152, .0722])[..., None]; b = gf(L, (1.1, 1.1, 0)); l = REF * np.clip(1 + .55 * (b / REF - 1), .45, 1.12) * np.ones(3)
+    sole = (y < .30) if name == 'shoes01' else (y < .27) & (x > .25); l = np.where(sole[..., None], .05, l); t.rgb = srgb(np.clip(np.where((~on & ~sole)[..., None], .12, l), 0, 1)); return t
 def skin(file, tone=(1, 1, 1), beard=0., stubble=0., scalp=None, lips=0., seed=0, size=(184, 344)):
     """head tile. The face looks along +x in the texture, chin to the right"""
-    i = img(f'{MHDATA}/skins/{file}', HEAD, (size[0], size[1]))[..., :3]; l = lin(i) * tone; h, w = l.shape[:2]; y, x = np.mgrid[0:h, 0:w]; u, v = x / w, y / h; r = np.random.RandomState(seed)
-    # jaw and lip region in tile space: mouth near (.60, .50), chin near .78
-    jaw = np.clip(1 - np.abs((v - .5) / .29) ** 2.6, 0, 1) * np.clip((u - .53 - .60 * np.abs(v - .5) ** 1.5) / .07, 0, 1) * np.clip((.99 - u) / .16, 0, 1); mouth = np.exp(-(((u - .585) / .038) ** 2 + ((v - .5) / .085) ** 2) ** 1.5); jaw *= 1 - .95 * mouth
-    n = .9 + .1 * gf(r.randn(h, w), .5) * 2; amt = np.clip(jaw * (beard * .8 + stubble * .3) * n, 0, .8)[..., None]; dark = np.array([.030, .022, .017]) if scalp is None else np.array(scalp); l = l * (1 - amt) + dark * amt
+    i = img(f'{MHDATA}/skins/{file}', HEAD, (size[0], size[1]))[..., :3]; l = even(lin(i)) * tone; h, w = l.shape[:2]; y, x = np.mgrid[0:h, 0:w]; u, v = x / w, y / h; r = np.random.RandomState(seed)
+    # beard in tile space, measured on the photograph: nose .67, mouth .745, chin .87, ears at .21 either side; moustache, then down round the mouth and up the jaw to the ear
+    q = np.abs(v - .5); top = np.interp(q, [0, .035, .06, .10, .15, .19, .21], [.700, .705, .725, .755, .715, .635, .60]); jaw = np.clip((u - top) / .03, 0, 1) * np.clip((.215 - q) / .025, 0, 1) * np.clip((np.interp(q, [0, .1, .2], [.96, .92, .84]) - u) / .05, 0, 1); mouth = np.exp(-(((u - .748) / .017) ** 2 + (q / .042) ** 2) ** 2); jaw *= 1 - .97 * mouth
+    n = 1 + .12 * gf(r.randn(h, w), .8) * 2; amt = np.clip(jaw * (beard * .95 + stubble * .3) * n, 0, .9)[..., None]; dark = np.array([.030, .022, .017]) if scalp is None else np.array(scalp); l = l * (1 - amt) + dark * amt
     l *= 1 + .035 * gf(r.randn(h, w, 1), (.6, .6, 0)) * 2; return Tile(srgb(np.clip(l, 0, 1)))
-def skin_crop(file, crop, size, tone=(1, 1, 1)): return Tile(srgb(np.clip(lin(img(f'{MHDATA}/skins/{file}', crop, size)[..., :3]) * tone, 0, 1)))
+def skin_crop(file, crop, size, tone=(1, 1, 1)): return Tile(srgb(np.clip(even(lin(img(f'{MHDATA}/skins/{file}', crop, size)[..., :3])) * tone, 0, 1)))
 def hair(name, size=(208, 208), dark=1.):
     i = core('hair', name, '', size=size); a = i[..., 3]; m = a > .5; L = lin(i[..., :3]) @ [.2126, .7152, .0722]; L = L / L[m].mean(); st = gf(np.random.RandomState(len(name)).randn(*L.shape), (9, .7)); L = np.clip(L, .02, 3) ** 1.25 * (1 + .30 * st / st.std()); L = np.clip(L, .06, 3); L = L / L[m].mean();      # locks and strands, not a cap of one colour
     rgb = srgb(np.clip(REF * .9 * L, 0, 1)); b = gf(rgb * m, 3) / (gf(m * 1., 3) + 1e-3); rgb = np.where(m, rgb, np.where(b > 0, b, .3)); return Tile(np.repeat(rgb[..., None], 3, 2), np.clip((a - .5) * 1.6 + .5, 0, 1))

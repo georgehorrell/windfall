@@ -106,3 +106,9 @@ The block by the railway station in Richmond, the corner row at Manor Road, the 
 - Panoramax (2024), CC BY-SA 4.0, PanierAvide: dd7652c9, c183fd0a
 - KartaView, CC BY-SA 4.0, (c) KartaView contributors (2019): 518618229, 518618217, 518618205, 518618193, 518618181, 518618169, 518618157, 518618145, 518618133, 518618121
 - Wikimedia Commons / Geograph, CC BY-SA 2.0: Malc McDonald (126424374)
+
+The public house and the car showroom in Barnes, the houses at the north end of Barnes Common, the corner house, the cottage and shops in East Sheen, the petrol station and the flats at Manor Circus, and the long brick block in York Street in Twickenham, corrected by eye; heights from the Environment Agency laser survey credited above. None of these photographs is included in the game:
+- Mapillary, CC BY-SA 4.0: athuler (2026): 1336529831589542, 1049537647790750, 1048708511121790, 2246238202839484
+- Mapillary, CC BY-SA 4.0: southglos (2025): 689160957436160
+- Mapillary, CC BY-SA 4.0: peterneubauer (2015): 3882557205194926, 461708468455607
+- Wikimedia Commons / Geograph, CC BY-SA 2.0: David Howard (135650711)

@@ -937,11 +937,12 @@ def footbr_(z0):
     road = max(height(3129.8 + 5.2 * t / 38, 4210.6 - 38.2 * t / 38) for t in range(39)); return [cm(road + 5.75 - z0), cm(height(3135, 4214) - z0), cm(height(3132.4, 4191.5) - z0), cm(height(3126, 4172) - z0)]
 free_('footbr', 3132.4, 4191.5, 1, footbr_)
 PLOTS = [(Point(h_['at']), h_['plot']) for h_ in json.load(open(os.path.join(ROOT, 'tools/survey/plot_depths.json')))['houses']]
-# petrol stations: colour (0 blue, 1 red), top above the ground in cm, islands, outline anticlockwise; outlines and heights from the laser and the map
+# petrol stations: colour (0 blue, 1 red, 2 red with a price pillar, 3 orange with a price sign), top above the ground in cm, islands, outline anticlockwise; outlines and heights from the laser and the map
 def forec_(x, y, col, top, isl, ring): free_('forec', x, y, 1.2, lambda z0: [col, top, len(isl)] + [dm(v) for i in isl for v in i] + [dm(v) for q in ring for v in q])
 forec_(6636, 6072, 0, 500, [(6631, 6070.5, 6638.5, 6079.5), (6638.5, 6064, 6643.5, 6072)], [(6633.9, 6088.9), (6627.2, 6081.8), (6620.1, 6070.9), (6640, 6058.3), (6646.9, 6069.2), (6640.7, 6073.2), (6645.8, 6081.5)])
 forec_(-1120.5, -2505.2, 1, 480, [(-1125.5, -2504.5, -1116.5, -2511.6), (-1121, -2499, -1112.3, -2505.9)], [(-1109.8, -2504.3), (-1122.3, -2494.5), (-1131.3, -2506.1), (-1118.8, -2515.9)])   # outline from OpenStreetMap; the photographs show it close to the road
 forec_(2896, 4206, 2, 560, [(2893.2, 4203.0, 2892.1, 4207.4), (2900.6, 4205.2, 2899.5, 4209.6)], [(2888.3, 4200), (2905.9, 4205), (2904.9, 4213), (2886.6, 4207.8)])      # Manor Circus: the laser of 2022 and the aerial photograph show the canopy, Commons 105106096 its colours
+forec_(3025, 4164, 3, 510, [(3017.6, 4155.5, 3015.7, 4168.5), (3025.6, 4156.7, 3023.7, 4169.7), (3034.2, 4161.6, 3032.9, 4170.8)], [(3013.5, 4150.2), (3031.3, 4152.9), (3031, 4154.5), (3032, 4154.6), (3031.7, 4156.6), (3041.6, 4158.2), (3039.1, 4174), (3038.1, 4173.8), (3037.9, 4174.8), (3033, 4174), (3032.8, 4175), (3027.9, 4174.2), (3027.4, 4177.2), (3012.6, 4174.8), (3012.8, 4173.9), (3011.8, 4173.7), (3011.9, 4172.7), (3010.9, 4172.6), (3011.6, 4168.6), (3010.6, 4168.4)])      # Manor Circus, south side: outline from the map, height from the laser; the pumps are a guess; its price sign from Mapillary 689160957436160
 for o in bodies:
     c = o.q.centroid if o.bid is None else o.q.centroid; cx, cy = [int(v) for v in o.key.split('_')]; X, Y = cx * 250, cy * 250
     o.seed = zlib.crc32(('%.1f %.1f' % (mid0(o).x, mid0(o).y)).encode()) & 0xffff

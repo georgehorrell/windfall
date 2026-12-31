@@ -65,13 +65,15 @@ export function treeMaterial() {
       nb.z = sqrt( max( 0., 1. - dot( nb.xy, nb.xy ) ) ); }
       float thin = step( vQ.y, .25 ) * step( vQ.x, .5 ) + step( .25, vQ.y ) * step( vQ.y, .5 ) * step( .75, vQ.x ), ca = tc.a * ( 1. + thin * lodC * .3 ) - ( 1. - thin ) * .045 * min( lodC, 2. ), cw = max( fwidth( ca ) * .6, .02 ); ca = clamp( ( ca - .42 ) / cw + .5, 0., 1. );
       float n0 = ign( gl_FragCoord.xy ); if ( vFade < 0. ? n0 < - vFade : n0 > vFade ) discard;      // coming in: grows with the fade; going out: the same dots, taken away
+      tc.r *= 1. + step( tc.g * .75, tc.r ) * ( .3 * smoothstep( .35, .95, vA.w ) - .1 );      // a crown turns branch by branch
+      float core = isCard * step( vA.y, .15 ); if ( core > .5 && n0 > ( length( vViewPosition ) - 11. ) * .1 ) discard; float rim = smoothstep( .1, .5, length( fract( vQ * 4. ) - .5 ) ) * core; if ( rim > .3 && ign( floor( vQ * 220. ) ) < ( rim - .3 ) * 1.2 ) discard; tc.rgb = mix( tc.rgb, vec3( .125, .135, .014 ) * clamp( dot( tc.rgb, vec3( .3, .6, .1 ) ) * 32. - .15, .3, 2.1 ) * ( 1. + .5 * rim ), core );      // the heart of a crown: leaves of its own colour, in the shade. Who stands under the tree looks through between the branches
       vec3 leaf = tc.rgb * vT.rgb * 1.1; diffuseColor.rgb = mix( tb.rgb * mix( 1., .62, uWet ) * vT.w, leaf * mix( 1., .82, uWet ), isCard ); diffuseColor.a = mix( 1., ca, isCard ); if ( diffuseColor.a < .06 ) discard;`);
     f = swap(f, 'roughnessmap_fragment', 'float roughnessFactor = mix( mix( .92, .62, uWet ), mix( .74, .45, uWet ), isCard );');
     f = after(f, 'normal_fragment_begin', `if ( isCard > .5 ) { normal = normalize( vNormal ); ${THROUGH} nonPerturbedNormal = normal; }
       else { vec3 q0 = dFdx( - vViewPosition ), q1 = dFdy( - vViewPosition ); vec2 s0 = dFdx( vQ * vec2( 6., 1. ) ), s1 = dFdy( vQ * vec2( 6., 1. ) ); vec3 P = cross( q1, normal ), Q = cross( normal, q0 ), T = P * s0.x + Q * s1.x, B = P * s0.y + Q * s1.y; float dt = max( dot( T, T ), dot( B, B ) ); if ( dt > 0. ) { float k = inversesqrt( dt ); normal = normalize( T * k * nb.x * 1.2 - B * k * nb.y * 1.2 + normal * max( nb.z, .3 ) ); } }`);
-    f = swap(f, 'aomap_fragment', 'float glint = 1.;' + GLINT + 'float ao = vA.y; reflectedLight.indirectDiffuse *= mix( ao, .5 + .95 * ao, isCard ); reflectedLight.indirectSpecular *= ao * ao * ( isCard > .5 ? .35 : .8 ); reflectedLight.directDiffuse *= mix( 1., ao, mix( .35, .7, isCard ) ); reflectedLight.directSpecular *= mix( .6, .25 * glint, isCard );');
+    f = swap(f, 'aomap_fragment', 'float glint = 1.;' + GLINT + 'float ao = mix( vA.y, .12 + .16 * rim, core ); reflectedLight.indirectDiffuse *= mix( ao, .5 + .95 * ao, isCard ); reflectedLight.indirectSpecular *= ao * ao * ( isCard > .5 ? .35 : .8 ); reflectedLight.directDiffuse *= mix( 1., ao, mix( .35, .7, isCard ) ); reflectedLight.directSpecular *= mix( .6, .25 * glint, isCard );');
     f = f.replace('#include <lights_fragment_maps>', MATT('isCard > .5')); s.fragmentShader = after(f, 'dithering_fragment', ALPHA_OUT);
-  }; m.customProgramCacheKey = () => 'treeC4'; return m;
+  }; m.customProgramCacheKey = () => 'treeC10'; return m;
 }
 export function treeDepth() {
   const m = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide }); m.onBeforeCompile = s => { Object.assign(s.uniforms, N);

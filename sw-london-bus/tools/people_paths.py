@@ -43,6 +43,10 @@ for e in json.load(open(f'{R}/tools/survey/parked_rows.json'))['strips'] + GRASS
     l = shapely.ops.substring(line, s0, s1); far = l.offset_curve(e['side'] * mid); near = l.offset_curve(e['side'] * 2); p = list(far.coords); q = list(near.coords)
     inner = shapely.ops.substring(l, .1, l.length - .1).buffer(e['side'] * e['slabs'], single_sided=True); stops = [LineString([l.interpolate(l.project(k)).coords[0], shapely.ops.nearest_points(k, far)[1]]) for k in (Point(s[3], s[4]) for s in load('game/data/net/index.json.gz')['poles']) if l.distance(k) < 5 and 1 < l.project(k) < l.length - 1]      # and one way across at every stop, where no car stands
     u = shapely.union_all([LineString([q[0], *p, q[-1]]), *stops]).difference(S.buffer(1.5, quad_segs=5)).difference(BU); STRIPS.append(u); INNER.append(inner); L = shapely.union_all([L.difference(inner), u])
+# by hand: where nobody walks although the kerb is there (a planted bed at the roundabout in Teddington, the cycle track at Manor Circus), and where people walk instead
+WAYS = [LineString([(3007.2, 4189.7), (3009, 4189.5), (3020, 4188.6), (3034, 4187.1), (3042, 4186.1), (3043.6, 4185.9)])]
+OFF = [Polygon([[-245.26, -342.27], [-242.96, -346.43], [-242.48, -347.58], [-242.1, -348.12], [-240.47, -346.81], [-226.15, -336.64], [-223.8, -339.94], [-238.13, -350.12], [-240.6, -352.15], [-241.61, -352.67], [-242.17, -352.78], [-242.74, -352.79], [-243.83, -352.47], [-244.31, -352.16], [-244.85, -351.63], [-245.17, -351.15], [-245.55, -350.23], [-246.11, -349.43], [-246.54, -348.32], [-247.64, -346.21], [-248.71, -344.39]]).buffer(.3), Polygon([(3009.4, 4190.1), (3020, 4189.2), (3034, 4187.7), (3041, 4186.9), (3041.8, 4191), (3034, 4194), (3020, 4195), (3012, 4195), (3010.4, 4192.6)])]
+L = shapely.union_all([L.difference(shapely.union_all(OFF)), *WAYS])
 L = linemerge([g for g in L.geoms]) if L.geom_type != 'LineString' else L
 RAS = {}
 def wet(x, y):                                                         # last word to the baked ground: no line on the carriageway, along a bank or over open water

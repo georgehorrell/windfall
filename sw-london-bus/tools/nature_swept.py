@@ -9,7 +9,7 @@ from net_common import load, save, xy, ROOT, World
 from net_drives import swept, road, junctions, LEN, WID
 MARGIN = .5; HEDGE = .25; FIX = '--fix' in sys.argv
 # outline along the item's own front axis and across it, metres (furniture.js BODY)
-BOX = dict(lamp=(.2, .2), signal=(.3, .3), signalped=(.2, .2), belisha=(.14, .14), postbox=(.5, .5), phone=(.92, .92), kiosk=(.32, .95), bin=(.5, .58), cabinet=(.4, 1.22), bench=(.6, 1.65), bollard=(.16, .16), guardrail=(.07, 2), cyclestand=(.75, .07), wheelie=(.7, .56), aboard=(.5, .62), table=(.62, 1.75), rack=(.62, 1.4), planter=(.38, .38), dirsign=(.1, 1.4), nameplate=(.07, 1.1), fingerpost=(.12, .12), ticket=(.3, .36), flagpole=(.16, .16), memorial=(2.6, 2.6), sign=(.1, .1), speed=(.1, .1), parksign=(.1, .1), dig=(2.8, 4.9), scaffold=(1.7, 2.1), lampplate=(.1, .1))
+BOX = dict(lamp=(.2, .2), signal=(.3, .3), signalped=(.2, .2), belisha=(.14, .14), postbox=(.5, .5), phone=(.92, .92), kiosk=(.32, .95), hut=(2.2, 2.7), bin=(.5, .58), cabinet=(.4, 1.22), bench=(.6, 1.65), bollard=(.16, .16), guardrail=(.07, 2), cyclestand=(.75, .07), wheelie=(.7, .56), aboard=(.5, .62), table=(.62, 1.75), rack=(.62, 1.4), planter=(.38, .38), dirsign=(.1, 1.4), nameplate=(.07, 1.1), fingerpost=(.12, .12), ticket=(.3, .36), flagpole=(.16, .16), memorial=(2.6, 2.6), sign=(.1, .1), speed=(.1, .1), parksign=(.1, .1), dig=(2.8, 4.9), scaffold=(1.7, 2.1), lampplate=(.1, .1))
 def outline(k, x, y, h, o):
     l, w = BOX.get(k, (.3, .3)); n = o.get('n', 3 if k == 'cyclestand' else 1); w = (n - 1) * (.9 if k == 'cyclestand' else .66) + w if k in ('cyclestand', 'wheelie') else o.get('len') or w if k == 'guardrail' else w * o.get('bays', 1) if k == 'scaffold' else w
     c, s = math.cos(h), math.sin(h); return Polygon([(x + c * a - s * b, y + s * a + c * b) for a, b in ((l / 2, w / 2), (-l / 2, w / 2), (-l / 2, -w / 2), (l / 2, -w / 2))])
@@ -59,9 +59,9 @@ for k in json.load(open(ROOT + '/game/data/nature/index.json')):
         t2.append(t)
     for a in d['f']:
         P = [(X + a[i] / 10, Y + a[i + 1] / 10) for i in range(3, len(a) - 1, 2)]; e = HALF.get(a[0], .12) + HEDGE
-        g = LineString(P) if len(P) > 1 else None; h = T.query(g, 'dwithin', e) if g else []
+        g = LineString(P) if len(P) > 1 else None; edge = (a[0], a[2]) == (12, 8); h = [] if not g else T0.query(g, 'intersects') if edge else T.query(g, 'dwithin', e)      # a kerb-high edging: only the margin and the mirrors may pass over it, not the body itself
         if not len(h): f2.append(a); continue
-        cnt['boundary'] += 1; found.append(f'boundary type {a[0]} ({P[0][0]:.0f}, {P[0][1]:.0f}) on {where(h[0])}')
+        cnt['boundary'] += 1; found.append(f'boundary type {a[0]} ({P[0][0]:.0f}, {P[0][1]:.0f}) on ' + ('the body of a bus' if edge else where(h[0])))
         if not FIX: f2.append(a); continue
         for l in getattr(z := g.difference(shapely.union_all([SW[i] for i in h]).buffer(e + .2)), 'geoms', [z]):
             if l.length > 1.2: f2.append(a[:3] + [v for c in l.coords for v in rel(*c)])

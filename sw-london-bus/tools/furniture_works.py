@@ -30,6 +30,7 @@ for u, M, f, bays, H in sorted(C, key=lambda c: c[0]):
     if not gap(*M, 520): continue
     near.append(tuple(M)); n += 1; put(*M, 'scaffold', round(math.atan2(f[1], f[0]), 3), bays, round(min(6., H), 1))
 print('scaffolds', n, 'of', len(C))
+put(-1984.03, -888.59, 'hut', -.205, 0, 0)      # timber shelter at the Longford River, R68-in 2,995.7 left: the laser has it, 3 by 2.5 m; Commons 125940831
 # ---- digs: 3.4 x 2 m of verge behind the footway
 T = collections.defaultdict(list)
 for k in json.load(open(ROOT + '/game/data/nature/index.json')):

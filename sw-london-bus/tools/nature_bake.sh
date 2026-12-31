@@ -4,7 +4,7 @@
 set -euo pipefail; cd "$(dirname "$0")/.."
 if [ "${1:-}" = net ]; then nice python3 tools/net_survey.py | grep '^lamps'; nice python3 tools/net_kerbs.py | tail -1; fi
 nice node tools/furniture_shops.mjs > data/shops.json.new; mv data/shops.json.new data/shops.json
-nice node tools/nature_paths.mjs; nice python3 tools/nature_place.py | tail -2; nice python3 tools/nature_hand.py; nice python3 tools/nature_front.py; nice python3 tools/nature_gaps.py --fix | tail -1; nice python3 tools/furniture_works.py | tail -1; nice python3 tools/furniture_wares.py
+nice node tools/nature_paths.mjs; nice python3 tools/nature_place.py | tail -2; nice python3 tools/nature_hand.py; nice python3 tools/nature_belts.py; nice python3 tools/nature_crowns.py; nice python3 tools/nature_front.py; nice python3 tools/nature_gaps.py --fix | tail -1; nice python3 tools/furniture_works.py | tail -1; nice python3 tools/furniture_wares.py
 for i in 1 2; do nice python3 tools/nature_footway.py --fix | tail -1; done      # front walls that stood at the kerb go back to the measured footway, tools/survey/footways.json
 for i in 1 2 3 4 5 6; do nice node tools/nature_check.mjs --fix | tail -1 | tee data/.nature_fix; grep -q '^fixed 0' data/.nature_fix && break; done      # what a cut leaves behind is looked at again
 python3 tools/riverside_ferry_hide.py --nature      # last: what still stands where the Ferry Road module builds

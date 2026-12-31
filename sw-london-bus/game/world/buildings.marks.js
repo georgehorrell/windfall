@@ -298,10 +298,19 @@ function cinema(h, b, lod) {
 /* A petrol station: a flat canopy on posts with a coloured band round its edge, pumps on islands under it; no name on it. b[17] = colour, top in cm, islands [x, y, x, y] ends .. , then the outline; numbers in decimetres */
 function forec(h, b, lod) {
   h.poly = [];   // stands over the road: no footprint
-  const K = kit(h, b, lod), { at, hi } = K, S = b[17], T = S[1] / 100, col = [paint([28, 92, 176], 90), paint([196, 30, 40], 90), paint([178, 34, 44], 90)][S[0]], wh = paint([238, 238, 234], 110, 40), gy = paint([128, 132, 136], 110), dk = paint([44, 47, 52], 90), nI = S[2], I = [], P = []; for (let i = 0; i < nI; i++) I.push(S.slice(3 + i * 4, 7 + i * 4)); for (let i = 3 + nI * 4; i < S.length; i += 2) P.push(at(S[i] / 10, S[i + 1] / 10));
+  const K = kit(h, b, lod), { at, hi } = K, S = b[17], T = S[1] / 100, col = [paint([28, 92, 176], 90), paint([196, 30, 40], 90), paint([178, 34, 44], 90), paint([232, 134, 38], 100)][S[0]], wh = paint([238, 238, 234], 110, 40), gy = paint([128, 132, 136], 110), dk = paint([44, 47, 52], 90), nI = S[2], I = [], P = []; for (let i = 0; i < nI; i++) I.push(S.slice(3 + i * 4, 7 + i * 4)); for (let i = 3 + nI * 4; i < S.length; i += 2) P.push(at(S[i] / 10, S[i + 1] / 10));
   P.forEach((p, i) => { const F = K.line(p, P[(i + 1) % P.length]), l = F.len; F.rect(0, l, T - .95, T - .8, 0, wh); F.box(0, l, T - .8, T, -.05, .06, col, 'FTB'); if (hi) F.box(0, l, T - .86, T - .8, 0, .08, wh, 'FTB'); });
   flat(h, P, T - .06, mat(L.FELT)); flat(h, [...P].reverse(), T - .95, wh);
   if (S[0] === 2) { const F = K.line(at(2893.6, 4197.6), at(2895.3, 4198.1)), l = F.len; F.box(0, l, -.2, 5.2, -.2, .2, wh, 'FLRTK'); F.box(-.02, l + .02, .3, 3.5, -.23, .23, dk, 'FLRTK'); F.box(-.02, l + .02, 3.9, 4.8, -.23, .23, col, 'FLRTK'); if (hi) for (const v of [1.5, 2.1, 2.7]) F.box(.2, l - .2, v, v + .4, -.25, .25, dk, 'FK'); }      // the price pillar; red edge and dark price panel from Mapillary 1426877748418823, June 2025
+  if (S[0] === 3) {      // the price sign: 2.6 m wide and 5.5 m high from Mapillary 689160957436160, August 2025; no name on it
+    const F = K.line(at(3036.9, 4184.9), at(3037.3, 4182.3)), l = F.len, gr = paint([44, 150, 70], 90), br = paint([58, 40, 38], 90), lt = paint([228, 230, 226], 90); F.box(0, l, -.2, 5.5, -.16, .16, col, 'FLRTK');
+    for (const [a, z, m] of [[3.68, 4.55, gr], [2.78, 3.64, dk], [1.62, 2.56, br]]) F.box(.22, l - .22, a, z, -.18, .18, m, 'FTBK');
+    if (hi) for (const f of [1, -1]) {
+      const w = (u0, u1, v0, v1, m, d = .2) => { const a = f > 0 ? u0 : l - u1, z = f > 0 ? u1 : l - u0; F.box(a, z, v0, v1, f > 0 ? .17 : -d, f > 0 ? d : -.17, m, f > 0 ? 'F' : 'K'); };
+      w(.3, 1.9, 5.02, 5.2, lt); w(.3, 1.2, 4.76, 4.86, lt); w(.35, 1.75, 2.18, 2.3, lt); w(.35, 1.15, 1.86, 1.98, lt);
+      ['1319', '1387'].forEach((q, r) => { const y = r ? 2.93 : 3.83; w(.95, l - .3, y - .06, y + .62, paint([22, 24, 26], 90)); [...q].forEach((c, i) => { const x = 1.06 + i * .31, sg = { 1: 'bc', 3: 'abgcd', 9: 'abcdfg', 8: 'abcdefg', 7: 'abc' }[c], P = { a: [0, .2, .49, .54], g: [0, .2, .245, .295], d: [0, .2, 0, .05], b: [.15, .2, .27, .54], c: [.15, .2, 0, .27], f: [0, .05, .27, .54], e: [0, .05, 0, .27] }; for (const k of sg) w(x + P[k][0], x + P[k][1], y + P[k][2], y + P[k][3], lt, .215); }); });
+    }
+  }
   for (const [a, c, d, e] of I) { const F = K.line(at(a / 10, c / 10), at(d / 10, e / 10)), l = F.len; F.box(-.6, l + .6, -.1, .14, -.55, .55, paint([176, 174, 166], 160), 'FLRTK'); for (const u of [0, l]) F.box(u - .16, u + .16, 0, T - .9, -.16, .16, wh, 'FLRK'); for (const u of l > 7 ? [l * .27, l * .73] : [l / 2]) { F.box(u - .45, u + .45, .14, 1.55, -.3, .3, gy, 'FLRTK'); F.box(u - .42, u + .42, 1.55, 2.05, -.28, .28, col, 'FLRTK'); if (hi) { F.box(u - .32, u + .32, 1.05, 1.4, -.32, .32, dk, 'FK'); } } }
 }
 /* shops, offices and halls: no curtains behind their big windows */

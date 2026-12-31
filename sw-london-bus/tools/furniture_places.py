@@ -139,6 +139,9 @@ PLACES['-6_-10']=dict(clear=[],keep=[],items=[["wheelie", -1270.36, -2386.99, 0.
 # The Quadrant and Kew Road, Richmond, R68-in 11,004-11,278: tall plain dark lamp posts, no old lanterns (Mapillary, twelve photographs of 2021 between 11,001 and 11,255); where they stand is the net's
 for x,y,h in [[1890.26, 3542.67, -0.32], [1906.29, 3561.53, 2.86], [1902.36, 3587.11, -0.32], [1919.77, 3605.44, 2.79], [1927.9, 3628.05, 2.8], [1925.92, 3652.92, -0.32], [1940.71, 3690.32, -0.41], [1949.8, 3712.71, -0.44], [1973.9, 3725.39, 2.53], [1975.23, 3752.78, -0.64], [2000.63, 3761.78, 2.41], [2008.06, 3787.8, -0.8]]:
     q=PLACES.setdefault('%d_%d'%(x//250,y//250),dict(clear=[],keep=[],items=[])); q['clear'].append([x,y,.4]); q['items'].append(['lamp',x,y,h,dict(style='dark',height=10)])
+# direction signs: Cross Deep before the roundabout, 7,377 left (Mapillary 164241339395057, good to three metres along the road), and the A316 before Chalker's Corner, 12,866 on the central strip (Mapillary 1423355108693926 and 1085488840161083, June 2025)
+for c,q in (('-1_3',['board',-146.4,966.9,-1.04,dict(art='roundabout',w=1.6,t=1.25,b=2.1,inset=.75,top=1.2)]),('-1_3',['board',-146.4,966.9,-1.04,dict(art='zone',w=.85,t=1.12,b=3.38,n=0)]),
+ ('13_17',['board',3451.2,4272.5,-2.71,dict(art='lanes',w=2.7,t=1.55,b=1.55,inset=.35,top=.06)])): PLACES.setdefault(c,dict(clear=[],keep=[],items=[]))['items'].append(q)
 if __name__=='__main__':
     p=os.path.join(ROOT,'game/assets/furniture/places.json.gz')
     with open(p,'wb') as f: f.write(gzip.compress(json.dumps(PLACES,separators=(',',':')).encode(),9,mtime=0))
