@@ -1,7 +1,7 @@
 // Mesh building blocks for the buildings worker: growing vertex streams, wall-aligned frames, boxes, walls with openings, windows.
 // Lengths in metres. A Frame sits on a wall: u runs left to right as seen from outside, v is up from the building's ground level, d is out of the wall.
 export const L = { STOCK: 0, RED: 1, ORANGE: 2, BROWN: 3, PLASTER: 4, PEBBLE: 5, RAG: 6, SLATE: 7, CLAY: 8, FELT: 9, CONC: 10, ASHLAR: 11 };
-export const W = { SASH11: 0, SASH22: 1, SASH66: 2, EDW: 3, CASE30: 4, UPVC: 5, MODERN: 6, SHOP: 7, DOORVIC: 8, DOOR30: 9, DOORGLASS: 10, GARAGE: 11, STEEL: 12, BALU: 13, ROOFLIGHT: 14, LEADED: 15, SIGN: 16, ICON: 17, DOORMOD: 18, AWNING: 19, LANCET: 20 };
+export const W = { SASH11: 0, SASH22: 1, SASH66: 2, EDW: 3, CASE30: 4, UPVC: 5, MODERN: 6, SHOP: 7, DOORVIC: 8, DOOR30: 9, DOORGLASS: 10, GARAGE: 11, STEEL: 12, BALU: 13, ROOFLIGHT: 14, LEADED: 15, SIGN: 16, ICON: 17, DOORMOD: 18, AWNING: 19, LANCET: 20, POSTER: 21 };
 /* solid material: layer, sRGB tint (170 = as photographed), base grime 0..255, roughness override 0..255 (0 = from the texture), seed */
 export const mat = (l, r = 170, g = r, b = r, gr = 0, ro = 0, sd = 0) => ({ l, r, g, b, gr, ro, sd });
 export const paint = (c, ro = 120, gr = 0, sd = 0) => mat(L.PLASTER, c[0] * .833, c[1] * .833, c[2] * .833, gr, ro, sd);

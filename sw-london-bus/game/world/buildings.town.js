@@ -299,11 +299,11 @@ TOWN.clock = function (h, b, lod) {
 
 /* The round west end of the domed block on The Square in Richmond: a curved grey shopfront one floor high, behind it a cream drum of pedimented windows between two square shoulders, and a tall lead dome with an open lantern */
 TOWN.nose = function (h, b, lod) {
-  const K = kit(h, b, lod), { hi, at } = K, cr = paint([224, 214, 194], 170, 90, 5), wm = paint([234, 228, 212], 130, 60, 3), gn = [84, 90, 98], gm = paint(gn, 90), ld = paint([112, 118, 124], 110, 70, 6), rb = paint([92, 98, 104], 110), dk = paint([40, 44, 48], 120), lo = h.bottom - .2, [cx, cy] = at(1886.2, 3488.8), y0 = h.z0;
+  const K = kit(h, b, lod), { hi, at } = K, cr = paint([224, 214, 194], 170, 90, 5), wm = paint([234, 228, 212], 130, 60, 3), gn = [50, 55, 61], gm = paint(gn, 90), ld = paint([112, 118, 124], 110, 70, 6), rb = paint([92, 98, 104], 110), dk = paint([40, 44, 48], 120), lo = h.bottom - .2, [cx, cy] = at(1886.2, 3488.8), y0 = h.z0;
   const path = K.curve([[1882.9, 3497.5], [1878.1, 3493.7], [1876.1, 3489.5], [1877.8, 3485.1], [1879.9, 3481.8]].map(p => at(...p)), 8), ring = (r, a0, a1, m) => Array.from({ length: m + 1 }, (_, i) => { const a = (a0 + (a1 - a0) * i / m) * Math.PI / 180; return [cx + Math.cos(a) * r, cy - Math.sin(a) * r]; });
   for (let i = 0; i < path.length - 1; i++) {
-    const F = K.line(path[i], path[i + 1]), l = F.len; F.rect(0, l, lo, .5, .02, gm); if (i === 5) F.glass(.3, l - .3, .1, 2.9, .02, W.DOORGLASS, [170, 32, 36], 5); else F.glass(.12, l - .1, .5, 2.9, .02, W.SHOP, gn, i * 3 + 1, 3, 0); for (const u of [0, l - .16]) F.box(u, u + .16, lo, 3, 0, .12, gm, 'FLR');
-    F.box(0, l, 2.9, 3.15, 0, .3, gm, 'FTB'); F.box(0, l, 3.15, 4.05, 0, .2, gm, 'FTB'); F.box(-.03, l + .03, 4.05, 4.3, 0, .45, gm, 'FLRTB'); F.box(0, l, 4.3, 4.6, -.3, .02, cr, 'FTK');
+    const F = K.line(path[i], path[i + 1]), l = F.len; F.rect(0, l, lo, .5, .02, gm); if (i === 5) F.glass(.3, l - .3, .1, 2.9, .02, W.DOORGLASS, [170, 32, 36], 5); else if (i % 6 === 1) F.glass(.12, l - .1, .5, 2.9, .02, W.SHOP, gn, i * 3 + 1, 3, 0); else { F.rect(.12, l - .1, .5, 2.9, .02, gm); F.rect(.3, l - .26, .72, 2.55, .05, wm); } for (const u of [0, l - .16]) F.box(u, u + .16, lo, 3, 0, .12, gm, 'FLR');
+    F.box(0, l, 2.9, 3.15, 0, .3, gm, 'FTB'); F.box(0, l, 3.15, 4.05, 0, .2, gm, 'FTB'); F.box(-.03, l + .03, 4.05, 4.3, 0, .45, cr, 'FLRTB'); F.box(0, l, 4.3, 4.6, -.3, .02, cr, 'FTK');
   }
   flat(h, [...path, at(1887.9, 3488)].reverse(), 4.35, mat(L.FELT));
   const D = ring(4.05, 76, 284, 8); for (let i = 0; i < 8; i++) {

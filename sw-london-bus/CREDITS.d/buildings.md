@@ -34,6 +34,10 @@ Richmond (Hill Street, George Street, The Quadrant and the station) and Barnes (
 - Barnes, 2024 to 2026: athuler, JTX
 About 820 houses and blocks in Barnes: outlines (c) OpenStreetMap contributors, ODbL 1.0; heights and roof shapes from the Environment Agency laser survey, (c) Environment Agency copyright and/or database right, Open Government Licence v3.0 (`tools/survey/lidar_barnes.json.gz`).
 
+George Street, Richmond (R68 10,676 to 11,018), both sides, house by house: party walls, floors, shopfronts, signs, colours and window contents read by eye from street photographs on Mapillary, CC BY-SA 4.0; heights from the Environment Agency laser survey credited above. No photograph is included in the game, and all names on shops are invented:
+- alexanderar (2021), 37 photographs: 1035780890282675, 112221630934050, 1134290257091816, 1184720508709495, 1389687671404833, 1764032473777666, 219021606365034, 282585943448536, 290040012705203, 299659398404198, 308410600836092, 309404857229390, 311286307169659, 314163863434533, 363506435140821, 370889441023449, 375730873772144, 3856100997842135, 4267328099984001, 458196738609359, 462985575005357, 496647078243300, 512510940198824, 516308969551097, 5473411919395495, 602879877340083, 603625613935825, 608179506806185, 769030140481160, 769248777296552, 775399493120978, 775912733120707, 777946786442517, 829558537915577, 842680699995469, 924116248382452, 950415185694564
+- ecatmur (2014), 9 photographs: 1110704649423425, 141535004647859, 146178120727333, 1462140417480511, 156026066364904, 269523394715060, 2697238990566782, 795855977693111, 867371970482345
+
 Hampton Court, Hampton and Hampton Hill (R68, first 3.8 km), corrected by eye. None of these photographs is included in the game:
 - Mapillary, CC BY-SA 4.0: RyanBush (2026), dragma, trekviewed, ecatmur, laye, alexanderar
 - KartaView, CC BY-SA 4.0, (c) KartaView contributors (Hampton Hill to Broad Street, 2019)

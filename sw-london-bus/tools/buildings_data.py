@@ -146,7 +146,7 @@ SPECIAL = [('archfront', 1904, 3621), ('hilltheatre', -1718, -300), ('stalbans',
     ('terrace', 234, 29.5, (231, 37.5), (228, 45.5), (225, 53.5), (222.1, 61.5), (219.1, 69.5), (216.1, 77.4)), ('oriel', 214, 1913), ('clock', 1915, 3481, (1922, 3481)), ('nose', 1881, 3489),
     ('mitre', -838, -2836, (-838, -2836), (-830, -2824)), ('store', 1862, 3468, (1862, 3468), (1862, 3460)), ('firest', 3150, 4156), ('crown', 2664, 4030), ('white54', 2720, 4067), ('quadb', 2554, 3980), ('terr', 1640, 3170), ('redarch', 1653, 3150), ('tower', 1665, 3127), ('townhall', 1655, 3209), ('redcorner', 1660, 3236),
     ('york', 424, 1960), ('temple', -2011, -1970), ('stjohn', 2079, 3797), ('ststephen', 1203, 2591), ('montp', 876, 2337), ('cinema', 1745, 3168), ('library', -278, -260),
-    ('marblepub', 811, 2356), ('redbands', 1991, 3808), ('theatre', 2018, 3809), ('station', 1980, 3697), ('postarch', 1695, 3356), ('postred', 1704, 3357), ('glassoffice', 2218, 3876), ('showroom', 2825, 4171), ('stables', -939, -2666), ('villa', -1968, -1937), ('greyhouse', -1733, -2078), ('gallery', -2074, -1912), ('twlib', 173, 1944), ('huf', -1321, -2365), ('kewvilla', -1927, -1489), ('chalet', -1352, -2352, (-1352, -2352), (-1347, -2345))]   # further points: other parts of the footprint that the model takes in; the rest of it stays
+    ('marblepub', 811, 2356), ('redbands', 1991, 3808), ('theatre', 2018, 3809), ('station', 1980, 3697), ('glassoffice', 2218, 3876), ('showroom', 2825, 4171), ('stables', -939, -2666), ('villa', -1968, -1937), ('greyhouse', -1733, -2078), ('gallery', -2074, -1912), ('twlib', 173, 1944), ('huf', -1321, -2365), ('kewvilla', -1927, -1489), ('chalet', -1352, -2352, (-1352, -2352), (-1347, -2345))]   # further points: other parts of the footprint that the model takes in; the rest of it stays
 
 LF = {}                                                      # laser survey of the roofs, by place in the source
 for r_ in rd('data/survey/roofs.json.gz')['buildings']:
@@ -567,14 +567,14 @@ FLOOR = {VIC: 3.0, EDW: 2.9, THIRTIES: 2.65, POSTWAR: 2.7, PARADE: 3.2, MODERN: 
 bido = lambda o: '%d_%d' % (round(o.q.centroid.x), round(o.q.centroid.y)); tr = STRtree([o.q for o in bodies]); idx = {bido(o): o for o in bodies}; idx.update({o.alias: o for o in bodies if getattr(o, 'alias', None)}); used = 0
 SIGNK = [v[1] for v in json.load(open(os.path.join(ROOT, 'game/assets/buildings/signs.json')))]; SIGNN = [v[0] for v in json.load(open(os.path.join(ROOT, 'game/assets/buildings/signs.json')))]
 def signs():                                                  # one shop unit per business on the map, with a sign of its trade; the same sign again as far away as it can be
-    PTS = [(v[0] / 10, v[1] / 10) for v in json.load(gzip.open(os.path.join(ROOT, 'tools/survey/shop_points.json.gz')))['points']]; put = []; C = collections.defaultdict(list); [C[k].append(i) for i, k in enumerate(SIGNK)]
+    PTS = [(v[0] / 10, v[1] / 10) for v in json.load(gzip.open(os.path.join(ROOT, 'tools/survey/shop_points.json.gz')))['points']]; put = []; C = collections.defaultdict(list); [C[k].append(i) for i, k in enumerate(SIGNK[:117])]
     for o in sorted((o for o in bodies if o.shop and o.sell and o.sell['trades']), key=lambda o: (o.front.street, mid0(o).x + mid0(o).y)):
         l = o.len0 if getattr(o, 'moved', 0) else o.front.l; tr_ = o.sell['trades'][:max(1, int(l / 3.2))]; n = len(tr_) if o.q.area > 330 else max(len(tr_), round(l / 5.6), 1); c = mid0(o); u = []; o.ov = dict(getattr(o, 'ov', {}))
         far = {}
         for x, y, s in put: far[s] = min(far.get(s, 250), math.hypot(x - c.x, y - c.y))
         for i in range(n):
             t = tr_[i] if i < len(tr_) else -1
-            a = C[t] if t in C else [s for s, k in enumerate(SIGNK) if k != 4]; m = max(far.get(s, 250) for s in a); b = [s for s in a if far.get(s, 250) >= m]      # the sign of that trade that is furthest away
+            a = C[t] if t in C else [s for s, k in enumerate(SIGNK[:117]) if k != 4]; m = max(far.get(s, 250) for s in a); b = [s for s in a if far.get(s, 250) >= m]      # the sign of that trade that is furthest away
             s = b[zlib.crc32(('%.0f %.0f %d' % (c.x, c.y, i)).encode()) % len(b)]; far[s] = 0; put.append((c.x, c.y, s)); u.append(s)
         o.ov['shops'] = u; to = 0
         if o.sell['late'] and id(o) not in told_ and 8 not in tr_:
@@ -709,7 +709,7 @@ def polish(o, ov):                                           # free-text survey 
             if e.code < 3: e.code = 4; e.kerb = kerb(Point(e.m)); e.street = o.front.street if o.front is not None else ''
             o.front = e
     for sd in ov.get('sides') or []:                         # other elevations: {"wall": [[x, y], [x, y]], "floors", "bays", "door", "wallColour"}
-        m = ((sd['wall'][0][0] + sd['wall'][1][0]) / 2, (sd['wall'][0][1] + sd['wall'][1][1]) / 2); e = min((e for e in o.E if e.l > 1.5), key=lambda e: math.dist(e.m, m)); e.side = {k: v for k, v in sd.items() if k != 'wall'}; e.code = max(e.code, 4); e.kerb = kerb(Point(e.m))
+        m = ((sd['wall'][0][0] + sd['wall'][1][0]) / 2, (sd['wall'][0][1] + sd['wall'][1][1]) / 2); e = min((e for e in o.E if e.l > (1.5 if math.dist(*sd['wall']) > 1.5 else .15)), key=lambda e: math.dist(e.m, m)); e.side = {k: v for k, v in sd.items() if k != 'wall'}; e.code = max(e.code, 4); e.kerb = kerb(Point(e.m))
     O.pop('sides', None); sf = ov.get('shopfront')
     if isinstance(sf, list): O['sf'] = [[colour(u.get('fasciaColour') or u.get('fascia') or (sv.get('fascia') if len(sf) == 1 or not isinstance(sv.get('fascia'), list) else 0)), colour(u.get('letterColour') or u.get('lettering')), colour(u.get('frame')), colour(u.get('stallColour') or u.get('stall') or sv.get('stallRiser')), (colour(u.get('awning') or sv.get('awning')) or '#4a4c50') if (u.get('awning') or sv.get('awning')) and not re.search('retracted|none|strip$|cassette', str(u.get('awning') or sv.get('awning'))) else 0, 1 if 'strip' in str(u.get('awning')) else 0] for u in sf]
 FD = (.74, .82, .86, .9, .78, .95)                          # depth of the shop fascias in Broad Street and the High Street, m: measured on twelve dash camera frames (median .29 of the height of the shopfront)
@@ -736,7 +736,7 @@ for ov in OV:
         if 'roof' in ov: o.roof = dict(slate=SLATE, clay=CLAY, felt=FELT)[ov['roof']]
         if 'shopfront' in ov: o.shop = bool(ov['shopfront']) and o.front is not None
         if ov.get('shopfront') and o.front is not None and o.front.kerb > 8.9: o.front.away = o.front.kerb; o.front.kerb = 8.9
-        if 'shopfront' in ov and ov['shopfront']: o.ov['shops'] = [SIGNN.index(u['name']) if u.get('name') in SIGNN else ([i for i, k in enumerate(SIGNK) if k == u.get('kind')] or [-1])[(int(mid0(o).x) + n_) % max(1, SIGNK.count(u.get('kind')))] for n_, u in enumerate(ov['shopfront'])]
+        if 'shopfront' in ov and ov['shopfront']: o.ov['shops'] = [SIGNN.index(u['name']) if u.get('name') in SIGNN else ([i for i, k in enumerate(SIGNK[:117]) if k == u.get('kind')] or [-1])[(int(mid0(o).x) + n_) % max(1, SIGNK[:117].count(u.get('kind')))] for n_, u in enumerate(ov['shopfront'])]
         if not o.upper: retop(o, ov)
 def reparty(o):                                          # heights have changed since the walls were sorted: show again what now stands above a neighbour
     for e in o.E:
@@ -862,7 +862,7 @@ def names(R=150.):                                            # no name twice wi
         out = []; tight = crowd[id(o)] > 80
         for i, (p, s, t) in enumerate(zip(P, S, told)):
             if i and s >= 0 and S[i - 1] >= 0 and told[i - 1] == t and (S[i - 1] == s and (t or SIGNK[s] in (4, 8)) or not t and SIGNK[s] == SIGNK[S[i - 1]] == 4): out.append((out[-1] or 0) % 1000 + 1000 if out[-1] is not None else None); st_['one shop over several units'] += 1; continue      # a department store, supermarket or public house
-            U_ = used(*p); free = [k for k in range(len(SIGNN)) if k not in U_ and (SIGNK[k] != 4 or s >= 0 and SIGNK[s] == 4) and not ban(k, *p)]
+            U_ = used(*p); free = [k for k in range(117) if k not in U_ and (SIGNK[k] != 4 or s >= 0 and SIGNK[s] == 4) and not ban(k, *p)]
             if s >= 0 and s in free: pass
             else:
                 kd = SIGNK[s] if s >= 0 else None; c = [k for k in free if SIGNK[k] == kd]; why = 'same trade'

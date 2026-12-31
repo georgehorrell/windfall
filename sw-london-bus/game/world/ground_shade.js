@@ -70,13 +70,13 @@ float gRough; vec3 gN; float gFlat; float gSoft, gBlade;`)
 ${SUMMER ? SUMMER_GRASS : 'if (k > 8.5) a = mix(a, a * vec3(.75, .8, .7), (1. - smoothstep(.3, .5, n1.g)));'}
   } else {
     a *= 1. + m * .45; a *= .82 + .3 * vG.y;
-    if (k > 2.5 && k < 4.5 || k == 13.) { vec2 sl = floor(uv * vec2(3.2, 8.6)); if (k < 3.5) { float c = floor(uv.x * 4.), y = uv.y + fract(mod(c, 4.) * .7), r = fract(y); sl = vec2(c, floor(y) * 3. + step(.375, r) + step(.6875, r)); } float h = fract(sin(dot(sl, vec2(41.3, 289.1))) * 9173.7); a *= .74 + .48 * h * h + .14 * h; }
+    if (k > 2.5 && k < 4.5 || k == 13.) { vec2 sl = floor(uv * vec2(3.2, 8.6)); if (k < 3.5) { float c = floor(uv.x * 4.), y = uv.y + fract(mod(c, 4.) * .7), r = fract(y); sl = vec2(c, floor(y) * 3. + step(.375, r) + step(.6875, r)); } float h = fract(sin(dot(sl, vec2(41.3, 289.1))) * 9173.7); a *= k == 4. ? .93 + .14 * h : .8 + .36 * h * h + .1 * h; if (k == 4.) a *= vec3(1.13, 1.1, 1.06); }
     if (abs(k - 2.) < .5 && vG.y < .002) a *= vec3(.4, .38, .35);
     if (k > 16.5) {                                                       // courses of 0.3 m, slabs of three lengths, each of its own stone
       vec2 q = vUvw.xy; float c = floor(q.y / .3), h0 = fract(sin(c * 78.23) * 437.5), len = h0 < .4 ? .45 : h0 < .8 ? .6 : .9; float u = q.x / len + h0 * 7.3; vec2 id = vec2(floor(u), c); float h = fract(sin(dot(id, vec2(41.3, 289.1))) * 9173.7), g = a.g / .27;
       vec3 st = h < .05 ? vec3(.11, .112, .12) : h < .19 ? vec3(.24, .235, .235) : h < .62 ? vec3(.36, .345, .32) : vec3(.385, .32, .255); vec2 e = min(fract(vec2(u, q.y / .3)), 1. - fract(vec2(u, q.y / .3))) * vec2(len, .3); float px = max(length(fwidth(q)), .002), far = smoothstep(.12, .5, px);
       st *= mix(1., .55, (1. - smoothstep(.004, .004 + px, min(e.x, e.y))) * min(1., .012 / px)); a = mix(st, vec3(.32, .285, .245), far) * mix(1., g, .35) * (1. + m * .3); }
-    if (k < 5.5) { a = mix(a, a * vec3(.62, .62, .56), smoothstep(.52, .8, n2.g) * .75); }
+    if (k < 5.5) { a = mix(a, a * vec3(.62, .62, .56), smoothstep(.52, .8, n2.g) * (k == 4. ? .4 : .75)); }
   }
   if (abs(k - 2.) < .5) { float s = abs(fract(vUvw.x / .915) - .5); a *= mix(.35, 1., (1. - smoothstep(.485, .5, s))); float h = fract(sin(floor(vUvw.x / .915) * 12.98) * 437.5); a *= (.82 + .3 * h) * vec3(.97, 1., 1.04); if (vRot.z > .5) a *= .8; }
   // fallen leaves
@@ -102,10 +102,11 @@ ${SUMMER ? SUMMER_GRASS : 'if (k > 8.5) a = mix(a, a * vec3(.75, .8, .7), (1. - 
 #if NUM_DIR_LIGHTS > 0
 { float ag = 1. - smoothstep(-.8, .2, dot(geometryViewDir, directionalLights[0].direction)), dry = 1. - smoothstep(.05, .5, uWet);
   reflectedLight.directSpecular *= 1. - ag * dry * mix(${SHEEN}, .96, gSoft); reflectedLight.directDiffuse *= 1. + ag * dry * gBlade * vec3(.5, .4, .05); }
-#endif`);
+#endif
+  reflectedLight.indirectDiffuse *= mix(vec3(1.06, 1., .84), vec3(1.), gSoft);      // hard ground in shade under a clear sky: photographs balance most of the blue out`);
     m.userData.shader = s;
   };
-  m.customProgramCacheKey = () => 'ground9' + SUMMER; return m;
+  m.customProgramCacheKey = () => 'ground11' + SUMMER; return m;
 }
 
 /* mode: 0 white, 1 yellow, 2 patch, 3 tar, 4 cover, 5 round cover, 6 gully, 7 buff blisters, 8 red blisters, 9 buff surfacing, 10 stud, 11 maroon lane surfacing, 12 red route lines, 13 rainbow crossing, 14 fresh yellow (box junctions, bus stops on red routes) */
@@ -126,8 +127,8 @@ uniform highp sampler2DArray uAlb, uNrm; uniform sampler2D uNoise, uIron; unifor
   if (k < 1.5 || k > 13.5) {                                                         // thermoplastic: cracked, scuffed, thin over the stones
     float lum = g.r / .16; a = k < .5 ? vec3(.62, .61, .57) : mix(vec3(.49, .43, .25), vec3(.44, .35, .14), fract(r * 3.7) * .6 + n1.a * .4); if (k > 13.5) a = vec3(.62, .31, .03); a *= .72 + .28 * smoothstep(.2, .8, n1.r); a *= .9 + .12 * lum;
     float w = (k < .5 ? .22 + (1. - r) * .3 : .12 + (1. - r) * .16) + (n1.g - .5) * .5 + max(n1.b - .55, 0.) * .7; al = smoothstep(w - .1, w + .1, n2.g * .55 + n1.b * .3 + .32 / max(lum, .5) * .55); if (k > .5) al = max(al, .42); ro = .62;
-  } else if (k < 2.5) { float h = fract(r * 5.3); a = texture(uAlb, vec3(vW / 1.6, h > .5 ? 1. : 0.)).rgb * .545 * (.3 + .95 * r) * mix(vec3(1.), vec3(.92, .96, 1.04), h); a *= .9 + .2 * n1.r; al = .94; ro = .9; }
-  else if (k < 3.5) { a = vec3(.017, .017, .018); al = smoothstep(.12, .3, n2.r * .7 + n1.g * .3) * .85; ro = .38; }
+  } else if (k < 2.5) { float h = fract(r * 5.3); a = texture(uAlb, vec3(vW / 1.6, h > .5 ? 1. : 0.)).rgb * .545 * (.62 + .42 * r) * mix(vec3(1.), vec3(.95, .97, 1.02), h); a *= .9 + .2 * n1.r; al = .8 - .25 * smoothstep(.45, .75, n1.g); ro = .95; }
+  else if (k < 3.5) { a = vec3(.02, .02, .021); float q = texture2D(uNoise, vW * .31).b; al = smoothstep(.12, .3, n2.r * .7 + n1.g * .3) * (.2 + .6 * smoothstep(.46, .62, q * .6 + n1.r * .4)); ro = .93; }      // tar joints: dull, dark, and only here and there
   else if (k < 8.5) { float t = k > 6.5 ? 3. : k - 4.; vec2 uv = vD.yz; if (k > 6.5) uv = fract(vD.yz * vec2(2., 2.)); uv = clamp(uv, .004, .996); vec4 q = textureGrad(uIron, (uv + vec2(mod(t, 2.), floor(t / 2.))) * .5, dFdx(vD.yz) * .5, dFdy(vD.yz) * .5); a = q.rgb; al = q.a; ro = .5;
     if (k > 6.5) { a *= k > 7.5 ? vec3(.5, .2, .16) : vec3(.95, .8, .5); a *= .75 + .4 * n1.r; ro = .85; al = 1.; } else { a = mix(a, a * vec3(1.35, .95, .65), smoothstep(.5, .8, n1.b)); a *= .8 + .4 * n1.g; } }
   else if (k > 12.5) { float b = floor(clamp(vD.y, 0., .999) * 6.); a = b < .5 ? vec3(.5, .035, .04) : b < 1.5 ? vec3(.7, .2, .03) : b < 2.5 ? vec3(.68, .47, .06) : b < 3.5 ? vec3(.06, .25, .085) : b < 4.5 ? vec3(.03, .1, .36) : vec3(.13, .055, .24); a *= .8 + .25 * n1.r; al = .95 - .3 * smoothstep(.55, .85, n2.g * .55 + n1.b * .45); ro = .66; }      // rainbow crossing
@@ -136,9 +137,10 @@ uniform highp sampler2DArray uAlb, uNrm; uniform sampler2D uNoise, uIron; unifor
   else { a = k > 9.5 ? vec3(.5) : vec3(.35, .27, .16); }
   a *= mix(1., k < 1.5 ? .82 : .55, uWet); ro = mix(ro, ro * .4, uWet);
   gRough = clamp(ro, .06, 1.); diffuseColor = vec4(a, al); }`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gRough;');
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gRough;')
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n  reflectedLight.indirectDiffuse *= vec3(1.06, 1., .84);');
   };
-  m.customProgramCacheKey = () => 'grounddecal6'; return m;
+  m.customProgramCacheKey = () => 'grounddecal8'; return m;
 }
 
 export function shadeWater(m, U) {

@@ -37,6 +37,8 @@ PAVED=[('TARMAC',.79,[(463,-13),(478,-34),(490,-47),(497,-56),(516,-47),(530,-42
  ('FLAGS',-1.36,[(-1980,-812),(-1964,-812),(-1960,-795),(-1956,-775),(-1980,-775)]),      # paved court with trees in brick beds
  ('FLAGS',0,[(3653,3789),(3693,3789),(3693,3807),(3653,3807)]),
  ('TOWN',0,[(2526.4,3579.5),(2519.5,3579.7),(2507.5,3578.9),(2483.7,3576.1),(2465.9,3573.4),(2434.5,3567.0),(2432.1,3578.7),(2463.5,3585.2),(2481.9,3588.0),(2506.3,3590.8),(2519.8,3591.7),(2526.8,3591.5)]),
+ ('TOWN',0,[(1775.5, 3408.4),(1773.1, 3411.3),(1778.0, 3416.5),(1782.4, 3421.3),(1785.4, 3418.2),(1786.5, 3416.8),(1780.7, 3412.3)]),      # The front steps back beside the corner house, bus shelter in front (photographs 2021, laser 2022)
+ ('TOWN',0,[(1722.5,3150.0),(1726.0,3150.4),(1717.9,3168.1),(1713.6,3182.0),(1709.5,3180.2)]),      # Hill Street, before the slanted front of the red block (laser survey)
  ('FLAGS',.99,[(6722.4,6180),(6723.9,6179),(6733,6193),(6729,6195.5),(6722.6,6191.2),(6717.3,6183.2)])]      # paving up to the shops at 33-in s 6116-6190      # light paving before the corner building (air photo)
 if _o.path.exists(_f): PAVED+=[(k,a,[(x/10,y/10) for x,y in zip(q[::2],q[1::2])]) for k,a,q in _j.load(open(_f)).get('paved',[])]      # in front of Barnes' shops
 
@@ -117,6 +119,12 @@ BROWN=[('R68-in',118,268,'b')]
 RESERVE=[('R68-in',12690,13085,'ROUGH'),('R68-in',276,392,'BRICK')]
 REDROAD=[('R68-out',14648,14672,4.2)]
 # no zigzags along the island where a crossing leads over one carriageway of two: middle of the crossing
+# signal crossings in one-way shopping streets: zigzags at the kerbs only, eight before and two after, nothing written, pale blisters (photographs 2021)
+# one-way streets without a lane line (photographs 2021)
+NOLANES=[('R68-in',10640,10850,'b')]
+ONEWAYZIG=[(1697.0,3339.0)]
+# broad granite kerbs, 0.3 m (photographs 2021)
+WIDEKERB=[('R68-in',10470,11160,'b','K',16)]
 NOZIG=[(-886.74,-3051.83),(-879.0,-3053.3)]
 ROUNDELS=[(-861.9,-3010.5,-1.72)]        # '20' on the red bus road
 # a crossing painted in rainbow stripes: middle, heading (red comes first), width, from and to across the road

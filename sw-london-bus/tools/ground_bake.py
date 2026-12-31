@@ -216,6 +216,8 @@ class Bake:
         SV=shapely.union_all(svc).difference(NM) if svc else Polygon()
         S=S.simplify(.03); S=S.union(S.buffer(.2,join_style='mitre',mitre_limit=2).buffer(-.2,join_style='mitre',mitre_limit=2)).buffer(0)      # slits a hand wide in the carriageway, a kerb to the wheels, are closed
         K=S.buffer(.15,join_style='mitre',mitre_limit=2).difference(S)
+        wk=[p for _,p in GP.along(GP.WIDEKERB) if p.intersects(BB)]
+        if wk: K=K.union(S.buffer(.3,join_style='mitre',mitre_limit=2).difference(S).intersection(shapely.union_all(wk)))
         SK=S.union(K)
         fw=[]
         for i in named:

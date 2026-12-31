@@ -1,6 +1,6 @@
 """Shop signs: invented names set in open fonts, packed as distance fields.
 usage: python3 tools/buildings_signs.py <font cache dir> game/assets/buildings       (fonts are fetched from github.com/google/fonts, all OFL)
-signs.webp: 2 columns x 64 rows of 512 x 48 px. R = lettering, G = tagline, rules and ornament. Last two rows of the right column: icons for hanging signs; the row above them: agents' boards.
+signs.webp: 3 columns x 64 rows of 512 x 48 px. R = lettering, G = tagline, rules and ornament. Last two rows of the right column: icons for hanging signs; the row above them: agents' boards.
 signs.json: [name, kind, board colour, letter colour, second colour, finish] ; finish 0 painted, 1 raised letters, 2 light box, 3 gilt"""
 import sys, os, json, subprocess, numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -137,14 +137,73 @@ Lock Keeper's Larder|cafe|playfair|#31485a|#f5ecd9|#d5a24c|1|brunch by the river
 Teddington Tandoori|cafe|oswald|#6b1010|#f5cf77|#f5cf77|2|licensed - open late
 Mortar & Pesto|cafe|dmserif|#3f5a36|#fbf4e1|#fbf4e1|0|italian kitchen
 Lease of Life|office|montserrat|#e9e9e6|#707070|#707070|0|shop to let'''.split('\n')
-S = [s.split('|') for s in S]; print(len(S), 'signs'); assert len(S) <= 126 and all(len(s) == 8 for s in S)
+S = [s.split('|') for s in S]; N0 = len(S); print(N0, 'signs'); assert N0 == 117 and all(len(s) == 8 for s in S)
+# second list, from place 128 on (third column): used only where the data name them, so that places given by chance do not move
+S2 = '''The Second Sleeve|gift|garamond|#2e3438|#efeae0|#b79a6a|1|clothes for most weathers
+Hem & Haw|gift|yeseva|#f2efe8|#2a2a2c|#2a2a2c|1|womenswear
+Oats & Ivory|gift|poppinsl|#e9e4da|#2b2926|#8d7f6c|1|soft furnishings
+Larkfield|gift|baskerville|#1c1d20|#f4f2ec|#f4f2ec|1|coats and knitwear
+Marrow & Moss|gift|garamond|#3b4738|#f0ead9|#c7b083|0|candles - soap - linen
+Quill & Candle|gift|playfair|#6f2a35|#f6eadb|#f6eadb|0|cards and paper
+Tuck & Dart|gift|josefin|#ffffff|#1a1a1c|#1a1a1c|1|tailoring
+Little Puddles|gift|fredoka|#f3c83c|#23415e|#d9482e|2|children's shoes
+Ottoline Blue|gift|poiret|#20407a|#ffffff|#ffffff|1|dresses
+Slow Coat Club|gift|montserrat|#101113|#ffffff|#ffffff|1|outerwear
+Good Hearth|gift|dmserif|#d8d4c8|#3a2f28|#a2542f|1|for the home
+Halfpenny Silver|gift|cinzel|#16302c|#e6d3a1|#e6d3a1|3|jewellers
+Wren Parade|gift|abril|#c63f4b|#fff4ec|#fff4ec|1|gifts
+Fenwater|gift|montserrat|#f6f6f4|#17324a|#17324a|1|outdoor clothing
+Crumb & Kettle|cafe|playfair|#24433a|#f4ead2|#d2a354|1|tea room
+The Third Cup|cafe|poppins|#1b1b1c|#ffffff|#c98f52|1|coffee bar
+Basil Instinct|cafe|dmserif|#a8231f|#fff3dc|#fff3dc|2|pizza and pasta
+Soup of the Evening|cafe|garamond|#4b5a4b|#f7f1e0|#f7f1e0|0|kitchen and bar
+Dough Nation|cafe|righteous|#1f6f8b|#ffffff|#ffd27a|2|flatbreads
+Ramen Around|cafe|oswald|#151517|#f0483a|#ffffff|1|noodle house
+The Burnt Spoon|cafe|rye|#2b211c|#e9c98d|#e9c98d|0|bistro
+Tapas the Morning|cafe|lobster|#7a1d2b|#ffe3b3|#ffe3b3|0|small plates
+The Upper Deck|cafe|bebas|#d8392b|#ffffff|#ffffff|1|burgers and shakes
+Hedge & Row|estate|montserrat|#14523f|#ffffff|#a8d8bf|1|estate agents
+Keys to Please|estate|poppins|#ece9e2|#9b1f3a|#9b1f3a|1|lettings
+Tide & Tenure|estate|baskerville|#15233c|#e7c987|#e7c987|1|chartered surveyors
+Eye Level|health|poppinsl|#ffffff|#1b1c1e|#1b1c1e|1|opticians
+Flossophy|health|josefin|#d9ecef|#0f5c6c|#0f5c6c|1|dentist
+Kind Skin|health|garamond|#ede2d8|#4c3a31|#4c3a31|1|skin and body
+Bower Pharmacy|health|poppins|#0b6b45|#ffffff|#ffffff|2|prescriptions - advice
+The Quiet Lens|health|baskerville|#233a36|#f3efe2|#f3efe2|1|eyewear
+Signal & Sons|phone|archivo|#e6322e|#ffffff|#ffffff|2|mobile phones
+Full Bars|phone|poppins|#5b2a86|#ffffff|#ffffff|2|phones and broadband
+Dog-Eared|books|dmserif|#1d3a52|#f4ead0|#f4ead0|0|books old and new
+Ink Twice|books|archivo|#1a1a1a|#ffffff|#f2c230|1|stationers
+Rind & Reason|grocer|playfair|#e5dcc4|#3a2a1c|#8a3a22|0|cheese and wine
+Pear Shaped|grocer|caveat|#6d8a3a|#ffffff|#ffffff|1|greengrocer
+The Long Larder|grocer|garamond|#1f2a2a|#efe3c4|#efe3c4|1|food hall
+Cocoa Nut Lane|grocer|vibes|#3a1f1a|#f2d9b8|#f2d9b8|3|chocolates
+Tidewater Bank|office|poppins|#12518a|#ffffff|#8fc1ea|1|personal and business
+Towpath Building Society|office|montserrat|#0f6b52|#ffffff|#ffffff|2|savings - mortgages
+Ferry & Mint|office|baskerville|#1d1d1f|#ffffff|#ffffff|1|bankers
+Anchorage Savings|office|josefin|#a5182d|#ffffff|#ffffff|1|since 1846
+Mane Street|hair|abril|#ececea|#232325|#a03a4c|1|hairdressing
+Blunt Cuts|hair|bebas|#1a2a3a|#ffffff|#e14a3c|1|barbers
+Pane & Frame|hardware|oswald|#e7e2d6|#2e4a3a|#2e4a3a|1|kitchens
+The Lamp Room|hardware|poiret|#1f1f22|#f2dca6|#f2dca6|1|lighting
+Twice Round|charity|fredoka|#0e7c86|#ffffff|#ffffff|2|charity shop
+Kindly Used|charity|poppins|#8a2f6b|#ffffff|#ffffff|2|good things again
+The Idle Heron|pub|abril|#1c2a26|#e6c67c|#e6c67c|3|ales and dinners
+The Lamplighter's Rest|pub|cinzel|#30161a|#e4bf76|#e4bf76|3|public house
+Spoken Wheel|bike|oswald|#f3f3f0|#c0392b|#1a1a1a|1|bicycles'''.split('\n')
+S2 = [q.split('|') for q in S2]; assert len(S2) <= 64 and all(len(q) == 8 for q in S2)
+# words on posters: places 117 on (free rows of the second column)
+WORDS = 'NEW SEASON|OPENING SOON|SALE|HALF PRICE|MADE BY HAND|COFFEE TO GO|WINTER EDIT|MEET THE MAKERS'.split('|')
+S = S + [[w, 'gift', 'montserrat' if k % 2 else 'archivo', '#ffffff', '#1a1a1a', '#1a1a1a', '0', ''] for k, w in enumerate(WORDS)] + [['', 'gift', 'montserrat', '#ffffff', '#1a1a1a', '#1a1a1a', '0', '']] * 3 + S2
 W, H, X = 512, 48, 4; SPREAD = 5.0
 def sdf(m, spread=SPREAD): m = np.asarray(m, float) > 127; d = edt(m) - edt(~m); d = d.reshape(H, X, W, X).mean((1, 3)) / X; return np.clip(d / spread * .5 + .5, 0, 1) * 255
-A = np.zeros((H * 64, W * 2, 3), np.uint8)
+A = np.zeros((H * 64, W * 3, 3), np.uint8)
 for i, (nm, kind, fk, *_, tag) in enumerate(S):
+    if not nm: continue
+    word = N0 <= i < 128
     m = Image.new('L', (W * X, H * X)); g = m.copy(); d = ImageDraw.Draw(m); e = ImageDraw.Draw(g); t = nm.upper() if fk in ('bebas', 'cinzel', 'josefin', 'poiret', 'limelight', 'sancreek') or (fk == 'montserrat' and i % 2) else nm
-    side = i % 4 == 3 and len(t) < 16
-    maxw, maxh = (W * X * (.46 if side else .74), H * X * (.6 if side else .52)); s = 200
+    side = i % 4 == 3 and len(t) < 16 and not word
+    maxw, maxh = (W * X * .96, H * X * .8) if word else (W * X * (.46 if side else .74), H * X * (.6 if side else .52)); s = 200
     while True:
         f = font(fk, s); b = d.textbbox((0, 0), t, font=f)
         if b[2] - b[0] <= maxw and b[3] - b[1] <= maxh or s < 20: break
@@ -154,15 +213,15 @@ for i, (nm, kind, fk, *_, tag) in enumerate(S):
     if side:
         x0 = cx - (tw + 60 + tgw) / 2; d.text((x0 - b[0], H * X / 2 - th / 2 - b[1]), t, font=f, fill=255); e.text((x0 + tw + 60, H * X / 2 - (tb[3] - tb[1]) / 2 - tb[1]), tag, font=tf, fill=255); e.rectangle((x0 + tw + 28, H * X * .25, x0 + tw + 32, H * X * .75), fill=255)
     else:
-        d.text((cx - tw / 2 - b[0], H * X * .40 - th / 2 - b[1]), t, font=f, fill=255); e.text((cx - tgw / 2 - tb[0], H * X * .80 - (tb[3] - tb[1]) / 2 - tb[1]), tag, font=tf, fill=255)
-        if i % 3 == 0:
+        d.text((cx - tw / 2 - b[0], H * X * (.5 if word else .40) - th / 2 - b[1]), t, font=f, fill=255); e.text((cx - tgw / 2 - tb[0], H * X * .80 - (tb[3] - tb[1]) / 2 - tb[1]), tag, font=tf, fill=255)
+        if i % 3 == 0 and not word:
             for sgn in (-1, 1): a = cx + sgn * (tgw / 2 + 24); e.rectangle((min(a, a + sgn * 150), H * X * .80 - 2, max(a, a + sgn * 150), H * X * .80 + 2), fill=255)
-    if i % 5 == 1: e.rectangle((8 * X, 3 * X, W * X - 8 * X, H * X - 3 * X), outline=255, width=6)
+    if i % 5 == 1 and not word: e.rectangle((8 * X, 3 * X, W * X - 8 * X, H * X - 3 * X), outline=255, width=6)
     y, x = i % 64 * H, i // 64 * W; A[y:y+H, x:x+W, 0] = sdf(m); A[y:y+H, x:x+W, 1] = sdf(g, 2.5)
 IC = '✂☕❀✚♛☎★♞⚓♫⚘✿☂♜☘♨✉⚙❦⚖'
 for k, c in enumerate(IC[:20]):
     m = Image.new('L', (W * X, H * X)); d = ImageDraw.Draw(m); f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 150); b = d.textbbox((0, 0), c, font=f); q = k % 10
-    d.text(((q + .5) * 48 * X - (b[0] + b[2]) / 2, H * X / 2 - (b[1] + b[3]) / 2), c, font=f, fill=255); s = sdf(m); r = 126 + k // 10 - 64; o = A[r*H:r*H+H, W:, 0]; A[r*H:r*H+H, W:, 0] = np.maximum(o, s)
+    d.text(((q + .5) * 48 * X - (b[0] + b[2]) / 2, H * X / 2 - (b[1] + b[3]) / 2), c, font=f, fill=255); s = sdf(m); r = 126 + k // 10 - 64; o = A[r*H:r*H+H, W:2*W, 0]; A[r*H:r*H+H, W:2*W, 0] = np.maximum(o, s)
 # agents' boards, row 61: two words above the agent's name (the shader paints the lowest 30 % in the agent's colour)
 AG = ['DREARY\n& SONS', 'GAZUMP', 'MARLOW\nTWIGG', 'RIVER\nSIDE', 'BIJOU']; WD = ['TO\nLET', 'TO\nLET', 'FOR\nSALE', 'LET\nBY', 'SOLD', 'FOR\nSALE', 'SOLD', 'TO\nLET', 'FOR\nSALE', 'TO\nLET']
 def fit(d, t, x0, y0, x1, y1):
@@ -174,7 +233,7 @@ def fit(d, t, x0, y0, x1, y1):
     d.multiline_text(((x0 + x1 - b[0] - b[2]) / 2, (y0 + y1 - b[1] - b[3]) / 2), t, font=f, fill=255, align='center', spacing=s * .12)
 m = Image.new('L', (W * X, H * X)); d = ImageDraw.Draw(m); c = H * X
 for k in range(10): fit(d, WD[k], k * c + 16, 12, k * c + c - 16, c * .66); fit(d, AG[k % 5], k * c + 14, c * .73, k * c + c - 14, c * .96)
-A[61*H:62*H, W:, 0] = sdf(m, 2.5)
+A[61*H:62*H, W:2*W, 0] = sdf(m, 2.5)
 Image.fromarray(A).save(OUT + '/signs.webp', quality=88, method=6); json.dump([[s[0], K[s[1]], s[3], s[4], s[5], int(s[6])] for s in S], open(OUT + '/signs.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 print(os.path.getsize(OUT + '/signs.webp') // 1024, 'KB')
 if len(sys.argv) > 3: Image.fromarray(A).crop((0, 0, 1024, 1536)).save(sys.argv[3])

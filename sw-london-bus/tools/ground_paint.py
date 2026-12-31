@@ -70,10 +70,14 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
     stop=[l for q in net['signals'] for l in q[9] if x0-60<l[0]<x0+310 and y0-60<l[1]<y0+310]
     slots=np.array([q for q in s.slots if x0-10<q[0]<x0+260 and y0-10<q[1]<y0+260]).reshape(-1,2)
     # zones where the ordinary lines stop: crossings with their zig-zags, bus cages
-    zz=[]; czone=[]
+    zz=[]; czone=[]; ONE=[]
+    def one(x,y,h):                                           # 1 or -1: a one-way street, with or against the crossing's heading; 0 two ways
+        b=min(((s.links[i][2].distance(Point(x,y)),i) for i in near if s.hw[i] not in('service','track','pedestrian')),default=(9,0))
+        if b[0]>6 or not oneway(s.links[b[1]][1]): return 0
+        g=s.links[b[1]][2]; u=g.project(Point(x,y)); a,e=g.interpolate(max(0,u-2)),g.interpolate(min(g.length,u+2)); return int(math.copysign(1,((e.x-a.x)*math.cos(h)+(e.y-a.y)*math.sin(h))*oneway(s.links[b[1]][1])))
     for c in cross:
-        x,y,h,w,ln,sig,si=c[:7]; free=not(sig and si>=0 and net['signals'][si][3] not in('ped','crossing','pelican','puffin')); L=(17.5 if free else 2.5)+w/2
-        q=LineString([(x-math.cos(h)*L,y-math.sin(h)*L),(x+math.cos(h)*L,y+math.sin(h)*L)]).buffer(ln/2+.6,cap_style='flat'); czone.append(q); zz.append(free)
+        x,y,h,w,ln,sig,si=c[:7]; free=not(sig and si>=0 and net['signals'][si][3] not in('ped','crossing','pelican','puffin')); L=(17.5 if free else 2.5)+w/2; d1=one(x,y,h) if free and sig and ln<9.5 and c[1]>0 and any(math.dist((x,y),q)<3 for q in GP.ONEWAYZIG) else 0; ONE.append(d1); La,Lb=(L,L) if not d1 else (25.5,8.)[::d1]
+        q=LineString([(x-math.cos(h)*La,y-math.sin(h)*La),(x+math.cos(h)*Lb,y+math.sin(h)*Lb)]).buffer(ln/2+.6,cap_style='flat'); czone.append(q); zz.append(free)
     cage=[]
     for p in poles:
         x,y,h,cg=p[3],p[4],p[5],p[13]
@@ -84,6 +88,7 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
     for m in M: byl[m['link'],m['end']].append(m)
     sl=np.array([[l[0],l[1]] for l in stop]).reshape(-1,2)
     signalled=lambda x,y,r=9:len(sl)>0 and np.hypot(sl[:,0]-x,sl[:,1]-y).min()<r
+    NL=shapely.union_all([p for e,p in GP.along(GP.NOLANES,5)]); shapely.prepare(NL)
     DB=shapely.union_all([p for e,p in GP.along(GP.DOUBLE)]); shapely.prepare(DB);
     import net_width as NW; WD=s.w.wd; HZ=[]; side=[]           # hatched middles, bays and cycle lanes of the measured streets
     for r in WD.R:
@@ -143,6 +148,7 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
                             y=NW.middle(s.w,[a,b]); a,b=(a[0]+y[0][0],a[1]+y[0][1]),(b[0]+y[1][0],b[1]+y[1][1])
                             if HZ and any(z_.contains(Point((a[0]+b[0])/2,(a[1]+b[1])/2)) for z_ in HZ): continue
                     c=((a[0]+b[0])/2,(a[1]+b[1])/2)
+                    if ow and shapely.contains_xy(NL,*c): continue
                     if of==0 and shapely.contains_xy(MZ,*c): MID.append(LineString([a,b])); continue
                     if o.own(*c) and not shapely.intersects(WZ,LineString([a,b])) and not shapely.contains_xy(CZ,*c) and not shapely.contains_xy(RZ,*c) and inS(*c):
                         if shapely.contains_xy(DB,*c):
@@ -293,7 +299,7 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
                     if back>g.length-3: continue
                     x,y,h=pth(g,g.length-back if d>0 else back,laneoff(t,d,k)*d); arrow(o,x,y,h if d>0 else h+math.pi,'l' if k==0 and n>2 else 'r' if k==n-1 else 's')
     # ---- crossings
-    for c,free in zip(cross,zz):
+    for c,free,d1 in zip(cross,zz,ONE):
         x,y,h,w,ln,sig=c[:6]; f=(math.cos(h),math.sin(h)); l=(-f[1],f[0]); P=lambda u,v:(x+f[0]*u+l[0]*v,y+f[1]*u+l[1]*v)
         if not sig:
             n=max(5,int(round(ln/.6))); n+=1-n%2; q=ln/n
@@ -304,13 +310,13 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
         else:
             for sg in(1,-1):
                 for k in range(int(ln/.6)): o.rect(3,*P(sg*w/2,-ln/2+.3+k*.6),h,.1,.1,STUD,128)
-            if ln<16 and hsh(x,y)<.8 and math.hypot(x-MANOR.QUIET[0],y-MANOR.QUIET[1])>MANOR.QUIET[2]:
+            if not d1 and ln<16 and hsh(x,y)<.8 and math.hypot(x-MANOR.QUIET[0],y-MANOR.QUIET[1])>MANOR.QUIET[2]:
                 for sg in(1,-1): q=P(0,sg*(ln/2-.75)); o.text(q[0],q[1],h-sg*math.pi/2,'LOOK RIGHT',.32,min(w-.3,2.3),WHITE,200)
         if free:
             for sg in(1,-1):
-                for vv,amp in((-ln/2+.35,.32),(ln/2-.67,.32),(-.16,.32))[int(any(math.dist((x,y),q)<3 for q in GP.NOZIG)):]:
-                    for k in range(6):
-                        a=sg*(w/2+(1.6 if not sig else 3.2)+k*2.15); b=a+sg*2.; v0,v1=(0,amp) if k%2 else (amp,0); p0,p1=P(a,vv+v0),P(b,vv+v1)
+                for vv,amp in((-ln/2+.35,.32),(ln/2-.67,.32),(-.16,.32))[int(any(math.dist((x,y),q)<3 for q in GP.NOZIG)):2 if d1 else 3]:
+                    for k in range(6 if not d1 else 8 if sg==-d1 else 2):      # in a one-way street none along the middle, and only two on the way out
+                        pl=2.15 if not d1 else 2.65; a=sg*(w/2+(1.6 if not sig else 3.2)+k*pl); b=a+sg*(pl-.15); v0,v1=(0,amp) if k%2 else (amp,0); p0,p1=P(a,vv+v0),P(b,vv+v1)
                         if inS(*p0) and inS(*p1) and not mini_at(*p1,-1.2): o.seg(2,p0,p1,.1,WHITE,190)
     # ---- bus cages
     for p in poles:
@@ -418,10 +424,10 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
             if math.hypot(x-m['x'],y-m['y'])>m['w']/2+5.5 or r>1.2: continue
             a=math.atan2(y-(m['y']+math.sin(m['h'])*1.6),x-(m['x']+math.cos(m['h'])*1.6)); 
             if hsh(m['link'],m['end'],5)<.7 and not any(q.contains(Point(x,y)) for q in RIM): o.rect(1,x+math.cos(a)*.62,y+math.sin(a)*.62,a,.8,2.,TACT,128,foot=True,seg=9)
-    for c in cross:
+    for c,d1 in zip(cross,ONE):
         x,y,h,w,ln=c[:5]
         for sg in(1,-1):
-            a=h+sg*math.pi/2; d=ln/2+.62; o.rect(1,x+math.cos(a)*d,y+math.sin(a)*d,a,.8,w,TACTR if c[5] or 1 else TACT,128,foot=True,seg=9)
+            a=h+sg*math.pi/2; d=ln/2+.62; o.rect(1,x+math.cos(a)*d,y+math.sin(a)*d,a,.8,w,TACT if d1 else TACTR,128,foot=True,seg=9)
     for i in near:
         id_,t,g,*_=s.links[i]; w=width(t)/2
         if s.hw[i] in('service','track','pedestrian'): continue
