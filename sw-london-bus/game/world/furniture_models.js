@@ -85,8 +85,8 @@ export const MODELS = {
   bollardLit() { const b = new B(); b.set('#0c0d0e', .8).box(0, .05, 0, .28, .1, .44, .01); b.set('#e9b50c', .35, 0, 5).box(0, .37, 0, .25, .54, .4, .03); b.set('#e4e2da', .35, 0, 5).box(0, .82, 0, .25, .36, .38, .05); b.lathe([[.18, 1.0], [.12, 1.06], [.01, 1.08]], 12, 0, 0); return b.geo(); },
   /* a small cast-iron letter box built into a wall, front at x = 0 */
   postboxWall() { const b = new B(); b.set('red', .32).box(-.04, .78, 0, .16, .74, .3, .012); b.box(.03, 1.18, 0, .1, .05, .34, .012); b.set('#7d1014', .4).box(.042, .68, 0, .01, .42, .23, .004); b.set('#0a0606', .9).box(.045, 1.06, 0, .01, .04, .2); b.set('white', .5).box(.05, .76, 0, .006, .13, .12); return b.geo(); },
-  bollardHeritage() { const b = new B(); b.set('black', .45, .3).lathe([[.13, 0], [.13, .08], [.1, .14], [.085, .2], [.07, .72], [.09, .75], [.09, .79], [.06, .82], [.085, .88], [.08, .95], [.03, 1.02]], 10); return b.geo(); },
-  bollardWood() { const b = new B(); b.set('wood', .85).box(0, .45, 0, .15, .9, .15, .025); b.set('white', .5).box(.076, .74, 0, .004, .1, .11); return b.geo(); },
+  bollardHeritage() { const b = new B(); b.set('black', .45, .3).lathe([[.135, 0], [.135, .045], [.108, .06], [.1, .11], [.08, .14], [.068, .8], [.079, .815], [.079, .85], [.067, .865], [.067, .94], [.052, .98], [.012, 1.0]], 12); return b.geo(); },
+  bollardWood() { const b = new B(); b.set('#857d70', .9).box(0, .45, 0, .15, .9, .15, .025); b.set('white', .5).box(.076, .74, 0, .004, .1, .11); return b.geo(); },
   railGreen() { const b = new B(); b.set('#22352f', .45, .2); for (const z of [-1, 1]) b.lathe([[.05, 0], [.05, .95], [.03, .98], [.065, 1.04], [.06, 1.1], [.01, 1.14]], 8, 0, z); for (const y of [.9, .5]) b.tube([[0, y, -1], [0, y, 1]], .024, 6); return b.geo(); },
   railBlack() { const b = new B(); b.set('#16191a', .45, .2); for (const z of [-1, 1]) b.lathe([[.05, 0], [.05, .95], [.03, .98], [.065, 1.04], [.06, 1.1], [.01, 1.14]], 8, 0, z); for (const y of [.9, .5]) b.tube([[0, y, -1], [0, y, 1]], .024, 6); return b.geo(); },
   /* 2 m panel along local z */

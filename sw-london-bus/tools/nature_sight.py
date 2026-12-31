@@ -1,5 +1,5 @@
 """Can the driver see it? Every signal, sign and stop flag beside the routes, from 35 and 20 m before it, against the leaves of the trees. python3 tools/nature_sight.py [--fix]
---fix: a tree that hides one from both places becomes a plane with a clear trunk if it is tall, and goes if it is not. Last step of tools/nature_bake.sh."""
+--fix: a tree that hides one from both places becomes a plane with a clear trunk if it is tall; a plane grows, so that its crown starts higher; what still hides it goes. Last step of tools/nature_bake.sh."""
 import sys, os, struct, glob, collections; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from net_common import *
 import shapely; from PIL import Image
@@ -38,7 +38,8 @@ for go in range(4):
     for t in bad.values():
         o, a = C[t[7]]['t'], t[8]; H = SP[a[2]]['h'] * a[3] / 100
         if H > 12.5 and a[2] != PLANE: a[2] = PLANE; a[3] = int(H / SP[PLANE]['h'] * 100); del a[7:]
+        elif a[2] == PLANE and go < 2: a[3] = min(130, int(a[3] * 1.15) + 1)
         else: o.remove(a)
-    for k in {t[7] for t in bad.values()}: open(f'game/data/nature/{k}.json.gz', 'wb').write(gzip.compress(json.dumps(C[k], separators=(',', ':')).encode(), 9, mtime=0))
+    for k in {t[7] for t in bad.values()}: (os.unlink(f'game/data/nature/{k}.json.gz'), open(f'game/data/nature/{k}.json.gz', 'wb'))[1].write(gzip.compress(json.dumps(C[k], separators=(',', ':')).encode(), 9, mtime=0))
     print('changed', len(bad))
 print('hidden from the driver', dict(hid), 'of', seen); sys.exit(1 if hid else 0)

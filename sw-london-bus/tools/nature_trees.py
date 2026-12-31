@@ -55,7 +55,7 @@ class Tree:
         """leaf masses: count round lumps of radius size x height, per cards each on their outside; keep = share of the loose twig cards that stays"""
         P = s.P; H = P['H']; loose = flat > .5 and P.get('loose', 1); names, wt = zip(*P['mt']); w = np.array(wt, float) / sum(wt); r = s.r
         s.cards = [c for c in s.cards if r.random() < keep]; tips = np.array([q for l, p, _, _ in s.br if l in (1, 2) for q in (p[-1], p[len(p) * 2 // 3])]); tips = tips[tips[:, 1] > P['clear'] * .9]
-        if loose: count, size, per, card = round(count * 1.45), size * .78, round(per * .74), card * .76      # many small clumps with sky between them, not a few closed balls
+        if loose: a, b, c, d = P.get('split', (1.45, .78, .74, .76)); count, size, per, card = round(count * a), size * b, round(per * c), card * d      # many small clumps with sky between them, not a few closed balls
         got = [tips[int(np.argmax(tips[:, 1]))]]                             # lumps spread evenly over the ends of the branches: always the end furthest from those already taken
         while len(got) < min(count, len(tips)): d = np.min([np.linalg.norm(tips - g, axis=1) for g in got], 0); got.append(tips[int(np.argmax(d * r.uniform(.8, 1.2, len(tips))))])
         mid = np.mean(got, 0); mid[0] = mid[2] = 0
@@ -117,7 +117,7 @@ def az_ph(p): return (math.sin(p[0] * 1.7 + p[1] * 2.3 + p[2] * 3.1) * .5 + .5)
 dome = lambda t: math.sqrt(max(.12, 1 - (max(0, t) * 1.05 - .28) ** 2 / .62)); oval = lambda t: max(.18, math.sin(math.pi * min(1, .16 + .8 * max(0, t)))) ; cone = lambda t: max(.1, 1 - .88 * max(0, t)); narrow = lambda t: max(.3, math.sin(math.pi * min(1, .3 + .62 * max(0, t))))
 D = dict(gnarl=(.05, .16, .24, .3), trop=(.0, .05, .04, .0), seg=(.6, .5, .4, .35), ang=(.95, .75, .75, .7), ratio=(.42, .48, .5, .5), kids=(1.7, 2.4), levels=3, thick=.017, cards=2.2, card=1.05, cdroop=.1, leader=1, flat=.8)
 SPEC = [
- ('plane', 11, dict(D, mass=(30, .15, 42, 1.75, .12), mt=[('maple', 1)], H=17, r=.36, trunk=.6, clear=5.6, limbs=11, shape=dome, bark=0, tiles=[('maple', 3), ('bare', 2)], ratio=(.44, .46, .5, .5), kids=(1.15, 1.7), cards=1.4, card=1.35, gnarl=(.05, .2, .28, .3))),
+ ('plane', 47, dict(D, mass=(28, .145, 40, 1.75, .1), split=(1.25, 1.02, .68, 1.), bury=.8, mt=[('maple', 1)], H=18, r=.36, trunk=.6, clear=3.7, limbs=14, shape=dome, bark=0, tiles=[('maple', 3), ('bare', 2)], ratio=(.44, .46, .5, .5), kids=(1.15, 1.7), cards=1.4, card=1.35, gnarl=(.05, .2, .28, .3))),
  ('pollard', 12, dict(D, mass=(13, .13, 24, 1.15, .35), mt=[('maple', 1)], H=8.5, r=.27, trunk=.62, clear=3, pollard=6, limbs=0, shape=dome, bark=0, tiles=[('whip', 1)], cards=9, card=1.75, thin=2, fat=1.25, gnarl=(.05, .22, .3, .3), ttip=.75)),
  ('lime', 13, dict(D, mass=(26, .135, 40, 1.45, .12), mt=[('gold', 1)], H=13, r=.24, trunk=.82, clear=2.6, limbs=17, shape=oval, bark=1, tiles=[('gold', 3), ('bare', 2)], ratio=(.33, .46, .5, .5), kids=(1.5, 2.), ang=(.85, .7, .7, .7), cards=1.5, card=1.2, ttip=.3)),
  ('maple', 14, dict(D, mass=(20, .16, 40, 1.3, .12), mt=[('maple', 1)], H=10, r=.19, trunk=.66, clear=2.5, limbs=13, shape=dome, bark=5, tiles=[('maple', 4), ('bare', 1)], ratio=(.4, .48, .5, .5), kids=(1.7, 2.2), cards=1.7, card=1.05)),

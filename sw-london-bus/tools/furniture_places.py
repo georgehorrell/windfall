@@ -44,6 +44,7 @@ PLACES['11_16']=dict(clear=[],keep=[],items=[
  ["board", 2922.9, 4185.4, 0.12, {"art": "turn3", "w": 2.16, "t": 1.32, "b": 1.45, "n": 2}],["board", 2907.6, 4188.0, 2.75, {"art": "turn2", "w": 1.44, "t": 1.32, "b": 1.45, "n": 1}],["board", 2916.6, 4192.6, 1.35, {"art": "turn2", "w": 1.44, "t": 1.32, "b": 1.45, "n": 1}],
  ["board", 2913.6, 4176.4, -1.75, {"art": "turn2", "w": 1.44, "t": 1.32, "b": 1.45, "n": 1}]])
 PLACES['8_15']=dict(clear=[],keep=[],items=[
+ ["cabinet", 2116.61, 3907.23, -1.47, {"size": 2}],["cabinet", 2119.07, 3907.74, -1.5, {"size": 1}],["wheelie", 2118.5, 3902.7, -1.3, {"n": 1, "cols": ["black"]}],      # cabinets and a bin before the white gable, photograph of the A307
  ["board", 2068.3, 3864.9, -2.75, {"art": "turn2", "w": 1.44, "t": 1.32, "b": 1.65, "n": 1}],["guardrail", 2170.96, 3893.67, 1.27, {"len": 2.0}],
  ["guardrail", 2172.87, 3893.09, 1.27, {"len": 2.0}],["guardrail", 2174.78, 3892.5, 1.27, {"len": 2.0}],["guardrail", 2176.69, 3891.91, 1.27, {"len": 2.0}],
  ["guardrail", 2171.89, 3885.02, -1.25, {"len": 2.0}],["guardrail", 2170.16, 3886.28, -3.08, {"len": 2.0}],["guardrail", 2170.04, 3888.28, -3.08, {"len": 2.0}],
@@ -55,6 +56,7 @@ PLACES['8_15']=dict(clear=[],keep=[],items=[
  ["guardrail", 2065.03, 3839.25, 3.13, {"len": 2.0}],["guardrail", 2065.05, 3841.25, 3.13, {"len": 2.0}]])
 # Kew Road north of the bridge at Richmond Station: dark rail along the west kerb, photograph of February 2021 (the far end is read off the perspective)
 PLACES['7_14']=dict(clear=[],keep=[],items=[
+ ["cyclestand", 1934.5, 3678.6, -0.4, {"n": 3}],["cyclestand", 1936.3, 3682.8, -0.42, {"n": 3}],      # hoops outside the shops, photographs of 2021
  ["guardrail", 1938.96, 3686.05, 2.73, {"len": 2.0, "style": "black"}],["guardrail", 1939.76, 3687.88, 2.73, {"len": 2.0, "style": "black"}],["guardrail", 1940.56, 3689.71, 2.73, {"len": 2.0, "style": "black"}],
  ["guardrail", 1941.35, 3691.55, 2.73, {"len": 2.0, "style": "black"}],["guardrail", 1942.13, 3693.34, 2.74, {"len": 2.0, "style": "black"}],["guardrail", 1942.80, 3695.23, 2.74, {"len": 2.0, "style": "black"}],
  ["guardrail", 1943.46, 3697.12, 2.74, {"len": 2.0, "style": "black"}],["guardrail", 1944.13, 3699.00, 2.74, {"len": 2.0, "style": "black"}],["guardrail", 1944.80, 3700.95, 2.73, {"len": 2.0, "style": "black"}],
@@ -88,12 +90,45 @@ PLACES['0_7']=dict(clear=[[76.03, 1759.88, 0.5], [112.37, 1778.91, 0.5], [120.52
  ["lamp", 150.0, 1808.0, 2.56, {"style": "swan", "height": 10}],
  ["lamp", 150.6, 1861.8, -0.35, {"style": "swan", "height": 10}],
  ["lamp", 145.5, 1874.6, -2.88, {"style": "swan", "height": 10}],
- ["phone", 153.4, 1805.4, 2.56, {}],
+ ["phone", 145.8, 1807.2, 2.56, {}],
  ["bollard", 140.96, 1815.83, 2.56, {"style": "lit"}],
  ["aboard", 151.6, 1813.2, 2.6, {"bays": 1}],
  ["rack", 88.95, 1772.05, -0.75, {"bays": 0}],
  ["rack", 83.05, 1773.9, -2.43, {"bays": 0}],
  ["rack", 84.0, 1772.75, -2.43, {"bays": 0}]])
+# Hill Street, Richmond: bollards where three dash-camera pictures of 2025 show them, .45 m behind the kerb; no lamp columns there; bin, plant tubs, two pavement signs (Mapillary 2813528755438357, 530838898097250, 370473401051879, alexanderar; good to .5 m along the street, a third of them to 1.5 m)
+PLACES['6_12']=dict(clear=[[1699,3171,18],[1690,3196,14],[1685,3209,9.5]],keep=['signal','signalped','nameplate','bench','cyclestand','sign','parksign','speed','cabinet','postbox','phone','bin'],items=[["cabinet", 1684.3, 3202.8, 0.42, {"size": 1}],["bench", 1684.1, 3200.5, 0.42, {}],["bin", 1682.4, 3206.9, 0.42, {}],["planter", 1678.4, 3212.7, 0.43, {}],["planter", 1677.4, 3214.9, 0.45, {}],
+ ["bollard", 1706.77, 3154.45, 0.43, {"style": "heritage"}],
+ ["bollard", 1702.28, 3166.04, 0.43, {"style": "heritage"}],
+ ["bollard", 1701.07, 3168.53, 0.43, {"style": "heritage"}],
+ ["bollard", 1700.28, 3170.12, 0.43, {"style": "heritage"}],
+ ["bollard", 1698.38, 3174.27, 0.43, {"style": "heritage"}],
+ ["bollard", 1695.27, 3181.08, 0.43, {"style": "heritage"}],
+ ["bollard", 1692.8, 3186.49, 0.43, {"style": "heritage"}],
+ ["bollard", 1689.66, 3193.45, 0.43, {"style": "heritage"}],
+ ["bollard", 1687.46, 3198.34, 0.43, {"style": "heritage"}],
+ ["bollard", 1685.9, 3201.76, 0.43, {"style": "heritage"}],
+ ["bollard", 1684.21, 3205.47, 0.43, {"style": "heritage"}],
+ ["bollard", 1682.05, 3210.23, 0.43, {"style": "heritage"}],
+ ["bollard", 1699.78, 3189.74, -2.72, {"style": "heritage"}],
+ ["bollard", 1697.22, 3195.34, -2.72, {"style": "heritage"}],
+ ["bollard", 1695.1, 3200.15, -2.72, {"style": "heritage"}],
+ ["bollard", 1692.72, 3205.37, -2.72, {"style": "heritage"}],
+ ["bollard", 1691.32, 3208.44, -2.72, {"style": "heritage"}],
+ ["bollard", 1688.61, 3214.45, -2.72, {"style": "heritage"}],
+ ["bin", 1680.0, 3214.0, 0.43, {}],
+ ["planter", 1701.56, 3190.77, -2.72, {}],
+ ["planter", 1701.96, 3189.91, -2.72, {}],
+ ["planter", 1702.35, 3189.05, -2.72, {}],
+ ["planter", 1702.75, 3188.18, -2.72, {}],
+ ["planter", 1703.14, 3187.32, -2.72, {}],
+ ["aboard", 1699.62, 3194.29, -1.14, {"bays": 1}],
+ ["aboard", 1697.67, 3198.56, -1.14, {"bays": 0}]])
+# Lower Richmond Road, south side by the parade: three black bollards and a bench (Mapillary 1915066322576294, 2025; good to a metre)
+PLACES['14_17']=dict(clear=[],keep=[],items=[["bollard",3631.9,4311.0,0,{"style":"heritage"}],["bollard",3633.9,4311.5,0,{"style":"heritage"}],["bollard",3635.5,4312.0,0,{"style":"heritage"}],["bench",3640.0,4313.1,1.75,{}]])
+# George Street, Richmond: litter bins, photographs of 2021, good to two metres
+PLACES['6_13']=dict(clear=[],keep=[],items=[["bin", 1713.6, 3347.5, 2.24, {}]])
+PLACES['7_13']=dict(clear=[],keep=[],items=[["bin", 1781.8, 3414.2, -0.91, {}],["bin", 1813.9, 3428.6, 2.26, {}]])
 if __name__=='__main__':
     p=os.path.join(ROOT,'game/assets/furniture/places.json.gz')
     with open(p,'wb') as f: f.write(gzip.compress(json.dumps(PLACES,separators=(',',':')).encode(),9,mtime=0))

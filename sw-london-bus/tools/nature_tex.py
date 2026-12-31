@@ -200,6 +200,20 @@ def garden():
         q = b[l * 512:l * 512 + 256]; q = np.concatenate([q, q], 1).astype(float); n = ndi.gaussian_filter(np.random.default_rng(i).normal(size=(256, 1024)), (22, 30), mode='wrap'); n /= n.std(); m = ndi.gaussian_filter1d(q.mean((1, 2)), 14, mode='wrap'); q *= (m.mean() / m)[:, None, None]; q *= (1 + .07 * n)[..., None]; out[i * 256:i * 256 + 256] = np.clip(q, 0, 255)
     out[512:768] = hedge(3, [tone(i, (1.12, 1.12, 1.0), .85) for i in box + gl], .085, (13, 17, 9), 5200); out[768:] = hedge(4, laur, .15, (12, 17, 8), 2100)
     Image.fromarray(out).resize((768, 768), Image.LANCZOS).save(OUT + '/garden.webp', quality=82, method=6)
+def hedges():
+    """hedge_a.webp privet and box, 2 x 2 m on 1024; hedge_b.webp laurel, 3 x 3 m on 1024: leaves at their real size, tiling both ways, brought to one mean colour each"""
+    def face(seed, src, m, leaf, n, mean, name):
+        r = np.random.default_rng(seed); W = 2048; k = W / m; im = Image.new('RGBA', (W, W), (12, 17, 8, 255)); tuft = ndi.gaussian_filter(r.normal(size=(64, 64)), 1.6, mode='wrap'); tuft /= tuft.std()
+        for i in range(n):
+            f = i / n; b = src[int(r.integers(len(src)))]; h = max(8, int(leaf * k * r.uniform(.6, 1.2))); w = max(5, int(b.width / b.height * h * r.uniform(.4, 1))); q = b.resize((w, h), Image.LANCZOS).rotate(float(r.uniform(0, 360) if r.random() < .55 else r.normal(0, 50)), expand=True, resample=Image.BICUBIC); x, y = int(r.uniform(0, W)), int(r.uniform(0, W)); u = tuft[y * 64 // W, x * 64 // W]
+            if f > .55 and r.random() < .3 - .3 * u: continue
+            g = (.2 + .8 * min(1, f * 1.15) ** 1.3) * r.uniform(.72, 1.25) * (1 + .1 * u); a = np.asarray(q).astype(float); c = a[..., :3] * g * (np.array([1.35, 1.2, .8]) if r.random() < .05 * f else 1); q = Image.fromarray(np.dstack([np.clip(c, 0, 255), a[..., 3]]).astype(np.uint8), 'RGBA')
+            for X in (x, x - W):
+                for Y in (y, y - W):
+                    if X + q.width > 0 and Y + q.height > 0: im.alpha_composite(q.crop((max(0, -X), max(0, -Y), q.width, q.height)), (max(0, X), max(0, Y)))
+        c = (np.asarray(im.convert('RGB').resize((1024, 1024), Image.BOX)) / 255.) ** 2.2; c = c * .85 + c.mean((0, 1)) * .15; c *= np.array(mean) / c.mean((0, 1)); Image.fromarray((np.clip(c, 0, 1) ** (1 / 2.2) * 255).astype(np.uint8)).save(OUT + '/' + name, quality=80, method=6)
+    face(3, [tone(i, (1.12, 1.12, 1.0), .85) for i in box + gl], 2, .05, 26000, (.0150, .0275, .0036), 'hedge_a.webp'); face(4, laur, 3, .115, 13000, (.0108, .0320, .0018), 'hedge_b.webp')
 if __name__ == '__main__':
+    if len(sys.argv) < 3 or sys.argv[2] == 'hedges': hedges()
     if len(sys.argv) < 3 or sys.argv[2] == 'cards': main()
     if len(sys.argv) < 3 or sys.argv[2] == 'garden': garden()
