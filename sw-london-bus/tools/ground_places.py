@@ -29,14 +29,11 @@ PAVED=[('TARMAC',.79,[(463,-13),(478,-34),(490,-47),(497,-56),(516,-47),(530,-42
  ('FLAGS',-.32,[(-168,1280.1),(-167.1,1280.5),(-166.1,1280.6),(-161.4,1278.8),(-160.4,1278.2),(-159.8,1277.1),(-152,1274),(-151,1273.3),(-149.5,1270.9),(-149.2,1269.7),(-149.5,1265.9),(-151.7,1261.5),(-153.9,1262.4),(-151.8,1266.6),(-151.6,1269.8),(-152.9,1271.8),(-161.7,1275.3),(-162.2,1276.6),(-166.5,1278.2),(-166.4,1277),(-179.5,1281.4),(-178.7,1283.7)]),      # Cross Deep and Popes Grove: footway up to the pub's wall
  ('BRICK',-.147,[(-162.9,1261.4),(-153.9,1262.4),(-153.5,1263.4),(-151.8,1266.6),(-151.6,1269.8),(-152.9,1271.8),(-156.9,1273.4),(-161.2,1275.1),(-161.7,1275.3),(-162.2,1276.6),(-166.5,1278.2),(-166.4,1277),(-179.5,1281.4),(-177.3,1273.2),(-171.4,1271.6),(-172.2,1267.9),(-166.2,1266),(-167.4,1262.4)]),      # and its paved forecourt (photo 2011)
  ('FLAGS',-.06,[(-2097,-1937),(-2067,-1939.5),(-2060,-1939),(-2056,-1929),(-2060,-1918),(-2066.5,-1907.5),(-2070.6,-1909.2),(-2070.4,-1917.4),(-2077.5,-1918.2),(-2077.5,-1920.8),(-2068.8,-1920.9),(-2068.8,-1931),(-2089.4,-1931),(-2089.4,-1924.9),(-2097,-1924.9)]),      # Thames Street and Church Street, Hampton: paved up to the pub and the house beside it (photo 2026)
- ('TARMAC',1.45,[(-868,-3066),(-864,-3050),(-862,-3045),(-858,-3057),(-864,-3059),(-861,-3084),(-860.5,-3101),(-861,-3110),(-905,-3110),(-905,-3085),(-892,-3076),(-868,-3070)]),      # Hampton Court station forecourt (photos 2026)
- ('FLAGS',1.45,[(-861,-3056),(-867,-3056.5),(-864,-3084),(-863,-3101),(-860,-3101),(-861,-3084),(-864,-3059)]),      # footway along its wall
- ('TARMAC',1.3,[(-893.5,-3033),(-897.5,-3045),(-900,-3060),(-901,-3090),(-907,-3090),(-907,-3062),(-903.5,-3045),(-899.5,-3031)]),      # service road before the shops opposite, grass between it and the main road
- ('FLAGS',1.3,[(-899.5,-3031),(-903.5,-3045),(-907,-3062),(-907,-3090),(-921,-3084),(-914,-3062),(-909,-3052),(-909,-3049),(-906.5,-3041),(-903.5,-3033),(-904,-3029)]),
- ('ROUGH',1.3,[(-861,-3000),(-845,-3000),(-845,-3055),(-858,-3057),(-858,-3037),(-865,-3016)]),      # fenced building site at the bridge end, and the footway before it
- ('FLAGS',1.3,[(-872,-3015),(-865,-3000),(-861,-3000),(-865,-3016),(-858,-3037),(-858,-3050),(-864,-3050),(-862,-3037)]),
+# Hampton Court station: roads from the map (net_molesey.py), surfaces from the frames of 2 July 2026: pale brown tarmac on every footway, up to the hoarding of the building site
+ ('TARMAC',1.3,[(-862.5,-2984),(-852,-2984),(-853,-3000),(-861,-3000)]),('TARMAC',1.3,[(-862,-3005),(-856.5,-3006),(-857.5,-3012),(-858.8,-3022),(-859.2,-3034),(-859,-3046),(-868.5,-3046),(-868.5,-3030),(-865,-3018)]),
+ ('TARMAC',1.3,[(-862,-3004),(-869,-3030),(-874,-3036),(-880,-3065),(-873,-3065),(-870,-3040),(-866,-3022),(-863,-3010)]),
+ ('TARMAC',1.45,[(-869,-3051),(-857,-3052),(-860.5,-3062),(-861,-3110),(-871,-3110),(-870,-3075),(-868.5,-3062)]),
  ('FLAGS',1.3,[(-874,-2992),(-892,-2996),(-895,-3012),(-896,-3030),(-880,-3031),(-876,-3016)]),      # wide paving before the steps at the bridge end (photos 2026)
- ('FLAGS',1.3,[(-862,-3000),(-852,-3000),(-850,-2987),(-858,-2985)]),
  ('FLAGS',-1.36,[(-1980,-812),(-1964,-812),(-1960,-795),(-1956,-775),(-1980,-775)]),      # paved court with trees in brick beds
  ('FLAGS',0,[(3653,3789),(3693,3789),(3693,3807),(3653,3807)]),
  ('TOWN',0,[(2526.4,3579.5),(2519.5,3579.7),(2507.5,3578.9),(2483.7,3576.1),(2465.9,3573.4),(2434.5,3567.0),(2432.1,3578.7),(2463.5,3585.2),(2481.9,3588.0),(2506.3,3590.8),(2519.8,3591.7),(2526.8,3591.5)]),
@@ -44,16 +41,29 @@ PAVED=[('TARMAC',.79,[(463,-13),(478,-34),(490,-47),(497,-56),(516,-47),(530,-42
 if _o.path.exists(_f): PAVED+=[(k,a,[(x/10,y/10) for x,y in zip(q[::2],q[1::2])]) for k,a,q in _j.load(open(_f)).get('paved',[])]      # in front of Barnes' shops
 
 # footways and kerbside lines as photos of 2026 show them, along a drive line: (route, from, to metres, side l/r/b as driven, kind)
-FOOT=[('R68-out',12950,13040,'l','BRICK'),('R68-out',13040,13205,'l','FLAGS'),('R68-out',12860,14395,'r','TARMAC'),('R68-out',13205,13830,'l','TARMAC'),('R68-out',13830,13900,'l','FLAGS'),('R68-out',13900,14395,'l','TARMAC'),
+# MIXED: slabs in pale grey, buff and near-black, on both pavements and the strip between the carriageways of King Street, Twickenham (Commons 190746434 and 190746612, 2026; 172039123, 2025)
+FOOT=[('R68-in',13160,13450,'l','BRICK'),('R68-in',13450,13860,'l','TARMAC'),('R68-in',13640,13832,'l','ROUGH',4),('R68-in',13838,13862,'l','BRICK'),
+ ('R68-out',2914,2997,'l','TARMAC'),('R68-out',2603,2914,'l','BRICK'),('R68-out',2428,2603,'l','TARMAC'),('R68-out',2288,2428,'l','BRICK'),('R68-out',1454,1855,'l','TARMAC'),('R68-out',916,1336,'l','TARMAC'),
+ ('R68-in',4070,4320,'l','TARMAC'),('R68-in',4530,4592,'l','LAWN',12),('R68-in',4592,4640,'l','LAWN',4),('R68-in',8208,8385,'b','MIXED',27),('R68-in',0,140,'b','TARMAC'),('R68-out',14600,14700,'b','TARMAC'),('R68-out',12950,13040,'l','BRICK'),('R68-out',13040,13205,'l','FLAGS'),('R68-out',12860,14395,'r','TARMAC'),('R68-out',13205,13830,'l','TARMAC'),('R68-out',13830,13900,'l','FLAGS'),('R68-out',13900,14395,'l','TARMAC'),
  ('33-in',1535,1600,'l','TARMAC'),('33-in',2060,2460,'b','TARMAC'),('33-in',2585,2755,'l','TARMAC')]
 YESYELLOW=[('33-in',90,1150,'l'),('33-in',1240,1560,'l')]              # double lines right through (photographs July 2026)
-ADVISORY=[('R68-in',7160,7560,'b',1.5)]        # advisory cycle lanes (Mapillary 2022 at s 7202, 7259, 7556)
+ADVISORY=[('R68-in',2700,2900,'b',1.35),('R68-in',7160,7560,'b',1.5)]        # advisory cycle lanes (Mapillary 2022 at s 7202, 7259, 7556)
 DASHED=[[(1946.4,3696.9),(1947.8,3700.8),(1949.4,3704.4),(1951.1,3708.1),(1952.7,3711.7),(1954.4,3715.4),(1956.2,3719.1),(1958.1,3722.8),(1960.3,3726.3),(1962.7,3729.7),(1965.0,3732.9)]]      # dashed line round the taxi bay in Kew Road (February 2021)
 DOUBLE=[('33-in',2262,2345,'b')]                  # double white line over the railway bridge (July 2026)
 DRIVES=[('33-in',90,1160,'b')]                      # carriage drives of the villas on Castelnau (July 2026)
-REDROUTE=[('33-in',2490,4830,'b'),('R68-in',11330,14400,'b')]      # South Circular (photographs 2014, July 2026) and A316 and Mortlake Road (Mapillary 2025, frames from s 11574 to 14370): double red lines
-NOYELLOW=[('R68-out',13830,14395,'l')]          # none painted here
-EDGE=[('R68-out',13940,14285,'l',1.7)]           # a solid white line this far from the kerb: the cycle lane
+REDROUTE=[('33-in',2490,4830,'b'),('R68-in',11330,14400,'b'),('R68-out',141,3172,'b')]      # South Circular (photographs 2014, July 2026) and A316 and Mortlake Road (Mapillary 2025, frames from s 11574 to 14370): double red lines
+NOYELLOW=[('R68-in',118,272,'b'),('R68-out',13830,14395,'l'),('R68-out',13190,13800,'l')]          # none painted here
+EDGE=[('R68-out',13940,14285,'l',1.7),('R68-out',13205,13800,'l',.5)]           # a solid white line this far from the kerb: the cycle lane
+def reserve(rows=None):
+    """[(kind, outline)] for RESERVE, or for other rows of the same form"""
+    import numpy as np
+    from shapely.geometry import LineString,Point,Polygon
+    from shapely.ops import substring
+    along([]); L=lambda id:LineString((np.array(_D[id]['line'],float).reshape(-1,2)/10).tolist()); out=[]
+    for id,a,b,k in RESERVE if rows is None else rows:
+        g,o=L(id),L(id.replace('-in','-out')); p=substring(g,a,b); u,v=(o.project(Point(p.coords[i])) for i in(-1,0)); out.append((k,Polygon([*p.coords,*substring(o,u,v).coords]).buffer(0)))
+    return out
+def MIDL(): return [(e[0],e[1],e[2],'r') for e in MIDDLE]      # MIDDLE in the form along() takes
 def along(it,w=14):
     """[(entry, outline)] of the strip beside a drive line on the entry's side"""
     import gzip,numpy as np
@@ -65,7 +75,8 @@ def along(it,w=14):
     out=[]
     for e in it:
         l=substring(LineString((np.array(_D[e[0]]['line'],float).reshape(-1,2)/10).tolist()),e[1],e[2]).simplify(.1)
-        out.append((e,l.buffer(w,cap_style='flat') if e[3]=='b' else l.buffer(w if e[3]=='l' else -w,single_sided=True)))
+        w_=w if len(e)<6 or not isinstance(e[5],int) else e[5]
+        out.append((e,l.buffer(w_,cap_style='flat') if e[3]=='b' else l.buffer(w_ if e[3]=='l' else -w_,single_sided=True)))
     return out
 
 # laid over footways and service lanes too, up to the kerb of the through road (1: and over its kerb, flush; 2: up to the back of the footway). Hampton Court: hotel forecourt and the way to the gates, read by eye from photos of 2021 and 2026, good to 2 m
@@ -79,6 +90,32 @@ OVER=[('CONC',.15,0,[(3246,4229.5),(3262,4231),(3273,4231),(3273,4221),(3246,421
  ('LAWN',0,0,[(-790.0,-2846.0),(-787.5,-2838.5),(-784.0,-2837.8),(-780.5,-2839.5),(-783.0,-2843.0)]),
  ('LAWN',0,0,[(-776.0,-2811.0),(-773.0,-2803.0),(-770.0,-2803.0),(-770.0,-2815.0),(-772.0,-2821.0)]),
  ('LAWN',0,0,[(-775.0,-2846.5),(-770.0,-2842.5),(-790.5,-2871.5),(-792.0,-2869.5),(-787.0,-2860.0)])]
+# coloured road surface: route, from, to, half width at most: the bus road at Hampton Court Station is dark red from the bridge down to the stops (frames of 2 July 2026)
+# hatched strips read off the frames of 2 July 2026: route, from, to, middle to the left of the drive line, width
+HATCH=[('R68-in',118,268,-4.5,1.)]
+# the ground between the two bus lines of a road in two halves, up to the kerbs: rough grass at Kew (Mapillary 2025), rows of rust-brown setts north of Hampton Court Bridge (2 July 2026)
+# A316 and Mortlake Road, read off Mapillary 2025 and Panoramax 2024, s good to about 5 m
+NOLINE=[('R68-in',11938,13135,'')]                     # no lines along the kerbs between the two carriageways
+REDGAP=[('R68-out',1775,1824,'l'),('R68-out',1729,1757,'l'),('R68-out',1679,1719,'l'),('R68-out',1556,1660,'l'),('R68-out',1466,1494,'l')]      # bays: the red lines stop
+# painted middle: route, from, to, width, red surface from-to, lanes for turning right in it (from, to)
+MIDDLE=[('R68-in',11580,11934,1.4,[(11580,11934)],[(11696,11716),(11904,11924)]),('R68-in',12040,12246,1.4,[(12232,12246)],[(12108,12128)])]
+# a strip behind the kerb: route, from, to, side, nearest and farthest edge from the kerb, surface, line on its far edge (0 none, 1 solid, 2 broken), cycle symbols every so many metres
+TRACK=[('R68-in',11398,11474,'l',.3,1.5,'TARMAC',2,24),('R68-out',2142,2201,'l',0.0,0.6,'BRICK',0,0),('R68-out',2142,2201,'l',0.6,2.1,'TARMAC',1,22)]
+# route, s, to the left of the drive line, what: words (with height and width) and arrows s l r, 20 for the roundel; read along the route
+MARKS=[('R68-in',13210,-.3,'20'),('R68-in',13455,0,'SLOW',2.8,2.2),('R68-in',13555,0,'SLOW',2.8,2.2),('R68-in',13808,0,'20'),('R68-in',13926,0,'s'),('R68-in',14284,0,'20'),('R68-in',14329,0,'s'),('R68-out',527,-2.2,'20'),('R68-out',238,0,'20'),
+ ('R68-in',12571,-11.,'ENTRY',1.1,2.6),('R68-in',12573,-11.,'NO',1.1,1.3),('R68-in',12571,-14.3,'ENTRY',1.1,2.6),('R68-in',12573,-14.3,'NO',1.1,1.3)]
+BOXED=[('R68-out',1978,1989,2.6)]                      # yellow box over one carriageway, kerb to kerb: route, from, to, spacing
+REDSTOP=[('R68-out',2952),('R68-out',453)]                    # bus stops on dark red surface: route, s of the pole
+# a kerb nearly black with age below the stone bank of Bushy Park; brown surfacing on Hampton Court Bridge (dash camera, July 2026)
+DARKKERB=[('R68-out',13190,13830,'l')]
+BROWN=[('R68-in',118,268,'b')]
+RESERVE=[('R68-in',12690,13085,'ROUGH'),('R68-in',276,392,'BRICK')]
+REDROAD=[('R68-out',14648,14672,4.2)]
+# no zigzags along the island where a crossing leads over one carriageway of two: middle of the crossing
+NOZIG=[(-886.74,-3051.83),(-879.0,-3053.3)]
+ROUNDELS=[(-861.9,-3010.5,-1.72)]        # '20' on the red bus road
+# a crossing painted in rainbow stripes: middle, heading (red comes first), width, from and to across the road
+RAINBOW=[(98.61,1773.07,.75,3.,-15.,4.2)]
 # no step between footway and lane within these circles
 FLUSH=[(3149,4183.5,8.5),(-780,-2824,11),(-776,-2834,5),(-821,-2862,5),(-817,-2852,6),(-813,-2841,6),(-808,-2831,6),(-824,-2850,8),(-826,-2838,7)]
 

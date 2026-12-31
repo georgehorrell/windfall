@@ -71,3 +71,9 @@ Hampton Court Road, St Margarets, Twickenham, Hampton Hill and Lower Richmond Ro
 Hampton, Hampton Hill, King Street in Twickenham and the mansion flats at Willoughby Road, corrected by eye; hand-made model of the theatre in Hampton Hill. The wall painting on the gable in King Street is our own drawing, not a copy. None of these photographs is included in the game:
 - Wikimedia Commons, CC BY-SA 2.0, page numbers: Stefan Czapski (114789228), Jonathan Billinger (142020361), N Chadwick (138503599), Des Blenkinsopp (107196691), David Howard (188271786), Robin Webster (114705597), Philip Halling (190746434), Ewan Munro (48451784), Basher Eyre (172039132), nick macneill (115601248)
 - Wikimedia Commons, CC BY-SA 4.0, page numbers: Jonathan Cardy (51612439), Sam Tabatabai (154816059)
+
+Petrol station at Manor Circus, corrected by eye with the laser heights of 2022. The photograph is not included in the game:
+- Wikimedia Commons, CC BY-SA 2.0, page number: Stephen Craven (105106096)
+
+Flats in Red Lion Street, Richmond, corrected by eye. The photograph is not included in the game:
+- Wikimedia Commons, CC BY-SA 2.0, page number: Stacey Harris (109263372)

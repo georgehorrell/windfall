@@ -56200,126 +56200,6 @@
 "set": 40
 },
 {
-"id": "2677_4120",
-"wall": "render",
-"wallColour": "#e3e2dc",
-"windows": {
-"type": "sash11",
-"colour": "#efefea",
-"w": 0.95,
-"h": 1.5,
-"lintel": "none",
-"sill": 0.8
-},
-"note": "PHOTO Wikimedia Commons 122383993 (2013): small white-painted terraced houses in the side street",
-"set": 40
-},
-{
-"id": "2679_4114",
-"wall": "render",
-"wallColour": "#e3e2dc",
-"windows": {
-"type": "sash11",
-"colour": "#efefea",
-"w": 0.95,
-"h": 1.5,
-"lintel": "none",
-"sill": 0.8
-},
-"note": "PHOTO Wikimedia Commons 122383993 (2013): small white-painted terraced houses in the side street",
-"set": 40
-},
-{
-"id": "2658_4096",
-"wall": "render",
-"wallColour": "#e3e2dc",
-"windows": {
-"type": "sash11",
-"colour": "#efefea",
-"w": 0.95,
-"h": 1.5,
-"lintel": "none",
-"sill": 0.8
-},
-"note": "PHOTO Wikimedia Commons 122383993 (2013): small white-painted terraced houses in the side street",
-"set": 40
-},
-{
-"id": "2669_4133",
-"wall": "render",
-"wallColour": "#e3e2dc",
-"windows": {
-"type": "sash11",
-"colour": "#efefea",
-"w": 0.95,
-"h": 1.5,
-"lintel": "none",
-"sill": 0.8
-},
-"note": "PHOTO Wikimedia Commons 122383993 (2013): small white-painted terraced houses in the side street",
-"set": 40
-},
-{
-"id": "2688_4095",
-"wall": "render",
-"wallColour": "#e3e2dc",
-"windows": {
-"type": "sash11",
-"colour": "#efefea",
-"w": 0.95,
-"h": 1.5,
-"lintel": "none",
-"sill": 0.8
-},
-"note": "PHOTO Wikimedia Commons 122383993 (2013): small white-painted terraced houses in the side street",
-"set": 40
-},
-{
-"id": "2685_4101",
-"wall": "render",
-"wallColour": "#e3e2dc",
-"windows": {
-"type": "sash11",
-"colour": "#efefea",
-"w": 0.95,
-"h": 1.5,
-"lintel": "none",
-"sill": 0.8
-},
-"note": "PHOTO Wikimedia Commons 122383993 (2013): small white-painted terraced houses in the side street",
-"set": 40
-},
-{
-"id": "2674_4125",
-"wall": "render",
-"wallColour": "#e3e2dc",
-"windows": {
-"type": "sash11",
-"colour": "#efefea",
-"w": 0.95,
-"h": 1.5,
-"lintel": "none",
-"sill": 0.8
-},
-"note": "PHOTO Wikimedia Commons 122383993 (2013): small white-painted terraced houses in the side street",
-"set": 40
-},
-{
-"id": "2682_4109",
-"wall": "render",
-"wallColour": "#e3e2dc",
-"windows": {
-"type": "sash11",
-"colour": "#efefea",
-"w": 0.95,
-"h": 1.5,
-"lintel": "none",
-"sill": 0.8
-},
-"note": "PHOTO Wikimedia Commons 122383993 (2013): small white-painted terraced houses in the side street",
-"set": 40
-},
-{
 "id": "2278_3941",
 "style": "victorian",
 "storeys": 2,
@@ -61070,5 +60950,761 @@
 "atticKind": "flat",
 "note": "PHOTO Wikimedia Commons 109263669 (2011): white painted front, three floors of old sashes, steep slate mansard behind a black railing with lead dormers",
 "set": 41
+},
+{
+"id": "281_-253",
+"roofType": "gable",
+"ridge": "along",
+"rim": false,
+"maxrise": 6.5,
+"pitch": 50,
+"note": "PHOTO Wikimedia Commons dash camera 518618829, 518618833: cream boarded gable above the lower roof",
+"set": 42
+},
+{
+"id": "-1710_-283",
+"dado": {
+"h": 3.5,
+"colour": "#808890",
+"arches": [
+{
+"at": 0.2,
+"w": 2.0,
+"h": 3.1
+},
+{
+"at": 0.5,
+"w": 2.0,
+"h": 3.1
+},
+{
+"at": 0.8,
+"w": 2.0,
+"h": 3.1
+}
+]
+},
+"note": "PHOTO Wikimedia Commons 142020361: three blind arches in the grey ground floor",
+"set": 42
+},
+{
+"id": "-1896_-555",
+"bays": [],
+"shopfront": false,
+"door": {
+"at": 0.13,
+"colour": "#2c3a34",
+"porch": "recess"
+},
+"windows": {
+"type": "sash22",
+"colour": "#f3f1ec",
+"w": 1.0,
+"h": 1.7,
+"lintel": "stone",
+"sill": 0.75
+},
+"front": {
+"boundary": "wall"
+},
+"note": "PHOTO Wikimedia Commons 125923455 (2014): pair of stock brick houses, thin red bands, white lintels, no shop",
+"set": 42
+},
+{
+"id": "-1893_-550",
+"bays": [],
+"shopfront": false,
+"door": {
+"at": 0.87,
+"colour": "#2c3a34",
+"porch": "recess"
+},
+"windows": {
+"type": "sash22",
+"colour": "#f3f1ec",
+"w": 1.0,
+"h": 1.7,
+"lintel": "stone",
+"sill": 0.75
+},
+"front": {
+"boundary": "wall"
+},
+"note": "PHOTO Wikimedia Commons 125923455 (2014): pair of stock brick houses, thin red bands, white lintels, no shop",
+"set": 42
+},
+{
+"id": "-1890_-544",
+"bays": [],
+"shopfront": false,
+"door": {
+"at": 0.5,
+"colour": "#23303f",
+"porch": "none"
+},
+"quoins": true,
+"bandColour": null,
+"windows": {
+"type": "sash22",
+"colour": "#f3f1ec",
+"w": 1.0,
+"h": 1.7,
+"lintel": "stone",
+"sill": 0.75
+},
+"front": {
+"boundary": "wall"
+},
+"note": "PHOTO Wikimedia Commons 125923455 (2014): stock brick houses with white corner stones, no shop",
+"set": 42
+},
+{
+"id": "-1888_-539",
+"bays": [],
+"shopfront": false,
+"door": {
+"at": 0.82,
+"colour": "#4a2622",
+"porch": "none"
+},
+"bandColour": null,
+"wall": "red",
+"wallColour": "#8e4b38",
+"windows": {
+"type": "sash22",
+"colour": "#f3f1ec",
+"w": 1.0,
+"h": 1.7,
+"lintel": "stone",
+"sill": 0.75
+},
+"front": {
+"boundary": "wallhedge"
+},
+"note": "PHOTO Wikimedia Commons 125923455 (2014): red-brown brick, red stacks",
+"set": 42
+},
+{
+"id": "-1886_-535",
+"bays": [],
+"shopfront": false,
+"door": {
+"at": 0.18,
+"colour": "#4a2622",
+"porch": "none"
+},
+"bandColour": null,
+"wall": "red",
+"wallColour": "#8e4b38",
+"windows": {
+"type": "sash22",
+"colour": "#f3f1ec",
+"w": 1.0,
+"h": 1.7,
+"lintel": "stone",
+"sill": 0.75
+},
+"front": {
+"boundary": "wallhedge"
+},
+"note": "PHOTO Wikimedia Commons 125923455 (2014): red-brown brick, red stacks",
+"set": 42
+},
+{
+"id": "-1828_-480",
+"style": "victorian",
+"storeys": 2,
+"eaves": 5.0,
+"roof": "slate",
+"roofType": "gable",
+"ridge": "along",
+"pitch": 35,
+"bays": [],
+"gables": [],
+"dormers": null,
+"wall": "render",
+"wallColour": "#ece9e2",
+"windows": {
+"type": "casement",
+"colour": "#4a3a34",
+"w": 1.1,
+"h": 1.2,
+"lintel": "none",
+"sill": 0.75
+},
+"floors": [
+[],
+[
+0.28,
+0.74
+]
+],
+"shopfront": [
+{
+"kind": 8,
+"fascia": "#b5202a",
+"lettering": "#f2efe6",
+"frame": "#43201c",
+"stall": "#43201c",
+"awning": false
+}
+],
+"chimneys": 0,
+"note": "PHOTO Wikimedia Commons 115601245 (2012): white painted upper wall, dark two-light windows, red sign over a dark shopfront",
+"set": 42
+},
+{
+"id": "-1826_-476",
+"style": "victorian",
+"storeys": 2,
+"eaves": 5.0,
+"roof": "slate",
+"roofType": "gable",
+"ridge": "along",
+"pitch": 35,
+"bays": [],
+"gables": [],
+"dormers": null,
+"wall": "stock",
+"wallColour": "#8b6c46",
+"windows": {
+"type": "casement",
+"colour": "#f3f1ec",
+"w": 1.0,
+"h": 1.1,
+"lintel": "none",
+"sill": 0.75
+},
+"floors": [
+[],
+[
+0.17,
+0.5,
+0.83
+]
+],
+"shopfront": [
+{
+"kind": 15,
+"fascia": "#8fb3d6",
+"lettering": "#4c525c",
+"frame": "#8fb3d6",
+"stall": "#8fb3d6",
+"awning": false
+}
+],
+"chimneys": 0,
+"note": "PHOTO Wikimedia Commons 115601245 (2012): brown stock brick above, whole ground floor pale blue",
+"set": 42
+},
+{
+"id": "-1831_-484",
+"style": "victorian",
+"storeys": 2,
+"eaves": 6.3,
+"wall": "render",
+"wallColour": "#e6d596",
+"shopfront": [
+{
+"kind": 1,
+"fascia": "#1c1b1d",
+"lettering": "#d9c48a",
+"frame": "#1c1b1d",
+"stall": "#1c1b1d",
+"awning": false
+}
+],
+"note": "PHOTO Wikimedia Commons 115601245 (2012): pale yellow painted neighbour, higher, black front below",
+"set": 42
+},
+{
+"id": "-1821_-470",
+"style": "postwar",
+"storeys": 2,
+"eaves": 6.1,
+"wall": "red",
+"wallColour": "#6f3a2e",
+"roof": "felt",
+"roofType": "flat",
+"parapet": 0.4,
+"bays": [],
+"windows": {
+"type": "modern",
+"colour": "#f3f1ec",
+"w": 1.5,
+"h": 1.3,
+"lintel": "none",
+"sill": 0.75
+},
+"floors": [
+2,
+2
+],
+"chimneys": 0,
+"note": "PHOTO Wikimedia Commons 115601245 (2012): plain red-brown brick block with a flat roof",
+"set": 42
+},
+{
+"id": "-1765_-388",
+"shopfront": [
+{
+"kind": 13,
+"fascia": "#dcd7ca",
+"lettering": "#5b6064",
+"frame": "#2e3437",
+"stall": "#8b7f70",
+"awning": false
+}
+],
+"note": "PHOTO Wikimedia Commons 125942328 (2014): public library: one long cream wall, wide dark-framed glass, timber cladding",
+"set": 42
+},
+{
+"id": "-1760_-379",
+"shopfront": [
+{
+"kind": 7,
+"fascia": "#8c1f2e",
+"lettering": "#f3efe6",
+"frame": "#2a2726",
+"stall": "#2a2726",
+"awning": "#8c1f2e"
+}
+],
+"shopTo": 0.5,
+"floors": [
+[
+[
+0.66,
+2.2,
+2.2,
+0.4,
+"modern"
+],
+[
+0.86,
+2.2,
+2.2,
+0.4,
+"modern"
+]
+]
+],
+"wallColour": "#ddd8c9",
+"note": "PHOTO Wikimedia Commons 125942328 (2014): cafe under a dark red sign and awning on the left, then the cream wall of the library with plain glass",
+"set": 42
+},
+{
+"id": "-1749_-389",
+"style": "postwar",
+"strip": null,
+"wall": "stock",
+"wallColour": "#a48f69",
+"trim": "#e4e0d6",
+"band": true,
+"windows": {
+"type": "casement",
+"colour": "#f3f1ec",
+"w": 2.2,
+"h": 1.3,
+"lintel": "none",
+"sill": 0.75
+},
+"note": "PHOTO Wikimedia Commons 125942328 (2014): flats behind the library: pale yellow-brown brick, white window groups and bands",
+"set": 42
+},
+{
+"id": "-1956_-723",
+"heads": "round1",
+"windows": {
+"type": "sash22",
+"colour": "#f3f1ec",
+"w": 1.05,
+"h": 1.75,
+"lintel": "surround",
+"sill": 0.75
+},
+"roofType": "gable",
+"ridge": "along",
+"pitch": 33,
+"gables": [],
+"shopfront": [
+{
+"kind": 15,
+"fascia": "#1c2f73",
+"lettering": "#d9b862",
+"frame": "#2b4690",
+"stall": "#1f2c5c",
+"awning": "#1f46b4"
+}
+],
+"front_wall": [
+[
+-1951.2,
+-726.9
+],
+[
+-1950.5,
+-721.2
+]
+],
+"note": "PHOTO Wikimedia Commons 114706424 (2012): corner shop with a dark blue front and awning, segment-headed white window surrounds only upstairs",
+"set": 42
+},
+{
+"id": "-1955_-718",
+"heads": "round1",
+"windows": {
+"type": "sash22",
+"colour": "#f3f1ec",
+"w": 1.05,
+"h": 1.75,
+"lintel": "surround",
+"sill": 0.75
+},
+"roofType": "gable",
+"ridge": "along",
+"pitch": 33,
+"gables": [],
+"shopfront": [
+{
+"kind": 15,
+"fascia": "#1c2f73",
+"lettering": "#d9b862",
+"frame": "#2b4690",
+"stall": "#1f2c5c",
+"awning": "#1f46b4"
+}
+],
+"front_wall": [
+[
+-1950.5,
+-721.2
+],
+[
+-1949.8,
+-715.4
+]
+],
+"note": "PHOTO Wikimedia Commons 114706424 (2012): corner shop with a dark blue front and awning, segment-headed white window surrounds only upstairs",
+"set": 42
+},
+{
+"id": "-1988_-791",
+"mansard": null,
+"atticEvery": null,
+"roof": "clay",
+"roofColour": "#6d4a3d",
+"roofType": "hip",
+"pitch": 42,
+"dormers": {
+"front": 3,
+"rear": 0,
+"kind": "box"
+},
+"front_wall": [
+[
+-1971.5,
+-809.3
+],
+[
+-1970.7,
+-794.6
+]
+],
+"lantern": {
+"at": 1.45,
+"d": -16,
+"r": 1.1,
+"h": 3.4,
+"y": 3.4,
+"colour": "#e9ebe8"
+},
+"note": "PHOTO Wikimedia Commons 14368663 (2009): former barracks: red tiled roof with grey box dormers, stone doorway, white clock turret over the rear wing",
+"set": 42
+},
+{
+"op": "cut",
+"id": "-1469_-145",
+"line": [
+[
+-1481.4,
+-154.8
+],
+[
+-1472.6,
+-129.6
+]
+],
+"left": true,
+"new": "-1482_-143",
+"note": "PHOTO KartaView 2019 dash camera frames at s 4006: the west wing is a separate dark brown brick house",
+"set": 42
+},
+{
+"id": "-1482_-143",
+"wall": "brown",
+"wallColour": "#5f3c2f",
+"storeys": 3,
+"eaves": 8.6,
+"style": "victorian",
+"roof": "slate",
+"roofType": "hip",
+"pitch": 32,
+"windows": {
+"type": "sash66",
+"colour": "#f3f1ec",
+"w": 1.0,
+"h": 1.7,
+"lintel": "brick",
+"sill": 0.75
+},
+"floors": [
+3,
+3,
+3
+],
+"trim": "#e8e4da",
+"note": "PHOTO KartaView 2019 dash camera frames at s 4006: dark red-brown brick, white sashes",
+"set": 42
+},
+{
+"op": "drop",
+"id": "2892_4207",
+"note": "PHOTO Wikimedia Commons 105106096 (2010), laser 2022: no house here, the outline is a piece of the canopy",
+"set": 43
+},
+{
+"id": "2884_4203",
+"style": "shed",
+"storeys": 1,
+"wall": "render",
+"wallColour": "#e6e5df",
+"roofType": "flat",
+"windows": {
+"type": "modern",
+"colour": "#f0f0ec",
+"w": 1.2,
+"h": 1.0
+},
+"shopfront": [
+{
+"kind": 8,
+"fascia": "#14704a",
+"lettering": "#f2f2ee",
+"frame": "#e6e5df",
+"stall": "#e6e5df",
+"awning": false
+}
+],
+"note": "PHOTO Wikimedia Commons 105106096 (2010), laser 2022: low white shop with a green sign band",
+"set": 43
+},
+{
+"id": "2741_4048",
+"wall": "render",
+"wallColour": "#e3e2dc",
+"note": "PHOTO Wikimedia Commons 122383993 (2013): white gable of the row in the side street beside the hotel",
+"set": 43
+},
+{
+"style": "parade",
+"wall": "render",
+"wallColour": "#c39c70",
+"trim": "#f1f0ec",
+"roofType": "flat",
+"parapet": 0.5,
+"windows": {
+"type": "steel",
+"colour": "#f3f1ec",
+"w": 1.9,
+"h": 1.35,
+"lintel": "none",
+"sill": 0.85
+},
+"shopfront": [
+{
+"kind": 14,
+"fascia": "#17181a",
+"lettering": "#f0efe9",
+"frame": "#17181a",
+"stall": "#17181a",
+"awning": false
+},
+{
+"kind": 3,
+"fascia": "#17181a",
+"lettering": "#f0efe9",
+"frame": "#17181a",
+"stall": "#17181a",
+"awning": false
+},
+{
+"kind": 13,
+"fascia": "#17181a",
+"lettering": "#f0efe9",
+"frame": "#17181a",
+"stall": "#17181a",
+"awning": false
+},
+{
+"kind": 5,
+"fascia": "#17181a",
+"lettering": "#f0efe9",
+"frame": "#17181a",
+"stall": "#17181a",
+"awning": false
+}
+],
+"note": "PHOTO Wikimedia Commons 109263372 (Stacey Harris, 2011): 1930s flats with deep white bands, buff panels between white windows, black and white striped piers between the shop windows",
+"set": 43,
+"at": [
+1727,
+3288.6
+],
+"deco": {
+"colour": "#f1f0ec",
+"stripes": 4
+},
+"bays": [
+{
+"at": 0.3,
+"w": 2.6,
+"floors": 4,
+"kind": "round",
+"from": 1,
+"colour": "#f1f0ec",
+"panel": "#f1f0ec"
+},
+{
+"at": 0.5,
+"w": 2.6,
+"floors": 4,
+"kind": "round",
+"from": 1,
+"colour": "#f1f0ec",
+"panel": "#f1f0ec"
+},
+{
+"at": 0.7,
+"w": 2.6,
+"floors": 4,
+"kind": "round",
+"from": 1,
+"colour": "#f1f0ec",
+"panel": "#f1f0ec"
+}
+]
+},
+{
+"id": "1964_3757",
+"storeys": 3,
+"heads": "round1",
+"cornice": "#f2f0ea",
+"parapet": 0.7,
+"roofType": "flat",
+"gables": [
+{
+"at": 0.22,
+"w": 2.3,
+"up": 0.7,
+"rise": 1.5,
+"shape": "shaped",
+"cap": "stone",
+"capColour": "#f2f0ea"
+},
+{
+"at": 0.78,
+"w": 2.3,
+"up": 0.7,
+"rise": 1.5,
+"shape": "shaped",
+"cap": "stone",
+"capColour": "#f2f0ea"
+}
+],
+"shopfront": [
+{
+"kind": 15,
+"fascia": "#1b1c20",
+"lettering": "#e9e8e4",
+"frame": "#8b8f92",
+"awning": false
+}
+],
+"note": "PHOTO Mapillary 758989774805664, 745174532836943 (2021): one wide shop under a black fascia, two arched first-floor windows, two small shaped gables. The restaurant of the map is not here",
+"set": 43,
+"front": {
+"boundary": "open"
+}
+},
+{
+"at": [
+1972,
+3761
+],
+"style": "parade",
+"wall": "render",
+"trim": "#f2f0ea",
+"set": 43,
+"storeys": 3,
+"wallColour": "#ebe9e2",
+"cornice": "#f2f0ea",
+"parapet": 0.4,
+"roofType": "flat",
+"windows": {
+"type": "sash22",
+"colour": "#f3f1ec",
+"w": 0.95,
+"h": 1.6,
+"lintel": "stone",
+"sill": 0.8
+},
+"front": {
+"boundary": "open"
+},
+"shopfront": [
+{
+"kind": 11,
+"fascia": "#35b3a6",
+"lettering": "#f4f4f0",
+"frame": "#3a3d44",
+"awning": false
+}
+],
+"note": "PHOTO Mapillary 745174532836943 (2021): plain white front with cornice, turquoise shop sign"
+},
+{
+"at": [
+1976,
+3767
+],
+"style": "parade",
+"wall": "render",
+"trim": "#25272b",
+"set": 43,
+"storeys": 3,
+"wallColour": "#e9e7e1",
+"windows": {
+"type": "sash11",
+"colour": "#2b2d31",
+"w": 0.8,
+"h": 1.35,
+"lintel": "none",
+"sill": 0.8
+},
+"front": {
+"boundary": "open"
+},
+"shopfront": [
+{
+"kind": 3,
+"fascia": "#1d1f24",
+"lettering": "#e9e8e4",
+"frame": "#dcd6c6",
+"awning": false
+}
+],
+"note": "PHOTO Mapillary 1599559660388838 (2021): white front, black eaves and frames, dark shop sign"
 }
 ]

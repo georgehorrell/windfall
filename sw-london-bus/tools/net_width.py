@@ -28,6 +28,10 @@ class Ref:
             if ul in tuple('pbs') and ul: a[i]=min(a[i][0],l-PARK-BY)
             if uq=='r': b[i]=np.interp(r.g[1][i],[5.4,7.6],[-3.,0.])      # buses and what follows them keep to the lane at the kerb
             if uq in tuple('pbs') and uq: b[i]=max(b[i][0],-(q-PARK-BY)+3.45)
+        r.out=np.full(r.n,3.45)                                    # where the one lane the other way lay at the old kerb, beyond a pocket or bay
+        for n_,s0,s1 in getattr(M,'OUTER',[]):
+            if n_==name: i=slice(int(s0//STEP),int(s1//STEP)+1); r.out[i]=np.maximum(3.45,r.g[1][i]-1.65)
+        b+=r.out-3.45; r.out=gauss(r.out,5)
         idx=np.where(k)[0]
         def fill(v,base,ramp,join):
             """between two measured stretches straight across, beyond them back to what was there"""
@@ -53,15 +57,21 @@ class Ref:
     def at(r,i,o): return r.P[i]+r.N[i]*np.asarray(o)[...,None]
     def clamp(r,T,B):
         """never into a house: the kerb stays FACE away from it"""
-        out=[]
+        out=[]; hold=[]
         for q,sg in((0,1),(1,-1)):
             for i in np.where(r.d[q]>.05)[0]:
                 a=r.P[i]+r.N[i]*sg*(r.g[q][i]-.3); e=r.P[i]+r.N[i]*sg*(r.g[q][i]+r.d[q][i]+FACE+4); l=LineString([a,e]); c=[l.intersection(B[k]).distance(Point(a)) for k in T.query(l,'intersects')]
                 if c:
                     gap=min(c)-.3-r.d[q][i]; out.append((r.name,i*2,'left' if q==0 else 'right',round(gap,2),round(r.P[i][0]),round(r.P[i][1])))
-                    if gap<FACE: r.d[q][i]=max(0,r.d[q][i]-(FACE-gap))
+                    if gap<FACE: d0=r.d[q][i]; r.d[q][i]=max(0,d0-(FACE-gap)); hold.append((q,i*STEP,d0-r.d[q][i],gap))
+        run=[]                                                     # told every time: a kerb held back by a wall means the kerb or the wall was read wrong
+        for h in hold:
+            if run and (h[0]!=run[-1][0] or h[1]-run[-1][1]>3*STEP): r.held(run); run=[]
+            run.append(h)
+        if run: r.held(run)
         r.d=gauss(r.d.T,1.6).T; r.d[np.abs(r.d)<.03]=0
         return out
+    def held(r,R): print('  HELD BY A WALL %s %d-%d %s: kerb up to %.2f m short of the reading, %.2f m of footway if it were followed'%(r.name,R[0][1],R[-1][1],'left' if R[0][0]==0 else 'right',max(h[2] for h in R),min(h[3] for h in R)))
 class Shift:
     def __init__(w):
         d=json.load(gzip.open(os.path.join(ROOT,'tools/net_width_ref.json.gz'))); w.R=[Ref('R68-in',M.R68,d['R68-in']),Ref('33-in',M.R33,d['33-in'])]
@@ -77,7 +87,7 @@ class Shift:
         return o
     def val(w,r,i,o,lane=True):
         g=lambda v:float(np.interp(i,np.arange(r.n),v)); gl,gr=g(r.g[0]),g(r.g[1]); dl,dr=g(r.d[0]),g(r.d[1]); a,b=(g(r.a),g(r.b)) if lane else (dl,-dr)
-        pl,pr=max(3.6,1.7*dl+.7),max(3.6,1.7*dr+.7); X=[-gr-pr,-gr-.7,-gr,-3.45,0,gl,gl+.7,gl+pl]; Y=[0,-dr,-dr,b,a,dl,dl,0]
+        pl,pr=max(3.6,1.7*dl+.7),max(3.6,1.7*dr+.7); X=[-gr-pr,-gr-.7,-gr,-min(g(r.out),gr-.3),0,gl,gl+.7,gl+pl]; Y=[0,-dr,-dr,b,a,dl,dl,0]
         if gr<4.2: X=[-gr-pr,-gr-.7,-gr,-gr*.6,0,gl,gl+.7,gl+pl]
         return float(np.interp(o,X,Y))
     def move(w,p):
@@ -91,6 +101,7 @@ class Shift:
 def apply(W):
     """links and carriageway of World"""
     from net_common import xy,dm,width
+    for q in getattr(M,'FILL',[]): W.spoly.append(Polygon(q)); W.sgrade.append(0); W.sband.append(0)
     w=W.wd=Shift(); W.buildings(); W.tight=[c for r in w.R for c in r.clamp(W.btree,W._b)]; moved={}; ids=set(); W.bands=[]; keep=[]; run=[]
     for r in w.R:
         for a,b in r.runs(True):

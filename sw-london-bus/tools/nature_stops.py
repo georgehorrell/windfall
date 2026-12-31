@@ -1,7 +1,7 @@
 """No bus stop inside a garden: python3 tools/nature_stops.py [--fix] [route ...]   run by tools/nature_bake.sh after the placement. Fails when something overlaps.
 Every stop pole of the network (or of the routes named): its shelter (with the bench inside it), pole and waiting area, and the benches and bins within 14 m, against hedges, walls, fences and houses.
 --push: walls and hedges in the space of a stop go round behind it (after the kerbs have moved; run before --fix).
---fix: the waiting area is narrowed to the footway there is; a shelter keeps its place if 1.3 m and .5 m of kerb fit in front of the boundary, moves towards the kerb if that is enough, else the stop is a pole only;
+--fix: the waiting area is narrowed to the footway there is; a shelter keeps its place if 1.3 m and .45 m of kerb fit in front of the boundary, moves towards the kerb if that is enough, else the stop is a pole only;
 a bench or bin moves towards the kerb or goes; a boundary that reaches the pole itself is cut back."""
 import sys, os, json, gzip, math, collections, numpy as np, shapely
 from shapely.geometry import Point, LineString, Polygon
@@ -52,7 +52,7 @@ for p in IX['poles']:
     if bad(area(wd).buffer(-.05)):
         cnt['waiting area'] += 1; d = next((d for d in np.arange(wd, .85, -.05) if not bad(area(d))), .9); d = round(float(d), 2); c = K + n * (.35 + d / 2); s = sh
         if sh:      # the back of the shelter stands on the back of the area
-            w = next((e for e in np.arange(wd, 1.54, -.05) if not bad(shelter(*(K + n * (.35 + e / 2)), h, e))), None); s = int(w is not None)
+            w = next((e for e in np.arange(wd, 1.42, -.02) if not bad(shelter(*(K + n * (.35 + e / 2)), h, e))), None); s = int(w is not None)
             if s: d = max(d, round(float(w), 2)); c = K + n * (.35 + d / 2)
             if not s: cnt['shelter'] += 1; out.append(f'shelter {who}: no room, pole only')
             elif w < wd - .01 and bad(shelter(wx, wy, h, wd)): cnt['shelter'] += 1; out.append(f'shelter {who}: {wd - w:.2f} m nearer the kerb')

@@ -31,6 +31,7 @@ def wanted():
         l=math.hypot(x1-x0,y1-y0)+1e-9; u=np.array([x1-x0,y1-y0])/l*.3; a,b,n=np.array([x0,y0])-u,np.array([x1,y1])+u,np.array([nx,ny])
         L.append((G.FLAGS,Polygon([a-n*.4,b-n*.4,b+n*(k+.3),a+n*(k+.3)]).buffer(0),math.atan2(y1-y0,x1-x0),'shop')); L.append((G.FLAGS,Polygon([a-n*.2,b-n*.2,b+n*1.4,a+n*1.4]).buffer(0),math.atan2(y1-y0,x1-x0),'glass'))      # right at the glass, whatever older outline of the house lies there
     L.append((G.FLAGS,Polygon([(1948.5,3675.5),(1966.5,3675.5),(1968,3685),(1973,3696),(1983,3716),(1977,3728),(1988,3735),(2003,3754),(1994,3757),(1980,3740),(1968,3722),(1958,3706),(1950,3692)]),1.17,'station'))
+    import ground_places as GP; Z=shapely.union_all([p for _,p in GP.along([e for e in GP.FOOT if e[4]=='MIXED'],30)]); L=[(G.MIXED if k==G.FLAGS and g.centroid.within(Z) else k,g,a,w) for k,g,a,w in L]      # the paving of King Street goes on up to the shopfronts
     return L
 def cell(b,cx,cy,W,B):
     x0,y0=cx*CELL+125,cy*CELL+125; h,V,T,ki,bi,mid,ras,web=read(b); P=V[:,:2]/Q; K=V[T[:,0]]
@@ -101,6 +102,7 @@ def cell(b,cx,cy,W,B):
     near=U.buffer(.7); shapely.prepare(near); j,i=np.nonzero(np.isin(RA,YARD)); X=np.c_[(i+.5)/2-125,(j+.5)/2-125]; m=shapely.contains_xy(near,X[:,0],X[:,1]); i,j,X=i[m],j[m],X[m]      # the raster was drawn a little fat: beside the new paving it follows the triangles
     if len(i):
         a,t=STRtree(shapely.polygons(NV[NT][:,:,:2]/Q)).query(shapely.points(X),predicate='intersects'); RA[j[a],i[a]]=NV[NT[t,0],2]
+    RA[RA==G.MIXED]=G.TOWN
     return write(h,NV,NT,ki,bi,mid,ras,web),area
 if __name__=='__main__':
     A,Z=sys.argv[1:3]; os.makedirs(Z,exist_ok=True); s=G.Bake(); W=wanted(); wt=STRtree([w[1].buffer(6) if w[3]=='petrol' else w[1] for w in W]); n=0; tot=collections.Counter(); only=sys.argv[3:]

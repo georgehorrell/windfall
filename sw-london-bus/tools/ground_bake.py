@@ -16,7 +16,7 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from net_common import World,load,xy,width,oneway,split,laneoff,ROOT
 import shapely.ops, ground_places as GP, ground_paint as GPA
 OUT=os.path.join(ROOT,'game/data/ground')
-ROAD,SERVICE,KERB,FLAGS,TOWN,TARMAC,BRICK,GRAVEL,LAWN,ROUGH,SOIL,BANK,CONC=range(13); SETTS=16
+ROAD,SERVICE,KERB,FLAGS,TOWN,TARMAC,BRICK,GRAVEL,LAWN,ROUGH,SOIL,BANK,CONC=range(13); SETTS=16; MIXED=17
 MAINHW={'primary','secondary','trunk','tertiary','primary_link','trunk_link','secondary_link','tertiary_link'}
 CELL=250; TILE=12.5; Q=256
 def polys(g):
@@ -296,6 +296,10 @@ class Bake:
         paved=[(globals()[k],a,p) for k,a,p in((k,a,Polygon(o).buffer(0)) for k,a,o in GP.PAVED) if p.intersects(C)]
         foot=[(globals()[e[4]],p) for e,p in GP.along(GP.FOOT) if p.intersects(C)]
         for _,p in foot: ln(p.boundary.intersection(F))
+        foot+=[(globals()[e[6]],p.intersection(S.buffer(e[5]).difference(S.buffer(e[4])))) for e,p in GP.along([(*e[:5],float(e[5]),*e[6:]) for e in GP.TRACK]) if p.intersects(C)]
+        for _,p in foot[-len(GP.TRACK):]: ln(p)
+        res=[(globals()[k],p) for k,p in GP.reserve() if p.intersects(C)]
+        for _,p in res: ln(p.boundary.intersection(F)); [ln(Point(c['x'],c['y']).buffer(3.6,quad_segs=3).boundary.intersection(p)) for c in s.cross(cx,cy,8)]
         for _,p,_,_ in plots: ln(p)
         for _,_,p in paved: ln(p)
         over=[(globals()[k],a,f,p) for k,a,f,p in((k,a,f,Polygon(o).buffer(0)) for k,a,f,o in GP.OVER) if p.intersects(C)]
@@ -342,12 +346,19 @@ class Bake:
                 nm=sum(map(ord,s.links[i][1].get('name','x'))); tw=s.town_at(i)>.45
                 kind[f]=TOWN if tw else TARMAC if hsh(nm)<.42 and s.hw[i] not in MAINHW else FLAGS; tint[f]=int(hsh(nm,3)*255)
         for k,p in foot: kind[inside(p)&IF]=k
+        for k,p in res:                                      # reservations: paved only where a crossing leads over them
+            i=inside(p)&IF; kind[i]=k; xs=[Point(c['x'],c['y']).buffer(3.6) for c in s.cross(cx,cy,8)]
+            if k==ROUGH and xs: kind[i&inside(shapely.union_all(xs))]=FLAGS
         kind[inside(K)]=KERB; IS=inside(S); kind[IS]=ROAD; kind[IS&inside(SV)]=SERVICE
         if over:
             thru=S.difference(SV.buffer(.02)).buffer(-.3).buffer(.3); main=inside(thru); edge=inside(K)&inside(thru.buffer(.4))
             for k,a,f,p in over: i=inside(p)&~main&(True if f==1 else ~edge if f==0 else ~(IF&~IS)&~edge); kind[i]=k; ang[i]=a; tint[i]=128
         if ll:
             for f in np.where(IS)[0]: tint[f]=int(hsh(s.links[ll[q[f]]][0]*0+sum(map(ord,s.links[ll[q[f]]][1].get('name','x'))),5)*255)
+        tint[IS|(kind==KERB)]=np.clip(tint[IS|(kind==KERB)],1,255)       # 0 has a meaning in ground_shade.js: old dark kerb, brown surfacing
+        for L_,w_ in((GP.DARKKERB,kind==KERB),(GP.BROWN,kind==ROAD)):
+            for e,p in GP.along(L_):
+                if p.intersects(BB): tint[inside(p)&w_]=0
         dead=inside(W); 
         deckf=inside(R)&~dead
         M=s.mesh(faces,kind,ang,tint,dead,deckf,dr,x0,y0,C)
@@ -426,7 +437,7 @@ class Bake:
     def raster(s,faces,kind,dead,x0,y0):
         im=Image.new('L',(2000,2000),ROUGH); d=ImageDraw.Draw(im)          # drawn four times finer: outlines are a pixel fat, and kerbs must not swallow the gutter
         for i in np.argsort(-shapely.area(np.array(faces,object))):
-            f=faces[i]; k=20 if dead[i] else TARMAC if kind[i]==SETTS else int(kind[i]); d.polygon([((x-x0)*8-.5,(y-y0)*8-.5) for x,y in f.exterior.coords],fill=k)
+            f=faces[i]; k=20 if dead[i] else TARMAC if kind[i]==SETTS else TOWN if kind[i]==MIXED else int(kind[i]); d.polygon([((x-x0)*8-.5,(y-y0)*8-.5) for x,y in f.exterior.coords],fill=k)
         a=np.array(im,np.uint8)[2::4,2::4]
         j,i=np.nonzero(~np.isin(a,(ROAD,SERVICE))); px,py=x0+(i+.5)/2,y0+(j+.5)/2             # a cell whose centre is on the carriageway is carriageway, whatever the drawing made of it (it leaves out a row here and there, and wheels felt a kerb)
         for k in(SERVICE,ROAD):

@@ -28,15 +28,38 @@ class World:
             if not q.is_valid: q=q.buffer(0)
             w.spoly.append(q); w.sgrade.append(p[0]); w.sband.append(p[1])
         # the extract has no surface south of the river: give the synthetic links one
+        w.nsyn=[len(w.spoly)]
         for l in w.links.values():
             if w.tags[l[3]].get('synthetic'): w.spoly.append(LineString(xy(l[4])).buffer(4.6 if 'Bridge' in w.tags[l[3]]['name'] else 4.2)); w.sgrade.append(0); w.sband.append(0)
+        w.nsyn.append(len(w.spoly))
         # what photographs and surveys of the R68 add: parking bays, room round the refuges, the refuges themselves
         import net_kerbs; w.sv=net_kerbs.Survey(w.routes)
+        w.extra()
         for g in w.sv.strips: w.spoly.append(g); w.sgrade.append(0); w.sband.append(0)
         if fit: w.fit(); import net_width; net_width.apply(w)     # kerbs measured on the air photo
         for m in net_kerbs.MINIS:                                 # measured there, so it stands against the fitted streets
             for q in m['more']: w.spoly.append(Polygon(q).buffer(0)); w.sgrade.append(0); w.sband.append(0)
         w.stree=STRtree(w.spoly)
+    def extra(w):
+        """roads south of the river at Hampton Court (net_molesey.py); distances of the survey still count along the line of data/routes.json.gz"""
+        w.grass=[]
+        if not os.path.exists(os.path.join(ROOT,'data/net_extra.json.gz')): return
+        e=load('data/net_extra.json.gz'); k=len(w.tags); w.tags+=e['tags']
+        for i in e['drop']: g=w.links.pop(i)
+        for l in e['links']: w.links[l[0]]=[*l[:3],l[3]+k,*l[4:]]
+        w.spoly=w.spoly[:w.nsyn[0]]+w.spoly[w.nsyn[1]:]; w.sgrade=w.sgrade[:w.nsyn[0]]+w.sgrade[w.nsyn[1]:]; w.sband=w.sband[:w.nsyn[0]]+w.sband[w.nsyn[1]:]
+        w.grass=[Polygon(xy(g)).buffer(0) for g in e['grass']]; isl=shapely.union_all([g.buffer(.9) for g in w.grass])
+        for l in e['links']:
+            t=w.tags[w.links[l[0]][3]]
+            if t.get('service')!='parking_aisle': w.spoly.append(LineString(xy(l[4])).buffer(width(t)/2,quad_segs=4).difference(isl)); w.sgrade.append(0); w.sband.append(9)
+        for id,q in(('R68-in','start'),('R68-out','end')):
+            r=dict(w.routes[id]); n=e[q]; K=r['links']; P=r['line']
+            if q=='start':                                        # everything up to the end of the bridge is new
+                j=next(i for i,z in enumerate(K) if z[1]==-9000001)+1; m=next(i for i in range(0,len(P),2) if P[i]==-8128 and P[i+1]==-28717); m0=n['links'][-1][0]+LineString(np.array(w.links[144991][4]).reshape(-1,2)).length; dl=m0-K[j][0]
+                r['links']=n['links']+[[round(z[0]+dl),z[1]] for z in K[j:]]; r['line']=n['line']+P[m:]; a=LineString(xy(r['line'])); r['stops']=[[*z[:4],round(a.project(Point(z[2]/10,z[3]/10))*10) if i==0 else round(z[4]+dl)] for i,z in enumerate(r['stops'])]
+            else:
+                j=next(i for i,z in enumerate(K) if z[1]==215690); m=next(i for i in range(0,len(P),2) if P[i]==-8161 and P[i+1]==-28866); r['links']=K[:j]+[[K[j][0]+z[0],z[1]] for z in n['links']]; r['line']=P[:m]+n['line']; a=LineString(xy(r['line'])); z=r['stops'][-1]; r['stops']=r['stops'][:-1]+[[*z[:4],dm(min(a.length,K[j][0]/10+LineString(xy(n['line'])).project(Point(z[2]/10,z[3]/10))))]]
+            w.routes[id]=r
     def fit(w):
         """streets laid between the walls that line them: data/net_fit.json, made by net_fit.py"""
         p=os.path.join(ROOT,'data/net_fit.json')
@@ -76,8 +99,23 @@ class World:
                     for p in h:
                         if len(p)>9 and len(p[9])>=6 and p[0]<25:
                             q=Polygon(xy(p[9])); w._b.append(q if q.is_valid else q.buffer(0))
-            w.btree=STRtree(w._b)
+            w._b=set_back(w._b); w.btree=STRtree(w._b)
         return w._b
+def set_back(B):
+    """fronts the map has in the wrong place, moved as tools/buildings_data.py moves them (tools/survey/front_moves.json: wall = both ends of the front, by = metres the real wall stands further back)"""
+    f=os.path.join(ROOT,'tools/survey/front_moves.json')
+    if not os.path.exists(f): return B
+    B=list(B); T=STRtree(B)
+    for m in json.load(open(f)):
+        (ax,ay),(bx,by)=m['wall']; l=math.hypot(bx-ax,by-ay); ux,uy=(bx-ax)/l,(by-ay)/l; nx,ny=uy,-ux; d=m['by']; P=lambda t,o:(ax+ux*t+nx*o,ay+uy*t+ny*o); at=Point(m['at']); inn=Point(m['at'][0]-nx*.8,m['at'][1]-ny*.8); n=0
+        for k in T.query(at.buffer(.4)):
+            q=B[k]
+            if q.distance(at)>.4 or not q.contains(inn): continue
+            g=q.intersection(Polygon([P(-40,-d),P(l+40,-d),P(l+40,-90),P(-40,-90)])) if d>0 else q.union(Polygon([P(0,-.3),P(l,-.3),P(l,-d),P(0,-d)])).buffer(.03,join_style=2).buffer(-.03,join_style=2)
+            if g.geom_type=='MultiPolygon': g=max(g.geoms,key=lambda k:k.area)
+            if g.geom_type=='Polygon' and g.area>=.45*q.area: B[k]=g; n+=1
+        if not n: print('front not moved',m['at'])
+    return B
 class Plot:
     """top-down picture, y up"""
     def __init__(p,x0,y0,x1,y1,px=1600):

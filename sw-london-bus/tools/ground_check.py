@@ -1,4 +1,4 @@
-"""Drives a 5.9 m wheelbase along every driven line over the baked ground and lists where a wheel (1.2 m each side) leaves the carriageway.
+"""Drives a 5.6 m wheelbase along every driven line over the baked ground and lists where a wheel (1.2 m each side) leaves the carriageway.
 python3 tools/ground_check.py [route prefix]"""
 import gzip,json,os,sys
 import numpy as np
@@ -17,7 +17,7 @@ for k,d in D.items():
     p=np.array(d['line'],float).reshape(-1,2)/10; s=np.r_[0,np.cumsum(np.hypot(*np.diff(p,axis=0).T))]; at=lambda q:np.array([np.interp(q,s,p[:,0]),np.interp(q,s,p[:,1])])
     bad=[];n=0
     for q in np.arange(0,s[-1]-6,1.):
-        a,b=at(q),at(q+5.9); u=(b-a)/(np.hypot(*(b-a))or 1); v=np.array([-u[1],u[0]])*1.2; n+=1
+        a,b=at(q),at(q+5.6); u=(b-a)/(np.hypot(*(b-a))or 1); v=np.array([-u[1],u[0]])*1.2; n+=1
         w=[kind(*(c+g*v)) for c in(a,b) for g in(1,-1)]
         if max(w)>1 or min(w)<0: bad.append((q,w))
     runs=[]

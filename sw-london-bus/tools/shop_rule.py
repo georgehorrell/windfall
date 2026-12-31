@@ -14,35 +14,36 @@ def walls(o, street='', far=FAR):                              # walls that can 
     return g or f
 def on(o, street): return any(e.code >= 3 and e.l > 2.2 and e.kerb < FAR and same(e.street, street) for e in o.E)
 best = lambda f: max(f, key=lambda e: min(e.l, 14) - e.kerb * .3 + (2 if e.code == 4 else 0) - (3 if e.yard else 0))
+def spot(o): return getattr(o, 'q0', None) or o.q      # where the map has the house: a front set back or forward keeps its shops
 def fits(o): return not o.upper and not getattr(o, 'rear', False) and o.top > 2.6 and o.q.area > 18
 def decide(bodies, file, line, photo, old):
     """photo: {body: True or False}; old(o): the wall the old rule makes a shopfront, or None; line: the bus routes.  -> {body: (wall, how, [trades])}, {body: why not}, [points without a building]"""
-    B = [o for o in bodies if fits(o)]; T = STRtree([o.q for o in B]); P = json.load(gzip.open(file))['points']; hit = collections.defaultdict(list); lost = []; by = collections.Counter()
+    B = [o for o in bodies if fits(o)]; T = STRtree([spot(o) for o in B]); P = json.load(gzip.open(file))['points']; hit = collections.defaultdict(list); lost = []; by = collections.Counter()
     def inside(x, y, r):                                       # the building at a place; where parts are stacked or stepped, the one with a front
-        c = [(B[i].q.distance(Point(x, y)), not walls(B[i]), B[i].q.area, i) for i in T.query(Point(x, y).buffer(r))]; c = [k for k in c if k[0] < r]; return B[min(c)[3]] if c else None
+        c = [(spot(B[i]).distance(Point(x, y)), not walls(B[i]), B[i].q.area, i) for i in T.query(Point(x, y).buffer(r))]; c = [k for k in c if k[0] < r]; return B[min(c)[3]] if c else None
     for x, y, trade, sure, street, ax, ay, i in P:
         x, y = x / 10, y / 10; p = Point(x, y)
         if line.distance(p) > 75: continue
         o = how = None
         if ax or ay:
             o = inside(ax / 10, ay / 10, 1.5); how = 'address'
-            if o is not None and o.q.distance(p) > 25: o = None
+            if o is not None and spot(o).distance(p) > 25: o = None
         if o is None: o = inside(x, y, .05); how = 'inside'
         if o is not None and not (on(o, street) if street else walls(o)):      # a rear part, or its back is on another street: the front part of the same house, or the house touching it that stands on the street of the address
-            n = [B[j] for j in T.query(o.q.buffer(.4)) if B[j] is not o and (B[j].bid == o.bid or B[j].q.distance(p) < 6) and B[j].q.distance(o.q) < .4 and (on(B[j], street) if street else B[j].bid == o.bid and walls(B[j]))]
-            if n: o = min(n, key=lambda k: (k.q.distance(p), -best(walls(k, street)).l))
+            n = [B[j] for j in T.query(spot(o).buffer(.4)) if B[j] is not o and (B[j].bid == o.bid or spot(B[j]).distance(p) < 6) and spot(B[j]).distance(spot(o)) < .4 and (on(B[j], street) if street else B[j].bid == o.bid and walls(B[j]))]
+            if n: o = min(n, key=lambda k: (spot(k).distance(p), -best(walls(k, street)).l))
         if o is None:
             c = []
             for j in T.query(p.buffer(5)):
                 for e in walls(B[j], street):
                     if street and not same(e.street, street): continue
-                    d = seg(x, y, e.a, e.b)
+                    d = round(spot(B[j]).distance(p) if getattr(B[j], 'q0', None) else seg(x, y, e.a, e.b), 3)
                     if d < 5: c.append((d, j))
             if c: o = B[min(c)[1]]; how = 'nearest'
         if o is None: lost.append((x, y, trade, sure, i, 'no building')); continue
         if walls(o, street):                                   # a low shop built in front of the house: the shopfront is on that one
             e = best(walls(o, street)); r = LineString([(e.m[0] + e.n[0] * v, e.m[1] + e.n[1] * v) for v in (.3, max(e.kerb - 2, .4))])
-            n = [B[j] for j in T.query(r) if B[j] is not o and B[j].q.intersection(r).length > 1.5 and walls(B[j], street)]
+            n = [B[j] for j in T.query(r) if B[j] is not o and spot(B[j]).intersection(r).length > 1.5 and walls(B[j], street)]
             if n: o = min(n, key=lambda k: best(walls(k, street)).kerb); how = 'inside'
         if not walls(o, street): lost.append((x, y, trade, sure, i, 'no street wall within %d m' % FAR)); continue
         by[how] += 1; hit[id(o)].append((sure, trade, street, how, o))

@@ -2,11 +2,11 @@
 import * as THREE from 'three';
 import { Line, CELL, toCell, cellKey } from '../core/geo.js';
 const STONE = 13, BRICK = 14, CONC = 12, STEEL = 15, GRASS = 9;
-/* pts: deck centreline (m); e: centre to the inner face of the parapet; river bridges: from, to = where the water lies along pts, n arches, w water level */
+/* pts: deck centreline (m); e: centre to the inner face of the parapet; river bridges: from, to = where the water lies along pts, n arches, w water level; ends: where the parapets on the left and on the right stop short of the end of pts */
 const RIVER = [
   { name: 'Richmond Bridge', pts: [1561, 2990, 1611.5, 3038, 1651.4, 3074, 1664.7, 3086.7], e: 6.1, from: 14, to: 120, n: 5, water: 3.72, wall: STONE, trim: STONE, tint: 205, rail: 'balusters' },
   { name: 'Kingston Bridge', pts: [1396.2, -2094.2, 1418.1, -2093, 1539.8, -2109.7, 1546.1, -2110.1, 1569.2, -2109], e: 10.8, from: 52, to: 138, n: 5, water: 4.44, wall: STONE, trim: STONE, tint: 190, rail: 'balusters' },
-  { name: 'Hampton Court Bridge', pts: [-813, -2872, -818, -2889, -872, -3005, -877, -3018], e: 7.3, from: 18, to: 122, n: 3, water: 4.34, wall: BRICK, trim: STONE, tint: 150, rail: 'balusters' },
+  { name: 'Hampton Court Bridge', pts: [-812.2, -2872.3, -817.3, -2889.3, -871.3, -3005.3, -876.3, -3018.3], e: 9.4, ends: [128, 126], from: 18, to: 122, n: 3, water: 4.34, wall: BRICK, trim: STONE, tint: 150, rail: 'balusters' },
   { name: 'Kew Bridge', pts: [2972.1, 6470, 2973.4, 6317, 2977.5, 6163.2], e: 8, from: 66, to: 178, n: 3, water: 1.72, wall: STONE, trim: STONE, tint: 150, rail: 'solid' },
 ];
 /* road over railway or stream: brick parapets. sides: 1 left, -1 right, 0 both */
@@ -57,7 +57,8 @@ export function createBridges(ctx, material) {
   }
   function river(b, X0, Y0, lod) {
     const L = new Line(b.pts), m = Mesher(X0, Y0), e = b.e + .22, S = (b.to - b.from), pier = b.n > 3 ? 3.2 : 4.2, span = (S - pier * (b.n - 1)) / b.n, wb = b.water - 1.2;
-    for (const sg of [1, -1]) parapet(m, L, 0, L.length, sg * e, b.wall, b.trim, 1.02, b.tint, b.rail, !lod);
+    const end = sg => b.ends ? b.ends[sg > 0 ? 0 : 1] : L.length;
+    for (const sg of [1, -1]) parapet(m, L, 0, end(sg), sg * e, b.wall, b.trim, 1.02, b.tint, b.rail, !lod);
     const soffit = s => {                                               // height of the arch above s, or null inside a pier
       const t = s - b.from; if (t < 0 || t > S) return null; const k = Math.floor(t / (span + pier)), u = t - k * (span + pier); if (u >= span) return null;
       const top = deck(L, b.from + k * (span + pier) + span / 2, 0)[2] - 1.35, sp = b.water + .9, c = 2 * u / span - 1; return sp + (top - sp) * Math.sqrt(Math.max(0, 1 - c * c));
@@ -79,7 +80,7 @@ export function createBridges(ctx, material) {
       if (sg > 0) { m.quad(t, a, U(a), U(t), b.trim, b.tint); m.quad(c, t, U(t), U(c), b.trim, b.tint); m.quad(U(t), U(a), top, top, b.trim, b.tint); m.quad(U(c), U(t), top, top, b.trim, b.tint); }
       else { m.quad(a, t, U(t), U(a), b.trim, b.tint); m.quad(t, c, U(c), U(t), b.trim, b.tint); m.quad(U(a), U(t), top, top, b.trim, b.tint); m.quad(U(t), U(c), top, top, b.trim, b.tint); }
     }
-    for (const sg of [1, -1]) for (let s = 0; s < L.length - .1; s += 6) m.beam(at(s, sg * (e + .1)), at(Math.min(L.length, s + 6), sg * (e + .1)), .22, -.32, -.02, b.trim, b.tint + 15, false);             // string course
+    for (const sg of [1, -1]) for (let s = 0; s < end(sg) - .1; s += 6) m.beam(at(s, sg * (e + .1)), at(Math.min(end(sg), s + 6), sg * (e + .1)), .22, -.32, -.02, b.trim, b.tint + 15, false);             // string course
     return m.done();
   }
   function over(b, X0, Y0) {
