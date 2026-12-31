@@ -97,38 +97,45 @@ PLACES['0_7']=dict(clear=[[76.03, 1759.88, 0.5], [112.37, 1778.91, 0.5], [120.52
  ["rack", 83.05, 1773.9, -2.43, {"bays": 0}],
  ["rack", 84.0, 1772.75, -2.43, {"bays": 0}]])
 # Hill Street, Richmond: bollards where three dash-camera pictures of 2025 show them, .45 m behind the kerb; no lamp columns there; bin, plant tubs, two pavement signs (Mapillary 2813528755438357, 530838898097250, 370473401051879, alexanderar; good to .5 m along the street, a third of them to 1.5 m)
-PLACES['6_12']=dict(clear=[[1699,3171,18],[1690,3196,14],[1685,3209,9.5]],keep=['signal','signalped','nameplate','bench','cyclestand','sign','parksign','speed','cabinet','postbox','phone','bin'],items=[["cabinet", 1684.3, 3202.8, 0.42, {"size": 1}],["bench", 1684.1, 3200.5, 0.42, {}],["bin", 1682.4, 3206.9, 0.42, {}],["planter", 1678.4, 3212.7, 0.43, {}],["planter", 1677.4, 3214.9, 0.45, {}],
+PLACES['6_12']=dict(clear=[[1699, 3171, 18], [1690, 3196, 14], [1685, 3209, 9.5]],keep=["signal", "signalped", "nameplate", "bench", "cyclestand", "sign", "parksign", "speed", "cabinet", "postbox", "phone", "bin"],items=[["cabinet", 1685.06, 3203.14, 0.42, {"size": 1}],
+ ["bench", 1684.47, 3200.67, 0.42, {}],
+ ["bin", 1683.07, 3207.2, 0.42, {}],
+ ["planter", 1678.59, 3212.79, 0.43, {}],
+ ["planter", 1677.56, 3214.97, 0.45, {}],
  ["bollard", 1706.77, 3154.45, 0.43, {"style": "heritage"}],
- ["bollard", 1702.28, 3166.04, 0.43, {"style": "heritage"}],
- ["bollard", 1701.07, 3168.53, 0.43, {"style": "heritage"}],
- ["bollard", 1700.28, 3170.12, 0.43, {"style": "heritage"}],
- ["bollard", 1698.38, 3174.27, 0.43, {"style": "heritage"}],
- ["bollard", 1695.27, 3181.08, 0.43, {"style": "heritage"}],
- ["bollard", 1692.8, 3186.49, 0.43, {"style": "heritage"}],
- ["bollard", 1689.66, 3193.45, 0.43, {"style": "heritage"}],
- ["bollard", 1687.46, 3198.34, 0.43, {"style": "heritage"}],
- ["bollard", 1685.9, 3201.76, 0.43, {"style": "heritage"}],
- ["bollard", 1684.21, 3205.47, 0.43, {"style": "heritage"}],
- ["bollard", 1682.05, 3210.23, 0.43, {"style": "heritage"}],
- ["bollard", 1699.78, 3189.74, -2.72, {"style": "heritage"}],
- ["bollard", 1697.22, 3195.34, -2.72, {"style": "heritage"}],
- ["bollard", 1695.1, 3200.15, -2.72, {"style": "heritage"}],
- ["bollard", 1692.72, 3205.37, -2.72, {"style": "heritage"}],
- ["bollard", 1691.32, 3208.44, -2.72, {"style": "heritage"}],
- ["bollard", 1688.61, 3214.45, -2.72, {"style": "heritage"}],
- ["bin", 1680.0, 3214.0, 0.43, {}],
- ["planter", 1701.56, 3190.77, -2.72, {}],
- ["planter", 1701.96, 3189.91, -2.72, {}],
- ["planter", 1702.35, 3189.05, -2.72, {}],
- ["planter", 1702.75, 3188.18, -2.72, {}],
- ["planter", 1703.14, 3187.32, -2.72, {}],
- ["aboard", 1699.62, 3194.29, -1.14, {"bays": 1}],
- ["aboard", 1697.67, 3198.56, -1.14, {"bays": 0}]])
+ ["bollard", 1702.5, 3166.14, 0.43, {"style": "heritage"}],
+ ["bollard", 1701.31, 3168.65, 0.43, {"style": "heritage"}],
+ ["bollard", 1700.56, 3170.25, 0.43, {"style": "heritage"}],
+ ["bollard", 1698.92, 3174.53, 0.43, {"style": "heritage"}],
+ ["bollard", 1696.22, 3181.51, 0.43, {"style": "heritage"}],
+ ["bollard", 1693.92, 3186.99, 0.43, {"style": "heritage"}],
+ ["bollard", 1690.79, 3193.96, 0.43, {"style": "heritage"}],
+ ["bollard", 1688.58, 3198.85, 0.43, {"style": "heritage"}],
+ ["bollard", 1686.98, 3202.25, 0.43, {"style": "heritage"}],
+ ["bollard", 1685.2, 3205.92, 0.43, {"style": "heritage"}],
+ ["bollard", 1682.86, 3210.6, 0.43, {"style": "heritage"}],
+ ["bollard", 1700.77, 3190.18, -2.72, {"style": "heritage"}],
+ ["bollard", 1698.21, 3195.78, -2.72, {"style": "heritage"}],
+ ["bollard", 1696.09, 3200.6, -2.72, {"style": "heritage"}],
+ ["bollard", 1693.67, 3205.8, -2.72, {"style": "heritage"}],
+ ["bollard", 1692.22, 3208.85, -2.72, {"style": "heritage"}],
+ ["bollard", 1689.32, 3214.78, -2.72, {"style": "heritage"}],
+ ["bin", 1680.6, 3214.28, 0.43, {}],
+ ["planter", 1701.94, 3190.94, -2.72, {}],
+ ["planter", 1702.33, 3190.08, -2.72, {}],
+ ["planter", 1702.72, 3189.22, -2.72, {}],
+ ["planter", 1703.12, 3188.35, -2.72, {}],
+ ["planter", 1703.51, 3187.49, -2.72, {}],
+ ["aboard", 1700.11, 3194.51, -1.14, {"bays": 1}],
+ ["aboard", 1698.16, 3198.78, -1.14, {"bays": 0}]])
 # Lower Richmond Road, south side by the parade: three black bollards and a bench (Mapillary 1915066322576294, 2025; good to a metre)
 PLACES['14_17']=dict(clear=[],keep=[],items=[["bollard",3631.9,4311.0,0,{"style":"heritage"}],["bollard",3633.9,4311.5,0,{"style":"heritage"}],["bollard",3635.5,4312.0,0,{"style":"heritage"}],["bench",3640.0,4313.1,1.75,{}]])
 # George Street, Richmond: litter bins, photographs of 2021, good to two metres
 PLACES['6_13']=dict(clear=[],keep=[],items=[["bin", 1713.6, 3347.5, 2.24, {}]])
 PLACES['7_13']=dict(clear=[],keep=[],items=[["bin", 1781.8, 3414.2, -0.91, {}],["bin", 1813.9, 3428.6, 2.26, {}]])
+# Hampton Court Road, left side: cabinet and wheelie bins by the front walls (dash camera July 2026 at 913, 945, 963 and 992; good to a metre)
+PLACES['-5_-10']=dict(clear=[],keep=[],items=[["cabinet", -1199.73, -2444.69, 1.03, {"size": 2}], ["wheelie", -1197.57, -2445.97, 1.04, {"n": 1, "cols": ["black"]}], ["wheelie", -1192.92, -2448.61, 1.07, {"n": 1, "cols": ["blue"]}], ["wheelie", -1185.72, -2452.5, 1.07, {"n": 1, "cols": ["green"]}], ["wheelie", -1234.35, -2417.81, 0.89, {"n": 1, "cols": ["blue"]}], ["wheelie", -1236.61, -2415.85, 0.89, {"n": 2, "cols": ["green", "green"]}], ["wheelie", -1240.95, -2412.1, 0.87, {"n": 1, "cols": ["green"]}], ["wheelie", -1248.96, -2405.21, 0.89, {"n": 1, "cols": ["black"]}]])
+PLACES['-6_-10']=dict(clear=[],keep=[],items=[["wheelie", -1270.36, -2386.99, 0.89, {"n": 2, "cols": ["green", "green"]}], ["wheelie", -1272.37, -2385.29, 0.87, {"n": 1, "cols": ["blue"]}], ["wheelie", -1281.06, -2377.97, 0.89, {"n": 2, "cols": ["green", "blue"]}], ["wheelie", -1288.25, -2371.9, 0.89, {"n": 1, "cols": ["green"]}]])
 if __name__=='__main__':
     p=os.path.join(ROOT,'game/assets/furniture/places.json.gz')
     with open(p,'wb') as f: f.write(gzip.compress(json.dumps(PLACES,separators=(',',':')).encode(),9,mtime=0))

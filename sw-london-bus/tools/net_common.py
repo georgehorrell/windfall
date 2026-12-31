@@ -99,7 +99,7 @@ class World:
                     for p in h:
                         if len(p)>9 and len(p[9])>=6 and p[0]<25:
                             q=Polygon(xy(p[9])); w._b.append(q if q.is_valid else q.buffer(0))
-            w._b=set_back(w._b); w.btree=STRtree(w._b)
+            w._b0=w._b; w._b=set_back(w._b); w.btree=STRtree(w._b)
         return w._b
 def set_back(B):
     """fronts the map has in the wrong place, moved as tools/buildings_data.py moves them (tools/survey/front_moves.json: wall = both ends of the front, by = metres the real wall stands further back)"""

@@ -70,7 +70,8 @@ def ease(S):
 _j=os.path.join(ROOT,'tools/ground_joins.json'); JOINS=json.load(open(_j)) if os.path.exists(_j) else []; STATJ=[]
 class Bake:
     def __init__(s):
-        w=s.w=World(); w.buildings(); s.B=list(w._b); f=os.path.join(ROOT,'tools/survey/lidar_barnes.json.gz')
+        w=s.w=World(); w.buildings(); s.B=list(w._b); s.B0=w._b0; s.bt0=STRtree(s.B0)      # B0: before fronts were set back, or a shopping street stops being one
+        f=os.path.join(ROOT,'tools/survey/lidar_barnes.json.gz')
         if os.path.exists(f): s.B+=[g for g in(Polygon(xy(b['parts'][0][9])).buffer(0) for b in json.load(gzip.open(f))['missing']) if not g.is_empty]        # Barnes, which the building source leaves out
         f=os.path.join(ROOT,'tools/survey/lidar_gaps.json.gz')
         if os.path.exists(f): s.B+=[g for g in(Polygon(xy(b['parts'][0][9])).buffer(0) for b in json.load(gzip.open(f))['missing']) if not g.is_empty]        # houses in neither map, traced from the laser heights
@@ -164,7 +165,7 @@ class Bake:
             _,t,g,*_=s.links[i]; w=width(t)/2; n=hit=0
             if s.hw[i] in MAINHW or s.hw[i] in('pedestrian','unclassified','residential'):
                 for u in np.arange(6,max(7,g.length),12):
-                    p=g.interpolate(u); n+=1; k=s.bt.query(p.buffer(w+4.6)); c=[s.B[a] for a in k if s.B[a].area>45 and s.B[a].distance(p)<w+4.6]; hit+=len(c)>=1 and sum(x.area for x in c)>90
+                    p=g.interpolate(u); n+=1; k=s.bt0.query(p.buffer(w+4.6)); c=[s.B0[a] for a in k if s.B0[a].area>45 and s.B0[a].distance(p)<w+4.6]; hit+=len(c)>=1 and sum(x.area for x in c)>90
             s.town[i]=hit/max(n,1)
         return s.town[i]
     def town_at(s,i):

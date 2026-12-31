@@ -1,4 +1,4 @@
-"""python3 tools/net_width_step.py OLD_TABLE x y radius : a change of tools/net_width_data.py carried into a finished net, without running net_width.py again.
+"""python3 tools/net_width_step.py OLD_TABLE x y radius [33] : a change of tools/net_width_data.py carried into a finished net, without running net_width.py again.
 OLD_TABLE is the file as it was when the net was made. Everything within the circle moves by the difference between the two tables; net_beside.py, nature_stops.py and ground_bake.py follow."""
 import json,gzip,glob,math,os,sys,importlib.util
 import numpy as np
@@ -6,7 +6,7 @@ from shapely.geometry import LineString
 import net_width as W
 ROOT=W.ROOT; old,X0,Y0,R=sys.argv[1],*map(float,sys.argv[2:5])
 def table(f): s=importlib.util.spec_from_file_location('t',f); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
-new=W.M; W.M=table(old); A=W.Shift(); W.M=new; B=W.Shift(); ra,rb=A.R[0],B.R[0]      # R68 stretches only
+new=W.M; W.M=table(old); A=W.Shift(); W.M=new; B=W.Shift(); REF=1 if '33' in sys.argv[5:] else 0; ra,rb=A.R[REF],B.R[REF]      # the R68's rows, or with a last argument 33 the 33's
 CH=np.zeros(ra.n,bool)      # where the two tables differ at all
 for u,v in((ra.d,rb.d),(ra.a[None],rb.a[None]),(ra.b[None],rb.b[None])): CH|=(np.abs(u-v)>1e-4).any(0)
 CH=np.convolve(CH,np.ones(3),'same')>0; from shapely.geometry import MultiLineString; import shapely; _i=np.where(np.diff(np.r_[0,CH.astype(int),0]))[0]; NEAR=shapely.union_all([LineString(ra.P[a:max(b,a+2)]) for a,b in zip(_i[::2],_i[1::2])]).buffer(15); shapely.prepare(NEAR)
