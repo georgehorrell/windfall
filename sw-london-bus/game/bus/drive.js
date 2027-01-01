@@ -12,7 +12,7 @@ import { RightTurn } from './drive_turn.js';
 import { clamp, damp, wrapAngle, lerp } from '../core/geo.js';
 import { Sim, isTall, overlap, lockAt, smooth, H, MPH, DMAX, G } from './drive_sim.js';
 import { createImpact } from './drive_impact.js';
-import { Track, wantSpeed, pedals, isPerson, firm, atRed, atLine } from './drive_path.js';
+import { Track, wantSpeed, pedals, isPerson, firm, atRed, atLine, inRow } from './drive_path.js';
 
 export async function create(ctx) {
   const b = ctx.state.bus, model = () => ctx.mods.bus, sim = new Sim({ ...model()?.dims, mirrorX: model()?.anchors?.mirrorL?.[0] }), D = sim.dims, FRONT = D.wheelbase / 2 + D.frontOverhang, DOOR = D.wheelbase / 2 + D.frontOverhang * .55, MID = (D.frontOverhang - D.rearOverhang) / 2;
@@ -39,7 +39,7 @@ export async function create(ctx) {
     const r = ctx.data.routes[e.route] || route; if (!route || r !== route || !track) { route = r; track = new Track(r, D); track.surf = surf; track.islands = islands; track.net = () => ctx.mods.net; }
     sim.place(b.x, b.y, b.h, b.z); sim.z = surf(b.x, b.y).z; sim.wt = null; sim.sampled = false;
     Object.assign(track, { dock: null, dockW: 0, user: 0, d1: 0, d2: 0, avoid: [], seen: [], waits: still, over: null, overAt: -99 }); lastS = b.s = e.s; b.off = 0; b.v = 0; b.ind = 0;
-    b.holdS = null; turning?.clear(); intoT = -9; if (!putting) { hereS = -999; hereT = hereN = jamT = idleT = 0; jamLim = 25; idleLim = 8; soft = false; graceS = graceI = waitS = -99; } way = null; hd = stick = acc = kerbDv = stuckT = offT = dwellT = pressT = 0; b.pressed = 0; b.queueing = false; touchWas = block = null; sig = null; noHint = false; b.deadEnd = false; endT = endSay = 0; if (b.offroute) { b.offroute = false; ctx.emit('offroute', { on: false }); } still.clear(); touched.clear(); waved.clear(); waitT = 0; doorWant = kneelWant = 0; auto.served = -1; setRev(false); impact.reset(); holdDoors = 0;
+    b.holdS = null; turning?.clear(); intoT = -9; if (!putting) { hereS = -999; hereT = hereN = jamT = idleT = 0; jamLim = 25; idleLim = 8; patI = 0; patT = -99; soft = false; graceS = graceI = waitS = -99; } way = null; hd = stick = acc = kerbDv = stuckT = offT = dwellT = pressT = 0; b.pressed = 0; b.queueing = false; touchWas = block = null; sig = null; noHint = false; b.deadEnd = false; endT = endSay = 0; if (b.offroute) { b.offroute = false; ctx.emit('offroute', { on: false }); } still.clear(); touched.clear(); waved.clear(); waitT = 0; doorWant = kneelWant = 0; auto.served = -1; setRev(false); impact.reset(); holdDoors = 0;
     for (const st of stops()) if (st.s < e.s + 1) auto.served = st.i;
     for (let i = 0; i < 90; i++) sim.step({ delta: 0, throttle: 0, brake: 1, lock: true }, surf, false); sim.hand = ctx.phase === 'drive' && !auto.on; sim.air = 9.6; prev = snap(); write(1); cams && cams.cut();
   }
@@ -109,7 +109,7 @@ export async function create(ctx) {
   ctx.on('phase', () => { hornBtn = bDown = false; });
 
   // ---- lane help. w -> 1: the helper steers. It yields to the stick unless the player is turning the same way as the road.
-  let intoWho = null, intoT = -9, turning = null, putting = false, hereS = -999, hereT = 0, hereN = 0, graceS = -99, graceI = -99, graceN = 0, jamWho = null, soft = false, jamLim = 25, idleLim = 8, risk = 0, guard = 0, firmT = 0, idleT = 0, heldFor = 0, heldT = -9, faceT = 0, wayS = -99, waitS = -99, folkT = 0, freeT = 0, roundT = -9;
+  let intoWho = null, intoT = -9, turning = null, putting = false, hereS = -999, hereT = 0, hereN = 0, graceS = -99, graceI = -99, graceN = 0, jamWho = null, soft = false, jamLim = 25, idleLim = 8, patI = 0, patT = -99, risk = 0, guard = 0, firmT = 0, idleT = 0, heldFor = 0, heldT = -9, faceT = 0, wayS = -99, waitS = -99, folkT = 0, freeT = 0, roundT = -9;
   function steerFor(ax, dt) {
     const lock = lockAt(sim.v, D.wheelbase); stick = damp(stick, ax, 14, dt); const m = Math.abs(stick), ps = Math.sign(stick) * lock * (.6 * m + .4 * m * m);
     if (!help || !track || b.reversing || Math.abs(b.off) > 9) { b.help = 0; return ps; }
@@ -126,7 +126,7 @@ export async function create(ctx) {
     b.help = w; return lerp(ps, h, w);
   }
   function plan(dt) {                                                // 20 Hz
-    if (!track) return; const a = track.own = sim.own = autoOn(); track.thumb = !a && !!ctx.mods.input?.axes?.touch && !b.reversing; let next = null; for (const st of stops()) if (st.s - DOOR > b.s - 5 && st.i > auto.served) { next = st; break; }
+    if (!track) return; const a = track.own = sim.own = autoOn(); track.vel = sim.v; track.thumb = !a && !!ctx.mods.input?.axes?.touch && !b.reversing; let next = null; for (const st of stops()) if (st.s - DOOR > b.s - 5 && st.i > auto.served) { next = st; break; }
     let docked = false;
     if (next) {
       const d = next.s - DOOR - b.s, slow = sim.v < Math.max(3.2, b.limit * MPH * .62) && (sim.brk > .06 || sim.v < 4) || b.ind === 1, on = a ? auto.stops && d < 60 : d < 50 && d > -9 && slow && (track.dockW > .3 || Math.abs(b.off) < 3.5);
@@ -171,10 +171,21 @@ export async function create(ctx) {
     for (const a of [0, .1, -.1, .2, -.2, .32, -.32, .45, -.45, .58, -.58]) for (const l of [1.5, 3, 4.5, 6]) if (good(a, l, 0)) return { id: who.o.id ?? who.o, a, l, d: 0, who, t: ctx.time };
     return null;
   }
+  /* Turning right we keep out to the left, for the cars that wait in the middle of the lane coming the other way. Where one that turns into the same road stands or comes to a stop on that very side, we would put the nose in front of it and both would wait: then along the line itself, if that is clear. trim: 0 = as far out as usual, 1 = not at all */
+  function lessOut(dt) {
+    let to = 0; const s = b.s, L = route.drive, k0 = track.trim || 0; if (track.seen?.length && !track.over && !track.avoid.length) {
+      let out = false; for (let d = 0; d <= 18 && !out; d += 3) out = track.curv(s + d) < -.035; if (out) { const l = track.seen.filter(e => !e.person && !e.post && !e.fixed && !e.o.parked && Math.abs(e.o.v || 0) < 3.5 && Math.hypot(e.o.x - sim.x, e.o.y - sim.y) < 22 && Math.cos(e.o.h - sim.h) < .3);
+        if (l.length) { const hits = (k, m) => { track.trim = k; for (let d = .5; d <= 16; d += 1.5) { const at = Math.min(s + d, L.length), p = L.at(at), n = L.smoothHeading(at, 2), h = n - track.curv(at) * D.wheelbase / 2, o = track.shift(at) + (b.off - track.shift(s)) * Math.max(0, 1 - d / 8), me = { x: p.x - Math.sin(n) * o + Math.cos(h) * MID, y: p.y + Math.cos(n) * o + Math.sin(h) * MID, h, len: D.length, wid: D.width + 2 * m };
+            for (const e of l) { const T = Math.min(1.5, d / Math.max(1.5, sim.v)) * (e.o.v || 0), f = { ...e.o, x: e.o.x + Math.cos(e.o.h) * T, y: e.o.y + Math.sin(e.o.h) * T, len: e.o.len || 1, wid: e.o.wid || 1 }; if (overlap(me, f)) return true; } } return false; };
+          if (hits(0, k0 > 0 ? .7 : .45) && !hits(1, .25)) to = 1; track.trim = k0; } } }
+    track.trim = clamp(k0 + clamp(to - k0, -.5 * dt, .9 * dt), 0, 1); }
   function autopilot(next, dt) {
+    lessOut(dt);
     const s = b.s, N = ctx.mods.net, end = auto.target ?? route.drive.length - FRONT - 1, to = next && auto.stops && next.s - DOOR < end ? next.s - DOOR : null, at = Math.min((to ?? 1e9) - 1, end), lim = []; for (const [a, m] of route.limits) if (a > s && a < s + 70) lim.push([a - s, m]);
     const cr = N && N.nextCrossing ? N.nextCrossing(route.id, s + FRONT - 1) : null, cd = cr ? cr.dist !== undefined ? cr.dist + FRONT - 1 : cr.s - s : 0;
     want = wantSpeed(track, sim, s, { off: b.off, limit: b.limit, cruise: auto.cruise, limits: lim, stopAt: at, signal: sig && !sig.over && sig.dec && !sig.dec.go ? { dist: sig.s - s, gap: sig.dec.gap, A: sig.dec.A, B: sig.dec.B } : null, crossing: cr && (cr.crossing ?? cr).busy && (cr.crossing ?? cr).kind !== 'signal' && cd > FRONT && cd < 60 ? cd : null, surf, ignore: o => (waved.get(o.id ?? o) || 0) > ctx.time });
+    // a vehicle the story has just let go, and it has the right of way for the moment (traffic.js hands it out, and takes it back after 8 s without movement): stand back and don't start to pass, and stay put while it swings by. Once we are beside it ourselves we go on
+    const its = track.seen?.find(e => e.o.turnOf === 'it' && e.s < s + 45 && (e.s - e.hs > s + FRONT - .5 || sim.v < 1 && Math.abs(e.o.v || 0) > .3 && e.s + e.hs > s - 1 && Math.abs(e.off - b.off) < 5)); if (its) { const d = its.s - its.hs - s - FRONT - 5, v = d < .3 ? 0 : Math.sqrt(2.2 * d); way = null; if (v < want.v) want = { v, why: 'blocked', who: its, a: Math.min(want.a, -firm(sim.v, 0, Math.max(.5, d))) }; }
     if (b.holdS != null) { const d = b.holdS - s - FRONT, v = d < .25 ? 0 : Math.max(.4, Math.sqrt(2.3 * Math.max(0, d - .2))); if (v < want.v) want = { v, why: 'turn', who: null, a: Math.min(want.a, -firm(sim.v, 0, Math.max(.3, d))) }; }      // turning right: the ones coming the other way first
     // steering back in after a pass, and the mirror would still meet a post: stand
     if (a0Over() && sim.v > .05) { const X = D.mirrorX, w = D.mirrorWidth / 2; for (const e of track.seen) if (e.post && isTall(e.o) && e.off > 0 && e.s > s - 2 && e.s < s + X + 7) { let hitAt = 0; const cv = Math.tan(sim.delta) / D.wheelbase; for (let d = .3; d < 5 && !hitAt; d += .3) { const h = sim.h + cv * d, x = sim.x + Math.cos(sim.h + cv * d / 2) * d + Math.cos(h) * X - Math.sin(h) * w, y = sim.y + Math.sin(sim.h + cv * d / 2) * d + Math.sin(h) * X + Math.cos(h) * w; if (Math.hypot(x - e.o.x, y - e.o.y) < .28 + (e.o.wid || .2) / 2) hitAt = d; } if (hitAt) { const v = Math.sqrt(2.4 * Math.max(0, hitAt - .9)); if (v < want.v) want = { v, why: 'post', who: e, a: Math.min(want.a, -firm(sim.v, 0, Math.max(.2, hitAt - .5))) }; } } }
@@ -214,21 +225,23 @@ export async function create(ctx) {
     const scene = q => q && /^s\d/.test(String(q.o.id ?? '')), letGo = q => !!q.o.lane && !q.o.hold && (q.o.still || 0) >= 10 && !(q.o.rev > 0), told = scene(wh) && !letGo(wh);      // letGo: the story has let it go, it is ordinary traffic again, and it has stood for ten seconds without backing away from us
          // part of a story (a swan, deer, a stuck bus): they take up to a minute and end by themselves, so wait and do not go round
     // both stand and wait for each other: after two and a half seconds we go round, if there is room; if not we stay, and it is for them to move
-    if (sim.v < .15 && wh && !wh.person && !wh.post && wh.still && !wh.o.parked && !told && !inLine && !waits && /^(blocked|squeeze|oncoming)$/.test(want.why)) { faceT += dt; if (faceT > 2.5) { faceT = 1.7; if (!way && !bikeBy() && Math.abs(s - wayS) > 2) way = wayPast(wh); } } else if (sim.v > .4) faceT = 0;
+    if (sim.v < .15 && wh && !wh.person && !wh.post && wh.still && !wh.o.parked && !told && !inLine && !waits && !its && /^(blocked|squeeze|oncoming)$/.test(want.why)) { faceT += dt; if (faceT > 2.5) { faceT = 1.7; if (!way && !bikeBy() && Math.abs(s - wayS) > 2) way = wayPast(wh); } } else if (sim.v > .4) faceT = 0;
     if (way && (bikeBy() || waits)) way = null;      // that path keeps clear of the car, not of the cyclist
     if (way) { way.d += Math.abs(sim.v) * dt; way.still = sim.v < .1 ? (way.still || 0) + dt : 0; if (way.still > 4) wayS = s; if (way.still > 4 || way.d > 2 * way.l + 6 || ctx.time - way.t > 40 || dwellT > 0 || !wayPast(way.who, way)) way = null; }
     if (way && (!want.who || (way.folk || !want.who.person) && Math.abs(want.who.o.v || 0) < .5) && (way.folk && want.why === 'person' || /^(blocked|squeeze|oncoming|follow|limit|bend)$/.test(want.why))) { if (sim.v > .1) jamT = idleT = 0; else jamT += dt; want = { v: .6, why: 'squeeze', who: way.who, a: -1.2 }; auto.why = 'squeeze'; }
     if (sim.v > .4) jamT = 0; else if ((want.why === 'blocked' || want.why === 'oncoming') && !(sig && !sig.over && sig.state !== 'g' && sig.s - s < 70 && (inLine || !wh || waits))) jamT += dt;   // a red light ahead stops the clock for a queue, it does not reset it
     /* a story stands in the road: it ends by itself, so nobody gives up on it. After 90 s of standing it is ended: the animal walks off, the vehicle drives on */
+    if (its && sim.v < .4) jamT = idleT = 0;      // its turn: none of our time
     const story = ctx.mods.script?.scene, held = story && story.s > s - 8 && story.s < s + 60; if (!held) sceneT = 0; else if (sim.v < .4) { jamT = idleT = 0; if (!(sig && !sig.over && sig.state !== 'g' && sig.s < story.s)) sceneT += dt; if (sceneT > 90) { sceneT = 0; story.end(); } }
     const ahead = track.seen?.find(e => e.s > s && e.s < s + 14 && Math.abs(e.off - track.shift(e.s)) < e.ho + D.width / 2), queue = ahead && !ahead.fixed && !ahead.o.parked && !ahead.post && ahead.o.hit && ahead.s - ahead.hs - s > FRONT + .5 && (inLine || !wh);      // right against our nose is no queue
     const wr = !(wh && !wh.post) && ctx.time - intoT < .3 ? intoWho : wh, along = wr && !wr.post && wr.o.hit && wr.s - wr.hs > s + FRONT && Math.cos(wr.o.h - route.drive.smoothHeading(wr.s)) > .85 && Math.abs(wr.off - track.shift(wr.s)) < 1.9 + wr.ho, red = (along || wr && !wr.post && !wr.person && wr.o.hit && wr.o.lane && wr.s > s) && atRed(wr.o), line = along && !red && atLine(wr.o);      // in front of us, going our way, waiting at a light or for a gap: that takes as long as it takes, up to a point
     if (queue && inLine && ahead.v > .3) jamT = 0;      // the one in front sets off
-    const most = red ? 150 : queue ? 100 : line || scene(wh) && !told ? 60 : 25; if (most < jamLim && Math.abs(s - graceS) > 3) { if (jamT > most - 8) { jamT = most - 8; graceS = s; } } jamLim = most; soft = red || line; jamWho = wh?.o;      // the queue has just dissolved: give it a moment, once in each place, do not count its time against what comes after
+    const row = !red && along && inRow(wr.o), calm = red ? 150 : queue || row ? 100 : 0; if (calm && calm >= patI) { patI = calm; patT = ctx.time; } else if (ctx.time - patT > 10) patI = 0;      // someone who only drives past between us does not end the patience with the queue
+    const most = Math.max(patI, calm || (line || scene(wh) && !told ? 60 : 25)); if (most < jamLim && Math.abs(s - graceS) > 3) { if (jamT > most - 8) { jamT = most - 8; graceS = s; } } jamLim = most; soft = red || line; jamWho = wh?.o;      // the queue has just dissolved: give it a moment, once in each place, do not count its time against what comes after
     if (track.holds && sim.v < .4 && (track.heldT || 0) < 150) jamT = idleT = 0;      // waiting for a gap to get round somebody on a bicycle
     if (jamT > most) { jamT = 0; recS = s; recover(); return { throttle: 0, brake: .5 }; }
     // meaning to go and not going, with nothing to wait for: against a wall, or wedged. Past it, then
-    if (sim.v > .5 || dwellT > 0) idleT = 0; else if (sim.v < .2 && !(to !== null && to - s < 1) && /^(limit|bend|stop|squeeze)$/.test(want.why)) idleT += dt; const idle = red || waits ? 150 : ctx.time - heldT < 1 ? line ? 60 : 30 : 8; if (atLight) idleT = 0; const grace = idleLim === 150 ? 28 : 5; if (Math.abs(s - graceI) > 3) graceN = 0; if (idle < idleLim && idleT > idle - grace && graceN < 3) { idleT = Math.max(0, idle - grace); graceI = s; graceN++; } if (idle >= 30 && wr && !wr.post && Math.abs(wr.o.v || 0) > .3) idleT = Math.min(idleT, idle - 6);      // it moves: see where it goes
+    if (sim.v > .5 || dwellT > 0) idleT = 0; else if (sim.v < .2 && !(to !== null && to - s < 1) && /^(limit|bend|stop|squeeze)$/.test(want.why)) idleT += dt; const idle = red || waits ? 150 : Math.max(row ? 100 : 0, ctx.time - patT < 10 && (red || row || wr && !wr.post) ? patI : 0, ctx.time - heldT < 1 ? line ? 60 : 30 : 8); if (atLight) idleT = 0; const grace = idleLim === 150 ? 28 : 5; if (Math.abs(s - graceI) > 3) graceN = 0; if (idle < idleLim && idleT > idle - grace && graceN < 3) { idleT = Math.max(0, idle - grace); graceI = s; graceN++; } if (idle >= 30 && wr && !wr.post && Math.abs(wr.o.v || 0) > .3) idleT = Math.min(idleT, idle - 6);      // it moves: see where it goes
     idleLim = idle; if (idleT > idle) {      // a car that only waits will move on by itself
       idleT = 0; stuckT = Math.max(stuckT, 1); block ||= { kind: 'wall' }; recS = s; recover(); return { throttle: 0, brake: .5 }; }
     if (dwellT > 0) { const R = ctx.mods.people?.riders; if (dwellT < 2.2 && dwellT > 1.9 && (holdDoors < 20 && R && (R.job && (R.job.now || R.job.list.length) || R.off?.length) || holdDoors < 75 && auto.hold && auto.hold())) { holdDoors += dt; return { throttle: 0, brake: .5 }; } dwellT -= dt; if (dwellT < 1.9) setDoors(false); if (dwellT < 1.2) b.ind = -1; return { throttle: 0, brake: .5 }; }
@@ -243,8 +256,9 @@ export async function create(ctx) {
     for (let d = .1; d <= far; d += .1) { lk += clamp(track.d1 - lk, -.05, .05); const e = .1 * Math.tan(lk) / wb; x += Math.cos(h + e / 2) * .1; y += Math.sin(h + e / 2) * .1; h += e; const me = at(x, y, h); const o = free.find(o => overlap(me, o)); if (o) { intoWho = L.find(e => e.o.id === o.id) || null; intoT = ctx.time; if (intoWho && !intoWho.o.parked) heldT = ctx.time; return true; } } return false; };
   const bikeBy = () => !!track.holds || track.avoid.some(a => a.bike && a.a > b.s + FRONT - .5 && a.a < b.s + 20);      // about to go round somebody with a bicycle, or waiting to; once level with them it is no longer in question
   const turnSoon = () => { const L = route.drive, a = wrapAngle(L.smoothHeading(b.s + 32) - L.smoothHeading(b.s + 4)); return Math.abs(a) > .75 && Math.abs(track.curv(b.s + 14)) + Math.abs(track.curv(b.s + 22)) > .06 ? Math.sign(a) : 0; };
-  /* gap between the nearside front wheel arch and the kerb, m (null = no kerb found) */
-  function gapNow() { const c = {}; for (let o = -.35; o < 4; o += .05) { sim.local(D.wheelbase / 2 + .6, D.width / 2 + o, c); const k = surf(c.x, c.y).kind; if (!k) return null; if (k !== 'road' && k !== 'deck') return Math.max(-.3, o); } return null; }
+  /* gap between the front door and the kerb, m (null = no kerb found). The ground is known in squares of half a metre, so one point alone may read a whole step too much: the mean over the width of the door counts, or the old single point by the front wheel where that is nearer, so that no stop is ever marked down for it */
+  function gapAt(f) { const c = {}; for (let o = -.35; o < 4; o += .05) { sim.local(f, D.width / 2 + o, c); const k = surf(c.x, c.y).kind; if (!k) return null; if (k !== 'road' && k !== 'deck') return Math.max(-.3, o); } return null; }
+  function gapNow() { const one = gapAt(D.wheelbase / 2 + .6); let sum = 0, n = 0; for (let i = -3; i <= 3; i++) { const g = gapAt(DOOR + i * .175); if (g !== null) { sum += g; n++; } } return n < 4 ? one : one === null ? sum / n : Math.min(one, sum / n); }
 
   // ---- contact
   const TESTS = [[FRONT, .5], [FRONT, 0], [FRONT, -.5], [FRONT - D.length, .5], [FRONT - D.length, -.5], [0, .5], [0, -.5], [D.length * .25, .5], [D.length * .25, -.5]];

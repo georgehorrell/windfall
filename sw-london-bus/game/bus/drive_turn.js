@@ -2,6 +2,8 @@
    holdS: route position where the front stops; null when there is nothing to wait for or once the bus has set off. */
 import { overlap } from './drive_sim.js';
 import { wrapAngle } from '../core/geo.js';
+/* has stood for three seconds because there is no room for it beyond the junction */
+const held = c => c.reason === 'exit' && (c.v || 0) < .2 && (c.still || 0) > 3;
 export class RightTurn {
   constructor(net, front, len, wid) { this.net = net; this.front = front; this.len = len; this.wid = wid; this.known = new Map(); this.clear(); }
   clear() { this.at = null; this.holdS = null; this.gone = false; this.t = this.free = 0; this.why = null; }
@@ -23,9 +25,9 @@ export class RightTurn {
     const f = s + this.front; if (q !== null && (!this.at || Math.abs(this.at.q - q) > 1) && q - f < 45 && q - f > -1) { const P = this.plan(id, L, q, sig); if (P) { this.clear(); this.at = { ...P, q }; } }
     const P = this.at; if (!P) return null; if (s - this.len / 2 > P.end || f < P.q - 60) { this.clear(); return null; }
     if (f > P.hold + 1.5) this.gone = true; if (this.gone) { this.holdS = null; return null; }
-    if (v < .3 && P.hold - f < 3) this.t += dt; const way = P.end + this.len - f, T = v > 2 ? way / Math.min(5, v + .7) : Math.max(0, 3.2 - v) / .8 + Math.max(0, way - 6) / 4.2; let who = null; const halt = new Map(); for (const c of cars) if (c.reason === 'red' && (c.v || 0) < 1 && c.lane) halt.set(c.lane.id, Math.max(halt.get(c.lane.id) ?? -1, c.s));      // whoever queues behind a car at a red light is not coming either
+    if (v < .3 && P.hold - f < 3) this.t += dt; const way = P.end + this.len - f, T = v > 2 ? way / Math.min(5, v + .7) : Math.max(0, 3.2 - v) / .8 + Math.max(0, way - 6) / 4.2; let who = null; const halt = new Map(); for (const c of cars) if ((c.reason === 'red' && (c.v || 0) < 1 || held(c)) && c.lane) halt.set(c.lane.id, Math.max(halt.get(c.lane.id) ?? -1, c.s));      // whoever queues behind a car that is held there is not coming either
     const slack = this.t > 20 ? .7 : 1.5;
-    for (const c of cars) { const g = this.far(c, P); if (!g) continue; const w = c.v || 0; if (w < .4 && (!g.in && (c.reason === 'red' || c.lout) || c.yielding && g.d > .3) || !g.in && w < 3 && (halt.get(c.lane.id) ?? -1) > c.s) continue; if (g.line !== undefined && c.reason === 'red' && g.line > w * w / 7 + 1) continue; const t = w > 1 ? g.d / w : Math.sqrt(Math.max(0, g.d) * 1.4); if (t < T + slack) { who = c; break; } }
+    for (const c of cars) { const g = this.far(c, P); if (!g) continue; const w = c.v || 0; if (w < .4 && (!g.in && (c.reason === 'red' || c.lout || held(c) && g.line > 1) || c.yielding && g.d > .3) || !g.in && w < 3 && (halt.get(c.lane.id) ?? -1) > c.s) continue; if (g.line !== undefined && c.reason === 'red' && g.line > w * w / 7 + 1) continue; const t = w > 1 ? g.d / w : Math.sqrt(Math.max(0, g.d) * 1.4); if (t < T + slack) { who = c; break; } }
     if (!who && this.t < 40 && (P.hold - f < 12)) for (const c of cars) if ((c.v || 0) < .5 && this.inWay(c, L, s, P)) { who = c; break; }      // it stands so far forward that we would not get round it: let it go first
     if (!who) for (const e of seen || []) if (!e.person && !e.post && !e.o.parked && e.v < 1 && e.s > P.end - 2 && e.s - e.hs < P.end + this.len + 2 && Math.abs(e.off) < 1.6) { who = e.o; break; }      // no room to get clear beyond
     this.why = who; this.free = who ? 0 : this.free + dt; if (!who && this.free > .4 && P.hold - f < 6) { this.gone = true; this.holdS = null; } else this.holdS = P.hold; return this.holdS; }

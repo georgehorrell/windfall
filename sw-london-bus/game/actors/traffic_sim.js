@@ -11,11 +11,14 @@ export const KINDS = {                                                 // share 
 const MPH = .44704, G = 24, V2 = { x: 0, y: 0, h: 0, s: 0 };
 const key = (x, y) => Math.floor(x / G) * 4096 + Math.floor(y / G);
 
+/* empties an array and keeps its memory: length = 0 gives it back and the next push has to ask for it again */
+const empty = a => { while (a.length) a.pop(); };
+
 export class Hash {
   constructor() { this.m = new Map(); this.used = []; }
   add(o) { const k = key(o.x, o.y); let a = this.m.get(k); if (a) { if (!a.length) this.used.push(a); a.push(o); } else { this.m.set(k, a = [o]); this.used.push(a); } }
   del(o, k = key(o.x, o.y)) { const a = this.m.get(k), i = a ? a.indexOf(o) : -1; if (i >= 0) a.splice(i, 1); }
-  clear() { for (const a of this.used) a.length = 0; this.used.length = 0; if (this.m.size > 3000) this.m.clear(); }
+  clear() { for (const a of this.used) empty(a); empty(this.used); if (this.m.size > 3000) this.m.clear(); }
   near(x, y, r, out = []) { const a = Math.floor((x - r) / G), b = Math.floor((x + r) / G), c = Math.floor((y - r) / G), d = Math.floor((y + r) / G); for (let i = a; i <= b; i++) for (let j = c; j <= d; j++) { const l = this.m.get(i * 4096 + j); if (l) for (const o of l) { const R = r + o.len / 2; if ((o.x - x) ** 2 + (o.y - y) ** 2 < R * R) out.push(o); } } return out; }
 }
 /* gap between two oriented rectangles is overkill for driving; is there overlap? (separating axis) */
@@ -49,6 +52,14 @@ function ringArms(l, N) {
   if (l._arms !== undefined) return l._arms; let c = l, n = 0; for (let i = 0; i < 40; i++) { if (c.next.length > 1) n++; let q = null; for (const id of c.next) { const t = N.get(id), o = t && N.get(t.to); if (o && o.ring) { q = o; break; } } if (!q) return 0; if (q === l) return l._arms = n; c = q; } return l._arms = 0;
 }
 
+/* what it takes to keep behind something gap metres ahead that does vl; acc if that is less */
+function brakeFor(v, A, f, acc, gap, vl, s0, T) { const ss = s0 + Math.max(0, v.v * T + v.v * (v.v - vl) / (2 * Math.sqrt(A * 2))), g = Math.max(gap, .15), a = A * (1 - Math.min(1, f * f * f * f) - (ss / g) * (ss / g)); return a < acc ? a : acc; }
+/* how far along the path o is, taken as a row of m circles; 1e9 if it is not in the way */
+function reach(pts, n, o, m, r, W, infl, cs, sn, nose) {
+  let best = 1e9; for (let i = 0; i < m; i++) { const u = m === 1 ? 0 : (i / (m - 1) - .5) * (o.len - o.wid), cx = o.x + cs * u + sn * infl * .5, cy = o.y + sn * u - cs * infl * .5, WW = (W + infl * .5) ** 2; for (let j = 0; j < n; j++) { const q = pts[3 * j + 2]; if (q > best) break; const ex = pts[3 * j] - cx, ey = pts[3 * j + 1] - cy, e2 = ex * ex + ey * ey; if (e2 < WW) { const t = j < n - 1 ? j : j - 1, tx = (pts[3 * t + 3] - pts[3 * t]) / 1.25, ty = (pts[3 * t + 4] - pts[3 * t + 1]) / 1.25, g = q - ex * tx - ey * ty - r; if (g > nose - 1) best = Math.min(best, g); break; } } }
+  return best;
+}
+
 /* turn lanes whose swept paths come too close, wider than the crossing test in the net */
 function conf(t, net) {
   if (t._cf) return t._cf; const out = new Set(t.conflicts), L = t.line, m = L.at(L.length / 2, {}), P = []; for (let s = 0; s <= L.length; s += 1.2) { const p = L.at(s, {}); P.push(p.x, p.y); }
@@ -63,12 +74,19 @@ export function clearOfLanes(net, o, wid = 1.86) {
   return true;
 }
 
-/* the bus's body when the middle of its wheelbase is at s on its drive line */
-export function busPose(D, s, off, b, o) {
-  const f = D.at(Math.min(D.length, s + 2.9), V3), fx = f.x, fy = f.y, g = D.at(Math.max(0, s - 2.9), V3), h = Math.atan2(fy - g.y, fx - g.x), mid = b.mid || 0, c = Math.cos(h), q = Math.sin(h);
-  o.x = (fx + g.x) / 2 + c * mid - q * off; o.y = (fy + g.y) / 2 + q * mid + c * off; o.h = h; o.len = b.len; o.wid = b.wid; o.s = s; return o;
+/* which way the bus points when the middle of its wheelbase is at s on its drive line: the rear axle rolls after it, so in a bend the body lags behind the line (20 degrees in the tightest),
+   and its front corner swings out by as much as 2.5 m. One value every half metre, worked out once for each line */
+function trail(D) {
+  const n = Math.ceil(D.length * 2) + 1, H = new Float32Array(n); let a = D.at(0, V3), x = a.x, y = a.y, h = D.smoothHeading(0);
+  for (let i = 0; i < n; i++) { H[i] = h; const p = D.at(Math.min(D.length, (i + 1) / 2), V3), dx = p.x - x, dy = p.y - y, l = Math.hypot(dx, dy); if (l > .01) h += (dy * Math.cos(h) - dx * Math.sin(h)) / 2.9; x = p.x; y = p.y; }
+  return D._trail = H;
 }
-const V3 = {}, V4 = {}, SA = {}, SB = {}, PR = {}, PO = {};
+/* the bus's body at s on its drive line, off metres to the left of it */
+export function busPose(D, s, off, b, o) {
+  const H = D._trail || trail(D), i = clamp(s * 2, 0, H.length - 1.001), k = i | 0, h = H[k] + (H[k + 1] - H[k]) * (i - k), p = D.at(clamp(s, 0, D.length), V3), t = D.smoothHeading(clamp(s, 0, D.length)), mid = b.mid || 0;
+  o.x = p.x + Math.cos(h) * mid - Math.sin(t) * off; o.y = p.y + Math.sin(h) * mid + Math.cos(t) * off; o.h = h; o.len = b.len; o.wid = b.wid; o.s = s; return o;
+}
+const V3 = {}, V4 = {}, SA = {}, SB = {}, PR = {}, PO = {}, ARM = { x: 0, y: 0, h: 0, len: .8, wid: 3.05 };
 const inRect = (r, x, y, m) => { const dx = x - r.x, dy = y - r.y, c = r.c, s = r.q; return Math.abs(dx * c + dy * s) < r.len / 2 + m && Math.abs(-dx * s + dy * c) < r.wid / 2 + m; };
 
 /* Lights in bends so tight that the bus needs the other lane: how far before the signal cars stop, by lane: [m, x, y of the signal]. From the ground the bus really sweeps, not from its route line, as its body turns in later (tools/cars_setback.mjs):
@@ -77,12 +95,12 @@ const BACK = { 5726: [12, 1282, 2754], 5189: [11, 1669, 3260] };
 const PW = {};
 export class Sim {
   /* env: {net, bus() -> obstacle|null, busAhead() -> [{x,y,t}...], people(x,y,r) -> [], blocks: Set of static obstacles, emit(name, data)} dims: name -> {len, wid, wb, front} */
-  constructor(env, dims, seed = 7) { this.env = env; this.net = env.net; this.dims = dims; this.v = []; this.hash = new Hash(); this.R = rng(seed); this.time = 0; this.claims = new Map(); this.begs = new Map(); this.byLane = new Map(); this.nid = 1; this.tick = 0; this.stats = { spawned: 0, resolved: 0, red: 0, reversed: 0, ghosted: 0 }; this.names = Object.keys(KINDS).filter(k => dims[k]); this.sum = this.names.reduce((a, k) => a + KINDS[k][0], 0); }
+  constructor(env, dims, seed = 7) { this.cut = 1e9; this.cap = a => { if (a < this.cut) this.cut = a; }; this.env = env; this.net = env.net; this.dims = dims; this.v = []; this.hash = new Hash(); this.R = rng(seed); this.time = 0; this.claims = new Map(); this.begs = new Map(); this.byLane = new Map(); this.nid = 1; this.tick = 0; this.stats = { spawned: 0, resolved: 0, red: 0, reversed: 0, ghosted: 0 }; this.names = Object.keys(KINDS).filter(k => dims[k]); this.sum = this.names.reduce((a, k) => a + KINDS[k][0], 0); }
   pick(hour = 12, cls = 3) { for (let t = 0; t < 6; t++) { let r = this.R() * this.sum, k; for (k of this.names) if ((r -= KINDS[k][0]) <= 0) break; if (k === 'bus' && cls > 3) continue; if ((hour < 6.5 || hour > 21) && /tipper|lorry|cyclist2/.test(k)) continue; if (hour > 19 && k === 'tipper') continue; return k; } return 'hatch'; }
   /* a lane may be closed while the player drives certain routes, because their line sweeps across it (closed: in the net). n is a turn lane */
   shut(l) { return !!(l && l.closed && l.closed.includes(this.env.routeId)); }
   barred(l, n, to, v) {
-    const N = this.net.lanes; if (this.shut(to) || to && to.closed && v && v.big) return true;      // nor a lorry in the narrow lane beside the bus
+    const N = this.net.lanes; if (this.shut(to) || to && to.closed && v && v.big) return true;
     if (n.turn !== 's' && to) for (const id of to.prev || _none) { const t = N.get(id), f = t && t !== n && t.from !== undefined ? N.get(t.from) : null; if (f && f.closed && f !== l && t.turn === n.turn && !this.shut(f)) return true; }      // there is a lane of its own for this turn
     if (v && v.big && n.turn === 'l' && l.next.length > 1) { const e = n.line.at(n.line.length, V4); for (const q of this.net.lanesNear(e.x, e.y, 9)) if (q.closed && !this.shut(q)) return true; }      // a long vehicle would swing into the queue there
     return false;
@@ -97,7 +115,10 @@ export class Sim {
   held1(op, v) { if (!op) return false; if (this.byLane) for (const o of this.byLane.get(op) || _none) if (o !== v) return true; for (const id of op.prev || _none) { const c = this.claims.get(id); if (c && c.size) return true; } return false; }
   spawn(kind, lane, s, o = {}) {
     const d = this.dims[kind]; if (!d || this.shut(lane) && !o.force) return null; const op = narrow(lane, this.net); if (op && !o.force && (this.held1(op) || this.v.some(q => q.lane === op))) return null; const p = lane.line.at(s), h = lane.line.smoothHeading(s, 3), q = this.R;
-    const v = { id: 'v' + this.nid, nid: this.nid++, kind, x: p.x, y: p.y, h, len: d.len, wid: d.wid, wb: d.wb, R: d.R || .33, two: KINDS[kind] && KINDS[kind][1] || 0, big: d.len > 5.5, v: 0, a: 0, parked: false, lane, s, path: [], hist: [], lat: 0, latT: 0, ind: 0, brake: false, steer: 0, roll: q() * 6, t: 0, still: 0, wait: 0, claim: null, shift: null, pf: .90 + q() * .16, polite: q() < .62, T: .9 + q() * .7, acc: d.len > 5.5 ? 1.1 : 1.5 + q() * .6, honk: 0, why: '', owe: 0, lazy: 0, tk: null, tt: 0, sq: null, rev: 0, revs: 0, hi: 2, lo: -9, latR: undefined, lead: null, gap: 1e9, look: 0, reason: '', stuck: 0, phys: null, shunted: 0, turnIn: 0, yielding: 0, inWay: 0, gr: 0, hug: 0, stops: 0, mass: 0, hit: null, push: null, dent: null, by: null, ghost: null, gt: 0, ex: '', rep: null, go: null, ran: null, prevLane: null, gone: false, dead: false, hold: false, hz: false, shove: false, beside: false, honked: false, top: 0, bias: 0, z: 0, zf: 0, zr: 0, pitch: 0, lean: 0, gpu: -1, lod: -1, ...o };
+    const v = { id: 'v' + this.nid, nid: this.nid++, kind, x: p.x, y: p.y, h, len: d.len, wid: d.wid, wb: d.wb, R: d.R || .33, two: KINDS[kind] && KINDS[kind][1] || 0, big: d.len > 5.5, v: 0, a: 0, parked: false, lane, s, path: [], hist: [], lat: 0, latT: 0, leans: 0, rel: false, turnOf: null, owait: 0, swaps: 0, cour: 0, cour0: -99, tall: (d.ht || 0) > 1.95, ind: 0, brake: false, steer: 0, roll: q() * 6, t: 0, still: 0, wait: 0, claim: null, shift: null, pf: .90 + q() * .16, polite: q() < .62, T: .9 + q() * .7, acc: d.len > 5.5 ? 1.1 : 1.5 + q() * .6, honk: 0, why: '', owe: 0, lazy: 0, tk: null, tt: 0, sq: null, rev: 0, revs: 0, hi: 2, lo: -9, latR: NaN, lead: null, gap: 1e9, look: 0, reason: '', stuck: 0, phys: null, shunted: 0, turnIn: 0, yielding: 0, inWay: 0, gr: 0, hug: 0, stops: 0, mass: 0, hit: null, push: null, dent: null, by: null, ghost: null, gt: 0, ex: '', rep: null, go: null, ran: null, prevLane: null, gone: false, dead: false, hold: false, hz: false, shove: false, beside: false, honked: false, top: 0, bias: 0, z: 0, zf: 0, zr: 0, pitch: 0, lean: 0, gpu: -1, lod: -1,
+      /* every field a car ever gets is here from birth: cars that grow fields in different orders are different types to the engine, which then throws its fast version of drive() away over and over. NaN stands for 'not yet' and behaves like undefined in every comparison */
+      yd: NaN, dbT: NaN, goT: NaN, revT: NaN, out: false, yT: 0, slip: NaN, slipD: 0, slipOn: false, nose: NaN, fav: NaN, thin: NaN, poke: NaN, deep: 0, hitB: NaN, gave: 0, latF: NaN, kbAt: -9, kb: 0, kbs: 0, hugT: 0, tail: 0, loAt: NaN, askT: 0, dbx: undefined, dby: 0, db2: false, back: false, meet: undefined, keep: 0, went: null, lets: null, lout: null, finish: false, gs: false, tb: false, offL: null, rx: 0,
+      scripted: false, force: false, noPass: false, paint: undefined, metal: undefined, plate: undefined, dirt: undefined, dirty: undefined, phase: undefined, late: undefined, mesh: undefined, mesh2: undefined, cell: undefined, lit: undefined, sev: undefined, restT: undefined, waitFor: undefined, honkAt: undefined, honkT: undefined, alarm: undefined, alarmT: undefined, off: undefined, ...o };
     if (v.two === 1) { v.acc = 1; v.top = 4.2 + q() * 2.6; } v.bias = v.two ? Math.max(0, lane.width / 2 - (v.two === 1 ? .75 : 1.2)) : (q() - .5) * .3; v.lat = v.latT = v.bias;
     v.x += -Math.sin(h) * v.lat; v.y += Math.cos(h) * v.lat; v.v = o.v ?? lane.limit * MPH * .7; this.v.push(v); this.hash.add(v); this.extend(v, true); this.stats.spawned++; return v;
   }
@@ -107,44 +128,48 @@ export class Sim {
   drop(v) { if (v.claim) { for (const c of v.claim) { const s = this.claims.get(c.id); if (s) { s.delete(v); if (!s.size) this.claims.delete(c.id); } } v.claim = null; } }
 
   /* may v enter turn lane t now? eta: seconds until it gets there */
-  /* o holds the junction but has stood in it for 8 s, and so has v, which waits for it: nobody would ever decide. If o's body is clear of v's way, v goes, one car every 4 s. If the bus waits for v, a few metres forward will do */
+  /* o holds the junction but has stood in it for 8 s, and so has v, which waits for it: nobody would ever decide. If o's body is clear of v's way, v goes, one car every 4 s, and whoever could not use its turn waits 20 s for the next. If the bus waits for v, a few metres forward will do */
   stale(v, t, o) {
     if (v.lane.kind !== 'turn' || !(v.still > 8 && o.still > 8) || o.v > .05 || o.rev || o.phys || this.went > this.time && this.goer !== v) return false;
     const L = t.line, r = v.wid / 2 + .35, u0 = Math.max(0, L.nearest(v.x, v.y).s + 1), B = this.bus, w = this.wf, enough = B && B.waitsFor === v.id && w && w.id !== null && this.time - w.t > 12 ? u0 + v.len / 2 + 2.5 : 1e9; for (const q of this.hash.near(v.x, v.y, t._len + 12, [])) { if (q === v || q.parked) continue; if (q.v > .3 && q.lane && q.lane.kind === 'turn') return false; const c = Math.cos(q.h), s = Math.sin(q.h); for (let u = u0; u <= t._len && u < enough; u += 1) { const a = L.at(u, V4), dx = a.x - q.x, dy = a.y - q.y; if (Math.abs(dx * c + dy * s) < q.len / 2 + r && Math.abs(-dx * s + dy * c) < q.wid / 2 + r) return false; } }
-    if (this.goer !== v || !(this.went > this.time)) { this.goer = v; this.went = this.time + 4; this.stats.decided = (this.stats.decided || 0) + 1; } return true;
+    if (this.goer !== v || !(this.went > this.time)) { if (v.goT > this.time - 20) return false; v.goT = this.time; this.goer = v; this.went = this.time + 4; this.stats.decided = (this.stats.decided || 0) + 1; } return true;
   }
   free(v, t, eta, dist) {
     if (v.after > this.time) { v.why = 'claim'; return false; } const N = this.net.lanes, mine = v.claim; let run = 0;
     const begs = v.wait > 9;
+    /* lets someone go who has waited long: decided on the way to the line and then kept to, for 6 s at most. It used to lapse 7 m before the line, still rolling: ten cars in a row slowed down for a right turn and drove on all the same, a whole green long */
+    const nice = v.polite && (v.cour > this.time ? this.time - v.cour0 < 6 && dist > v.v * v.v / 6 - .3 : dist > 7 && this.time - v.cour0 > 20);
     for (const id of conf(t, this.net)) {
       const c = N.get(id); if (!c) continue; const cl = this.claims.get(id);
       if (cl) for (const o of cl) if (o !== v && !(mine && mine.includes(c)) && !this.stale(v, t, o)) { v.why = 'claim'; return false; }
       if (t.yield === 'signal' && c.yield === 'signal' && c.signal && t.signal && c.signal.id === t.signal.id && (c.signal.group !== t.signal.group)) continue;
-      const pr = c.prio - t.prio, ring = t.yield === 'ring'; if (pr < 0 || pr === 0 && !(t.turn === 'r' && c.turn !== 'r') && !ring) { if (!(this.begs.get(id) && dist > 7 && v.polite)) continue; }
-      if (pr <= 0 && !ring && this.begs.get(id) && dist > 7 && v.polite) { v.why = 'courtesy'; return false; }
+      const pr = c.prio - t.prio, ring = t.yield === 'ring'; if (pr < 0 || pr === 0 && !(t.turn === 'r' && c.turn !== 'r') && !ring) { if (!(this.begs.get(id) && nice)) continue; }
+      if (pr <= 0 && !ring && this.begs.get(id) && nice) { if (!(v.cour > this.time)) v.cour0 = this.time; v.cour = this.time + .5; v.why = 'courtesy'; return false; }
       const from = N.get(c.from); if (!from) continue; const need = (3.2 + t._len / 5 + v.len / 6) * (begs ? .62 : 1);
       for (const o of this.byLane.get(from) || []) { if (o === v || o.path[0] !== c) continue; const d = from._len - o.s - o.len / 2; if (ring && c.yield === 'ring' && c.to === t.to && v.lane.id === t.from) { const w = v.wait - o.wait, e = v.lane._len - v.s - v.len / 2 - d; if (w > 8 || w >= -8 && (e < -.5 || e <= .5 && v.nid < o.nid)) continue; }   // two entry lanes that merge: who has waited clearly longer goes first, else the nearer to the line, level ones by number: never undecided
-        if (o.still > 1.5 && d > 2.5 || o.still > 6) continue; if (d / Math.max(o.v, 2.5) < need) { v.why = 'gap'; return false; } }
+        if (o.still > 1.5 && d > 2.5 || o.still > 6 || o.cour > this.time && o.v < 2.5) continue; if (d / Math.max(o.v, 2.5) < need) { v.why = 'gap'; return false; } }
       for (const pid of from.prev || []) { const p = N.get(pid); if (!p || from._len > 45) continue; for (const o of this.byLane.get(p) || []) if (o !== v && o.path[1] === c && (from._len + p._len - o.s) / Math.max(o.v, 3) < need) { v.why = 'gap'; return false; } }
     }
     if (this.sweep.length && !(v.fav > this.time && this.bus.v < 1)) { const L = t.line, m = v.wid / 2 + .5, bus = this.bus, ahead = Math.cos(v.h - bus.h) > .8 && (v.x - bus.x) * Math.cos(bus.h) + (v.y - bus.y) * Math.sin(bus.h) > (bus.len + v.len) / 2;      // all of it in front of our nose and going our way: a short join between two lanes may point askew
       if ((bus.x - v.x) ** 2 + (bus.y - v.y) ** 2 < 6400) for (let s = 0; s <= t._len; s += 2) { const a = L.at(s, V2); for (const r of this.sweep) if ((a.x - r.x) ** 2 + (a.y - r.y) ** 2 < 60 && inRect(r, a.x, a.y, m)) { if ((Math.cos(a.h - r.h) > .8 || t.turn === 's' && ahead) && Math.cos(v.h - r.h) > .8 && (v.x - bus.x) * Math.cos(bus.h) + (v.y - bus.y) * Math.sin(bus.h) > 0) continue; if (r.t > eta + (t._len + v.len) / 4 + 2) continue; v.why = 'bus'; return false; } } }
     return true;
   }
-  setback(l, g) {                                                      // stop short where the bus route or turning traffic swings across the mouth of the road
-    const D = this.env.route, c = g ? g : l; if (c._bk !== undefined && c._bkFor === D) return c._bk; c._bkFor = D; let back = 0; const e = g ? g.s : l._len, E = l.line.at(Math.max(0, e), {}), long = Math.min(15, e - 1);
-    if (D) { const n = D.nearest(E.x, E.y), b = this.env.busBox || { len: 10.9, wid: 2.55, mid: 0 }; if (Math.abs(n.off) < 16) { const P = []; for (let w = -26; w <= 26; w += 1.3) { const s = n.s + w; if (s < 4 || s > D.length - 4) continue; if (Math.abs(wrapAngle(D.smoothHeading(s + 5) - D.smoothHeading(s - 5))) < .16) continue; const o = busPose(D, s, 0, b, {}); o.wid += .7; o.len += .5; P.push(o); }
-      if (P.length) for (let u = 0; u < Math.min(24, e - 3); u += 1) { const q = l.line.at(e - u, V4), me = { x: q.x, y: q.y, h: l.line.smoothHeading(e - u), len: 2, wid: 1.86 }; for (const r of P) if (Math.cos(me.h - r.h) < .8 && sat(me, r, SA).d > 0) { back = u + 1.6; break; } } } }
+  setback(l, g, tall) {                                                      // stop short where the bus route or turning traffic swings across the mouth of the road
+    const D = this.env.route, c = g ? g : l; if (c._bk !== undefined && c._bkFor === D) return tall ? c._bkT : c._bk; c._bkFor = D; let back = 0, hi = 0;      /* hi: for a van, a lorry, a bus: wider, and as high as the mirrors */
+    const e = g ? g.s : l._len, E = l.line.at(Math.max(0, e), {}), long = Math.min(15, e - 1);
+    if (D) { const n = D.nearest(E.x, E.y), b = this.env.busBox || { len: 10.9, wid: 2.55, mid: 0 }; if (Math.abs(n.off) < 16) { const P = []; for (let w = -26; w <= 26; w += 1.3) { const s = n.s + w; if (s < 4 || s > D.length - 4) continue; const bend = Math.abs(wrapAngle(D.smoothHeading(s + 5) - D.smoothHeading(s - 5))); if (bend < .05) continue; const o = busPose(D, s, 0, b, {}); o.sharp = bend >= .16; o.wid += .7; o.len += .5; P.push(o); }
+      if (P.length) for (let u = 0; u < Math.min(24, e - 3); u += 1) { const q = l.line.at(e - u, V4), me = { x: q.x, y: q.y, h: l.line.smoothHeading(e - u), len: 2, wid: 1.86 }; for (const r of P) if (r.sharp && Math.cos(me.h - r.h) < .8 && sat(me, r, SA).d > 0) { back = u + 1.6; break; }
+        me.wid = 2.36; for (const r of P) { r.wid += .1; const in1 = Math.cos(me.h - r.h) < .8 && sat(me, r, SA).d > 0; r.wid -= .1; if (in1) { hi = u + 1.6; break; } } } } }
     for (const t of this.net.lanesNear(E.x, E.y, 14)) { if (t.kind !== 'turn' || t.from === l.id) continue; for (let u = 0; u < Math.min(7, long); u += .75) { const q = l.line.at(e - u, {}), m = t.line.nearest(q.x, q.y); if (m.s > .3 && m.s < t.line.length - .3 && Math.abs(m.off) < 1.95) back = Math.max(back, u + .75); } }
     if (g && BACK[l.id] && Math.hypot(E.x - BACK[l.id][1], E.y - BACK[l.id][2]) < 6) back = Math.max(back, BACK[l.id][0]);
-    return c._bk = back;
+    c._bkT = Math.max(back, Math.min(hi, back + 5)); c._bk = back; return tall ? c._bkT : back;
   }
   first(v, t, k) {                                                     // nobody between v and the line who has not got the junction yet
     for (let i = -1; i < k; i++) { const l = i < 0 ? v.lane : v.path[i], L = this.byLane.get(l); if (L) for (const o of L) if (o !== v && (i >= 0 || o.s > v.s) && (o.v < 1.5 || !(o.claim && o.claim.length)) && !(o.two === 1 && v.shift)) { v.why = 'behind'; return false; } } return true;
   }
   exitClear(v, t) {                                                    // is there room beyond the junction?
     let need = v.len + 2.5, i = v.path.indexOf(t), l = v.path[i + 1]; if (!l) return true; const op = narrow(l, this.net); if (op && t.turn !== 'u' && v.sq !== op && this.held1(op, v)) { const w = this.byLane.get(op) || _none; if (v.wait > 5 && w.length && w.every(o => o.still > 5 && op._len - o.s < 40)) { v.sq = op; v.latT = v.bias + this.room(v, 1.15); return true; } if (v.wait > 3 && v.rep !== v.lane) { v.rep = v.lane; v.path.length = i; this.extend(v); } v.ex = 'narrow'; return false; } let d = 0;
-    for (let k = i + 1; k < v.path.length && d < need; k++) { l = v.path[k]; for (const o of this.byLane.get(l) || []) if (o !== v && d + o.s - o.len / 2 < need && o.v < 1.6) { v.ex = o.id; return false; } d += l._len; } 
+    for (let k = i + 1; k < v.path.length && d < need; k++) { l = v.path[k]; if (v.wait < 40) for (const g of l.signals || _none) if (d + g.s < need && this.net.signals[g.id].state(g.group) !== 'g') { v.ex = 'red'; return false; } /* red so close behind the junction that our tail would stand in it */ for (const o of this.byLane.get(l) || []) if (o !== v && d + o.s - o.len / 2 < need && o.v < 1.6) { v.ex = o.id; return false; } d += l._len; } 
     for (const o of this.near) if (o.id === 'bus' && o.v < .6 && l) { const q = v.path[i + 1].line.nearest(o.x, o.y); if (Math.abs(q.off) < 2 && q.s - o.len / 2 < need && q.s > 0) { v.ex = 'bus'; return false; } }
     return true;
   }
@@ -176,10 +201,18 @@ export class Sim {
       if (this.outOf(v, pts, n, b)) return 1e9; }
     let q0 = -1, q1 = 0, tb = 1e9, along = 0, real = false; const m = v.wid / 2 + (v.two === 1 ? .55 : .38);
     for (let j = 0; j < n; j++) { const x = pts[3 * j], y = pts[3 * j + 1], q = pts[3 * j + 2]; let h = false; for (const r of sw) { if ((r.x - x) ** 2 + (r.y - y) ** 2 > 60 || !inRect(r, x, y, m) || r.w && q > 3 * Math.max(v.v, 2)) continue; h = true; tb = Math.min(tb, r.t); if (q0 < 0) { const i = j < n - 1 ? j : j - 1; along = Math.cos(Math.atan2(pts[3 * i + 4] - pts[3 * i + 1], pts[3 * i + 3] - pts[3 * i]) - r.h); } if (along < -.5 && !real) real = sw.some(k => (k.x - x) ** 2 + (k.y - y) ** 2 < 60 && !(k.w && q > 3 * Math.max(v.v, 2)) && inRect(k, x, y, v.wid / 2 + .25)); break; } if (h) { if (q0 < 0) q0 = q; q1 = q; } else if (q0 >= 0) break; }
-    if (q0 < 0) return 1e9; v.yT = along < -.3 ? tb : 0; if (along < -.5 && !real && !inNow && !v.two) { v.slip = this.time; v.slipD = Math.max(0, q0 - nose - 2); return 1e9; }
-    const D = q0 - nose, vv = Math.max(v.v, 1.2), tIn = Math.max(0, D) / vv, tOut = (Math.max(0, q1 + nose)) / Math.max(v.v + 1, 3);
+    if (q0 < 0) return 1e9; v.yT = along < -.3 ? tb : 0; if (along < -.5 && !real && !inNow && !v.two) { v.slip = this.time; v.slipD = Math.max(0, q0 - nose - 2); return this.bodyTo(v, pts, n); }
+    const D = q0 - nose, vv = Math.max(v.v, 1.2), tIn = Math.max(0, D) / vv, tOut = (Math.max(0, q1 + nose)) / (v.lane.kind === 'road' && v.lane._len - v.s < q1 + nose && !(v.claim && v.claim.length) ? 2.2 : Math.max(v.v + 1, 3));      /* over its line: it will have to slow down there first */
     if (along > .5 ? tb > tIn + 3.2 && (v.v > b.v - 1 || tb > tIn + 6) : tb > tOut + (along < -.3 ? 2.6 : 2)) return 1e9;
     if (inNow && along < -.3) return Math.max(0, D); return D - (along < -.5 ? 3 : along > .5 ? .6 : 1.2);
+  }
+  /* squeezing past the bus: how far can the whole body go before some corner of it is where the bus swings round? In a tight bend the middle of the lane says nothing */
+  bodyTo(v, pts, n) {
+    let d0 = -9, last = 0; PO.len = v.len; PO.wid = v.wid;
+    for (let j = -1; j < n - 1; j++) { const q = j < 0 ? 0 : pts[3 * j + 2]; if (j >= 0 && q < last + .6) continue; if (q > 16) break; if (j < 0) { PO.x = v.x; PO.y = v.y; PO.h = v.h; } else { PO.x = pts[3 * j]; PO.y = pts[3 * j + 1]; PO.h = Math.atan2(pts[3 * j + 4] - PO.y, pts[3 * j + 3] - PO.x); }
+      let d = -9; for (const r of this.sweep) if (!r.w && (r.x - PO.x) ** 2 + (r.y - PO.y) ** 2 < 90) { const z = sat(PO, r, SA).d; if (z > d) d = z; }
+      if (j < 0) d0 = d; if (d > -.38) { if (d0 > -.38) { if (d < d0 - .08) return 1e9; if (d > d0 + .05 || q > 4) return 0; } else return Math.max(0, last - .2); } last = q; }
+    return 1e9;
   }
   /* does v, driving on along its path, get past the bus where it stands? */
   pastBus(v, b) {
@@ -192,15 +225,16 @@ export class Sim {
   waited(b) { const w = this.wf || (this.wf = { id: null, x: 0, y: 0, t: 0, last: 0 }); if (!b || !b.waitsFor || (b.serving ?? b.atStop)) { if (w.id !== null && this.time - w.last > 2) w.id = null; return 0; } w.last = this.time; if (w.id === null || (b.x - w.x) ** 2 + (b.y - w.y) ** 2 > 2.2) { w.id = b.waitsFor; w.x = b.x; w.y = b.y; w.t = this.time; } return this.time - w.t; }
   unlock(b) {
     const W = this.waited(b), idle = b ? Math.max(b.idle || 0, W) : 0;
-    if (!b || !b.waitsFor || (b.serving ?? b.atStop) || b.v > (W > 8 ? .6 : .1) || !(idle > 8)) return; const v = this.v.find(q => q.id === b.waitsFor); if (!v || v.two || v.v > (W > 8 ? .6 : .1) || v.still < 6 && !(W > 10) || v.rev || v.phys || v.shift || v.hold || v.reason === 'red' || v.reason === 'zebra' || v.lead && v.lead.id !== 'bus' && idle < 14 || idle < 14 && (v.reason === 'bus' || v.reason === 'yield') && !(v.hitB > this.time - 1) || v.fav > this.time || Math.cos(v.h - b.h) > ((v.x - b.x) * Math.cos(b.h) + (v.y - b.y) * Math.sin(b.h) < b.len / 2 ? (idle > 14 ? 2 : .96) : v.lane.kind === 'turn' && v.hitB > this.time - 1 ? .9 : .7) || Math.cos(v.h - b.h) < -.85 && !(W > 12 && (v.lane.kind === 'turn' || v.reason === 'claim'))) return;
-    if (idle > 20 && !v.db2) { v.db2 = true; const c = Math.cos(v.h), s = Math.sin(v.h); v.dbx = undefined; for (const o of this.hash.near(v.x - c * 9, v.y - s * 9, 14, [])) if (o !== v && !o.parked && Math.cos(o.h - v.h) > .5 && (v.x - o.x) * c + (v.y - o.y) * s > 0) o.dbx = undefined; } for (const need of idle < 12 ? [4.5] : [4.5, 3, 2, 1.2]) if (this.drawBack(v, need, 0)) { v.gave = this.time + 14; v.fav = 0; if (v.lane.kind === 'road') this.drop(v); this.stats.unlocked = (this.stats.unlocked || 0) + 1; return; }
+    if (!b || !b.waitsFor || (b.serving ?? b.atStop) || b.v > (W > 8 ? .6 : .1) || !(idle > 8)) return; const v = this.v.find(q => q.id === b.waitsFor); if (!v || v.turnOf || v.two || v.v > (W > 8 ? .6 : .1) || v.still < 6 && !(W > 10) || v.rev || v.phys || v.shift || v.hold || v.reason === 'red' || v.reason === 'zebra' || v.lead && v.lead.id !== 'bus' && idle < 14 || idle < 14 && (v.reason === 'bus' || v.reason === 'yield') && !(v.hitB > this.time - 1) || v.fav > this.time || Math.cos(v.h - b.h) > ((v.x - b.x) * Math.cos(b.h) + (v.y - b.y) * Math.sin(b.h) < b.len / 2 ? (idle > 14 ? 2 : .96) : v.lane.kind === 'turn' && v.hitB > this.time - 1 ? .9 : .7) || Math.cos(v.h - b.h) < -.85 && !(W > 12 && (v.lane.kind === 'turn' || v.reason === 'claim' || v.lead && v.lead.id === 'bus'))) return;
+    if (idle > 20 && (!v.db2 || W > 20 && !(v.dbT > this.time - 6))) { v.db2 = true; v.dbT = this.time; const c = Math.cos(v.h), s = Math.sin(v.h); v.dbx = undefined; for (const o of this.hash.near(v.x - c * 9, v.y - s * 9, 14, [])) if (o !== v && !o.parked && Math.cos(o.h - v.h) > .5 && (v.x - o.x) * c + (v.y - o.y) * s > 0) o.dbx = undefined; } for (const need of idle < 12 ? [4.5] : [4.5, 3, 2, 1.2]) if (this.drawBack(v, need, 0)) { v.gave = this.time + 14; v.fav = 0; if (v.lane.kind === 'road') this.drop(v); if (Math.cos(v.h - b.h) < -.6) { v.latT = v.bias + this.room(v, .7); } this.stats.unlocked = (this.stats.unlocked || 0) + 1; return; }
   }
   /* a car that got stuck past its line, standing where the bus has to go: it draws back, and those behind it make room, then it waits until the bus is by */
+  poses(b, D, n) { const P = []; for (let d = 1; d <= 46; d += 1.4) { if (n.s + d > D.length - 4) break; const p = busPose(D, n.s + d, this.offIn(n.off, d), b, {}); p.d = d; P.push(p); } return P; }
   clearMouth(b) {
     this.unlock(b); const D = this.env.route; if (!D || !b || (b.serving ?? b.atStop)) return; const n = D.nearest(b.rx ?? b.x, b.ry ?? b.y, b.s, 40); if (Math.abs(n.off) > 4.5) return; let P = null;
     for (const v of this.v) {
-      if (v.v > .1 || v.still < 4 || v.rev || v.two || v.phys || v.shift || v.meet || v.fav > this.time || (v.x - b.x) ** 2 + (v.y - b.y) ** 2 > 2500) continue; const l = v.lane; if (!(v.hitB > this.time - 1) && (l.kind === 'road' ? l._len - v.s > 14 : v.s > 9 || l.kind !== 'turn')) continue;
-      if (!P) { P = []; for (let d = 1; d <= 46; d += 1.4) { if (n.s + d > D.length - 4) break; const p = busPose(D, n.s + d, this.offIn(n.off, d), b, {}); p.d = d; P.push(p); } }
+      if (v.v > .1 || v.still < 4 || v.rev || v.two || v.phys || v.shift || v.meet || v.turnOf || v.fav > this.time || (v.x - b.x) ** 2 + (v.y - b.y) ** 2 > 2500) continue; const l = v.lane; if (!(v.hitB > this.time - 1) && (l.kind === 'road' ? l._len - v.s > 14 : v.s > 9 || l.kind !== 'turn')) continue;
+      if (!P) P = this.poses(b, D, n);
       let first = 99; const deep = r => { let m = -9; PW.x = v.x - Math.cos(v.h) * r; PW.y = v.y - Math.sin(v.h) * r; PW.h = v.h; PW.len = v.len; PW.wid = v.wid; for (const p of P) { if ((p.x - PW.x) ** 2 + (p.y - PW.y) ** 2 > 90 || Math.cos(p.h - v.h) > .6) continue; p.len = b.len; p.wid = b.wid; const z = sat(PW, p, SA).d; if (z > -.45 && p.d < first) first = p.d; m = Math.max(m, z); } return m; };
       if (deep(0) < -.45 || b.v < .5 && first > 12 || b.v < .35 && !(v.fav > this.time - 12) && this.pastBus(v, b)) continue; let need = .5; while (need < 7 && deep(need) > -.8) need += .5; if (need >= 7) continue;
       if (this.drawBack(v, need, 0)) { v.gave = this.time + 14; if (Math.cos(v.h - b.h) < -.6) v.latT = v.bias + this.room(v, .5); if (v.lane.kind === 'road') this.drop(v); this.stats.cleared = (this.stats.cleared || 0) + 1; }
@@ -227,15 +261,15 @@ export class Sim {
   /* already turned in and coming towards the bus with a flank still over its line: does simply driving on clear it? Stopping there would leave both standing */
   outOf(v, pts, n, b) {
     const deep = (x, y, h) => { PO.x = x; PO.y = y; PO.h = h; PO.len = v.len; PO.wid = v.wid; let d = -9; for (const r of this.sweep) if ((r.x - x) ** 2 + (r.y - y) ** 2 < 90) { const z = sat(PO, r, SA).d; if (z > d) d = z; } return d; };
-    const d0 = deep(v.x, v.y, v.h);
-    for (let j = 1; j < n - 1; j++) { const q = pts[3 * j + 2]; if (q < .8) continue; if (q > 9) break; const d = deep(pts[3 * j], pts[3 * j + 1], Math.atan2(pts[3 * j + 4] - pts[3 * j + 1], pts[3 * j + 3] - pts[3 * j])); if (d > d0 + .1) return false; if (d < -.12) return true; }
+    const d0 = deep(v.x, v.y, v.h); let tb = 1e9; if (b.v > .5) for (const r of this.sweep) if (r.t < tb && (r.x - v.x) ** 2 + (r.y - v.y) ** 2 < 90) { PO.x = v.x; PO.y = v.y; PO.h = v.h; PO.len = v.len; PO.wid = v.wid; if (sat(PO, r, SA).d > -.3) tb = r.t; }      // when the bus gets here, if it moves
+    for (let j = 1; j < n - 1; j++) { const q = pts[3 * j + 2]; if (q < .8) continue; if (q > 9) break; const d = deep(pts[3 * j], pts[3 * j + 1], Math.atan2(pts[3 * j + 4] - pts[3 * j + 1], pts[3 * j + 3] - pts[3 * j])); if (d > d0 + .1) return false; if (d < -.12) return q / Math.max(v.v * .7 + .6, 1.5) + .6 < tb; }
     return false;
   }
   update(dt, focus, hour = 12) {
     this.time += dt; const S = this; this.byLane.clear(); this.hash.clear(); this.busPts = this.env.busAhead() || [];
     for (const v of this.v) { this.hash.add(v); let a = this.byLane.get(v.lane); if (!a) this.byLane.set(v.lane, a = []); a.push(v); }
     const bus = this.bus = this.env.bus(); this.people = this.env.people ? this.env.people(focus.x, focus.y, 90) : [];
-    this.plan(); this.wave(bus, dt); if (bus && this.tick % 9 === 0) this.clearMouth(bus); if (bus && this.tick % 6 === 0) this.touching(bus);
+    this.plan(); for (const v of this.v) if (v.rel) this.rightOfWay(v, bus, dt); this.wave(bus, dt); if (bus && this.tick % 9 === 0) this.clearMouth(bus); if (bus && this.tick % 6 === 0) this.touching(bus);
     for (const [k, t] of this.begs) if (t < this.time) this.begs.delete(k);
     for (let i = this.v.length - 1; i >= 0; i--) { const v = this.v[i]; if (v.phys) continue; if (v.hold) { this.held(v, dt); continue; }
       // decisions are taken a few times a second, movement every frame
@@ -256,33 +290,46 @@ export class Sim {
   /* a vehicle the story has put across our way and now lets go: lat to the left of its lane's middle. It backs up, swings to its own side and drives past */
   release(v, lat) {
     let l = v.lane, d = v.s; while (d < 30 && l && v.hist.length < 4) { const t = (l.prev || _none).map(id => this.net.lanes.get(id)).filter(Boolean).sort((a, b) => (b.turn === 's') - (a.turn === 's') || !!b.route - !!a.route)[0]; if (!t) break; caps(t); v.hist.push(t); d += t._len; const q = this.net.lanes.get(t.from); if (!q) break; caps(q); v.hist.push(q); d += q._len; l = q; }
-    v.lat = v.latF = v.latR = lat; v.latT = v.bias; if (lat < v.bias - .8) { v.meet = true; v.revs = -6; v.rev = this.behind(v, 13); }
+    v.rel = true; v.lat = v.latF = v.latR = lat; v.latT = v.bias; if (lat < v.bias - .8) { v.meet = true; v.revs = -6; v.rev = this.behind(v, 13); }
+  }
+  /* a vehicle the story has let go, and the bus: one of them has the right of way, once, until it has done what it has to (turnOf: 'bus' or 'it', read by the driver of the bus too).
+     Room for the bus, or the bus already beside it: the bus. No room: the vehicle. Whoever has it and does not move for 8 s loses it to the other, once; after that the ordinary rules */
+  rightOfWay(v, b, dt) {
+    const D = this.env.route, done = () => { v.rel = false; v.turnOf = null; }; if (!b || !D || v.phys) { v.turnOf = null; return; } const n = D.nearest(b.rx ?? b.x, b.ry ?? b.y, b.s, 40), m = D.nearest(v.x, v.y, n.s + 15, 60), ds = m.s - n.s, half = (b.len + v.len) / 2;
+    if (Math.abs(n.off) > 4.5 || Math.abs(m.off) > 9 || ds < -half - .5) { done(); return; } if (ds > 45 || (b.serving ?? b.atStop) && ds > half) { v.turnOf = null; v.owait = 0; return; }
+    const room = () => { for (let s = Math.max(n.s, m.s - half - 2); s <= m.s + half + 2; s += 1) { const p = busPose(D, s, this.offIn(n.off, s - n.s), b, PR); if (sat(v, p, SA).d > -.32) return false; } return true; };
+    if (!v.turnOf) { v.turnOf = ds < half - 1 && Math.abs(b.v) > .1 || room() ? 'bus' : 'it'; v.owait = 0; v.swaps = 0; }
+    if (v.turnOf === 'it' && !v.meet && !v.rev && v.v > .5 && room()) { done(); return; }
+    v.owait = (v.turnOf === 'bus' ? Math.abs(b.v) : Math.abs(v.v)) < .15 ? v.owait + dt : 0;
+    if (v.owait > 8) { if (v.swaps) { done(); return; } v.swaps = 1; v.owait = 0; v.turnOf = v.turnOf === 'bus' ? 'it' : 'bus'; }
+    if (v.turnOf === 'it') { v.fav = this.time + .5; if (Math.cos(v.h - b.h) < -.6) v.thin = this.time + .5; v.gave = 0; }
   }
   held(v, dt) { v.v = 0; v.a = 0; v.still += dt; v.brake = true; }
 
   drive(v, dt, bus) {
+    if (v.gone && (v.path.length || v.s < v.lane._len - .5) && !this.env.hidden(v)) { v.gone = false; v.still = 0; }      /* it was to be taken away unseen, and has come into view first: an ordinary car again. It used to crawl on at 10 cm a second, with everybody behind it */
+    if (v.turnOf === 'bus') { v.rev = 0; v.reason = 'turn'; v.lead = null; this.held(v, dt); return; }
     if (v.meet && !v.rev) { if (v.lat > v.bias - .5 || v.t > 90) { v.meet = false; v.keep = 0; } else if (v.v < .3 && v.still > 1) { const q = this.behind(v, 12); if (q > 1.5) v.rev = q; else if (v.still > 3 && this.time > (v.askT || 0)) { v.askT = this.time + 2; this.drawBack(v, 5, 0); v.back = false; } } }      // somebody has closed up behind it: they make room first
     v.t += dt; if (v.rev) { v.rev = Math.min(v.rev, Math.max(0, this.behind(v, 16))); v.v = damp(v.v, v.rev > 1 ? -1.3 : -.5, 2, dt); v.a = 0; v.brake = false; v.rev += v.v * dt; v.still = 0; if (v.rev <= 0) { v.rev = 0; v.v = 0; if (v.lead && v.lead.lane) { v.tk = null; v.lead.tk = null; } } const x0 = v.x, y0 = v.y; this.move(v, v.v * (dt - v.lazy), dt - v.lazy); if (v.rev) { if (Math.abs(v.x - x0) + Math.abs(v.y - y0) > .002) v.revT = this.time; else if (!(v.revT > this.time - 30)) v.revT = this.time; else if (v.revT < this.time - 2.5) { v.rev = 0; v.v = 0; v.gave = 0; v.revT = 0; } } return; }      // something is in the way behind: give it up
     this.extend(v); const lane = v.lane, N = this.net.lanes; let A = v.acc, stop = 1e9, why = '';
     // ---- speed wanted: limit and bends ahead
     let lim = Math.min(lane.limit * MPH * v.pf, v.top || 99), vc = 99; { let d = -v.s, l = lane, k = 0; const see = 6 + v.v * v.v / 3; for (;;) { const c = l._cap || caps(l), i0 = Math.max(0, Math.floor(-d / 5)); for (let i = i0; i < c.length; i++) { const q = Math.max(0, d + i * 5); if (q > see) break; vc = Math.min(vc, Math.sqrt(c[i] * c[i] * 1.02 + 2 * 1.3 * q)); } d += l._len; if (d > see || k >= v.path.length) break; l = v.path[k++]; } }
     let want = Math.max(1.4, Math.min(lim, vc)); if (v.shift) want = Math.min(want, 7); if (v.tk) want = Math.min(want, 4.2); if (v.sq) { if (lane._opp === v.sq) want = Math.min(want, 2.6); else if (lane.kind === 'road' && v.path[1] && v.path[1]._opp !== v.sq) { v.sq = null; if (!v.shift && !v.tk) v.latT = v.bias; } } const f = v.v / want; let acc = A * (1 - f * f * f * f); if (f > 1) acc = Math.max(acc, -1.6);
-    const follow = (gap, vl, s0 = 2, T = v.T) => { const ss = s0 + Math.max(0, v.v * T + v.v * (v.v - vl) / (2 * Math.sqrt(A * 2))), g = Math.max(gap, .15), a = A * (1 - Math.min(1, f * f * f * f) - (ss / g) * (ss / g)); if (a < acc) { acc = a; return true; } return false; };
     const nose = v.len / 2, brakeD = v.v * v.v / (2 * 2.4) + 3;
     // ---- lines ahead: signals, zebras, junction entry
-    let d = -v.s, l = lane, k = -1; const look = Math.max(14, brakeD + 14); v.ind = v.hz ? 2 : 0; let claimAt = null, red = false;
+    let d = -v.s, l = lane, k = -1; const look = Math.max(14, brakeD + 14); v.ind = v.hz ? 2 : 0; let claimAt = null, red = false; v.why = '';      /* why it may not turn in, and only while that is so: it used to stand from the last junction, and the driver of the bus took a car in a queue for one that waits for him */
     for (;;) {
       if (l.kind === 'road') {
-        if (l.signals) for (const g of l.signals) { const D = d + g.s - this.setback(l, g) - nose; const Dr = d + g.s - nose; if (Dr < -.8 || D > look + 25) continue; const st = this.net.signals[g.id].state(g.group), T = D > -.5 ? D : Dr;
+        if (l.signals) for (const g of l.signals) { const D = d + g.s - this.setback(l, g, v.tall) - nose; const Dr = d + g.s - nose; if (Dr < -.8 || D > look + 25) continue; const st = this.net.signals[g.id].state(g.group), T = D > -.5 ? D : Dr;
           if (st === 'a' && Dr <= v.v * v.v / 6.5) v.go = g; else if (st === 'g' || v.go === g && st === 'r' && Dr > v.v * v.v / 7 + .6) v.go = null; if (st === 'r' && Dr < 0 && Dr > -.7 && v.v > .6 && v.ran !== g) { v.ran = g; this.stats.red++; }
-          if ((st === 'r' || st === 'a') && v.go !== g || st === 'ra') { if (Dr > -.35) { if (st === 'ra' && v.v >= .5) continue; follow(T + .3, 0, .5, .8); why = why || 'red'; red = true; } } }
-        for (const c of l.crossings) { const X = this.net.crossings[c.id]; if (!X || X.kind !== 'zebra' && X.signal !== null) continue; const D = d + c.s - X.width / 2 - 1.2 - nose; if (X.busy && D > -.6 && D < look + 10 && (D > v.v * v.v / 7 || v.v < .5)) { follow(D + .4, 0, .6, .9); why = why || 'zebra'; } }
+          if ((st === 'r' || st === 'a') && v.go !== g || st === 'ra') { if (Dr > -.35) { if (st === 'ra' && v.v >= .5) continue; acc = brakeFor(v, A, f, acc, T + .3, 0, .5, .8); why = why || 'red'; red = true; } } }
+        for (const c of l.crossings) { const X = this.net.crossings[c.id]; if (!X || X.kind !== 'zebra' && X.signal !== null) continue; const D = d + c.s - X.width / 2 - 1.2 - nose; if (X.busy && D > -.6 && D < look + 10 && (D > v.v * v.v / 7 || v.v < .5)) { acc = brakeFor(v, A, f, acc, D + .4, 0, .6, .9); why = why || 'zebra'; } }
       } else if ((red && v.v < .5 && l !== lane && this.unclaim(v, l), !(v.claim && v.claim.includes(l))) && l !== lane) {
-        const pl = k > 0 ? v.path[k - 1] : lane, D = d - nose - .3 - (pl.kind === 'road' && !(pl.signals && pl.signals.length) ? this.setback(pl) : 0); if (D > look) break;
+        const pl = k > 0 ? v.path[k - 1] : lane, D = d - nose - .3 - (pl.kind === 'road' && !(pl.signals && pl.signals.length) ? this.setback(pl, undefined, v.tall) : 0); if (D > look) break;
         if (l.turn === 'l' || l.turn === 'r') { if (!v.ind && D < 38) v.ind = l.turn === 'l' ? 1 : -1; }
         const eta = Math.max(0, D) / Math.max(v.v, 2); let ok = false;
         if (D < brakeD + 5 && !claimAt && !red && this.first(v, l, k)) { this.near = bus ? [bus] : []; ok = this.free(v, l, eta, D) && (conf(l, this.net).length < 1 && !narrow(v.path[k + 1] || l, this.net) || this.exitClear(v, l) || (v.why = 'exit', false)); if (ok) { (v.claim ||= []).push(l); let s = this.claims.get(l.id); if (!s) this.claims.set(l.id, s = new Set()); s.add(v); } }
-        if (!ok) { claimAt = l; if (D < look) { const slow = l.yield === 'give' || l.yield === 'ring'; follow(Math.max(D, 0) + .25, 0, .5, slow ? 1 : .7); if (D < brakeD + 3) why = why || v.why; } }
+        if (!ok) { claimAt = l; if (D < look) { const slow = l.yield === 'give' || l.yield === 'ring'; acc = brakeFor(v, A, f, acc, Math.max(D, 0) + .25, 0, .5, slow ? 1 : .7); if (D < brakeD + 3) why = why || v.why; } }
       }
       if (l !== lane && (l.turn === 'l' || l.turn === 'r') && d < 40 && !v.ind) v.ind = l.turn === 'l' ? 1 : -1;
       d += l._len; if (d > look + 25 || ++k >= v.path.length) break; l = v.path[k];
@@ -290,31 +337,36 @@ export class Sim {
     if (v.still > 4 && v.claim && v.claim.length && lane.kind === 'road' && !v.claim.includes(v.prevLane)) this.drop(v);      // also one that appeared on this lane and so has no lane before it: it used to keep the junction shut through its whole red light
     if (lane.kind === 'turn' && (lane.turn === 'l' || lane.turn === 'r') && !v.ind) v.ind = lane.turn === 'l' ? 1 : -1;
     // ---- waiting at a junction for ages: others notice
-    if (claimAt && v.v < .4 && (v.why === 'gap' || v.why === 'claim' || v.why === 'bus' || v.why === 'exit')) { v.wait += dt; if (v.wait > 14) for (const c of conf(claimAt, this.net)) this.begs.set(c, this.time + 1.5); } else if (v.v > 1) v.wait = 0;
+    if (claimAt && v.v < .4 && (v.why === 'gap' || v.why === 'claim' || v.why === 'bus' || v.why === 'exit' || red && v.wait > 0)) { v.wait += dt; if (v.wait > 14) for (const c of conf(claimAt, this.net)) this.begs.set(c, this.time + 1.5); } else if (v.v > 1) v.wait = 0;
     // ---- whatever is in the corridor
     const face = this.out && bus && Math.cos(v.h - bus.h) < -.5 && (bus.x - v.x) ** 2 + (bus.y - v.y) ** 2 < 8100, R = Math.max(face ? 48 : 16, v.v * 3.4 + 16), objs = this.hash.near(v.x + Math.cos(v.h) * R * .5, v.y + Math.sin(v.h) * R * .5, R * .62 + 6, _near); let lead = null, leadGap = 1e9;
     if (bus) objs.push(bus); for (const b of this.env.blocks) if ((b.x - v.x) ** 2 + (b.y - v.y) ** 2 < (R + b.len) ** 2) objs.push(b); for (const b of this.people) if ((b.x - v.x) ** 2 + (b.y - v.y) ** 2 < R * R) objs.push(b);
-    const pts = this.corridor(v, R), n = pts.length / 3;
+    const pts = _pts, n = this.corridor(v, R);
     for (const o of objs) {
       if (o === v || o === v.ghost || v.sq && o.lane === v.sq || v.finish && o === bus && bus.v < 1) continue; const dx = o.x - v.x, dy = o.y - v.y, ca = Math.cos(v.h), sa = Math.sin(v.h); if (dx * ca + dy * sa < -o.len / 2 - .5 && o.len < 7) continue;
-      const cs = Math.cos(o.h), sn = Math.sin(o.h), m = Math.max(1, Math.round(o.len / Math.max(1.1, o.wid))), r = o.wid / 2, soft = o.meet && Math.cos(o.h - v.h) > .5 ? 1.4 : o.person ? .35 : o === bus ? (v.thin > this.time && bus.v < .3 ? .06 : .28) : o.two === 1 && !v.two && !(v.shift && v.shift.o === o) && Math.cos(o.h - v.h) > .5 ? .5 : .16, W = v.wid / 2 + r + soft; let best = 1e9;
+      const cs = Math.cos(o.h), sn = Math.sin(o.h), m = Math.max(1, Math.round(o.len / Math.max(1.1, o.wid))), r = o.wid / 2, room2 = o.meet && Math.cos(o.h - v.h) > .5 && (v.x - o.x) * cs + (v.y - o.y) * sn + v.len / 2 < 1 - o.len / 2,      /* still behind it: it needs the room to back up. One already beside it just drives on */
+        soft = room2 ? 1.4 : o.person ? .35 : o === bus ? (v.rel || v.tall && Math.cos(o.h - v.h) < -.5 ? .42 : v.thin > this.time && bus.v < .3 ? .06 : .28) :      /* its mirrors stand out 25 cm: who was let go and who is as high as they are leaves room for them, or waits until it has gone */
+        o.two === 1 && !v.two && !(v.shift && v.shift.o === o) && Math.cos(o.h - v.h) > .5 ? .5 : .16, W = v.wid / 2 + r + soft; let best = 1e9;
       const infl = o === bus && bus.pullOut && v.polite && !v.shift && Math.cos(v.h - bus.h) > .5 ? 1.5 : 0;   // room to pull out: from those coming up behind, not from those coming the other way
-      for (let i = 0; i < m; i++) { const u = m === 1 ? 0 : (i / (m - 1) - .5) * (o.len - o.wid), cx = o.x + cs * u + sn * infl * .5, cy = o.y + sn * u - cs * infl * .5, WW = (W + infl * .5) ** 2; for (let j = 0; j < n; j++) { const q = pts[3 * j + 2]; if (q > best) break; const ex = pts[3 * j] - cx, ey = pts[3 * j + 1] - cy, e2 = ex * ex + ey * ey; if (e2 < WW) { const t = j < n - 1 ? j : j - 1, tx = (pts[3 * t + 3] - pts[3 * t]) / 1.25, ty = (pts[3 * t + 4] - pts[3 * t + 1]) / 1.25, g = q - ex * tx - ey * ty - r; if (g > nose - 1) best = Math.min(best, g); break; } } }
+      best = reach(pts, n, o, m, r, W, infl, cs, sn, nose);
       if (best < 1e9) {
         let gap = best - nose; const g0 = gap, al = Math.cos(o.h - v.h), vo = (o.v || 0) * al;
         if (al < -.3 && o.shift) gap -= 7; else if (al < -.3 && (o.v || 0) > .3 && !(face && o === bus)) gap *= .5;                                         // closing head on
-        if (gap < leadGap) { leadGap = gap; lead = o; } if (face && o === bus) { if (gap > 20.5 + v.v * v.v / 7) follow(gap, 0, 20, .3); else acc = Math.min(acc, v.v > .3 ? (gap < v.v * v.v / 7 + 4 ? -6 : -3.5) : -1); v.nose = gap; why = why || 'bus'; continue; } const a1 = acc; follow(gap, Math.max(0, vo), o.meet && al > .5 ? 13 : o.keep && al > .5 ? o.keep : o.person ? 2.2 : v.shift && v.shift.o === o ? .5 : o === bus ? (bus.atStop ? 6 : 2.8) : o.hz || o.block ? 6 : 1.8 + (v.id.charCodeAt(1) % 5) * .15); if (o === bus && al < -.3 && acc < -2.5 && a1 > -2.5 && g0 > v.v * v.v / 5 + bus.v * bus.v / 3 + 8) acc = -2.5; if (o.two === 1 && vo >= v.v && gap > .6 && acc < -2 && a1 > -2) acc = -2;      // close behind a cyclist who is getting away from us: ease off, no more 
+        if (gap < leadGap) { leadGap = gap; lead = o; } if (face && o === bus) { if (gap > 20.5 + v.v * v.v / 7) acc = brakeFor(v, A, f, acc, gap, 0, 20, .3); else acc = Math.min(acc, v.v > .3 ? (gap < v.v * v.v / 7 + 4 ? -6 : -3.5) : -1); v.nose = gap; why = why || 'bus'; continue; } const a1 = acc; acc = brakeFor(v, A, f, acc, gap, Math.max(0, vo), room2 ? 13 : o.keep && al > .5 ? o.keep : o.person ? 2.2 : v.shift && v.shift.o === o ? .5 : o === bus ? (bus.atStop ? 6 : 2.8) : o.hz || o.block ? 6 : 1.8 + (v.id.charCodeAt(1) % 5) * .15, v.T); if (o === bus && al < -.3 && acc < -2.5 && a1 > -2.5 && g0 > v.v * v.v / 5 + bus.v * bus.v / 3 + 8) acc = -2.5; if (o.two === 1 && vo >= v.v && gap > .6 && acc < -2 && a1 > -2) acc = -2;      // close behind a cyclist who is getting away from us: ease off, no more 
       }
     }
-    const yd = v.yd = this.yieldTo(v, pts, n); const ay = acc; if (yd < 1e8) { v.yielding = 1; if (yd < .4) { acc = Math.min(acc, v.v > .3 ? -5.5 : -1); } else follow(yd, 0, .3, .5); if ((v.yT > 2.5 || v.yT > 0 && bus.v < .3 && (bus.x - v.x) ** 2 + (bus.y - v.y) ** 2 > 400 || v.yT > 0 && (bus.x - v.x) ** 2 + (bus.y - v.y) ** 2 > 1225) && acc < -2.5 && ay > -2.5) acc = -2.5; else if (v.yT > 0 && yd > 2 && acc < -2.5 && ay > -2.5) acc = Math.max(acc, -Math.max(2.5, v.v * v.v / (2 * yd) * 1.15));      // no harder than it takes
+    if (v.rel && bus && bus.v < 3 && v.v > 2) { const c = Math.cos(bus.h), q = Math.sin(bus.h), dx = v.x - bus.x, dy = v.y - bus.y; if (Math.abs(dx * c + dy * q) < (bus.len + v.len) / 2 + 3 && Math.abs(dy * c - dx * q) < 5.5) acc = Math.min(acc, Math.max(-2, (2.5 - v.v) * 1.5)); }      /* let go right beside the bus: gently past it */
+    const yd = v.yd = this.yieldTo(v, pts, n); const ay = acc; if (yd < 1e8) { v.yielding = 1; if (yd < .4) { acc = Math.min(acc, v.v > .3 ? -5.5 : -1); } else acc = brakeFor(v, A, f, acc, yd, 0, .3, .5); if ((v.yT > 2.5 || v.yT > 0 && bus.v < .3 && (bus.x - v.x) ** 2 + (bus.y - v.y) ** 2 > 400 || v.yT > 0 && (bus.x - v.x) ** 2 + (bus.y - v.y) ** 2 > 1225) && acc < -2.5 && ay > -2.5) acc = -2.5; else if (v.yT > 0 && yd > 2 && acc < -2.5 && ay > -2.5) acc = Math.max(acc, -Math.max(2.5, v.v * v.v / (2 * yd) * 1.15));      // no harder than it takes
      why = why || 'yield'; if (v.shift && v.shift.o !== bus) { v.shift = null; v.latT = v.bias; } } else v.yielding = 0;
-    if (v.gave) { if (!bus || v.gave < this.time || (bus.x - v.x) ** 2 + (bus.y - v.y) ** 2 > 3600 || (v.x - bus.x) * Math.cos(bus.h) + (v.y - bus.y) * Math.sin(bus.h) < -bus.len / 2 || v.fav > this.time) v.gave = 0; else { acc = Math.min(acc, v.v > .3 ? -3 : -1); why = 'bus'; } }
+    if (v.gave) { if (!bus || v.gave < this.time || (bus.x - v.x) ** 2 + (bus.y - v.y) ** 2 > 3600 || (v.x - bus.x) * Math.cos(bus.h) + (v.y - bus.y) * Math.sin(bus.h) < -bus.len / 2 || v.fav > this.time) v.gave = 0; else if (!v.rev && v.still > 5 && bus.waitsFor === v.id && (bus.idle || 0) > 5 && (Math.cos(v.h - bus.h) > .5 && (v.x - bus.x) * Math.cos(bus.h) + (v.y - bus.y) * Math.sin(bus.h) > bus.len / 2 || this.pastBus(v, bus))) { v.gave = 0; v.fav = this.time + 6; this.stats.sent = (this.stats.sent || 0) + 1; }      /* told to wait for the bus, and the bus still waits for it: then it goes */
+      else { acc = Math.min(acc, v.v > .3 ? -3 : -1); why = 'bus'; } }
     if (v.inWay === 2) this.giveRoom(v, dt); else if (v.inWay === 0 && v.gr) { v.gr = 0; if (!v.tk && !v.shift && !v.sq) v.latT = v.bias; }
-    if (v.two && this.out) this.keepBack(v, bus, dt, a => { if (a < acc) acc = a; });
+    if (v.two && this.out) { this.cut = 1e9; this.keepBack(v, bus, dt, this.cap); if (this.cut < acc) acc = this.cut; }
     if (bus && (bus.v < .5 || this.out && bus.v < 6) && !v.two && v.slip !== this.time) { const c = Math.cos(bus.h), z = Math.sin(bus.h), dx = v.x - bus.x, dy = v.y - bus.y, f = dx * c + dy * z - v.len / 2 - bus.len / 2; if (f < 24 && f > -bus.len - v.len / 2 && Math.cos(v.h - bus.h) < -.95 && (dy * c - dx * z) < 0 && Math.abs(dy * c - dx * z) - (bus.wid + v.wid) / 2 < (bus.v < .5 ? .55 : 1)) { v.slip = this.time; v.slipD = Math.max(0, f - 1) + (bus.v < .5 ? 0 : 4); } }      // past a bus that stands, with little room
     if (v.slip === this.time) { v.slipOn = true; const w = Math.sqrt(10 + 3 * v.slipD); if (v.v > w) { acc = Math.min(acc, Math.max(-2, (w - v.v) * 1.2)); why = why || 'tight'; } if (!v.shift && !v.sq && bus.v > .3 && !this.leftOf(v)) v.latT = v.bias + this.room(v, .5); } else if (v.slipOn && !(this.time - v.slip < 1)) { v.slipOn = false; if (!v.shift && !v.sq && !v.tk) v.latT = v.bias; }      // past it at a walking pace, close to the kerb
-    if (bus && !v.two && this.letOut(v, bus, dt, a => { if (a < acc) acc = a; })) why = why || 'letout';
-    if (v.two === 1 && bus) { this.hugKerb(v, bus, dt, a => { if (a < acc) acc = a; }); if (v.lets && v.lets.on && (!why || why === 'lead')) why = 'letby'; }
+    if (bus && !v.two) this.lean(v, bus);
+    if (bus && !v.two) { this.cut = 1e9; if (this.letOut(v, bus, dt, this.cap)) why = why || 'letout'; if (this.cut < acc) acc = this.cut; }
+    if (v.two === 1 && bus) { this.cut = 1e9; this.hugKerb(v, bus, dt, this.cap); if (this.cut < acc) acc = this.cut; if (v.lets && v.lets.on && (!why || why === 'lead')) why = 'letby'; }
     if (v.shift && v.shift.o === bus && bus.v > .4) { const c = Math.cos(bus.h), s = Math.sin(bus.h), f = (v.x - bus.x) * c + (v.y - bus.y) * s; if (f < bus.len / 2 + v.len / 2 && v.v < bus.v + 4 && !(bus.v < 5 && this.alongside(v, bus) > 0 && this.wayPast(v, bus))) { const w = Math.max(0, bus.v - 3.5); if (v.v > w) acc = Math.min(acc, -3); why = why || 'dropback'; } }
     this.sides(v); v.beside = v.latT - v.lat > .4 && this.beside(v, objs); v.lead = v.lets && v.lets.on ? null : lead; v.gap = leadGap;      /* one who waits at the kerb to let the bus by waits for nobody in front: drive_path.js tells it from a queue by that */ this.tuck(v, lead, leadGap, dt);
     if (lead && leadGap < 8 && !why) why = 'lead';
@@ -340,9 +392,9 @@ export class Sim {
     const c = Math.cos(v.h), s = Math.sin(v.h); for (const o of objs) { if (o === v || Math.cos(o.h - v.h) < .5 && !o.person) continue; const dx = o.x - v.x, dy = o.y - v.y, f = dx * c + dy * s, l = -dx * s + dy * c; if (l > .3 && l < (o.wid + v.wid) / 2 + v.latT - v.lat && Math.abs(f) < (o.len + v.len) / 2 + (o.id === 'bus' ? 2 + o.v : 1)) return true; } return false;
   }
   corridor(v, R) {                                                     // points along the path ahead from the middle of the vehicle: x, y, distance
-    const o = _pts; o.length = 0; let l = v.lane, s = v.s, k = 0, q = 0, lat = v.lat; const latT = this.aim(v), span = Math.max(5, Math.abs(latT - lat) * 2.1), st = 1.25;
-    while (q < R) { if (s > l._len) { s -= l._len; l = v.path[k++]; if (!l) break; if (!l._cap) caps(l); continue; } l.line.at(s, V2); const e = Math.min(1, q / span), la = lat + (latT - lat) * e; o.push(V2.x - Math.sin(V2.h) * la, V2.y + Math.cos(V2.h) * la, q); s += st; q += st; }
-    return o;
+    const o = _pts; let m = 0, l = v.lane, s = v.s, k = 0, q = 0, lat = v.lat; const latT = this.aim(v), span = Math.max(5, Math.abs(latT - lat) * 2.1), st = 1.25;
+    while (q < R && m < 766) { if (s > l._len) { s -= l._len; l = v.path[k++]; if (!l) break; if (!l._cap) caps(l); continue; } l.line.at(s, V2); const e = Math.min(1, q / span), la = lat + (latT - lat) * e; o[m] = V2.x - Math.sin(V2.h) * la; o[m + 1] = V2.y + Math.cos(V2.h) * la; o[m + 2] = q; m += 3; s += st; q += st; }
+    return m / 3;
   }
   /* pull out round something that is not going to move: a bus at its stop, a hazard-lit car, a slow cyclist */
   passing(v, lead, gap, dt, bus, why) {
@@ -350,14 +402,14 @@ export class Sim {
     if (v.finish && !v.shift) v.finish = false; if (v.finish && v.v < .1 && v.still > 2.5 && !v.rev && bus && bus.v < .2 && this.behind(v, 3) > 1.8) { v.rev = 1.6; v.still = 0; v.latT = Math.min(v.latT, v.lat - .3); this.stats.nudged = (this.stats.nudged || 0) + 1; return; }      // wedged against its flank: back a little, straighten, on
     if (v.out && this.alongside(v, bus) < 0) { v.out = false; v.latT = v.bias; }
     if (bus && (!v.two || bus.waitsFor === v.id && this.wf && this.wf.id !== null && this.time - this.wf.t > 6) && v.v < .3 && bus.v < .2 && (!bus.atStop || bus.pullOut) && v.still > 3 && (bus.idle || 0) > 3 && !v.finish && (lead === bus || !lead || why === 'dropback' || why === 'yield')) { const a = this.alongside(v, bus);
-      if (a > 0) { if (this.wayPast(v, bus)) { v.latT = Math.min(v.lat, this.offAt(v, bus) - bus.wid / 2 - v.wid / 2 - .6); v.shift = { o: bus, t: 0 }; v.look = 0; v.finish = true; this.stats.finished = (this.stats.finished || 0) + 1; return; }
+      if (a > 0) { if (this.wayPast(v, bus)) { v.latT = Math.min(v.lat, this.offAt(v, bus) - bus.wid / 2 - v.wid / 2 - .95); v.shift = { o: bus, t: 0 }; v.look = 0; v.finish = true; this.stats.finished = (this.stats.finished || 0) + 1; return; }
         if (!v.two && v.still > 4 && a < 1.3) { const need = a * bus.len + 2.5; if (this.behind(v, need) > need - .5 && this.backOff(v, need)) { v.shift = null; v.latT = v.lat; v.out = true; this.stats.backed = (this.stats.backed || 0) + 1; return; } } } }
     if (v.shift) {
       const o = v.shift.o, c = Math.cos(v.h), s = Math.sin(v.h), rel = (o.x - v.x) * c + (o.y - v.y) * s; v.shift.t += dt;
       if (o.two === 1 && why === 'red' && rel > (o.len + v.len) / 2 - .5) { v.shift = null; v.latT = v.bias; v.look = -4; v.ind = 0; return; }      // a red light: behind the cyclist, not out beside them
       if (o.v > 1.2 && o.two !== 1 && rel > -2 && !(o === bus && o.v < 5 && this.alongside(v, o) > 0 && this.wayPast(v, o))) { v.shift = null; v.latT = v.bias; v.look = -3; v.ind = 1; return; }
       if (lead && lead !== o && Math.cos(lead.h - v.h) < -.3 && gap < 26 && rel > (o.len + v.len) / 2 + .5) { v.shift = null; v.latT = v.bias; v.look = -4; v.ind = 0; return; }
-      if (rel < -(o.len + v.len) / 2 - (o.two ? 2 : .8) - (o === bus ? 1.2 * Math.max(0, o.v) : 0) || o.dead || v.shift.t > 45) { v.shift = null; v.latT = v.bias; v.ind = v.two === 1 ? 0 : 1; } else if (rel > v.len / 2 + o.len / 2 - 2 && v.two !== 1) v.ind = -1; else v.ind = 0;
+      if (rel < -(o.len + v.len) / 2 - (o.two ? 2 : .8) - (o === bus ? .4 * Math.max(0, o.v) + 1.5 * clamp(o.v - v.v, 0, 9) : 0) /* past the bus and faster than it: in again. By the speed of the bus alone it never came to that while the bus was pulling away behind it */ || o.dead || v.shift.t > 45) { v.shift = null; v.latT = v.bias; v.ind = v.two === 1 ? 0 : 1; } else if (rel > v.len / 2 + o.len / 2 - 2 && v.two !== 1) v.ind = -1; else v.ind = 0;
       return;
     }
     if (bus && lead !== bus && bus.v > .5 && (bus.x - v.x) ** 2 + (bus.y - v.y) ** 2 < 2500 || v.yielding || v.hug || face0(this, v, lead)) return;
@@ -368,7 +420,7 @@ export class Sim {
     // room: to the end of the lane, past any line, and nothing coming the other way. A cyclist rides on while being passed: far is where we would be back in
     const c = Math.cos(v.h), s = Math.sin(v.h), rel = (lead.x - v.x) * c + (lead.y - v.y) * s, side = -(lead.x - v.x) * s + (lead.y - v.y) * c, need = rel + lead.len / 2 + v.len / 2 + 9, own = lead.off === true && this.offAt(v, lead) !== null && this.offAt(v, lead) - lead.wid / 2 - v.wid / 2 - .6 >= v.wid / 2 - v.lane.width / 2 - .35, far = slow === 2 ? need + lead.v * ((need - lead.v * 2) / Math.max(1.6, Math.max(5, Math.min(8, v.v + 3)) - lead.v) + 2.5) : need; if (!own && v.lane.kind === 'turn') return; if (!own) { let D = -v.s, l = v.lane, k = 0; for (;;) {      /* own: past road works that are open again, without leaving our side: that may be done at a junction too */
       for (const g of l.signals || _none) if (D + g.s > 0 && D + g.s < far + (lead.two === 1 && this.net.signals[g.id].state(g.group) !== 'g' ? 40 : 6)) return; for (const x of l.crossings) if (D + x.s > -2 && D + x.s < far + 6) return; D += l._len; if (D > far) break; l = v.path[k++]; if (!l || l.kind === 'turn' && (l.turn !== 's' || conf(l, this.net).length)) return; } }
-    const L = own ? { off: this.offAt(v, lead) } : v.lane.line.nearest(lead.x, lead.y, v.s + rel, 25), half = lead.wid / 2 * Math.abs(al) + lead.len / 2 * Math.abs(Math.sin((lead.h || 0) - v.h)), right = L.off - half - v.wid / 2 - (lead.two === 1 ? 1.05 : .6); if (bus && !v.two && right < v.lat - .15 && this.busBeside(v, bus, v.lat - right, rel + lead.len / 2 + 6)) return; if (right > v.lat - .1) { v.latT = Math.min(v.latT, right); v.shift = { o: lead, t: 0 }; return; }
+    const L = own ? { off: this.offAt(v, lead) } : v.lane.line.nearest(lead.x, lead.y, v.s + rel, 25), half = lead.wid / 2 * Math.abs(al) + lead.len / 2 * Math.abs(Math.sin((lead.h || 0) - v.h)), right = L.off - half - v.wid / 2 - (lead.two === 1 ? 1.05 : lead === bus ? .95 : .6);      /* its mirrors stick out 30 cm */ if (bus && !v.two && right < v.lat - .15 && this.busBeside(v, bus, v.lat - right, rel + lead.len / 2 + 6)) return; if (right > v.lat - .1) { v.latT = Math.min(v.latT, right); v.shift = { o: lead, t: 0 }; return; }
     const out = -right, w = v.lane.width; if (out > 4.2) return; let sp = Math.max(5, Math.min(8, v.v + 3)), T = need / sp + 1.5; if (slow === 2) T = (need - lead.v * 2) / Math.max(1.6, sp - lead.v) + 2.5, sp = 8;
     if (out > w / 2 - v.wid / 2 + .35) {                                 // using the other side of the road: nothing may be coming
       const reach = need + T * 11, coming = o => { if (o === v || o === lead) return false; const ex = o.x - v.x, ey = o.y - v.y, f = ex * c + ey * s, l = Math.abs(-ex * s + ey * c); if (f < 0 || f > reach + o.len || l > 5 + f * .16) return false; const a = Math.cos(o.h - v.h); return a < -.2 ? (o.v > .3 || f < need + 6) : f < need + 2 && -ex * s + ey * c < v.lat - .8 && l < out + 2; };
@@ -376,6 +428,16 @@ export class Sim {
       if (bus && bus !== lead && coming(bus)) return; for (const o of this.env.blocks) if (coming(o)) return;
     }
     v.latT = right; v.shift = { o: lead, t: 0 }; v.look = 0;
+  }
+  /* meeting the bus where the two lanes lie close together: over towards our own kerb in good time, as far as there is room, so that its mirrors clear us */
+  lean(v, bus) {
+    const free = !v.shift && !v.sq && !v.tk && !v.rev && v.meet === undefined && v.lane.kind === 'road'; let g = 9; if (!free) { v.leans = 0; return; }
+    if ((v.x - bus.x) ** 2 + (v.y - bus.y) ** 2 < 4900) { PW.len = v.len; PW.wid = v.wid; for (let k = 0; k < 2; k++) {      /* where we are, and 8 m on */
+      if (!k) { PW.x = v.x; PW.y = v.y; PW.h = v.h; } else { const e = Math.min(v.lane._len, v.s + 8), p = v.lane.line.at(e, V4), h = v.lane.line.smoothHeading(e); PW.x = p.x - Math.sin(h) * v.lat; PW.y = p.y + Math.cos(h) * v.lat; PW.h = h; }
+      for (const r of this.sweep) if (!r.w && (r.x - PW.x) ** 2 + (r.y - PW.y) ** 2 < 80 && Math.cos(r.h - PW.h) < -.5) g = Math.min(g, -sat(PW, r, SA).d); } }
+    if (g > 8) { if (v.leans > 0 && (v.leans -= .034) <= 0) { v.leans = 0; v.latT = v.bias; } return; }
+    if (g > .68) { if (v.leans) v.leans = 1; return; } const to = Math.min(v.lat + .75 - g, v.bias + this.room(v, clamp(v.lane.width / 2 - v.wid / 2 - v.bias - .1, 0, .6)));      /* never over the kerb */
+    if (to > v.latT + .05 && !this.leftOf(v)) { v.latT = to; v.leans = 1; } else if (v.leans) v.leans = 1;
   }
   /* how far our nose is along the bus we are passing: 0 = level with its tail, 1 = with its nose, more = beyond; -1 = not beside it */
   alongside(v, bus) { if (!bus) return -1; const c = Math.cos(bus.h), s = Math.sin(bus.h), dx = v.x - bus.x, dy = v.y - bus.y, f = dx * c + dy * s, l = -dx * s + dy * c; return Math.cos(v.h - bus.h) > .7 && l < -1 && l > -6 && f - v.len / 2 < bus.len / 2 + .5 ? Math.max(-1, (f + v.len / 2 + bus.len / 2) / bus.len) : -1; }
@@ -469,7 +531,8 @@ export class Sim {
   blocked(v, ds) {
     const c = Math.cos(v.h), s = Math.sin(v.h), dl = clamp(this.aim(v) - v.lat, -1, 1) * Math.min(.05, Math.abs(ds) * .5), g = ds + Math.sign(ds) * .1; PR.x = v.x + c * g - s * dl; PR.y = v.y + s * g + c * dl; PR.h = v.h + (v.steer || 0) * ds / v.wb; PR.len = v.len; PR.wid = v.wid;
     const try1 = (o, m) => { if (o === v || o === v.ghost || o.dead) return false; const d = sat(PR, o, SA).d; return d > -m && d > sat(v, o, SB).d + 1e-4; };
-    if (this.bus && try1(this.bus, v.thin > this.time ? .02 : .12)) { v.hitB = this.time; return true; } for (const o of this.hash.near(v.x, v.y, v.len / 2 + 1.2, _n2)) if (try1(o, -.1 - clamp((v.still - 9) * .02, 0, .3))) { v.by = o; return true; } for (const o of this.env.blocks) if ((o.x - v.x) ** 2 + (o.y - v.y) ** 2 < 144 && try1(o, .04)) return true; return false;
+    const b = this.bus, tall = v.tall; if (b && tall) { ARM.x = b.x + Math.cos(b.h) * 5.3; ARM.y = b.y + Math.sin(b.h) * 5.3; ARM.h = b.h; }      // its two mirrors: 1.52 m out, above the cars and right in the way of a van, a lorry or another bus
+    if (b && (try1(b, v.thin > this.time ? .02 : .12) || tall && try1(ARM, .12))) { v.hitB = this.time; return true; } for (const o of this.hash.near(v.x, v.y, v.len / 2 + 1.2, _n2)) if (try1(o, -.1 - clamp((v.still - 9) * .02, 0, .3))) { v.by = o; return true; } for (const o of this.env.blocks) if ((o.x - v.x) ** 2 + (o.y - v.y) ** 2 < 144 && try1(o, .04)) return true; return false;
   }
   move(v, ds, dt) {
     if (ds && this.blocked(v, ds)) { ds = 0; v.v = 0; v.a = 0; v.stops = (v.stops || 0) + 1; }
@@ -479,11 +542,11 @@ export class Sim {
     const rate = Math.abs(v.v) < .05 ? 0 : Math.min(1.7, .48 * Math.abs(v.v) + .02) * dt;      /* a standing car does not move sideways: it used to turn into the side of a bus that stood beside it, 2 cm a second */ v.lat += clamp(this.aim(v) - v.lat, -rate, rate);
     // both axles on the path
     let l = v.lane, s = v.s + v.wb / 2, k = 0; while (s > l._len && v.path[k]) { s -= l._len; l = v.path[k++]; if (!l._cap) caps(l); }
-    const back = v.meet && ds < 0, lf = back ? v.latF = damp(v.latF ?? v.lat, v.lat, Math.min(6, Math.abs(v.v) / v.wb), dt) : v.lat; if (back) v.latR = v.lat;   /* going backwards the tail leads */
+    const back = v.meet && ds < 0, lf = back ? v.latF = damp(v.latF === v.latF ? v.latF : v.lat, v.lat, Math.min(6, Math.abs(v.v) / v.wb), dt) : v.lat; if (back) v.latR = v.lat;   /* going backwards the tail leads */
     l.line.at(s, V2); const fx = V2.x - Math.sin(V2.h) * lf, fy = V2.y + Math.cos(V2.h) * lf, fh = l.line.smoothHeading(s, 1.5); l = v.lane; s = v.s - v.wb / 2; k = 0; while (s < 0 && v.hist[k]) { l = v.hist[k++]; s += l._len; }
-    let bx = 0, by = 0; if (s < 0) { bx = Math.cos(l.line.at(0, V2).h) * s; by = Math.sin(V2.h) * s; } l.line.at(s, V2); const lr = v.latR = damp(v.latR ?? v.lat, v.lat, Math.min(6, Math.abs(v.v) / v.wb), dt), gx = V2.x + bx - Math.sin(V2.h) * lr, gy = V2.y + by + Math.cos(V2.h) * lr, h = Math.atan2(fy - gy, fx - gx);
+    let bx = 0, by = 0; if (s < 0) { bx = Math.cos(l.line.at(0, V2).h) * s; by = Math.sin(V2.h) * s; } l.line.at(s, V2); const lr = v.latR = damp(v.latR === v.latR ? v.latR : v.lat, v.lat, Math.min(6, Math.abs(v.v) / v.wb), dt), gx = V2.x + bx - Math.sin(V2.h) * lr, gy = V2.y + by + Math.cos(V2.h) * lr, h = Math.atan2(fy - gy, fx - gx);
     v.steer = damp(v.steer, clamp(wrapAngle(fh - h) * 1.6, -.6, .6), 8, dt); v.turnIn = v.turnIn ? damp(v.turnIn, 0, Math.min(3, Math.abs(v.v) * .6), dt) : 0; v.h = h + v.turnIn; v.x = (fx + gx) / 2; v.y = (fy + gy) / 2; v.roll += ds / v.R;
   }
 }
-const _none = [], _near = [], _n2 = [], _pts = [];
-const _origNear = Hash.prototype.near; Hash.prototype.near = function (x, y, r, out) { if (out) out.length = 0; return _origNear.call(this, x, y, r, out || []); };
+const _none = [], _near = [], _n2 = [], _n3 = [], _n4 = [], _pts = new Float64Array(768);
+const _origNear = Hash.prototype.near; Hash.prototype.near = function (x, y, r, out) { if (out) empty(out); return _origNear.call(this, x, y, r, out || []); };

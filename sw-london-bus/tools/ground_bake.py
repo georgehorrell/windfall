@@ -340,6 +340,8 @@ class Bake:
             for m in ends: x,y=m['x'],m['y']; p.append(LineString([(x,y),(x+math.cos(m['h'])*5,y+math.sin(m['h'])*5)]).buffer(w/2+6,cap_style='flat'))
             p=shapely.union_all(p).intersection(S).intersection(BB)
             if p.area>1: q_=z.interpolate(0); r_=z.interpolate(min(z.length,8)); stone.append((ROADPAV if sf=='paving_stones' else ROADSETT,math.atan2(r_.y-q_.y,r_.x-q_.x),p)); ln(p)
+        bays=[(a_,t_,Polygon(p_)) for p_,a_,t_ in GP.BAYS if Polygon(p_).intersects(C)]      # bays in the carriageway laid in blocks
+        for a_,_,p in bays: stone.append((ROADPAV,a_,p)); ln(p)
         for *_,p in over: ln(p)
         if not NB.is_empty: ln(NB.simplify(.8).difference(deck))
         walk=deck.difference(S)
@@ -382,6 +384,7 @@ class Bake:
         if ll:
             for f in np.where(IS)[0]: tint[f]=int(hsh(s.links[ll[q[f]]][0]*0+sum(map(ord,s.links[ll[q[f]]][1].get('name','x'))),5)*255)
         tint[IS|(kind==KERB)]=np.clip(tint[IS|(kind==KERB)],1,255)       # 0 has a meaning in ground_shade.js: old dark kerb, brown surfacing
+        for _,t_,p in bays: tint[inside(p)&IS]=t_
         for L_,w_ in((GP.DARKKERB,kind==KERB),(GP.BROWN,kind==ROAD)):
             for e,p in GP.along(L_):
                 if p.intersects(BB): tint[inside(p)&w_]=0
@@ -413,7 +416,6 @@ class Bake:
         for c in s.cross(cx,cy,8):
             nx,ny=-math.sin(c['h']),math.cos(c['h'])
             for sg in(1,-1): out.append((c['x']+nx*sg*c['len']/2,c['y']+ny*sg*c['len']/2,c['width']/2+.1))
-        out+=[q for q in GP.FLUSH if x0-8<q[0]<x0+274 and y0-8<q[1]<y0+274]
         if not hasattr(s,'drv'): f=os.path.join(ROOT,'tools/survey/ground_drives.json'); s.drv=json.load(open(f)) if os.path.exists(f) else []      # openings for the cars in front gardens: [x, y, heading out to the road, width], from the front walls
         for x,y,h,w in s.drv:
             if not(x0-8<x<x0+274 and y0-8<y<y0+274): continue
