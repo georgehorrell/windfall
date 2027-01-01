@@ -2,11 +2,12 @@
    Sets state.bus.wipe = {a, b}: sweep position 0..1 of the wipers, so the model's blades and the cleared arcs agree. */
 import { clamp } from '../core/geo.js';
 import { createSlim } from './mirrors_slim.js';
+import { kind } from '../fx/quality.js';
 const WIPE = [0, 3.1, 1.25], R = Math.PI / 180;                      // seconds per full cycle for each wiper setting
 /* Convex glass: the view is wider than a flat mirror. yaw is outwards from straight back, pitch down, degrees. */
 const VIEW = { L: { fov: 54, yaw: 7.5, pitch: -15, side: -1, far: 60 }, R: { fov: 48, yaw: 7.5, pitch: -9, side: 1, far: 75 }, saloon: { fov: 46, yaw: 0, pitch: -9, side: 0, far: 14 }, rear: { fov: 58, yaw: 0, pitch: -24, side: 0, far: 45 } };   // rear: the reversing camera, shown in the saloon mirror's glass
 export function createMirrors(ctx, drive) {
-  const { THREE, renderer, scene } = ctx, b = ctx.state.bus, cam = new THREE.PerspectiveCamera(50, 1, .1, 80); cam.matrixAutoUpdate = false; const view = new THREE.Matrix4(), frustum = new THREE.Frustum(); let n = 0, turn = 0, set = null, tier = -1, own = null, was = '';
+  const { THREE, renderer, scene } = ctx, b = ctx.state.bus, cam = new THREE.PerspectiveCamera(50, 1, .1, 80); cam.matrixAutoUpdate = false; const view = new THREE.Matrix4(), frustum = new THREE.Frustum(); let n = 0, turn = 0, rest = false, set = null, tier = -1, own = null, was = '';
   const T = {}, dir = new THREE.Vector3(), up = new THREE.Vector3(), pos = new THREE.Vector3(), m = new THREE.Matrix4(), look = new THREE.Vector3(), hid = [], shown = [], hidLater = [], slim = createSlim(ctx); let skipped = 0, avg = 1 / 60, slow = 0, res = 1, boost = 15, warm = 0;
   let nHid = 0, nShown = 0;   // counted, not emptied: an emptied array gives its memory back and grows anew every picture
   const hide = o => { if (o && o.visible) { o.visible = false; hid[nHid++] = o; } }, show = o => { o.visible = true; shown[nShown++] = o; };
@@ -80,13 +81,15 @@ export function createMirrors(ctx, drive) {
       for (const id in set) { const M = set[id].mesh, z = M.userData.size; if (z) M.scale.copy(z).multiplyScalar(1.3); }   // a touch over life size: this has to work on a phone
       if (dt > 0 && dt < .2) avg += (dt - avg) * .05;
       // a struggling phone gets smaller mirror pictures first, never slower ones
-      slow = avg > .029 ? slow + dt : Math.max(0, slow - dt); if (slow > 4 && res > .6) { slow = 0; res *= .8; build(bus); }
+      slow = avg > (kind === 'phone' && (ctx.quality.half || ctx.quality.beat > 20) ? .042 : .029) ? slow + dt : Math.max(0, slow - dt); if (slow > 4 && res > .6) { slow = 0; res *= .8; build(bus); }
       if (warm < 4) { warm++; for (const id in set) draw(id, bus); return; }   // light and fog settle during the first frames
       for (const id in set) if (!set[id].ready) return draw(id, bus);
       // One small picture every frame, never none and never two: an even cost, so no hitching. The outside pair share the frames (30 Hz each); the saloon mirror moves little and gets one frame in twelve.
-      if (skipped = (skipped + 1) % (ctx.quality.mirrorEvery || 1)) return;   // fx/quality.js asks for fewer pictures on a struggling machine
+      if (kind !== 'phone' && (skipped = (skipped + 1) % (ctx.quality.mirrorEvery || 1))) return;   // fx/quality.js asks for fewer pictures on a struggling machine
       n++; view.multiplyMatrices(ctx.camera.projectionMatrix, ctx.camera.matrixWorldInverse); frustum.setFromProjectionMatrix(view);
       const seen = id => set[id] && frustum.intersectsObject(set[id].mesh), out = ['L', 'R'].filter(seen);
+      /* a phone draws in every second frame when only one outside mirror is in view (30 a second, as when there are two) or when it is short of time, and the saloon mirror takes its turn in between: the beat of the outside ones stays even */
+      if (kind === 'phone' && avg < .025 && out.length && (out.length === 1 || ctx.quality.mirrorEvery > 1)) { if (rest = !rest) { if (n % (b.reversing ? 4 : 12) < 2 && seen('saloon')) draw('saloon', bus); return; } return draw(out[turn++ % out.length], bus); }
       if (n % (b.reversing ? 3 : 12) === 0 && seen('saloon')) return draw('saloon', bus);
       if (!out.length) return; draw(out[turn++ % out.length], bus); if (out.length > 1 && avg > .025) draw(out[turn++ % out.length], bus);   // at 30 fps both, so each still runs at 30 Hz
     },

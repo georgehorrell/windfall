@@ -1,5 +1,8 @@
 /* Live canvases: LED displays (outside blinds and the saloon sign), instrument cluster, ticket machine. All redraw only when something changed. */
 import * as THREE from 'three';
+import { kind } from '../fx/quality.js';
+/* a phone sends this picture to its graphics chip whole at every redraw, up to ten times a second while the needles move: there it is smaller and redrawn five times a second */
+const PHONE = kind === 'phone';
 const FONT = '"Inter","Helvetica Neue",Arial,sans-serif';
 export function makeDisplays(ctx, M) {
   const dash = {}; const gain = { value: 2 }; let led = null, route = '', dest = '', sign = '', nextSign = 0;
@@ -34,7 +37,7 @@ export function makeDisplays(ctx, M) {
   function setSign(s) { if (s === sign || !led) return; sign = s; row('saloon', [{ x: 2, w: 156, s, px: 16 }]); }
   /* ---- instrument cluster: a backlit panel with two dials, redrawn when a needle has moved enough to see */
   const CW = 800, CH = 300, CX = [138, 662], CY = 152, R = 122, A0 = Math.PI * .78, A1 = Math.PI * 2.22, TAU = Math.PI * 2, live = {};
-  function panel(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; const m = new THREE.MeshBasicMaterial({ map: t, color: 0xffffff }); return { c, g: c.getContext('2d'), t, m, sig: '' }; }
+  function panel(w, h, FIT = 1) { const c = document.createElement('canvas'); c.width = w * FIT; c.height = h * FIT; const t = new THREE.CanvasTexture(c); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; const m = new THREE.MeshBasicMaterial({ map: t, color: 0xffffff }); const g = c.getContext('2d', PHONE ? { willReadFrequently: true } : undefined); if (PHONE) g.scale(FIT, FIT); return { c, g, t, m, sig: '' }; }
   const T = (g, s, x, y, px, col, w = 600, al = 'center') => { g.font = `${w} ${px}px ${FONT}`; g.textAlign = al; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(s, x, y); };
   function dial(g, cx, max, step, lab, minor, f) {
     const gr = g.createRadialGradient(cx, CY - 30, 10, cx, CY, R); gr.addColorStop(0, '#1b2227'); gr.addColorStop(1, '#07090b'); g.fillStyle = gr; g.beginPath(); g.arc(cx, CY, R, 0, TAU); g.fill();
@@ -48,7 +51,7 @@ export function makeDisplays(ctx, M) {
   function face() { const c = document.createElement('canvas'); c.width = CW; c.height = CH; const g = c.getContext('2d'); g.fillStyle = '#050607'; g.fillRect(0, 0, CW, CH); dial(g, CX[0], 60, 10, true, 5); T(g, 'mph', CX[0], CY + 74, 17, '#9aa5a6', 500); dial(g, CX[1], 12, 2, true, 1, v => v < 5 ? '#ff5a46' : null); T(g, 'AIR bar', CX[1], CY + 74, 17, '#9aa5a6', 500); return c; }
   function cluster(fl) {
     const b = ctx.state.bus, sh = ctx.state.shift, k = live.cluster, mph = Math.abs(b.v) * 2.23694, air = b.air ?? 9.2, lim = Math.round(b.limit || 0), over = mph > lim + 1.5, hr = ctx.state.env.hour, st = sh && ctx.data?.routes?.[sh.route]?.stops?.[sh.next], late = sh ? Math.round((sh.late || 0) / 60) : 0;
-    const L = b.ind > 0 && fl, Rr = b.ind && b.ind !== 1 && fl, door = b.doors > .02, bell = !!(sh && sh.bell), sig = [Math.round(mph * 4), Math.round(air * 14), lim, clock(hr), st && st.name, late, L, Rr, door, bell, b.handbrake, b.gear, b.gearNo, b.kneel > .05, b.headlights, over].join(); if (sig === k.sig) return; k.sig = sig;
+    const L = b.ind > 0 && fl, Rr = b.ind && b.ind !== 1 && fl, door = b.doors > .02, bell = !!(sh && sh.bell), sig = [Math.round(mph * (PHONE ? 2 : 4)), Math.round(air * (PHONE ? 5 : 14)), lim, clock(hr), st && st.name, late, L, Rr, door, bell, b.handbrake, b.gear, b.gearNo, b.kneel > .05, b.headlights, over].join(); if (sig === k.sig) return; k.sig = sig;
     const g = k.g; g.drawImage(live.face, 0, 0); if (lim) { const a = A0 + (A1 - A0) * lim / 60; g.strokeStyle = '#ff4a36'; g.lineWidth = 7; g.beginPath(); g.arc(CX[0], CY, R - 3, a, A1); g.stroke(); }
     T(g, String(Math.round(mph)), CX[0], CY + 44, 34, over ? '#ff6a52' : '#eef2f0', 700); needle(g, CX[0], mph / 60, '#ff7a2e'); needle(g, CX[1], (air - .35) / 12, '#c9d2d2', R - 30, 4); needle(g, CX[1], air / 12, '#ff7a2e');
     // centre screen
@@ -66,14 +69,14 @@ export function makeDisplays(ctx, M) {
     else { T(g, route || '\u2013', 14, 82, 46, '#ffd23c', 800, 'left'); g.font = `600 24px ${FONT}`; name(g, dest || 'Not in service', 118, 83, 232, 24, 20, '#e8eef0', 22); g.fillStyle = '#1b3a5c'; g.fillRect(14, 116, 332, 2); T(g, 'Boarded', 14, 140, 17, '#8fa9c0', 500, 'left'); T(g, String(scans), 14, 176, 36, '#e8eef0', 700, 'left'); T(g, 'On board', 130, 140, 17, '#8fa9c0', 500, 'left'); T(g, String(sh ? sh.aboard ?? 0 : 0), 130, 176, 36, '#e8eef0', 700, 'left'); g.fillStyle = '#ffd23c'; g.beginPath(); g.roundRect(246, 134, 100, 58, 8); g.fill(); T(g, 'READY', 296, 164, 21, '#14202c', 800); }
     k.t.needsUpdate = true;
   }
-  live.cluster = panel(CW, CH); live.etm = panel(360, 210); live.face = face(); dash.canvas = live.cluster.c; dash.texture = live.cluster.t; let tick = 1;
+  live.cluster = panel(CW, CH, PHONE ? .7 : 1); live.etm = panel(360, 210); live.face = face(); dash.canvas = live.cluster.c; dash.texture = live.cluster.t; let tick = 1;
   function build(spec, ex, GC, find) {
     const out = []; if (ex.led) { ledSetup(ex.led); setBlind(route || 'R68', dest || 'Not in service'); setSign('Riverside Buses'); }
     dash.led = led; return out;
   }
   function update(dt, time, view) {
     const n = ctx.state.env.night || 0; gain.value = 2.2 - .7 * n; live.cluster.m.color.setScalar(1.15 - .55 * n); live.etm.m.color.setScalar(1 - .5 * n); tick += dt;
-    if ((view === 'cab' || view === 'seat') && (tick > .095 || dt < 1e-3)) { const b = ctx.state.bus; cluster(b.ind && M.lampU.value[b.ind === 1 ? 2 : 3] > 6 ? 1 : 0); etm(tick || dt); tick = 0; }
+    if ((view === 'cab' || view === 'seat') && (tick > (PHONE ? .19 : .095) || dt < 1e-3)) { const b = ctx.state.bus; cluster(b.ind && M.lampU.value[b.ind === 1 ? 2 : 3] > 6 ? 1 : 0); etm(tick || dt); tick = 0; }
     const sh = ctx.state.shift; if (led && time > nextSign) { nextSign = time + .25; const st = sh && ctx.data?.routes?.[sh.route]?.stops?.[sh.next]; const s = st ? st.name : route && dest ? route + ' to ' + dest : 'Riverside Buses', pg = wide(led.g, s, 16) > 215 ? halves(led.g, s) : [s]; if (sh && sh.bell) pg.unshift('Bus stopping'); setSign(pg[Math.floor(time / 2.5) % pg.length]); }
   }
   return { build, update, setBlind, setSign, dash, clusterMat: live.cluster.m, etmMat: live.etm.m, get ledMat() { return led && led.m; } };
