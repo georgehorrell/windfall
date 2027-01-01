@@ -754,6 +754,66 @@
    "len": 4.9,
    "sure": 2,
    "source": "Panoramax, front garden R 14256: silver, black and grey car, one wide opening"
+  },
+  {
+   "at": [
+    6331.41,
+    5083.2
+   ],
+   "compass": 324.5,
+   "len": 5.3,
+   "kind": "supermini",
+   "paint": "14161a",
+   "sure": 3,
+   "source": "Mapillary (athuler, 2026, read only), 33-in 1172 left: cars for sale at an angle on the showroom's forecourt; the door at 1183 kept free"
+  },
+  {
+   "at": [
+    6330.65,
+    5080.08
+   ],
+   "compass": 324.6,
+   "len": 5.3,
+   "kind": "saloon",
+   "paint": "e6e7e4",
+   "sure": 3,
+   "source": "Mapillary (athuler, 2026, read only), 33-in 1172 left: cars for sale at an angle on the showroom's forecourt; the door at 1183 kept free"
+  },
+  {
+   "at": [
+    6329.72,
+    5076.77
+   ],
+   "compass": 326.2,
+   "len": 5.3,
+   "kind": "saloon",
+   "paint": "e6e7e4",
+   "sure": 3,
+   "source": "Mapillary (athuler, 2026, read only), 33-in 1172 left: cars for sale at an angle on the showroom's forecourt; the door at 1183 kept free"
+  },
+  {
+   "at": [
+    6327.94,
+    5070.39
+   ],
+   "compass": 325.0,
+   "len": 5.3,
+   "kind": "hatch",
+   "paint": "3b3f44",
+   "sure": 3,
+   "source": "Mapillary (athuler, 2026, read only), 33-in 1172 left: cars for sale at an angle on the showroom's forecourt; the door at 1183 kept free"
+  },
+  {
+   "at": [
+    6327.07,
+    5067.18
+   ],
+   "compass": 325.9,
+   "len": 5.3,
+   "kind": "saloon",
+   "paint": "101113",
+   "sure": 3,
+   "source": "Mapillary (athuler, 2026, read only), 33-in 1172 left: cars for sale at an angle on the showroom's forecourt; the door at 1183 kept free"
   }
  ],
  "skip": [

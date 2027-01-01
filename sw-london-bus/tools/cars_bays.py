@@ -1,4 +1,4 @@
-"""Cars in the marked bays the net bake leaves empty: python3 tools/cars_bays.py   writes game/assets/cars/bays.json, [x, y, h, length] in metres and radians; a fifth 1: stands at an angle, nose away from the road; a sixth: always there, and of this kind (a cab on its rank).
+"""Cars in the marked bays the net bake leaves empty: python3 tools/cars_bays.py   writes game/assets/cars/bays.json, [x, y, h, length] in metres and radians; a fifth 1: stands at an angle, nose away from the road; a sixth: always, and this model; a seventh: its colour there, and of this kind (a cab on its rank).
 The bays are the surveyed ones in net_kerbs.py. A place is used only when it is clear of the swept path of every bus route both ways, of stops, crossings, side-road mouths, buildings and of the cars the net already has."""
 import sys, os, json, gzip, glob, math, collections, numpy as np, shapely
 from shapely.geometry import Point, LineString
@@ -125,6 +125,6 @@ for o in J.get('single', []):                                          # only wh
         if shown(round(x + math.cos(h) * d, 2), round(y + math.sin(h) * d, 2)): x += math.cos(h) * d; y += math.sin(h) * d; break
     r = 'there already' if len(HT.query(g, 'intersects')) or any(g.intersects(z) for z in mine) else "bus's swept path" if len(T.query(g, 'intersects')) else 'building' if len(W.btree.query(g, 'intersects')) else 'tree' if len(TT.query(g.buffer(.4), 'intersects')) else 'added'
     N[r] += 1; print('single', o['at'], r)
-    if r == 'added': out.append([round(x, 2), round(y, 2), round(h, 3), L] + ([0, o['kind']] if o.get('kind') else [])); mine.append(g)
+    if r == 'added': out.append([round(x, 2), round(y, 2), round(h, 3), L] + ([0, o['kind'], *([int(o['paint'], 16)] if o.get('paint') else [])] if o.get('kind') else [])); mine.append(g)
 n = len(out); out = [q for q in out if not any(math.hypot(q[0] - s['at'][0], q[1] - s['at'][1]) < 1.5 for s in J.get('skip', []))]; N['skipped, too near the driven bus'] = n - len(out)
 print(dict(N)); json.dump(out, open(os.environ.get('OUT', os.path.join(ROOT, 'game/assets/cars/bays.json')), 'w'), separators=(',', ':'))
