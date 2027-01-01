@@ -8,9 +8,11 @@ export class Driver {
   constructor(W) { this.W = W; this.hands = null; this.busy = false; this.rot = 0; this.last = 0; this.rate = 0; this.idle = 0; this.arm = [0, 1].map(s => ({ t: REST[s], u: -1, from: 0, to: 0, dur: 1, slip: 0 })); this.ready(); }
   ready() { const m = this.W.ctx.mods.bus; if (!this.busy && m && m.body && m.anchors && m.anchors.wheel) this.load(m); }
   load(bus) { this.busy = true; const A = bus.anchors; new Hands().load(bus.materials, { tilt: (A.wheelTilt ?? 38) * DEG, radius: A.wheelRadius ?? .225 }).then(h => { h.mesh.position.set(A.wheel[0], A.wheel[1], A.wheel[2]); bus.body.add(h.mesh); this.hands = h; }).catch(e => this.W.ctx.warn('driver hands', e)); }
+  /* before the figures of a frame are placed: in the cab the camera sits where the figure's head is, in the automatic views as well, so not one frame of it there */
+  show() { const c = this.W.ctx, ph = c.phase; this.inCab = c.state.bus.cam === 'cab' && ph !== 'title' && ph !== 'menu'; if (this.inCab) { if (this.man) this.man.hidden = true; } else if (this.hands) this.sitIn(); }
   update(dt, time) {
-    const ctx = this.W.ctx, b = ctx.state.bus, ph = ctx.phase; if (!this.busy) { this.ready(); return; }
-    const H = this.hands; if (!H) return; const on = b.cam === 'cab' && ph !== 'title' && ph !== 'menu' && ctx.state.watch?.cam !== 'auto'; if (!on) this.sitIn(); else if (this.man) this.man.hidden = true;
+    const ctx = this.W.ctx, b = ctx.state.bus; if (!this.busy) { this.ready(); return; }
+    const H = this.hands; if (!H) return; const on = this.inCab;
     const m = !on && this.man && !this.man.hidden ? this.man : null, near = !!m && (m.dist ?? 99) < NEAR; H.mesh.visible = on || near; if (near !== this.near) H.outside(this.near = near); if (m) m.f.bare = near;      // close up the figure wears the cab's hands, further off its own
     this.rot = damp(this.rot, (b.steer || 0) * 9.2, 18, dt); const d = (this.rot - this.last) / DEG; this.last = this.rot;            // same as the wheel in bus/model.js
     if (dt > 0) this.step(dt, d); const calm = clamp(1 - Math.abs(this.rate) / 40, 0, 1);

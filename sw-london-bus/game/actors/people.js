@@ -88,7 +88,7 @@ export async function create(ctx) {
       const cam = ctx.camera; cam.updateMatrixWorld(); fr.setFromProjectionMatrix(vp.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); eye.setFromMatrixPosition(cam.matrixWorld); W.eye = eye; W.inv = B ? inv.copy(B.matrixWorld).invert() : null;
       if (live) for (const [n, f] of STEP) try { f(dt, time); } catch (e) { ctx.warn('people ' + n, e); }
       { const e = ctx.state.env; rig.U.uSaloon.value = .62 * Math.max(e.night || 0, e.weather === 'fog' || e.weather === 'rain' ? .35 : 0); }          // as the saloon walls are lit (model.js)
-      rig.begin(); const st = live ? dt : 0; for (const p of people) try { draw(p, st, time); } catch (e) { ctx.warn('people draw', e); }
+      rig.begin(); try { driver.show(); } catch (e) { ctx.warn('driver', e); } const st = live ? dt : 0; for (const p of people) try { draw(p, st, time); } catch (e) { ctx.warn('people draw', e); }
       try { driver.update(dt, time); } catch (e) { ctx.warn('driver', e); }
       rig.end(); const ms = performance.now() - t0; api.stats.ms += (ms - api.stats.ms) * .05; api.stats.n = people.size;
     },
