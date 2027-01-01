@@ -10,7 +10,7 @@ const DIRS = new Set(['up', 'down', 'left', 'right']);
 
 export async function create(ctx) {
   const settings = initSettings(ctx), root = document.getElementById('ui'), body = document.body;
-  const axes = { steer: 0, throttle: 0, brake: 0, lookX: 0, lookY: 0, menuX: 0, menuY: 0 };
+  const axes = { steer: 0, throttle: 0, brake: 0, lookX: 0, lookY: 0, menuX: 0, menuY: 0, touch: false };
   const captures = [], down = new Map(), keys = new Set();
   let padId = null, padSeen = false, navT = 0, navDir = null, scrollY = 0;
 
@@ -60,7 +60,8 @@ export async function create(ctx) {
   const touched = e => { if (e.pointerType !== 'mouse') setDevice('touch'); };
   const zone = (z, start, move, end) => {
     let id = null; z.release = () => { if (id !== null) { id = null; end(); } };
-    z.addEventListener('pointerdown', e => { e.preventDefault(); if (id !== null) return; id = e.pointerId; try { z.setPointerCapture(id); } catch {} touched(e); start(e); });
+    z.begin = e => { if (id !== null) return false; id = e.pointerId; try { z.setPointerCapture(id); } catch {} touched(e); start(e); return true; };
+    z.addEventListener('pointerdown', e => { e.preventDefault(); if (e.pointerType !== 'mouse' && z.pass && z.pass(e)) return; z.begin(e); });
     z.addEventListener('pointermove', e => { if (e.pointerId === id) move(e); });
     for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) z.addEventListener(t, e => { if (e.pointerId === id) { id = null; end(); } });
   };
@@ -81,6 +82,8 @@ export async function create(ctx) {
   zone(pedalZone, e => pedalAt(e, true), e => pedalAt(e), () => { T.throttle = T.brake = 0; drawPedals(); });
   let lx = 0, ly = 0;
   zone(look, e => { lx = e.clientX; ly = e.clientY; layer.classList.remove('extra'); }, e => { T.lookX = clamp((e.clientX - lx) / (innerWidth * .16), -1, 1); T.lookY = clamp((ly - e.clientY) / (innerHeight * .3), -1, 1); }, () => { T.lookX = T.lookY = 0; });
+  // A thumb that comes down a little beside the wheel or the pedals means them, not a look round.
+  look.pass = e => { const r = pedalZone.getBoundingClientRect(), W = innerWidth, V = innerHeight; if (e.clientX < W * .4 && e.clientY > V * .36) return steerZone.begin(e); return r.width > 0 && e.clientX > r.left - W * .05 && e.clientY > r.top - V * .08 && pedalZone.begin(e); };
   function releaseTouch() { for (const z of [steerZone, pedalZone, look]) z.release && z.release(); }
   addEventListener('pointerdown', touched, true);
   for (const t of ['gesturestart', 'contextmenu', 'dblclick']) addEventListener(t, e => e.preventDefault(), { passive: false });
@@ -119,6 +122,7 @@ export async function create(ctx) {
     let steer = kSteer, go = kGo, br = kBr, lX = (k('Period') ? 1 : 0) - (k('Comma') ? 1 : 0), lY = 0;
     if (g) { steer += curve(-g.x); go = Math.max(go, g.rt); br = Math.max(br, g.lt); lX += g.rx; lY -= g.ry; }
     if (T.steer) steer += curve(T.steer); go = Math.max(go, T.throttle); br = Math.max(br, T.brake); lX += T.lookX; lY += T.lookY;
+    axes.touch = body.dataset.device === 'touch' && !kSteer && !kGo && !kBr;      // drive_touch.js: only the thumb gets help with the pedals
     axes.steer = drv ? clamp(steer, -1, 1) : 0; axes.throttle = drv ? clamp(go, 0, 1) : 0; axes.brake = drv ? clamp(br, 0, 1) : 0;
     axes.lookX = drv ? clamp(lX, -1, 1) : 0; axes.lookY = drv ? clamp(settings.invert ? -lY : lY, -1, 1) : 0;
     if (m && g) {
