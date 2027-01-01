@@ -245,6 +245,7 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
         c_,s_=math.cos(q['h']),math.sin(q['h']); P=lambda u,v:(q['x']+c_*u-s_*v,q['y']+s_*u+c_*v); l,w=q['len']/2,q['wid']/2
         for d in(1,-1):
             if q['s'] is None or shapely.distance(CZ,Point(q['x'],q['y']))<14: continue      # zig-zags run here, or laid by hand
+            if any(z_.contains(Point(P(d*(l+3),0))) for z_ in HZ): continue      # the measured hatching runs up to it already
             for sg in(1,-1): path([P(d*(l+.5+k*2),sg*(w*(1-k/5)+.1)) for k in range(6)],.1,WHITE)
             for k in range(1,5): v=w*(1-(k-.3)/5); path([P(d*(l+.4+k*2-.9),-v),P(d*(l+.4+k*2-.2),v)],.15,WHITE)
         for sg in(1,-1): path([P(u,sg*(w+.22)) for u in np.linspace(-l,l,4)],.1,WHITE)
@@ -367,7 +368,7 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
         if not cg: continue
         f=(math.cos(h),math.sin(h)); l=(-f[1],f[0])            # kerb is on the left, the road to the right
         a,b=-cg*.7,cg*.3; P=lambda u,v:(x+f[0]*u-l[0]*v,y+f[1]*u-l[1]*v); W=2.9; tx=(a+b)/2
-        YL=FRESH if shapely.contains_xy(RT,*P(tx,1.)) else YELLOW; ok=lambda q:inS(*q) and not shapely.contains_xy(CZ,*q)
+        YL=FRESH if shapely.contains_xy(RT,*P(tx,1.)) else YELLOW; ok=lambda q:inS(*q) and not shapely.contains_xy(CZ,*q) and not any(math.hypot(q[0]-z[0],q[1]-z[1])<z[2] for z in GP.NOCAGE)
         k=a
         while k<b-.4:
             e=min(b,k+1.); m=(k+e)/2
@@ -413,13 +414,16 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
             r=[(wx+.33*math.cos(t*math.pi/5),-.3+.33*math.sin(t*math.pi/5)) for t in range(11)]
             for a,b in zip(r,r[1:]): o.seg(2,P(d/2+a[1]*1.5,-a[0]*1.2),P(d/2+b[1]*1.5,-b[0]*1.2),.1,WHITE,205)
         for a,b in(((-.52,-.3),(-.2,.28)),((-.2,.28),(.36,.28)),((.36,.28),(-.02,-.3)),((-.02,-.3),(-.52,-.3)),((-.02,-.3),(-.26,.42)),((-.4,.42),(-.12,.42)),((.52,-.3),(.33,.5)),((.33,.5),(.56,.5))): o.seg(2,P(d/2+a[1]*1.5,-a[0]*1.2),P(d/2+b[1]*1.5,-b[0]*1.2),.1,WHITE,205)
-    for x,y,h,l_,w in GP.BLISTER: o.rect(1,x,y,h,l_,w,TACTR,128,foot=True,seg=9)
+    for x,y,h,l_,w,*b_ in GP.BLISTER: o.rect(1,x,y,h,l_,w,TACT if b_ else TACTR,128,foot=True,seg=9)
     for q in GP.WEDGE:
         o.poly(1,q,MAROON,128); a,b=q[0],q[2]; L=math.dist(a,b)
-        for k in range(int(L/1.)): o.seg(2,(a[0]+(b[0]-a[0])*k/L,a[1]+(b[1]-a[1])*k/L),(a[0]+(b[0]-a[0])*(k+.5)/L,a[1]+(b[1]-a[1])*(k+.5)/L),.1,WHITE,190)
+        for k in range(int(L) if len(q)==3 else 0): o.seg(2,(a[0]+(b[0]-a[0])*k/L,a[1]+(b[1]-a[1])*k/L),(a[0]+(b[0]-a[0])*(k+.5)/L,a[1]+(b[1]-a[1])*(k+.5)/L),.1,WHITE,190)
     for x,y,h,_ in GP.LOOKS:
         o.text(x,y,h,'LOOK LEFT',.38,2.1,WHITE,200); P=lambda u,v:(x+math.cos(h)*u-math.sin(h)*v,y+math.sin(h)*u+math.cos(h)*v)
         for a,b in(((.19,1.25),(.19,1.85)),((.19,1.87),(.36,1.62)),((.19,1.87),(.02,1.62))): o.seg(2,P(*a),P(*b),.08,WHITE,200)
+    for p_,w_ in GP.LINES:
+        for a,b in zip(p_,p_[1:]):
+            if o.own((a[0]+b[0])/2,(a[1]+b[1])/2): o.seg(2,a,b,w_,WHITE,190)
     for q in GP.FOOTDASH:
         g=LineString(q)
         for k in range(int(g.length/1.5)): a,b=g.interpolate(k*1.5),g.interpolate(k*1.5+.8); o.rect(2,(a.x+b.x)/2,(a.y+b.y)/2,math.atan2(b.y-a.y,b.x-a.x),.8,.08,WHITE,190,foot=True)

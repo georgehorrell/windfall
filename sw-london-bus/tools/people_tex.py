@@ -34,7 +34,7 @@ def skin(file, tone=(1, 1, 1), beard=0., stubble=0., scalp=None, lips=0., seed=0
     """head tile. The face looks along +x in the texture, chin to the right"""
     i = img(f'{MHDATA}/skins/{file}', HEAD, (size[0], size[1]))[..., :3]; l = even(lin(i)) * tone; h, w = l.shape[:2]; y, x = np.mgrid[0:h, 0:w]; u, v = x / w, y / h; r = np.random.RandomState(seed)
     # beard in tile space, measured on the photograph: nose .67, mouth .745, chin .87, ears at .21 either side; moustache, then down round the mouth and up the jaw to the ear
-    q = np.abs(v - .5); top = np.interp(q, [0, .035, .06, .10, .15, .19, .21], [.700, .705, .725, .755, .715, .635, .60]); jaw = np.clip((u - top) / .03, 0, 1) * np.clip((.215 - q) / .025, 0, 1) * np.clip((np.interp(q, [0, .1, .2], [.96, .92, .84]) - u) / .05, 0, 1); mouth = np.exp(-(((u - .748) / .017) ** 2 + (q / .042) ** 2) ** 2); jaw *= 1 - .97 * mouth
+    q = np.abs(v - .5); top = np.interp(q, [0, .035, .06, .10, .15, .19, .21], [.700, .705, .725, .755, .715, .635, .60]); jaw = np.clip((u - top + .015) / .065, 0, 1) * np.clip((.222 - q) / .06, 0, 1) * np.clip((np.interp(q, [0, .1, .2], [.96, .92, .84]) - u) / .09, 0, 1); jaw = jaw * jaw * (3 - 2 * jaw); mouth = np.exp(-(((u - .748) / .017) ** 2 + (q / .042) ** 2) ** 2); jaw *= 1 - .97 * mouth
     n = 1 + .12 * gf(r.randn(h, w), .8) * 2; amt = np.clip(jaw * (beard * .95 + stubble * .3) * n, 0, .9)[..., None]; dark = np.array([.030, .022, .017]) if scalp is None else np.array(scalp); l = l * (1 - amt) + dark * amt
     l *= 1 + .035 * gf(r.randn(h, w, 1), (.6, .6, 0)) * 2; return Tile(srgb(np.clip(l, 0, 1)))
 def skin_crop(file, crop, size, tone=(1, 1, 1)): return Tile(srgb(np.clip(even(lin(img(f'{MHDATA}/skins/{file}', crop, size)[..., :3])) * tone, 0, 1)))

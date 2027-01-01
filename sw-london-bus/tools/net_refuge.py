@@ -8,3 +8,15 @@ for tile,L in(('t_-1_-1',((-274.1,-390.05,.71),(-268.65,-385.35,.71))),('t_-2_-1
         if not any(f[0]=='bollard' and abs(f[1]-x)+abs(f[2]-y)<.1 for f in e[2]): e[2].append(['bollard',x,y,h,{'style':'lit'}]); n+=1
     if n: b=gzip.compress(json.dumps(t,separators=(',',':'),ensure_ascii=False).encode(),9,mtime=0); os.remove(P); open(P,'wb').write(b)
     print(tile,'added',n)
+# the zebra in Stanley Road, Teddington (KartaView 518618281): a beacon on the far half of the refuge, and a lit bollard on the left footway
+P=D+'t_-1_-1.json.gz'; t=json.load(gzip.open(P)); n=0
+for f in(['belisha',-881.4,-113.75,.75,{'id':176}],['bollard',-882.05,-106.55,2.32,{'style':'lit'}]):
+    e=next(e for e in t['furn'] if e[0]==int(f[1]//250) and e[1]==int(f[2]//250))
+    if not any(q[0]==f[0] and abs(q[1]-f[1])+abs(q[2]-f[2])<.1 for q in e[2]): e[2].append(f); n+=1
+if n: b=gzip.compress(json.dumps(t,separators=(',',':'),ensure_ascii=False).encode(),9,mtime=0); os.remove(P); open(P,'wb').write(b)
+print('Stanley Road added',n)
+# the push-button post on the corner at signal 17: .12 m further from the kerb, half a metre clear of the body of the 285
+P=D+'t_0_-1.json.gz'; t=json.load(gzip.open(P)); m=[f for e in t['furn'] for f in e[2] if f[0]=='signalped' and abs(f[1]-636.11)+abs(f[2]+731.03)<.01]
+for f in m: f[1]=635.99
+if m: b=gzip.compress(json.dumps(t,separators=(',',':'),ensure_ascii=False).encode(),9,mtime=0); os.remove(P); open(P,'wb').write(b)
+print('signal 17 post moved',len(m))

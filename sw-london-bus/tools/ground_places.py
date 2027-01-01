@@ -108,7 +108,8 @@ REDGAP=[('R68-out',1775,1824,'l'),('R68-out',1729,1757,'l'),('R68-out',1679,1719
 # painted middle: route, from, to, width, red surface from-to, lanes for turning right in it (from, to)
 MIDDLE=[('R68-in',11580,11934,1.4,[(11580,11934)],[(11696,11716),(11904,11924)]),('R68-in',12040,12246,1.4,[(12232,12246)],[(12108,12128)])]
 # a strip behind the kerb: route, from, to, side, nearest and farthest edge from the kerb, surface, line on its far edge (0 none, 1 solid, 2 broken), cycle symbols every so many metres
-TRACK=[('R68-in',2980,3003,'l',0.3,2.4,'TARMAC',0,0),('R68-in',868,1141,'r',0.0,0.3,'TARMAC',0,0),('R68-in',1157,1183,'r',0.0,0.3,'TARMAC',0,0),('R68-in',1188.5,1512,'r',0.0,0.3,'TARMAC',0,0),      # the gutter between that kerb and the bank
+TRACK=[('R68-in',10852,10884,'r',0.3,2.4,'SETTS',0,0),('R68-in',11040,11066,'r',0.3,2.4,'SETTS',0,0),      # cars and motorcycles stand on setts behind the kerb (Mapillary 177313850923734, 860712177857126)
+ ('R68-in',2980,3003,'l',0.3,2.4,'TARMAC',0,0),('R68-in',868,1141,'r',0.0,0.3,'TARMAC',0,0),('R68-in',1157,1183,'r',0.0,0.3,'TARMAC',0,0),('R68-in',1188.5,1512,'r',0.0,0.3,'TARMAC',0,0),      # the gutter between that kerb and the bank
  ('R68-in',11398,11474,'l',.3,1.5,'TARMAC',2,24),('R68-out',2142,2201,'l',0.0,0.6,'BRICK',0,0),('R68-out',2142,2201,'l',0.6,2.1,'TARMAC',1,22),
  ('R68-out',2095,2117,'l',0.0,0.8,'BRICK',0,0),('R68-out',2095,2128,'l',0.8,2.9,'TARMAC',1,0)]      # and on past the filling station's planted wedge (Mapillary June 2025)
 _r=_j.load(open(_o.path.join(_o.path.dirname(_o.path.abspath(__file__)),'survey/parked_rows.json')))      # parked cars read off photographs: paved strips behind the kerb with the footway behind them, and no yellow lines under a row at the kerb
@@ -116,14 +117,15 @@ NOYELLOW+=[(e['line'],e['from'],e['to'],'rl'[e['side']>0]) for e in _r['rows'] i
 # route, s, to the left of the drive line, what: words (with height and width) and arrows s l r, 20 for the roundel; read along the route
 # painted by hand in place of the road's own middle line: route, from, to, lines as [points (s, metres left of the drive line), mark, gap]
 LANES=[('33-in',4745,4809,[([(4745,-3.35),(4759,-4.6),(4809,-4.6)],2,0),([(4760,-1.45),(4808.5,-1.45)],1,5)])]      # two lanes before Clifford Avenue (air photo 2008; tools/net_sheen.py)
-MARKS=[('R68-in',10563,0,'20'),('R68-in',11101,-2.2,'20'),('R68-out',3396,0,'20'),('R68-out',4178,0,'20'),('R68-out',13510,-2.66,'r'),('R68-out',13530,-2.66,'r'),('R68-out',12396,0,'SLOW',2.8,2.2),('R68-in',13210,-.3,'20'),('R68-in',13455,0,'SLOW',2.8,2.2),('R68-in',13555,0,'SLOW',2.8,2.2),('R68-in',13808,0,'20'),('R68-in',13926,0,'s'),('R68-in',14284,0,'20'),('R68-in',14329,0,'s'),('R68-out',527,-2.2,'20'),('R68-out',238,0,'20'),
+LANES+=[('R68-out',11730,11766,[([(11730,-2.8),(11742,-4.55),(11759.5,-4.55)],4,2),([(11741,-1.7),(11759,-1.7)],2,3)])]      # two lanes before Uxbridge Road (Commons 152723664; tools/net_uxbridge.py)
+MARKS=[('R68-out',11752,0,'s'),('R68-out',11752,-3.2,'r'),('R68-in',10563,0,'20'),('R68-in',11101,-2.2,'20'),('R68-out',3396,0,'20'),('R68-out',4178,0,'20'),('R68-out',13510,-2.66,'r'),('R68-out',13530,-2.66,'r'),('R68-out',12396,0,'SLOW',2.8,2.2),('R68-in',13210,-.3,'20'),('R68-in',13455,0,'SLOW',2.8,2.2),('R68-in',13555,0,'SLOW',2.8,2.2),('R68-in',13808,0,'20'),('R68-in',13926,0,'s'),('R68-in',14284,0,'20'),('R68-in',14329,0,'s'),('R68-out',527,-2.2,'20'),('R68-out',238,0,'20'),
  ('R68-in',12571,-11.,'ENTRY',1.1,2.6),('R68-in',12573,-11.,'NO',1.1,1.3),('R68-in',12571,-14.3,'ENTRY',1.1,2.6),('R68-in',12573,-14.3,'NO',1.1,1.3)]
 BOXED=[('R68-out',1978,1989,2.6)]                      # yellow box over one carriageway, kerb to kerb: route, from, to, spacing
 REDSTOP=[('R68-out',2952),('R68-out',453)]                    # bus stops on dark red surface: route, s of the pole
 # a kerb nearly black with age below the stone bank of Bushy Park; brown surfacing on Hampton Court Bridge (dash camera, July 2026)
 DARKKERB=[('R68-out',13190,13870,'l')]
 BROWN=[('R68-in',118,268,'b')]
-RESERVE=[('R68-in',12690,13085,'ROUGH'),('R68-in',276,392,'BRICK')]
+RESERVE=[('R68-in',12395,12625,'BRICK'),('R68-in',12690,13085,'ROUGH'),('R68-in',276,392,'BRICK')]
 REDROAD=[('R68-out',14648,14672,4.2)]
 # no zigzags along the island where a crossing leads over one carriageway of two: middle of the crossing
 # signal crossings in one-way shopping streets: zigzags at the kerbs only, eight before and two after, nothing written, pale blisters (photographs 2021)
@@ -151,13 +153,13 @@ OVER+=[('TARMAC',.3,0,[(-1998.5,-920),(-1985,-920),(-1985,-933),(-1989.9,-933),(
 OVER+=[('SOIL',0.,0,[(2297.4, 3911.8), (2310.5, 3916.4), (2322.7, 3920.3), (2326.7, 3920.9), (2344.9, 3927.0), (2364.0, 3933.4), (2365.0, 3930.3), (2345.9, 3923.9), (2327.7, 3917.8), (2323.4, 3918.1), (2311.3, 3914.2), (2298.2, 3909.5)]),('SOIL',0.,0,[(2765.5, 4102.4), (2767.1, 4104.3), (2771.7, 4106.4), (2774.5, 4106.6), (2775.1, 4105.2), (2773.1, 4103.2), (2768.5, 4101.1), (2766.1, 4101.1)])]      # shrub beds on the A316 side, R68-in 11,636-11,706 and at Trinity Road (Mapillary 1869245073924820, 1060516226028763)
 NOPAINT=[[(6004.4,3928.5),(6010.7,3937.3),(6010.9,3938.3),(6010.1,3938.7),(6009.2,3938.3),(6002.6,3929.4),(6002.6,3928.3),(6003.5,3927.9)]]      # the same island: no hatching across it
 GREYBLOCK=[[(6001.5,3926.5),(6013,3938),(6010,3940.5),(6000.5,3930)]]      # grey-brown blocks instead of red ones
-BLISTER=[(6006.75,3933.25,.95,2.6,1.75)]      # pink blisters laid by hand: x, y, heading of the island, length along it, width
-WEDGE=[[(6005.4,3934.3),(6001.75,3928.75),(6000.25,3929.0)]]      # dark red wedge beside that island, kept clear of cars
+BLISTER=[(-1800.82,-2028.96,2.66,2.4,0.8,1),(-1805.89,-2038.66,2.66,2.4,0.8,1),(6006.75,3933.25,.95,2.6,1.75)]      # pink blisters laid by hand: x, y, heading of the island, length along it, width
+WEDGE=[[(6004.26, 3933.37), (6005.83, 3935.57), (6002.65, 3937.84), (6001.08, 3935.64)]]      # the dark red surface between the studs of the crossing at Rocks Lane, half beside the way out (Mapillary 1520738213105339)
 NOGIVE=[(2062.4,3857.2,4.)]      # no give-way lines within this circle: the arm has signals, none in the photographs
 FOOTDASH=[[(1257.5,2744.6),(1268.0,2748.4),(1271.3,2746.6),(1271.6,2739.5)]]      # edge of the bays before the flats in St Margarets (Commons 120595686)
-LOOKLEFT=[(2063.35,3846.0)]      # 'LOOK RIGHT' as drawn by rule, but the traffic comes from the left (Mapillary 2574795579480963)
-LOOKS=[(6008.65,3932.05,-.62,1),(6005.35,3934.65,2.52,1)]      # LOOK LEFT laid by hand: x, y, the way the reader looks
-CYCLE=[(2061.96,3836.5,1.54,4.35,4.5),(-1975.19,-905.61,-1.74,3.33,4.5)]      # cycle boxes: the cars' stop line and heading, width, depth; the cyclists' line stands at the far edge (tools/net_stopback.py puts the cars' line there)
+LOOKLEFT=[(2063.35,3846.0),(6008.58, 3931.94),(6005.41, 3934.21)]      # 'LOOK RIGHT' as drawn by rule, but the traffic comes from the left (Mapillary 2574795579480963)
+LOOKS=[(-1802.65,-2032.46,1.09,1),(-1804.02,-2035.07,-2.05,1),(6005.41,3934.21,2.52,1)]      # LOOK LEFT laid by hand: x, y, the way the reader looks
+CYCLE=[(2061.96,3836.5,1.54,4.35,4.5),(-1976.8,-905.34,-1.74,5.9,4.5)]      # cycle boxes: the cars' stop line and heading, width, depth; the cyclists' line stands at the far edge (tools/net_stopback.py puts the cars' line there)
 GREENBOX=CYCLE[:1]      # with pale green surfacing
 BOXPOLY=[([(34.0,1712.0),(34.0,1718.6),(40.6,1721.9),(43.2,1716.6),(41.9,1711.5)],.35,2.4),      # Cross Deep / King Street (Commons 121853801)
  ([(2018.9,3796.9),(2026.6,3803.4),(2032.3,3798.0),(2024.6,3791.6)],.78,2.4)]      # Kew Road / Church Road (Commons 104809667): outline, heading, spacing
@@ -179,7 +181,13 @@ RAISED+=[([(-201.2,1037.2),(-203.6,1040.3),(-210.5,1040.6),(-210.2,1036.6),(-205
  ([(1259.25,2748.0),(1270.25,2752.5),(1269.75,2753.7),(1258.75,2749.2)],45,'SOIL'),([(1273.8,2739),(1275.2,2739),(1275.2,2750),(1273.8,2750)],45,'SOIL')]      # St Margarets, before the flats: two hedge beds in low walls (Commons 120595686, air photo 2008)
 OVER+=[(k,0,0,p) for p,_,k in RAISED]
 # words on the road: x, y, the way the driver looks, text, height, width. Richmond Circus, photos 2025
-WORDS=[(2061.8,3850.6,1.8,'KEEP CLEAR',1.7,4.3),(2060.8,3856.6,1.85,'KEEP CLEAR',1.7,4.3),(1946.4,3700.3,1.16,'TAXIS',1.5,1.9),(2196.2,3886.7,-2.66,'A307',2.8,1.7),(2194.6,3889.0,-2.66,'A316',2.8,1.7),(2193.2,3892.0,-2.66,'A316',2.8,1.7),
+WORDS=[(-1801.4,-2030.07,-2.05,'LOOK RIGHT',0.38,2.3),(-1805.31,-2037.56,1.09,'LOOK RIGHT',0.38,2.3),(3437.2,4258.5,2.0,'LOADING ONLY',.38,3.1),(2061.8,3850.6,1.8,'KEEP CLEAR',1.7,4.3),(2060.8,3856.6,1.85,'KEEP CLEAR',1.7,4.3),(1946.4,3700.3,1.16,'TAXIS',1.5,1.9),(2196.2,3886.7,-2.66,'A307',2.8,1.7),(2194.6,3889.0,-2.66,'A316',2.8,1.7),(2193.2,3892.0,-2.66,'A316',2.8,1.7),
  (2128.2,3861.9,-2.78,'RICHMOND',2.8,2.5),(2127.0,3865.0,-2.78,'A316',2.8,1.7),(2125.8,3868.0,-2.78,'A316',2.8,1.7)]
 # front gardens begin closer to the kerb than the usual paving: from, to, side, metres of footway behind the kerb (air photo 2008, street photos; R68-in 2456 is an estimate)
 NARROW=[('33-in',1290,1512,'r',2.4),('33-in',1512,1556,'r',2.4),('33-in',1557,1572,'r',2.4),('33-in',2784,2850,'l',2.8),('33-in',3104,3127,'r',3.6),('33-in',3450,3496,'r',2.4),('33-in',3504,3542,'r',2.4),('33-in',4407,4421,'r',2.9),('33-in',4655,4697,'l',2.5),('33-in',4900,4950,'r',2.9),('33-in',5203,5219,'r',3.6),('33-in',11175,11230,'r',2.3),('33-in',11260,11279,'l',2.0),('33-in',11360,11423,'l',2.1),('33-in',11409,11462,'r',2.0),('33-in',11423,11485,'l',2.2),('33-in',11472,11520,'r',2.0),('33-in',11504,11546,'l',2.0),('33-in',11674,11709,'r',2.2),('33-in',11711,11723,'r',2.0),('33-in',11803,11830,'l',1.6),('33-in',11985,12000,'l',2.0),('33-in',13350,13446,'r',2.1),('R68-in',1784,1800,'r',2.5),('R68-in',2408,2434,'r',2.0),('R68-in',2456,2480,'l',2.6),('R68-in',2612,2904,'l',1.7),('R68-in',3656,3692,'l',2.0),('R68-in',6336,6387,'l',2.4),('R68-in',8696,8727,'l',3.0)]
+
+# more paint laid by hand: lines as points and width; give-way triangle in Church Street, Hampton (Mapillary 894795559681147), the bay line past Duke Street (860712177857126)
+B_,A_,W_=(-2049.1,-1931.6),(-2050.5,-1928.1),(.88,.33)
+LINES=[([(B_[0]+W_[0],B_[1]+W_[1]),(B_[0]-W_[0],B_[1]-W_[1]),A_,(B_[0]+W_[0],B_[1]+W_[1])],.16)]
+BARE.append([(6001.5,3926.5),(6004.5,3926.5),(6011.4,3937.2),(6011.0,3938.8),(6009.6,3938.9),(6001.0,3929.5)])      # the island at Rocks Lane: no red lines round it
+NOCAGE=[(2327.3,3539.4,5.2)]      # mouth of Dunstable Road: the bus stop box begins beyond it (Mapillary 1370126903363605, 814354859220296)
