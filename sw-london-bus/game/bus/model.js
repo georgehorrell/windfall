@@ -69,7 +69,7 @@ export async function create(ctx) {
   put2('dash', GC, 'cabtex', M.cabTex); put2('roof', GC, 'cabroof', M.cabTex);
   { const d = AN.driver, f = d.floor; let k = 0; for (const n of ['cab', 'cabtex']) for (const m of body.children) if (m.name === n) k += slide(m, [d.x - .50, f - .01, d.z - .34], [d.x + .30, 2.12, d.z + .33], .22); if (!k) ctx.warn?.('bus', 'driver seat not found, left where it is'); body.userData.seatMoved = k; }
   if (disp.clusterMat) { put2('cab', GC, 'cluster', disp.clusterMat, { recv: false }); put2('cab', GC, 'etm', disp.etmMat, { recv: false }); }
-  put2('cab', GC, 'cabglass', M.screen, { recv: false, order: 8 });
+  put2('cab', GC, 'cabglass', M.clear, { recv: false, order: 8 });
   for (const m of dm) { body.add(m.mesh); sets[m.set].push(m.mesh); }
   // ---- mirror glass
   const mirrors = {}, mm = new THREE.MeshStandardMaterial({ color: 0xaab4ba, metalness: 1, roughness: .04 });

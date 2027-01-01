@@ -138,7 +138,7 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
     WZ=shapely.union_all([Polygon([(x+math.cos(h)*u-math.sin(h)*v,y+math.sin(h)*u+math.cos(h)*v) for u,v in((-e[4]/2-.3,-e[5]/2-.6),(e[4]/2+.3,-e[5]/2-.6),(e[4]/2+.3,e[5]/2+.6),(-e[4]/2-.3,e[5]/2+.6))]) for e in GP.MARKS if len(e)>4 for x,y,h in[pth(LineString((np.array(GP._D[e[0]]['line'],float).reshape(-1,2)/10).tolist()),e[1],e[2])]]); shapely.prepare(WZ); WZ=shapely.union_all([WZ,*[Polygon(q[0]) for q in GP.BOXPOLY]]); shapely.prepare(WZ); o.words=WZ; o.isl=shapely.union_all([Polygon(q).buffer(.05) for q in(GP._X,*GP._S,*GP.NOPAINT)]); shapely.prepare(o.isl)      # lane lines stop for words, no cover or patch lies over them
     MZ=shapely.union_all([p for _,p in GP.along(GP.MIDL())]); MID=[]; shapely.prepare(MZ)      # the solid line there makes way for a painted strip
     RT=shapely.union_all([p for e,p in GP.along(GP.REDROUTE)]); shapely.prepare(RT)
-    NOD=shapely.union_all([z for z in(CZ,RZ,*HZ) if not z.is_empty]); shapely.prepare(NOD)
+    NOD=shapely.union_all([z for z in(CZ,RZ,*HZ,*[Polygon(q) for q in GP.NODASH]) if not z.is_empty]); shapely.prepare(NOD)
     # ---- lines along each road
     CL=[]; OL=shapely.union_all([p for _,p in GP.along(GP.ONELANE,5)]); shapely.prepare(OL)
     def finish(a,b,of,on,wd,ow,r):
@@ -571,6 +571,8 @@ def places(o,MID,path,S,poles,CG):
             while u<P_[-1][0]-.3:
                 e=min(P_[-1][0],u+on); p,q=pt(l,u,O_(u)),pt(l,e,O_(e)); u=e+gap
                 if o.own((p[0]+q[0])/2,(p[1]+q[1])/2): o.seg(2,p,q,.1,WHITE,190)
+    for x,y,h in GP.ROUND:
+        if o.own(x,y): roundel(o,x,y,h)
     for id,u,of,what,*z in GP.MARKS:
         x,y,h=pth(LN(id),u,of)
         if what=='20': roundel(o,x,y,h) if o.own(x,y) else 0

@@ -32,8 +32,8 @@ vec3 flint( vec2 m ) {
 /* the park bank: the same stones, darker and wetter in the joints, with crusts of rust-coloured and yellow-green lichen a hand to an arm across, so that it reads as rough stone from the road too */
 vec3 mossy( vec2 m ) {
   float k = 1. - min( 1., max( length( dFdx( m ) ), length( dFdy( m ) ) ) * 22. ), l = sin( m.x * 5.3 + 1.9 * sin( m.y * 8.7 + m.x * 1.3 ) ) * sin( m.y * 12.1 + 2.1 * sin( m.x * 6.1 ) ) + ( h2( floor( m * 24. ) ).x - .5 ) * .9 * k; vec3 s = stones( m ); float g = dot( s, vec3( .4 ) );
-  s = s * s * 2.3 + s * .22; s *= .82 + .5 * sin( m.x * 3.1 + 2. * sin( m.y * 5. ) ) * sin( m.x * 1.7 + m.y * 9. );
-  return mix( mix( s, vec3( .40, .19, .055 ) * ( .35 + 1.9 * g ), smoothstep( .38, .62, l ) * .8 ), vec3( .23, .235, .085 ) * ( .35 + 1.9 * g ), smoothstep( .42, .68, - l ) * .75 );
+  s = s * ( .62 + 1.2 * s ); s = mix( vec3( dot( s, vec3( .3, .55, .15 ) ) ), s, .55 ) * vec3( 1.18, 1.1, 1.06 ); s *= .95 + .22 * sin( m.x * 3.1 + 2. * sin( m.y * 5. ) ) * sin( m.x * 1.7 + m.y * 9. );
+  return mix( mix( s, vec3( .38, .28, .2 ) * ( .5 + 1.6 * g ), smoothstep( .42, .66, l ) * .5 ), vec3( .25, .25, .14 ) * ( .35 + 1.9 * g ), smoothstep( .48, .74, - l ) * .5 );
 }
 `;
   const mat = new THREE.MeshStandardMaterial({ roughness: .9, side: THREE.DoubleSide, alphaToCoverage: true }); mat.visible = false; mat.defines.THRU = '.9';

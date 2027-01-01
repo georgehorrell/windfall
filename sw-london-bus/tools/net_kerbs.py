@@ -66,6 +66,7 @@ def _half(x,y,h,u0,u1,w,flat=None):
             a=-math.pi/2+math.pi*k/6; u,v=(e-w+w*math.cos(a),w*math.sin(a)) if flat!=d else (e,w*math.copysign(1,k-3)) ; u=u if d>0 or flat==d else u0+w-w*math.cos(a); v=v*d; q=(round(x+c*u-s*v,2),round(y+s*u+c*v,2))
             if not r or q!=r[-1]: r.append(q)
     return r
+THAMES_ST=[_half(-2071.5,-1937.75,3.056,-.75,.75,.5),_half(-2068.2,-1938.0,3.056,-.75,.75,.55)]; FILL+=THAMES_ST; MORE.append([(-2086,-1933.03),(-2080,-1933.1),(-2063,-1934.77),(-2059.5,-1935.6),(-2060,-1936.6),(-2086,-1934.1)])      # Thames Street, Hampton: two small islands, and half a metre more road along the north kerb (Commons 201224898); tools/net_thames.py
 UXBRIDGE_RD=_half(-1993.2,-917.95,-.275,-3.7,2.0,.7); FILL.append(UXBRIDGE_RD)      # refuge in the mouth of Uxbridge Road, Hampton Hill. ESTIMATE: that it is there, and its bollard, come from a photograph (Commons 152723664); there is no air photo on disk, so place and size may be a metre out
 STANLEY_RD=[_half(-883.1,-112.09,2.32,1.95,4.2,.45,-1),_half(-883.1,-112.09,2.32,-4.2,-1.95,.45,1)]; FILL+=STANLEY_RD      # the zebra in Stanley Road, Teddington, 33-in 12,921: refuge in two halves (KartaView 518618281, air photo 2008); tools/net_zebra.py moves the lines past it
 import net_manor_data as MANOR; MORE+=MANOR.MORE; FILL+=MANOR.FILL     # the crossroads in Teddington

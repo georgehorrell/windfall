@@ -90,7 +90,8 @@ export function createMirrors(ctx, drive) {
       const seen = id => set[id] && frustum.intersectsObject(set[id].mesh), out = ['L', 'R'].filter(seen);
       /* a phone draws in every second frame when only one outside mirror is in view (30 a second, as when there are two) or when it is short of time, and the saloon mirror takes its turn in between: the beat of the outside ones stays even */
       if (kind === 'phone' && avg < .025 && out.length && (out.length === 1 || ctx.quality.mirrorEvery > 1)) { if (rest = !rest) { if (n % (b.reversing ? 4 : 12) < 2 && seen('saloon')) draw('saloon', bus); return; } return draw(out[turn++ % out.length], bus); }
-      if (n % (b.reversing ? 3 : 12) === 0 && seen('saloon')) return draw('saloon', bus);
+      if (n % (b.reversing ? 3 : 12) === 0 && seen('saloon')) { draw('saloon', bus); if (kind !== 'phone') return; }      // on a phone on top of the outside one, whose even beat shows more than this small picture costs
+
       if (!out.length) return; draw(out[turn++ % out.length], bus); if (out.length > 1 && avg > .025) draw(out[turn++ % out.length], bus);   // at 30 fps both, so each still runs at 30 Hz
     },
   };

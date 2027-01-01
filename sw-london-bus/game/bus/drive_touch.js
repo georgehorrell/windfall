@@ -7,6 +7,8 @@ import { clamp } from '../core/geo.js';
 import { brakePedal } from './drive_sim.js';
 const smooth = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
 const EASY = 2.15, MOST = 5.2;
+/* tight corners slower still: at 12 m radius the front wheels run a metre wide of the line, and there is a kerb */
+const bend = (curv, d, v) => { const k = Math.max(.004, Math.abs(curv(d)), Math.abs(curv(d + 1.5)) * .95); return Math.sqrt((1.25 - .55 * smooth(.05, .08, k)) / k + 1.5 * Math.max(0, d - v * .4)); };
 export class TouchPedals {
   constructor() { this.clear(); }
   clear() { this.go = 0; this.a = 0; this.roll = false; this.out = { throttle: 0, brake: 0, roll: false }; }
@@ -24,7 +26,7 @@ export class TouchPedals {
       if (v < .5) want = Math.max(want, 1);
       this.a = want > 2.6 ? want : Math.min(want, Math.max(this.a, .7) + 3.6 * dt);
     } else if (T > .05) {
-      let top = c.limit - .1; for (let d = 0; d <= 36; d += 3) { top = Math.min(top, Math.sqrt(c.limitAt(d) ** 2 + 1.4 * Math.max(0, d - v * .4)), Math.sqrt(1.25 / Math.max(.004, Math.abs(c.curv(d))) + 1.7 * Math.max(0, d - v * .4))); }
+      let top = c.limit - .1; for (let d = 0; d <= 36; d += 3) { top = Math.min(top, Math.sqrt(c.limitAt(d) ** 2 + 1.4 * Math.max(0, d - v * .4)), bend(c.curv, d, v)); }
       const e = top - v; const near = c.stop !== null && c.stop > -2 && c.stop < 7 && v < 3; this.go = Math.min(T, near ? Math.max(this.go, .16) + .5 * dt : Math.max(this.go, .24) + 1.5 * dt);      // a dab of Go beside the flag moves her up a little; holding it drives on
       thr = Math.min(this.go, .6 + .4 * smooth(2.5, 7, v) + Math.min(.4, Math.max(0, c.grade || 0) * 6), clamp(.3 + e * .8, 0, 1));
       this.a = e < -.5 ? Math.min(1.5, (-.5 - e) * 1.2 + .1) : 0; if (this.a) thr = 0; want = this.a ? this.a + drag : 0; this.a = want;

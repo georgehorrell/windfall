@@ -52,12 +52,18 @@ export async function makeMaterials(ctx) {
     color_fragment: 'diffuseColor.rgb = vColor.rgb * vColor.rgb; diffuseColor.a = vColor.a;', roughnessmap_fragment: 'float roughnessFactor = .06;',
     opaque_fragment: `vec3 sp = min(totalSpecular, vec3(40.)) * ${refl.toFixed(2)}; ${outside ? 'sp = street(sp, normal, vViewPosition);' : ''} gl_FragColor = vec4(totalDiffuse * diffuseColor.a + sp, clamp(diffuseColor.a + max(sp.r, max(sp.g, sp.b)) * .35, 0., 1.));`, premultiplied_alpha_fragment: '' }, outside ? { uRun: U.run } : {}, outside ? STREET : '');
   const glass = glassMat(1, true), screen = glassMat(1);
+  /* the clear screen beside the driver. What it mirrors is the dark inside of the bus, not the sky the light comes from: only where the mirrored line of sight leaves through the side windows is there a faint bright patch, cut by the pillars. Nor does the sun whiten it: it stands in the shade of the roof, and clean plastic has nothing to scatter it */
+  const clear = make({ transparent: true, depthWrite: false, premultipliedAlpha: true, side: THREE.FrontSide }, {
+    color_fragment: 'diffuseColor.rgb = vColor.rgb * vColor.rgb; diffuseColor.a = vColor.a * .4;', roughnessmap_fragment: 'float roughnessFactor = .06;',
+    opaque_fragment: `vec3 cr = reflect(-inverseTransformDirection(normalize(vViewPosition), viewMatrix), inverseTransformDirection(normal, viewMatrix)); float cu = dot(cr.xz, uRun.xy) / max(.2, abs(dot(cr.xz, vec2(-uRun.y, uRun.x))));
+      float cw = smoothstep(-.20, -.04, cr.y) * smoothstep(.36, .20, cr.y) * smoothstep(.0, .05, abs(fract(cu * .8 + .3) - .5) - .03); vec3 sp = min(reflectedLight.indirectSpecular, vec3(4.)) * (.03 + .5 * cw);
+      gl_FragColor = vec4(reflectedLight.indirectDiffuse * .3 * diffuseColor.a + sp, clamp(diffuseColor.a + max(sp.r, max(sp.g, sp.b)) * .35, 0., 1.));`, premultiplied_alpha_fragment: '' }, { uRun: U.run }, 'uniform vec4 uRun;');
   // lamps: uv.x picks the intensity
   const lampMat = (o = {}) => make(o, { ...coded, emissivemap_fragment: 'totalEmissiveRadiance += (vColor.rgb * vColor.rgb + .012) * vLamp;' }, { uLamp: lampU }, 'varying float vLamp;', { begin_vertex: '#include <begin_vertex>\nvLamp = uLamp[int(uv.x * 16.)];' }, 'uniform float uLamp[16]; varying float vLamp;');
   const lamp = lampMat(), lampIn = lampMat();
   const warm = new THREE.Color(1, .93, .82);
   return {
-    paint, uber, decal, glass, screen, lamp, lampIn, inside, cab, cabTex, cabDecal: cabDecalM, cloth, notice, lampU, U,
+    paint, uber, decal, glass, screen, clear, lamp, lampIn, inside, cab, cabTex, cabDecal: cabDecalM, cloth, notice, lampU, U,
     setView(c) { const cabv = c === 'cab'; screen.opacity = 1; U.ambIn.value = cabv ? .62 : .5; screen.userData.cab = cabv; },
     update(dt, dark, door) { const e = ctx.state.env, b = ctx.state.bus; U.run.value.set(Math.cos(b.h || 0), -Math.sin(b.h || 0), b.z || 0, dark); U.wet.value = e.wet || 0; U.fill.value.copy(warm).multiplyScalar(.26 + .75 * dark); U.fillCab.value.copy(warm).multiplyScalar(.05 + dark * (.03 + .22 * door)); U.fillDec.value.copy(warm).multiplyScalar(.05 + dark * (.13 + .16 * door)); void dt; },
   };

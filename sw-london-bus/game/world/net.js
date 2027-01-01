@@ -72,6 +72,7 @@ export async function create(ctx) {
   const ix = await once('data/net/index.json.gz'), T = ix.tile, have = new Set(ix.tiles), tiles = new Map();
   const places = once('assets/furniture/places.json.gz').catch(() => ({})), placed = new Map();                // what photographs show at single spots stands in for the guesses, by cell: { clear: [[x, y, r]], keep: [kinds that stay], items: [[kind, x, y, h, {}]] }
   const signals = ix.signals.map((d, i) => new Signal(d, i));
+  const shut = new Map(ix.closed || []);      // lane -> the routes it is closed for while the player drives them
   const crossings = ix.crossings.map(([x, y, h, width, len, sg, signal], id) => {
     const c = { id, x, y, h, width, len, kind: sg ? 'signal' : 'zebra', signal: signal < 0 ? null : signal, busy: false };
     c.state = () => c.signal === null ? 'g' : signals[c.signal].state('p'); return c;
@@ -122,7 +123,7 @@ export async function create(ctx) {
       for (const [id, ni, cls, limit, w, fl, left, right, q, next, sig, cr, st] of d.lanes) {
         const p = new Array(q.length); for (let i = 0; i < q.length; i++) p[i] = i < 2 ? q[i] : p[i - 2] + q[i]; for (let i = 0; i < p.length; i++) p[i] /= 10;
         const l = { id, line: new Line(p), next: [], rank: next.map(n => (id + 1) * TID + n[0]), prev: [], limit, width: w / 10, kind: 'road', name: d.names[ni], cls, turn: null, yield: 'none', prio: 3, oneway: !!(fl & 1), route: !!(fl & 2), ring: !!(fl & 4), left: left < 0 ? null : left, right: right < 0 ? null : right,
-          signal: null, signals: [], crossings: (cr || []).map(([i, s]) => ({ id: i, s: s / 10 })), stops: (st || []).map(([key, s]) => ({ key, s: s / 10 })), conflicts: [] };
+          signal: null, signals: [], closed: shut.get(id) || null, crossings: (cr || []).map(([i, s]) => ({ id: i, s: s / 10 })), stops: (st || []).map(([key, s]) => ({ key, s: s / 10 })), conflicts: [] };
         if (sig) { l.signals = sig.map(([id, group, s]) => ({ id, group, s: s / 10 })); l.signal = l.signals[0]; }
         lanes.set(id, l); put(l); add.push([l, next]);
       }

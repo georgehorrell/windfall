@@ -405,7 +405,7 @@ class House {
     if (this.upper || this.style === SHED || this.style === MODERN && !this.ov.mansard && !this.ov.dormers) return;
     // dormers and rooflights on the larger slopes
     for (const f of this.roofs) {
-      if (!f.P || f.P.length < 4) continue; const P = f.P; let i0 = 0, bl = 0; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], l = Math.hypot(a[0] - b[0], a[2] - b[2]); if (Math.abs(a[1] - b[1]) < .12 && a[1] < this.z0 + this.eaves + .4 && l > bl) { bl = l; i0 = i; } } if (bl < 3.6) continue;
+      if (!f.P || f.P.length < 4) continue; const P = f.P; let i0 = 0, bl = 0; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], l = Math.hypot(a[0] - b[0], a[2] - b[2]); if (Math.abs(a[1] - b[1]) < .12 && a[1] < this.z0 + this.eaves + .4 && l > bl) { bl = l; i0 = i; } } if (bl < (this.ov.atticShort || 3.6)) continue;
       const a = P[i0], b = P[(i0 + 1) % P.length], G = new Frame(o, this.g, a[0], 0, a[2], b[0] - a[0], b[2] - a[2]); let run = 0, rise = 0; for (const p of P) { const d = -((p[0] - a[0]) * G.nx + (p[2] - a[2]) * G.nz); if (d > run) { run = d; rise = p[1] - a[1]; } } const man = this.ov.mansard; if (run < (man ? .5 : 2.6) || rise < 1.3) continue; const y = a[1], sl = rise / run, isF = front && Math.abs(G.nx * (front[3] - front[1]) / 10 / front.len - 0) >= 0 && (G.nx * ((front[3] - front[1]) / 10) + G.nz * ((front[2] - front[0]) / 10)) / front.len > .7, q = this.r();
       if (man) { if (bl > 2.2 && Math.abs(P[(i0 + 2) % P.length][1] - a[1]) > 1) this.attics(G, bl, y, sl, run, rise, isF); if (!this.ov.dormers || !this.ov.dormers.front) continue; }
       const od = this.ov.dormers, nr = od ? od.rear || 0 : -1, nf = od ? od.front || 0 : -1; if (od && (isF ? nf : nr) > 1) { this._mul = (this._mul || 0); }
@@ -668,7 +668,7 @@ class House {
   }
   /* overhang, gutter and fascia along the level eaves */
   eavesTrim() {
-    if (this.flat || this.par > .15 && !this.ov.overhang || this.style === SHED && this.hi < 2) return; const ov = this.ov.overhang || this.style === THIRTIES ? this.ov.overhang || .38 : this.style === EDW ? .3 : .2, j = paint(this.style === VIC && this.gs & 1 ? this.trim : this.joinery, 120), gut = paint(this.r() < .55 ? BLACK : WHITE, 90);
+    if (this.flat || this.par > .15 && !this.ov.overhang || this.style === SHED && this.hi < 2) return; const ov = this.ov.overhang || this.style === THIRTIES ? this.ov.overhang || .38 : this.style === EDW ? .3 : .2, j = paint(this.style === VIC && this.gs & 1 ? this.trim : this.joinery, 120), gw = this.r() < .55, gut = this.ov.gutter ? paint(hex(this.ov.gutter), 110) : paint(gw ? BLACK : WHITE, 90);
     for (const w of this.walls) {
       if (w[4] < 1 || w.len < .5 || w[4] === 1 && w[5] === 1) continue; let z = this.eaves; if (w.length > 7) { let lo = 1e9, hi = -1e9; for (let i = 8; i < w.length; i += 2) { lo = Math.min(lo, w[i]); hi = Math.max(hi, w[i]); } if (hi - lo > 2.5) continue; z = lo / 10; }
       const F = this.frame(w); let sl = .55; for (const f of this.roofs) if (f.P) { let run = 0, rise = 0, on = 0; for (const p of f.P) { const du = (p[0] - F.x) * F.ux + (p[2] - F.z) * F.uz, d = -((p[0] - F.x) * F.nx + (p[2] - F.z) * F.nz); if (Math.abs(d) < .25 && du > -.4 && du < w.len + .4 && Math.abs(p[1] - this.z0 - z) < .3) on++; else if (d > run) { run = d; rise = p[1] - this.z0 - z; } } if (on >= 2 && run > .5) { sl = rise / run; break; } }
@@ -679,7 +679,7 @@ class House {
   chimneys() {
     let cn = 0; for (const c of this.ch) {
       if (this.ov.chimneys !== undefined ? cn++ >= this.ov.chimneys : this.r() < .07) continue; const [x, y, z, deg, pt, dn = 0] = c, pots = this.ov.pots || pt, a = deg * Math.PI / 180, big = this.style !== THIRTIES, l = clamp(.31 * pots + .28, .7, 3.1), t = big ? .62 : .58, h = this.ov.stack ? this.ov.stack.h : big ? 1.75 + (this.gs % 5) * .15 : 1.05, zb = z / 10 - 1.25, p = this.P(x, y, zb), F = new Frame(this.o, this.g, p[0], p[1], p[2], Math.cos(a), -Math.sin(a)); F.uo = this.seed % 7;
-      const k = this.wall, m = this.ov.stack ? this.tint('red', this.ov.stack.colour) : this.painted && this.wallK === L.PLASTER ? mat(L.STOCK, 150, 150, 150, 0) : mat(this.wallK === L.PEBBLE || this.wallK === L.PLASTER ? L.ORANGE : this.wallK, k.r * .9, k.g * .88, k.b * .88, 0, 0, this.gs & 255), H = h + 1.25, B = 'FLRTK';
+      const k = this.wall, m = this.ov.stack ? this.tint(this.ov.stack.wall || 'red', this.ov.stack.colour) : this.painted && this.wallK === L.PLASTER ? mat(L.STOCK, 150, 150, 150, 0) : mat(this.wallK === L.PEBBLE || this.wallK === L.PLASTER ? L.ORANGE : this.wallK, k.r * .9, k.g * .88, k.b * .88, 0, 0, this.gs & 255), H = h + 1.25, B = 'FLRTK';
       F.box(-l / 2, l / 2, -dn / 10, H, -t / 2, t / 2, m, B); if (this.hi < 2) { F.box(-l / 2 + .1, l / 2 - .1, H, H + .4, -.1, .1, paint(TERRA, 200), B); continue; }
       F.box(-l / 2 - .05, l / 2 + .05, H - .3, H - .15, -t / 2 - .05, t / 2 + .05, m, 'FLRTBK'); F.box(-l / 2 - .02, l / 2 + .02, H, H + .06, -t / 2 - .02, t / 2 + .02, paint([150, 146, 138], 0), 'FLRTK');
       F.box(-l / 2 - .04, l / 2 + .04, 1.0, 1.3, -t / 2 - .02, t / 2 + .02, paint(LEAD, 140), 'FLRK');

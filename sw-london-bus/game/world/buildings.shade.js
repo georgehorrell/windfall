@@ -27,12 +27,12 @@ uniform sampler2DArray tA; uniform sampler2DArray tN; uniform sampler2D uN; unif
 const float SC[12] = float[12](1.95, 2.25, 1.5, 1.2, 2.2, 1.0, 3.0, 5.2, 2.6, 2.0, 2.4, 2.1);
 const float NS[12] = float[12](1.1, 1.0, 1.1, .9, .85, .8, 1.0, 1.0, 1.1, .7, .6, 1.2);`)
       .replace('#include <map_fragment>', `
- int bl = int(vD.x + .5); float bs = vD.z; vec3 buv = vec3(vU / SC[bl], vD.x); if (bl == 3) buv.x *= 1.25; buv.y = 1. - buv.y; vec4 bx = texture(tA, buv);
+ int bl = int(vD.x + .5); float bs = vD.z; vec3 buv = vec3(vU / SC[bl], vD.x); if (bl == 3) buv.x *= 1.25; buv.y = 1. - buv.y; vec4 bx = texture(tA, buv); if (bl == 0) bx.rgb = mix(vec3(.185, .111, .062), bx.rgb, .62);   // yellow brick: the sheet has twice the contrast of the other bricks, single pale bricks stood out like noise
  vec3 btint = vC.rgb * 1.5; btint = pow(btint, vec3(2.2)); vec3 bc = bx.rgb * btint; float brough = vD.w > 0. ? vD.w / 255. : clamp(.35 + bx.a * .62, 0., 1.);
  bool pbk = bl < 4 && vD.w > 0.;                                                                                                // painted brick: one colour, with the courses showing through
  if (pbk) bc = btint * .507 * mix(1., clamp(dot(bx.rgb, vec3(.2126, .7152, .0722)) / .11, .5, 1.5), .3); else if (vD.w > 0.) bc = mix(bc, btint * .604, .55); if (bl == 4) bc *= .84;
  if (!pbk && (bl == 1 || bl == 2)) bc = mix(vec3(dot(bc, vec3(.2126, .7152, .0722))), bc, bl == 2 ? .87 : .7);                                            // the photographed red is fresher than any London front
- if (bl < 4 && !pbk) { float bv = h21(floor(vec2(vU.x / .225 + .5 * mod(floor(vU.y / .075), 2.), vU.y / .075)) + bs), px = max(fwidth(vU.y), fwidth(vU.x) * .4); bc *= mix(.97, .72 + .5 * bv, .55 * (1. - smoothstep(.008, .022, px))); }
+ if (bl < 4 && !pbk) { float bv = h21(floor(vec2(vU.x / .225 + .5 * mod(floor(vU.y / .075), 2.), vU.y / .075)) + bs), px = max(fwidth(vU.y), fwidth(vU.x) * .4); bc *= mix(.97, .72 + .5 * bv, (bl == 0 ? .4 : .55) * (1. - smoothstep(.008, .022, px))); }
  bool roof = bl == 7 || bl == 8, wallish = bl < 7 || bl > 9; float hgt = vU.y;
  vec4 n1 = texture(uN, vU * .05 + bs * vec2(.37, .61)), n2 = texture(uN, (roof ? vU * .3 : vU * vec2(.16, .03)) + bs * vec2(.23, .71));
  if (vD.y > 0.) {

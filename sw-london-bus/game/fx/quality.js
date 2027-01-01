@@ -12,7 +12,7 @@ export const PIXELS = [[1, 1, 1], [PHONE ? .77 : .84, 1, 1], [.7, 1, 1], [.7, 0,
 const RULE = PHONE ? { look: 900, rest: .8, big: 1.6, good: 10, again: 12, tries: 1, trial: 15, back: 0 } : { look: 1500, rest: 1.2, big: 2, good: 14, again: 4, tries: 2, trial: 9, back: 1 };
 export const tierFor = q => { q = { low: 'smooth', high: 'best' }[q] || q; if (q === 'best') return 2; if (q === 'smooth' || q === 'balanced') return 1; if (kind === 'other' && ((navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 3) || /Android/i.test(navigator.userAgent) && (navigator.deviceMemory || 8) <= 3) return 0; return 1; };
 export function createQuality(ctx, post, light, perf) {
-  const Q = ctx.quality, q = ctx.q, still = q.has('shot') || q.has('noscale'), S = () => ctx.settings || {}, r = ctx.renderer, ao0 = post.P.ao, TOP = [PIXELS.length - 1, WORK.length - 1]; let mode = 'auto', at = [0, 0], good = 0, bad = 0, last = 0, begun = 0, acc = [], work = 0, tried = null, triedT = 0, bench = 0, log = [], held = 0, wait = 3, saved = false; const ban = {}; let cap = false, raw = 0, rawSum = 0, rawN = 0, probe = 0, probeMin = 0, probed = -1e9, drove = false;
+  const Q = ctx.quality, q = ctx.q, still = q.has('shot') || q.has('noscale'), S = () => ctx.settings || {}, r = ctx.renderer, ao0 = post.P.ao, TOP = [PIXELS.length - 1, WORK.length - 1]; let mode = 'auto', at = [0, 0], good = 0, bad = 0, last = 0, begun = 0, acc = [], work = 0, tried = null, triedT = 0, bench = 0, log = [], held = 0, wait = 3, saved = false; const ban = {}; let cap = false, raw = 0, rawSum = 0, rawN = 0, probe = 0, probeMin = 0, probed = -1e9, drove = false, upT = -1e9, fails = [];      // fails: when a try at more had to be taken back, on a phone twice in five minutes is enough
   Q.step = 0; Q.mirrorEvery = 1; Q.half = false; Q.reach = Q.shadow = 1;
   const target = () => Q.half || cap ? 33.4 : 16.7, key = (k, n) => 'pw'[k] + n;
   function apply() { const [px] = PIXELS[at[0]], [m, reach, shadow] = WORK[at[1]], d = r.domElement, have = d.width * d.height / 1e6; Q.step = at.join('+'); Q.reach = reach; Q.shadow = shadow; Q.scale = q.has('scale') ? +q.get('scale') : still ? 1 : Math.min(1, Math.sqrt(Math.min(1, BUDGET[Q.tier] / have) * (mode === 'smooth' ? .7 : 1) * px)); Q.mirrorEvery = mode === 'smooth' ? Math.max(2, m) : m; }
@@ -41,12 +41,13 @@ export function createQuality(ctx, post, light, perf) {
     const mean = sum / acc.length, busy = work / acc.length, T = target(); acc.length = work = 0; if (tried && (triedT -= PHONE ? sum / 1000 : 1.5) <= 0) tried = null;
     if (mean > T * 1.13) {                                                                                               // a single hitch hardly moves the mean of 90 frames
       if (PHONE && !cap && !Q.half && mean > 28 && mean < 38 && t - probed > 12e3) { probe = 4; probeMin = 1e9; return; }      // 30 a second sharp: too slow, or a phone saving its battery? See skip()
-      good = 0; bad++; if (mean < T * 1.6 && bad < 2) return; if (tried) { ban[tried] = (ban[tried] || 0) + 1; tried = null; }
+      good = 0; bad++; if (mean < T * 1.6 && bad < 2) return; if (PHONE && t - upT < 60e3) { fails.push(t); upT = -1e9; } if (tried) { ban[tried] = (ban[tried] || 0) + 1; tried = null; }
       const k = busy > mean * .6 ? 1 : 0, why = `${mean.toFixed(1)} ms, script ${busy.toFixed(1)}`, by = mean > T * RULE.big ? 2 : 1; if (move(k, by, why) || move(1 - k, by, why)) return;
       if (!Q.half && !cap && mean > 19 && ++held > 2) { Q.half = true; held = 0; log.push('steady 30'); at = [Math.max(0, at[0] - 3), Math.max(0, at[1] - 2)]; apply(); save(); wait = 2; }   // better an even 30 than anything between
     } else {
       bad = held = 0; if (mean < T * 1.04) good += PHONE ? sum / 1000 : 1; const first = at[1] && busy < T * .5 ? 1 : 0;
-      for (const k of [first, 1 - first]) { const up = at[k] - 1, n = ban[key(k, up)] || 0; if (up < 0 || n > RULE.tries || k && busy > T * .62 || good <= RULE.good * (1 + RULE.again * n)) continue; tried = key(k, up); triedT = RULE.trial; move(k, -1, 'room'); break; }
+      if (PHONE) { while (fails.length && t - fails[0] > 3e5) fails.shift(); if (fails.length > 1) return; }
+      for (const k of [first, 1 - first]) { const up = at[k] - 1, n = ban[key(k, up)] || 0; if (up < 0 || n > RULE.tries || k && busy > T * .62 || good <= RULE.good * (1 + RULE.again * n)) continue; tried = key(k, up); triedT = RULE.trial; upT = t; move(k, -1, 'room'); break; }
     }
   }
   let skipT = 0;
@@ -57,7 +58,7 @@ export function createQuality(ctx, post, light, perf) {
         /* In Low Power Mode the browser itself stops at 30 pictures a second. Giving up sharpness does not help then, so leave out a few frames and time the bare beat of the screen: once as the drive opens, again only if it looks like it. */
         if (ctx.phase === 'drive' && !drove) { drove = true; if (!probe) { probe = 4; probeMin = 1e9; } } else if (ctx.phase !== 'drive') drove = false;
         if (probe) { if (--probe === 1) probeMin = d; else if (!probe) probeMin = Math.abs(probeMin - d) < 4 ? Math.min(probeMin, d) : 0; if (probe) return true; probed = now; acc.length = work = 0; last = 0; const was = cap; cap = probeMin > 30 && probeMin < 37;      // two even beats of 33 ms, nothing else
-          if (cap !== was) { log.push(`${ctx.time.toFixed(0)}s screen at ${cap ? 30 : 60}`); good = bad = held = 0; Q.beat = cap ? 33.4 : 16.7; } }
+          if (cap !== was) { log.push(`${ctx.time.toFixed(0)}s screen at ${cap ? 30 : 60}`); good = bad = held = fails.length = 0; Q.beat = cap ? 33.4 : 16.7; } }
         else if (cap && d < 250) { rawSum += d; if (++rawN >= 45) { if (rawSum / rawN < 25) { cap = false; Q.beat = 16.7; log.push(`${ctx.time.toFixed(0)}s screen at 60 again`); good = bad = 0; wait = 1; } rawSum = rawN = 0; } }
       }
       if (now - skipT < (Q.half || cap ? 29 : 9.5)) return true; skipT = now; begun = performance.now(); return false; },

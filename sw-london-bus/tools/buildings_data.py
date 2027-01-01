@@ -45,7 +45,9 @@ OVERRIDES  three sources, later ones win field by field: tools/survey/overrides_
  rose      {"at", "y", "r", "colour": stone, "door": "#.."} a church front: a round window with tracery in a pointed stone arch, over a pair of pointed doors
  fascia    {"y", "h", "colour"} a plain painted band round every street wall, as over the ground floor of a pub
  agent     1: an estate agent's board on the upper wall
- stack     {"h": metres above the ridge, "colour"} red-brick chimney stacks of a known height
+ stack     {"h": metres above the ridge, "colour", "wall": wall kind, red brick if left out} chimney stacks of a known height
+ gutter    "#.." colour of the gutter;  atticShort m: also slopes of a mansard from this length on get attic windows (normally from 3.6)
+ stackAt   [[x, y, height of the roof there, heading_deg, pots], ...] the stacks of this house, in place of the guessed ones
  gableBoards "#.." horizontal painted boards on the gable ends that face no street
  deco      {"colour", "stripes": n} deep bands between the rows of windows on every street wall;  stripes: striped piers between n shop units
  dado      {"h", "colour", "arches": [{"at", "w", "h"}] blind arches} tiles or paint below the windows of every street wall;  rails [{"at", "w", "d", "from"}] curved balconies with iron rails;  balustrade {"from", "to", "colour"} over part of the front;  lantern {"at", "d", "r", "h", "y", "colour"} an eight-sided louvred turret on the roof
@@ -999,6 +1001,7 @@ for o in bodies:
             A = np.array([[v[0] - X, v[1] - Y, 1] for v in g]); q_ = np.linalg.lstsq(A, np.array([v[2] for v in g]), rcond=None)[0]; h1 = float(q_ @ [c_[0] / 10, c_[1] / 10, 1]); h_ = h1 if h_ is None else max(h_, h1)
         if h_ is None: ch.remove(c_); stat['chimney without a roof'] += 1
         elif c_[2] / 10 - 1.25 > h_ - .2: c_.append(dm(c_[2] / 10 - 1.25 - h_ + .5)); stat['chimney made longer'] += 1
+    if getattr(o, 'ov', {}).get('stackAt'): ch = [[dm(x_ - X), dm(y_ - Y), dm(z_), a_, n_, 30] for x_, y_, z_, a_, n_ in o.ov['stackAt']]; o.ov = {**{k_: v_ for k_, v_ in o.ov.items() if k_ != 'stackAt'}, 'chimneys': len(ch)}; stat['stacks placed from a photo'] += len(ch)
     if o.shop and o.front is not None and -625 < o.q.centroid.x < 300 and -482 < o.q.centroid.y < -250 and 'fd' not in getattr(o, 'ov', {}): o.ov = {**getattr(o, 'ov', {}), 'fd': FD[int(o.q.centroid.x * 7 + o.q.centroid.y * 3) % len(FD)]}; stat['deep fascia'] += 1
     if o.roof == CLAY and tilecol(o) and 'roofColour' not in getattr(o, 'ov', {}): o.ov = {**getattr(o, 'ov', {}), 'roofColour': tilecol(o)}; stat['roof colour from the air'] += 1
     n = getattr(o, 'ov', {}).get('storeys') or (1 if o.eaves - o.base < 4.5 and not o.shop else 0) or max(1, round(o.eaves - o.base) and round((o.eaves - o.base) / {VIC: 3.0, EDW: 2.9, THIRTIES: 2.65, POSTWAR: 2.75, PARADE: 3.15, MODERN: 2.9, SHED: 2.8}.get(o.style, 2.9)))
