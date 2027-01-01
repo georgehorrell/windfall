@@ -193,8 +193,8 @@ export async function create(ctx) {
     enc.handle = { blocks: true, release: () => { h.release && h.release(); a && a.release && a.release(); }, remove: () => h.remove && h.remove() };   // the animal itself goes when it is out of sight
   }
   function spot(a, b, want) {                                 // clear road: away from stops, signals and crossings, and far enough ahead not to appear out of nothing
-    const net = ctx.mods.net, id = run.route.id, ok = s => { if (s - a < 70 || b - s < 60 || s - bus.s < 75) return false; for (const f of ['nextSignal', 'nextCrossing']) { const q = net && net[f] && net[f](id, s - 45); if (q && q.s !== undefined && q.s < s + (f === 'nextSignal' ? 70 : 30)) return false; } return true; };
-    if (want !== null) return want - bus.s > 60 ? want : null; for (const f of [.55, .45, .65, .35, .75]) if (ok(a + (b - a) * f)) return a + (b - a) * f; return null;
+    const net = ctx.mods.net, id = run.route.id, ok = s => { if (s - a < 70 || b - s < 60 || s - bus.s < 75) return false; for (const f of ['nextSignal', 'nextCrossing']) { const q = net && net[f] && net[f](id, s - 45); if (q && q.s !== undefined && q.s < s + (f === 'nextSignal' ? 70 : 30)) return false; } const T = ctx.mods.traffic; return !T?.roomForWorks || T.roomForWorks(id, s) !== false; };      // not across the mouth of a side road either: cars turning out would wedge
+    if (want !== null) return want - bus.s > 60 ? want : null; for (const f of [.55, .45, .65, .35, .75, .5, .6, .4, .7, .3, .8]) if (ok(a + (b - a) * f)) return a + (b - a) * f; return null;
   }
   function atStop(k) {                                        // doors open at stop k
     if (run.done.has(k)) return; run.done.add(k); tally.served++;
