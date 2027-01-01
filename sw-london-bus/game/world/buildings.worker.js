@@ -581,9 +581,9 @@ class House {
   }
   /* lean-to roof on posts along part of a front */
   veranda(F, len, t) {
-    const a = t.from * len, b = t.to * len, D = t.d, m = t.roof ? mat(L.CLAY, ...hex(t.roof)) : paint([148, 152, 154], 105, 30), rb = t.roof ? m : paint([170, 174, 176], 95), pm = paint(hex(t.colour || '#e6dcc2'), 120, 40), P = (u, d, e = 0) => F.at(u, t.y1 + (t.y0 - t.y1) * d / D + e, d), l = Math.hypot(D, t.y1 - t.y0), pe = t.end ? paint(hex(t.end), 120, 40) : pm;
+    const a = t.from * len, b = t.to * len, D = t.d, m = t.cloth ? paint(hex(t.roof), 215, 40) : t.roof ? mat(L.CLAY, ...hex(t.roof)) : paint([148, 152, 154], 105, 30), rb = t.roof ? m : paint([170, 174, 176], 95), pm = paint(hex(t.colour || '#e6dcc2'), 120, 40), P = (u, d, e = 0) => F.at(u, t.y1 + (t.y0 - t.y1) * d / D + e, d), l = Math.hypot(D, t.y1 - t.y0), pe = t.end ? paint(hex(t.end), 120, 40) : pm;
     quad3(this.o, P(a, D), P(b, D), P(b, 0), P(a, 0), m, [0, 0, b - a, 0, b - a, l, 0, l]); quad3(this.o, P(b, D, -.05), P(a, D, -.05), P(a, 0, -.05), P(b, 0, -.05), pm, [0, 0, b - a, 0, b - a, l, 0, l], 120);
-    if (this.hi) for (let u = a; u <= b + .01; u += (b - a) / Math.round((b - a) / .55)) beam(this.o, P(u, D, -.01), P(u, 0, -.01), .05, .05, rb);
+    if (this.hi && !t.cloth) for (let u = a; u <= b + .01; u += (b - a) / Math.round((b - a) / .55)) beam(this.o, P(u, D, -.01), P(u, 0, -.01), .05, .05, rb);
     F.box(a, b, t.y0 - .24, t.y0 - .02, D - .14, D - .02, pm, 'FLRBK'); for (const u of [a, b]) { const s = u === a ? [P(u, 0), P(u, D), F.at(u, t.y0 - .1, D), F.at(u, t.y0 - .1, 0)] : [P(u, D), P(u, 0), F.at(u, t.y0 - .1, 0), F.at(u, t.y0 - .1, D)]; quad3(this.o, s[3], s[2], s[1], s[0], pe, [0, 0, D, 0, D, .6, 0, .6]); }
     for (let k = 0; k < t.posts; k++) { const u = a + .02 + (b - a - .18) * k / (t.posts - 1); F.box(u, u + .14, this.bottom, t.y0 - .2, D - .16, D - .02, pm, 'FLRK'); }
     if (t.deck) { // timber balcony on the same posts: floor, handrail, balusters, curved braces under the floor and the roof

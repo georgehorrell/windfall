@@ -378,6 +378,7 @@ class Bake:
         if over:
             thru=S.difference(SV.buffer(.02)).buffer(-.3).buffer(.3); main=inside(thru); edge=inside(K)&inside(thru.buffer(.4))
             for k,a,f,p in over: i=inside(p)&~main&(True if f==1 else ~edge if f==0 else ~(IF&~IS)&~edge); kind[i]=k; ang[i]=a; tint[i]=128
+            for g_ in GP.GREYBLOCK: tint[inside(Polygon(g_))&(kind==BRICK)]=3
         if ll:
             for f in np.where(IS)[0]: tint[f]=int(hsh(s.links[ll[q[f]]][0]*0+sum(map(ord,s.links[ll[q[f]]][1].get('name','x'))),5)*255)
         tint[IS|(kind==KERB)]=np.clip(tint[IS|(kind==KERB)],1,255)       # 0 has a meaning in ground_shade.js: old dark kerb, brown surfacing

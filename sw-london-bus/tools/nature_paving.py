@@ -8,6 +8,7 @@ from shapely.strtree import STRtree
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); FIX = '--fix' in sys.argv; N = 500
 HARD = np.zeros(256, bool); HARD[[0, 1, 2, 3, 4, 5, 6, 12]] = True          # ground_bake.py: ROAD SERVICE KERB FLAGS TOWN TARMAC BRICK . . . . . CONC
 ras = {}
+BED = {(round(a[0], 1), round(a[1], 1)) for h in json.load(open(ROOT + '/tools/survey/nature_hand.json')) if 'bed' in h['note'] for L, a in h['new'] if L == 's'}      # planted by hand in beds that photographs show, whatever the ground map says
 def raster(cx, cy):
     if (cx, cy) not in ras:
         f = f'{ROOT}/game/data/ground/{cx}_{cy}.bin.gz'; r = np.full((N, N), 255, 'u1')
@@ -32,7 +33,7 @@ for k, d in cells.items():
     X, Y = [int(v) * 250 for v in k.split('_')]; keep = []
     for a in d['s']:
         x, y = X + a[0] / 10, Y + a[1] / 10; total += 1; K, i0, j0 = patch(x, y, 1); mine = HARD[K]
-        if not mine[1, 1] or mine.sum() < 6: keep.append(a); continue          # soil, grass, gravel, or the edge of a bed
+        if (round(x, 1), round(y, 1)) in BED or not mine[1, 1] or mine.sum() < 6: keep.append(a); continue          # soil, grass, gravel, or the edge of a bed
         near += 1; K, i0, j0 = patch(x, y); road = np.argwhere(K <= 1)
         if len(road):
             c = np.hypot(road[:, 1] + i0 + .5 - x * 2, road[:, 0] + j0 + .5 - y * 2).argmin(); q = ((road[c][1] + i0 + .5) / 2, (road[c][0] + j0 + .5) / 2)

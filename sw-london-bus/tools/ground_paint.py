@@ -6,7 +6,7 @@ from shapely.geometry import Polygon,LineString,Point,box
 from shapely.strtree import STRtree
 import ground_places as GP
 from net_minis import MINIS,yes as mini_at
-WHITE,YELLOW,PATCH,TAR,COVER,ROUND,GULLY,TACT,TACTR,BUFF,STUD,MAROON,RED,RAINBOW,FRESH=range(15)
+WHITE,YELLOW,PATCH,TAR,COVER,ROUND,GULLY,TACT,TACTR,BUFF,STUD,MAROON,RED,RAINBOW,FRESH,GREEN=range(16)
 _G={}
 def glyphs(txt,h,w):
     """text as triangles, letter height h (along the reading direction), total width w, centred"""
@@ -25,6 +25,7 @@ class Out:
     def poly(o,lay,pts,mode,rnd=128,uv=None,foot=False):
         """convex polygon as a fan"""
         c=np.mean(pts,0)
+        if not foot and getattr(o,'isl',None) is not None and not o.isl.is_empty and o.isl.intersects(Polygon(pts)): return      # nothing of the road is painted on these islands
         if not o.own(*c) or mode in(PATCH,TAR,COVER,ROUND) and getattr(o,'words',None) and o.words.intersects(Polygon(pts)): return
         P=np.asarray(pts,float); a=0
         for i in range(len(P)): a+=P[i-1][0]*P[i][1]-P[i][0]*P[i-1][1]
@@ -134,7 +135,7 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
     for e in GP.HATCH:
         l=shapely.ops.substring(LineString((np.array(GP._D[e[0]]['line'],float).reshape(-1,2)/10).tolist()),e[1],e[2]); HL[e[0],e[1]]=l; HZ.append(l.offset_curve(e[3]).buffer(e[4]/2+.4,cap_style='flat'))
     M20=[LineString((np.array(GP._D[e[0]]['line'],float).reshape(-1,2)/10).tolist()).interpolate(e[1]).coords[0] for e in GP.MARKS if e[3]=='20']      # roundels seen in photographs: none by chance near them
-    WZ=shapely.union_all([Polygon([(x+math.cos(h)*u-math.sin(h)*v,y+math.sin(h)*u+math.cos(h)*v) for u,v in((-e[4]/2-.3,-e[5]/2-.6),(e[4]/2+.3,-e[5]/2-.6),(e[4]/2+.3,e[5]/2+.6),(-e[4]/2-.3,e[5]/2+.6))]) for e in GP.MARKS if len(e)>4 for x,y,h in[pth(LineString((np.array(GP._D[e[0]]['line'],float).reshape(-1,2)/10).tolist()),e[1],e[2])]]); shapely.prepare(WZ); o.words=WZ      # lane lines stop for words, no cover or patch lies over them
+    WZ=shapely.union_all([Polygon([(x+math.cos(h)*u-math.sin(h)*v,y+math.sin(h)*u+math.cos(h)*v) for u,v in((-e[4]/2-.3,-e[5]/2-.6),(e[4]/2+.3,-e[5]/2-.6),(e[4]/2+.3,e[5]/2+.6),(-e[4]/2-.3,e[5]/2+.6))]) for e in GP.MARKS if len(e)>4 for x,y,h in[pth(LineString((np.array(GP._D[e[0]]['line'],float).reshape(-1,2)/10).tolist()),e[1],e[2])]]); shapely.prepare(WZ); WZ=shapely.union_all([WZ,*[Polygon(q[0]) for q in GP.BOXPOLY]]); shapely.prepare(WZ); o.words=WZ; o.isl=shapely.union_all([Polygon(q).buffer(.05) for q in(GP._X,*GP._S,*GP.NOPAINT)]); shapely.prepare(o.isl)      # lane lines stop for words, no cover or patch lies over them
     MZ=shapely.union_all([p for _,p in GP.along(GP.MIDL())]); MID=[]; shapely.prepare(MZ)      # the solid line there makes way for a painted strip
     RT=shapely.union_all([p for e,p in GP.along(GP.REDROUTE)]); shapely.prepare(RT)
     NOD=shapely.union_all([z for z in(CZ,RZ,*HZ) if not z.is_empty]); shapely.prepare(NOD)
@@ -291,7 +292,7 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
     places(o,MID,path,S,poles,CG)
     # ---- mouths
     for m in M:
-        if m['rank']<2 or signalled(m['x'],m['y'],12) or mini_at(m['x'],m['y'],1) or math.hypot(m['x']-MANOR.NOGIVE[0],m['y']-MANOR.NOGIVE[1])<MANOR.NOGIVE[2]: continue
+        if m['rank']<2 or signalled(m['x'],m['y'],12) or mini_at(m['x'],m['y'],1) or math.hypot(m['x']-MANOR.NOGIVE[0],m['y']-MANOR.NOGIVE[1])<MANOR.NOGIVE[2] or any(math.hypot(m['x']-a_,m['y']-b_)<r_ for a_,b_,r_ in GP.NOGIVE): continue
         h=m['h']; c,q=math.cos(h),math.sin(h); w=m['w']; lx,ly=q,-c     # l: left of a driver coming out
         at=lambda u,v:(m['x']+c*u+lx*v,m['y']+q*u+ly*v)
         def row(u,v0,v1,on,gap,wd):
@@ -348,12 +349,12 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
             for k in range(1,n,2): v=-ln/2+q*(k+.5); o.rect(2,*P(0,v),h,w,q*.98,WHITE,230,False)
             for sg in(1,-1):
                 k=0
-                while k*1.<ln/2-.3: o.rect(2,*P(-sg*(w/2+1.1),sg*(.3+k*1.)),h,.2,.5,WHITE,200,False); k+=1
+                while k*1.<ln/2-.3: (k or inS(*P(-sg*(w/2+1.1),sg*.1))) and o.rect(2,*P(-sg*(w/2+1.1),sg*(.3+k*1.)),h,.2,.5,WHITE,200,False); k+=1
         else:
             for sg in(1,-1):
                 for k in range(int(ln/.6)): o.rect(3,*P(sg*w/2,-ln/2+.3+k*.6),h,.1,.1,STUD,128)
             if not d1 and ln<16 and hsh(x,y)<.8 and math.hypot(x-MANOR.QUIET[0],y-MANOR.QUIET[1])>MANOR.QUIET[2]:
-                for sg in(1,-1): q=P(0,sg*(ln/2-.75)); o.text(q[0],q[1],h-sg*math.pi/2,'LOOK RIGHT',.32,min(w-.3,2.3),WHITE,200)
+                for sg in(1,-1): q=P(0,sg*(ln/2-.75)); o.text(q[0],q[1],h-sg*math.pi/2,'LOOK LEFT' if any(math.dist(q,z)<1.5 for z in GP.LOOKLEFT) else 'LOOK RIGHT',.32,min(w-.3,2.3),WHITE,200)
         if free:
             for sg in(1,-1):
                 for vv,amp in((-ln/2+.35,.32),(ln/2-.67,.32),(-.16,.32))[int(any(math.dist((x,y),q)<3 for q in GP.NOZIG)):2 if d1 else 3]:
@@ -403,6 +404,35 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
         for k in range(int(g.length/1.2)):
             p,q=g.interpolate(k*1.2).coords[0],g.interpolate(k*1.2+.6).coords[0]
             if o.own((p[0]+q[0])/2,(p[1]+q[1])/2): o.seg(2,p,q,.1,WHITE,190)
+    for x,y,h,w,d in GP.CYCLE:                                    # cycle boxes before a stop line
+        c_,s_=math.cos(h),math.sin(h); P=lambda u,v:(x+c_*u-s_*v,y+s_*u+c_*v)
+        if (x,y,h,w,d) in GP.GREENBOX:
+            for k in range(3): o.rect(1,*P(d*(k+.5)/3,0),h,d/3,w,GREEN,128,False)
+        o.rect(2,*P(d,0),h,.2,w-.15,WHITE,205,False)
+        for wx in(-.52,.52):
+            r=[(wx+.33*math.cos(t*math.pi/5),-.3+.33*math.sin(t*math.pi/5)) for t in range(11)]
+            for a,b in zip(r,r[1:]): o.seg(2,P(d/2+a[1]*1.5,-a[0]*1.2),P(d/2+b[1]*1.5,-b[0]*1.2),.1,WHITE,205)
+        for a,b in(((-.52,-.3),(-.2,.28)),((-.2,.28),(.36,.28)),((.36,.28),(-.02,-.3)),((-.02,-.3),(-.52,-.3)),((-.02,-.3),(-.26,.42)),((-.4,.42),(-.12,.42)),((.52,-.3),(.33,.5)),((.33,.5),(.56,.5))): o.seg(2,P(d/2+a[1]*1.5,-a[0]*1.2),P(d/2+b[1]*1.5,-b[0]*1.2),.1,WHITE,205)
+    for x,y,h,l_,w in GP.BLISTER: o.rect(1,x,y,h,l_,w,TACTR,128,foot=True,seg=9)
+    for q in GP.WEDGE:
+        o.poly(1,q,MAROON,128); a,b=q[0],q[2]; L=math.dist(a,b)
+        for k in range(int(L/1.)): o.seg(2,(a[0]+(b[0]-a[0])*k/L,a[1]+(b[1]-a[1])*k/L),(a[0]+(b[0]-a[0])*(k+.5)/L,a[1]+(b[1]-a[1])*(k+.5)/L),.1,WHITE,190)
+    for x,y,h,_ in GP.LOOKS:
+        o.text(x,y,h,'LOOK LEFT',.38,2.1,WHITE,200); P=lambda u,v:(x+math.cos(h)*u-math.sin(h)*v,y+math.sin(h)*u+math.cos(h)*v)
+        for a,b in(((.19,1.25),(.19,1.85)),((.19,1.87),(.36,1.62)),((.19,1.87),(.02,1.62))): o.seg(2,P(*a),P(*b),.08,WHITE,200)
+    for q in GP.FOOTDASH:
+        g=LineString(q)
+        for k in range(int(g.length/1.5)): a,b=g.interpolate(k*1.5),g.interpolate(k*1.5+.8); o.rect(2,(a.x+b.x)/2,(a.y+b.y)/2,math.atan2(b.y-a.y,b.x-a.x),.8,.08,WHITE,190,foot=True)
+    for q_,h,gap in GP.BOXPOLY:                                    # yellow boxes of any shape
+        q=Polygon(q_).intersection(S.buffer(-.75)); q=max(shapely.get_parts(q),key=lambda g:g.area) if not q.is_empty else q
+        if q.is_empty or not q.intersects(box(x0,y0,x0+250,y0+250)): continue
+        m=q.centroid; lines=[LineString(q.exterior.coords)]
+        for a_ in(h+math.pi/4,h-math.pi/4):
+            c_,s_=math.cos(a_),math.sin(a_)
+            for k in range(-9,10): e=(k+.5)*gap/math.sqrt(2); lines+=[(0,g) for g in shapely.get_parts(LineString([(m.x-s_*e-c_*30,m.y+c_*e-s_*30),(m.x-s_*e+c_*30,m.y+c_*e+s_*30)]).intersection(q)) if g.geom_type=='LineString' and g.length>.3]
+        for n,l in enumerate(lines):
+            c=list((l[1] if n else l).segmentize(3.).coords)
+            for p,r in zip(c,c[1:]): o.seg(2,p,r,.15 if n==0 else .1,YELLOW,205)
     for a,b,wd,gap,*off in GP.BOXES:                                # yellow boxes
         L=math.hypot(b[0]-a[0],b[1]-a[1]); u=((b[0]-a[0])/L,(b[1]-a[1])/L); q=Polygon([a,b,(b[0]-u[1]*wd,b[1]+u[0]*wd),(a[0]-u[1]*wd,a[1]+u[0]*wd)]).intersection(box(*a,*a).buffer(99) if off else S.buffer(-.3))
         if not q.intersects(box(x0,y0,x0+250,y0+250)): continue

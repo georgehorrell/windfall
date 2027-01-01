@@ -112,3 +112,7 @@ The public house and the car showroom in Barnes, the houses at the north end of 
 - Mapillary, CC BY-SA 4.0: southglos (2025): 689160957436160
 - Mapillary, CC BY-SA 4.0: peterneubauer (2015): 3882557205194926, 461708468455607
 - Wikimedia Commons / Geograph, CC BY-SA 2.0: David Howard (135650711)
+
+The corner of Hill Street, the white shops on the small square and the office entrance in Richmond, houses, flats and the hall in Stanley Road, shops and the public house in the High Street in Teddington, and the end of a terrace in Hampton Hill, corrected by eye; heights from the Environment Agency laser survey credited above. None of these photographs is included in the game:
+- KartaView, CC BY-SA 4.0, (c) KartaView contributors (2019): 518618405, 518618381, 518618369, 518618365, 518618349, 518618337, 518618321, 518618309, 518618305, 518618289, 518618709, 518618717, 518618721, 518618729, 518618733, 518618741, 518618765, 518618769, 515596249, 515596253, 515596257
+- Mapillary, CC BY-SA 4.0: alexanderar (2021): 218406963069972, 1035780890282675; ecatmur (2014): 3980030215391376; jethro10 (2022): 587626826030537

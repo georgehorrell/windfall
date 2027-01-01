@@ -58,6 +58,16 @@ FILL=[[(-143.19, 983.85), (-147.89, 993.35), (-152.87, 1004.26), (-150.77, 1005.
 BROAD=[(-646.28,-428.73),(-643.54,-429.65),(-642.55,-430.12),(-641.21,-430.92),(-637.96,-432.42),(-634.58,-434.24),(-634.36,-434.5),(-634.6,-434.77),(-642.93,-432.9),(-644.77,-432.41),(-647.61,-431.5),(-648.24,-430.4),(-647.58,-429.2)]; FILL.append(BROAD); LAST=[]; LAST.append([(-652,-429.4),(-648.6,-428.6),(-647.2,-431.4),(-648.2,-432.8),(-652,-432.4)])      # Broad Street at Stanley Road: the island between the carriageways (air photo 2008, photographs 2014 and 2019); its crossing: net_broad.py
 REFUGE=[(-274.7, -390.54), (-274.84, -389.93), (-274.58, -389.31), (-269.42, -384.87), (-268.77, -384.71), (-268.19, -384.93), (-268.05, -385.54), (-268.35, -386.12), (-273.5, -390.56), (-274.12, -390.76)]; FILL.append(REFUGE)      # the zebra west of the roundabout in Teddington (crossings 114 and 115): the island its middle beacons stand on (KartaView 2019, air photo 2008)
 HAMPTON_RD=[[(-1310.41, -239.61), (-1312.05, -238.87), (-1312.58, -238.84), (-1312.91, -239.08), (-1312.87, -239.48), (-1312.5, -239.87), (-1310.86, -240.62)], [(-1308.95, -240.28), (-1307.31, -241.02), (-1306.94, -241.41), (-1306.9, -241.81), (-1307.23, -242.05), (-1307.77, -242.02), (-1309.41, -241.28)]]; FILL+=HAMPTON_RD      # refuge in two halves in Hampton Road just before Bushy Park Gardens, R68-in 4,217 (KartaView 2019, air photo 2008)
+def _half(x,y,h,u0,u1,w,flat=None):
+    """outline of a refuge along heading h, from u0 to u1 metres ahead of (x,y), w half wide, rounded at both ends unless flat (-1 or 1) names a straight one"""
+    c,s=math.cos(h),math.sin(h); r=[]
+    for e,d in((u1,1),(u0,-1)):
+        for k in range(7):
+            a=-math.pi/2+math.pi*k/6; u,v=(e-w+w*math.cos(a),w*math.sin(a)) if flat!=d else (e,w*math.copysign(1,k-3)) ; u=u if d>0 or flat==d else u0+w-w*math.cos(a); v=v*d; q=(round(x+c*u-s*v,2),round(y+s*u+c*v,2))
+            if not r or q!=r[-1]: r.append(q)
+    return r
+UXBRIDGE_RD=_half(-1993.2,-917.95,-.275,-3.7,2.0,.7); FILL.append(UXBRIDGE_RD)      # refuge in the mouth of Uxbridge Road, Hampton Hill. ESTIMATE: that it is there, and its bollard, come from a photograph (Commons 152723664); there is no air photo on disk, so place and size may be a metre out
+STANLEY_RD=[_half(-883.1,-112.09,2.32,1.95,4.2,.45,-1),_half(-883.1,-112.09,2.32,-4.2,-1.95,.45,1)]; FILL+=STANLEY_RD      # the zebra in Stanley Road, Teddington, 33-in 12,921: refuge in two halves (KartaView 518618281, air photo 2008); tools/net_zebra.py moves the lines past it
 import net_manor_data as MANOR; MORE+=MANOR.MORE; FILL+=MANOR.FILL     # the crossroads in Teddington
 # the middle of a large roundabout as the air photo of 2008 shows it, and how much road there is round it at least: the map's ring is one narrow line
 ROUNDS=[(  # Manor Circus

@@ -112819,6 +112819,79 @@ null,
 "note": "PHOTO Mapillary July 2026 (athuler) 2246238202839484, 1336529831589542; outline and heights by laser: single-storey front, 3 m further back"
 },
 {
+"op": "cut",
+"at": [
+-723,
+-353
+],
+"line": [
+[
+-700,
+-362.9
+],
+[
+-745,
+-362.9
+]
+],
+"new": "hallN49",
+"note": "PHOTO KartaView 2019 (Stanley Road, openly licensed, see credits): three parts: tall hall, low brick front, cream wing"
+},
+{
+"op": "cut",
+"at": [
+-735,
+-353
+],
+"line": [
+[
+-725.5,
+-364.5
+],
+[
+-734.5,
+-340.5
+]
+],
+"new": "hallF49",
+"note": "PHOTO KartaView 2019 (Stanley Road, openly licensed, see credits): low brick front along the road"
+},
+{
+"op": "drop",
+"at": [
+-757,
+-201
+],
+"upper": true,
+"note": "the map draws the taller part of the same house a second time inside its outline"
+},
+{
+"op": "ring",
+"at": [
+-795,
+-158
+],
+"ring": [
+[
+-795.0,
+-165.3
+],
+[
+-788.3,
+-158.6
+],
+[
+-797.6,
+-148.9
+],
+[
+-804.0,
+-156.0
+]
+],
+"note": "laser 2022: a plain rectangle 9.3 by 13 m, without the corner pieces of the map"
+},
+{
 "op": "ring",
 "at": [
 -1933.9,
@@ -122922,39 +122995,130 @@ null,
 0.5,
 0.8
 ],
+[]
+],
+"face": {
+"z": [
 [
-[
-0.3,
-1.2,
-1.3,
-0.9,
-"modern"
+0,
+7.24,
+0,
+7.1,
+"stock",
+"#a88c5c"
 ],
 [
-0.7,
-1.2,
-1.3,
-0.9,
-"modern"
-]
+0,
+7.24,
+7.1,
+10.3,
+"render",
+"#62656b"
 ]
 ],
-"upperWall": {
-"from": 2,
-"y": 7.1,
-"wall": "render",
-"wallColour": "#4b4e54"
-},
-"lines": {
-"colour": "#efeeea",
-"at": [
+"p": [
 [
-6.05,
-1.05
+"w",
+[
+1.45,
+3.62,
+5.79
+],
+1.05,
+4.05,
+1.85,
+"sash11",
+{
+"c": "#f1f1ec",
+"s": "#ecebe4",
+"sw": 0.17,
+"head": "arch"
+}
+],
+[
+"b",
+0,
+7.24,
+6.1,
+7.1,
+0.05,
+"#efeeea"
+],
+[
+"w",
+[
+2.2,
+5.0
+],
+1.2,
+7.95,
+1.3,
+"modern",
+{
+"c": "#f3f3f0",
+"sill": 0
+}
 ]
 ]
 },
 "sides": [
+{
+"wall": [
+[
+3106.9,
+4163.3
+],
+[
+3106.1,
+4172.3
+]
+],
+"face": {
+"z": [
+[
+0,
+9.04,
+0,
+7.1,
+"stock",
+"#a88c5c"
+],
+[
+0,
+9.04,
+7.1,
+10.3,
+"render",
+"#4b4e54"
+]
+],
+"p": [
+[
+"b",
+0,
+9.04,
+6.1,
+7.1,
+0.05,
+"#efeeea"
+],
+[
+"w",
+[
+2.6,
+6.4
+],
+0.95,
+4.0,
+1.6,
+"sash11",
+{
+"c": "#f1f1ec"
+}
+]
+]
+}
+},
 {
 "wall": [
 [
@@ -124602,6 +124766,5852 @@ null,
 "wallColour": "#6f5b4d",
 "set": 58,
 "note": "PHOTO Mapillary 2021 (alexanderar): grey-brown rather than red-brown brick"
+},
+{
+"at": [
+1703,
+3144
+],
+"set": 59,
+"front_wall": [
+[
+1708.0,
+3145.6
+],
+[
+1706.1,
+3150.7
+]
+],
+"storeys": 5,
+"levels": [
+0,
+5.0,
+8.6,
+12.0,
+15.7
+],
+"shopfront": false,
+"colonnade": null,
+"face": {
+"p": [
+[
+"a",
+1.05,
+0.42,
+0.35,
+1.75,
+"wall",
+{
+"d": 0.7,
+"w": "#8f8468"
+}
+],
+[
+"a",
+2.72,
+0.62,
+0.02,
+3.05,
+"wall",
+{
+"d": 1.1,
+"w": "#6f664f"
+}
+],
+[
+"a",
+4.4,
+0.42,
+0.35,
+1.75,
+"wall",
+{
+"d": 0.7,
+"w": "#8f8468"
+}
+],
+[
+"w",
+[
+1.05,
+4.4
+],
+0.75,
+3.05,
+0.72,
+"steel",
+{
+"c": "#3a3a38",
+"d": 0.5,
+"sill": 0
+}
+],
+[
+"b",
+0,
+0.5,
+0.55,
+0.6,
+0.012,
+"#b5a886"
+],
+[
+"b",
+1.6,
+1.95,
+0.55,
+0.6,
+0.012,
+"#b5a886"
+],
+[
+"b",
+3.5,
+3.85,
+0.55,
+0.6,
+0.012,
+"#b5a886"
+],
+[
+"b",
+4.95,
+5.44,
+0.55,
+0.6,
+0.012,
+"#b5a886"
+],
+[
+"b",
+0,
+0.5,
+1.0,
+1.05,
+0.012,
+"#b5a886"
+],
+[
+"b",
+1.6,
+1.95,
+1.0,
+1.05,
+0.012,
+"#b5a886"
+],
+[
+"b",
+3.5,
+3.85,
+1.0,
+1.05,
+0.012,
+"#b5a886"
+],
+[
+"b",
+4.95,
+5.44,
+1.0,
+1.05,
+0.012,
+"#b5a886"
+],
+[
+"b",
+0,
+0.5,
+1.45,
+1.5,
+0.012,
+"#b5a886"
+],
+[
+"b",
+1.6,
+1.95,
+1.45,
+1.5,
+0.012,
+"#b5a886"
+],
+[
+"b",
+3.5,
+3.85,
+1.45,
+1.5,
+0.012,
+"#b5a886"
+],
+[
+"b",
+4.95,
+5.44,
+1.45,
+1.5,
+0.012,
+"#b5a886"
+],
+[
+"b",
+0,
+0.5,
+1.9,
+1.95,
+0.012,
+"#b5a886"
+],
+[
+"b",
+1.6,
+1.95,
+1.9,
+1.95,
+0.012,
+"#b5a886"
+],
+[
+"b",
+3.5,
+3.85,
+1.9,
+1.95,
+0.012,
+"#b5a886"
+],
+[
+"b",
+4.95,
+5.44,
+1.9,
+1.95,
+0.012,
+"#b5a886"
+],
+[
+"b",
+0,
+1.95,
+2.35,
+2.4,
+0.012,
+"#b5a886"
+],
+[
+"b",
+3.5,
+5.44,
+2.35,
+2.4,
+0.012,
+"#b5a886"
+],
+[
+"b",
+0,
+1.95,
+2.8,
+2.85,
+0.012,
+"#b5a886"
+],
+[
+"b",
+3.5,
+5.44,
+2.8,
+2.85,
+0.012,
+"#b5a886"
+],
+[
+"b",
+0,
+1.95,
+3.25,
+3.3,
+0.012,
+"#b5a886"
+],
+[
+"b",
+3.5,
+5.44,
+3.25,
+3.3,
+0.012,
+"#b5a886"
+],
+[
+"b",
+0,
+1.95,
+3.7,
+3.75,
+0.012,
+"#b5a886"
+],
+[
+"b",
+3.5,
+5.44,
+3.7,
+3.75,
+0.012,
+"#b5a886"
+],
+[
+"b",
+0,
+5.44,
+4.15,
+4.2,
+0.012,
+"#b5a886"
+],
+[
+"b",
+0,
+5.44,
+4.55,
+5.0,
+0.3,
+"#dccfae"
+],
+[
+"b",
+0,
+5.44,
+8.5,
+8.62,
+0.06,
+"#dccfae"
+],
+[
+"b",
+0,
+5.44,
+15.5,
+15.75,
+0.18,
+"#dccfae"
+],
+[
+"w",
+[
+2.72
+],
+1.25,
+5.75,
+2.15,
+"sash66",
+{
+"c": "#f3f1ec",
+"s": "#e9e3d2",
+"sw": 0.12,
+"head": "flat"
+}
+],
+[
+"w",
+[
+2.72
+],
+1.25,
+9.2,
+2.0,
+"sash66",
+{
+"c": "#f3f1ec",
+"s": "#e9e3d2",
+"sw": 0.12,
+"head": "flat"
+}
+],
+[
+"w",
+[
+2.72
+],
+1.25,
+12.5,
+1.8,
+"sash66",
+{
+"c": "#f3f1ec",
+"s": "#e9e3d2",
+"sw": 0.12,
+"head": "flat"
+}
+],
+[
+"w",
+[
+2.72
+],
+1.25,
+16.4,
+1.7,
+"sash66",
+{
+"c": "#f3f1ec",
+"s": "#e9e3d2",
+"sw": 0.12,
+"head": "flat"
+}
+]
+]
+},
+"sides": [
+{
+"wall": [
+[
+1707.0,
+3142.9
+],
+[
+1708.0,
+3145.6
+]
+],
+"face": {
+"p": [
+[
+"a",
+1.45,
+0.5,
+0.35,
+1.75,
+"wall",
+{
+"d": 0.5,
+"w": "#8f8468"
+}
+],
+[
+"x",
+0.25,
+0.1,
+18.5,
+"#d5c8a6"
+],
+[
+"b",
+0,
+0.85,
+0.55,
+0.6,
+0.012,
+"#b5a886"
+],
+[
+"b",
+2.05,
+2.88,
+0.55,
+0.6,
+0.012,
+"#b5a886"
+],
+[
+"b",
+0,
+0.85,
+1.0,
+1.05,
+0.012,
+"#b5a886"
+],
+[
+"b",
+2.05,
+2.88,
+1.0,
+1.05,
+0.012,
+"#b5a886"
+],
+[
+"b",
+0,
+0.85,
+1.45,
+1.5,
+0.012,
+"#b5a886"
+],
+[
+"b",
+2.05,
+2.88,
+1.45,
+1.5,
+0.012,
+"#b5a886"
+],
+[
+"b",
+0,
+0.85,
+1.9,
+1.95,
+0.012,
+"#b5a886"
+],
+[
+"b",
+2.05,
+2.88,
+1.9,
+1.95,
+0.012,
+"#b5a886"
+],
+[
+"b",
+0,
+0.85,
+2.35,
+2.4,
+0.012,
+"#b5a886"
+],
+[
+"b",
+2.05,
+2.88,
+2.35,
+2.4,
+0.012,
+"#b5a886"
+],
+[
+"b",
+0,
+2.88,
+2.8,
+2.85,
+0.012,
+"#b5a886"
+],
+[
+"b",
+0,
+2.88,
+3.25,
+3.3,
+0.012,
+"#b5a886"
+],
+[
+"b",
+0,
+2.88,
+3.7,
+3.75,
+0.012,
+"#b5a886"
+],
+[
+"b",
+0,
+2.88,
+4.15,
+4.2,
+0.012,
+"#b5a886"
+],
+[
+"b",
+0,
+2.88,
+4.55,
+5.0,
+0.3,
+"#dccfae"
+],
+[
+"b",
+0,
+2.88,
+8.5,
+8.62,
+0.06,
+"#dccfae"
+],
+[
+"b",
+0,
+2.88,
+15.5,
+15.75,
+0.18,
+"#dccfae"
+],
+[
+"w",
+[
+1.45
+],
+0.95,
+5.75,
+2.15,
+"sash66",
+{
+"c": "#f3f1ec",
+"s": "#e9e3d2",
+"sw": 0.12,
+"head": "flat"
+}
+],
+[
+"w",
+[
+1.45
+],
+0.95,
+9.2,
+2.0,
+"sash66",
+{
+"c": "#f3f1ec",
+"s": "#e9e3d2",
+"sw": 0.12,
+"head": "flat"
+}
+],
+[
+"w",
+[
+1.45
+],
+0.95,
+12.5,
+1.8,
+"sash66",
+{
+"c": "#f3f1ec",
+"s": "#e9e3d2",
+"sw": 0.12,
+"head": "flat"
+}
+],
+[
+"w",
+[
+1.45
+],
+0.95,
+16.4,
+1.7,
+"sash66",
+{
+"c": "#f3f1ec",
+"s": "#e9e3d2",
+"sw": 0.12,
+"head": "flat"
+}
+]
+]
+}
+},
+{
+"wall": [
+[
+1701.0,
+3133.9
+],
+[
+1707.0,
+3142.9
+]
+],
+"face": {
+"p": [
+[
+"a",
+2.0,
+0.95,
+0.02,
+2.55,
+"shop",
+{
+"d": 0.35,
+"c": "#23312b",
+"y": 2.45,
+"kind": 9
+}
+],
+[
+"a",
+5.4,
+0.95,
+0.02,
+2.55,
+"shop",
+{
+"d": 0.35,
+"c": "#23312b",
+"y": 2.45,
+"kind": 3
+}
+],
+[
+"a",
+8.8,
+0.95,
+0.02,
+2.55,
+"shop",
+{
+"d": 0.35,
+"c": "#23312b",
+"y": 2.45,
+"kind": 2
+}
+],
+[
+"b",
+0,
+0.95,
+0.55,
+0.6,
+0.012,
+"#b5a886"
+],
+[
+"b",
+3.05,
+4.35,
+0.55,
+0.6,
+0.012,
+"#b5a886"
+],
+[
+"b",
+6.45,
+7.75,
+0.55,
+0.6,
+0.012,
+"#b5a886"
+],
+[
+"b",
+9.85,
+10.8,
+0.55,
+0.6,
+0.012,
+"#b5a886"
+],
+[
+"b",
+0,
+0.95,
+1.0,
+1.05,
+0.012,
+"#b5a886"
+],
+[
+"b",
+3.05,
+4.35,
+1.0,
+1.05,
+0.012,
+"#b5a886"
+],
+[
+"b",
+6.45,
+7.75,
+1.0,
+1.05,
+0.012,
+"#b5a886"
+],
+[
+"b",
+9.85,
+10.8,
+1.0,
+1.05,
+0.012,
+"#b5a886"
+],
+[
+"b",
+0,
+0.95,
+1.45,
+1.5,
+0.012,
+"#b5a886"
+],
+[
+"b",
+3.05,
+4.35,
+1.45,
+1.5,
+0.012,
+"#b5a886"
+],
+[
+"b",
+6.45,
+7.75,
+1.45,
+1.5,
+0.012,
+"#b5a886"
+],
+[
+"b",
+9.85,
+10.8,
+1.45,
+1.5,
+0.012,
+"#b5a886"
+],
+[
+"b",
+0,
+0.95,
+1.9,
+1.95,
+0.012,
+"#b5a886"
+],
+[
+"b",
+3.05,
+4.35,
+1.9,
+1.95,
+0.012,
+"#b5a886"
+],
+[
+"b",
+6.45,
+7.75,
+1.9,
+1.95,
+0.012,
+"#b5a886"
+],
+[
+"b",
+9.85,
+10.8,
+1.9,
+1.95,
+0.012,
+"#b5a886"
+],
+[
+"b",
+0,
+0.95,
+2.35,
+2.4,
+0.012,
+"#b5a886"
+],
+[
+"b",
+3.05,
+4.35,
+2.35,
+2.4,
+0.012,
+"#b5a886"
+],
+[
+"b",
+6.45,
+7.75,
+2.35,
+2.4,
+0.012,
+"#b5a886"
+],
+[
+"b",
+9.85,
+10.8,
+2.35,
+2.4,
+0.012,
+"#b5a886"
+],
+[
+"b",
+0,
+0.95,
+2.8,
+2.85,
+0.012,
+"#b5a886"
+],
+[
+"b",
+3.05,
+4.35,
+2.8,
+2.85,
+0.012,
+"#b5a886"
+],
+[
+"b",
+6.45,
+7.75,
+2.8,
+2.85,
+0.012,
+"#b5a886"
+],
+[
+"b",
+9.85,
+10.8,
+2.8,
+2.85,
+0.012,
+"#b5a886"
+],
+[
+"b",
+0,
+0.95,
+3.25,
+3.3,
+0.012,
+"#b5a886"
+],
+[
+"b",
+3.05,
+4.35,
+3.25,
+3.3,
+0.012,
+"#b5a886"
+],
+[
+"b",
+6.45,
+7.75,
+3.25,
+3.3,
+0.012,
+"#b5a886"
+],
+[
+"b",
+9.85,
+10.8,
+3.25,
+3.3,
+0.012,
+"#b5a886"
+],
+[
+"b",
+0,
+10.8,
+3.7,
+3.75,
+0.012,
+"#b5a886"
+],
+[
+"b",
+0,
+10.8,
+4.15,
+4.2,
+0.012,
+"#b5a886"
+],
+[
+"b",
+0,
+10.8,
+4.55,
+5.0,
+0.3,
+"#dccfae"
+],
+[
+"b",
+0,
+10.8,
+8.5,
+8.62,
+0.06,
+"#dccfae"
+],
+[
+"b",
+0,
+10.8,
+15.5,
+15.75,
+0.18,
+"#dccfae"
+],
+[
+"w",
+[
+2.0,
+5.4,
+8.8
+],
+1.05,
+5.75,
+2.15,
+"sash66",
+{
+"c": "#f3f1ec",
+"s": "#e9e3d2",
+"sw": 0.12,
+"head": "flat"
+}
+],
+[
+"w",
+[
+2.0,
+5.4,
+8.8
+],
+1.05,
+9.2,
+2.0,
+"sash66",
+{
+"c": "#f3f1ec",
+"s": "#e9e3d2",
+"sw": 0.12,
+"head": "flat"
+}
+],
+[
+"w",
+[
+2.0,
+5.4,
+8.8
+],
+1.05,
+12.5,
+1.8,
+"sash66",
+{
+"c": "#f3f1ec",
+"s": "#e9e3d2",
+"sw": 0.12,
+"head": "flat"
+}
+],
+[
+"w",
+[
+2.0,
+5.4,
+8.8
+],
+1.05,
+16.4,
+1.7,
+"sash66",
+{
+"c": "#f3f1ec",
+"s": "#e9e3d2",
+"sw": 0.12,
+"head": "flat"
+}
+]
+]
+}
+}
+],
+"note": "PHOTO Mapillary, Richmond 2021 (alexanderar), laser 2022: cream pavilion (tall arch between two niches) beside the columns; the side to the roundabout is not in any photo: same stone, three plain arches, ESTIMATED"
+},
+{
+"at": [
+1842.5,
+3435
+],
+"set": 59,
+"style": "parade",
+"wall": "render",
+"wallColour": "#e6e6e1",
+"trim": "#f2f2ee",
+"roof": "slate",
+"roofType": "keep",
+"pitch": 22,
+"parapet": 0,
+"chimneys": 0,
+"bays": [],
+"gables": [],
+"door": null,
+"shopfront": false,
+"windows": {
+"type": "sash11",
+"colour": "#f4f4f0",
+"w": 0.95,
+"h": 1.6,
+"lintel": "surround",
+"sill": 0.8
+},
+"front": {
+"boundary": "open",
+"drive": false,
+"path": false
+},
+"storeys": 3,
+"eaves": 10.3,
+"front_wall": [
+[
+1843.6,
+3440.1
+],
+[
+1837.7,
+3437.0
+]
+],
+"face": {
+"p": [
+[
+"b",
+6.24,
+6.66,
+0,
+9.5,
+0.16,
+"#e9e9e4"
+],
+[
+"b",
+3.46,
+3.88,
+0,
+9.5,
+0.16,
+"#e9e9e4"
+],
+[
+"s",
+0.1,
+3.21,
+0,
+3.05,
+{
+"st": 0.35,
+"c": "#e8e6df",
+"sc": "#e2e0d8",
+"n": 2,
+"tr": 2.5,
+"kind": 5,
+"look": 2,
+"door": [
+[
+1.06,
+0.95
+]
+]
+}
+],
+[
+"b",
+0.0,
+3.31,
+3.1,
+3.6,
+0.2,
+"#8a6f45"
+],
+[
+"b",
+0,
+6.66,
+3.62,
+3.95,
+0.24,
+"#f2f2ee"
+],
+[
+"b",
+0,
+6.66,
+6.95,
+7.08,
+0.07,
+"#f2f2ee"
+],
+[
+"b",
+0,
+6.66,
+9.45,
+9.75,
+0.3,
+"#f2f2ee"
+],
+[
+"b",
+0,
+6.66,
+9.75,
+10.3,
+0.5,
+"#f2f2ee"
+],
+[
+"w",
+[
+5.06,
+1.71
+],
+0.95,
+4.35,
+2.35,
+"sash11",
+{
+"c": "#f4f4f0",
+"head": "arch",
+"s": "#f2f2ee",
+"sw": 0.1,
+"d": 0.16
+}
+],
+[
+"w",
+[
+5.06,
+1.71
+],
+0.9,
+7.45,
+1.5,
+"sash11",
+{
+"c": "#f4f4f0",
+"s": "#f2f2ee",
+"sw": 0.1,
+"d": 0.16
+}
+],
+[
+"b",
+5.86,
+5.91,
+0.5,
+3.2,
+0.03,
+"#d3d3cd"
+],
+[
+"b",
+4.21,
+4.26,
+0.5,
+3.2,
+0.03,
+"#d3d3cd"
+],
+[
+"b",
+4.21,
+5.91,
+3.15,
+3.2,
+0.03,
+"#d3d3cd"
+],
+[
+"b",
+4.21,
+5.91,
+0.5,
+0.55,
+0.03,
+"#d3d3cd"
+]
+]
+},
+"sides": [
+{
+"wall": [
+[
+1837.7,
+3437.0
+],
+[
+1841.6,
+3430.0
+]
+],
+"face": {
+"p": [
+[
+"b",
+0,
+8,
+3.62,
+3.95,
+0.1,
+"#f2f2ee"
+],
+[
+"b",
+0,
+8,
+6.95,
+7.08,
+0.05,
+"#f2f2ee"
+],
+[
+"b",
+0,
+8,
+9.45,
+10.3,
+0.3,
+"#f2f2ee"
+],
+[
+"w",
+[
+2.2,
+5.6
+],
+0.95,
+4.5,
+2.0,
+"sash11",
+{
+"c": "#f4f4f0"
+}
+],
+[
+"w",
+[
+2.2,
+5.6
+],
+0.9,
+7.45,
+1.5,
+"sash11",
+{
+"c": "#f4f4f0"
+}
+]
+]
+}
+}
+],
+"note": "PHOTO Mapillary, Richmond 2021 (alexanderar), laser 2022: white classical front with round-headed windows, deep cornice, end bays standing forward (10,850)"
+},
+{
+"at": [
+1848,
+3439
+],
+"set": 59,
+"style": "parade",
+"wall": "render",
+"wallColour": "#e6e6e1",
+"trim": "#f2f2ee",
+"roof": "slate",
+"roofType": "keep",
+"pitch": 22,
+"parapet": 0,
+"chimneys": 0,
+"bays": [],
+"gables": [],
+"door": null,
+"shopfront": false,
+"windows": {
+"type": "sash11",
+"colour": "#f4f4f0",
+"w": 0.95,
+"h": 1.6,
+"lintel": "surround",
+"sill": 0.8
+},
+"front": {
+"boundary": "open",
+"drive": false,
+"path": false
+},
+"storeys": 3,
+"eaves": 10.3,
+"front_wall": [
+[
+1849.3,
+3443.1
+],
+[
+1843.6,
+3440.1
+]
+],
+"face": {
+"p": [
+[
+"b",
+0,
+0.42,
+0,
+9.5,
+0.16,
+"#e9e9e4"
+],
+[
+"b",
+2.78,
+3.2,
+0,
+9.5,
+0.16,
+"#e9e9e4"
+],
+[
+"s",
+3.45,
+6.340000000000001,
+0,
+3.05,
+{
+"st": 0.35,
+"c": "#e8e6df",
+"sc": "#e2e0d8",
+"n": 2,
+"tr": 2.5,
+"kind": 9,
+"look": 4,
+"door": [
+[
+5.6,
+0.95
+]
+]
+}
+],
+[
+"b",
+3.35,
+6.44,
+3.1,
+3.6,
+0.2,
+"#2a2b2e"
+],
+[
+"b",
+0,
+6.44,
+3.62,
+3.95,
+0.24,
+"#f2f2ee"
+],
+[
+"b",
+0,
+6.44,
+6.95,
+7.08,
+0.07,
+"#f2f2ee"
+],
+[
+"b",
+0,
+6.44,
+9.45,
+9.75,
+0.3,
+"#f2f2ee"
+],
+[
+"b",
+0,
+6.44,
+9.75,
+10.3,
+0.5,
+"#f2f2ee"
+],
+[
+"w",
+[
+1.6,
+4.95
+],
+0.95,
+4.35,
+2.35,
+"sash11",
+{
+"c": "#f4f4f0",
+"head": "arch",
+"s": "#f2f2ee",
+"sw": 0.1,
+"d": 0.16
+}
+],
+[
+"w",
+[
+1.6,
+4.95
+],
+0.9,
+7.45,
+1.5,
+"sash11",
+{
+"c": "#f4f4f0",
+"s": "#f2f2ee",
+"sw": 0.1,
+"d": 0.16
+}
+],
+[
+"b",
+0.75,
+0.8,
+0.5,
+3.2,
+0.03,
+"#d3d3cd"
+],
+[
+"b",
+2.4,
+2.45,
+0.5,
+3.2,
+0.03,
+"#d3d3cd"
+],
+[
+"b",
+0.75,
+2.45,
+3.15,
+3.2,
+0.03,
+"#d3d3cd"
+],
+[
+"b",
+0.75,
+2.45,
+0.5,
+0.55,
+0.03,
+"#d3d3cd"
+]
+]
+},
+"note": "PHOTO Mapillary, Richmond 2021 (alexanderar), laser 2022: left half of the same white front (10,850)"
+},
+{
+"at": [
+1857,
+3436
+],
+"set": 59,
+"style": "parade",
+"wall": "render",
+"wallColour": "#dcd8cc",
+"trim": "#f2f2ee",
+"roof": "slate",
+"roofType": "flat",
+"pitch": 22,
+"parapet": 0.6,
+"chimneys": 0,
+"bays": [],
+"gables": [],
+"door": null,
+"shopfront": false,
+"windows": {
+"type": "sash11",
+"colour": "#f4f4f0",
+"w": 0.95,
+"h": 1.6,
+"lintel": "surround",
+"sill": 0.8
+},
+"front": {
+"boundary": "open",
+"drive": false,
+"path": false
+},
+"storeys": 2,
+"eaves": 6.6,
+"front_wall": [
+[
+1856.8,
+3442.9
+],
+[
+1851.0,
+3440.1
+]
+],
+"face": {
+"p": [
+[
+"s",
+0.35,
+6.09,
+0,
+3.0,
+{
+"st": 0.4,
+"c": "#2d3032",
+"n": 3,
+"tr": 2.45,
+"kind": 3,
+"look": 1,
+"door": [
+[
+3.22,
+1.0
+]
+]
+}
+],
+[
+"b",
+0.2,
+6.24,
+3.05,
+3.65,
+0.18,
+"#30383a"
+],
+[
+"b",
+0,
+6.44,
+6.2,
+6.45,
+0.15,
+"#f2f2ee"
+],
+[
+"w",
+[
+1.61,
+4.83
+],
+1.1,
+4.05,
+1.6,
+"sash11",
+{
+"c": "#f1efe9",
+"s": "#f2f2ee"
+}
+]
+]
+},
+"note": "ESTIMATED: hidden in every photo; plain low shop, height and flat roof from the 2022 laser survey"
+},
+{
+"at": [
+1865,
+3440
+],
+"set": 59,
+"style": "parade",
+"wall": "render",
+"wallColour": "#cfcac0",
+"trim": "#f2f2ee",
+"roof": "slate",
+"roofType": "flat",
+"pitch": 22,
+"parapet": 0.6,
+"chimneys": 0,
+"bays": [],
+"gables": [],
+"door": null,
+"shopfront": false,
+"windows": {
+"type": "sash11",
+"colour": "#f4f4f0",
+"w": 0.95,
+"h": 1.6,
+"lintel": "surround",
+"sill": 0.8
+},
+"front": {
+"boundary": "open",
+"drive": false,
+"path": false
+},
+"storeys": 2,
+"eaves": 6.6,
+"front_wall": [
+[
+1865.3,
+3447.5
+],
+[
+1856.8,
+3442.9
+]
+],
+"face": {
+"p": [
+[
+"s",
+0.35,
+9.31,
+0,
+3.0,
+{
+"st": 0.4,
+"c": "#2d3032",
+"n": 4,
+"tr": 2.45,
+"kind": 12,
+"look": 2,
+"door": [
+[
+4.83,
+1.0
+]
+]
+}
+],
+[
+"b",
+0.2,
+9.46,
+3.05,
+3.65,
+0.18,
+"#6b2f2c"
+],
+[
+"b",
+0,
+9.66,
+6.2,
+6.45,
+0.15,
+"#f2f2ee"
+],
+[
+"w",
+[
+1.61,
+4.83,
+8.05
+],
+1.1,
+4.05,
+1.6,
+"sash11",
+{
+"c": "#f1efe9",
+"s": "#f2f2ee"
+}
+]
+]
+},
+"note": "ESTIMATED: hidden in every photo; plain low shop, height and flat roof from the 2022 laser survey"
+},
+{
+"at": [
+1841.9,
+3430.2
+],
+"set": 59,
+"wall": "render",
+"wallColour": "#dcdbd4",
+"roofType": "flat",
+"note": "ESTIMATED rear wing"
+},
+{
+"at": [
+-641,
+-408
+],
+"set": 59,
+"wall": "stock",
+"wallColour": "#c08f58",
+"trim": "#f1efe8",
+"joinery": "#2c2622",
+"storeys": 3,
+"eaves": 9.1,
+"roof": "clay",
+"roofColour": "#5d5142",
+"roofType": "hip",
+"pitch": 24,
+"overhang": 0.75,
+"gables": [],
+"floors": null,
+"bays": [],
+"shopfront": [
+{
+"kind": 3,
+"fascia": "#f1efe6",
+"frame": "#1f7a3f",
+"stall": "#1f7a3f",
+"awning": false,
+"lettering": "#1f7a3f"
+}
+],
+"front_wall": [
+[
+-641.4,
+-400.6
+],
+[
+-650.9,
+-411.2
+]
+],
+"face": {
+"p": [
+[
+"s",
+3.6,
+14.0,
+0,
+2.75,
+{
+"rec": 1.3,
+"st": 0.45,
+"c": "#e9e7de",
+"sc": "#1f7a3f",
+"n": 6,
+"kind": 3,
+"look": 5
+}
+],
+[
+"b",
+0,
+14.24,
+2.78,
+3.2,
+0.12,
+"#f1efe6"
+],
+[
+"b",
+0.09999999999999998,
+0.5,
+0,
+2.78,
+0.1,
+[
+"brown",
+"#9b8764"
+]
+],
+[
+"b",
+3.1999999999999997,
+3.6,
+0,
+2.78,
+0.1,
+[
+"brown",
+"#9b8764"
+]
+],
+[
+"b",
+6.8,
+7.2,
+0,
+2.78,
+0.1,
+[
+"brown",
+"#9b8764"
+]
+],
+[
+"b",
+10.4,
+10.799999999999999,
+0,
+2.78,
+0.1,
+[
+"brown",
+"#9b8764"
+]
+],
+[
+"b",
+13.75,
+14.149999999999999,
+0,
+2.78,
+0.1,
+[
+"brown",
+"#9b8764"
+]
+],
+[
+"w",
+[
+1.5,
+4.9
+],
+1.15,
+4.45,
+1.05,
+"casement",
+{
+"c": "#f4f3ee",
+"sill": 0
+}
+],
+[
+"w",
+[
+1.5,
+4.9
+],
+1.15,
+7.2,
+1.15,
+"casement",
+{
+"c": "#f4f3ee",
+"sill": 0
+}
+],
+[
+"w",
+[
+7.2
+],
+0.6,
+4.6,
+0.8,
+"casement",
+{
+"c": "#f4f3ee",
+"sill": 0
+}
+],
+[
+"w",
+[
+7.2
+],
+0.6,
+7.3,
+0.9,
+"casement",
+{
+"c": "#f4f3ee",
+"sill": 0
+}
+],
+[
+"o",
+10.6,
+2.75,
+4.0,
+6.35,
+0.55,
+{
+"cant": 0,
+"type": "casement",
+"c": "#f4f3ee",
+"m": "#efeee8",
+"apron": 0.25,
+"lv": [
+[
+4.3,
+6.15
+]
+],
+"n": 4
+}
+],
+[
+"r",
+9.85,
+11.35,
+4.12,
+0.85
+],
+[
+"b",
+9.219999999999999,
+11.98,
+3.25,
+4.0,
+0.5,
+[
+"orange",
+"#a87c4a"
+]
+],
+[
+"o",
+10.6,
+2.75,
+6.55,
+8.9,
+0.55,
+{
+"cant": 0,
+"type": "casement",
+"c": "#f4f3ee",
+"m": "#efeee8",
+"apron": 0.25,
+"lv": [
+[
+6.85,
+8.7
+]
+],
+"n": 4
+}
+],
+[
+"r",
+9.85,
+11.35,
+6.67,
+0.85
+],
+[
+"g",
+[
+9.15,
+8.9,
+12.049999999999999,
+8.9,
+10.6,
+9.9
+],
+0.6,
+"#efeee8",
+{
+"back": 0.6
+}
+]
+]
+},
+"sides": [
+{
+"wall": [
+[
+-650.9,
+-411.2
+],
+[
+-642.2,
+-419.0
+]
+],
+"face": {
+"p": [
+[
+"s",
+0.3,
+11.4,
+0,
+2.75,
+{
+"st": 0.45,
+"c": "#e9e7de",
+"sc": "#1f7a3f",
+"n": 6,
+"tr": 2.3,
+"kind": 3,
+"look": 1,
+"door": [
+[
+9.8,
+1.0
+]
+]
+}
+],
+[
+"f",
+0,
+11.68,
+2.8,
+3.75,
+0.18,
+"#f1efe6",
+0,
+{
+"lc": "#1f7a3f"
+}
+],
+[
+"w",
+[
+2.0,
+9.6
+],
+1.1,
+4.5,
+1.2,
+"casement",
+{
+"c": "#f4f3ee",
+"sill": 0
+}
+],
+[
+"w",
+[
+2.0,
+9.6
+],
+1.1,
+7.2,
+1.15,
+"casement",
+{
+"c": "#f4f3ee",
+"sill": 0
+}
+],
+[
+"o",
+5.8,
+2.75,
+4.0,
+6.35,
+0.55,
+{
+"cant": 0,
+"type": "casement",
+"c": "#f4f3ee",
+"m": "#efeee8",
+"apron": 0.25,
+"lv": [
+[
+4.3,
+6.15
+]
+],
+"n": 4
+}
+],
+[
+"r",
+5.05,
+6.55,
+4.12,
+0.85
+],
+[
+"b",
+4.42,
+7.18,
+3.25,
+4.0,
+0.5,
+[
+"orange",
+"#a87c4a"
+]
+],
+[
+"o",
+5.8,
+2.75,
+6.55,
+8.9,
+0.55,
+{
+"cant": 0,
+"type": "casement",
+"c": "#f4f3ee",
+"m": "#efeee8",
+"apron": 0.25,
+"lv": [
+[
+6.85,
+8.7
+]
+],
+"n": 4
+}
+],
+[
+"r",
+5.05,
+6.55,
+6.67,
+0.85
+],
+[
+"g",
+[
+4.35,
+8.9,
+7.25,
+8.9,
+5.8,
+9.9
+],
+0.6,
+"#efeee8",
+{
+"back": 0.6
+}
+]
+]
+}
+}
+],
+"note": "PHOTO KartaView 2019 (Stanley Road, openly licensed, see credits): buff brick, tiled hipped roof with deep eaves, white French windows in small bays, open arcade with a green shop behind"
+},
+{
+"at": [
+-657,
+-387
+],
+"set": 59,
+"wallColour": "#bd8e58",
+"trim": "#7c4032",
+"joinery": "#2c2622",
+"roofColour": "#5a5040",
+"overhang": 0.8,
+"note": "PHOTO KartaView 2019 (Stanley Road, openly licensed, see credits): yellow-buff brick with a red-brown band, dark deep eaves",
+"wall": "stock",
+"band": false
+},
+{
+"at": [
+-677,
+-362
+],
+"set": 59,
+"style": "postwar",
+"storeys": 2,
+"eaves": 5.6,
+"wall": "stock",
+"wallColour": "#b98a55",
+"trim": "#7c4032",
+"joinery": "#2c2622",
+"roof": "clay",
+"roofColour": "#5a4a3c",
+"roofType": "hip",
+"pitch": 30,
+"overhang": 0.7,
+"front_wall": [
+[
+-686.3,
+-359.1
+],
+[
+-673.1,
+-371.9
+]
+],
+"gables": [],
+"bays": [],
+"chimneys": 0,
+"windows": {
+"type": "casement",
+"colour": "#f4f3ee",
+"w": 1.3,
+"h": 1.1,
+"lintel": "none",
+"sill": 1.0
+},
+"floors": [
+[
+0.1,
+0.3,
+0.7,
+0.9
+],
+[
+0.1,
+0.3,
+0.5,
+0.7,
+0.9
+]
+],
+"door": {
+"at": 0.5,
+"type": "modern",
+"porch": "hood",
+"steps": 0
+},
+"front": {
+"boundary": "wall",
+"path": false,
+"drive": false
+},
+"note": "PHOTO KartaView 2019 (Stanley Road, openly licensed, see credits): buff brick like its neighbour, brown hipped roof"
+},
+{
+"at": [
+-716,
+-370
+],
+"set": 59,
+"style": "modern",
+"storeys": 1,
+"eaves": 3.3,
+"wall": "render",
+"wallColour": "#e4d9b4",
+"trim": "#4a4d52",
+"roof": "slate",
+"roofColour": "#6d7073",
+"roofType": "keep",
+"pitch": 30,
+"windows": {
+"type": "casement",
+"colour": "#efeee6",
+"w": 0.8,
+"h": 1.3,
+"lintel": "none",
+"sill": 1.0
+},
+"floors": [
+[
+0.2,
+0.5,
+0.8
+]
+],
+"door": null,
+"shopfront": false,
+"note": "PHOTO KartaView 2019 (Stanley Road, openly licensed, see credits): cream wing with a grey pitched roof"
+},
+{
+"at": [
+-737,
+-353
+],
+"set": 59,
+"style": "modern",
+"storeys": 1,
+"eaves": 6.3,
+"wall": "render",
+"wallColour": "#e4d9b4",
+"roof": "slate",
+"roofColour": "#6d7073",
+"roofType": "gable",
+"pitch": 30,
+"floors": [
+[]
+],
+"door": null,
+"shopfront": false,
+"note": "PHOTO KartaView 2019 (Stanley Road, openly licensed, see credits): tall hall behind, height from the laser survey"
+},
+{
+"at": [
+-717,
+-351
+],
+"set": 59,
+"style": "modern",
+"storeys": 1,
+"eaves": 4.2,
+"wall": "brown",
+"wallColour": "#7b5142",
+"trim": "#e4d9b4",
+"roofType": "flat",
+"parapet": 0.15,
+"shopfront": false,
+"door": null,
+"front_wall": [
+[
+-707.7,
+-354.6
+],
+[
+-718.9,
+-337.7
+]
+],
+"face": {
+"p": [
+[
+"w",
+[
+1.0,
+1.8
+],
+0.5,
+1.3,
+1.5,
+"casement",
+{
+"c": "#efeee6"
+}
+],
+[
+"b",
+2.8,
+3.75,
+0,
+3.5,
+0.35,
+"#e4d9b4"
+],
+[
+"b",
+5.55,
+6.5,
+0,
+3.5,
+0.35,
+"#e4d9b4"
+],
+[
+"b",
+2.8,
+6.5,
+3.5,
+4.6,
+0.35,
+"#e4d9b4"
+],
+[
+"g",
+[
+2.8,
+4.6,
+6.5,
+4.6,
+4.65,
+5.9
+],
+0.35,
+"#e4d9b4",
+{
+"back": 0.6,
+"cop": "#8b8d8c"
+}
+],
+[
+"b",
+4.6,
+4.7,
+4.55,
+5.35,
+0.4,
+"#4a4038"
+],
+[
+"b",
+4.42,
+4.88,
+5.02,
+5.12,
+0.4,
+"#4a4038"
+],
+[
+"w",
+[
+4.65
+],
+1.7,
+0.05,
+3.3,
+"door",
+{
+"c": "#5b4a38",
+"sill": 0,
+"d": 0.5
+}
+],
+[
+"w",
+[
+8.0,
+8.75,
+11.4,
+12.15,
+14.8,
+15.55,
+18.2,
+18.95
+],
+0.6,
+1.0,
+2.1,
+"casement",
+{
+"c": "#efeee6"
+}
+]
+]
+},
+"note": "PHOTO KartaView 2019 (Stanley Road, openly licensed, see credits): brown brick front with a pale gabled portal and a plain cross; lettering left out"
+},
+{
+"at": [
+-718,
+-271
+],
+"set": 59,
+"style": "postwar",
+"wall": "brown",
+"wallColour": "#7a4f3b",
+"trim": "#eceae2",
+"roofType": "flat",
+"parapet": 0.4,
+"parapetColour": "#eceae2",
+"chimneys": 0,
+"door": null,
+"storeys": 3,
+"eaves": 9.7,
+"front_wall": [
+[
+-721.6,
+-262.5
+],
+[
+-723.9,
+-278.8
+]
+],
+"face": {
+"p": [
+[
+"b",
+0,
+0.22,
+0,
+9.4,
+0.16,
+[
+"orange",
+"#a5663e"
+]
+],
+[
+"b",
+3.9,
+4.33,
+0,
+9.4,
+0.16,
+[
+"orange",
+"#a5663e"
+]
+],
+[
+"b",
+8.01,
+8.45,
+0,
+9.4,
+0.16,
+[
+"orange",
+"#a5663e"
+]
+],
+[
+"b",
+12.12,
+12.57,
+0,
+9.4,
+0.16,
+[
+"orange",
+"#a5663e"
+]
+],
+[
+"b",
+16.24,
+16.46,
+0,
+9.4,
+0.16,
+[
+"orange",
+"#a5663e"
+]
+],
+[
+"w",
+[
+2.06
+],
+3.5,
+1.0,
+1.35,
+"modern",
+{
+"c": "#f1f0ea",
+"sill": 0,
+"d": 0.08
+}
+],
+[
+"w",
+[
+6.17
+],
+3.5,
+1.0,
+1.35,
+"modern",
+{
+"c": "#f1f0ea",
+"sill": 0,
+"d": 0.08
+}
+],
+[
+"w",
+[
+10.29
+],
+3.5,
+1.0,
+1.35,
+"modern",
+{
+"c": "#f1f0ea",
+"sill": 0,
+"d": 0.08
+}
+],
+[
+"w",
+[
+14.4
+],
+3.5,
+1.0,
+1.35,
+"modern",
+{
+"c": "#f1f0ea",
+"sill": 0,
+"d": 0.08
+}
+],
+[
+"w",
+[
+2.06
+],
+3.5,
+4.1,
+1.35,
+"modern",
+{
+"c": "#f1f0ea",
+"sill": 0,
+"d": 0.08
+}
+],
+[
+"w",
+[
+6.17
+],
+3.5,
+4.1,
+1.35,
+"modern",
+{
+"c": "#f1f0ea",
+"sill": 0,
+"d": 0.08
+}
+],
+[
+"w",
+[
+10.29
+],
+3.5,
+4.1,
+1.35,
+"modern",
+{
+"c": "#f1f0ea",
+"sill": 0,
+"d": 0.08
+}
+],
+[
+"w",
+[
+14.4
+],
+3.5,
+4.1,
+1.35,
+"modern",
+{
+"c": "#f1f0ea",
+"sill": 0,
+"d": 0.08
+}
+],
+[
+"w",
+[
+2.06
+],
+3.5,
+7.2,
+1.35,
+"modern",
+{
+"c": "#f1f0ea",
+"sill": 0,
+"d": 0.08
+}
+],
+[
+"w",
+[
+6.17
+],
+3.5,
+7.2,
+1.35,
+"modern",
+{
+"c": "#f1f0ea",
+"sill": 0,
+"d": 0.08
+}
+],
+[
+"w",
+[
+10.29
+],
+3.5,
+7.2,
+1.35,
+"modern",
+{
+"c": "#f1f0ea",
+"sill": 0,
+"d": 0.08
+}
+],
+[
+"w",
+[
+14.4
+],
+3.5,
+7.2,
+1.35,
+"modern",
+{
+"c": "#f1f0ea",
+"sill": 0,
+"d": 0.08
+}
+]
+]
+},
+"sides": [
+{
+"wall": [
+[
+-712.8,
+-263.4
+],
+[
+-721.6,
+-262.5
+]
+],
+"face": {
+"p": [
+[
+"b",
+0,
+8.84,
+0.4,
+0.76,
+0.05,
+"#ecebe6"
+],
+[
+"b",
+0,
+8.84,
+0.82,
+1.18,
+0.05,
+"#ecebe6"
+],
+[
+"b",
+0,
+8.84,
+1.24,
+1.6,
+0.05,
+"#ecebe6"
+],
+[
+"b",
+0,
+8.84,
+1.66,
+2.02,
+0.05,
+"#ecebe6"
+],
+[
+"b",
+0,
+8.84,
+2.08,
+2.44,
+0.05,
+"#ecebe6"
+],
+[
+"b",
+0,
+8.84,
+2.5,
+2.86,
+0.05,
+"#ecebe6"
+],
+[
+"b",
+0,
+8.84,
+2.92,
+3.28,
+0.05,
+"#ecebe6"
+],
+[
+"b",
+0,
+8.84,
+3.34,
+3.7,
+0.05,
+"#ecebe6"
+],
+[
+"b",
+0,
+8.84,
+3.76,
+4.12,
+0.05,
+"#ecebe6"
+],
+[
+"b",
+0,
+8.84,
+4.18,
+4.54,
+0.05,
+"#ecebe6"
+],
+[
+"b",
+0,
+8.84,
+4.6,
+4.96,
+0.05,
+"#ecebe6"
+],
+[
+"b",
+0,
+8.84,
+5.02,
+5.38,
+0.05,
+"#ecebe6"
+],
+[
+"b",
+0,
+8.84,
+5.44,
+5.8,
+0.05,
+"#ecebe6"
+],
+[
+"b",
+0,
+8.84,
+5.86,
+6.22,
+0.05,
+"#ecebe6"
+],
+[
+"b",
+0,
+8.84,
+6.28,
+6.64,
+0.05,
+"#ecebe6"
+],
+[
+"b",
+0,
+8.84,
+6.7,
+7.06,
+0.05,
+"#ecebe6"
+],
+[
+"b",
+0,
+8.84,
+7.12,
+7.48,
+0.05,
+"#ecebe6"
+],
+[
+"b",
+0,
+8.84,
+7.54,
+7.9,
+0.05,
+"#ecebe6"
+],
+[
+"b",
+0,
+8.84,
+7.96,
+8.32,
+0.05,
+"#ecebe6"
+],
+[
+"b",
+0,
+8.84,
+8.38,
+8.74,
+0.05,
+"#ecebe6"
+],
+[
+"b",
+0,
+8.84,
+8.8,
+9.16,
+0.05,
+"#ecebe6"
+]
+]
+}
+}
+],
+"note": "PHOTO KartaView 2019 (Stanley Road, openly licensed, see credits): flats: brick piers, tile-hung panels, ribbon windows, white boarded end"
+},
+{
+"at": [
+-706,
+-289
+],
+"set": 59,
+"style": "postwar",
+"wall": "brown",
+"wallColour": "#7a4f3b",
+"trim": "#eceae2",
+"roofType": "flat",
+"parapet": 0.4,
+"parapetColour": "#eceae2",
+"chimneys": 0,
+"door": null,
+"storeys": 4,
+"eaves": 10.9,
+"front_wall": [
+[
+-716.8,
+-281.0
+],
+[
+-717.8,
+-289.3
+]
+],
+"face": {
+"p": [
+[
+"b",
+0,
+0.22,
+0,
+10.9,
+0.16,
+[
+"orange",
+"#a5663e"
+]
+],
+[
+"b",
+3.96,
+4.4,
+0,
+10.9,
+0.16,
+[
+"orange",
+"#a5663e"
+]
+],
+[
+"b",
+8.14,
+8.36,
+0,
+10.9,
+0.16,
+[
+"orange",
+"#a5663e"
+]
+],
+[
+"w",
+[
+2.09
+],
+3.56,
+1.0,
+1.35,
+"modern",
+{
+"c": "#f1f0ea",
+"sill": 0,
+"d": 0.08
+}
+],
+[
+"w",
+[
+6.27
+],
+3.56,
+1.0,
+1.35,
+"modern",
+{
+"c": "#f1f0ea",
+"sill": 0,
+"d": 0.08
+}
+],
+[
+"w",
+[
+2.09
+],
+3.56,
+3.7,
+1.35,
+"modern",
+{
+"c": "#f1f0ea",
+"sill": 0,
+"d": 0.08
+}
+],
+[
+"w",
+[
+6.27
+],
+3.56,
+3.7,
+1.35,
+"modern",
+{
+"c": "#f1f0ea",
+"sill": 0,
+"d": 0.08
+}
+],
+[
+"w",
+[
+2.09
+],
+3.56,
+6.4,
+1.35,
+"modern",
+{
+"c": "#f1f0ea",
+"sill": 0,
+"d": 0.08
+}
+],
+[
+"w",
+[
+6.27
+],
+3.56,
+6.4,
+1.35,
+"modern",
+{
+"c": "#f1f0ea",
+"sill": 0,
+"d": 0.08
+}
+],
+[
+"w",
+[
+2.09
+],
+3.56,
+9.1,
+1.35,
+"modern",
+{
+"c": "#f1f0ea",
+"sill": 0,
+"d": 0.08
+}
+],
+[
+"w",
+[
+6.27
+],
+3.56,
+9.1,
+1.35,
+"modern",
+{
+"c": "#f1f0ea",
+"sill": 0,
+"d": 0.08
+}
+]
+]
+},
+"note": "PHOTO KartaView 2019 (Stanley Road, openly licensed, see credits): flats, second wing: height from the laser survey, back walls ESTIMATED"
+},
+{
+"at": [
+-742,
+-241
+],
+"set": 59,
+"style": "edwardian",
+"storeys": 2,
+"wall": "pebble",
+"wallColour": "#dfd4a6",
+"trim": "#efeee6",
+"roof": "clay",
+"roofColour": "#4e382c",
+"roofType": "hip",
+"pitch": 38,
+"joinery": "#efeee6",
+"windows": {
+"type": "casement",
+"colour": "#f4f3ee",
+"w": 1.1,
+"h": 1.3,
+"lintel": "none",
+"sill": 0.9
+},
+"eaves": 5.9,
+"front_wall": [
+[
+-751.4,
+-236.4
+],
+[
+-741.5,
+-251.2
+]
+],
+"floors": [
+[
+0.37,
+0.63
+],
+[
+[
+0.15,
+2.5,
+1.4,
+0.8,
+"casement"
+],
+[
+0.36,
+1.1,
+1.3,
+0.9,
+"casement"
+],
+[
+0.64,
+1.1,
+1.3,
+0.9,
+"casement"
+],
+[
+0.85,
+2.5,
+1.4,
+0.8,
+"casement"
+]
+]
+],
+"bays": [
+{
+"at": 0.15,
+"w": 3.2,
+"floors": 1,
+"kind": "square",
+"colour": "#efeee6"
+},
+{
+"at": 0.85,
+"w": 3.2,
+"floors": 1,
+"kind": "square",
+"colour": "#efeee6"
+}
+],
+"rooflights": 2,
+"chimneys": 2,
+"pots": 2,
+"door": {
+"at": 0.45,
+"porch": "recess",
+"colour": "#6d2f2a",
+"type": "thirties"
+},
+"note": "PHOTO KartaView 2019 (Stanley Road, openly licensed, see credits): cream pebbledash semis, brown tiled hipped roof with rooflights, ground-floor bays, orange chimney"
+},
+{
+"at": [
+-755,
+-216
+],
+"set": 59,
+"wall": "pebble",
+"wallColour": "#dfd4a6",
+"roof": "clay",
+"roofColour": "#4e382c",
+"note": "PHOTO KartaView 2019 (Stanley Road, openly licensed, see credits): same cream as next door; seen only in part"
+},
+{
+"at": [
+-750,
+-198
+],
+"set": 59,
+"style": "victorian",
+"wall": "stock",
+"wallColour": "#a3713f",
+"trim": "#8a3c28",
+"roof": "slate",
+"joinery": "#2d2825",
+"bandColour": null,
+"band": true,
+"windows": {
+"type": "sash11",
+"colour": "#f3f2ec",
+"w": 0.95,
+"h": 1.6,
+"lintel": "brick",
+"sill": 0.7
+},
+"storeys": 3,
+"eaves": 8.6,
+"roofType": "hip",
+"pitch": 32,
+"chimneys": 1,
+"front_wall": [
+[
+-767.1,
+-198.9
+],
+[
+-760.0,
+-207.6
+]
+],
+"floors": [
+[
+0.2,
+0.5,
+0.8
+],
+[
+0.17,
+0.33,
+0.67,
+0.83
+],
+[
+0.67,
+0.83
+]
+],
+"gables": [
+{
+"at": 0.25,
+"w": 4.6,
+"up": 1.3,
+"rise": 1.9,
+"shape": "tri",
+"cap": "wood",
+"capColour": "#efeee8",
+"wall": "render",
+"wallColour": "#efeee8",
+"win": [
+1,
+1.3,
+1.6,
+-0.6
+]
+}
+],
+"note": "PHOTO KartaView 2019 (Stanley Road, openly licensed, see credits): orange-brown brick, red dressings, white gable with a round-headed window"
+},
+{
+"at": [
+-770,
+-186
+],
+"set": 59,
+"style": "victorian",
+"wall": "stock",
+"wallColour": "#a3713f",
+"trim": "#8a3c28",
+"roof": "slate",
+"joinery": "#2d2825",
+"bandColour": null,
+"band": true,
+"windows": {
+"type": "sash11",
+"colour": "#f3f2ec",
+"w": 0.95,
+"h": 1.6,
+"lintel": "brick",
+"sill": 0.7
+},
+"storeys": 3,
+"eaves": 8.6,
+"roofType": "hip",
+"pitch": 30,
+"chimneys": 1,
+"front_wall": [
+[
+-778.8,
+-185.1
+],
+[
+-770.7,
+-194.8
+]
+],
+"floors": [
+[
+0.15,
+0.38,
+0.62,
+0.85
+],
+[
+0.15,
+0.38,
+0.62,
+0.85
+],
+[
+0.15,
+0.38,
+0.62,
+0.85
+]
+],
+"gables": [
+{
+"at": 0.8,
+"w": 3.0,
+"up": 0.8,
+"rise": 1.5,
+"shape": "tri",
+"cap": "wood",
+"capColour": "#2d2825",
+"win": [
+1,
+0.9,
+1.2,
+-0.4
+]
+}
+],
+"note": "PHOTO KartaView 2019 (Stanley Road, openly licensed, see credits): orange-brown brick, small gable with dark boards"
+},
+{
+"at": [
+-779,
+-170
+],
+"set": 59,
+"style": "victorian",
+"wall": "stock",
+"wallColour": "#b07c4b",
+"trim": "#eceae2",
+"roof": "slate",
+"joinery": "#2d2825",
+"bandColour": null,
+"band": true,
+"windows": {
+"type": "sash11",
+"colour": "#f3f2ec",
+"w": 0.95,
+"h": 1.6,
+"lintel": "stone",
+"sill": 0.7
+},
+"roofColour": "#50545b",
+"roofType": "hip",
+"pitch": 28,
+"storeys": 3,
+"eaves": 9.5,
+"chimneys": 0,
+"front_wall": [
+[
+-792.1,
+-169.4
+],
+[
+-780.9,
+-181.9
+]
+],
+"floors": [
+[
+0.42,
+0.54
+],
+[
+0.12,
+0.24,
+0.42,
+0.54,
+0.76,
+0.88
+],
+[
+0.12,
+0.24,
+0.42,
+0.54,
+0.76,
+0.88
+]
+],
+"bays": [
+{
+"at": 0.18,
+"w": 2.6,
+"floors": 1,
+"kind": "square"
+},
+{
+"at": 0.82,
+"w": 2.6,
+"floors": 1,
+"kind": "square"
+}
+],
+"note": "PHOTO KartaView 2019 (Stanley Road, openly licensed, see credits): three-storey yellow-brown brick with red bands and heads, white sashes in pairs, low slate roof, ground-floor bays"
+},
+{
+"at": [
+-795,
+-158
+],
+"set": 59,
+"style": "victorian",
+"wall": "stock",
+"wallColour": "#b07c4b",
+"trim": "#eceae2",
+"roof": "slate",
+"joinery": "#2d2825",
+"bandColour": null,
+"band": true,
+"windows": {
+"type": "sash11",
+"colour": "#f3f2ec",
+"w": 0.95,
+"h": 1.6,
+"lintel": "stone",
+"sill": 0.7
+},
+"roofColour": "#50545b",
+"roofType": "hip",
+"pitch": 28,
+"storeys": 3,
+"eaves": 9.9,
+"chimneys": 0,
+"front_wall": [
+[
+-804.0,
+-156.0
+],
+[
+-795.0,
+-165.3
+]
+],
+"floors": [
+[
+0.6
+],
+[
+0.2,
+0.36,
+0.64,
+0.8
+],
+[
+0.2,
+0.36,
+0.64,
+0.8
+]
+],
+"bays": [
+{
+"at": 0.25,
+"w": 2.6,
+"floors": 1,
+"kind": "square"
+}
+],
+"note": "PHOTO KartaView 2019 (Stanley Road, openly licensed, see credits): second block of the pair, same bricks and windows"
+},
+{
+"at": [
+-795.4,
+-168.6
+],
+"set": 59,
+"wall": "stock",
+"wallColour": "#a27c4c",
+"roof": "slate",
+"roofType": "hip",
+"pitch": 25,
+"trim": "#efeee8",
+"note": "PHOTO KartaView 2019 (Stanley Road, openly licensed, see credits): low porch between the two blocks"
+},
+{
+"at": [
+-818,
+-146
+],
+"set": 59,
+"wall": "painted",
+"wallColour": "#ecebe5",
+"trim": "#f3f2ec",
+"roof": "slate",
+"style": "victorian",
+"storeys": 2,
+"front_wall": [
+[
+-825.7,
+-149.5
+],
+[
+-822.0,
+-153.5
+]
+],
+"windows": {
+"type": "sash11",
+"colour": "#f3f2ec",
+"w": 1.4,
+"h": 1.9,
+"lintel": "surround",
+"sill": 0.6
+},
+"floors": [
+[
+0.75
+],
+[
+0.25,
+0.75
+]
+],
+"note": "PHOTO KartaView 2019 (Stanley Road, openly licensed, see credits): white-painted two-storey end house"
+},
+{
+"at": [
+-823,
+-143
+],
+"set": 59,
+"wall": "painted",
+"wallColour": "#ecebe5",
+"trim": "#f3f2ec",
+"roof": "slate",
+"style": "victorian",
+"storeys": 3,
+"front_wall": [
+[
+-829.2,
+-145.7
+],
+[
+-825.7,
+-149.5
+]
+],
+"windows": {
+"type": "sash11",
+"colour": "#f3f2ec",
+"w": 1.0,
+"h": 1.65,
+"lintel": "none",
+"sill": 0.7
+},
+"floors": [
+[
+0.25
+],
+[
+0.25
+],
+[
+0.25,
+0.72
+]
+],
+"bays": [
+{
+"at": 0.7,
+"w": 2.2,
+"floors": 2,
+"kind": "cant"
+}
+],
+"sides": [
+{
+"wall": [
+[
+-825.7,
+-149.5
+],
+[
+-817.3,
+-141.6
+]
+],
+"finish": "stock",
+"wallColour": "#7d5a37"
+},
+{
+"wall": [
+[
+-822.3,
+-139.6
+],
+[
+-829.2,
+-145.7
+]
+],
+"finish": "stock",
+"wallColour": "#7d5a37"
+}
+],
+"note": "PHOTO KartaView 2019 (Stanley Road, openly licensed, see credits): white-painted three-storey house with a brown side wall and a bay"
+},
+{
+"at": [
+0,
+-304
+],
+"set": 59,
+"wallColour": "#83603f",
+"note": "PHOTO KartaView September 2019 (High Street, Teddington, see credits): brown stock flank"
+},
+{
+"at": [
+4,
+-305
+],
+"set": 59,
+"wallColour": "#83603f",
+"note": "PHOTO KartaView September 2019 (High Street, Teddington, see credits): brown stock flank"
+},
+{
+"at": [
+9,
+-306
+],
+"set": 59,
+"wallColour": "#83603f",
+"note": "PHOTO KartaView September 2019 (High Street, Teddington, see credits): brown stock flank"
+},
+{
+"at": [
+9,
+-306
+],
+"set": 59,
+"shopfront": [
+{
+"kind": 7,
+"trade": "ice cream and desserts",
+"fascia": "#e6dcdc",
+"lettering": "#3a5a9c",
+"frame": "#d48aa0",
+"stall": "#d48aa0",
+"awning": false
+}
+],
+"note": "PHOTO KartaView September 2019 (High Street, Teddington, see credits): pink frame"
+},
+{
+"at": [
+27,
+-303
+],
+"set": 59,
+"wallColour": "#e6dcc4",
+"note": "PHOTO KartaView September 2019 (High Street, Teddington, see credits): cream, not pink"
+},
+{
+"at": [
+47,
+-306
+],
+"set": 59,
+"wall": "stock",
+"wallColour": "#5f4a3b",
+"trim": "#1c1c1e",
+"parapetColour": "#1c1c1e",
+"note": "PHOTO KartaView September 2019 (High Street, Teddington, see credits): dark shop with plain brick side"
+},
+{
+"at": [
+54,
+-299
+],
+"set": 59,
+"front_wall": [
+[
+52.9,
+-305.6
+],
+[
+59.4,
+-304.9
+]
+],
+"wallColour": "#e8dfc4",
+"wall": "painted",
+"trim": "#ddd3b8",
+"floors": null,
+"face": {
+"p": [
+[
+"s",
+0.5,
+6.0,
+0,
+2.75,
+{
+"st": 0.6,
+"c": "#5e574f",
+"sc": "#6a625a",
+"n": 5,
+"tr": 2.25,
+"kind": 7,
+"look": 1,
+"door": [
+[
+4.9,
+0.9
+]
+]
+}
+],
+[
+"f",
+0.35,
+6.2,
+2.8,
+3.3,
+0.18,
+"#6a625a",
+0,
+{
+"lc": "#ece6d6"
+}
+],
+[
+"b",
+0.3,
+6.25,
+3.3,
+3.42,
+0.3,
+"#3d3a37"
+],
+[
+"w",
+[
+1.55,
+4.95
+],
+0.95,
+3.95,
+1.5,
+"sash22",
+{
+"c": "#f0eee6"
+}
+],
+[
+"b",
+0,
+6.54,
+5.75,
+5.95,
+0.14,
+"#ddd3b8"
+]
+]
+},
+"sides": [
+{
+"wall": [
+[
+52.3,
+-299.0
+],
+[
+53.4,
+-305.4
+]
+],
+"face": {
+"p": [
+[
+"w",
+[
+1.7,
+4.7
+],
+1.45,
+0.95,
+1.55,
+"modern",
+{
+"c": "#33302e"
+}
+],
+[
+"w",
+[
+1.7,
+4.9
+],
+0.95,
+3.95,
+1.5,
+"sash22",
+{
+"c": "#f0eee6"
+}
+],
+[
+"b",
+0,
+6.5,
+5.75,
+5.95,
+0.14,
+"#ddd3b8"
+]
+]
+}
+}
+],
+"note": "PHOTO KartaView September 2019 (High Street, Teddington, see credits): painted brick corner house: shopfront on the High Street only, two dark windows on the side"
+},
+{
+"at": [
+67,
+-299
+],
+"set": 59,
+"face": {
+"p": [
+[
+"s",
+0.25,
+5.4,
+0,
+2.7,
+{
+"st": 0.4,
+"c": "#ecebe6",
+"sc": "#ecebe6",
+"n": 4,
+"tr": 2.3,
+"kind": 11,
+"look": 6,
+"door": [
+[
+2.9,
+0.95
+]
+]
+}
+],
+[
+"f",
+0.1,
+5.55,
+2.8,
+4.25,
+0.2,
+"#8fc3dc",
+0,
+{
+"lc": "#e6cf9a",
+"w": 4.6
+}
+]
+]
+},
+"front_wall": [
+[
+66.2,
+-304.4
+],
+[
+71.8,
+-303.9
+]
+],
+"shopfront": [
+{
+"kind": 11,
+"fascia": "#8fc3dc",
+"lettering": "#e6cf9a",
+"frame": "#ecebe6",
+"stall": "#ecebe6",
+"awning": false
+}
+],
+"note": "PHOTO KartaView September 2019 (High Street, Teddington, see credits): high light-blue sign board"
+},
+{
+"at": [
+133,
+-287
+],
+"set": 59,
+"front_wall": [
+[
+120.7,
+-293.8
+],
+[
+138.2,
+-291.0
+]
+],
+"shopfront": false,
+"floors": null,
+"band": false,
+"wall": "render",
+"wallColour": "#d2c8ae",
+"upperWall": null,
+"cornice": null,
+"parapet": 0.5,
+"parapetColour": "#efeee8",
+"door": {
+"at": 0.262,
+"porch": "none",
+"colour": "#1c2430",
+"steps": 0
+},
+"windows": {
+"type": "sash66",
+"colour": "#f0eee6",
+"w": 1.05,
+"h": 1.6,
+"lintel": "none",
+"sill": 0.8
+},
+"gables": [
+{
+"at": 0.5,
+"w": 4.6,
+"up": 1.1,
+"rise": 0.1,
+"shape": "clip",
+"cap": "stone",
+"capColour": "#efeee8",
+"wall": "render",
+"wallColour": "#efeee8"
+}
+],
+"inn": {
+"name": 185,
+"y": 2.95,
+"board": "#262c38",
+"letters": "#e8e4d8",
+"from": 4.5,
+"to": 13.2,
+"hang": [
+0.97,
+3.3
+]
+},
+"veranda": {
+"from": 0.02,
+"to": 0.985,
+"d": 1.35,
+"y0": 2.35,
+"y1": 3.0,
+"posts": 0,
+"cloth": 1,
+"roof": "#2c3440",
+"colour": "#2c3440"
+},
+"face": {
+"z": [
+[
+0,
+17.72,
+0,
+2.95
+],
+[
+0,
+17.72,
+2.95,
+6.2,
+"brown",
+"#7d5a3c"
+]
+],
+"p": [
+[
+"w",
+[
+2.1,
+8.2,
+11.0,
+15.4
+],
+1.5,
+0.95,
+1.3,
+"casement",
+{
+"c": "#2a2f38"
+}
+],
+[
+"w",
+[
+4.65
+],
+1.05,
+0.05,
+2.2,
+"door",
+{
+"c": "#1c2430",
+"sill": 0
+}
+],
+[
+"w",
+[
+2.1,
+6.6,
+11.2,
+15.6
+],
+1.1,
+3.72,
+1.6,
+"sash66",
+{
+"c": "#f0eee6"
+}
+],
+[
+"b",
+0,
+17.72,
+5.85,
+6.1,
+0.16,
+"#efeee8"
+],
+[
+"b",
+0,
+17.72,
+6.1,
+6.25,
+0.26,
+"#efeee8"
+],
+[
+"b",
+1.12,
+1.5,
+3.72,
+5.32,
+0.05,
+"#ecebe5"
+],
+[
+"b",
+2.7,
+3.08,
+3.72,
+5.32,
+0.05,
+"#ecebe5"
+],
+[
+"b",
+5.619999999999999,
+6.0,
+3.72,
+5.32,
+0.05,
+"#ecebe5"
+],
+[
+"b",
+7.199999999999999,
+7.58,
+3.72,
+5.32,
+0.05,
+"#ecebe5"
+],
+[
+"b",
+10.219999999999999,
+10.6,
+3.72,
+5.32,
+0.05,
+"#ecebe5"
+],
+[
+"b",
+11.799999999999999,
+12.18,
+3.72,
+5.32,
+0.05,
+"#ecebe5"
+],
+[
+"b",
+14.62,
+15.0,
+3.72,
+5.32,
+0.05,
+"#ecebe5"
+],
+[
+"b",
+16.2,
+16.58,
+3.72,
+5.32,
+0.05,
+"#ecebe5"
+]
+]
+},
+"note": "PHOTO KartaView September 2019 (High Street, Teddington, see credits): public house: brown brick over a cream ground floor, white shutters and cornice, long dark awning; the name is invented",
+"sides": [
+{
+"wall": [
+[
+139.9,
+-282.0
+],
+[
+120.0,
+-283.8
+]
+],
+"finish": "brown",
+"wallColour": "#7d5a3c"
+},
+{
+"wall": [
+[
+138.2,
+-291.0
+],
+[
+137.5,
+-286.8
+]
+],
+"finish": "brown",
+"wallColour": "#7d5a3c"
+},
+{
+"wall": [
+[
+137.5,
+-286.8
+],
+[
+140.6,
+-286.2
+]
+],
+"finish": "brown",
+"wallColour": "#7d5a3c"
+},
+{
+"wall": [
+[
+140.6,
+-286.2
+],
+[
+139.9,
+-282.0
+]
+],
+"finish": "brown",
+"wallColour": "#7d5a3c"
+}
+]
+},
+{
+"at": [
+-1440,
+-203
+],
+"set": 59,
+"front_wall": [
+[
+-1419.7,
+-197.1
+],
+[
+-1462.0,
+-180.7
+]
+],
+"roofType": "hip",
+"shopfront": false,
+"face": {
+"p": [
+[
+"s",
+0.7,
+4.4,
+0,
+2.7,
+{
+"st": 0.5,
+"c": "#2a3c3b",
+"sc": "#2a3c3b",
+"n": 3,
+"tr": 2.2,
+"kind": 6,
+"look": 2,
+"door": [
+[
+3.6,
+0.95
+]
+]
+}
+],
+[
+"b",
+0.5499999999999999,
+4.550000000000001,
+2.75,
+3.25,
+0.2,
+"#2a3c3b"
+],
+[
+"b",
+0.49999999999999994,
+4.6000000000000005,
+3.25,
+3.36,
+0.3,
+"#2a3c3b"
+],
+[
+"s",
+5.4,
+9.6,
+0,
+2.7,
+{
+"st": 0.5,
+"c": "#30343a",
+"sc": "#30343a",
+"n": 4,
+"tr": 2.2,
+"kind": 1,
+"look": 4,
+"door": [
+[
+8.8,
+0.95
+]
+]
+}
+],
+[
+"b",
+5.25,
+9.75,
+2.75,
+3.25,
+0.2,
+"#30343a"
+],
+[
+"b",
+5.2,
+9.799999999999999,
+3.25,
+3.36,
+0.3,
+"#30343a"
+],
+[
+"s",
+34.4,
+39.0,
+0,
+2.7,
+{
+"st": 0.5,
+"c": "#2b3d3f",
+"sc": "#2b3d3f",
+"n": 4,
+"tr": 2.2,
+"kind": 9,
+"look": 1,
+"door": [
+[
+38.2,
+0.95
+]
+]
+}
+],
+[
+"b",
+34.25,
+39.15,
+2.75,
+3.25,
+0.2,
+"#2e4446"
+],
+[
+"b",
+34.199999999999996,
+39.2,
+3.25,
+3.36,
+0.3,
+"#2e4446"
+],
+[
+"s",
+39.9,
+44.7,
+0,
+2.7,
+{
+"st": 0.5,
+"c": "#22262a",
+"sc": "#22262a",
+"n": 4,
+"tr": 2.2,
+"kind": 2,
+"look": 5,
+"door": [
+[
+43.9,
+0.95
+]
+]
+}
+],
+[
+"b",
+39.75,
+44.85,
+2.75,
+3.25,
+0.2,
+"#22262a"
+],
+[
+"b",
+39.699999999999996,
+44.900000000000006,
+3.25,
+3.36,
+0.3,
+"#22262a"
+],
+[
+"w",
+[
+1.59,
+3.86,
+7.26,
+9.53,
+13.17,
+18.61,
+24.29,
+29.74,
+34.28,
+37.45,
+40.63,
+43.58
+],
+1.02,
+4.05,
+1.96,
+"sash11",
+{
+"c": "#f0eee8",
+"s": "#eceae4",
+"sw": 0.12,
+"head": "key"
+}
+],
+[
+"w",
+[
+1.59,
+3.86,
+7.26,
+9.53,
+13.17,
+18.61,
+24.29,
+29.74,
+34.28,
+37.45,
+40.63,
+43.58
+],
+0.969,
+7.41,
+1.51,
+"sash11",
+{
+"c": "#f0eee8",
+"s": "#eceae4",
+"sw": 0.1
+}
+],
+[
+"w",
+[
+15.4,
+20.8,
+26.4,
+31.8
+],
+1.0,
+0.05,
+2.35,
+"door",
+{
+"c": "#33454a",
+"sill": 0
+}
+],
+[
+"q",
+0,
+3.4,
+9.9,
+"#eceae4",
+0
+],
+[
+"q",
+45.36,
+3.4,
+9.9,
+"#eceae4",
+1
+],
+[
+"q",
+33.9,
+3.4,
+9.9,
+"#eceae4",
+0
+],
+[
+"x",
+34.05,
+0.2,
+9.7
+],
+[
+"o",
+12.3,
+2.3,
+0,
+2.85,
+0.75,
+{
+"cant": 0.45,
+"type": "sash11",
+"c": "#eceae2",
+"m": "#39424c",
+"apron": 0.75
+}
+],
+[
+"w",
+[
+14.55
+],
+0.95,
+0.05,
+2.5,
+"door",
+{
+"c": "#39424c",
+"s": "#39424c",
+"sw": 0.14,
+"sill": 0
+}
+],
+[
+"o",
+17.7,
+2.3,
+0,
+2.85,
+0.75,
+{
+"cant": 0.45,
+"type": "sash11",
+"c": "#eceae2",
+"m": "#46504a",
+"apron": 0.75
+}
+],
+[
+"w",
+[
+19.95
+],
+0.95,
+0.05,
+2.5,
+"door",
+{
+"c": "#46504a",
+"s": "#46504a",
+"sw": 0.14,
+"sill": 0
+}
+],
+[
+"o",
+23.4,
+2.3,
+0,
+2.85,
+0.75,
+{
+"cant": 0.45,
+"type": "sash11",
+"c": "#eceae2",
+"m": "#3b4450",
+"apron": 0.75
+}
+],
+[
+"w",
+[
+25.65
+],
+0.95,
+0.05,
+2.5,
+"door",
+{
+"c": "#3b4450",
+"s": "#3b4450",
+"sw": 0.14,
+"sill": 0
+}
+],
+[
+"o",
+28.8,
+2.3,
+0,
+2.85,
+0.75,
+{
+"cant": 0.45,
+"type": "sash11",
+"c": "#eceae2",
+"m": "#5a5f66",
+"apron": 0.75
+}
+],
+[
+"w",
+[
+31.05
+],
+0.95,
+0.05,
+2.5,
+"door",
+{
+"c": "#5a5f66",
+"s": "#5a5f66",
+"sw": 0.14,
+"sill": 0
+}
+]
+]
+},
+"sides": [
+{
+"wall": [
+[
+-1462.0,
+-180.7
+],
+[
+-1466.6,
+-192.5
+]
+],
+"finish": "orange",
+"wallColour": "#e09a5a",
+"face": {
+"p": [
+[
+"b",
+0,
+12.66,
+0,
+3.25,
+0.03,
+"#f0dcae"
+],
+[
+"q",
+0,
+3.35,
+9.9,
+"#eceae4",
+0
+],
+[
+"b",
+0,
+12.66,
+9.65,
+9.9,
+0.12,
+"#eceae4"
+]
+],
+"z": [
+[
+0,
+12.66,
+0,
+3.3,
+"render",
+"#f0dcae"
+],
+[
+0,
+12.66,
+3.3,
+9.9,
+"orange",
+"#e09a5a"
+]
+]
+}
+}
+],
+"note": "PHOTO KartaView 2019 (515596249, 515596253, 515596257): end wall of pale buff brick without windows over cream render, white quoins, hipped slate roof, dark shopfronts instead of grid windows",
+"chimneys": 6,
+"stack": {
+"h": 1.3,
+"colour": "#7a4a34"
+},
+"eaves": 9.9,
+"pitch": 20
+},
+{
+"at": [
+1922,
+3664
+],
+"set": 59,
+"face": {
+"p": [
+[
+"b",
+0.0,
+0.7,
+4.75,
+13.75,
+0.55,
+[
+"brown",
+"#4c3228"
+]
+],
+[
+"b",
+0.7,
+4.29,
+6.95,
+7.05,
+0.05,
+[
+"brown",
+"#4c3228"
+]
+],
+[
+"b",
+0.7,
+4.29,
+9.8,
+9.9,
+0.05,
+[
+"brown",
+"#4c3228"
+]
+],
+[
+"b",
+0.7,
+4.29,
+12.72,
+12.82,
+0.05,
+[
+"brown",
+"#4c3228"
+]
+],
+[
+"w",
+[
+1.75,
+3.19
+],
+0.85,
+4.95,
+1.95,
+"steel",
+{
+"c": "#2c2a29",
+"sill": 0.75,
+"sc": [
+"brown",
+"#4c3228"
+],
+"d": 0.28
+}
+],
+[
+"w",
+[
+1.75,
+3.19
+],
+0.85,
+7.85,
+1.9,
+"steel",
+{
+"c": "#2c2a29",
+"sill": 0.75,
+"sc": [
+"brown",
+"#4c3228"
+],
+"d": 0.28
+}
+],
+[
+"w",
+[
+1.75,
+3.19
+],
+0.85,
+10.75,
+1.9,
+"steel",
+{
+"c": "#2c2a29",
+"sill": 0.75,
+"sc": [
+"brown",
+"#4c3228"
+],
+"d": 0.28
+}
+],
+[
+"b",
+0.0,
+4.29,
+4.05,
+4.75,
+0.3,
+"#cfcbc0"
+],
+[
+"b",
+4.29,
+4.99,
+4.75,
+13.75,
+0.55,
+[
+"brown",
+"#4c3228"
+]
+],
+[
+"b",
+4.99,
+8.58,
+6.95,
+7.05,
+0.05,
+[
+"brown",
+"#4c3228"
+]
+],
+[
+"b",
+4.99,
+8.58,
+9.8,
+9.9,
+0.05,
+[
+"brown",
+"#4c3228"
+]
+],
+[
+"b",
+4.99,
+8.58,
+12.72,
+12.82,
+0.05,
+[
+"brown",
+"#4c3228"
+]
+],
+[
+"w",
+[
+6.04,
+7.48
+],
+0.85,
+4.95,
+1.95,
+"steel",
+{
+"c": "#2c2a29",
+"sill": 0.75,
+"sc": [
+"brown",
+"#4c3228"
+],
+"d": 0.28
+}
+],
+[
+"w",
+[
+6.04,
+7.48
+],
+0.85,
+7.85,
+1.9,
+"steel",
+{
+"c": "#2c2a29",
+"sill": 0.75,
+"sc": [
+"brown",
+"#4c3228"
+],
+"d": 0.28
+}
+],
+[
+"w",
+[
+6.04,
+7.48
+],
+0.85,
+10.75,
+1.9,
+"steel",
+{
+"c": "#2c2a29",
+"sill": 0.75,
+"sc": [
+"brown",
+"#4c3228"
+],
+"d": 0.28
+}
+],
+[
+"b",
+4.29,
+8.58,
+4.05,
+4.75,
+0.3,
+"#cfcbc0"
+],
+[
+"b",
+8.58,
+9.28,
+4.75,
+13.75,
+0.55,
+[
+"brown",
+"#4c3228"
+]
+],
+[
+"b",
+9.28,
+12.87,
+6.95,
+7.05,
+0.05,
+[
+"brown",
+"#4c3228"
+]
+],
+[
+"b",
+9.28,
+12.87,
+9.8,
+9.9,
+0.05,
+[
+"brown",
+"#4c3228"
+]
+],
+[
+"b",
+9.28,
+12.87,
+12.72,
+12.82,
+0.05,
+[
+"brown",
+"#4c3228"
+]
+],
+[
+"w",
+[
+10.33,
+11.77
+],
+0.85,
+4.95,
+1.95,
+"steel",
+{
+"c": "#2c2a29",
+"sill": 0.75,
+"sc": [
+"brown",
+"#4c3228"
+],
+"d": 0.28
+}
+],
+[
+"w",
+[
+10.33,
+11.77
+],
+0.85,
+7.85,
+1.9,
+"steel",
+{
+"c": "#2c2a29",
+"sill": 0.75,
+"sc": [
+"brown",
+"#4c3228"
+],
+"d": 0.28
+}
+],
+[
+"w",
+[
+10.33,
+11.77
+],
+0.85,
+10.75,
+1.9,
+"steel",
+{
+"c": "#2c2a29",
+"sill": 0.75,
+"sc": [
+"brown",
+"#4c3228"
+],
+"d": 0.28
+}
+],
+[
+"b",
+8.58,
+12.87,
+4.05,
+4.75,
+0.3,
+"#cfcbc0"
+],
+[
+"b",
+12.87,
+13.57,
+4.75,
+13.75,
+0.55,
+[
+"brown",
+"#4c3228"
+]
+],
+[
+"b",
+13.57,
+17.16,
+6.95,
+7.05,
+0.05,
+[
+"brown",
+"#4c3228"
+]
+],
+[
+"b",
+13.57,
+17.16,
+9.8,
+9.9,
+0.05,
+[
+"brown",
+"#4c3228"
+]
+],
+[
+"b",
+13.57,
+17.16,
+12.72,
+12.82,
+0.05,
+[
+"brown",
+"#4c3228"
+]
+],
+[
+"w",
+[
+14.62,
+16.06
+],
+0.85,
+4.95,
+1.95,
+"steel",
+{
+"c": "#2c2a29",
+"sill": 0.75,
+"sc": [
+"brown",
+"#4c3228"
+],
+"d": 0.28
+}
+],
+[
+"w",
+[
+14.62,
+16.06
+],
+0.85,
+7.85,
+1.9,
+"steel",
+{
+"c": "#2c2a29",
+"sill": 0.75,
+"sc": [
+"brown",
+"#4c3228"
+],
+"d": 0.28
+}
+],
+[
+"w",
+[
+14.62,
+16.06
+],
+0.85,
+10.75,
+1.9,
+"steel",
+{
+"c": "#2c2a29",
+"sill": 0.75,
+"sc": [
+"brown",
+"#4c3228"
+],
+"d": 0.28
+}
+],
+[
+"b",
+12.87,
+17.16,
+4.05,
+4.75,
+0.3,
+"#cfcbc0"
+],
+[
+"b",
+17.16,
+17.86,
+4.75,
+13.75,
+0.55,
+[
+"brown",
+"#4c3228"
+]
+],
+[
+"b",
+17.86,
+21.45,
+6.95,
+7.05,
+0.05,
+[
+"brown",
+"#4c3228"
+]
+],
+[
+"b",
+17.86,
+21.45,
+9.8,
+9.9,
+0.05,
+[
+"brown",
+"#4c3228"
+]
+],
+[
+"b",
+17.86,
+21.45,
+12.72,
+12.82,
+0.05,
+[
+"brown",
+"#4c3228"
+]
+],
+[
+"w",
+[
+18.91,
+20.36
+],
+0.85,
+4.95,
+1.95,
+"steel",
+{
+"c": "#2c2a29",
+"sill": 0.75,
+"sc": [
+"brown",
+"#4c3228"
+],
+"d": 0.28
+}
+],
+[
+"w",
+[
+18.91,
+20.36
+],
+0.85,
+7.85,
+1.9,
+"steel",
+{
+"c": "#2c2a29",
+"sill": 0.75,
+"sc": [
+"brown",
+"#4c3228"
+],
+"d": 0.28
+}
+],
+[
+"w",
+[
+18.91,
+20.36
+],
+0.85,
+10.75,
+1.9,
+"steel",
+{
+"c": "#2c2a29",
+"sill": 0.75,
+"sc": [
+"brown",
+"#4c3228"
+],
+"d": 0.28
+}
+],
+[
+"b",
+17.16,
+21.45,
+4.05,
+4.75,
+0.3,
+"#cfcbc0"
+],
+[
+"b",
+21.45,
+22.15,
+4.75,
+13.75,
+0.55,
+[
+"brown",
+"#4c3228"
+]
+],
+[
+"b",
+22.15,
+25.74,
+6.95,
+7.05,
+0.05,
+[
+"brown",
+"#4c3228"
+]
+],
+[
+"b",
+22.15,
+25.74,
+9.8,
+9.9,
+0.05,
+[
+"brown",
+"#4c3228"
+]
+],
+[
+"b",
+22.15,
+25.74,
+12.72,
+12.82,
+0.05,
+[
+"brown",
+"#4c3228"
+]
+],
+[
+"w",
+[
+22.85,
+23.9,
+24.95
+],
+0.62,
+4.95,
+1.95,
+"steel",
+{
+"c": "#2c2a29",
+"sill": 0.75,
+"sc": [
+"brown",
+"#4c3228"
+],
+"d": 0.28
+}
+],
+[
+"w",
+[
+22.85,
+23.9,
+24.95
+],
+0.62,
+7.85,
+1.9,
+"steel",
+{
+"c": "#2c2a29",
+"sill": 0.75,
+"sc": [
+"brown",
+"#4c3228"
+],
+"d": 0.28
+}
+],
+[
+"w",
+[
+22.85,
+23.9,
+24.95
+],
+0.62,
+10.75,
+1.9,
+"steel",
+{
+"c": "#2c2a29",
+"sill": 0.75,
+"sc": [
+"brown",
+"#4c3228"
+],
+"d": 0.28
+}
+],
+[
+"b",
+21.45,
+25.74,
+4.05,
+4.75,
+0.3,
+"#cfcbc0"
+],
+[
+"b",
+12.97,
+25.74,
+3.45,
+3.8,
+2.1,
+"#b9b6ac"
+],
+[
+"b",
+12.97,
+25.74,
+3.8,
+3.95,
+1.9,
+"#8c897f"
+],
+[
+"s",
+0.8,
+12.27,
+0,
+3.2,
+{
+"st": 0.7,
+"c": "#2a2626",
+"sc": [
+"brown",
+"#5f4034"
+],
+"n": 6,
+"kind": 15,
+"look": 11,
+"door": [
+[
+10.98,
+1.2
+]
+]
+}
+],
+[
+"f",
+0.6,
+12.57,
+3.25,
+3.95,
+0.3,
+"#2b2f63",
+0,
+{
+"lc": "#e8e8f0",
+"at": 3.79,
+"w": 4.2,
+"fin": 3
+}
+],
+[
+"b",
+2.64,
+3.34,
+0,
+3.25,
+0.18,
+[
+"brown",
+"#5f4034"
+]
+],
+[
+"b",
+5.44,
+6.14,
+0,
+3.25,
+0.18,
+[
+"brown",
+"#5f4034"
+]
+],
+[
+"b",
+8.23,
+8.93,
+0,
+3.25,
+0.18,
+[
+"brown",
+"#5f4034"
+]
+],
+[
+"s",
+13.77,
+17.96,
+0,
+3.0,
+{
+"st": 0.1,
+"c": "#3a3633",
+"n": 3,
+"kind": 15,
+"look": 11,
+"door": [
+[
+15.77,
+1.8
+]
+]
+}
+],
+[
+"s",
+19.76,
+23.95,
+0,
+3.0,
+{
+"st": 0.3,
+"c": "#3a3633",
+"n": 3,
+"kind": 15,
+"look": 8
+}
+],
+[
+"b",
+12.67,
+13.47,
+0,
+3.45,
+0.25,
+[
+"brown",
+"#5f4034"
+]
+],
+[
+"b",
+18.36,
+19.16,
+0,
+3.45,
+0.25,
+[
+"brown",
+"#5f4034"
+]
+],
+[
+"b",
+24.55,
+25.34,
+0,
+3.45,
+0.25,
+[
+"brown",
+"#5f4034"
+]
+],
+[
+"f",
+15.57,
+22.35,
+3.48,
+3.77,
+2.12,
+"#b9b6ac",
+1,
+{
+"lc": "#4a4a48",
+"fin": 3
+}
+],
+[
+"b",
+13.97,
+16.76,
+5.0,
+6.6,
+0.9,
+"#e8e6e0",
+0.85
+],
+[
+"b",
+14.17,
+16.56,
+5.9,
+6.4,
+0.92,
+"#b23030",
+0.88
+],
+[
+"b",
+12.97,
+13.77,
+0,
+3.45,
+0.03,
+[
+"brown",
+"#5f4034"
+]
+],
+[
+"b",
+17.96,
+19.76,
+0,
+3.45,
+0.03,
+[
+"brown",
+"#5f4034"
+]
+],
+[
+"b",
+23.95,
+25.54,
+0,
+3.45,
+0.03,
+[
+"brown",
+"#5f4034"
+]
+],
+[
+"b",
+12.97,
+25.54,
+3.0,
+3.45,
+0.04,
+[
+"brown",
+"#4c3228"
+]
+]
+]
+},
+"note": "PHOTO Mapillary May 2014 (ecatmur) 3980030215391376: glazed entrance under the canopy, where a dark panel had covered it"
+},
+{
+"at": [
+-130,
+1005
+],
+"set": 59,
+"front_wall": [
+[
+-140.3,
+996.0
+],
+[
+-136.2,
+986.4
+]
+],
+"gables": [],
+"face": {
+"p": [
+[
+"w",
+[
+1.6,
+8.9
+],
+1.5,
+1.1,
+1.5,
+"steel",
+{
+"c": "#eef0f0"
+}
+],
+[
+"b",
+3.6,
+6.9,
+0,
+3.3,
+0.04,
+"#9aa2a8"
+],
+[
+"b",
+3.5,
+7.0,
+3.3,
+3.45,
+0.08,
+"#3f5f92"
+],
+[
+"g",
+[
+1.0,
+5.3,
+9.44,
+5.3,
+9.44,
+6.0,
+1.0,
+6.0
+],
+0.06,
+"#eceff0",
+{
+"cop": "#3f5f92",
+"back": 0.3
+}
+],
+[
+"g",
+[
+2.2,
+6.0,
+8.2,
+6.0,
+8.2,
+6.8,
+2.2,
+6.8
+],
+0.06,
+"#eceff0",
+{
+"cop": "#3f5f92",
+"back": 0.3
+}
+],
+[
+"g",
+[
+2.9,
+6.8,
+7.5,
+6.8,
+5.2,
+8.0
+],
+0.06,
+"#eceff0",
+{
+"cop": "#3f5f92",
+"back": 0.3
+}
+]
+]
+},
+"note": "PHOTO Mapillary 587626826030537: white workshop with a stepped gable and blue coping; the lettering is left out, the door is ESTIMATED"
 },
 {
 "style": "victorian",

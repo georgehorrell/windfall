@@ -142,6 +142,9 @@ for x,y,h in [[1890.26, 3542.67, -0.32], [1906.29, 3561.53, 2.86], [1902.36, 358
 # direction signs: Cross Deep before the roundabout, 7,377 left (Mapillary 164241339395057, good to three metres along the road), and the A316 before Chalker's Corner, 12,866 on the central strip (Mapillary 1423355108693926 and 1085488840161083, June 2025)
 for c,q in (('-1_3',['board',-146.4,966.9,-1.04,dict(art='roundabout',w=1.6,t=1.25,b=2.1,inset=.75,top=1.2)]),('-1_3',['board',-146.4,966.9,-1.04,dict(art='zone',w=.85,t=1.12,b=3.38,n=0)]),
  ('13_17',['board',3451.2,4272.5,-2.71,dict(art='lanes',w=2.7,t=1.55,b=1.55,inset=.35,top=.06)])): PLACES.setdefault(c,dict(clear=[],keep=[],items=[]))['items'].append(q)
+# Kew Road parade: black bollards behind the kerb (Mapillary, set 12,554; good to one or two metres). Hampton Road: tall refuge post with a round arrow (KartaView 515596317). Waldegrave Road: bench before the bed (Mapillary 2817765628531255). St Margarets: bollards between the two beds (Wikimedia Commons 120595686)
+for k,L in {'12_16':[['bollard', 3164.04, 4184.79, 0, {}], ['bollard', 3167.01, 4185.19, 0, {}], ['bollard', 3169.98, 4185.59, 0, {}], ['bollard', 3172.96, 4185.99, 0, {}], ['bollard', 3178.97, 4186.8, 0, {}]],
+ '-6_-1':[["refugepost",-1308.54,-241.07,2.753,{}]],'-1_4':[["bench",-200.6,1039.2,.35,{}]],'5_10':[["bollard",1271.5,2751.9,0,{}],["bollard",1272.7,2750.8,0,{}]]}.items(): PLACES.setdefault(k,dict(clear=[],keep=[],items=[]))['items']+=L
 if __name__=='__main__':
     p=os.path.join(ROOT,'game/assets/furniture/places.json.gz')
     with open(p,'wb') as f: f.write(gzip.compress(json.dumps(PLACES,separators=(',',':')).encode(),9,mtime=0))
