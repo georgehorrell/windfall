@@ -69,6 +69,8 @@ def _half(x,y,h,u0,u1,w,flat=None):
 THAMES_ST=[_half(-2071.5,-1937.75,3.056,-.75,.75,.5),_half(-2068.2,-1938.0,3.056,-.75,.75,.55)]; FILL+=THAMES_ST; MORE.append([(-2086,-1933.03),(-2080,-1933.1),(-2063,-1934.77),(-2059.5,-1935.6),(-2060,-1936.6),(-2086,-1934.1)])      # Thames Street, Hampton: two small islands, and half a metre more road along the north kerb (Commons 201224898); tools/net_thames.py
 UXBRIDGE_RD=_half(-1993.2,-917.95,-.275,-3.7,2.0,.7); FILL.append(UXBRIDGE_RD)      # refuge in the mouth of Uxbridge Road, Hampton Hill. ESTIMATE: that it is there, and its bollard, come from a photograph (Commons 152723664); there is no air photo on disk, so place and size may be a metre out
 STANLEY_RD=[_half(-883.1,-112.09,2.32,1.95,4.2,.45,-1),_half(-883.1,-112.09,2.32,-4.2,-1.95,.45,1)]; FILL+=STANLEY_RD      # the zebra in Stanley Road, Teddington, 33-in 12,921: refuge in two halves (KartaView 518618281, air photo 2008); tools/net_zebra.py moves the lines past it
+CASTELNAU_GATE=[(6680.7, 6085.51), (6678.66, 6082.33), (6677.14, 6079.77), (6674.86, 6076.12), (6677.67, 6074.39), (6679.96, 6078.02), (6683.55, 6083.69)]; FILL.append(CASTELNAU_GATE)      # Castelnau, 33-in 101-112 left: a gate in a board fence with the pavement running on before it, no mouth of a road (Mapillary 2584022858719588)
+import net_superstore_data as SUPER; FILL+=SUPER.FILL     # Lower Richmond Road by the superstore: the kerb further out
 import net_manor_data as MANOR; MORE+=MANOR.MORE; FILL+=MANOR.FILL     # the crossroads in Teddington
 # the middle of a large roundabout as the air photo of 2008 shows it, and how much road there is round it at least: the map's ring is one narrow line
 ROUNDS=[(  # Manor Circus

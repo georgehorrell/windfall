@@ -358,7 +358,7 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
                 for sg in(1,-1): q=P(0,sg*(ln/2-.75)); o.text(q[0],q[1],h-sg*math.pi/2,'LOOK LEFT' if any(math.dist(q,z)<1.5 for z in GP.LOOKLEFT) else 'LOOK RIGHT',.32,min(w-.3,2.3),WHITE,200)
         if free:
             for sg in(1,-1):
-                for vv,amp in((-ln/2+.35,.32),(ln/2-.67,.32),(-.16,.32))[int(any(math.dist((x,y),q)<3 for q in GP.NOZIG)):2 if d1 else 3]:
+                for vv,amp in((-ln/2+.35,.32),(ln/2-.67,.32),(-.16,.32))[int(any(math.dist((x,y),q)<3 for q in GP.NOZIG)):2 if d1 and not any(math.dist((x,y),q)<3 for q in GP.MIDZIG) else 3]:
                     for k in range(6 if not d1 else 8 if sg==-d1 else 2):      # in a one-way street none along the middle, and only two on the way out
                         pl=2.15 if not d1 else 2.65; a=sg*(w/2+(1.6 if not sig else 3.2)+k*pl); b=a+sg*(pl-.15); v0,v1=(0,amp) if k%2 else (amp,0); p0,p1=P(a,vv+v0),P(b,vv+v1)
                         if inS(*p0) and inS(*p1) and not mini_at(*p1,-1.2): o.seg(2,p0,p1,.1,WHITE,190)
@@ -499,11 +499,11 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
         for x,y,r in dr:
             if math.hypot(x-m['x'],y-m['y'])>m['w']/2+5.5 or r>1.2: continue
             a=math.atan2(y-(m['y']+math.sin(m['h'])*1.6),x-(m['x']+math.cos(m['h'])*1.6)); 
-            if hsh(m['link'],m['end'],5)<.7 and not any(q.contains(Point(x,y)) for q in RIM): o.rect(1,x+math.cos(a)*.62,y+math.sin(a)*.62,a,.8,2.,TACT,128,foot=True,seg=9)
+            if hsh(m['link'],m['end'],5)<.7 and not any(q.contains(Point(x,y)) for q in(*RIM,*[Polygon(e[0]).buffer(1.) for e in GP.STEPS])): o.rect(1,x+math.cos(a)*.62,y+math.sin(a)*.62,a,.8,2.,TACT,128,foot=True,seg=9)
     for c,d1 in zip(cross,ONE):
         x,y,h,w,ln=c[:5]
         for sg in(1,-1):
-            a=h+sg*math.pi/2; d=ln/2+.62; o.rect(1,x+math.cos(a)*d,y+math.sin(a)*d,a,.8,w,TACT if d1 else TACTR,128,foot=True,seg=9)
+            a=h+sg*math.pi/2; d=ln/2+.62; o.rect(1,x+math.cos(a)*d,y+math.sin(a)*d,a,.8,w,TACT if any(math.dist((x,y),z)<3 for z in GP.BUFFTACT) or d1 and not any(math.dist((x,y),z)<3 for z in GP.MIDZIG) else TACTR,128,foot=True,seg=9)
     for i in near:
         id_,t,g,*_=s.links[i]; w=width(t)/2
         if s.hw[i] in('service','track','pedestrian'): continue
@@ -576,7 +576,7 @@ def places(o,MID,path,S,poles,CG):
     for id,u,of,what,*z in GP.MARKS:
         x,y,h=pth(LN(id),u,of)
         if what=='20': roundel(o,x,y,h) if o.own(x,y) else 0
-        elif what in 'slr': arrow(o,x,y,h,what)
+        elif what in('s','l','r','sl','sr'): arrow(o,x,y,h,what)
         else: o.text(x,y,h,what,z[0],z[1],WHITE,190)
     for id,a,b,gap in GP.BOXED:
         l=LN(id)
@@ -615,7 +615,10 @@ def roundel(o,x,y,h):
 def arrow(o,x,y,h,k):
     c,s=math.cos(h),math.sin(h); P=lambda q:[(x+c*a-s*b,y+s*a+c*b) for a,b in q]
     if not o.own(x,y): return
-    if k=='s':
+    if len(k)==2:                                           # straight on and to one side: the turning head leaves the shaft half way
+        g=1 if k=='sl' else -1
+        for q in([(-2,-.075),(.9,-.075),(.9,.075),(-2,.075)],[(.9,-.4),(2,0),(.9,.4)],[(-.75,.05*g),(-.1,.42*g),(-.22,.55*g),(-1.,.05*g)],[(-.62,.42*g),(.3,.38*g),(.12,1.02*g)]): o.poly(2,P(q if g>0 else q[::-1]),WHITE,190)
+    elif k=='s':
         o.poly(2,P([(-2,-.075),(.9,-.075),(.9,.075),(-2,.075)]),WHITE,190); o.poly(2,P([(.9,-.4),(2,0),(.9,.4)]),WHITE,190)
     else:
         g=1 if k=='l' else -1

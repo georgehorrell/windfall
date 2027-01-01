@@ -123,3 +123,8 @@ The corner house and the house with the gallery in Hampton, the sheds in Hampton
 - Wikimedia Commons / Geograph, CC BY-SA 2.0: Des Blenkinsopp (107188289), N Chadwick (152657292), Stacey Harris (109263669), Stephen McKay (203545610), Colin Smith (13892752)
 - Wikimedia Commons, CC BY-SA 4.0: Jonathan Cardy (51612439)
 - Wikimedia Commons, CC BY 4.0: Matt Brown (201224898)
+
+The terrace and the row of shops in Lower Richmond Road, Putney, the bank and the cream row in Richmond, the corner shop at Crown Road, the workshop, the tower, the brown parade and the flats in Lower Mortlake Road, the low house behind the brick wall on the 33 east of Richmond, and the brown house, the animal practice the block with the pet shop and five brown houses on the 33 in Teddington, corrected by eye. None of these photographs is included in the game:
+- KartaView, CC BY-SA 4.0, (c) KartaView contributors (2019): 518618245, 518618257, 518618237, 518618229, 518618217, 518618193, 518618157, 518618021, 518618033, 518618041, 518618073, 518618085, 518618093
+- Mapillary, CC BY-SA 4.0: athuler (2026): 1574853467718503, 4514651492093102, 1064430546039627, 1532343534875479, 2815581475479375, 1586651493063991; alexanderar (2020, 2021): 860712177857126, 300604108195739, 210043897598548, 2134073196740599, 181912820480822; southglos (2025): 723895370022249, 1443953706948207, 1662160320948765
+- Wikimedia Commons / Geograph, CC BY-SA 2.0: Stephen McKay (203545610)

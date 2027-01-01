@@ -385,6 +385,9 @@ class Bake:
         for L_,w_ in((GP.DARKKERB,kind==KERB),(GP.BROWN,kind==ROAD)):
             for e,p in GP.along(L_):
                 if p.intersects(BB): tint[inside(p)&w_]=0
+        tint[kind==ROUGH]=np.maximum(tint[kind==ROUGH],1)      # rough grass with 0: straw
+        for p in map(Polygon,GP.DRY):
+            if p.intersects(BB): tint[inside(p)&(kind==ROUGH)]=0
         bp=kind==BRICK; tint[bp]=np.maximum(tint[bp],1)       # block paving with 0: buff blocks between kerb and cycle track
         for e,p in GP.along([(*e[:5],float(e[5]),*e[6:]) for e in GP.TRACK if e[6]=='BRICK']):
             if p.intersects(BB): tint[bp&inside(p.intersection(S.buffer(e[5])))]=0
@@ -410,6 +413,7 @@ class Bake:
         for c in s.cross(cx,cy,8):
             nx,ny=-math.sin(c['h']),math.cos(c['h'])
             for sg in(1,-1): out.append((c['x']+nx*sg*c['len']/2,c['y']+ny*sg*c['len']/2,c['width']/2+.1))
+        out+=[q for q in GP.FLUSH if x0-8<q[0]<x0+274 and y0-8<q[1]<y0+274]
         if not hasattr(s,'drv'): f=os.path.join(ROOT,'tools/survey/ground_drives.json'); s.drv=json.load(open(f)) if os.path.exists(f) else []      # openings for the cars in front gardens: [x, y, heading out to the road, width], from the front walls
         for x,y,h,w in s.drv:
             if not(x0-8<x<x0+274 and y0-8<y<y0+274): continue
@@ -439,6 +443,7 @@ class Bake:
             D=np.array(dr); P=T/Q+[x0+125,y0+125]; d=np.hypot(P[:,:,None,0]-D[:,0],P[:,:,None,1]-D[:,1])-D[:,2]; e=np.clip(d/.9,0,1).min(2)
             up=np.where(road[:,None],0,np.round(2+10*e)).astype(int)
         ai=(np.round(np.mod(ang[own],math.pi)/math.pi*64).astype(int)%64)
+        STEP=[g for g in(Polygon(e[0]).buffer(.1) for e in GP.STEPS) if g.intersects(C)]      # courses of kerb one on the other
         for o_,cm,_ in GP.RAISED:                                # beds and lawns behind a low wall
             g=Polygon(o_)
             if g.intersects(C): c=T.mean(1)/Q+[x0+125,y0+125]; up[shapely.contains_xy(g,c[:,0],c[:,1])&~road]=cm
@@ -458,7 +463,7 @@ class Bake:
                 (t,j),(u,k)=ts
                 if road[t]==road[u]:                         # the edge of a raised bed: a face down to the ground, behind the wall that stands there
                     f=up[t].min()-up[u].min()
-                    if road[t] or abs(f)<30: continue
+                    if road[t] or abs(f)<30 and not(abs(f)>6 and any(shapely.contains_xy(g,*(T[t].mean(0)/Q+[x0+125,y0+125])) for g in STEP)): continue
                     if f<0: t,j=u,k
                     kerb+=[idx[3*t+j],idx[3*t+(j+1)%3]]; continue
                 if road[t]: t,j=u,k                             # t is the raised side; its edge runs a->b anticlockwise, the road is on the right

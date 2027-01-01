@@ -69,6 +69,7 @@ float gRough; vec3 gN; float gFlat; float gSoft, gBlade;`)
   } else if (grass) {
     a = mix(a, a * vec3(1.25, 1.1, .85), smoothstep(.4, .9, n1.r + (n2.g - .5) * .5) * .6); a *= .78 + .5 * n2.b;
 ${SUMMER ? SUMMER_GRASS : 'if (k > 8.5) a = mix(a, a * vec3(.75, .8, .7), (1. - smoothstep(.3, .5, n1.g)));'}
+    if (k > 8.5 && vG.y < .002) { a = mix(a, dot(a, vec3(.35, .5, .15)) * vec3(2.0, 1.76, .88), .72); leaf *= .45; }      // long grass gone to straw
   } else {
     a *= 1. + m * .45; a *= .82 + .3 * vG.y;
     if (k > 2.5 && k < 4.5 || k == 13.) { vec2 sl = floor(uv * vec2(3.2, 8.6)); if (k < 3.5) { float c = floor(uv.x * 4.), y = uv.y + fract(mod(c, 4.) * .7), r = fract(y); sl = vec2(c, floor(y) * 3. + step(.375, r) + step(.6875, r)); } float h = fract(sin(dot(sl, vec2(41.3, 289.1))) * 9173.7); a *= k == 4. ? .93 + .14 * h : .8 + .36 * h * h + .1 * h; if (k == 4.) a *= vec3(1.13, 1.1, 1.06); }

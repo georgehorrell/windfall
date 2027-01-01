@@ -47,6 +47,7 @@ OVERRIDES  three sources, later ones win field by field: tools/survey/overrides_
  agent     1: an estate agent's board on the upper wall
  stack     {"h": metres above the ridge, "colour", "wall": wall kind, red brick if left out} chimney stacks of a known height
  gutter    "#.." colour of the gutter;  atticShort m: also slopes of a mansard from this length on get attic windows (normally from 3.6)
+ atticSize [width, height, n windows, width of each] of the attic windows, with painted cheeks;  atticNot [east, north]: none on the slope that faces this way;  ao, ad m: how far an awning comes forward and drops;  fd m: height of the shop sign, and the sides of a corner shop get the awning too
  stackAt   [[x, y, height of the roof there, heading_deg, pots], ...] the stacks of this house, in place of the guessed ones
  gableBoards "#.." horizontal painted boards on the gable ends that face no street
  deco      {"colour", "stripes": n} deep bands between the rows of windows on every street wall;  stripes: striped piers between n shop units
