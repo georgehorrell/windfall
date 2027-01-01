@@ -62,7 +62,7 @@ float gRough; vec3 gN; float gFlat; float gSoft, gBlade;`)
   a *= vT * (vCon.x + vCon.y * a.g); float ro = vRough0 * (.86 + .28 * nr.z), nk = vG.w;
   float m = (n1.b - .5) * .9 + (n2.r - .5) * .35;
   if (road) {
-    a *= .715 + .45 * vG.y; a *= 1. + m * .34 + (n2.g - .5) * .5;                              // streets were resurfaced in different years
+    a *= .66 + .415 * vG.y; a *= 1. + m * .34 + (n2.g - .5) * .5;                              // streets were resurfaced in different years
     a *= 1. + wear * .45; ro -= max(wear, 0.) * .2;
     if (vG.y < .002) a *= vec3(1.3, 1.08, .95);
     float g = (1. - smoothstep(.02, .55, d + (n2.b - .5) * .35)); a = mix(a, a * vec3(.42, .39, .34), g * .85);      // silt along the channel
@@ -76,6 +76,7 @@ ${SUMMER ? SUMMER_GRASS : 'if (k > 8.5) a = mix(a, a * vec3(.75, .8, .7), (1. - 
     if (abs(k - 2.) < .5 && vG.y < .002) a *= vec3(.4, .38, .35);
     if (abs(k - 6.) < .5 && vG.y < .002) a = dot(a, vec3(.45, .4, .15)) * vec3(2.4, 1.78, 1.04);      // buff blocks beside a cycle track
     if (abs(k - 6.) < .5 && abs(vG.y - .0118) < .002) a = dot(a, vec3(.45, .4, .15)) * vec3(1.5, 1.38, 1.2);      // grey-brown blocks (Rocks Lane)
+    if (abs(k - 6.) < .5 && abs(vG.y - .0196) < .002) a = dot(a, vec3(.45, .4, .15)) * vec3(.86, .74, .62);      // oil-dark brown blocks of the bus stand in Lower Mortlake Road
     if (k > 17.5) a = vT * vG.y * vG.y * (.85 + .15 * a.g / .16) * (1. + m * .3);
     else if (k > 16.5) {                                                       // courses of 0.3 m, slabs of three lengths, each of its own stone
       vec2 q = vUvw.xy; float c = floor(q.y / .3), h0 = fract(sin(c * 78.23) * 437.5), len = h0 < .4 ? .45 : h0 < .8 ? .6 : .9; float u = q.x / len + h0 * 7.3; vec2 id = vec2(floor(u), c); float h = fract(sin(dot(id, vec2(41.3, 289.1))) * 9173.7), g = a.g / .27;
@@ -112,10 +113,10 @@ ${SUMMER ? SUMMER_GRASS : 'if (k > 8.5) a = mix(a, a * vec3(.75, .8, .7), (1. - 
   reflectedLight.indirectDiffuse *= mix(vec3(1.06, 1., .84), vec3(1.), gSoft);      // hard ground in shade under a clear sky: photographs balance most of the blue out`);
     m.userData.shader = s;
   };
-  m.customProgramCacheKey = () => 'ground12' + SUMMER; return m;
+  m.customProgramCacheKey = () => 'ground14t' + SUMMER; return m;
 }
 
-/* mode: 0 white, 1 yellow, 2 patch, 3 tar, 4 cover, 5 round cover, 6 gully, 7 buff blisters, 8 red blisters, 9 buff surfacing, 10 stud, 11 maroon lane surfacing, 12 red route lines, 13 rainbow crossing, 14 fresh yellow (box junctions, bus stops on red routes), 15 pale green cycle box */
+/* mode: 0 white, 1 yellow, 2 patch, 3 tar, 4 cover, 5 round cover, 6 gully, 7 buff blisters, 8 red blisters, 9 buff surfacing, 10 stud, 11 maroon lane surfacing, 12 red route lines, 13 rainbow crossing, 14 fresh yellow (box junctions, bus stops on red routes), 15 pale green cycle box, 16 pale edge course */
 export async function shadeDecals(ctx, U) {
   const iron = await tex('assets/ground/iron.webp', { repeat: false, aniso: 4 }), m = new THREE.MeshStandardMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -40 }); m.roughness = 1; m.defines.FX_WET = 1;
   m.onBeforeCompile = s => {
@@ -137,6 +138,7 @@ uniform highp sampler2DArray uAlb, uNrm; uniform sampler2D uNoise, uIron; unifor
   else if (k < 3.5) { a = vec3(.02, .02, .021); float q = texture2D(uNoise, vW * .31).b; al = smoothstep(.12, .3, n2.r * .7 + n1.g * .3) * (.2 + .6 * smoothstep(.46, .62, q * .6 + n1.r * .4)); ro = .93; }      // tar joints: dull, dark, and only here and there
   else if (k < 8.5) { float t = k > 6.5 ? 3. : k - 4.; vec2 uv = vD.yz; if (k > 6.5) uv = fract(vD.yz * vec2(2., 2.)); uv = clamp(uv, .004, .996); vec4 q = textureGrad(uIron, (uv + vec2(mod(t, 2.), floor(t / 2.))) * .5, dFdx(vD.yz) * .5, dFdy(vD.yz) * .5); a = q.rgb; al = q.a; ro = .5;
     if (k > 6.5) { a *= k > 7.5 ? vec3(.5, .2, .16) : vec3(.95, .8, .5); a *= .75 + .4 * n1.r; ro = .85; al = 1.; } else { a = mix(a, a * vec3(1.35, .95, .65), smoothstep(.5, .8, n1.b)); a *= .8 + .4 * n1.g; } }
+  else if (k > 15.5) { a = vec3(.215, .21, .195) * (.72 + .45 * n1.r) * (.85 + .3 * n2.g); al = .96 - .3 * smoothstep(.7, .9, n2.g * .6 + n1.b * .4); ro = .9; }      // course of pale stone flush with the road
   else if (k > 14.5) { a = texture(uAlb, vec3(vW / 1.9, 0.)).rgb * .35 + vec3(.15, .2, .165) * (.8 + .3 * n1.r); al = .93 - .4 * smoothstep(.6, .85, n2.g * .6 + n1.b * .4); ro = .88; }      // pale green cycle box, worn
   else if (k > 12.5) { float b = floor(clamp(vD.y, 0., .999) * 6.); a = b < .5 ? vec3(.5, .035, .04) : b < 1.5 ? vec3(.7, .2, .03) : b < 2.5 ? vec3(.68, .47, .06) : b < 3.5 ? vec3(.06, .25, .085) : b < 4.5 ? vec3(.03, .1, .36) : vec3(.13, .055, .24); a *= .8 + .25 * n1.r; al = .95 - .3 * smoothstep(.55, .85, n2.g * .55 + n1.b * .45); ro = .66; }      // rainbow crossing
   else if (k > 11.5) { a = vec3(.74, .085, .08) * (.84 + .16 * smoothstep(.2, .8, n1.r)); float w = .27 + (1. - r) * .3 + (n1.g - .5) * .5 + max(n1.b - .55, 0.) * .7; al = smoothstep(w - .1, w + .1, n2.g * .55 + n1.b * .3 + .27); ro = .62; }      // red route lines
@@ -147,7 +149,7 @@ uniform highp sampler2DArray uAlb, uNrm; uniform sampler2D uNoise, uIron; unifor
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gRough;')
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n  reflectedLight.indirectDiffuse *= vec3(1.06, 1., .84);');
   };
-  m.customProgramCacheKey = () => 'grounddecal10'; return m;
+  m.customProgramCacheKey = () => 'grounddecal11'; return m;
 }
 
 export function shadeWater(m, U) {

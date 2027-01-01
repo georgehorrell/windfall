@@ -159,6 +159,7 @@ _q=PLACES.setdefault('12_16',dict(clear=[],keep=[],items=[])); _q['clear']+=[[30
 PLACES['-4_-12']['items']+=[['bollard',-807.6,-2764.8,2.41,{'style':'lit'}],['bollard',-798.95,-2772.0,2.41,{'style':'lit','plain':1}]]
 # Broad Street island: the dark green railing goes on towards the lit bollard (Mapillary 1123672751377001)
 PLACES.setdefault('-3_-2',dict(clear=[],keep=[],items=[]))['items']+=[['guardrail',-637.63,-433.43,-1.81,{'len':2,'style':'green'}]]
+PLACES.setdefault('-4_-1',dict(clear=[],keep=[],items=[]))['items'].append(['postbox',-937.39,-42.52,-2.42,{}])      # 33 at 13,010, KartaView 518618241; good to about 8 m along the road
 if __name__=='__main__':
     p=os.path.join(ROOT,'game/assets/furniture/places.json.gz')
     with open(p,'wb') as f: f.write(gzip.compress(json.dumps(PLACES,separators=(',',':')).encode(),9,mtime=0))

@@ -6,6 +6,14 @@ const HOUR = [.06, .04, .03, .03, .04, .10, .28, .62, .95, .75, .72, .85, 1, .98
 const KEEP = 1.7, ROOM = 2.6;                                         // nobody stands nearer than KEEP to the middle of a lane, and walkers like ROOM when the pavement has it
 const CROSS = .25;                                                      // how many of those who pass a crossing want over; more join when somebody is waiting already, so that people go over together
 const AT = {}, TWICK = [222, 1945];
+/* Line.nearest for somebody close to the line: how far along, or -1 when it is more than 5 m away. Runs of 16 pieces that lie further off are passed over whole; looking along every route in full for each place somebody might stand took many ms at a bus stop */
+const boxes = new WeakMap();
+function along(l, x, y) {
+  const p = l.p, N = 16, n = l.n - 1; let b = boxes.get(l), best = 1e18, s = -1;
+  if (!b) { boxes.set(l, b = new Float64Array(Math.ceil(n / N) * 4)); for (let k = 0; k * N < n; k++) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let i = k * N; i <= Math.min(n, k * N + N); i++) { const u = p[2 * i], v = p[2 * i + 1]; if (u < x0) x0 = u; if (u > x1) x1 = u; if (v < y0) y0 = v; if (v > y1) y1 = v; } b[4 * k] = x0 - 5.1; b[4 * k + 1] = y0 - 5.1; b[4 * k + 2] = x1 + 5.1; b[4 * k + 3] = y1 + 5.1; } }
+  for (let k = 0; k < b.length; k += 4) if (x > b[k] && y > b[k + 1] && x < b[k + 2] && y < b[k + 3]) for (let i = k / 4 * N, e = Math.min(n, i + N); i < e; i++) { const ax = p[2 * i], ay = p[2 * i + 1], dx = p[2 * i + 2] - ax, dy = p[2 * i + 3] - ay, t = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1e-9), 0, 1), q = (x - ax - dx * t) ** 2 + (y - ay - dy * t) ** 2; if (q < best) { best = q; s = l.d[i] + t * (l.d[i + 1] - l.d[i]); } }
+  return Math.sqrt(best) > 5 ? -1 : s;
+}
 export class Crowd {
   constructor(W, data, riders, works) {
     Object.assign(this, { forced: new Set(), tally: { flee: 0, force: 0, thru: 0, out: 0 }, W, riders, paths: [], cells: new Map(), ends: new Map(), furn: new Map(), cross: null, t: 0, lx: 1e9, ly: 1e9, near: [], want: 0, walkers: new Set(), busy: new Set(), way: [], route: null, wares: new Map(), tables: new Map(), bark: new Map(), cap: 0 });
@@ -46,8 +54,8 @@ export class Crowd {
   lane(x, y) { const N = this.W.ctx.mods.net; let g = 9; if (N && N.lanesNear) for (const l of N.lanesNear(x, y, 4) || []) { const n = l.line.nearest(x, y); if (n.s > .01 && n.s < l.line.length - .01) g = Math.min(g, Math.abs(n.off)); } return g; }
   /* would a bus on its route touch somebody here: its nose and mirrors sweep over the corner of a tight turn, well away from the middle of the lane */
   swept(x, y, more = .4) {
-    const D = this.W.ctx.data.routes; for (const k in D) { const l = D[k].drive, n = l.nearest(x, y); if (Math.abs(n.off) > 5) continue;
-      for (let d = -8; d <= 8; d += 1) { const p = l.at(n.s + d), X = x - p.x, Y = y - p.y, a = l.smoothHeading(n.s + d - 2, 2), c = l.smoothHeading(n.s + d + 2, 2), k = Math.atan2(Math.sin(c - a), Math.cos(c - a)) / 4, h = l.smoothHeading(n.s + d, 2.7) - Math.atan(2.7 * k), C = Math.cos(h), S = Math.sin(h), u = X * C + Y * S, w = Math.abs(Y * C - X * S); if (u > -5.3 && u < 5.8 && w < (u > 5 ? 1.8 : 1.55) + more) return true; } } return false;
+    const D = this.W.ctx.data.routes; for (const k in D) { const l = D[k].drive, at = along(l, x, y); if (at < 0) continue;
+      for (let d = -8; d <= 8; d += 1) { const p = l.at(at + d), X = x - p.x, Y = y - p.y, a = l.smoothHeading(at + d - 2, 2), c = l.smoothHeading(at + d + 2, 2), k = Math.atan2(Math.sin(c - a), Math.cos(c - a)) / 4, h = l.smoothHeading(at + d, 2.7) - Math.atan(2.7 * k), C = Math.cos(h), S = Math.sin(h), u = X * C + Y * S, w = Math.abs(Y * C - X * S); if (u > -5.3 && u < 5.8 && w < (u > 5 ? 1.8 : 1.55) + more) return true; } } return false;
   }
   /* the nearest place to stand: off the carriageway, with a little room to the kerb, and KEEP from any lane; failing that, just off the carriageway; null when there is none near */
   footing(x, y, far = 9, more = .4) { return this.spot(x, y, far, true, more) || this.spot(x, y, far, false); }

@@ -6,7 +6,7 @@ from shapely.geometry import Polygon,LineString,Point,box
 from shapely.strtree import STRtree
 import ground_places as GP
 from net_minis import MINIS,yes as mini_at
-WHITE,YELLOW,PATCH,TAR,COVER,ROUND,GULLY,TACT,TACTR,BUFF,STUD,MAROON,RED,RAINBOW,FRESH,GREEN=range(16)
+WHITE,YELLOW,PATCH,TAR,COVER,ROUND,GULLY,TACT,TACTR,BUFF,STUD,MAROON,RED,RAINBOW,FRESH,GREEN,COURSE=range(17)
 _G={}
 def glyphs(txt,h,w):
     """text as triangles, letter height h (along the reading direction), total width w, centred"""
@@ -292,14 +292,25 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
             for i in(i0,i1): path([W2(i,edge(i)),W2(i,edge(i)+sg*1.75)],.09,WHITE)
     places(o,MID,path,S,poles,CG)
     # ---- mouths
+    COL=[shapely.ops.substring(LineString((np.array(GP._D[r_]['line'],float).reshape(-1,2)/10).tolist()),a_,b_) for r_,a_,b_ in GP.COURSE_AT]
+    for p_,w_ in GP.COURSES:
+        for a,b in zip(p_,p_[1:]):
+            if o.own((a[0]+b[0])/2,(a[1]+b[1])/2): o.seg(1,a,b,w_,COURSE,128)
     for m in M:
         if m['rank']<2 or signalled(m['x'],m['y'],12) or mini_at(m['x'],m['y'],1) or math.hypot(m['x']-MANOR.NOGIVE[0],m['y']-MANOR.NOGIVE[1])<MANOR.NOGIVE[2] or any(math.hypot(m['x']-a_,m['y']-b_)<r_ for a_,b_,r_ in GP.NOGIVE): continue
-        h=m['h']; c,q=math.cos(h),math.sin(h); w=m['w']; lx,ly=q,-c     # l: left of a driver coming out
+        h=m['h']
+        for l_ in COL:      # the give-way lines lie along the main road here, not square to the side road
+            if l_.distance(Point(m['x'],m['y']))<11: u_=l_.project(Point(m['x'],m['y'])); p_,q_=l_.interpolate(max(0,u_-6)),l_.interpolate(u_+6); n_=math.atan2(q_.y-p_.y,q_.x-p_.x)+math.pi/2; h=n_ if math.cos(n_-h)>0 else n_+math.pi
+        c,q=math.cos(h),math.sin(h); w=m['w']; lx,ly=q,-c     # l: left of a driver coming out
         at=lambda u,v:(m['x']+c*u+lx*v,m['y']+q*u+ly*v)
         def row(u,v0,v1,on,gap,wd):
             k=0
             while v0+k*(on+gap)<v1-.15: a=v0+k*(on+gap); o.seg(2,at(u,a),at(u,min(v1,a+on)),wd,WHITE,int(hsh(m['link'],m['end'])*255)); k+=1
         H=w/2-.12; 
+        if GP.COURSE_AT and any(l_.distance(Point(m['x'],m['y']))<11 for l_ in COL):      # pale course across the mouth, in line with the kerbs
+            vs=np.arange(-w/2-3.5,w/2+3.5,.5)
+            for a,b in zip(vs,vs[1:]):
+                if all(shapely.contains_xy(S,*at(-.13,v)) for v in(a,b)): o.seg(1,at(-.13,a),at(-.13,b),.24,COURSE,128)
         if m['ow']==1: row(.15,-H,H,.6,.3,.1)                    # way in only
         else:
             v0=-H if m['ow']==-1 else 0.; row(.12,v0,H,.6,.3,.2); row(.62,v0,H,.6,.3,.2)
@@ -378,7 +389,8 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
         for u in(a,b):
             for v in(.55,1.55,2.45):
                 if ok(P(u,v+.25)): o.seg(2,P(u,v),P(u,v+.6),.1,YL,210)
-        for u,t_,wd_ in((tx+1.05,'BUS',1.75),(tx-1.05,'STOP',2.1)):       # two rows across the lane, read by whoever drives up (Mapillary 587626826030537)
+        W2=next((q[2] for q in GP.CAGETEXT if math.hypot(q[0]-x,q[1]-y)<6),None)      # words seen elsewhere in the cage: metres past the pole
+        for u,t_,wd_ in([(v,t_,w_) for u_ in W2 for v,t_,w_ in((u_,'BUS',1.9),(u_-3.,'STOP',2.25))] if W2 else ((tx+1.05,'BUS',1.75),(tx-1.05,'STOP',2.1))):       # two rows across the lane, read by whoever drives up (Mapillary 587626826030537)
             q=P(u,W/2+.1)
             if ok(q): o.text(q[0],q[1],h,t_,1.55,wd_,YL,215)
     for e,_ in GP.along([(a,b,c,'b') for a,b,c,_ in GP.REDROAD]) if GP.REDROAD else []:       # coloured bus road, kerb to kerb
@@ -471,7 +483,9 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
             c=np.array(shapely.segmentize(ls,6.).coords)
             for a,b in zip(c,c[1:]):
                 if o.own((a[0]+b[0])/2,(a[1]+b[1])/2) and not shapely.contains_xy(CZ,*((a+b)/2)): o.seg(2,a,b,e[5] if len(e)>5 else .15,WHITE,205)
-    for r,ins in((0,.28),(1,.42)):
+    one=shapely.union_all([p for e,p in GP.along(GP.SINGLERED)]); shapely.prepare(one)
+    for r,ins,wr in((0,.28,0),(1,.42,0),(2,.33,1),(3,.53,1)):      # yellow lines; then the red ones, 10 cm wide and a hand's breadth further out (photographs 2025)
+        if wr and rd.is_empty: continue
         B=S.buffer(-ins,quad_segs=3).simplify(.03).boundary
         for ls in shapely.get_parts(B):
             if ls.is_empty or ls.geom_type not in('LineString','LinearRing'): continue
@@ -492,7 +506,12 @@ def paint(s,cx,cy,S,near,dr,hsh,MAINHW,width,oneway,split,laneoff,minis=()):
                 if yes and len(slots) and dm>8 and np.hypot(slots[:,0]-x,slots[:,1]-y).min()<4.2: yes=False
                 yes=yes or shapely.contains_xy(yy,x,y) or any(math.hypot(x-a,y-b)<q for a,b,q in MANOR.YELLOW)
                 rr=shapely.contains_xy(rd,x,y) and (hw in MAINHW or dm<9)
-                if yes or rr: o.seg(2,c[k],c[k+1],.055,RED if rr else YELLOW,int(hsh(sum(map(ord,nm)),3)*255))
+                if not wr and not rr and rd.distance(Point(x,y))<.7 and (hw in MAINHW or dm<9.7): continue      # the red line already runs here
+                if bool(rr)!=bool(wr): continue
+                if wr and shapely.contains_xy(one,x,y):
+                    if r==2: continue
+                    o.seg(2,c[k],c[k+1],.13,RED,int(hsh(sum(map(ord,nm)),3)*255)); continue
+                if yes or rr: o.seg(2,c[k],c[k+1],.1 if rr else .055,RED if rr else YELLOW,int(hsh(sum(map(ord,nm)),3)*255))
     # ---- blister paving where the kerb is down, covers in the footway
     for m in M:
         if m['rank']<2: continue
@@ -576,7 +595,7 @@ def places(o,MID,path,S,poles,CG):
     for id,u,of,what,*z in GP.MARKS:
         x,y,h=pth(LN(id),u,of)
         if what=='20': roundel(o,x,y,h) if o.own(x,y) else 0
-        elif what in('s','l','r','sl','sr'): arrow(o,x,y,h,what)
+        elif what in('s','l','r','sl','sr','bl','br'): arrow(o,x,y,h,what)
         else: o.text(x,y,h,what,z[0],z[1],WHITE,190)
     for id,a,b,gap in GP.BOXED:
         l=LN(id)
@@ -615,6 +634,7 @@ def roundel(o,x,y,h):
 def arrow(o,x,y,h,k):
     c,s=math.cos(h),math.sin(h); P=lambda q:[(x+c*a-s*b,y+s*a+c*b) for a,b in q]
     if not o.own(x,y): return
+    if k in('bl','br'): return arrow(o,x,y,h+(.42 if k=='bl' else -.42),'s')      # bear left, bear right: the straight one turned
     if len(k)==2:                                           # straight on and to one side: the turning head leaves the shaft half way
         g=1 if k=='sl' else -1
         for q in([(-2,-.075),(.9,-.075),(.9,.075),(-2,.075)],[(.9,-.4),(2,0),(.9,.4)],[(-.75,.05*g),(-.1,.42*g),(-.22,.55*g),(-1.,.05*g)],[(-.62,.42*g),(.3,.38*g),(.12,1.02*g)]): o.poly(2,P(q if g>0 else q[::-1]),WHITE,190)

@@ -12,7 +12,9 @@ export function createLater(ctx) {
   }, 250);
 }
 /* Finer shapes that arrive while driving. Each takes the place of a plainer one in the same buffer, one per frame, and only while nothing on screen is showing it; after `most` seconds regardless.
-   items: [{ busy(): is it being shown, put() }] */
+   items: [{ busy(): is it being shown, prep(): work that can be done the frame before, if any, put() }] */
 export function swapIn(ctx, items, most = 45) {
-  return new Promise(ok => { const left = items.slice(); let t0 = null, n = 0; const off = ctx.on('later:frame', () => { if (ctx.hold) return; t0 ??= ctx.time; if (++n & 1) return; const i = left.findIndex(x => !x.busy()), k = i < 0 && ctx.time - t0 > most ? 0 : i; if (k >= 0) { const x = left.splice(k, 1)[0]; try { x.put(); } catch (e) { ctx.warn('swap', e); } } if (!left.length) { off(); ok(); } }); });
+  return new Promise(ok => { const left = items.slice(); let t0 = null, n = 0; const off = ctx.on('later:frame', () => { if (ctx.hold) return; t0 ??= ctx.time; if (++n & 1) { if (left.filter(x => x.made).length < 2) { const x = left.find(x => x.prep && !x.made); if (x) { x.made = true; try { x.prep(); } catch (e) { ctx.warn('swap', e); } } } return; } const i = left.findIndex(x => !x.busy()), k = i < 0 && ctx.time - t0 > most ? 0 : i; if (k >= 0) { const x = left.splice(k, 1)[0]; try { x.put(); } catch (e) { ctx.warn('swap', e); } } if (!left.length) { off(); ok(); } }); });
 }
+/* For work on a new piece of the map that takes more than a moment: const rest = slices(ctx); ... const w = rest(); if (w) await w; Pauses for a frame after every `most` ms, but only while somebody is driving. */
+export const slices = (ctx, most = 2) => { let t = performance.now(); return () => ctx.phase !== 'drive' || ctx.hold || ctx.q.has('shot') || performance.now() - t < most ? null : new Promise(ok => setTimeout(() => { t = performance.now(); ok(); }, 14)); };

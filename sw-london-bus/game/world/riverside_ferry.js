@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { gz } from '../core/data.js';
 import { tex } from '../core/assets.js';
 import { letGoOf } from '../core/letgo.js';
+import { slices } from '../core/later.js';
 import { cellKey, toCell } from '../core/geo.js';
 const DIR = 'assets/riverside_ferry/', CELLS = new Set(['1_-1', '2_-1']);
 
@@ -38,9 +39,10 @@ export async function create(ctx) {
   const solid = F.map((f, i) => { const q = f.q; let L = 0, h = 0; for (let k = 0; k < q.length; k += 2) { const n = (k + 2) % q.length, l = Math.hypot(q[n] - q[k], q[n + 1] - q[k + 1]); if (l > L) { L = l; h = Math.atan2(q[n + 1] - q[k + 1], q[n] - q[k]); } } const c = Math.cos(h), s = Math.sin(h); let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (let k = 0; k < q.length; k += 2) { const a = q[k] * c + q[k + 1] * s, b = -q[k] * s + q[k + 1] * c; a0 = Math.min(a0, a); a1 = Math.max(a1, a); b0 = Math.min(b0, b); b1 = Math.max(b1, b); } const a = (a0 + a1) / 2, b = (b0 + b1) / 2; return { id: 'ferry' + i, kind: 'wall', x: a * c - b * s, y: a * s + b * c, h, len: a1 - a0, wid: b1 - b0, v: 0, r: Math.hypot(a1 - a0, b1 - b0) / 2, mass: Infinity, cell: f.c }; });
   const live = new Map(), built = new Map(), MID = { '1_-1': [468, -62], '2_-1': [522, -66] }, has = c => { for (const k of live.values()) if (k === c) return true; return false; };
   const load = k => { if (!files.has(k)) files.set(k, gz(DIR + k + '.bin.gz').catch(e => { files.delete(k); throw e; })); return files.get(k); };
-  const unpack = (buf, lod) => {
+  const unpack = async (buf, lod, rest) => {
+    let gap;
     const src = new Uint8Array(buf), n0 = new DataView(buf).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(src.subarray(4, 4 + n0))); let at = 4 + n0; const got = [];
-    for (let l = 0; l <= lod; l++) { const e = H.lods[l], keep = l === lod, out = {}; for (const k of ['o', 'g', 'p']) { const { n, m } = e[k], S = [['position', 3, Int16Array], ['normal', 4, Int8Array], [k === 'p' ? 'uv' : 'aUv', 2, k === 'p' ? Uint16Array : Int16Array], ['aC', 4, Uint8Array], [k === 'p' ? 'aM' : 'aD', 4, Uint8Array], ...(k === 'g' ? [['aS', 2, Int16Array]] : [])], A = {}; for (const [name, c, T] of S) { const N = n * c, z = T.BYTES_PER_ELEMENT; if (keep) A[name] = [plane(src, at, N, z, c, T), c]; at += N * z; } const T = n < 65536 ? Uint16Array : Uint32Array; if (keep) A.index = plane(src, at, m, T.BYTES_PER_ELEMENT, 3, T); at += m * T.BYTES_PER_ELEMENT; out[k] = A; } if (keep) got.push(out); }
+    for (let l = 0; l <= lod; l++) { const e = H.lods[l], keep = l === lod, out = {}; for (const k of ['o', 'g', 'p']) { const { n, m } = e[k], S = [['position', 3, Int16Array], ['normal', 4, Int8Array], [k === 'p' ? 'uv' : 'aUv', 2, k === 'p' ? Uint16Array : Int16Array], ['aC', 4, Uint8Array], [k === 'p' ? 'aM' : 'aD', 4, Uint8Array], ...(k === 'g' ? [['aS', 2, Int16Array]] : [])], A = {}; for (const [name, c, T] of S) { const N = n * c, z = T.BYTES_PER_ELEMENT; if (keep && (gap = rest())) await gap; if (keep) A[name] = [plane(src, at, N, z, c, T), c]; at += N * z; } const T = n < 65536 ? Uint16Array : Uint32Array; if (keep && (gap = rest())) await gap; if (keep) A.index = plane(src, at, m, T.BYTES_PER_ELEMENT, 3, T); at += m * T.BYTES_PER_ELEMENT; out[k] = A; } if (keep) got.push(out); }
     return { z0: H.z0, ...got[0] };
   };
   const scaled = (a, k) => { const f = new Float32Array(a.length); for (let i = 0; i < f.length; i++) f[i] = a[i] * k; return f; };
@@ -50,12 +52,14 @@ export async function create(ctx) {
     else { g.setAttribute('aUv', new THREE.BufferAttribute(scaled(A.aUv[0], 1 / 256), 2)); g.setAttribute('aC', new THREE.BufferAttribute(A.aC[0], 4, true)); g.setAttribute('aD', new THREE.BufferAttribute(A.aD[0], 4)); if (A.aS) g.setAttribute('aS', new THREE.BufferAttribute(scaled(A.aS[0], 1 / 500), 2)); }
     g.setIndex(new THREE.BufferAttribute(A.index, 1)); return letGoOf(g);
   }
+  /* one building of a cell at a time, whichever level asks first; a piece per frame while driving */
+  const making = new Map(), make = (key, buf) => { let p = making.get(key); if (!p) { making.set(key, p = (async () => { const rest = slices(ctx), near = await unpack(buf, 0, rest); await new Promise(r => setTimeout(r, 0)); const far = await unpack(buf, 1, rest), c = { z0: near.z0, sets: [], n: 0 }; for (const d of [near, far]) { const set = []; for (const k of ['o', 'g', 'p']) { const gap = rest(); if (gap) await gap; const g = geometry(d[k], k); g.userData.shared = true; set.push(g); } c.sets.push(set); } built.set(key, c); files.delete(key); return c; })()); p.finally(() => making.delete(key)).catch(() => {}); } return p; };
   return {
     name: 'riverside_ferry', order: 2, footprints: F, materials: { props },
     /* A cell always comes whole, the plain set and the detailed one; which is drawn goes by the distance to the buildings themselves, since they stand in the corners of their cells. */
     async loadCell(cx, cy) {
       const key = cellKey(cx, cy); if (!CELLS.has(key)) return null; const M = ctx.mods.buildings?.materials || (own ||= { solid: new THREE.MeshStandardMaterial({ color: 0xa08c70 }), detail: new THREE.MeshStandardMaterial({ color: 0x30363a, roughness: .2 }) });
-      let c = built.get(key); if (!c) { const buf = await load(key); c = built.get(key); if (!c) { const near = unpack(buf, 0); await new Promise(r => setTimeout(r, 0)); const far = unpack(buf, 1); c = { z0: near.z0, sets: [near, far].map(d => ['o', 'g', 'p'].map(k => { const g = geometry(d[k], k); g.userData.shared = true; return g; })), n: 0 }; built.set(key, c); files.delete(key); } }
+      let c = built.get(key); if (!c) { const buf = await load(key); c = built.get(key) || await make(key, buf); }
       const G = new THREE.Group(); G.name = 'ferry road ' + key; G.position.set((cx + .5) * 250, c.z0, -(cy + .5) * 250); c.n++;
       c.sets.forEach((set, l) => { const s = new THREE.Group(); s.visible = l === 0; set.forEach((g, i) => { const o = new THREE.Mesh(g, i === 0 ? M.solid : i === 1 ? M.detail : props); o.receiveShadow = true; o.castShadow = i !== 1; if (i === 2) o.customDepthMaterial = depth; o.name = 'ferry ' + 'ogp'[i] + l; s.add(o); }); G.add(s); });
       G.traverse(o => { o.matrixAutoUpdate = false; o.updateMatrix(); }); G.userData.c = c; live.set(G, key); return G;

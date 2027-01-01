@@ -49,7 +49,7 @@ export async function create(ctx) {
     if (!c) { c = { cx, cy, live: 0, data: null, geo: null }; ask(); cells.set(k, c); trim(); } else if (c.bad) ask();      // bad: a flat sheet stands in until it can be fetched
     return c.p;
   }
-  function trim() { if (cells.size < 70) return; const b = ctx.state.bus; for (const [k, c] of cells) if (!c.live && Math.hypot((c.cx + .5) * CELL - b.x, (c.cy + .5) * CELL - b.y) > 1100) cells.delete(k); }
+  function trim() { if (cells.size < 70) return; const b = ctx.state.bus; for (const [k, c] of cells) if (!c.live && Math.hypot((c.cx + .5) * CELL - b.x, (c.cy + .5) * CELL - b.y) > 1100) { cells.delete(k); if (last === c) last = null; } }
 
   // ---- geometry: one set per cell, shared by both levels of detail and freed when the cell goes
   function geom(p, extra) {
@@ -88,7 +88,7 @@ export async function create(ctx) {
       if (!c.mat) { c.mat = spare.pop() || shadeGround(new THREE.MeshStandardMaterial(), U, t); c.mat.userData.field.value = t; }
       { const e = { X0, Y0, g: c.geo.ground, far: add(c.geo.ground.far, c.mat, 'ground'), q: c.geo.ground.full.map(g => add(g, c.mat, 'ground')) }; pick(e); shown.add(grp.userData.ground = e); } if (c.geo.water) add(c.geo.water, waterMat, 'water'); if (!lod && c.geo.decal) add(c.geo.decal, decalMat, 'paint').renderOrder = 1;
     } else { grp.userData.again = c.bad; const r = sheet(c); z0 = r.z0; add(r.g, far, 'ground'); }
-    for (const b of bridges.build(cx, cy, lod).concat(lod ? [] : street.build(cx, cy) || [])) { b.position.y = -z0; b.updateMatrix(); grp.add(b); }
+    for (const b of (await bridges.build(cx, cy, lod)).concat(lod ? [] : street.build(cx, cy) || [])) { b.position.y = -z0; b.updateMatrix(); grp.add(b); }
     grp.position.set(X0, z0, -Y0); grp.updateMatrixWorld(true); grp.matrixAutoUpdate = false; for (const m of grp.children) m.matrixAutoUpdate = false;
     return grp;
   }
@@ -100,7 +100,8 @@ export async function create(ctx) {
 
   // ---- queries
   let last = null;
-  const cellAt = (x, y) => { const cx = toCell(x), cy = toCell(y); if (last && last.cx === cx && last.cy === cy && cells.get(cellKey(cx, cy)) === last) return last; const c = cells.get(cellKey(cx, cy)); return last = c || null; };
+  const cellAt = (x, y) => { const cx = toCell(x), cy = toCell(y); if (last && last.cx === cx && last.cy === cy) return last;      // whoever takes a cell out of the list clears this too; no key is built per query
+    const c = cells.get(cellKey(cx, cy)); return last = c || null; };
   function raw(x, y) { const c = cellAt(x, y); if (!c || !c.data) return -1; return c.data.ras[((y - c.cy * CELL) * 2 | 0) * 500 + ((x - c.cx * CELL) * 2 | 0)]; }
   function surface(x, y, out = {}) {
     const k = raw(x, y);

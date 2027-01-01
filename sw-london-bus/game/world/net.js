@@ -1,5 +1,6 @@
 /* The road network: stops, signals, crossings, traffic lanes, street furniture and parking slots. Baked by tools/net_*.py; data and API described in data/net/README.md. */
 import { once, gzJson } from '../core/data.js';
+import { slices } from '../core/later.js';
 import { Line, CELL, hash2 } from '../core/geo.js';
 const TURN = ['s', 'l', 'r', 'u'], YIELD = ['none', 'give', 'oncoming', 'signal', 'ring'];
 const AMBER = 3, ALLRED = 2, REDAMBER = 2, PEDGO = 7, PEDCLEAR = 6;
@@ -92,17 +93,20 @@ export async function create(ctx) {
 
   // ---- lanes, tile by tile
   const lanes = new Map(), grid = new Map(), G = 100, waiting = new Map();
-  const put = l => { const p = l.line.p, seen = new Set(); for (let s = 0; ; s = Math.min(l.line.length, s + 40)) { const a = l.line.at(s), k = Math.floor(a.x / G) + '_' + Math.floor(a.y / G); if (!seen.has(k)) { seen.add(k); const g = grid.get(k) || grid.set(k, []).get(k); let i = g.length; while (i && g[i - 1].id > l.id) i--; g.splice(i, 0, l); } if (s >= l.line.length) break; } };
+  const squares = L => { const out = []; for (let s = 0; ; s = Math.min(L.length, s + 40)) { const a = L.at(s), k = Math.floor(a.x / G) + '_' + Math.floor(a.y / G); if (!out.includes(k)) out.push(k); if (s >= L.length) return out; } };      // the squares of the grid a line runs through
+  const put = (l, ks = squares(l.line)) => { for (const k of ks) { const g = grid.get(k) || grid.set(k, []).get(k); let i = g.length; while (i && g[i - 1].id > l.id) i--; g.splice(i, 0, l); } };
   const TID = 65536;
   const path = p => { const o = []; let x = 0, y = 0; for (let i = 0; i < p.length; i += 2) o.push((x += p[i]) / 100, (y += p[i + 1]) / 100); return o; };                // drawn turns: centimetres, first point then steps
-  function join(a, [b, t, y, prio, pts]) {                                // a turn lane, once both ends are in
+  function join(a, [b, t, y, prio, pts], made) {                                // a turn lane, once both ends are in
     const B = lanes.get(b); if (!B) { (waiting.get(b) || waiting.set(b, []).get(b)).push([a, [b, t, y, prio, pts]]); return; }
-    const id = (a.id + 1) * TID + b, l = { id, line: pts ? new Line(path(pts)) : curve(a.line, B.line), next: [b], limit: Math.min(a.limit, B.limit), width: Math.min(a.width, B.width), kind: 'turn', name: B.name, cls: a.cls, turn: TURN[t], yield: YIELD[y], prio, signal: null, crossings: [], stops: [], left: null, right: null, oneway: true, route: a.route && B.route, from: a.id, to: b, _c: null };
+    const id = (a.id + 1) * TID + b, l = { id, line: made ? made.L : turn(a.line, B.line, pts), next: [b], limit: Math.min(a.limit, B.limit), width: Math.min(a.width, B.width), kind: 'turn', name: B.name, cls: a.cls, turn: TURN[t], yield: YIELD[y], prio, signal: null, crossings: [], stops: [], left: null, right: null, oneway: true, route: a.route && B.route, from: a.id, to: b, _c: null };
     if (y === 3 || y === 2) l.signal = a.signal;
     Object.defineProperty(l, 'conflicts', { get: () => l._c || (l._c = conflicts(l)) });
-    lanes.set(id, l); a.next.push(id); a.next.sort((p, q) => a.rank.indexOf(p) - a.rank.indexOf(q)); B.prev.push(id); B.prev.sort((p, q) => p - q); put(l);      // the order of the data, whichever tile came first
-    const m = l.line.at(l.line.length / 2); for (const o of near(m.x, m.y, l.line.length / 2 + 40)) if (o.kind === 'turn') o._c = o._cf = null;      // pairs found before this turn was here (_cf: the list of traffic_sim.js)
+    lanes.set(id, l); a.next.push(id); a.next.sort((p, q) => a.rank.indexOf(p) - a.rank.indexOf(q)); B.prev.push(id); B.prev.sort((p, q) => p - q); put(l, made && made.ks);      // the order of the data, whichever tile came first
+    const m = l.line.at(l.line.length / 2); each(m.x, m.y, l.line.length / 2 + 40, forget);      // pairs found before this turn was here (_cf: the list of traffic_sim.js)
   }
+  const turn = (A, B, pts) => pts ? new Line(path(pts)) : curve(A, B), forget = o => { if (o.kind === 'turn') o._c = o._cf = null; };
+  const each = (x, y, r, f) => { const a = Math.floor((x - r) / G), b = Math.floor((x + r) / G), c = Math.floor((y - r) / G), d = Math.floor((y + r) / G); for (let i = a; i <= b; i++) for (let j = c; j <= d; j++) for (const l of grid.get(i + '_' + j) || []) f(l); };
   function conflicts(l) {
     const out = [], x = l.line.at(l.line.length / 2), seen = new Set();
     for (const o of near(x.x, x.y, l.line.length / 2 + 12)) if (o.kind === 'turn' && o !== l && !seen.has(o.id) && o.from !== l.from) { seen.add(o.id); if (o.to === l.to || crosses(l.line.p, o.line.p, .9)) out.push(o.id); }
@@ -115,19 +119,22 @@ export async function create(ctx) {
   }
   function tile(tx, ty) {
     const k = tx + '_' + ty; if (!have.has(k)) return Promise.resolve(null);
-    if (!tiles.has(k)) tiles.set(k, gzJson(`data/net/t_${k}.json.gz`).then(d => {
-      const furn = new Map(), park = new Map();
+    if (!tiles.has(k)) tiles.set(k, gzJson(`data/net/t_${k}.json.gz`).then(async d => {
+      const rest = slices(ctx, 1.5); let gap; const furn = new Map(), park = new Map();
       for (const [cx, cy, items] of d.furn) furn.set(cx + '_' + cy, items.map(([kind, x, y, h, o]) => ({ kind, x, y, h, ...o })));
       for (const [cx, cy, items] of d.park) park.set(cx + '_' + cy, items.map(([x, y, h, kd, L]) => ({ x: x / 10, y: y / 10, h, kind: ['kerb', 'bay', 'drive'][kd], len: L / 10 })));
-      const add = [];
+      if (gap = rest()) await gap; /* the lines first, a few at a time while driving; the lanes then go in all together, so nobody meets a road without its turnings */
+      const add = [], mine = new Map(), turns = new Map();
       for (const [id, ni, cls, limit, w, fl, left, right, q, next, sig, cr, st] of d.lanes) {
-        const p = new Array(q.length); for (let i = 0; i < q.length; i++) p[i] = i < 2 ? q[i] : p[i - 2] + q[i]; for (let i = 0; i < p.length; i++) p[i] /= 10;
+        if (gap = rest()) await gap; const p = new Array(q.length); for (let i = 0; i < q.length; i++) p[i] = i < 2 ? q[i] : p[i - 2] + q[i]; for (let i = 0; i < p.length; i++) p[i] /= 10;
         const l = { id, line: new Line(p), next: [], rank: next.map(n => (id + 1) * TID + n[0]), prev: [], limit, width: w / 10, kind: 'road', name: d.names[ni], cls, turn: null, yield: 'none', prio: 3, oneway: !!(fl & 1), route: !!(fl & 2), ring: !!(fl & 4), left: left < 0 ? null : left, right: right < 0 ? null : right,
           signal: null, signals: [], closed: shut.get(id) || null, crossings: (cr || []).map(([i, s]) => ({ id: i, s: s / 10 })), stops: (st || []).map(([key, s]) => ({ key, s: s / 10 })), conflicts: [] };
         if (sig) { l.signals = sig.map(([id, group, s]) => ({ id, group, s: s / 10 })); l.signal = l.signals[0]; }
-        lanes.set(id, l); put(l); add.push([l, next]);
+        add.push([l, next, squares(l.line)]); mine.set(id, l);
       }
-      for (const [l, next] of add) for (const n of next) join(l, n);
+      for (const [l, next] of add) { if (gap = rest()) await gap; for (const n of next) { const B = mine.get(n[0]); if (B) { const L = turn(l.line, B.line, n[4]); turns.set(n, { L, ks: squares(L) }); } } }
+      if (gap = rest()) await gap; for (const [l, , ks] of add) { lanes.set(l.id, l); put(l, ks); }
+      for (const [l, next] of add) for (const n of next) join(l, n, turns.get(n));
       for (const [l] of add) if (waiting.has(l.id)) { for (const [a, n] of waiting.get(l.id)) join(a, n); waiting.delete(l.id); }
       return { furn, park, k };
     }).catch(e => { tiles.delete(k); throw e; }));

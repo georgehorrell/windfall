@@ -85,8 +85,8 @@ export class Rig {
     const put = (g, f) => { g.computeBoundingSphere(); g.boundingSphere.radius += .35; const id = f(g); B.getBoundingSphereAt(id, new THREE.Sphere()); return id; };
     geos.forEach(([e, g, t, l], i) => { const id = put(g || geos[i + 1][1], g => l ? B.addGeometry(g, l.nv, l.ni) : B.addGeometry(g)); e.lod.push({ id, tris: t }); if (l) late.get(e.name).e = e; }); for (const [, g] of geos) g?.dispose();
     if (late.size) this.ctx.later('people', async () => {
-      const raw = new Uint8Array(await gz('assets/people/people_near.bin.gz'));
-      await swapIn(this.ctx, [...late.values()].map(({ l, e }) => ({ busy: () => this.showing(e), put: () => { const g = shape(l, raw, 0); if (e.limb) this.hands(e, [g.attributes], e.tips); put(g, g => B.setGeometryAt(e.lod[0].id, g)); this.inside._visibilityChanged = true; late.delete(e.name); g.dispose(); } })), 4);      // four seconds and no more: the one still being shown may be talking to the driver, and the stand-in has a rough face
+      const rig = this, raw = new Uint8Array(await gz('assets/people/people_near.bin.gz'));
+      await swapIn(this.ctx, [...late.values()].map(({ l, e }) => ({ busy: () => this.showing(e), prep() { this.g ||= shape(l, raw, 0); }, put: function () { const g = this.g || shape(l, raw, 0); if (e.limb) rig.hands(e, [g.attributes], e.tips); put(g, g => B.setGeometryAt(e.lod[0].id, g)); rig.inside._visibilityChanged = true; late.delete(e.name); g.dispose(); this.g = null; } })), 4);      // four seconds and no more: the one still being shown may be talking to the driver, and the stand-in has a rough face
     });
     for (let i = 0; i < this.max; i++) { const id = B.addInstance(geos.length ? 0 : 0); B.setVisibleAt(id, false); this.free.push(this.max - 1 - i); }
     // people in the bus hang on its body, so they move with it whatever draws when. Same buffers, own instance list

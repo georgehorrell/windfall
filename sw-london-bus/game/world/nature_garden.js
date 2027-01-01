@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { tex } from '../core/assets.js';
 import { letGoOf } from '../core/letgo.js';
+import { slices } from '../core/later.js';
 import { CELL } from '../core/geo.js';
 import { SUMMER } from './season.js';
 import { WIND, COVER, ALPHA_OUT, THROUGH, GLINT } from './nature_mat.js';
@@ -56,8 +57,8 @@ vec3 mossy( vec2 m ) {
   async function build(url, cx, cy, lod) {
     const X0 = cx * CELL + CELL / 2, Y0 = cy * CELL + CELL / 2, h = new Float32Array(NH * NH); for (let j = 0; j < NH; j++) for (let i = 0; i < NH; i++) h[j * NH + i] = ctx.data.height(X0 - 130 + i * 5, Y0 - 130 + j * 5);
     const k = ++id, parts = await new Promise(ok => { wait.set(k, ok); w.postMessage({ id: k, url, h, jobs: (lod ? [[-1, 0]] : [[0, 1], [0, 0], [1, 1], [1, 0], [2, 1], [2, 0], [3, 1], [3, 0]]).map(([q, det]) => [q, det + (SUMMER ? 2 : 0)]) }, [h.buffer]); });
-    if (!parts.length) return null; const G2 = new THREE.Group(); G2.name = 'garden ' + cx + '_' + cy; G2.matrixAutoUpdate = false;
-    for (const p of parts) { const m = mesh(p, X0, Y0); m.userData.q = p.q; m.userData.det = p.det; G2.add(m); } if (!lod) { G2.userData.pairs = [0, 1, 2, 3].map(q => G2.children.filter(m => m.userData.q === q).sort((a, b) => b.userData.det - a.userData.det)).filter(a => a.length); near.add(G2); pick(G2); } return G2;
+    if (!parts.length) return null; const G2 = new THREE.Group(); G2.name = 'garden ' + cx + '_' + cy; G2.matrixAutoUpdate = false; const rest = slices(ctx);
+    for (const p of parts) { const gap = rest(); if (gap) await gap; const m = mesh(p, X0, Y0); m.userData.q = p.q; m.userData.det = p.det; G2.add(m); } if (!lod) { G2.userData.pairs = [0, 1, 2, 3].map(q => G2.children.filter(m => m.userData.q === q).sort((a, b) => b.userData.det - a.userData.det)).filter(a => a.length); near.add(G2); pick(G2); } return G2;
   }
   function pick(g) { ctx.camera.getWorldPosition(cam); for (const p of g.userData.pairs) { if (p.length < 2) { p[0].visible = true; continue; } const m = p[1]; box.copy(p[0].geometry.boundingBox).translate(m.position); const d = box.distanceToPoint(cam) < [13, 20, 32][ctx.quality.tier] + (p[0].visible ? 5 : 0); p[0].visible = d; m.visible = !d; } }
   let t = 0; const last = new THREE.Vector3(); return { build, update(dt) { const e = ctx.camera.matrixWorld.elements, mv = Math.abs(e[12] - last.x) + Math.abs(e[14] - last.z); if ((t += dt) < .2 && mv < 4) return; t = 0; last.set(e[12], 0, e[14]); for (const g of near) { if (!g.parent && g.userData.was) near.delete(g); else { g.userData.was ||= !!g.parent; pick(g); } } }, mat };
